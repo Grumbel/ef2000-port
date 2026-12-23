@@ -7,22 +7,18 @@
 
 #define NO_FLIGHT 0xff
 
-/* Kinds of waypoints, named for what a flight does there. */
-enum {
-    KIND_MOVE = 1, KIND_PATROL = 2, KIND_PATROL_LOOP = 3, KIND_INGRESS = 4, KIND_TARGET = 5,
-    KIND_HOLD = 6, KIND_ASSIGN = 7
-};
-
 static const ef_waypoint *current_waypoint(int16_t index)
 {
     const ef_flight_group *flight = EF_FLIGHT_GROUP(index);
-    return ef_guest_memory_ptr(flight->waypoints + (uint32_t)flight->waypoint * (uint32_t)sizeof(ef_waypoint));
+    return EF_CURRENT_WAYPOINT(flight);
 }
 
-/* Flights in these states do not start to hold. */
+/* Flights in these states do not start to wait for landing. */
 static int state_is_busy(uint8_t state)
 {
-    return state == 8 || state == 9 || state == 11 || state == 2 || state == 3 || state == 4 || state == 12;
+    return state == EF_MODE_WAIT_TO_LAND || state == EF_MODE_LAND || state == EF_MODE_TAXI ||
+        state == EF_MODE_DOGFIGHT || state == EF_MODE_INTERCEPT || state == EF_MODE_SEARCH ||
+        state == EF_MODE_IN_HANGAR;
 }
 
 /* 0x857bc, 615 bytes. A flight has reached its waypoint: do what the kind
@@ -31,9 +27,10 @@ static int state_is_busy(uint8_t state)
  * - ingress and target points change the flight's state;
  * - at the end of a patrol loop the flight goes back over the patrol points
  *   until the waypoint's time has come;
- * - at a patrol point it goes on while it has weapons and fuel, else it tries
- *   0x2b508 when out of fuel, else it heads for its last waypoint;
- * - at a hold point an idle flight without a partner takes state 8 and stays. */
+ * - at a patrol point it goes on while it has weapons and fuel, else it goes
+ *   to a tanker when low on fuel, else to its last waypoint;
+ * - at a landing point an idle flight that intercepts nobody waits to land;
+ * - at a refuelling point it goes to a tanker. */
 void finish_waypoint_857bc(int16_t index)
 {
     ef_flight_group *flight = EF_FLIGHT_GROUP(index);
@@ -44,15 +41,15 @@ void finish_waypoint_857bc(int16_t index)
     (void)double_to_scaled_b4250(flight->position[1]);
     waypoint = current_waypoint(index);
     switch (waypoint->kind) {
-    case KIND_INGRESS:
+    case EF_WAYPOINT_INGRESS:
         order_flight_mode((int16_t)index, EF_MODE_STRIKE);
         advance_waypoint_8516c(index);
         return;
-    case KIND_TARGET:
+    case EF_WAYPOINT_TARGET:
         set_flight_mode((uint32_t)(int32_t)index, 1);
         advance_waypoint_8516c(index);
         return;
-    case KIND_PATROL_LOOP:
+    case EF_WAYPOINT_PATROL_LOOP:
         if (waypoint_has_time(ef_guest_address(waypoint->time)) && waypoint_time_reached(index)) {
             EF_FLIGHT_GROUP(index)->keep_schedule = 0;
             advance_waypoint_8516c(index);
@@ -72,11 +69,11 @@ void finish_waypoint_857bc(int16_t index)
 
     flight = EF_FLIGHT_GROUP(index);
     switch (current_waypoint(index)->kind) {
-    case KIND_MOVE:
+    case EF_WAYPOINT_MOVE:
         if (flight->formation != 1)
             set_flight_formation(index, 1);
         break;
-    case KIND_PATROL:
+    case EF_WAYPOINT_PATROL:
         if ((uint8_t)owner_has_weight_8557c((uint32_t)(int32_t)index) == 0) { /* AL result */
             go_to_last_waypoint(index);
         } else if (flight_can_reach_base(index)) {
@@ -87,11 +84,11 @@ void finish_waypoint_857bc(int16_t index)
             go_to_last_waypoint(index);
         }
         return;
-    case KIND_HOLD:
+    case EF_WAYPOINT_LAND:
         if (!state_is_busy(flight->mode) && flight->intercept_target == NO_FLIGHT)
-            set_flight_mode((uint32_t)(int32_t)index, 8);
+            set_flight_mode((uint32_t)(int32_t)index, EF_MODE_WAIT_TO_LAND);
         return;
-    case KIND_ASSIGN:
+    case EF_WAYPOINT_REFUEL:
         send_flight_to_tanker(index);
         break;
     }

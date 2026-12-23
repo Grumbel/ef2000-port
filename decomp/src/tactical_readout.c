@@ -14,9 +14,6 @@
 #define MISSION_TIME 0x0019721cu        /* dword, seconds; shown when positive */
 #define COCKPIT_ATTACK 6u
 
-#define POINT_SIZE 25u
-#define POINT_TIME 0x10u
-
 #define GRID_TO_METRES 2.4384
 
 #define FORMAT_TIME 0x00185e94u     /* "%02hd:%02hd" */
@@ -69,7 +66,6 @@ void draw_tactical_readout_59adc(void)
 	double point[3];
 	ef_addr32 buf = ef_guest_address(text);
 	ef_flight_group *flight;
-	ef_addr32 entry;
 	int32_t y;
 	int16_t row_y;
 	int16_t late;
@@ -112,13 +108,10 @@ void draw_tactical_readout_59adc(void)
 	latch_values_ce328((uint32_t)(CENTRE - half), (uint32_t)(CENTRE + half), 0u, (uint32_t)((int32_t)g_video_height - 1));
 
 	flight = EF_FLIGHT_GROUP(g_active_group);
-	entry = flight->waypoints + (uint32_t)flight->waypoint * POINT_SIZE;
-	point[0] = (double)EF_S32(entry) * GRID_TO_METRES;
-	entry = flight->waypoints + (uint32_t)flight->waypoint * POINT_SIZE;
-	point[1] = GRID_TO_METRES * (double)EF_S32(entry + 4u);
+	point[0] = (double)EF_CURRENT_WAYPOINT(flight)->x * GRID_TO_METRES;
+	point[1] = GRID_TO_METRES * (double)EF_CURRENT_WAYPOINT(flight)->y;
 	point[2] = 0.0;
-	entry = flight->waypoints + (uint32_t)flight->waypoint * POINT_SIZE;
-	late = (int16_t)(int32_t)truncate_9d72c(clock_rate_difference_40870(entry + POINT_TIME, ef_guest_address(g_player_position),
+	late = (int16_t)(int32_t)truncate_9d72c(clock_rate_difference_40870(ef_guest_address(EF_CURRENT_WAYPOINT(flight)->time), ef_guest_address(g_player_position),
 	                                                                     (uint32_t)(uintptr_t)point, g_player_ground_speed));
 
 	row_y = (int16_t)(row_y - LINE);

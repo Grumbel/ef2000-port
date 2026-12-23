@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_guest_memory.h"
 
 #include <assert.h>
 #include <string.h>
@@ -88,15 +89,18 @@ static void test_short_scale(void)
 static void test_clock_row(void)
 {
     ef_flight_group *row;
+    ef_addr32 clock;
     g_flights = 0x21000;
     row = (ef_flight_group *)(guest + g_flights + 2 * 0xca);
     row->waypoints = 0x18000;
     row->waypoint = 3;
-    assert(waypoint_time_reached(2) == ((0x18000 + 3 * 25 + 16) & 1));
-    assert(last_clock == 0x18000 + 3 * 25 + 16);
+    clock = ef_guest_address(guest + 0x18000 + 3 * 25 + 16);
+    assert(waypoint_time_reached(2) == (clock & 1));
+    assert(last_clock == clock);
     row->waypoint = 0;
-    assert(waypoint_time_reached(2) == 0);
-    assert(last_clock == 0x18010);
+    clock = ef_guest_address(guest + 0x18000 + 16);
+    assert(waypoint_time_reached(2) == (clock & 1));
+    assert(last_clock == clock);
 }
 
 static void test_child_index(void)

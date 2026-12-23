@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define NO_GROUP 0xff
-#define WAYPOINT_SIZE 25u
 #define GROUP_MEMBER_COUNT 7
 #define WAYPOINT_SCALE 0x0018260du
 #define GROUND_CLEARANCE 0x00182615u
@@ -31,7 +30,7 @@ void place_group_members_2e184(int16_t group)
     double height_span;
     double ground;
     ef_flight_group *record;
-    ef_addr32 route;
+    const ef_waypoint *route;
     ef_addr32 object;
     int16_t slot;
     uint8_t kind;
@@ -40,9 +39,9 @@ void place_group_members_2e184(int16_t group)
     if ((int32_t)group == NO_GROUP)
         return;
     record = EF_FLIGHT_GROUP(group);
-    route = record->waypoints + (uint32_t)record->waypoint * WAYPOINT_SIZE;
-    waypoint[0] = (double)EF_S32(route) * EF_F64(WAYPOINT_SCALE);
-    waypoint[1] = (double)EF_S32(route + 4u) * EF_F64(WAYPOINT_SCALE);
+    route = EF_CURRENT_WAYPOINT(record);
+    waypoint[0] = (double)route->x * EF_F64(WAYPOINT_SCALE);
+    waypoint[1] = (double)route->y * EF_F64(WAYPOINT_SCALE);
     record->active = 1u;
     kind = record->mode;
     ((uint32_t *)&waypoint[2])[0] = 0u;

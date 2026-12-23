@@ -42,8 +42,7 @@ uint8_t waypoint_time_reached(int32_t index)
 {
     const ef_flight_group *flight = (const ef_flight_group *)
         &EF_FLIGHT_GROUP(index)->owner;
-    return reference_clock_reaches(flight->waypoints +
-        (uint32_t)flight->waypoint * 25u + (uint32_t)offsetof(ef_waypoint, time));
+    return reference_clock_reaches(ef_guest_address(EF_CURRENT_WAYPOINT(flight)->time));
 }
 
 /* 0x88100, 50 bytes. Object+0x56 is first invalidated with 0x00ff (not

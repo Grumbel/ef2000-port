@@ -71,7 +71,7 @@ void track_flight_2c778(int16_t index)
 	double count = 0.0;
 	double scale;
 	ef_flight_group *flight;
-	ef_addr32 waypoint;
+	const ef_waypoint *waypoint;
 	ef_addr32 object;
 	int16_t i;
 
@@ -80,9 +80,9 @@ void track_flight_2c778(int16_t index)
 	flight = EF_FLIGHT_GROUP(index);
 	if (flight->active == 0u || flight->mode == EF_MODE_IN_HANGAR)
 		return;
-	waypoint = flight->waypoints + (uint32_t)flight->waypoint * 25u;
-	goal[0] = (double)EF_S32(waypoint) * FEET_TO_METRES;
-	goal[1] = (double)EF_S32(waypoint + 4u) * FEET_TO_METRES;
+	waypoint = EF_CURRENT_WAYPOINT(flight);
+	goal[0] = (double)waypoint->x * FEET_TO_METRES;
+	goal[1] = (double)waypoint->y * FEET_TO_METRES;
 	goal[2] = 0.0;
 	sum[0] = 0.0;
 	sum[1] = 0.0;
@@ -165,8 +165,8 @@ void track_flight_2c778(int16_t index)
 			order_flight_mode(index, EF_MODE_ATTACK_SITE);
 			break;
 		}
-		waypoint = flight->waypoints + (uint32_t)flight->waypoint * 25u;
-		order_flight_mode(index, EF_U8(waypoint + 0x18u) == 5u ? 5 : 1);
+		waypoint = EF_CURRENT_WAYPOINT(flight);
+		order_flight_mode(index, waypoint->kind == EF_WAYPOINT_TARGET ? EF_MODE_STRIKE : EF_MODE_CRUISE);
 		break;
 	case EF_MODE_SEARCH:
 		if (--flight->search_timer == 0u)

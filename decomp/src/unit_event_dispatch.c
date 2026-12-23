@@ -162,7 +162,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
     case 0x0f:
         flight = EF_FLIGHT_GROUP(object_flight_index(dst));
         transition_indexed_object_state(target,
-            EF_U8(flight->waypoints + 25u * flight->waypoint + 0x18u) == 5 ? 5 : 1);
+            EF_CURRENT_WAYPOINT(flight)->kind == EF_WAYPOINT_TARGET ? EF_MODE_STRIKE : EF_MODE_CRUISE);
         send_changed_event(target, source, 0x29);
         break;
     case 0x13:

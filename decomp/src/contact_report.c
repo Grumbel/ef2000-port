@@ -81,7 +81,7 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
         return;
     case 4:
         group = EF_FLIGHT_GROUP(EF_S16(object + 0x28));
-        if (EF_U8(group->waypoints + (uint32_t)group->waypoint * 25u + 0x18u) == 4u)
+        if (EF_CURRENT_WAYPOINT(group)->kind == EF_WAYPOINT_INGRESS)
             report(unit, other, 0x62u);
         report(unit, other, 0x60u);
         return;

@@ -77,7 +77,7 @@ void draw_unit_debug_page_3f7fc(void)
 	ef_addr32 unit;
 	ef_addr32 other;
 	ef_flight_group *flight;
-	ef_addr32 waypoint;
+	const ef_waypoint *waypoint;
 	ef_addr32 base;
 	ef_addr32 aprons;
 	ef_addr32 refuel;
@@ -159,13 +159,13 @@ void draw_unit_debug_page_3f7fc(void)
 
 	/* "FLIGHT ... WP x y T n RUN n <formation> a b c d" */
 	flight = EF_FLIGHT_GROUP(INT_AT(unit, 0x26));
-	waypoint = flight->waypoints + (uint32_t)flight->waypoint * 0x19u;
+	waypoint = EF_CURRENT_WAYPOINT(flight);
 	guest_sprintf_a4342(text, 0x00183fecu, (int32_t)INT_AT(unit, 0x26),
 			(uint32_t)flight->under_attack, (uint32_t)flight->count,
 			(uint32_t)flight->mode, (uint32_t)flight->base,
-			((int32_t)U32_AT(waypoint, 0) - 0x400) / 0x800,
-			((int32_t)U32_AT(waypoint, 4) - 0x400) / 0x800,
-			(uint32_t)U8_AT(waypoint, 0x18), (uint32_t)flight->runway);
+			(waypoint->x - 0x400) / 0x800,
+			(waypoint->y - 0x400) / 0x800,
+			(uint32_t)waypoint->kind, (uint32_t)flight->runway);
 	strcat_9ca57(text, FORMATIONS + (uint32_t)EF_FLIGHT_GROUP(INT_AT(unit, 0x26))->formation * FORMATION_SIZE + FORMATION_NAME);
 	flight = EF_FLIGHT_GROUP(INT_AT(unit, 0x26));
 	guest_sprintf_a4342(part, 0x0018402cu,

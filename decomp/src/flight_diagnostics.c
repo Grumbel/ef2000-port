@@ -58,7 +58,7 @@ void draw_flight_diagnostics_401ac(int16_t index, int16_t x, int16_t y)
     draw_flight_diagnostic_line(x, y, 20, text);
 
     flight = EF_FLIGHT_GROUP(index);
-    point = ef_guest_memory_ptr(flight->waypoints + flight->waypoint * 0x19u);
+    point = EF_CURRENT_WAYPOINT(flight);
     guest_sprintf_a4342(text, ef_guest_address(g_flight_debug_waypoint_format),
                         (int)flight->keep_schedule, (int)flight->waypoint, (int)flight->waypoint_count,
                         point->x / 2048, point->y / 2048, (int)point->kind,

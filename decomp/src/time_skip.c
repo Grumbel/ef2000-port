@@ -60,7 +60,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 	target = 0;
 	if (skips_to_start()) {
 		start = clock_words_to_seconds(MISSION_CLOCK);
-		target = clock_words_to_seconds(EF_FLIGHT_GROUP(g_watched_group)->waypoints + 0x10u);
+		target = clock_words_to_seconds(ef_guest_address(EF_WAYPOINT(EF_FLIGHT_GROUP(g_watched_group), 0)->time));
 	}
 	if (g_local_player != 0u)
 		return refuse(MSG_CANNOT_SKIP);

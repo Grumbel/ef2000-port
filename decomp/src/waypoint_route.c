@@ -125,10 +125,10 @@ void waypoint_position_84e3c(ef_addr32 out, uint32_t unit, uint32_t waypoint)
     index = EF_S16(object + 0x28u);
     if (EF_FLIGHT_GROUP(index)->waypoints == 0u)
         guest_callptr3_x(g_gui_error_hook, 0x00189bf8u, (uint32_t)(int32_t)(int16_t)unit, (uint32_t)index);
-    point = (const ef_waypoint *)ef_guest_memory_ptr(EF_FLIGHT_GROUP(index)->waypoints) + (waypoint & 0xffu);
+    point = EF_WAYPOINT(EF_FLIGHT_GROUP(index), waypoint & 0xffu);
     EF_S32(out) = point->y;
     EF_S32(out + 4u) = point->x;
-    if (point->kind != 5u)
+    if (point->kind != EF_WAYPOINT_TARGET)
         return;
     member = EF_U8(object + 0x2au);
     target = EF_U32(ef_guest_address(EF_FLIGHT_GROUP(index)) + 0xb5u);
@@ -277,7 +277,7 @@ void back_to_patrol_start_85380(uint32_t index)
 
         if (flight->waypoint == 0u)
             break;
-        if (waypoints[flight->waypoint - 1].kind != 2u)
+        if (waypoints[flight->waypoint - 1].kind != EF_WAYPOINT_PATROL)
             break;
         step_waypoint_back((int16_t)index);
     }

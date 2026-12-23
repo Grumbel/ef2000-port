@@ -45,7 +45,7 @@ void move_flight_2ced4(int16_t index, double dt)
 {
 	double goal[3];
 	ef_flight_group *flight;
-	ef_addr32 waypoint;
+	const ef_waypoint *waypoint;
 	double step;
 	uint8_t role;
 
@@ -55,10 +55,10 @@ void move_flight_2ced4(int16_t index, double dt)
 		guest_callptr2_x(g_gui_error_hook, 0x0018258cu /* "InactiveLogic() - Flight %d has no waypoint list" */,
 		                 (uint32_t)(int32_t)index);
 	flight = EF_FLIGHT_GROUP(index);
-	waypoint = flight->waypoints + (uint32_t)flight->waypoint * 25u;
-	goal[0] = (double)EF_S32(waypoint) * FEET_TO_METRES;
-	goal[1] = (double)EF_S32(waypoint + 4u) * FEET_TO_METRES;
-	goal[2] = EF_F64(waypoint + 8u);
+	waypoint = EF_CURRENT_WAYPOINT(flight);
+	goal[0] = (double)waypoint->x * FEET_TO_METRES;
+	goal[1] = (double)waypoint->y * FEET_TO_METRES;
+	goal[2] = waypoint->height;
 	if (flight->mode == EF_MODE_IN_HANGAR)
 		return;
 
@@ -120,7 +120,7 @@ void move_flight_2ced4(int16_t index, double dt)
 	default:
 		if (flight->keep_schedule != 0u)
 			flight->speed =
-			    object_speed_from_clock(ef_guest_address(flight->position), ef_guest_address(goal), waypoint + 0x10u);
+			    object_speed_from_clock(ef_guest_address(flight->position), ef_guest_address(goal), ef_guest_address(waypoint->time));
 		else
 			flight->speed = EF_F64(TYPE_CRUISE_SPEED(flight->aircraft));
 		role = flight->mission;

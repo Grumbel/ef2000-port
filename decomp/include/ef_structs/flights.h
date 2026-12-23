@@ -158,20 +158,35 @@ EF_STATIC_ASSERT(ef_flight_attack_heading_off, offsetof(ef_flight_group, attack_
  * 16 bits. */
 #define EF_FLIGHT_MEMBER_IS(flight, n, unit) ((unit) >= 0 && (flight)->units[n] == (unit))
 
-/* A waypoint. The kinds are those of waypoint_finish.c. */
+/* Kinds of waypoints. The cockpit shows 3 to 7 as P, I, T, L and R. */
+enum {
+    EF_WAYPOINT_MOVE = 1,
+    EF_WAYPOINT_PATROL = 2,
+    EF_WAYPOINT_PATROL_LOOP = 3,
+    EF_WAYPOINT_INGRESS = 4,
+    EF_WAYPOINT_TARGET = 5,
+    EF_WAYPOINT_LAND = 6,
+    EF_WAYPOINT_REFUEL = 7
+};
+
 typedef struct EF_PACKED ef_waypoint {
     int32_t x;                        /* in map units of 8 feet */
     int32_t y;
     double height;                    /* metres, up is negative; 0 for none */
     int16_t time[3];                  /* hour, minute, second; -1 for none */
-    uint8_t reserved[2];
-    uint8_t kind;
+    int16_t time_ticks;               /* +0x16 */
+    uint8_t kind;                     /* EF_WAYPOINT_... */
 } ef_waypoint;
 
 EF_STATIC_ASSERT(waypoint_height_off, offsetof(ef_waypoint, height) == 8);
 EF_STATIC_ASSERT(waypoint_time_off, offsetof(ef_waypoint, time) == 0x10);
 EF_STATIC_ASSERT(waypoint_kind_off, offsetof(ef_waypoint, kind) == 0x18);
 EF_STATIC_ASSERT(waypoint_size, sizeof(ef_waypoint) == 25);
+
+/* Waypoint INDEX of FLIGHT, and the one it flies to now. */
+#define EF_WAYPOINT(flight, index) \
+    ((ef_waypoint *)ef_guest_memory_ptr((flight)->waypoints) + (index))
+#define EF_CURRENT_WAYPOINT(flight) EF_WAYPOINT(flight, (flight)->waypoint)
 
 /* A mission group: up to eight flights that carry out a mission together.
  * The table is at g_mission_groups. */

@@ -261,7 +261,7 @@ static void collect_watched_route(ef_addr32 object)
         x = (int16_t)((point[0] >> MAP_CELL_SHIFT) + MAP_LEFT);
         y = (int16_t)(MAP_CELLS - 1 - (point[1] >> MAP_CELL_SHIFT));
         active = EF_FLIGHT_GROUP(g_active_group);
-        append_spatial_slot(x, y, EF_U8(active->waypoints + (uint32_t)(i * 25) + 0x18u));
+        append_spatial_slot(x, y, EF_WAYPOINT(active, i)->kind);
     }
 }
 

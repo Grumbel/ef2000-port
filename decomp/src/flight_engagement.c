@@ -306,7 +306,7 @@ void check_waypoint_reached(uint32_t id, double scale)
 {
 	int32_t ib = (int32_t)(int16_t)id;
 	ef_flight_group *flight = EF_FLIGHT_GROUP(ib);
-	uint32_t k, tbl, kind;
+	uint32_t k, kind;
 	double pt[3], dist, h, hd, c;
 
 	if (flight->waypoints == 0u)
@@ -315,14 +315,12 @@ void check_waypoint_reached(uint32_t id, double scale)
 	if ((uint16_t)id == (uint16_t)g_active_group && g_player_lost == 0u && g_campaign_ended == 0u &&
 	    g_flight_world_active != 0u) {
 		flight = EF_FLIGHT_GROUP((int16_t)id);
-		if (EF_U8(flight->waypoints + k * 25u + 0x18u) == 5u)
+		if (EF_WAYPOINT(flight, k)->kind == EF_WAYPOINT_TARGET)
 			return;
 	}
 	flight = EF_FLIGHT_GROUP(ib);
-	tbl = flight->waypoints;
-	pt[0] = (double)(int32_t)EF_U32(tbl + k * 25u) * 2.4384;
-	tbl = flight->waypoints;
-	pt[1] = (double)(int32_t)EF_U32(tbl + k * 25u + 4u) * 2.4384;
+	pt[0] = (double)EF_WAYPOINT(flight, k)->x * 2.4384;
+	pt[1] = (double)EF_WAYPOINT(flight, k)->y * 2.4384;
 	pt[2] = 0.0;
 	dist = distance_2d_b415c(ef_guest_address(flight->position), ef_guest_address(pt));
 	flight = EF_FLIGHT_GROUP(ib);

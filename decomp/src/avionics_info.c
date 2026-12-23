@@ -7,7 +7,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define WAYPOINT_RECORD_SIZE  25
 #define WAYPOINT_INVALID      0xff
 #define RADAR_ALTITUDE_LIMIT  5000  /* above this the barometric altitude is shown */
 #define FINE_ALTITUDE_LIMIT   1000  /* barometric altitude above this rounds to 100 */
@@ -79,7 +78,7 @@ void get_standard_info_6460(void)
         wp = rec->waypoint;
         g_info_waypoint_num = wp;
         g_info_waypoint_value = EF_U32(g_waypoint_kind_values +
-            4u * EF_U8(rec->waypoints + (uint32_t)wp * WAYPOINT_RECORD_SIZE + 0x18));
+            4u * EF_WAYPOINT(rec, wp)->kind);
     }
     if (g_info_cockpit_mode != g_cockpit_mode) {
         g_info_cockpit_mode = g_cockpit_mode;

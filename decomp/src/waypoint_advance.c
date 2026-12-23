@@ -7,8 +7,7 @@
 #include "ef_mem.h"
 
 enum {
-    NO_FLIGHT = 0xff,
-    WAYPOINT_TARGET = 5
+    NO_FLIGHT = 0xff
 };
 
 #define DEFAULT_WAYPOINT_HEIGHT (-304.8) /* 1000 ft */
@@ -74,7 +73,7 @@ void advance_waypoint_8516c(int16_t index)
 
     flight = EF_FLIGHT_GROUP(index);
     waypoints = ef_guest_memory_ptr(flight->waypoints);
-    if (waypoints[previous + 1].kind != WAYPOINT_TARGET) {
+    if (waypoints[previous + 1].kind != EF_WAYPOINT_TARGET) {
         flight->keep_schedule = 0;
     } else {
         uint8_t has_time = waypoint_has_time(ef_guest_address(waypoints[previous].time));

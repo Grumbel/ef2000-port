@@ -28,7 +28,7 @@ static int can_start_attack_run(const ef_flight_group *group)
         if (group->mode == EF_MODE_STRIKE)
             return 0;
         points = ef_guest_memory_ptr(group->waypoints);
-        return points[group->waypoint].kind == 5;
+        return points[group->waypoint].kind == EF_WAYPOINT_TARGET;
     case EF_FLIGHT_MISSION_CLOSE_SUPPORT:
     case EF_FLIGHT_MISSION_BATTLEFIELD:
         return 1;

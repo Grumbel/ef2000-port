@@ -155,10 +155,6 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 	}
 }
 
-/* Waypoints: x, y as int32 in units of 8 ft and the kind at +0x18. */
-#define WAYPOINT(flight, index) ((flight)->waypoints + (uint32_t)((int32_t)(index) * 25))
-#define WAYPOINT_KIND 0x18u
-#define WAYPOINT_TARGET 5u
 #define FEET_8 EF_F64(0x001817dbu) /* 2.4384 */
 #define STRIKE_RANGE EF_F64(0x001817e3u) /* 20000.0 */
 
@@ -235,7 +231,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 	cell_x = EF_S16(record->target_points + POINT_CELL_X);
 	cell_z = EF_S16(record->target_points + POINT_CELL_Z);
 	waypoint = record->waypoint;
-	if (EF_U8(WAYPOINT(record, waypoint) + WAYPOINT_KIND) != WAYPOINT_TARGET) {
+	if (EF_WAYPOINT(record, waypoint)->kind != EF_WAYPOINT_TARGET) {
 		if (record->mode == STATE_INBOUND)
 			set_flight_mode((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
 		return;
@@ -248,15 +244,15 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 		return;
 
 	record = EF_FLIGHT_GROUP(flight);
-	point[0] = (double)EF_S32(WAYPOINT(record, waypoint)) * FEET_8;
-	point[1] = FEET_8 * (double)EF_S32(WAYPOINT(record, waypoint) + 4u);
+	point[0] = (double)EF_WAYPOINT(record, waypoint)->x * FEET_8;
+	point[1] = FEET_8 * (double)EF_WAYPOINT(record, waypoint)->y;
 	point[2] = 0.0;
 	if (distance_2d_b415c(ef_guest_address(record->position), ef_guest_address(point)) >= STRIKE_RANGE)
 		return;
 
 	if (EF_FLIGHT_GROUP(flight)->mode == STATE_INBOUND)
 		set_flight_mode((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
-	if (EF_U8(WAYPOINT(EF_FLIGHT_GROUP(flight), waypoint) + WAYPOINT_KIND) == WAYPOINT_TARGET)
+	if (EF_WAYPOINT(EF_FLIGHT_GROUP(flight), waypoint)->kind == EF_WAYPOINT_TARGET)
 		advance_waypoint_8516c((int16_t)flight);
 
 	base_x = CELL_CENTRE(cell_x);

@@ -91,7 +91,7 @@ void update_unit_2d488(int16_t n, double rate)
 		check_waypoint_reached((uint32_t)(int32_t)n, rate);
 		break;
 	case EF_MODE_IN_HANGAR:
-		if (EF_U8(unit->waypoints + (uint32_t)unit->waypoint * 25u + 0x18u) != 1)
+		if (EF_CURRENT_WAYPOINT(unit)->kind != EF_WAYPOINT_MOVE)
 			break;
 		if (waypoint_time_reached(n))
 			update_unit_90c0(n);

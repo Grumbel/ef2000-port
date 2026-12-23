@@ -57,7 +57,6 @@ uint8_t is_ahead_of_strike_flight(uint32_t flight)
 {
 	int32_t x = (int32_t)(int16_t)flight;
 	int32_t s = (int32_t)(int16_t)find_strike_flight(x);
-	uint32_t tab;
 	ef_flight_group *rx;
 	ef_flight_group *rs;
 	uint8_t cl, ch;
@@ -83,18 +82,14 @@ uint8_t is_ahead_of_strike_flight(uint32_t flight)
 		return 0u;
 	}
 	k = cl;
-	tab = rx->waypoints;
-	pt[0] = (double)(int32_t)EF_U32(tab + k * 25u) * 2.4384;
-	tab = rx->waypoints;
-	pt[1] = (double)(int32_t)EF_U32(tab + k * 25u + 4u) * 2.4384;
+	pt[0] = (double)EF_WAYPOINT(rx, k)->x * 2.4384;
+	pt[1] = (double)EF_WAYPOINT(rx, k)->y * 2.4384;
 	pt[2] = 0.0;
 	dx = distance_2d_b415c(ef_guest_address(rx->position), ef_guest_address(pt));
 	rs = EF_FLIGHT_GROUP(s);
 	k = rs->waypoint;
-	tab = rs->waypoints;
-	pt[0] = (double)(int32_t)EF_U32(tab + k * 25u) * 2.4384;
-	tab = rs->waypoints;
-	pt[1] = (double)(int32_t)EF_U32(tab + k * 25u + 4u) * 2.4384;
+	pt[0] = (double)EF_WAYPOINT(rs, k)->x * 2.4384;
+	pt[1] = (double)EF_WAYPOINT(rs, k)->y * 2.4384;
 	pt[2] = 0.0;
 	ds = distance_2d_b415c(ef_guest_address(rs->position), ef_guest_address(pt));
 	if (EF_FLIGHT_GROUP(x)->mission == EF_FLIGHT_MISSION_ESCORT) {
@@ -168,7 +163,7 @@ uint8_t flight_near_combat(uint32_t ax)
 	ef_flight_group *r = EF_FLIGHT_GROUP(cx);
 	uint8_t bl = 0u;
 	uint8_t al = r->mode;
-	uint32_t k, tab, other;
+	uint32_t k, other;
 	ef_flight_group *r2;
 	double pt[3], scale, d;
 
@@ -176,12 +171,10 @@ uint8_t flight_near_combat(uint32_t ax)
 		bl = 1u;
 	r = EF_FLIGHT_GROUP(cx);
 	k = r->waypoint;
-	tab = r->waypoints;
-	if (EF_U8(tab + k * 25u + 0x18u) == 5u) {
+	if (EF_WAYPOINT(r, k)->kind == EF_WAYPOINT_TARGET) {
 		scale = 2.4384;
-		pt[0] = (double)EF_S32(tab + k * 25u) * scale;
-		tab = r->waypoints;
-		pt[1] = (double)EF_S32(tab + k * 25u + 4u) * scale;
+		pt[0] = (double)EF_WAYPOINT(r, k)->x * scale;
+		pt[1] = (double)EF_WAYPOINT(r, k)->y * scale;
 		pt[2] = 0.0;
 		scale = 64890.0;
 		d = distance_2d_b415c(ef_guest_address(r->position), ef_guest_address(pt));

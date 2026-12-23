@@ -75,7 +75,7 @@ void assign_task_71fc(ef_addr32 from, ef_addr32 at)
     int32_t id = (int16_t)find_nearest_flight(ef_guest_address(b->position), a->side, 0xdu, 0xcu);
     uint32_t idw = (uint32_t)id;
     ef_flight_group *rec;
-    ef_addr32 task;
+    ef_waypoint *task;
     int16_t amount;
     if (id == 0xff)
         return;
@@ -88,15 +88,15 @@ void assign_task_71fc(ef_addr32 from, ef_addr32 at)
         if (distance_between_flights((int16_t)g_contact_player_flight, (int16_t)id) > lim)
             return;
     }
-    task = rec->waypoints;
-    EF_U8(task + 0x18u) = 1u;
-    EF_U16(rec->waypoints + 0x10u) = g_mission_hour;
-    EF_U16(rec->waypoints + 0x12u) = g_mission_minute;
-    EF_U16(rec->waypoints + 0x14u) = (uint16_t)(g_mission_second + 3u);
-    EF_U16(rec->waypoints + 0x16u) = EF_U16(0x00125842u);
+    task = EF_WAYPOINT(rec, 0);
+    task->kind = EF_WAYPOINT_MOVE;
+    EF_WAYPOINT(rec, 0)->time[0] = g_mission_hour;
+    EF_WAYPOINT(rec, 0)->time[1] = g_mission_minute;
+    EF_WAYPOINT(rec, 0)->time[2] = (uint16_t)(g_mission_second + 3u);
+    EF_WAYPOINT(rec, 0)->time_ticks = EF_U16(0x00125842u);
     amount = (int16_t)((((int16_t)(EF_U16(0x00121e82u) * 0x1eu)) + 3) * 0x32);
     advance_clock_ticks_407c4(
-        rec->waypoints + 0x10u, amount);
+        ef_guest_address(EF_WAYPOINT(rec, 0)->time), amount);
     rec->intercept_kind = EF_TARGET_FLIGHT;
     rec->intercept_target = (uint16_t)g_contact_player_flight;
     if (g_network_game == 0u || g_local_player == b->owner)
