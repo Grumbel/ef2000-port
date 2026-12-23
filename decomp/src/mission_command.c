@@ -87,7 +87,7 @@ static void run_initialized_mission(void)
 
     load_settings_39254();
     if (g_mission_ended) {
-        reset_engine_e4264();
+        stop_3d_engine();
         return;
     }
 
@@ -97,7 +97,7 @@ static void run_initialized_mission(void)
     set_mode_85cf8();
     rebuild_slot_mask_58028();
     register_handler_7a38c();
-    reset_loop_state_1d318();
+    reset_simulation();
     install_callback_53ecc();
     alloc_buffers_7b3c8();
     g_key_scancode = 0;
@@ -112,10 +112,10 @@ static void run_initialized_mission(void)
     }
 
     restore_page_point_hook();
-    reset_sound_state_7a454();
+    release_scenery();
     nop_54008();
-    reset_menu_80120();
-    reset_sound_state_984b4();
+    reset_flight_sounds();
+    stop_cd_music();
     deselect_sound_slot();
     if (g_ui_status_flag_c) {
         uint8_t slot = 2;
@@ -137,11 +137,11 @@ static void run_initialized_mission(void)
             finish_resource_file_e3444();
             g_mission_recording_open = 0;
         }
-        reset_engine_e4264();
-        init_pattern_display_e4188();
+        stop_3d_engine();
+        start_3d_engine();
         show_title_sequence_97dcc();
     }
-    reset_engine_e4264();
+    stop_3d_engine();
     if (!g_tactical_display_mode)
         switch_display_mode_d1e50(2);
     if (g_frontend_connection_mode == 1)
@@ -162,12 +162,12 @@ static void launch_mission(void)
     }
     g_quick_mission_flag = parse_int(quick_flag);
 
-    init_pattern_display_e4188();
-    reset_flight_state_54010();
+    start_3d_engine();
+    reset_flight_state();
     if (load_mission_init_52164())
         run_initialized_mission();
     else
-        reset_engine_e4264();
+        stop_3d_engine();
 }
 
 /* 0x3ea0c, 1425 bytes. EAX counts command words, EDX points to guest argv. */
@@ -214,13 +214,13 @@ void handle_mission_command(int32_t count, ef_addr32 args)
         g_mission_dispatch_context = g_default_mission_dispatch_context;
 
     if (g_command_enrol) {
-        check_data_files_284ec();
+        choose_save_slot();
     } else if (g_command_save_log) {
         write_save_header_285b8();
     } else if (g_command_read_log) {
         read_save_header_2863c();
     } else if (g_command_save_position) {
-        open_named_file_28744();
+        write_save_slot();
     } else if (g_command_save_training) {
         write_marker_file_286c0();
     } else if (g_command_gui) {
@@ -231,9 +231,9 @@ void handle_mission_command(int32_t count, ef_addr32 args)
         copy_string_9d749(GUEST_ADDRESS(g_config_file_name), EF_U32(args + sizeof(ef_addr32)));
     } else if (g_command_load_effects) {
         if (g_mode_input_enabled_b)
-            init_sound_bank_81230();
+            load_speech_samples();
         if (g_mode_input_enabled_a)
-            init_sound_bank_80058();
+            load_effect_samples();
     } else if (g_command_play_midi) {
         if (g_ui_status_flag_c)
             select_sound_slot_98050(0);

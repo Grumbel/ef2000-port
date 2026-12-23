@@ -26,7 +26,7 @@ static ef_addr32 page_history_state(ef_addr32 frame)
 /* 0xa0f84,1181 bytes. AX source, DX point, BX channel; preserves
  * ECX/ESI/EDI/EBP. Sole direct caller9f0fa advances its interpreter PC
  * in ESI before the call and consumes no return value. */
-void update_page_history_a0f84(uint32_t source_index, uint32_t point_index,
+void update_page_history(uint32_t source_index, uint32_t point_index,
                               uint32_t channel)
 {
     ef_page_history_frame storage;

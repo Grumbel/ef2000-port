@@ -63,7 +63,7 @@ void close_device_a3e04(void)
 /* 0xa3e50, 91 bytes. Issue a request through the callback and account for it. */
 void issue_request_a3e50(uint32_t request, uint16_t size, uint8_t flag)
 {
-    if (g_comms_initialize_flag_2 == 0 && check_count_a2900(size) != 0) {
+    if (g_comms_initialize_flag_2 == 0 && check_packet_size(size) != 0) {
         g_packets_sent = g_packets_sent + 1u;
         g_packets_sent_this_cycle = g_packets_sent_this_cycle + 1u;
         g_cycle_send_size = g_cycle_send_size + size;
@@ -74,7 +74,7 @@ void issue_request_a3e50(uint32_t request, uint16_t size, uint8_t flag)
 /* 0xa3eac, 96 bytes. Issue a request with a zero flag if the device is ready. */
 void issue_request_ready_a3eac(uint32_t request, uint16_t size)
 {
-    if (g_comms_initialize_flag_2 == 0 && require_device_ready_a292c() != 0 && check_count_a2900(size) != 0) {
+    if (g_comms_initialize_flag_2 == 0 && require_device_ready_a292c() != 0 && check_packet_size(size) != 0) {
         g_packets_sent = g_packets_sent + 1u;
         g_packets_sent_this_cycle = g_packets_sent_this_cycle + 1u;
         g_cycle_send_size = g_cycle_send_size + size;

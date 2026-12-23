@@ -53,7 +53,7 @@ uint32_t step_scene_script_975f0(ef_addr32 record)
 		} else {
 			g_view_scene_camera = 0;
 			g_view_snap_frames = 1;
-			init_bounds_d0b68(SCENE_VIEW_MATRIX);
+			set_identity_matrix(SCENE_VIEW_MATRIX);
 			update_scene_angle_first(SCENE_VIEW_MATRIX, 0xc000u);
 			update_scene_angle_second(SCENE_VIEW_MATRIX, 0xc001u);
 		}

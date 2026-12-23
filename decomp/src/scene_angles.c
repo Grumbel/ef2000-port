@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 /* 0x919d4, 245 bytes. Reset the scene angle state and install the default handlers. */
-void reset_scene_angle_state_919d4(void)
+void reset_scene_angle_state(void)
 {
     uint64_t pair;
 
@@ -29,7 +29,7 @@ void reset_scene_angle_state_919d4(void)
     g_scene_event_counters.count = 0;
     g_view_mode = 0x12;
     g_scene_refresh_pending = 0x12;
-    init_bounds_d0b68(0x0012dbecu);
+    set_identity_matrix(0x0012dbecu);
     EF_U16(0x00214490u) = 0xffff;
     g_view_snap_frames = 0;
     pair = guest_fn_d9b30_w();
@@ -128,7 +128,7 @@ void aim_scene_at_station_93060(void)
     }
     if (scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16) != 0)
         g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16);
-    update_chase_camera_9357c();
+    update_chase_camera();
 }
 
 /* 0x93e58, 234 bytes. Compute the scene angles from the stored vector (variant with heading latch). */
@@ -140,7 +140,7 @@ void init_scene_angles_93e58(void)
     g_view_distance = 0;
     g_view_offset[2] = 0;
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
-    init_bounds_d0b68(0x0012dbecu);
+    set_identity_matrix(0x0012dbecu);
     update_scene_angle_first(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214360u)));
     update_scene_angle_second(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x0021435cu)));
     update_scene_angle_third(0x0012dbecu, (uint16_t)(-(int32_t)EF_U16(0x00214364u)));
@@ -149,12 +149,12 @@ void init_scene_angles_93e58(void)
     g_scene_direction_changed = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
     EF_U16(0x0012dc80u) = 0x30;
     EF_U16(0x0012db9au) = EF_U16(0x00214360u);
-    update_offset_camera_93a8c();
+    update_offset_camera();
     request_scene_refresh();
 }
 
 /* 0x93f44, 185 bytes. Reset the angle record from the current limits and flag out-of-range limits. */
-void reset_angle_limits_93f44(void)
+void reset_angle_limits(void)
 {
     uint32_t limits[3];
     uint8_t flag;
@@ -173,7 +173,7 @@ void reset_angle_limits_93f44(void)
         flag = 0;
     g_scene_direction_changed = flag;
     EF_U16(0x0012dc80u) = 0x46;
-    update_offset_camera_93a8c();
+    update_offset_camera();
     request_scene_refresh();
 }
 
@@ -188,7 +188,7 @@ void init_scene_angles_94000(void)
     g_view_distance = 0;
     g_view_offset[2] = 0;
     guest_fn_d9ba0_w(EF_U32(0x00214358u), 3, 0x00214360u, 0x0021435cu, 0x00214364u, 0x00214368u);
-    init_bounds_d0b68(0x0012dbecu);
+    set_identity_matrix(0x0012dbecu);
     a = (uint16_t)(-(int32_t)EF_U16(0x00214360u));
     update_scene_angle_first(0x0012dbecu, a);
     b = (uint16_t)(-(int32_t)EF_U16(0x0021435cu));
@@ -198,12 +198,12 @@ void init_scene_angles_94000(void)
     y = (int32_t)EF_U32(0x00214360u);
     g_scene_direction_changed = ((x >= 0x258 && x <= 0xfde8) || (y >= 0x258 && y <= 0xfde8)) ? 1 : 0;
     EF_U16(0x0012dc80u) = 0x47;
-    update_offset_camera_93a8c();
+    update_offset_camera();
     request_scene_refresh();
 }
 
 /* 0x941e4, 229 bytes. Fold the view roll into the scene angles and request a refresh at the limits. */
-void update_scene_roll_941e4(void)
+void update_scene_roll(void)
 {
     uint16_t old_roll;
     int32_t roll;
@@ -228,7 +228,7 @@ void update_scene_roll_941e4(void)
         request_scene_refresh();
     if ((int16_t)EF_U16(0x0012db9au) <= 0 && EF_S16(0x0012db9au) > -0xa0)
         request_scene_refresh();
-    update_offset_camera_93a8c();
+    update_offset_camera();
 }
 
 /* 0x944f4, 135 bytes. Latch the camera position and place the scene with the negated view angles. */

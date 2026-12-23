@@ -11,8 +11,12 @@
 #include "ef_native_menu.h"
 #endif
 
-/* 0x284ec, 204 bytes. Startup of the data-file check: initialise the subsystems (0xd65e8, 0xc3980, 0xc34cc with 0x18235c, 0xc39ac, 0xc3888, 0xdc250, 0xde580 on 0x425c8c), then ask 0x27d18 about the request record {0x125200, word 2, dword 0}. If it answers 1 run 0x28224(1) and, for a nonnegative result, format it into 0x125208 with 0x1822ec; a negative result r runs 0x283c8 and formats -r - 1; then open the named file (0x287bc). Otherwise run 0x283c8, ask 0x28224(0), format its result likewise and use 0x28744. Finally release 0x425c8c with 0xde648. */
-void check_data_files_284ec(void)
+/* 0x284ec, 204 bytes. Choose a pilot at the start: over the picture
+ * com_blk3.lbm ask what to do (0x27d18). Answer 1 picks a save slot and
+ * loads it, asking for a pilot's names when it is empty; any other answer
+ * asks for the names first and saves them in the chosen slot. The file is
+ * "tfxsav" with the slot's number. */
+void choose_save_slot(void)
 {
     uint8_t req[16];
     int16_t answer;
@@ -35,18 +39,18 @@ void check_data_files_284ec(void)
     if (answer == 1) {
         r = scan_save_slots_28224(1u);
         if (r < 0) {
-            check_data_file_283c8();
+            ask_pilot_names();
             r = (int16_t)(-r - 1);
         }
         guest_sprintf_a4342(0x00125208u, 0x001822ecu, (uint32_t)(int32_t)r);
-        open_named_file_287bc();
+        load_save_slot();
     } else {
-        check_data_file_283c8();
+        ask_pilot_names();
         r = scan_save_slots_28224(0u);
         if (r < 0)
             r = (int16_t)(-r - 1);
         guest_sprintf_a4342(0x00125208u, 0x001822ecu, (uint32_t)(int32_t)r);
-        open_named_file_28744();
+        write_save_slot();
     }
     fade_palette_out_de648(0x00425c8cu);
 }
@@ -69,8 +73,10 @@ void write_marker_file_286c0(void)
     }
 }
 
-/* 0x28744, 119 bytes. Sibling of 0x287bc: build the same file name, open it with 0xa7948, run 0xab324 with mode 2 and close the handle. */
-void open_named_file_28744(void)
+/* 0x28744, 119 bytes. Create the save file named at 0x125208, in the
+ * directory of the variable DID or the current one, and save the script
+ * state to it. */
+void write_save_slot(void)
 {
     uint8_t name[0x98];
     int32_t handle;
@@ -105,7 +111,7 @@ void load_text_file_510d0(void)
         guest_callptr1_x(g_gui_error_hook, 0x0018519cu);
     if ((load_file_unpacked_b3c04((uint32_t)(uintptr_t)path, g_mission_file_block) & 0xffu) == 0u)
         guest_callptr_eaxedx_x(g_resource_load_hook, (uint32_t)(uintptr_t)path, g_mission_file_block);
-    reset_text_50c70();
+    rewind_script_text();
 }
 
 /* 0xa2a90, 331 bytes. Formats "<name><sep><value><end>" into a 96-byte host buffer and writes it to the handle at 0x136df8. type: 1 byte hex, 2 word hex, 3 byte enum looked up in table (pairs of name pointer and value; terminated by an empty name), 4 literal string, 5 word hex. */
@@ -238,11 +244,11 @@ void open_resource_by_name_ad440(ef_addr32 name, ef_addr32 out)
     (void)strcat_9ca57(p, 0x0018dc8cu);
     (void)strcat_9ca57(p, name);
     if (EF_U8(0x0015f930u) == 0u)
-        init_pattern_display_e4188();
+        start_3d_engine();
     h = activate_object_3cb2c(p);
     EF_U32(out) = h;
     if (EF_U8(0x0015f930u) == 0u)
-        reset_engine_e4264();
+        stop_3d_engine();
 }
 
 /* 0xc8e58, 224 bytes. When a data-set name is present (byte 0x41f5f0), build the two paths prefix+name+suffix (0x18eee0/0x18eeec, loaded into 0x425c8c, and 0x18ef1c/0x18ef24, loaded into 0x433f34) through the loader pointer at 0x132ab8, reporting a failure through the pointer at 0x132a74; on success of the second load set dword 0x433f30 to 1, rebuild the remap table and clear dword 0x160000. Finally call 0xe9a24(0x2d0, 0x425cbc, 0x419600). */
@@ -369,8 +375,10 @@ void read_save_header_2863c(void)
     close_handle_a7990(handle);
 }
 
-/* 0x287bc, 114 bytes. Build a file name from a format (one of two, chosen by 0x15ee9a), open it, and if that succeeds run 0xab47c and close the handle. */
-void open_named_file_287bc(void)
+/* 0x287bc, 114 bytes. Open the save file named at 0x125208, in the directory
+ * of the variable DID or the current one, and restore the script state from
+ * it. */
+void load_save_slot(void)
 {
     uint8_t name[0x98];
     int32_t handle;

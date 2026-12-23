@@ -76,7 +76,7 @@ void select_next_target_65a88(void)
 #define HI(a) (((int32_t)EF_U32(a)) >> 16)
 
 /* 0x6bee8: update the player's target/lock slot (+0x146) and copy the target's state. */
-void update_ai_target_6bee8(void)
+void update_ai_target(void)
 {
 	ef_addr32 P = g_current_object;
 	ef_addr32 obj;
@@ -325,7 +325,7 @@ void release_object_74584(int16_t id)
 }
 
 /* 0x65960, 202 bytes. Reset the target-tracking state. */
-void reset_target_state_65960(void)
+void reset_target_state(void)
 {
     int32_t owner;
 

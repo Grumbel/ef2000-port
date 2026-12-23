@@ -353,8 +353,9 @@ void reset_pair_counter(void)
     write_word(0x001f891cu, 0);
 }
 
-/* 0x557e8, 117 bytes. */
-void update_view_557e8(void)
+/* 0x557e8, 117 bytes. On a client whose round is not yet over, give up the
+ * unit, tell the others and wait for the end of the round. */
+void finish_client_round(void)
 {
     if (g_local_player != 0 && g_round_finish_pending == 0 && g_message_filter == 0) {
         uint32_t player;

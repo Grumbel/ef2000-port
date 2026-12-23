@@ -48,7 +48,7 @@ static void show_value(ef_addr32 dialog, ef_addr32 widget, char *text)
  * flight times at g_route_speed knots are stored as floats, then
  * 0x4f0d4 runs and the mp_wp_set dialog shows the distance, speed and
  * time. EAX is clobbered. */
-void update_route_summary_4ec70(void)
+void update_route_summary(void)
 {
     uint32_t total = 0;
     uint32_t target = 0;

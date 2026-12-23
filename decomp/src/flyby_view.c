@@ -101,7 +101,7 @@ static void trail_target(void)
  * trail offset towards the rotated trail matrix scaled by the trail
  * height, put the subject at the target plus that offset (kept above the
  * ground metric) and pass the trail angles and the fine position on. */
-void update_flyby_view_95020(void)
+void update_flyby_view(void)
 {
 	if (g_flyby_target == 0u)
 		look_at_subject();

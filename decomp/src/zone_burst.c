@@ -117,8 +117,9 @@ void clear_dwords_19bb38(void)
     g_grid_node_tail = 0;
 }
 
-/* 0x2a720, 113 bytes. Reset counters and link the twenty 22-byte entries at 0x19b980. */
-void init_entries_2a720(void)
+/* 0x2a720, 113 bytes. Empty the flak burst list and link its twenty 22-byte
+ * entries into the free list, with the page "fx_flak" when enabled. */
+void init_flak_bursts(void)
 {
     int16_t i;
     g_burst_origin_x = 0;
@@ -135,8 +136,9 @@ void init_entries_2a720(void)
     }
 }
 
-/* 0x2a7ac, 74 bytes. As 0x2a720 but for string EAX into the word at +8+2*EDX. */
-void init_entries_2a7ac(ef_addr32 text, uint32_t slot)
+/* 0x2a7ac, 74 bytes. Load the page TEXT into page word SLOT of all twenty
+ * flak bursts and link them into the free list again. */
+void load_flak_burst_page(ef_addr32 text, uint32_t slot)
 {
     int16_t i;
     for (i = 0; i < 0x14; ++i) {

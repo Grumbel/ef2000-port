@@ -71,7 +71,7 @@ void append_entry_and_children_a499c(uint32_t id)
             insert_ordered_id_a48ac(i & 0xffffu, id);
     }
     if ((EF_U8(rec + 0x3bu) & 2u) == 0u)
-        update_entities_a5a68();
+        restack_flagged_windows();
 }
 
 /* 0xa4b80, 259 bytes. Close the widget ID (AX; valid 1..word 0x41eed8 in the pointer table 0x41edfc, only when flag 4 of its byte +0x3b is set): remove it with its children (0xa4a94), run its close hook (dword +0xbd, called with the widget in EAX and EDX), and for widgets whose byte +0xc1 is 1 find it in the open-stack words at 0x41ed84 (count word 0x41eed6), close every later entry and truncate the stack to it; an empty stack clears byte 0x41f2e0. Finally redraw (0xa6038). */
@@ -119,7 +119,7 @@ void resize_widget_a520c(ef_addr32 obj, uint32_t dx, uint32_t bx, uint32_t cl)
 	EF_U16(obj + 0x45u) = (uint16_t)(w > 0 ? (int32_t)w : 0);
 	EF_U16(obj + 0x47u) = (uint16_t)(h > 0 ? (int32_t)h : 0);
 	limit_widget_size_a5070(obj);
-	update_widget_extent_a558c(obj);
+	limit_scroll_offset(obj);
 	if ((EF_U8(obj + 0x3au) & 0x10u) == 0u) {
 		if ((uint8_t)cl == 0u) {
 			ox = (int16_t)EF_U16(obj + 0x41u);
@@ -141,14 +141,14 @@ void resize_widget_a520c(ef_addr32 obj, uint32_t dx, uint32_t bx, uint32_t cl)
 				move_widget_a5484(obj, (int16_t)EF_U16(obj + 0x41u), (int16_t)((uint16_t)g_video_height - EF_U16(obj + 0x47u)));
 		}
 	}
-	update_widget_child_a51dc(obj);
+	place_window_close_icon(obj);
 	layout_window_scrollbars_a5764(obj);
 	walk_children_a66a0(obj);
 	redraw_entries_a6038();
 }
 
 /* 0xa558c, 292 bytes. Recompute the scroll extent words of widget OBJ (EAX) along both axes. Horizontally N = word +0x45 + word +0x69 - word +0x61 - word +0x63 is compared with the visible size word +0x65 scaled by the double +0x9f; when N exceeds it the word +0x69 becomes trunc(size * scale - word +0x45 + word +0x63 + word +0x61) (0x9d72c). Vertically the same is done with words +0x47, +0x6b, +0x5d, +0x5f and +0x67 for word +0x6b. Both result words are clamped to non-negative values. */
-void update_widget_extent_a558c(ef_addr32 obj)
+void limit_scroll_offset(ef_addr32 obj)
 {
 	int32_t n, w;
 	double p, scale;
@@ -214,7 +214,7 @@ void draw_widget_a5b70(ef_addr32 w)
         guest_callptr_eax_x(EF_U32(w + 0xb1u), w);
         g_ui_state_byte_41f2e5 = 0u;
         g_gui_window = 0u;
-        init_view_corners_c9ecc();
+        set_whole_screen_clip();
     }
 }
 
@@ -308,7 +308,7 @@ void redraw_widget_a60a8(uint32_t obj)
     guest_callptr_eax_ret_x(EF_U32(obj + 0xb5u), obj);
     g_gui_window = 0u;
     g_ui_state_byte_41f2e5 = 0u;
-    init_view_corners_c9ecc();
+    set_whole_screen_clip();
     saved = g_gui_direct_draw;
     g_gui_direct_draw = 1u;
     tidy_chain_a7204(obj);
@@ -396,7 +396,7 @@ void remove_entry_and_children_a4a94(uint32_t id)
 
 /* 0xa51dc, 48 bytes. For widgets with flag 1, look up the child with 0xa78bc
  * (name 0x18cff8) and set its word +4 to word +0x45 (minus 0x44 with flag 0x40). */
-void update_widget_child_a51dc(ef_addr32 widget)
+void place_window_close_icon(ef_addr32 widget)
 {
     if (EF_U8(widget + 0x3au) & 1u) {
         ef_addr32 child = guest_select_dialog_widget(widget, 0x0018cff8u);

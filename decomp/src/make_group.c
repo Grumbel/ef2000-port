@@ -170,7 +170,7 @@ uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int
 	EF_U32(group + GR_Z) = (uint32_t)(z >> 8);
 	EF_U16(group + GR_HEADING) = (uint16_t)heading;
 	EF_U16(group + GR_FLIGHT2) = (uint16_t)flight;
-	init_bounds_d0b68(ef_guest_address(m));
+	set_identity_matrix(ef_guest_address(m));
 	update_scene_angle_first(ef_guest_address(m), (uint16_t)-heading);
 
 	prev = 0;

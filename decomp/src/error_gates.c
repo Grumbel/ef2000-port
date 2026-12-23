@@ -19,9 +19,9 @@ uint8_t require_device_ready_a292c(void)
     return 1u;
 }
 
-/* 0xeb35c, 24 bytes. No inputs; EAX scratch, six preserved registers,
- * plain RET. Callers dc250/dc281 check before page callbacks. */
-void check_error_flag_eb35c(void)
+/* 0xeb35c, 24 bytes. Report the stored error, if there is one, through the
+ * error hook. */
+void report_pending_error(void)
 {
     if (g_stored_error_pending != 0u)
         guest_callptr1_x(g_gui_error_hook, 0x00160796u);

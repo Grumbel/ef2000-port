@@ -11,16 +11,16 @@
  * object links, colour tables, limits and angle tables - then the scalar
  * defaults of the mission/HUD state; the mode limits and the 0xff pair probe
  * run last. */
-void init_game_state_58d64(void)
+void init_flight_game_state(void)
 {
 	int16_t i;
 	int theatre;
 
 	reset_dialog_latches();
 	reset_object_link_controls();
-	reset_colour_tables_767f4();
+	reset_colour_tables();
 	set_limit_768fc();
-	init_angle_tables_3bd50();
+	init_ladder_marker_tables();
 	draw_label_entries_150d4();
 	g_cockpit_panel_x = 0;
 	g_cockpit_panel_y = 0x1c;
@@ -78,7 +78,7 @@ void init_game_state_58d64(void)
  * the 0xff owner) and is not flagged 4.  For the local object it also resets
  * the working state and updates the per-side counters; then it snapshots the
  * object position, clears its link words and notifies the remote side. */
-void reset_object_position_8cd78(int16_t id)
+void reset_object_position(int16_t id)
 {
 	uint32_t obj;
 	int32_t x, y, z;
@@ -95,7 +95,7 @@ void reset_object_position_8cd78(int16_t id)
 		uint32_t side;
 
 		g_flight_frozen = 1;
-		reset_working_state_e76c8();
+		clear_flight_model_state();
 		side = g_local_player;
 		g_right_engine_running = 0;
 		g_left_engine_running = 0;
@@ -122,7 +122,7 @@ void reset_object_position_8cd78(int16_t id)
 	EF_U32(0x001a3609u) = (uint32_t)x;
 	EF_U32(0x001a360du) = (uint32_t)y;
 	EF_U32(0x001a3611u) = (uint32_t)z;
-	update_view_sound_7ef14();
+	update_view_sound();
 	guest_fn_106b0_x(0xffffffffu, (uint32_t)x, (uint32_t)y, (uint32_t)z, 0);
 	send_or_defer_748f4(id, 0, 0, 100);
 	if (EF_U8(obj + 0x22fu) != 0)
@@ -130,7 +130,7 @@ void reset_object_position_8cd78(int16_t id)
 }
 
 /* 0x54010, 191 bytes. Reset the flight-control state words and floats. */
-void reset_flight_state_54010(void)
+void reset_flight_state(void)
 {
     g_flight_exited_early = 0;
     EF_U16(0x00127d34u) = 1;

@@ -394,7 +394,7 @@ void refresh_frame_tables_54110(void)
     cycle_frame_54210();
     tick_cycle_list_54274();
     step_sequence_54328();
-    update_records_5437c();
+    update_reference_records();
 }
 
 /* 0x54328, 82 bytes. */

@@ -7,8 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x7a4a4, 106 bytes. Allocate the status text buffer, copying the description when enabled. */
-void init_status_text_7a4a4(void)
+/* 0x7a4a4, 106 bytes. Load the mission text into the arena: the file "dat"
+ * in a quick mission, else reserve 0x4000 bytes. */
+void load_mission_text(void)
 {
     if ((uint32_t)g_quick_mission_flag != 0) {
         ef_addr32 text = build_status_description(0x00187ba8u);

@@ -103,7 +103,7 @@ void move_flight_2ced4(int16_t index, double dt)
 		set_flight_mode((uint32_t)(int32_t)index, EF_MODE_TAKE_OFF);
 		break;
 	case EF_MODE_REFUEL:
-		reset_page_record_2ce18((uint32_t)(int32_t)index);
+		refuel_flight((uint32_t)(int32_t)index);
 		set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
 	}

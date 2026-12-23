@@ -18,7 +18,7 @@
  * camera (relative pitch within a quarter turn), close a pending menu
  * prompt (0x198408). At more than 0x190 distance, also record a fly-by
  * event and set up the hand-over bounds (0x12dba8..). */
-void update_flyby_camera_94d08(void)
+void update_flyby_camera(void)
 {
     int16_t angles[2];
     int32_t target[3];
@@ -67,7 +67,7 @@ void update_flyby_camera_94d08(void)
             g_eye_offset[0] = (EF_S32(CAMERA_X) - EF_S32(object)) << 8;
             g_eye_offset[1] = (g_flyby_camera_y - EF_S32(object + 4u)) << 8;
             g_eye_offset[2] = (g_flyby_camera_z - EF_S32(object + 8u)) << 8;
-            init_bounds_d0b68(0x0012dbecu);
+            set_identity_matrix(0x0012dbecu);
             g_view_distance = 0xf;
         }
     }

@@ -138,7 +138,7 @@ uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode
 		g_pursuit_vertical_angle = g_pursuit_vertical_angle + 6.2831853072;
 	g_pursuit_relative_turn = wrap_angle_b42f0(g_pursuit_relative_turn);
 	g_pursuit_turn_rate = (g_pursuit_relative_turn - *(double *)old_heading) / g_ai_frame_seconds;
-	update_threat_value_24074((uint32_t)(int32_t)(int16_t)source, (uint32_t)(int32_t)(int16_t)target);
+	update_threat_value((uint32_t)(int32_t)(int16_t)source, (uint32_t)(int32_t)(int16_t)target);
 	EF_F64(src + OBJECT_BEARING) = g_tactical_target_angle * 180.0 * 0.3183098861827565;
 	return 1;
 }

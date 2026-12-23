@@ -126,7 +126,7 @@ void draw_symbol_line(int16_t colour, int16_t x0, int16_t y0, int16_t x1, int16_
 /* 0x83b38, 22 bytes. Undo the zoom of 0x83b50. */
 void restore_designator_zoom(void)
 {
-    update_view_scale_dc314();
+    use_default_view_scale();
     g_view_scale_shift = g_saved_view_scale_shift;
 }
 
@@ -392,8 +392,10 @@ uint8_t advance_state_8461c(void)
     return 0;
 }
 
-/* 0x846c8, 190 bytes. Reset a unit record to its idle state and rebuild the draw defaults. */
-void reset_unit_view_846c8(ef_addr32 unit)
+/* 0x846c8, 190 bytes. Reset the designator's view UNIT: keep its position,
+ * clear its zoom and flags, and set the box of the designator back to the
+ * middle of the screen at the first scale. */
+void reset_designator_view(ef_addr32 unit)
 {
     uint8_t shift;
 

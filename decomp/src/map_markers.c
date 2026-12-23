@@ -217,8 +217,10 @@ void draw_unit_icons_44f68(uint32_t a, ef_addr32 head)
 	}
 }
 
-/* 0x45574, 285 bytes. Run the enabled stages of the cockpit update for the view object A (EAX) with the secondary values S (EDX) and B (EBX): nothing happens unless one of the words 0x126554/56/58 is set; then each stage word (0x126560, 62, 64, 66, 5e, 5a, 5c) enables its group of 0x43xxx/0x44xxx/0x45xxx routines. */
-void update_view_stages_45574(uint32_t a, uint32_t s, uint32_t b)
+/* 0x45574, 285 bytes. Draw the enabled layers of the campaign map into
+ * widget A, with the sizes S and B, when at least one side is shown: one
+ * switch word (0x12655a..0x126566) for each group of draw routines. */
+void draw_map_layers(uint32_t a, uint32_t s, uint32_t b)
 {
     if ((uint16_t)g_map_show_nato == 0u && (uint16_t)g_map_show_russian == 0u && (uint16_t)g_map_show_neutral == 0u)
         return;
@@ -287,8 +289,9 @@ int32_t hit_test_markers_45a54(uint32_t x, uint32_t y)
     return result;
 }
 
-/* 0x413b0, 68 bytes. */
-void init_screen_413b0(void)
+/* 0x413b0, 68 bytes. Load the map sprites "superspr.lbm" (640 x 480),
+ * allocating their sheet the first time. */
+void load_map_sprites(void)
 {
     if (g_map_sprite_sheet == 0) {
         uint32_t handle = take_pool_block_b3db0(0x4b000u);

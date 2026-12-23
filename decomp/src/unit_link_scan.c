@@ -34,7 +34,7 @@ static void start_unit_link_scan(ef_unit_link_scan *unit, int16_t index)
     unit->candidate = (int16_t)next_unit_6a148((uint32_t)(int32_t)unit->candidate);
     player = ef_guest_memory_ptr(g_current_object);
     range = (int32_t)(g_unit_link_ranges[player->class_code].range * 1000u);
-    unit->phase = check_unit_link_candidate_73210(index, unit->candidate, (double)range,
+    unit->phase = is_radar_contact(index, unit->candidate, (double)range,
                                                   0.0, 0.0, 0.5235987756, 1.0471975512,
                                                   unit->link_mode);
 }
@@ -82,8 +82,13 @@ void scan_unit_contact_links_73500(int16_t index)
     }
 }
 
-/* 0x73210, 749 bytes. Check whether a unit qualifies as a contact. */
-uint8_t check_unit_link_candidate_73210(int16_t source, int16_t target, double range,
+/* 0x73210, 749 bytes. Whether unit TARGET is a contact for SOURCE: within
+ * the azimuth and elevation limits around the given direction, in range and
+ * in the line of sight. A computer pilot with throttled checks looks only
+ * now and then. MODE 1 is the radar: its RANGE is scaled by the fourth root
+ * of the target class's factor, and a target above the source that keeps its
+ * distance is not seen. Otherwise the range of the source's class counts. */
+uint8_t is_radar_contact(int16_t source, int16_t target, double range,
                                         double azimuth, double elevation, double azimuth_limit,
                                         double elevation_limit, uint32_t mode)
 {

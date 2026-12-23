@@ -45,8 +45,9 @@ void blend_palette_758c0(uint16_t factor, ef_addr32 source, ef_addr32 dest, uint
     }
 }
 
-/* 0x7597c, 58 bytes. */
-void reset_selection_7597c(void)
+/* 0x7597c, 58 bytes. Forget the palette state last shown, so that the next
+ * frame sets it again. */
+void force_palette_update(void)
 {
     g_palette_selected_bank = 0xffffffffu;
     g_palette_last_position = 0xffffffffu;

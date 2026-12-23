@@ -7,8 +7,9 @@
 
 /* Table initialisers. */
 
-/* 0x80d8c, 107 bytes. Allocate the 0xaf0-byte record pool, fill the 16-bit slot of each of its 200 14-byte records from a lookup on text, and run the name-entry init. */
-void init_record_pool_80d8c(ef_addr32 text)
+/* 0x80d8c, 107 bytes. Take the pool of 200 14-byte records from the arena,
+ * load the page TEXT for each and prepare the 256 trail entries. */
+void init_smoke_trail_pool(ef_addr32 text)
 {
     uint32_t pool = arena_take_e29e8(0xaf0u);
     int32_t i;
@@ -19,7 +20,7 @@ void init_record_pool_80d8c(ef_addr32 text)
     g_placed_pages_empty = 1u;
     for (i = 0; i < 200; i++)
         EF_U16(g_placed_pages + (uint32_t)i * 14u + 0xcu) = (uint16_t)load_page(text);
-    init_name_entries_80a18();
+    init_smoke_trail_entries();
     EF_U32(0x00132adcu) = 0x00080f88u; /* EDX survives the call */
 }
 

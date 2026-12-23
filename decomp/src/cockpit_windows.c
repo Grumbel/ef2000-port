@@ -350,7 +350,7 @@ void render_table_entry_63d5c(uint32_t ax)
 			loc4 = g_player_height;
 			loc8 = g_player_y;
 		}
-		reset_view_c4105();
+		begin_render_queue();
 		set_view_origin_dc21c((uint32_t)(y + hw), (uint32_t)(x + hz), (uint32_t)y, (uint32_t)x);
 		guest_fn_dc71b_x((uint32_t)y, (uint32_t)(y + hw), (uint32_t)(y - hw), (uint32_t)(x + hz), (uint32_t)(x - hz));
 		head = (int32_t)g_follow_target;
@@ -392,7 +392,7 @@ void render_table_entry_63d5c(uint32_t ax)
 		}
 		draw_nearby_entries_87fe4();
 		guest_fn_c4167_x();
-		update_view_scale_dc314();
+		use_default_view_scale();
 	}
 	if (EF_U8(t + 9u) == 2u)
 		label_box_5fc80((uint32_t)idx);
@@ -463,8 +463,8 @@ void refresh_all_runtime_slots(void)
     }
 }
 
-/* 0x1f960, 50 bytes. Reset the scroll state. */
-void reset_scroll_state_1f960(void)
+/* 0x1f960, 50 bytes. Reset the scrolling text: cursor, position and queue. */
+void reset_scrolling_text(void)
 {
     highlight_widget_22e98(2);
     g_scroll_text_cursor = 0;

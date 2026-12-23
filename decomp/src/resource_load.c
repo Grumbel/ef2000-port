@@ -232,8 +232,9 @@ uint32_t tree_find_or_insert_de7d0(uint32_t text)
     return 0xffffffffu;
 }
 
-/* 0xe3b7c, 158 bytes. Check a data file: open NAME, read a 2-byte header into 0x15f900 and a 4-byte length, and succeed (1) only when the length equals the file size (0xa7ae0) and the header word is nonzero. The handle is always closed. */
-uint8_t check_data_file_e3b7c(uint32_t name)
+/* 0xe3b7c, 158 bytes. Whether NAME is a complete data file: a nonzero word,
+ * which goes to 0x15f900, and a dword that equals the file's size. */
+uint8_t is_valid_data_file(uint32_t name)
 {
     int32_t h = open_slot_a7900(name);
     uint32_t len;

@@ -98,8 +98,9 @@ void gc_set_campaign_difficulty_40f9c(void)
     }
 }
 
-/* 0x40e20, 47 bytes. Copy the 12-byte record at 0x184358 to 0x41f30c, set the pending name to 0x184364, clear the word at 0x41eeda and store 1 at 0x137992. */
-void reset_name_record_40e20(void)
+/* 0x40e20, 47 bytes. Start setting up a conflict: open the dialog "camp" of
+ * conflict.cg and set g_campaign_conflict. */
+void start_conflict_dialog(void)
 {
     EF_U32(0x0041f30cu) = EF_U32(0x00184358u);
     EF_U32(0x0041f310u) = EF_U32(0x0018435cu);

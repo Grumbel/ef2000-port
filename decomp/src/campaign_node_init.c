@@ -59,7 +59,7 @@ static void load_campaign_node_files(uint8_t load_profile)
 
 static void init_campaign_grid(void)
 {
-    init_nodes_from_grids_caa28(GUEST_ADDRESS(g_campaign_targets.head),
+    init_ground_nodes(GUEST_ADDRESS(g_campaign_targets.head),
                                 GUEST_ADDRESS(g_campaign_grid_template),
                                 GUEST_ADDRESS(g_campaign_territory));
 }
@@ -95,7 +95,7 @@ static void claim_campaign_cells(uint8_t group)
 
 static void update_campaign_port_groups(void)
 {
-    update_group_weights_cbff0(GUEST_ADDRESS(g_campaign_ports.head),
+    update_group_weights(GUEST_ADDRESS(g_campaign_ports.head),
                                GUEST_ADDRESS(g_campaign_sides.head));
     classify_entries_b059c(GUEST_ADDRESS(g_campaign_ports.head),
                            GUEST_ADDRESS(g_campaign_sides.head),
@@ -133,7 +133,7 @@ static void initialize_conflict_nodes(void)
     build_campaign_ports();
     claim_campaign_cells(1);
     rebuild_defence_sites();
-    update_group_weights_cbff0(GUEST_ADDRESS(g_campaign_ports.head),
+    update_group_weights(GUEST_ADDRESS(g_campaign_ports.head),
                                GUEST_ADDRESS(g_campaign_sides.head));
     copy_ids_of_colocated_records_be3f4(GUEST_ADDRESS(g_campaign_mobiles.head),
                                        GUEST_ADDRESS(g_campaign_ports.head));

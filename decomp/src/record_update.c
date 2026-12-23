@@ -5,9 +5,9 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-/* 0x9a624,213 bytes. No inputs, six registers preserved, EAX scratch,
- * plain RET. Sole caller 98bf1 discards EAX. */
-void update_records_9a624(void)
+/* 0x9a624, 213 bytes. Count every combat result of the player's side as a
+ * ground kill, an air kill or an event and add up the totals. */
+void count_combat_results(void)
 {
     uint32_t index = 0u;
     ef_addr32 rec;
@@ -65,7 +65,7 @@ uint32_t open_directplay_settings_98bec(void)
     uint32_t row, category;
 
     clear_dead_object_tallies();
-    update_records_9a624();
+    count_combat_results();
     root = find_named_or_abort_a46cc(ef_guest_address(g_dead_object_tally_dialog));
     for (row = 0u; row < 4u; ++row) {
         for (category = 0u; category < 3u; ++category) {

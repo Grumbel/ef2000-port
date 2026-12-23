@@ -211,11 +211,11 @@ void step_ai_flight_6b6c8(int16_t index)
 			prepare_ai_limits_6bd88();
 			follow_group_state_6c3d0();
 			run_ai_state_6c488();
-			update_lift_and_drag_6c92c();
+			update_lift_and_drag();
 			if (EF_U8(TYPE(EF_U8(g_current_object + OBJ_CLASS)) + TYPE_ENGINE_MODEL) == 1u)
-				update_hover_speed_6cc5c();
+				update_hover_speed();
 			else
-				update_jet_speed_6cf00();
+				update_jet_speed();
 		}
 	}
 	integrate_ai_attitude_71cb8();

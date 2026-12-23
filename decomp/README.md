@@ -90,7 +90,7 @@ translated guest offsets with synthetic data. This does not make the whole
 archive safe to invoke: remaining 32-bit callback pointers and guest function
 bindings must be adapted for a 64-bit Linux process.
 The optional `--probe-arena` attempts the first recovered game-owned startup
-call, `init_arena_e29a0`, and its `reset_buffer_e2a1c` callee, with a bounded
+call, `init_arena_e29a0`, and its `clear_arena` callee, with a bounded
 host allocator and the minimum required Watcom/X-32 service bindings. A
 synthetic execution test verifies the game globals, 0xe2a50 cleanup hook and
 zeroed arena. This is a startup **probe**, not a verified reproduction of the
@@ -388,7 +388,7 @@ confirmed additional entry points (4,290 tracked); 3,216 marked `compiles`,
 251 `drafted`, 11 `spliced`, 7 `blocked`, 9 `compiles-bad`, and 20 `verified`.
 The verified OpenWatcom OMF replacements are
 `to_lower_ascii`, `to_upper_ascii`, `encode_runtime_segment_offset`,
-`read_runtime_slot_flag`, `initialize_runtime_probe_latch`, `init_bounds_d0b68`,
+`read_runtime_slot_flag`, `initialize_runtime_probe_latch`, `set_identity_matrix`,
 `sync_flag_12ec8`, `reset_unit_counter`, `set_runtime_phase_five`,
 `store_runtime_control_word`, `initialize_mode_limits`,
 `copy_active_buffer_pointer`, `set_control_mode_a`, `set_control_mode_b`,
@@ -475,7 +475,7 @@ fade/no-fade cleanup; rendering, hit testing and device inputs remain adapters.
 
 Batch 113 adds `copy_record9_d0858` as a spliced, unverified OpenWatcom candidate: function differential passes, but the deterministic cockpit replay has a selected BSS hash mismatch. `latch_values_ce328` now preserves its original fallthrough into `rebuild_clip_planes_ce354`; arena linking removes the old size limit. The two entries have 48 differential cases each; full golden replay equivalence remains pending. See [batch 113](../docs/subsystems/decomp-batch-113.md).
 Batch 114 corrects the `group_flag_negative_cc1ac` ABI record: original disassembly masks EDX, so it is not preserved. Its 72-byte OpenWatcom C lowering cannot fit the 61-byte body; see [batch 114](../docs/subsystems/decomp-batch-114.md).
-Batch 115 verifies `init_bounds_d0b68`, an exact 63-byte OpenWatcom replacement with 12 isolated cases, three captured caller states and a passing cockpit replay (155 hits). See [batch 115](../docs/subsystems/decomp-batch-115.md).
+Batch 115 verifies `set_identity_matrix`, an exact 63-byte OpenWatcom replacement with 12 isolated cases, three captured caller states and a passing cockpit replay (155 hits). See [batch 115](../docs/subsystems/decomp-batch-115.md).
 Batch 116 adds `find_node_by_byte_b` as a spliced OpenWatcom candidate. Its eight isolated cases pass, but available deterministic replay paths did not reach it; see [batch 116](../docs/subsystems/decomp-batch-116.md).
 
 Batch 118 verifies `sync_flag_12ec8` from a live indirect callback and blocks its parent `reinitialize_runtime_slots` on callback ABI and placement evidence; see [batch 118](../docs/subsystems/decomp-batch-118.md).

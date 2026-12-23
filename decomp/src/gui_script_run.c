@@ -50,7 +50,7 @@ void update_remote_view_f2ac0(void)
 }
 
 /* 0xf2b7c, 250 bytes. Reset the remote cursor state: run 0xcdf60, copy the buffer pointer 0x485928 to 0x485924, clear the words/bytes 0x1616ea, 0x161e16..1a, 0x1616ec/ed, 0x1616e6/e8, copy the byte 0x1918fc to 0x485956 and 0x48592c, and clamp the cursor words 0x425fc8 (x) to 0..319 and 0x425fc6 (y) to 0..199. */
-void reset_remote_cursor_f2b7c(void)
+void reset_remote_cursor(void)
 {
     int32_t v;
     uint8_t b;
@@ -244,7 +244,7 @@ void show_splash_picture_f41dc(uint32_t name)
         guest_callptr1_x(g_gui_error_hook, 0x00191ad0u);
     guest_callptr_eaxedx_ret_x(g_resource_load_hook, p, g_remote_script);
     latch_values_ce328(0u, 0x13fu, 0u, 0xc7u);
-    reset_flags_f4178();
+    reset_remote_script();
     c_free(g_remote_script);
 }
 
@@ -363,7 +363,7 @@ void reload_text_file_f819c(ef_addr32 name)
     parse_script_text_e93dc(0x00161fb8u, 0u);
     parse_script_text_e93dc(0x001621b4u, 1u);
     release_buffer_e9574();
-    init_entities_a59d8();
+    lay_out_gui_windows();
 }
 
 /* 0xf2800, 25 bytes. 0xf2819(), then return byte 0x161156. */

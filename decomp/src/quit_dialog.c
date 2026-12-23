@@ -10,5 +10,5 @@
 void close_quit_dialog_84ad4(ef_addr32 widget)
 {
     close_widget_a4b80(EF_U8(EF_U32(widget + 0x51u) + 0x10u));
-    reset_view_ac9e8();
+    use_whole_screen_view();
 }

@@ -177,14 +177,14 @@ void draw_designator_page(int16_t page)
     if (!open_picture(page, &picture))
         return;
     select_world_remap_c6dac();
-    update_view_scale_dc314();
+    use_default_view_scale();
     set_camera_viewport(&view);
     fill_rect_ceccc(3u, view.left, view.top, view.right, view.bottom);
     if (camera_keys_enabled(page))
         slew_designator_by_keys();
     run_state_handler_84678();
     fill_rect_clipped_cec00(0xe0u, view.left, view.top, view.right, view.bottom);
-    reset_view_c4105();
+    begin_render_queue();
     x = g_tactical_view_origin[0] >> 8;
     y = g_tactical_view_origin[1] >> 8;
     z = g_tactical_view_origin[2] >> 8;
@@ -254,7 +254,7 @@ static void draw_seeker_scene(int with_terrain)
     g_camera_ground_position[0] = (ef_addr32)g_player_x;
     g_camera_height = g_player_height;
     g_camera_ground_position[1] = (ef_addr32)g_player_y;
-    reset_view_c4105();
+    begin_render_queue();
     if (with_terrain)
         draw_seeker_terrain();
     view_code = g_view_mode;
@@ -400,7 +400,7 @@ void draw_seeker_page(int16_t page)
         slew_angles_by_keys(ef_guest_address(&g_seeker_pitch), ef_guest_address(&g_seeker_yaw));
     g_seeker_pitch = clamp_word(g_seeker_pitch, -SEEKER_LIMIT, SEEKER_LIMIT);
     g_seeker_yaw = clamp_word(g_seeker_yaw, -SEEKER_LIMIT, SEEKER_LIMIT);
-    update_view_scale_dc314();
+    use_default_view_scale();
     if (g_radar_zoom != 0)
         guest_fn_dc334_s(2u, 2u);
     set_camera_viewport(&view);

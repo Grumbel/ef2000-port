@@ -141,8 +141,10 @@ void show_notice_34390(void)
     guest_fn_ac9a0(dialog);
 }
 
-/* 0x343dc, 109 bytes. Check both data files; show an error dialog and return 0 on failure. */
-uint8_t check_files_343dc(void)
+/* 0x343dc, 109 bytes. Make sure a network service and a game are chosen
+ * (names 0x125937 and 0x19f566); otherwise show the dialog "sernotselect" or
+ * "gamnotselect" and return 0. */
+uint8_t require_service_and_game(void)
 {
     ef_addr32 dialog;
     if ((uint32_t)guest_strcmp(0x00182b34u, 0x00125937u) == 0) {

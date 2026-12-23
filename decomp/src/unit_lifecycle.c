@@ -223,7 +223,7 @@ void build_unit_name_7548c(uint32_t dest, uint32_t index)
 }
 
 /* 0x777f4, 339 bytes. Test the position POS (three dwords) against the entries of the pointer table at dword 0x1f8900 (count word 0x1f891c, scanned from the end, key word 0x1f891e must not be 0xffff): for each entry without flag 8 (byte +0x24) and within 0x40000 units on all three axes, call 0xa0ea8; then ask 0xd0470 (coordinates >> 8) whether the entry is hit and, if so, trigger the two impact effects (0x106b0 at the entry and at POS, each followed by 0x748f4 on the object ID word +0x16 with kind 0x64) and stop. Returns 1 when something was hit, else 0. */
-uint32_t check_position_hit_777f4(uint32_t pos)
+uint32_t check_position_hit(uint32_t pos)
 {
     uint16_t n = g_marked_object_count;
     uint8_t found = 0u;
@@ -379,7 +379,7 @@ void destroy_unit_8cf10(int32_t unit)
 		return;
 	if ((uint16_t)unit == g_player_unit) {
 		g_flight_frozen = 1u;
-		reset_working_state_e76c8();
+		clear_flight_model_state();
 		g_right_engine_running = 0u;
 		player = (int32_t)g_local_player;
 		g_left_engine_running = 0u;
@@ -397,7 +397,7 @@ void destroy_unit_8cf10(int32_t unit)
 	EF_U32(u + 0x91u) = 0u;
 	EF_U32(u + 0x95u) = 0u;
 	EF_U8(u + 0x26u) = (uint8_t)(EF_U8(u + 0x26u) & 0xf7u);
-	update_view_sound_7ef14();
+	update_view_sound();
 	pack_runtime_position(-1, (int32_t)EF_U32(u) >> 8, (int32_t)EF_U32(u + 8u) >> 8, 0u);
 	send_or_defer_748f4((int16_t)unit, 0u, 0u, 0x64u);
 	if (EF_U8(u + 0x22fu) != 0u)
@@ -426,5 +426,5 @@ void retire_unit_8d330(int32_t index)
     run_page_text_9e508((int32_t)page, 3u);
     clear_named_references_8ef38(rec);
     EF_U8(rec + 0x24u) &= 0xebu;
-    init_weapon_slots_8ca24(rec, (int32_t)(int16_t)EF_U16(rec + 0x28u));
+    init_weapon_slots(rec, (int32_t)(int16_t)EF_U16(rec + 0x28u));
 }

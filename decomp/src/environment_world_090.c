@@ -86,7 +86,7 @@ void env_load_player_virtual_db0b4(void)
 {
     char name[80];
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
-    init_record_pool_80d8c(ef_guest_address(name));
+    init_smoke_trail_pool(ef_guest_address(name));
     /* The original loads DH with 0xff and the initializer preserves EDX. */
     EF_U8(0x15bb5cu) = 0xffu;
 }

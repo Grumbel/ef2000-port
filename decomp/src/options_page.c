@@ -204,7 +204,7 @@ uint8_t options_pending_action_670f0(void)
     }
     if (g_options_pending_action == OPTIONS_PENDING_QUIT) {
         ui_release_all_controls();
-        reset_sound_state_984b4();
+        stop_cd_music();
         rewrite_settings_830b8();
         GUI_REPORT0(QUIT_TO_DOS_MESSAGE);
     }
@@ -297,14 +297,14 @@ void options_music_67be8(int16_t button)
         g_sound_slot_mode = 0;
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
         g_options_widgets[6].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
-        reset_sound_state_984b4();
+        stop_cd_music();
         deselect_sound_slot();
     } else if (button == 1) {
         g_sound_slot_mode = 1;
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
         g_options_widgets[6].state[0] = OPTIONS_BUTTON_UNAVAILABLE;
-        reset_sound_state_984b4();
-        update_sound_mode_98198();
+        stop_cd_music();
+        choose_flight_music();
     } else if (button == 2) {
         g_sound_slot_mode = 2;
         g_options_widgets[5].state[0] = OPTIONS_BUTTON_OFF;
@@ -321,7 +321,7 @@ void options_sfx_67c98(int16_t button)
     set_control_mode_a((uint8_t)(button == 0));
     if (sound_effects_are_on() == 0u) {
         g_options_sfx_enabled = 0;
-        reset_menu_80120();
+        reset_flight_sounds();
     } else {
         g_options_sfx_enabled = 1;
     }

@@ -101,7 +101,7 @@ void load_pattern_file_e4010(uint32_t name)
     g_pattern_table_block = 0u;
     fill_bytes_b3fb0(ef_guest_address(g_pattern_counts), 0u, PATTERN_COUNT_BYTES);
     run_text_script_1093d8(t, ef_guest_address(g_pattern_script_sections), 7u);
-    init_pattern_buffer_e40e4();
+    init_shade_buffer();
 }
 
 /* 0xe3eec, 12 bytes. [loadsetupsupershape] section handler: word 0x132ad2

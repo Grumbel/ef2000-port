@@ -227,8 +227,9 @@ void init_scene_nodes(void)
     g_scene_node_table = allocate_level_memory(0x5dc0u, 1);
 }
 
-/* 0x90828, 88 bytes. */
-void update_ticker_90828(void)
+/* 0x90828, 88 bytes. Decide whether this is a rare frame (one in twenty per
+ * tick) and steer every scene node from 0x2001 on. */
+void steer_formation_members(void)
 {
     uint32_t random = half_word_9c960() & 0xffffu;
     int16_t i;

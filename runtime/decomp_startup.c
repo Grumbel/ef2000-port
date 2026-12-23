@@ -305,7 +305,7 @@ void guest_fn_9ce84(uint32_t handle)
 
 /* Command-line options the main menu has not needed natively yet. Each
  * stops the probe at the original entry point. */
-void check_data_file_283c8(void) { stop_at_guest_boundary(0x000283c8u); }
+void ask_pilot_names(void) { stop_at_guest_boundary(0x000283c8u); }
 uint16_t guest_fn_27d18_x(ef_addr32 req) { (void)req; stop_at_guest_boundary(0x00027d18u); return 0; }
 /* EDX is saved by 0xde648 and unused. */
 
@@ -1308,7 +1308,7 @@ void guest_fn_e2a1c(void)
 {
     if (!probing)
         fatal_unexpected("arena reset (0xe2a1c)");
-    reset_buffer_e2a1c();
+    clear_arena();
 }
 
 void guest_fn_b3fb0(uint32_t destination, uint32_t value, uint32_t count)
@@ -2466,7 +2466,7 @@ void guest_fn_1048b4(uint32_t first, uint32_t last)
 }
 
 void guest_fn_82e40_w(void) { rewrite_status_file_82e40(); }
-void guest_fn_80120_w(void) { reset_menu_80120(); }
+void guest_fn_80120_w(void) { reset_flight_sounds(); }
 void guest_fn_7fe8c_w(void) { ui_release_all_controls(); }
 void guest_fn_810d0_w(uint32_t a) { (void)set_control_mode_b((uint8_t)a); }
 void guest_fn_810f4_w(uint32_t a) { (void)set_control_mode_c((uint8_t)a); }
@@ -3440,7 +3440,7 @@ void guest_fn_f6124_x(void)
 
 void guest_fn_cdb20_x(void)
 {
-    init_video_mode_cdb20();
+    set_video_mode_320x200();
 }
 
 ef_addr32 native_palette_frame(void)
@@ -3475,7 +3475,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00017668u: key_pan_view_right_17668(); break;
     case 0x000176ccu: key_refuelling_probe_176cc(); break;
     case 0x00017724u: key_refuelling_mode_17724(); break;
-    case 0x00017754u: update_trigger_hold_17754(); break;
+    case 0x00017754u: update_trigger_hold(); break;
     case 0x0001795cu: key_digit0_1795c(); break;
     case 0x000179a0u: key_digit1_179a0(); break;
     case 0x000179e0u: key_digit2_179e0(); break;
@@ -3991,7 +3991,7 @@ uint32_t guest_tail_fa9a0(uint32_t a0) { return (uint32_t)close_handle_fa9a0(a0)
 uint32_t guest_tail_fe541(uint32_t a0) { return (uint32_t)delete_file_fe541(a0); }
 /* 0x1104b8 ignores the selector the heap release passes. */
 uint32_t release_data_selector(void) { return 0u; }
-void guest_fn_a63c0_x(uint32_t a) { update_widget_metrics_a63c0(a); }
+void guest_fn_a63c0_x(uint32_t a) { set_title_size(a); }
 uint32_t guest_fn_e588c_ret_x(ef_addr32 record) { return apply_record_e588c(record); }
 /* Quick-combat page setup (enter_hiscore_screen_4e14). */
 void guest_fn_40dc_x(uint32_t a) { hiscore_refresh_display_40dc(a); }
@@ -4058,13 +4058,13 @@ uint64_t invoke_registered_clear(uint32_t offset, uint32_t index)
 }
 uint32_t guest_tail_abec4(uint32_t a) { clear_registered_callbacks(); return a; }
 void guest_fn_ac7c0_w(void) { (void)gui_clear_callbacks(0u); }
-void guest_fn_ac0e0_w(void) { reset_ui_state_ac0e0(); }
+void guest_fn_ac0e0_w(void) { reset_ui_state(); }
 void guest_fn_ac408_w(uint32_t text) { show_text_ac408(text); }
 uint32_t guest_fn_ac5f8_w(uint32_t a) { return run_frame_step_ac5f8(a); }
 void guest_fn_a5ca4_x(uint32_t record) { draw_widget_frame_a5ca4(record); }
 void guest_fn_abb00_x(uint32_t a) { compute_view_window_abb00(a); }
 void guest_fn_acbe4_x(uint32_t a) { hit_test_pointer_acbe4(a); }
-void guest_fn_acfb8_x(uint32_t a) { update_pointer_acfb8(a); }
+void guest_fn_acfb8_x(uint32_t a) { update_pointer(a); }
 uint16_t guest_fn_ce064_x(void) { return (uint16_t)mouse_read_buttons_ce064(); }
 void guest_fn_ce328_w(int32_t a, int32_t b, int32_t c, int32_t d) { latch_values_ce328((uint32_t)a, (uint32_t)b, (uint32_t)c, (uint32_t)d); }
 void guest_fn_e4c9c_w(ef_addr32 unit) { draw_window_background_e4c9c(unit); }
@@ -4177,8 +4177,8 @@ void guest_fn_e9a24(uint32_t count, uint32_t source, uint32_t destination)
 }
 
 void menu_call_dc250(void) { flip_video_page(); }
-void menu_call_dcc10(void) { reset_clip_dcc10(); }
-void menu_call_dcc54(void) { reset_clip_dcc54(); }
+void menu_call_dcc10(void) { reset_clip_320x200(); }
+void menu_call_dcc54(void) { reset_clip_320x200_again(); }
 void menu_call_a9cd0(void) { keep_cd_track_playing(); }
 void menu_op_a983c(ef_addr32 op) { apply_operation_a983c(op); }
 int32_t guest_compare_parser_token(ef_addr32 token, ef_addr32 candidate)
@@ -4189,7 +4189,7 @@ int32_t guest_compare_parser_token(ef_addr32 token, ef_addr32 candidate)
 /* Menu-state services of the dispatcher 0xa9e70. */
 void menu_call_a9d48(void) { toggle_view_state_a9d48(); }
 void menu_call_a992c(void) { (void)restore_list_state_a992c(); }
-void menu_call_28744(void) { open_named_file_28744(); }
+void menu_call_28744(void) { write_save_slot(); }
 void menu_call_a9990(void) { (void)restore_state_a9990(); }
 void menu_call_b3f50(void) { (void)get_state_pool_base(); }
 void menu_call_a9900(void) { restore_state_a9900(); }
@@ -4906,7 +4906,7 @@ static int run_main_probe(uint32_t bss_end, uint32_t argc, uint32_t argv,
                 install_float_text_hooks();
             if (EF_U32(0x00195ac2u) == 0xb3e48u && EF_U8(0x00195ac0u) != 2u) {
                 initializing_pool = 1;
-                init_stack_pool_b3e48();
+                init_stack_pool();
                 initializing_pool = 0;
                 EF_U8(0x00195ac0u) = 2u;
                 pool_handlers = 1;

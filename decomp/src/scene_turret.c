@@ -128,7 +128,7 @@ static void place_muzzle(ef_addr32 node, ef_addr32 part)
 {
 	int32_t matrix[9];
 
-	init_bounds_d0b68(ef_guest_address(matrix));
+	set_identity_matrix(ef_guest_address(matrix));
 	update_scene_angle_first(ef_guest_address(matrix), EF_U16(node + NODE_YAW));
 	update_scene_angle_second(ef_guest_address(matrix), EF_U16(node + NODE_PITCH));
 	update_scene_angle_third(ef_guest_address(matrix), EF_U16(node + NODE_ROLL));
@@ -173,7 +173,7 @@ static int32_t reload_frames(ef_addr32 part)
  * the part aims (missiles at the predicted position with scatter), places
  * its muzzle, checks the line of fire for guns, fires a round (0x87db8)
  * and in a network game sends the part. */
-void update_scene_weapon_26b60(int16_t index, uint8_t part_index)
+void update_scene_weapon(int16_t index, uint8_t part_index)
 {
 	ef_addr32 node;
 	ef_addr32 part;

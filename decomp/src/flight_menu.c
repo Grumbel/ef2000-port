@@ -46,7 +46,7 @@ void run_flight_menu_19a80(void)
 	case CHOICE_QUIT_PROGRAM:
 		request_quit();
 		ui_release_all_controls();
-		reset_sound_state_984b4();
+		stop_cd_music();
 		rewrite_settings_830b8();
 		guest_callptr1_x(g_gui_error_hook, TEXT_QUIT_PROGRAM);
 		break;

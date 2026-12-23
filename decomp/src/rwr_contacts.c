@@ -121,7 +121,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 }
 
 /* 0x62454, 160 bytes. Refresh the flight timers and run the per-frame entry updates. */
-void update_flight_62454(void)
+void update_flight(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
@@ -192,8 +192,9 @@ uint8_t history_contains_631fc(uint16_t value)
     return found;
 }
 
-/* 0x64fa4, 107 bytes. Build the doubly linked free list of 100 entries (0x1c bytes) at 0x1a6d60. */
-void init_free_list_64fa4(void)
+/* 0x64fa4, 107 bytes. Empty the RWR contact list and link its 100 28-byte
+ * entries at 0x1a6d60 into the free list. */
+void init_rwr_contact_list(void)
 {
     int16_t i;
     g_rwr_contact_count = 0;

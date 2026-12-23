@@ -189,8 +189,9 @@ void append_effect_sample(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx
     g_effect_sample_count = count + 1u;
 }
 
-/* 0x80374, 80 bytes. Create two entries with 0xd7764 (the first with the caller's EAX and parameters 1, 1, 0x5622, 0x7f, 1, 1; the second for the string 0x18878c), store them at 0x1f9020/0x1f9024, set 0x12b0f4 and process the list at 0x1f9020. */
-void init_sound_entries_80374(uint32_t eax)
+/* 0x80374, 80 bytes. Create the two samples of the menu animation, the first
+ * from SAMPLE_NAME (EAX), start them and mark the animation as open. */
+void open_menu_animation_sounds(uint32_t eax)
 {
     g_menu_animation_panel_active = 1u;
     g_ui_panel_config_ptr = create_sample(eax, 1u, 1u, 0x5622u, 0x7fu, 1u, 1u);
@@ -199,7 +200,7 @@ void init_sound_entries_80374(uint32_t eax)
 }
 
 /* 0x9021c, 345 bytes. Per-frame handling of a ground sound source U (EAX): when it lies within 0x100000 of the camera (fixed point, compare with 0x21444c, 0x214448, 0x214450 shifted by 8) set its height +4 to the negative cell distance (0x7b16c, plane 0) shifted left by 8, load its orientation words into the sound record (0xa0ea8) and, if the scene gate (0x8bf1c) allows the height, snapshot the camera and source positions into the line-of-sight block 0x420904.. (source y raised by -10) and its word copies 0x420930... Unless 0x7b7d8 reports it as muted start the sound with 0x9e0c4 using the position shifted left by 8. */
-void update_ground_sound_9021c(ef_addr32 u)
+void update_ground_sound(ef_addr32 u)
 {
     uint32_t d;
     if ((int32_t)abs_cf94a(EF_U32(u) - (g_camera_ground_position[0] << 8)) >= 0x100000)

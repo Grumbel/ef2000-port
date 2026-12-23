@@ -31,8 +31,9 @@ void clear_radio_history(void)
     g_unit_event_cooldown_active = 0;
 }
 
-/* 0x46038, 56 bytes. */
-void reset_queue_46038(void)
+/* 0x46038, 56 bytes. Clear the radio history, the message on screen and the
+ * radio menu. */
+void reset_radio_messages(void)
 {
     clear_radio_history();
     g_roster_draw_cooldown = 0;

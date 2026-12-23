@@ -424,7 +424,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     uint32_t page;
     int32_t i;
 
-    init_once_105230();
+    lock_digital_mixer_memory();
     state = allocate_locked_memory(DIG_STATE_SIZE);
     if (state == 0) {
         set_ail_error(0x0019491cu); /* "Could not allocate memory for driver\n" */

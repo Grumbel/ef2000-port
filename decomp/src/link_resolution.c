@@ -42,7 +42,7 @@ ef_addr32 refresh_link_pointer(ef_addr32 reference)
 #undef LINK_GUEST_MEMORY_PTR
 
 /* 0x8ccec, 90 bytes. Reset a unit's link slots to 0xff. */
-void reset_unit_links_8ccec(int16_t unit_id)
+void reset_unit_links(int16_t unit_id)
 {
     ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     uint32_t i;

@@ -80,7 +80,7 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
 
     do {
         wait_for_edit_key();
-        status = (uint8_t)reset_with_saved_byte_109070(entry->edit_text,
+        status = (uint8_t)edit_text_with_last_key(entry->edit_text,
                                                       ef_guest_address(&caret_index),
                                                       ef_guest_address(&insert_mode),
                                                       entry->edit_limit);
@@ -89,7 +89,7 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
             select_video_mode_acac0(ef_guest_address((insert_mode != 0 ?
                                     g_view_edit_insert_mode : g_view_edit_overwrite_mode)));
         }
-        update_widget_metrics_a63c0(address);
+        set_title_size(address);
         if (entry->edit_inner_width < (int32_t)entry->width - 2) {
             compute_box_padding_a66cc(address, 0);
             draw_widget_a6d00(address);

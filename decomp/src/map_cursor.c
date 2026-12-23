@@ -202,17 +202,23 @@ void latch_box_69540(ef_addr32 first, ef_addr32 second)
 	g_hit_component_index = 0xffffffffu;
 }
 
-/* 0x69740, 466 bytes. Per-frame update of the tactical cursor window. Updates the view scale (0xdc314), calls 0xdc334(2, 2) and resets the view (0xc4105). Moves the window corner words 0x1f6f46, 0x1f6f44 and 0x1f6f3a one eighth of the way (signed, truncating) towards their targets (words 0x1f6f3c, 0x1f6f3e and 0x1f6f48), rotates the offset (0xc8d30 with the new corners), sets the scene angles (0xc4654), calls 0x9e0c4 for the unit in the high half of dword 0x1282da, transforms the cursor point (0x69680, from words 0x41eefc/0x41eefe minus 0x15bdbc/0x15bdb8), clears the pair references of the thirteen slots (0xe7c50 with -1), reassigns the page words (0x68e84), re-attaches every active slot (byte 0x1f6ef4 + 3 * slot set and word 0x1f6ef5 nonzero) through 0xe7c50 and finally runs 0x69374 (word 0x12830e set) or 0x69540 on the transformed point. Clears word 0x12830e after 0xc4167. */
-void update_cursor_window_69740(void)
+/* 0x69740, 466 bytes. Draw the aircraft model of the loadout page. The two
+ * view angles (0x1f6f46, 0x1f6f44) and the distance (0x1f6f3a) move an
+ * eighth of the way towards their targets (0x1f6f3c, 0x1f6f3e, 0x1f6f48) per
+ * frame. The pointer's position is turned into a line through the model
+ * (0x69680), the stores of the 13 stations are attached, and the line is
+ * tested against the model: with a pending click (word 0x12830e) it acts on
+ * the store hit (0x69374), else it only notes it (0x69540). */
+void draw_loadout_model(void)
 {
 	uint8_t pt[16];
 	int16_t t3c, t3e, t3a, t44, t46, t48, r1, r2, r3, x, y;
 	int32_t i, slot;
 	uint32_t unit;
 
-	update_view_scale_dc314();
+	use_default_view_scale();
 	guest_mode_36_hook(2u, 2u);
-	reset_view_c4105();
+	begin_render_queue();
 	t3c = (int16_t)EF_U16(0x001f6f3cu);
 	t46 = (int16_t)EF_U16(0x001f6f46u);
 	r1 = (int16_t)(t46 + (int16_t)(t3c - t46) / 8);
@@ -303,7 +309,7 @@ void rebuild_tactical_screen_69fac(void)
 	install_handlers_d1f10();
 	g_plane_window_redrawn = 0u;
 	g_animation_step_due = 1u;
-	reset_view_6900c();
+	reset_loadout_page();
 	load_word_0x1282dc();
 	load_halfword_pair();
 	resolve_weapon_names_68efc();

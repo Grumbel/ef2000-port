@@ -99,7 +99,7 @@ static double brake_demand(double amount, uint16_t pressed)
 /* 0x819b0, 1607 bytes. Read the player's controls into the flight model.
  * Keyboard demands slew toward the pressed direction. Mouse mode uses
  * relative motion and adds pitch trim when the flight state requests it. */
-void update_player_controls_819b0(void)
+void update_player_controls(void)
 {
     ef_addr32 address = lookup_filtered_indexed_object(g_watched_unit);
     const ef_control_aircraft *aircraft = ef_guest_memory_ptr(address);

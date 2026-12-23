@@ -127,8 +127,9 @@ void set_flag_ranges_2af20(void)
         EF_U8(0x0019bb69u + i) = 1;
 }
 
-/* 0x2af64, 17 bytes. */
-void reset_flag_ranges_2af64(void)
+/* 0x2af64, 17 bytes. Clear the flag ranges of 0x2af20 and the number of
+ * units. */
+void clear_unit_table(void)
 {
     set_flag_ranges_2af20();
     g_unit_count = 0;

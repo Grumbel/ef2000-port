@@ -89,7 +89,7 @@ void step_objects_8846c(void)
             advance_object_89e08(object);
         else
             step_object_883cc(object);
-        check_object_contact_88134(object);
+        check_missile_contact(object);
         track_closest_link_88574(object);
         if (EF_U8(object + 0x58u) != 0) {
             EF_S32(0x0020f16cu) = EF_S32(object) >> 8;

@@ -350,8 +350,9 @@ void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slo
 		EF_U8(group + GROUP_KIND), 2, 0, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
 }
 
-/* 0x85b70, 63 bytes. */
-void reset_flags_85b70(void)
+/* 0x85b70, 63 bytes. Forget the AWACS and JSTARS aircraft of the three sides
+ * and reset their route state. */
+void reset_awacs_state(void)
 {
     EF_U8(0x001fcc60u) = 0;
     EF_U8(0x001fcc61u) = 1;

@@ -22,8 +22,9 @@ void start_page_7feb0(void)
     guest_fn_80120_w();
 }
 
-/* 0x80058, 192 bytes. Load the first sound bank once and register its release hook. */
-void init_sound_bank_80058(void)
+/* 0x80058, 192 bytes. Load the effect samples listed in samples\sfxlist.txt,
+ * once, and register their release hook. */
+void load_effect_samples(void)
 {
     uint8_t path[0x84];
     ef_addr32 buf = ef_guest_address(path);
@@ -53,8 +54,10 @@ void init_sound_bank_80058(void)
     guest_fn_9c3cf(0x0007fef8u);
 }
 
-/* 0x81230, 214 bytes. Load the second sound bank once, create its voice and register its release hook. */
-void init_sound_bank_81230(void)
+/* 0x81230, 214 bytes. Load the speech samples listed in
+ * samples\speechls.txt, once, create their voice and register their release
+ * hook. */
+void load_speech_samples(void)
 {
     uint8_t path[0x84];
     ef_addr32 buf = ef_guest_address(path);
@@ -114,7 +117,7 @@ ef_addr32 find_entry_815b4(ef_addr32 key)
 /* 0x98280, 31 bytes. Stop the active music slot and select none. */
 void deselect_sound_slot(void)
 {
-    reset_sound_slot_980e8(g_active_sound_slot);
+    stop_tune(g_active_sound_slot);
     g_sound_slot_selected = 0;
     g_active_sound_slot = 4;
 }
@@ -131,8 +134,9 @@ void select_handlers_982a0(void)
     }
 }
 
-/* 0x980e8, 76 bytes. Reset a 13-byte slot when the sound path is on; abort on a bad slot. */
-void reset_sound_slot_980e8(uint8_t slot)
+/* 0x980e8, 76 bytes. Stop tune SLOT (0..3) when music is available; report
+ * "Invalid tune number" above 4. */
+void stop_tune(uint8_t slot)
 {
     if (g_ui_status_flag_c != 0) {
         if (slot < 4)
@@ -192,9 +196,9 @@ void restart_cd_music(void)
         guest_fn_de3b4(EF_S16(0x0012dcf8u));
 }
 
-/* 0x984b4, 39 bytes. Call 0xde4b0 when byte 0x420a72 is 2; dword 0x12dcfc =
- * 0xffffffff and byte 0x12dd00 = 1. */
-void reset_sound_state_984b4(void)
+/* 0x984b4, 39 bytes. Stop the CD audio when music comes from the CD and
+ * forget the playing track. */
+void stop_cd_music(void)
 {
     if (g_ui_status_flag_c == 2)
         cd_stop_audio();

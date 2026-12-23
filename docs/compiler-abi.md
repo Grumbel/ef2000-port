@@ -10485,7 +10485,7 @@ integration verification, bit identity or crash resolution.
 
 ### Page history update and rendering (0xa0f84)
 
-Recover `update_page_history_a0f84` in decomp/src/page_history.c from the
+Recover `update_page_history` in decomp/src/page_history.c from the
 1181-byte original and private export. AX source-record index, DX point,
 BX history channel, all signed words. Preserve ECX/ESI/EDI/EBP; EAX/EBX/EDX
 are scratch, plain RET. Sole direct caller9f0fa reads a three-word script
@@ -10840,7 +10840,7 @@ remain unverified.
 
 ### 2026-11-16: recover parser key table reset
 
-Recover reset_key_tables_a9bfc (209 original bytes) in parser_key_reset.c;
+Recover reset_parser_options (209 original bytes) in parser_key_reset.c;
 the tracker previously assigned runtime_helpers32 without a C definition.
 ASM and sole caller aaee8@aafb4 establish no arguments or consumed output,
 all six other GPRs preserved, plain RET. Caller retains EDI and ECX. No ABI
@@ -11050,7 +11050,7 @@ reported crash/highlight repairs remain unverified.
 
 ### 2026-11-16: recover video startup
 
-Recover init_video_d1d40 (102 original bytes) in video_startup.c; the
+Recover set_video_size (102 original bytes) in video_startup.c; the
 runtime_helpers35 tracker entry had no definition. Original ASM and callers
 d1dde/d1e31 establish EAX width, EDX height, EBX/ECX/EDX/ESI/EDI/EBP
 preserved and plain RET. No caller contract changes required.
@@ -11132,7 +11132,7 @@ equivalence and reported crashes remain unverified.
 
 ### 2026-11-16: recover UI reset initialization
 
-Recover reset_ui_state_ac0e0 (139 original bytes) in ui_state_reset.c;
+Recover reset_ui_state (139 original bytes) in ui_state_reset.c;
 runtime_helpers33 had no definition. ASM and both caller sites 84c96/84cac
 establish no inputs, EAX scratch, six other registers preserved, plain RET.
 No caller ABI changes required. Inspect nested e17f8/ac16c register saves:
@@ -11296,7 +11296,7 @@ equivalence and reported crashes remain unverified.
 ### 2026-11-16: recover device and stored-error checks
 
 Recover require_device_ready_a292c (26 original bytes) and
-check_error_flag_eb35c (24 bytes) in error_gates.c; runtime_helpers30 had no
+report_pending_error (24 bytes) in error_gates.c; runtime_helpers30 had no
 definitions. ASM and readiness caller sites a3ebb/a42c4 confirm no inputs,
 AL result and six preserved registers. Stored-error callers dc250/dc281
 consume no result. Both use plain RET. No existing caller ABI changes.
@@ -11694,7 +11694,7 @@ reported crashes remain unverified.
 
 ### 2026-11-16: recover active-record statistics dispatch
 
-Recover update_records_9a624 (213 original bytes) in record_update.c;
+Recover count_combat_results (213 original bytes) in record_update.c;
 runtime_helpers31 had no definition. ASM and sole caller 98bf1 establish
 no inputs, six registers preserved, EAX scratch, plain RET. No caller ABI
 changes. Air-counter ASM overwrites incoming EDX before use, so retain its

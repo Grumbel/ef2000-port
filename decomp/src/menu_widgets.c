@@ -59,8 +59,9 @@ uint32_t run_choice_prompt_7a194(void)
     return result;
 }
 
-/* 0x7ca78, 92 bytes. Walk the widget chain (next at +0x21) starting at the widget found under 0x187f38/0x187dfc; the first n entries (n = 0x12b054 >> 16) are shown with the 0x4c-byte record at 0x1f8f74 + 0x4c * i, the rest get state 1. */
-void update_widget_chain_7ca78(void)
+/* 0x7ca78, 92 bytes. Show the training missions in the list "missions": one
+ * 0x4c-byte row of the pool for each icon; surplus icons are hidden. */
+void fill_training_mission_list(void)
 {
     uint32_t node = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f38u), 0x00187dfcu);
     uint32_t i = 0u;
@@ -90,7 +91,7 @@ void show_main_widgets_7cc5c(void)
     guest_fn_7bee8_x(0x001f8f74u);
     w = find_named_or_abort_a46cc(0x00187f38u);
     resize_widget_a520c(w, (int16_t)EF_U16(w + 0x45u), (uint32_t)(int16_t)((uint16_t)g_mission_list_count * 0x14u + 0x18u), 0u);
-    update_widget_chain_7ca78();
+    fill_training_mission_list();
 }
 
 /* 0x7cf64, 465 bytes. Read six button states from the dialog named 0x187f94 (bit 0 of byte +0x1d of the widgets named 0x188048 = A, 0x187fac = B, 0x188054 = C, 0x18805c = D, 0x188064 = E, 0x187fb0 = F), derive the selection byte 0x12583b from the pairs (last matching pair wins: A+D 9, A+E 7, A+F 8, B+D 3, B+E 1, B+F 2, C+D 6, C+E 4, C+F 5), store it in the entry returned by 0xa7ec4 for key 0x187ee0 and copy the flags to bytes 0x1f9000 (A), 0x1f9001 (B), 0x1f9002 (C), 0x1f9005 (D), 0x1f9003 (E) and 0x1f8fff (F). */

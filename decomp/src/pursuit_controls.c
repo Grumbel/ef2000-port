@@ -193,5 +193,5 @@ void update_pursuit_controls(void)
 
     settle_pursuit_bank();
     demand_roll_rate_6eaf4(1.3);
-    update_speed_demand_24f24();
+    update_speed_demand();
 }

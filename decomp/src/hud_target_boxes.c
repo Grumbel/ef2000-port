@@ -242,7 +242,7 @@ void draw_tactical_marker_5c518(void)
 			return;
 		if (EF_U8(0x001a6d1du) == 0)
 			return;
-		update_trigger_hold_17754();
+		update_trigger_hold();
 	}
 #undef LS
 }

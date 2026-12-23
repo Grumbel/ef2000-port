@@ -101,7 +101,7 @@ void fire_unit_weapons_294ec(int16_t index)
 
 	if (g_watched_unit >= 0 && EF_U16(unit + UNIT_TARGET) == (uint16_t)g_watched_unit &&
 	    TYPE_LINKED(EF_U8(unit + UNIT_TYPE)) != 0u &&
-	    check_unit_link_candidate_73210(EF_S16(unit + UNIT_ID), g_watched_unit,
+	    is_radar_contact(EF_S16(unit + UNIT_ID), g_watched_unit,
 	                                    (double)(int32_t)(TYPE_RANGE(EF_U8(unit + UNIT_TYPE)) * 1000u), 0.0, 0.0,
 	                                    LINK_AZIMUTH, LINK_ELEVATION, EF_U8(unit + UNIT_LINK_MODE)) != 0u)
 		g_player_link_checked = 1u;

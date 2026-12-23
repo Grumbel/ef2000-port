@@ -231,7 +231,7 @@ void parse_command_line_a9724(ef_addr32 text)
 		flip_video_page();
 	}
 	if (g_parser_state_1371fb != 0u) {
-		open_named_file_28744();
+		write_save_slot();
 		g_parser_state_1371fb = 0u;
 	}
 }
@@ -374,7 +374,7 @@ void add_recent_file_ac2e4(uint32_t name, uint32_t flag)
     }
     g_gui_window = 0u;
     reload_text_file_f819c(name);
-    update_all_widgets_a5980();
+    lay_out_all_scrollbars();
     clear_id_table_a4e6c();
     rebuild_id_table_a4e14();
     g_title_state_flag = 1u;
@@ -422,10 +422,10 @@ void show_text_ac408(ef_addr32 text)
 	load_dataset_files_c8e58();
 	g_title_redraw_pending = 1u;
 	g_gui_window = 0u;
-	init_view_corners_c9ecc();
+	set_whole_screen_clip();
 	fill_bytes_b3fb0(0x0041f284u, 0u, 0x59u);
 	g_pointer_motion_level = 0u;
-	reset_view_ac9e8();
+	use_whole_screen_view();
 	EF_U8(0x0041f2e0u) = 0u;
 	if (g_title_selection_flag != 0u)
 		draw_named_widget_abc98();
@@ -492,7 +492,7 @@ uint32_t run_frame_step_ac5f8(uint32_t al)
 		g_ui_state_byte_41f2e4 = 0u;
 	} while (result == 0u && loop != 0u);
 	if (loop != 0u)
-		reset_engine_e4264();
+		stop_3d_engine();
 	if (result == 0x3e7u)
 		report_fatal_ac7c8(0x0018dc54u);
 	return result;

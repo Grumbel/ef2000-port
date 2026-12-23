@@ -139,7 +139,7 @@ void AcceptCustom(void)
     int32_t lift;
     uint32_t centre_x;
 
-    reset_view_c4105();
+    begin_render_queue();
     key = lookup_name_value_a1a40(0x0018806cu); /* "CENTRE_GRAVITY" */
     if (key != 0)
         centre = find_page_pair_a1a90(g_enemy_view_page, key);
@@ -455,7 +455,7 @@ void gpwUpdateMap(ef_addr32 widget)
     EF_U8(widget + 0xc4u) &= 0xf9u;
     if (g_group_list_head != 0u) {
         if (g_runtime_input_byte_c == 0u)
-            update_view_stages_45574(0x00137980u, 0x00137988u, 0x00137960u);
+            draw_map_layers(0x00137980u, 0x00137988u, 0x00137960u);
         node = g_group_list_head;
         draw_cell_grid_42568();
         if (g_flightinfo_mode != 0u) {

@@ -72,10 +72,10 @@ void default_view_entry_e1d14(ef_addr32 address)
 
     if ((events & 0x10u) != 0u && refreshable_window(window)) {
         refresh_flagged_object_a4b08(window);
-        update_entities_a5a68();
+        restack_flagged_windows();
     } else if ((events & 0x1000u) != 0u && refreshable_window(window)) {
         refresh_widget_a4b5c(window);
-        update_entities_a5a68();
+        restack_flagged_windows();
     }
     if ((events & 0x40u) != 0u && (EF_U8(window + WINDOW_STATE) & 2u) != 0u)
         move_window_group_a5400(window, (int16_t)(g_pointer_x + DRAG_OFFSET_X),

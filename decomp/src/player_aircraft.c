@@ -67,7 +67,7 @@ void take_control_8f644(int16_t object)
         g_active_group = NO_OBJECT;
         g_takeover_pending = 0u;
         g_player_object = lookup_filtered_indexed_object(NO_OBJECT);
-        reset_working_state_e76c8();
+        clear_flight_model_state();
         return;
     }
     aircraft = lookup_filtered_indexed_object(object);
@@ -97,7 +97,7 @@ void take_control_8f644(int16_t object)
     EF_U16(aircraft + OBJ_OWNER) = g_local_player;
     g_watched_unit = (uint16_t)object;
     airborne_mode = 1.0 > EF_F64(aircraft + OBJ_ACCEL_SCALE) ? 0u : 1u;
-    reset_working_state_e76c8();
+    clear_flight_model_state();
     start_flight_79d18(aircraft + OBJ_POSITION, EF_F64(aircraft + OBJ_ANGLES),
                        EF_F64(aircraft + OBJ_ANGLES + 8u), EF_F64(aircraft + OBJ_ANGLES + 16u),
                        EF_F64(aircraft + OBJ_ACCEL_SCALE), EF_F64(aircraft + OBJ_FUEL),

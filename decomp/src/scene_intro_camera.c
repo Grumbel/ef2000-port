@@ -21,7 +21,7 @@ static ef_addr32 camera_matrix(void)
  * run out, the camera matrix is rebuilt from the angles of
  * g_scene_subject and the scene entry at 0x18abd0 is looked up. Both
  * paths arm the scene event and end with a scene refresh. */
-void update_scene_intro_9596c(void)
+void update_scene_intro(void)
 {
     int16_t timer = g_scene_intro_timer;
 
@@ -53,7 +53,7 @@ void update_scene_intro_9596c(void)
         initialize_scene_angle_record(ef_guest_address(g_scene_view_matrix));
         update_scene_angle_second(ef_guest_address(g_scene_view_matrix), 0x1000u);
         g_view_snap_frames = 1;
-        update_chase_camera_9357c();
+        update_chase_camera();
     }
     request_scene_refresh();
 }

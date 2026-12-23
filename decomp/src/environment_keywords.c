@@ -98,7 +98,7 @@ void env_load_flak_db808(void)
     for (i = 0; i < g_flak_type_count; ++i) {
         guest_fn_df26f_x(env_take_line_090(), 0x00190004u,  /* "%s %d" */
                          (uintptr_t)name, (uintptr_t)&slot);
-        init_entries_2a7ac(ef_guest_address(name), (uint32_t)slot);
+        load_flak_burst_page(ef_guest_address(name), (uint32_t)slot);
     }
 }
 

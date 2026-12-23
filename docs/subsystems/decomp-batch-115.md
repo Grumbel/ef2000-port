@@ -3,7 +3,7 @@
 
 # Decompilation batch 115: verify bounds-record initialization
 
-## `init_bounds_d0b68` (`0xd0b68`, 63 bytes)
+## `set_identity_matrix` (`0xd0b68`, 63 bytes)
 
 The original writes nine dwords to EAX in this exact order: offsets
 `0x0c, 0x18, 0x04, 0x1c, 0x08, 0x14` receive zero; offsets `0, 0x10, 0x20`

@@ -134,7 +134,7 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
             EF_U32(aircraft + OBJ_ACCEL_SCALE + 4u) = 0u;
             running = mode == STATE_TAXI ? 1u : 0u;
             if (mode == STATE_CARRIER)
-                reset_object_limit(object);
+                refuel_unit(object);
             announce(aircraft, PAGE_LANDED, 1);
         } else {
             EF_U8(aircraft + OBJ_FLAGS) &= (uint8_t)~FLAG_ON_GROUND;

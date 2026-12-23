@@ -271,7 +271,7 @@ void mpNextAssign(void)
 	int16_t page = 0;
 	uint8_t kind;
 
-	reset_view_c4105();
+	begin_render_queue();
 	if (g_planner_mode != 3u && g_planner_mode != 5u)
 		return;
 	if (g_planner_mode == 3u && g_assignment_selected_record == 0u
@@ -315,7 +315,7 @@ void mpNextAssign(void)
 	g_key_view_focus[1] = height << 8;
 	g_key_view_focus[2] = y << 8;
 	g_key_view_coverage_offset = (uint16_t)((uint16_t)g_key_view_coverage_offset + 0x190u);
-	update_key_view_3122c();
+	update_key_view();
 
 	kind = g_planner_target_kind;
 	render_page_9e0c4((uint32_t)(int32_t)page, 0,
@@ -928,7 +928,7 @@ void mpUpdateMap(ef_addr32 widget)
 		open_planner_widget(MP_HEIGHT_OPTS);
 		open_planner_widget(MP_MAP);
 		open_planner_widget(MP_MAP_OPTIONS);
-		update_route_summary_4ec70();
+		update_route_summary();
 	}
 	if (widget_named(widget, MP_ATC)) {
 		g_planner_mode = 5;

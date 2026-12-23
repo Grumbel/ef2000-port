@@ -34,8 +34,10 @@ void advance_position_31aec(void)
     g_camera_view_target[2] = (uint32_t)g_camera_view_target[2] + (uint32_t)g_key_view_focus[2];
 }
 
-/* 0x31d10, 108 bytes. Update the angle words from mode byte 0x19e55f. */
-void update_angles_31d10(void)
+/* 0x31d10, 108 bytes. Set the yaw of the key view by its mode: modes 4 and 5
+ * aim at the angle of the focus (5 at once), mode 3 straight ahead, and mode
+ * 0 outside the orbit takes the target yaw at once. */
+void update_key_view_yaw(void)
 {
     uint8_t mode = g_camera_view_mode;
     if (mode == 5) {

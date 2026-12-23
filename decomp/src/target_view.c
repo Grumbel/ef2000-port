@@ -38,7 +38,7 @@ void run_air_combat_6f15c(void)
 		check_contact_254e4();
 		break;
 	case 2:
-		update_steering_24f08();
+		update_steering();
 		check_contact_254e4();
 		break;
 	case 3:
@@ -60,6 +60,6 @@ void run_air_combat_6f15c(void)
 		update_target_2631c(g_current_object_target);
 		break;
 	}
-	update_object_mode_239ac();
+	update_object_mode();
 	fire_unit_weapons_294ec(CURRENT_INDEX);
 }

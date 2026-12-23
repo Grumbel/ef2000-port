@@ -8,8 +8,11 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x34298, 237 bytes. Update the item-list dialog: without a name match (0xa4380 of 0x125937 against 0x182b34) just activate and redraw the widget 0x182dd0. Otherwise, unless one of the bytes 0x19f5ae, 0x125902, 0x1357c8 is set, query 0xe1758 and then either lay out the list widget 0x182dc4 for dword 0x429210 rows (rows * 20 height at word +0x67; fewer than 5 rows show the children and resize to rows * 20 + 0x18 high, otherwise hide them and use the fixed size 0x7c) and activate it, or (no rows) activate and redraw the widget 0x182de0. */
-void update_item_dialog_34298(void)
+/* 0x34298, 237 bytes. Show the games found on the network. Without a chosen
+ * service show the dialog "sernotselect". Unless a session is active or this
+ * is the host, look for games; show the dialog 0x182de0 when there are none,
+ * else lay out the list "gamesell", with a scroll bar from five games on. */
+void show_game_list(void)
 {
     uint32_t w;
     if (guest_strcmp(0x00125937u, 0x00182b34u) == 0u) {
@@ -88,7 +91,7 @@ void dispatch_dialog_state_34b2c(void)
     case 0: label = 0x00182e80u; break;
     case 1:
     case 10:
-        update_buttons_33e78();
+        show_socket_error();
         return;
     case 2:
         g_serial_port_index = 0u;
@@ -138,7 +141,7 @@ void step_menu_screen_35590(void)
 	uint32_t dlg, widget, text;
 
 	g_packet_payload_limit = (int16_t)(g_packet_size_limit - 3u);
-	update_frame_delta_a4138();
+	update_frame_delta();
 	g_packet_received = 0u;
 	EF_U8(0x0019f599u) = 0u;
 	if (g_incoming_transfer_kind == 1u) {
@@ -403,7 +406,7 @@ void step_setup_screen_36f84(void)
 	uint8_t saved = g_setup_screen_state;
 	uint32_t dlg, widget, text;
 
-	update_frame_delta_a4138();
+	update_frame_delta();
 	g_packet_payload_limit = (int16_t)(g_packet_size_limit - 3u);
 	if (g_outgoing_transfer_kind == 1u) {
 		step_host_transfer_36438();

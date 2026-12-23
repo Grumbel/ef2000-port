@@ -56,7 +56,7 @@ void update_follower_37eac(int16_t index, double value, uint32_t immediate)
             return;
         }
         if (record->state == 1u) {
-            update_follower_381a0((uint32_t)(int32_t)index);
+            update_follower_position((uint32_t)(int32_t)index);
             if (all_accept_37e60(index))
                 follower(index)->state = 0u;
         } else {

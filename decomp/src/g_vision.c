@@ -43,7 +43,7 @@ static float load_stress(double load)
  * at least 15), positive stress a black-out (level 49 - stress, at least
  * 0); g_vision_fade_mode says which, and g_vision_tint_changed is set
  * when either level changes. */
-void update_g_vision_75ca0(void)
+void update_g_vision(void)
 {
     int16_t old_red = g_vision_fade[FADE_RED];
     int16_t old_black = g_vision_fade[FADE_BLACK];

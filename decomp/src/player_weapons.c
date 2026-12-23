@@ -13,7 +13,7 @@ static int player_blocked_17754(void)
 }
 
 /* 0x17754, 517 bytes. Track the trigger hold time for the selected station, firing the release notifications. */
-void update_trigger_hold_17754(void)
+void update_trigger_hold(void)
 {
     ef_addr32 obj;
     ef_addr32 slot;
@@ -182,7 +182,7 @@ void refresh_weapon_state_8cb60(void)
     slot = EF_S32(unit + 0x1d4u) >> 24;
     kindIndex = EF_S32(unit + (uint32_t)(slot * 3) + 0x198u) >> 24;
     g_cockpit_mode = (uint8_t)((EF_U8((uint32_t)(kindIndex * 145) + 0x0012bc94u) != 1) + 3);
-    reset_object_limit((int16_t)(EF_S32(unit + 0x14u) >> 16));
+    refuel_unit((int16_t)(EF_S32(unit + 0x14u) >> 16));
     g_fuel_remaining = *(double *)ef_guest_memory_ptr(unit + 0x177u);
     g_drag_chute_open = 0;
     g_drag_chute_released = 0;

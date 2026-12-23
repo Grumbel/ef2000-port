@@ -98,14 +98,15 @@ void gui_options_display_f3f84(void)
     hide_pointer();
 }
 
-/* 0xf4178, 47 bytes. */
-void reset_flags_f4178(void)
+/* 0xf4178, 47 bytes. Reset the remote script flags at 0x4859db..0x4859de and
+ * its cursor. */
+void reset_remote_script(void)
 {
     EF_U8(0x004859dbu) = 0;
     EF_U8(0x004859dcu) = 0;
     EF_U8(0x004859deu) = 0;
     EF_U8(0x004859ddu) = 0;
     EF_U8(0x00161e21u) = 0xffu;
-    reset_remote_cursor_f2b7c();
+    reset_remote_cursor();
     guest_fn_f3b78();
 }

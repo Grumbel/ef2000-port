@@ -47,7 +47,7 @@ uint32_t main_control_loop(int32_t argc, ef_addr32 argv)
         report_main_message(0x0018d960u);
     if (mouse_button_count_cdf60() == 0u)
         report_main_message(0x0018d97cu);
-    init_video_mode_cdb20();
+    set_video_mode_320x200();
     switch_display_mode_d1e50(1u);
     set_black_palette_d65e8();
     initialize_input_services_cd4d4();
@@ -55,13 +55,13 @@ uint32_t main_control_loop(int32_t argc, ef_addr32 argv)
     copy_string_9d749(0x00419160u, EF_U32(argv + 4u));
     register_callback_84d94();
 #ifdef EF_DECOMP_NATIVE
-    reset_key_tables_a9bfc();
+    reset_parser_options();
     if (load_named_state_aad7c(0x00419160u))
         dispatch_menu_state_a9e70();
     native_menu_boundary(0xcd554u);
 #else
     do {
-        reset_key_tables_a9bfc();
+        reset_parser_options();
         if (load_named_state_aad7c(0x00419160u) != 0u)
             dispatch_menu_state_a9e70();
     } while ((uint32_t)guest_strcmp(0x00419160u, 0x0018d544u) != 0);

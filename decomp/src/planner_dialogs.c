@@ -347,8 +347,9 @@ void insert_midpoint_4e5bc(void)
     EF_U8(0x001a5672u + g_route_selected_slot) = 0x12u;
 }
 
-/* 0x4e7b8, 83 bytes. Update the counter widget (0x184d4c) of the dialog named at 0x184b3c: with SHOW (AL) nonzero it shows the decimal value of dword 0x1a560a[byte 0x1a559f], otherwise the placeholder string 0x184d58. */
-void update_counter_widget_4e7b8(uint32_t show)
+/* 0x4e7b8, 83 bytes. Show the height of the selected waypoint in the widget
+ * "wp_height" of the dialog "mp_height_opts", or dashes when SHOW is 0. */
+void show_waypoint_height(uint32_t show)
 {
     uint8_t buf[0x14];
     uint32_t w = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00184b3cu), 0x00184d4cu);

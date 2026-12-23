@@ -248,7 +248,7 @@ void run_page_script_9e7bc(ef_addr32 script)
 			pc += 2u;
 			break;
 		case 0x39:
-			update_page_history_a0f84((uint32_t)arg(pc, 0u), (uint32_t)arg(pc, 1u),
+			update_page_history((uint32_t)arg(pc, 0u), (uint32_t)arg(pc, 1u),
 			                          (uint32_t)arg(pc, 2u));
 			pc += 6u;
 			break;

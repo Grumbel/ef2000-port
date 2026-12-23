@@ -79,7 +79,7 @@ void clear_missile_slots_16c7c(uint32_t a)
                     continue;
             }
             if (g_flight_world_active != 0u && t != 9 && t != 0x14) {
-                update_station_part_8f22c((int16_t)((int32_t)EF_U32(obj + 0x14u) >> 16), (uint8_t)counter);
+                update_station_part((int16_t)((int32_t)EF_U32(obj + 0x14u) >> 16), (uint8_t)counter);
                 if (g_network_game != 0u)
                     guest_fn_56f0c_x((int32_t)EF_U32(obj + 0x14u) >> 16, (uint32_t)(uint8_t)counter);
             }
@@ -200,7 +200,7 @@ void set_flight_mode(uint32_t id, uint32_t mode)
 }
 
 /* 0x2d9a4, 176 bytes. Check whether the record ID (AX; table 0xca byte records at [0x19bb58]) is in range of its target: skipped for ID 0xff, a target word (+0xb9) of 0xff or a kind byte (+0xbb) of 0xff. The distance comes from 0x37bc8 (kind 1) or 0x2bae0 of the target block at +0x61 (EDX is the target word, left over in the original); when the record's state byte +0x1b is 6 or 7 and the distance is below the double at (+0xbd)->+4, run 0x2b1f4(ID, 6) and, if 0x2dba4 then reports true, set byte 0x1f9011. */
-void check_target_range_2d9a4(uint32_t id)
+void check_target_range(uint32_t id)
 {
     int32_t sid = (int16_t)id;
     ef_flight_group *rec;
@@ -365,7 +365,7 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
         else if (((uint16_t)unit_kind_6_or_7_16a3c(slot) & 0xffffu) != 0)
             resolve_flight_strike_16588(slot, (uint8_t)extra);
     }
-    reset_handler_1d420();
+    restore_page_relation_hook();
 }
 
 /* 0x17388, 25 bytes. Look up an object by signed index through 0x8ffe8;

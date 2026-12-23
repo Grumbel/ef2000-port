@@ -16,7 +16,7 @@ void finish_trace_c594(void)
                          (uint32_t)g_campaign_minute, (uint32_t)g_campaign_orientation_kind,
                          (uint32_t)g_campaign_orientation_spread, (uint32_t)g_campaign_orientation_heading);
     }
-    reset_view_tables_b1b10();
+    free_campaign_lists();
     g_runtime_input_byte_c = 0u;
     g_campaign_step_state = 0u;
     g_flightinfo_toggle = 0u;

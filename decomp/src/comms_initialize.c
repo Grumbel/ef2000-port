@@ -52,7 +52,7 @@ uint8_t initialize_comms_a3c18(void)
     g_comms_initialize_gate = 0u;
     g_menu_name_identifier = 0u;
     fill_block_a3b48();
-    init_entry_table_a3bfc();
+    init_player_name_table();
     if (g_network_player_fields_enabled == 0u) {
         latch_decoded_key_a29cc(1u);
         status = g_comms_initialize_status;
@@ -123,7 +123,7 @@ void append_packet_a3f74(ef_addr32 bytes, uint16_t size)
 }
 
 /* 0xa4138, 101 bytes. Update the frame delta (clamped to 100) and clear the frame counters. */
-void update_frame_delta_a4138(void)
+void update_frame_delta(void)
 {
     uint16_t previous = g_comms_initial_clock_dx;
     uint16_t current;
@@ -212,7 +212,7 @@ uint8_t latch_decoded_key_a29cc(uint8_t key)
 {
     uint8_t decoded;
 
-    reset_input_state_a29f8();
+    reset_comms_settings();
     decoded = probe_data_file_a2948(key);
     g_comms_initialize_status = decoded;
     g_comms_status_message = EF_U32(0x00135710u + (uint32_t)decoded * 4u);

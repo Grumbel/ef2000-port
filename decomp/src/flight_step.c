@@ -44,7 +44,7 @@ static void update_alpha(void)
  * and ground velocities into the body frame and derive the climb rate,
  * ground track, alpha and its rate, sideslip, airspeeds and Mach number;
  * then advance the clock and update the aero scales and stores. */
-void update_air_data_e6990(void)
+void update_air_data(void)
 {
     uint32_t air[6];
     ef_addr32 relative = ef_guest_address(air);
@@ -73,7 +73,7 @@ void update_air_data_e6990(void)
         g_alpha_rate = 0.0;
         g_sideslip_angle = 0.0;
     }
-    update_atmosphere_e6c54();
+    update_atmosphere();
     sum = g_air_velocity[1] * g_air_velocity[1] + g_air_velocity[0] * g_air_velocity[0] +
           g_air_velocity[2] * g_air_velocity[2];
     g_airspeed_squared = sum;
@@ -88,6 +88,6 @@ void update_air_data_e6990(void)
     if (mach > MACH_LIMIT)
         g_mach_number = 6.0;
     g_flight_time = g_flight_control_time_step + g_flight_time;
-    update_aero_coefficients_e6e58();
+    update_aero_coefficients();
     burn_fuel_e6d78();
 }

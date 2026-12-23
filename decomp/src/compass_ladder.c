@@ -7,8 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Original 0x3bd50: build the 37 per-angle sin/cos marker tables (8 words each). */
-void init_angle_tables_3bd50(void)
+/* 0x3bd50. Build the 37 rotated marker tables, eight words each, from their
+ * sine and cosine. */
+void init_ladder_marker_tables(void)
 {
 	int32_t ang = (int32_t)0xfff70000u;
 	int32_t i = 0;

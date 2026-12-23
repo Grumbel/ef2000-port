@@ -248,7 +248,7 @@ uint32_t pointer_or_default(void)
 }
 
 /* 0xcd430, 161 bytes. Clear the key state tables and set the default scan codes. */
-void init_keys_cd430(void)
+void init_keyboard_tables(void)
 {
     uint32_t i = 0;
     do {
@@ -284,7 +284,7 @@ void initialize_input_services_cd4d4(void)
 
     if (g_input_service_state != 1u) {
         set_keyboard_leds_cd414(0u);
-        init_keys_cd430();
+        init_keyboard_tables();
         (void)store_selector_fe610();
         EF_U32(0x0041f828u) = start_request_628(0x000fe61fu,
                                                    code_selector, 0xd5);

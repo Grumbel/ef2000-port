@@ -117,5 +117,5 @@ void check_cell_trigger_8d030(void)
     cell = read_plane_cell(0, EF_S32(unit) >> 0x13, EF_S32(unit + 8u) >> 0x13);
     value = (uint32_t)centre_view_sample_39744((int16_t)cell, (uint16_t)pos[0], (int16_t)((uint32_t)pos[1] >> 0), 0) & 0xffu;
     if (value >= 0x70 && value <= 0x8f)
-        reset_object_position_8cd78(g_watched_unit);
+        reset_object_position(g_watched_unit);
 }

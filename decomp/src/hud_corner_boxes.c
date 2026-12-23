@@ -243,8 +243,9 @@ void draw_view_box_5f698(void)
 	                 (uint32_t)(w0 + e), color);
 }
 
-/* 0x5ea64, 62 bytes. */
-void reset_range_5ea64(void)
+/* 0x5ea64, 62 bytes. Start the search for the nearest map feature again: no
+ * feature found, distance unlimited. */
+void reset_nearest_feature_scan(void)
 {
     g_feature_scan_index = 0;
     g_tactical_feature_count = 0;

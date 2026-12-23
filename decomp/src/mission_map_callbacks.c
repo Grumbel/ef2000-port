@@ -114,7 +114,7 @@ void mp_redraw_wp_heights_4e768(void)
     g_route_selected_slot = 1u;
     g_tactical_status_changed = 0u;
     EF_U8(0x1a5709u) = 0u;
-    update_counter_widget_4e7b8(0u);
+    show_waypoint_height(0u);
 }
 
 /* 0x4eb78, 19 bytes: this named 'IncSpeed' callback toggles zoom mode. */
@@ -133,7 +133,7 @@ void mp_dec_speed_4ec14(void)
     g_route_speed = speed;
     if (speed > 900u)
         g_route_speed = 900u;
-    update_route_summary_4ec70();
+    update_route_summary();
 }
 
 /* 0x4be88, 56 bytes. */

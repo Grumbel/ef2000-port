@@ -140,8 +140,9 @@ void renderer_enqueue_c41b0(uint16_t key)
     }
 }
 
-/* 0xc4105, 98 bytes. */
-void reset_view_c4105(void)
+/* 0xc4105, 98 bytes. Start a new picture: forget the queued and drawn
+ * objects and handlers and step the animation words. */
+void begin_render_queue(void)
 {
     g_drawn_object_count = 0;
     g_visible_object_count = 0;

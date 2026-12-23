@@ -24,7 +24,7 @@ void select_sound_slot_98050(uint8_t slot)
         guest_callptr2_x(g_gui_error_hook, 0x0018ad0cu, slot);
     /* A returning error callback does not stop the unchecked selection. */
     if (slot != g_active_sound_slot) {
-        reset_sound_slot_980e8(slot);
+        stop_tune(slot);
         record = g_sound_slot_records + (uint32_t)slot * 13u;
         if (play_midi_sequence(record) != 0u) {
             g_sound_slot_mode = 0u;

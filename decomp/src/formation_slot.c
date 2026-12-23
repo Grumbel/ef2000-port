@@ -54,7 +54,7 @@ void steer_formation_member_38284(int16_t index)
             ahead = lookup_scene_node((int16_t)EF_U16(ctrl + 0x26u + (uint32_t)slot * 2u));
             if (ahead == 0u)
                 return;
-            init_bounds_d0b68(ef_guest_address(m));
+            set_identity_matrix(ef_guest_address(m));
             heading = EF_U8(SLOT(formation, slot) + 6u) == 0u ? EF_U16(leader + 0xeu) : EF_U16(ahead + 0xeu);
             update_scene_angle_first(ef_guest_address(m), (uint16_t)-heading);
             ox = (int16_t)EF_U16(SLOT(formation, slot));

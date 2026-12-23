@@ -203,9 +203,9 @@ int32_t queue_pop_cd5f4(void)
     return first;
 }
 
-/* 0xcd6fc, 38 bytes. When byte 0x15b734 is set clear it and run 0x9c3cf(0xcd6cc);
- * dword 0x15b730 = 0. */
-void reset_handler_cd6fc(void)
+/* 0xcd6fc, 38 bytes. Register the release of the texture slots once and set
+ * the number of used slots to 0. */
+void init_texture_slots(void)
 {
     if (EF_U8(0x0015b734u) != 0) {
         EF_U8(0x0015b734u) = 0;

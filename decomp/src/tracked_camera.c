@@ -19,7 +19,7 @@ static ef_addr32 follow_target(void)
 /* 0x9211c, 309 bytes. Aim the follow view before switching cameras.
  * The fixed point uses the current scene eye and leaves the selected
  * target alone. Object tracking starts from the player's cockpit eye. */
-void init_follow_angles_9211c(void)
+void init_follow_angles(void)
 {
     int32_t eye[3];
     ef_addr32 target;
@@ -67,7 +67,7 @@ static uint16_t halfway_angle(uint16_t previous, uint16_t next)
 
 /* 0x94a74, 628 bytes. Follow the selected subject, preserving the original
  * call order, sticky direction-change byte, and fixed-point wraparound. */
-void update_tracked_camera_94a74(void)
+void update_tracked_camera(void)
 {
     const ef_scene_subject *subject;
     uint16_t pitch, yaw;

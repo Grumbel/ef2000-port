@@ -182,8 +182,9 @@ void label_box_5fc80(uint32_t entry)
     draw_heading_tape_at(0xfu, (uint16_t)sx, (uint16_t)y, 0u);
 }
 
-/* 0x79128, 169 bytes. Per-frame HUD pass: latch the screen rectangle and run the overlay updates. */
-void update_hud_79128(void)
+/* 0x79128, 169 bytes. Draw the messages over the flight view: the radio
+ * menu, the hint or the radio message, the clock and the message lines. */
+void draw_hud_messages(void)
 {
     latch_values_ce328(0, g_video_width - 1u, 0, g_video_height - 1u);
     store_four_dwords_17cf9c(0, g_video_width - 1u, 0, g_video_height - 1u);
@@ -195,7 +196,7 @@ void update_hud_79128(void)
         update_radio_message();
     if (g_skip_screen != 0)
         draw_clock_text_78934();
-    update_slot_texts_78a0c();
+    draw_message_lines();
     if (g_navigation_record.marker != 0)
         redraw_pending_message_78ac0();
     if (g_pilot_aids_enabled != 0) {
@@ -220,8 +221,9 @@ void draw_hud_frame_9bba4(void)
     guest_fn_c95ac_x(8, 0xaa, 0x73, 0x19, 0x73);
 }
 
-/* 0x5f634, 98 bytes. Reset the page state and rebuild the menu. */
-void reset_menu_page_5f634(void)
+/* 0x5f634, 98 bytes. Reset the HUD targets, mode and colour and lay out the
+ * ring of the tactical menu. */
+void reset_hud_page(void)
 {
     uint32_t index;
 

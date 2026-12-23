@@ -435,13 +435,13 @@ void step_transfer_36ad8(void)
 			g_incoming_transfer_state = 7u;
 			guest_fn_a7a1c(g_session_first_handle, g_incoming_block_size, g_incoming_buffer);
 			g_incoming_bytes_done += g_incoming_block_size;
-			reset_state_35528();
+			reset_transfer_block();
 			ratio = (double)(int32_t)g_incoming_bytes_done / (double)(int32_t)g_incoming_total_size;
 			rescale_dialog_widgets_35de0(ratio);
 		}
 		break;
 	case 5:
-		reset_state_35528();
+		reset_transfer_block();
 		g_incoming_block_number = 0u;
 		g_incoming_transfer_state = 4u;
 		g_expected_packet_type = 2u;

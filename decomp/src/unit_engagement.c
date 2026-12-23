@@ -14,7 +14,7 @@
 
 /* 0x29f54, 532 bytes. Rate-limit close-target attack/damage ticks by skill,
  * frame step and whether the unit shares the active grid's locator. */
-void update_unit_engagement_29f54(int16_t index)
+void update_unit_engagement(int16_t index)
 {
     ef_addr32 address = lookup_filtered_indexed_object(index);
     ef_engagement_unit *unit, *target;

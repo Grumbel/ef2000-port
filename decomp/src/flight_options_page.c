@@ -11,7 +11,7 @@
  * byte groups, clamp the first value to the limit at 0x1357b0, format the five
  * slot labels, then show the widget for each selected option and open the
  * final page. */
-void update_flight_options_widgets_7e2a8(void)
+void update_flight_options_widgets(void)
 {
 	char b1[16];
 	char b2[0x74];

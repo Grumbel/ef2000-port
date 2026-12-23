@@ -20,7 +20,7 @@ static const ef_flight_group *tracked_flight(int16_t node)
 
 /* Keep external node `node`'s track on a flight of flight `unit`'s side: drop
    the track when that flight no longer intercepts this node; otherwise every 550 ticks report its bearing and range. */
-void update_external_track_3a000(int16_t unit, int16_t node)
+void update_external_track(int16_t unit, int16_t node)
 {
 	const ef_flight_group *flight = tracked_flight(node);
 	int32_t countdown;

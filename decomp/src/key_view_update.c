@@ -11,7 +11,7 @@ static void update_key_view_position(void)
         place_midpoint_camera_31818();
         smooth_camera_view_position_31e2c();
         smooth_camera_view_angles_32068();
-        update_angles_31d10();
+        update_key_view_yaw();
         return;
     }
 
@@ -29,11 +29,11 @@ static void update_key_view_position(void)
         if (g_key_view_orbit_mode == 0)
             advance_position_31aec();
         else
-            update_camera_position_319ac();
+            update_camera_position();
     }
     smooth_camera_view_position_31e2c();
-    update_view_angles_31b40();
-    update_angles_31d10();
+    update_view_angles();
+    update_key_view_yaw();
     recompute_bounds_31d7c();
     smooth_camera_view_angles_32068();
     jitter_offset_322ac();
@@ -92,7 +92,7 @@ static void finish_key_view_step(void)
 }
 
 /* 0x3122c, 742 bytes. Advance the camera and publish the scene view. */
-void update_key_view_3122c(void)
+void update_key_view(void)
 {
     ef_key_view_track *track;
 

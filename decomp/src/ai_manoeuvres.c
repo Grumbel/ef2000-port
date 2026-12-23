@@ -126,8 +126,11 @@ double estimate_coefficient_6c1f0(double x)
 #undef EF_D
 }
 
-/* 0x6c2a4, 297 bytes. Derive the flight-model drag terms from the player's double at [0x1f71bc]+0x59 (v). g = -v * K(0x18644c) is stored at 0x1f6fc8 and the ratio (K(0x186454) - g) / (K(0x186454) + g) * double 0x1284a4 at 0x12849c; when g exceeds 0x18645c a quadratic correction t * t * 0x18646c * 0x186474 + 0x12849c (t = g + 0x186464) is added there, and the result is reset to the constant 0x3fb6872b020c49ba when it stays below 0x18646c. The lift term 0x1f6f90 is 0x1284ac * 0x1284b4 + 0x1284bc, recomputed with v in place of 0x1284b4 when v exceeds 0x1284b4. Finally 0x1f6fc0 = 0xa4470(max(0, 0x1f6f90 * 0x18647c)) and 0x1f6fb0 = double 0x1f71b0 / 0x1f6fc0. */
-void update_drag_terms_6c2a4(void)
+/* 0x6c2a4, 297 bytes. Work out the atmosphere for the current AI aircraft
+ * from its height (+0x59): the air density from the height in km, corrected
+ * above 10 km and at least 0.088, the temperature falling up to the limit
+ * 0x1284b4, the speed of sound, and the Mach number of its speed. */
+void update_ai_atmosphere(void)
 {
     double v, g, k1, k2, ratio, a, b;
     double t, c, kq, s;
@@ -406,9 +409,9 @@ void prepare_ai_limits_6bd88(void)
     EF_U32(0x001f7050u) = 0;
     EF_U32(0x001f7054u) = 0x3ff00000u;
     g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * 0.3333333333333333;
-    update_drag_terms_6c2a4();
+    update_ai_atmosphere();
     if (EF_U8(g_current_object + 0x18du) == 0)
-        update_ai_target_6bee8();
+        update_ai_target();
     follow_target_6be28();
 }
 

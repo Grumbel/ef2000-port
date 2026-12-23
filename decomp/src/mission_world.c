@@ -124,7 +124,7 @@ void setup_mission_world_49228(void)
 			guest_fn_1001c(ef_guest_address(&theatre_b), 0x137988u, ef_guest_address(&theatre_a),
 				0x137970u, 0x137974u, 0x137980u, 0x137984u, 0x134d8au, 0x1847b8u, 0);
 			reset_list_entries_ca874(0x137970u, GROUP_LIST);
-			init_nodes_from_grids_caa28(0x137988u, 0x13474au, 0x134d8au);
+			init_ground_nodes(0x137988u, 0x13474au, 0x134d8au);
 			g_campaign_load_mode = 0;
 			lookup_tiles_cbc54(0x134d8au, 0x137988u);
 		}
@@ -167,9 +167,9 @@ void setup_mission_world_49228(void)
 
 	alloc_grid_table_82060(EF_S16(GROUP_COUNT));
 	init_roster_state_77a8((uint8_t)base_count);
-	reset_table_39dc4();
+	init_follow_slots();
 	reset_slots_6e18();
-	init_slot_table_76cc4();
+	init_object_links();
 	rec = groups;
 	for (i = 0; i < EF_S16(GROUP_COUNT); ++i) {
 		if (rec == 0)
@@ -182,9 +182,9 @@ void setup_mission_world_49228(void)
 	}
 	alloc_unit_table_2aef8(own_size);
 	alloc_record_table_372d4(other_size);
-	reset_flag_ranges_2af64();
-	reset_flags_85b70();
-	reset_queue_46038();
+	clear_unit_table();
+	reset_awacs_state();
+	reset_radio_messages();
 	if ((uint16_t)base_count == 0)
 		guest_callptr1_x(g_gui_error_hook, 0x1847c4u);
 	init_scene_nodes();
@@ -219,7 +219,7 @@ void setup_mission_world_49228(void)
 	rec = groups;
 	for (i = 0; i < EF_S16(GROUP_COUNT); ++i) {
 		if (g_campaign_step_state == 0)
-			update_progress_985f4(2, i);
+			show_progress(2, i);
 		if (rec == 0)
 			continue;
 		if (EF_U8(rec + REC_OWNER) == 0)
@@ -298,10 +298,10 @@ void setup_mission_world_49228(void)
 		collect_marked_objects_7775c();
 	if (g_network_game != 0) {
 		poll_device_ready_a42c4();
-		reset_unit_teams_54410();
+		reset_unit_owners();
 	}
 	value = waypoint_height_84f60((int16_t)g_player_unit,
 		EF_FLIGHT_GROUP(g_watched_group)->waypoint);
 	g_autopilot_waypoint_height = value == 0.0 ? -304.8 : value;
-	reset_working_state_e76c8();
+	clear_flight_model_state();
 }

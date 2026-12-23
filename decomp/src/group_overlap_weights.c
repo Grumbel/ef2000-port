@@ -30,7 +30,7 @@ static int is_nonzero(ef_addr32 value)
    each unit's weight divided by its group total. The weight is cleared
    before that division, so every unit ends up with a zero (signed like
    the group total) weight; this is the original behaviour. */
-void update_group_weights_cbff0(ef_addr32 list_holder, ef_addr32 groups)
+void update_group_weights(ef_addr32 list_holder, ef_addr32 groups)
 {
 	ef_addr32 entry = EF_U32(list_holder);
 	uint32_t size = (uint32_t)((int32_t)(int16_t)guest_fn_bc5d0_x(groups) << 3);

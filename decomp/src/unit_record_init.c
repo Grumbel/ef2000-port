@@ -21,7 +21,7 @@
  * and owners of linked classes are re-linked; the unit then takes its
  * page template (0x80d40) and the selected player unit raises the menu
  * item 0x80314 once. */
-void init_unit_record_87a20(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
+void init_round_record(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
                             uint32_t a0, uint32_t a1, uint32_t a2, uint32_t s,
                             uint32_t kind, ef_addr32 route, ef_addr32 owner)
 {

@@ -141,7 +141,7 @@ void show_menu_animation_a8bd4(ef_addr32 source)
     if (EF_U8(record + 9u) != 0u)
         set_black_palette_d65e8();
     if (EF_U8(local + 0x10u) != 0u)
-        init_sound_entries_80374(0x0018d6c8u);
+        open_menu_animation_sounds(0x0018d6c8u);
     if (g_menu_animation_panel_active == 0u && EF_U8(local + 0x10u) != 0u)
         EF_U8(local + 0x10u) = 0u;
 

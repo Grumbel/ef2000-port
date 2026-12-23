@@ -46,8 +46,10 @@ uint32_t queue_speech_samples(uint32_t unused, uint32_t list, uint32_t sum)
     }
 }
 
-/* 0x98198, 230 bytes. Pick the music/sound mode for the selected object (high word of 0x1f71c8, 0x7489c) and switch to it: only while byte 0x420a72 is set and byte 0x420a70 is 1. The mode follows the object's state byte +0x16c minus one (0 for unknown states, 1 for 1/2/4/5/16, 3 for 8/13, 2 when there is no object or for 3/7/11/12/14, and for 0/6/9/10/15 1 + ... 2 when byte 0x12dd0e or word 0x1a81ce is set, else 0, clearing byte 0x12dd0e). Unless the mode equals byte 0x12dd0d: when the pair from 0xd5fa8 is (0, multiple of 8) or byte 0x12dd0c is clear, reset the old slot (0x980e8), select the new (0x98050) and remember it in 0x12dd0d with 0x12dd0c set. */
-void update_sound_mode_98198(void)
+/* 0x98198, 230 bytes. Choose the tune for the state of the player's aircraft
+ * (byte +0x16c) and change to it, when music is available and in the mode
+ * that follows the flight. Without an aircraft it is tune 2. */
+void choose_flight_music(void)
 {
     static const uint8_t modes[17] = {4, 1, 1, 2, 1, 1, 4, 2, 3, 4, 4, 2, 2, 3, 2, 4, 1};
     ef_addr32 obj;
@@ -79,7 +81,7 @@ void update_sound_mode_98198(void)
         return;
     if (!(pair[1] == 0u && pair[0] != 0u && (int32_t)pair[0] % 8 == 0) && g_sound_slot_selected != 0u)
         return;
-    reset_sound_slot_980e8(g_active_sound_slot);
+    stop_tune(g_active_sound_slot);
     select_sound_slot_98050(mode);
     g_active_sound_slot = mode;
     g_sound_slot_selected = 1u;

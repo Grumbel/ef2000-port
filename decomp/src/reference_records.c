@@ -58,8 +58,9 @@ void forget_record_1e130(int16_t index)
         g_selected_reference_record = 0;
 }
 
-/* 0x5437c, 134 bytes. Update every record of the 171-byte list: arm ready ones and refresh active ones. */
-void update_records_5437c(void)
+/* 0x5437c, 134 bytes. Start every waiting reference record whose time has
+ * come and advance the started ones. */
+void update_reference_records(void)
 {
     int16_t i;
 
@@ -71,7 +72,7 @@ void update_records_5437c(void)
         if (EF_U8(record + 0x47u) == 0) {
             if ((reference_clock_reaches(EF_U32(record + 0xa1u) + 0x10u) & 0xffu) != 0) {
                 EF_U8(record + 0x48u) = 1;
-                update_record_1d700((int32_t)i);
+                advance_reference_record((int32_t)i);
             }
         }
         if (EF_U8(g_reference_records + (uint32_t)((int32_t)i * 0xab) + 0x47u) != 0)
@@ -79,8 +80,11 @@ void update_records_5437c(void)
     }
 }
 
-/* 0x1d700, 120 bytes. Dispatch on the kind byte +0x41 of the 171-byte record number AX. */
-void update_record_1d700(int16_t index)
+/* 0x1d700, 120 bytes. Advance the reference record INDEX (171 bytes) by its
+ * kind, byte +0x41: 0 chooses the stage, 1 starts the flight from its
+ * waypoints, 8 integrates the flight, 0x0c and 0x10 integrate it and choose
+ * the next stage when one is reached. */
+void advance_reference_record(int16_t index)
 {
     ef_addr32 record = g_reference_records + (uint32_t)((int32_t)index * 171);
     uint8_t kind = EF_U8(record + 0x41u);
@@ -88,7 +92,7 @@ void update_record_1d700(int16_t index)
         select_stage_byte_1d778(record);
     } else if (kind == 1) {
         advance_stage_1d8a8(record);
-        init_autopilot_context_1d7a4(record);
+        init_autopilot_context(record);
         select_stage_byte_1d778(record);
     } else if (kind == 8) {
         integrate_flight_1d954(record);

@@ -72,7 +72,7 @@ static double weave_bank(uint8_t manoeuvre, double heading)
  * (+0x16e) that ends at random, everybody else banks with the heading
  * error and the rate 0x1f7078. The bank angle 0x1f70e0 follows the turn
  * limit and the demand 0x1f7080 is clamped to +-0x1f70b8. */
-void update_bank_demand_24f94(void)
+void update_bank_demand(void)
 {
 	ef_addr32 leader;
 	uint8_t mode;

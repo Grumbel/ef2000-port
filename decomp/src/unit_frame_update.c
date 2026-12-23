@@ -142,7 +142,7 @@ static void finish_dying(int16_t index, ef_addr32 unit)
  * it), raise the alert of a hostile network unit, track the target of an
  * armed unit and run the follow-up of every flag whose shadow bit changed.
  * The flag-returning note was wrong. */
-void update_unit_frame_8d59c(int16_t index)
+void update_unit_frame(int16_t index)
 {
 	ef_addr32 unit;
 	uint8_t weapon;

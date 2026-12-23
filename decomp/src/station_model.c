@@ -40,7 +40,7 @@ static ef_addr32 store_record(int32_t type)
 
 /* 0x8f22c  size 0x155  Update the shape part of UNIT's station SLOT after
  * its store ran out. */
-void update_station_part_8f22c(int16_t unit, uint8_t slot)
+void update_station_part(int16_t unit, uint8_t slot)
 {
 	ef_addr32 object = lookup_filtered_indexed_object(unit);
 	int16_t page;

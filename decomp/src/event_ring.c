@@ -7,8 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x8fa84, 60 bytes. Clear ten 24-byte menu entries and load their string handles. */
-void init_menu_entries_8fa84(void)
+/* 0x8fa84, 60 bytes. Clear the ten 24-byte entries at 0x20f474 and give each
+ * a page "ex_plane". */
+void init_explosion_plane_entries(void)
 {
     int16_t i;
 

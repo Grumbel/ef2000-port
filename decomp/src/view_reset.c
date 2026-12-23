@@ -34,7 +34,7 @@ static void read_camera_pose(struct camera_pose *pose)
 /* Rebuild the camera matrix from the pose's angles. */
 static void set_camera_matrix(const struct camera_pose *pose)
 {
-    init_bounds_d0b68(CAMERA_MATRIX);
+    set_identity_matrix(CAMERA_MATRIX);
     update_scene_angle_first(CAMERA_MATRIX, pose->pitch);
     update_scene_angle_second(CAMERA_MATRIX, pose->heading);
     update_scene_angle_third(CAMERA_MATRIX, pose->roll);
@@ -55,7 +55,7 @@ static void set_camera_position(const struct camera_pose *pose)
  * the camera matrix and position, clear the update latch and the view
  * data word, and update the scene (with update mode 0x200 when no scene
  * camera is set). */
-void reset_view_97064(void)
+void reset_view(void)
 {
     struct camera_pose pose;
     ef_addr32 record = 0;
@@ -79,13 +79,13 @@ void reset_view_97064(void)
         }
         read_camera_pose(&pose);
         set_camera_matrix(&pose);
-        init_bounds_d0b68(VIEW_MATRIX);
+        set_identity_matrix(VIEW_MATRIX);
         update_scene_angle_first(VIEW_MATRIX, (uint16_t)-EF_U16(record + 8));
         update_scene_angle_second(VIEW_MATRIX, (uint16_t)-EF_U16(record + 6));
         set_camera_position(&pose);
         g_view_distance = 0;
         g_view_data_word = 0;
-        update_chase_camera_9357c();
+        update_chase_camera();
         return;
     }
 
@@ -95,7 +95,7 @@ void reset_view_97064(void)
         update_scene_angle_first(VIEW_MATRIX, SHAKE_PITCH_STEP);
         update_scene_angle_second(VIEW_MATRIX, SHAKE_HEADING_STEP);
         if (--g_view_shake_ticks == 0) {
-            init_bounds_d0b68(VIEW_MATRIX);
+            set_identity_matrix(VIEW_MATRIX);
             update_scene_angle_second(VIEW_MATRIX, SHAKE_SETTLE_HEADING);
         }
     }
@@ -110,6 +110,6 @@ void reset_view_97064(void)
     set_camera_position(&pose);
     saved_mode = g_view_update_mode;
     g_view_update_mode = RESET_UPDATE_MODE;
-    update_chase_camera_9357c();
+    update_chase_camera();
     g_view_update_mode = saved_mode;
 }

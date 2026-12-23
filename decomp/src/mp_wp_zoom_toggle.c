@@ -24,7 +24,7 @@ void mpWPZoomToggle(void)
         if (type != 0x11u && type != 5u && type != 8u) {
             EF_U32(0x001a560au + (uint32_t)slot * 4u) = (uint32_t)value;
             g_route_selected_slot = (uint8_t)slot;
-            update_counter_widget_4e7b8(1u);
+            show_waypoint_height(1u);
             guest_fn_4f0d4();
         }
     }

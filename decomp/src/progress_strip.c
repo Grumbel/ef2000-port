@@ -169,8 +169,9 @@ void install_callback_53ecc(void)
     g_flight_frozen = 0;
 }
 
-/* 0x985f4, 97 bytes. Percentage of progress (value - dword 0x40c120) * 100 / dword 0x40c118, reported on change. */
-void update_progress_985f4(uint8_t channel, int32_t value)
+/* 0x985f4, 97 bytes. Show VALUE, measured from dword 0x40c120, as a
+ * percentage of dword 0x40c118 when the percentage has changed. */
+void show_progress(uint8_t channel, int32_t value)
 {
     int32_t total = EF_S32(0x0040c118u);
     int32_t percent;

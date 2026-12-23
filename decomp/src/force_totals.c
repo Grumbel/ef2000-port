@@ -29,7 +29,7 @@ void total_forces_1098f0(void)
 	double mass, fz;
 
 	compute_aero_forces_1196a0();
-	update_engine_thrust_119be0();
+	update_engine_thrust();
 	apply_ground_forces_11a6e4();
 
 	mass = g_total_mass;

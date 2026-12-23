@@ -50,7 +50,7 @@ void setup_viewport_window_76620(void)
 }
 
 /* 0x767f4, 136 bytes. Reset the 256-entry colour tables: fill 0x1f71e0 with (0x3f, 0, 0x3f), zero the first entry at 0x464060, copy the 256 triples at 0x464060 to 0x1f74e0, set 0x1f88fa to 0x32, 0x425b9c to 0x425b90 - 0x425b94, then expand the table. */
-void reset_colour_tables_767f4(void)
+void reset_colour_tables(void)
 {
     int16_t i;
     g_palette_flash_level = 0x32u;
@@ -72,8 +72,12 @@ void reset_colour_tables_767f4(void)
     expand_table_7632c();
 }
 
-/* 0xcdb20, 277 bytes. Set up the 320x200 video mode: on the first call read the environment string at 0x18f620, flag the options named 0x18f62c, 0x18f634 and 0x18f644 in the bytes 0x146e48..4a, store the driver word 0xfe700 in 0x15b75c and register the exit handler 0xcdc64. Every call selects mode 0x13 (0xfe710), sets the size words 0x15b744/48 to 320 x 200, applies it with 0xfc39c, picks the draw handlers, points the frame base 0x15b758 at 0xa0000 + the DOS base (option 0x146e4a) or at a fresh 0xfc84-byte block (error 0x18f64c), initialises the work buffers and finally calls the two driver hooks 0x15b750 and 0x15b74c (clearing the screen in between). */
-void init_video_mode_cdb20(void)
+/* 0xcdb20, 277 bytes. Set the 320 x 200 video mode. The first call reads the
+ * variable DIDVIDEO for the options CIRRUS, DOUBLE_BUFFER and DEBUG and
+ * registers the handler that restores the video mode. Every call selects
+ * mode 0x13, sets the size, builds the row table and picks the draw
+ * routines. */
+void set_video_mode_320x200(void)
 {
     if (EF_U8(0x0015b75eu) == 0u) {
         uint32_t env;
@@ -107,7 +111,7 @@ void init_video_mode_cdb20(void)
         if (g_video_frame_buffer == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x0018f64cu);
     }
-    init_work_buffers_c3770();
+    init_work_frames();
     guest_callptr_eax_x(g_video_prepare_callback, 0u);
     clear_screen_buffer();
     guest_callptr_eax_x(g_video_present_callback, 0u);
@@ -130,8 +134,10 @@ void wait_vsync_dc2e0(void)
     } while (n > 0);
 }
 
-/* 0xe40e4, 161 bytes. Allocate (once) the pattern buffer of ([0x15f93c] << 8) + 0x200 bytes, align it to 256 bytes (0x15b958) and fill consecutive runs of it with the values 1, 2, 3, ... whose lengths are the bytes of the list at 0x431ed0 (terminated by a zero). */
-void init_pattern_buffer_e40e4(void)
+/* 0xe40e4, 161 bytes. Allocate the shade buffer the first time, aligned to
+ * 256 bytes (0x15b958), and fill it with runs of 1, 2, 3 ... whose lengths
+ * are the bytes at 0x431ed0, ended by 0. */
+void init_shade_buffer(void)
 {
     uint32_t p;
     uint32_t i;
@@ -161,8 +167,11 @@ void init_pattern_buffer_e40e4(void)
     }
 }
 
-/* 0xe4188, 220 bytes. One-time setup of the pattern display: set view origin, latch/patch the 320x200 span, reset runtime state, load the default pattern file at 0x190b0c and init the pattern buffer. */
-void init_pattern_display_e4188(void)
+/* 0xe4188, 220 bytes. Start the 3D engine, registering its release the first
+ * time: set the 320 x 200 view, clip rectangle and scale, install the
+ * default axis, prepare the arena, the page script state and the texture
+ * slots, read init3d.txt and fill the shade buffer. */
+void start_3d_engine(void)
 {
 	ef_addr32 name = 0x190b0cu;
 	if (EF_U8(0x15f930u) == 0)
@@ -171,19 +180,19 @@ void init_pattern_display_e4188(void)
 	latch_values_ce328(0u, 0x13fu, 0u, 0xc7u);
 	patch_span_dc71b(0x63u, 0xc7u, 0u, 0x13fu, 0u);
 	store_four_dwords_17cf9c(0u, 0x13fu, 0u, 0xc7u);
-	update_view_scale_dc314();
+	use_default_view_scale();
 	EF_U32(0x15b268u) = 0xc58ccu;
 	init_arena_e29a0();
 	g_shape_count = 0;
-	init_runtime_globals_9d834();
+	init_page_script_state();
 	EF_U32(0x15f938u) = 0;
-	reset_handler_cd6fc();
+	init_texture_slots();
 	fill_bytes_b3fb0(0x431ef0u, 0xffffffffu, 0xc8u);
 	set_pointer_e3c60();
 	EF_U8(0x15f930u) = 1;
 	if (name != 0 && EF_U8(name) != 0)
 		load_pattern_file_e4010(name);
-	init_pattern_buffer_e40e4();
+	init_shade_buffer();
 }
 
 /* 0xf2660, 264 bytes. Load the palette pair for the page named EAX. Builds the file name (default path 0x9c980 plus the separator 0x1918c4 when the path is not empty plus the name), and if the file exists (hook 0x132ab4) reads it into 0x464060 with the load hook 0x132ab8, otherwise 0x464063..0x464065 are set to 0xff; bytes 0x464060..0x464062 are cleared in any case. Then the name is split (0xe7fc0) and rebuilt (0xe80d0) with the extension 0x1918d8 after the second default path (separator 0x1918d0), and when that file exists it is loaded into 0x433f34 and dword 0x433f30 is set to 1. */
@@ -256,7 +265,7 @@ uint32_t set_and_check_video_mode_fe710(uint32_t mode)
 
 /* Original 0x76370 (688 bytes). Palette fade/tint update for the current
  * screen mode (byte 0x12db9e); returns the blend factor (nominally 25). */
-int32_t update_screen_palette_76370(uint32_t xIndex, uint32_t yIndex)
+int32_t update_screen_palette(uint32_t xIndex, uint32_t yIndex)
 {
     int32_t a = EF_S32(0x00142e06u + ((xIndex & 0xffffu) >> 3) * 2u) >> 31;
     int32_t b = EF_S32(0x00142e06u + ((yIndex & 0xffffu) >> 3) * 2u) >> 31;
@@ -324,8 +333,9 @@ int32_t update_screen_palette_76370(uint32_t xIndex, uint32_t yIndex)
     return factor;
 }
 
-/* 0xe4264, 116 bytes. Reset the engine state unless already in state 0 or 2. */
-void reset_engine_e4264(void)
+/* 0xe4264, 116 bytes. Release what the 3D engine holds, unless it is not
+ * running (state 0 or 2): strings, arena, handle pool and texture slots. */
+void stop_3d_engine(void)
 {
     uint8_t state = EF_U8(0x0015f930u);
 
@@ -334,9 +344,9 @@ void reset_engine_e4264(void)
     if (EF_U32(0x001590a4u) != 0)
         EF_U32(0x001590a4u) = 0;
     EF_U32(0x0015f90cu) = 0;
-    reset_parser_state_9d938();
-    reset_buffer_e2a1c();
-    update_ring_b3d74();
+    reset_quoted_strings();
+    clear_arena();
+    empty_stack_pool();
     free_table_blocks_cd7a0();
     guest_fn_b3fb0(0x00431ef0u, 0xff, 0xc8);
     g_shape_count = 0;

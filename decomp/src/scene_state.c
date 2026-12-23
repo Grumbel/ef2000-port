@@ -131,7 +131,7 @@ void set_current_scene_node(uint32_t value)
 }
 
 /* 0x92f10, 135 bytes. Reset the scene record from the current object and the scene angle record. */
-void reset_scene_record_92f10(void)
+void reset_scene_record(void)
 {
     ef_addr32 object;
 
@@ -139,7 +139,7 @@ void reset_scene_record_92f10(void)
         scan_nodes_near_unit_18a68();
     object = guest_lookup_object_8ffe8((int16_t)g_scene_scan_cursor);
     g_player_height = (int32_t)g_player_eye_z;
-    init_bounds_d0b68(0x00214404u);
+    set_identity_matrix(0x00214404u);
     if (object != 0) {
         g_scene_camera_position[0] = EF_U32(object);
         g_scene_camera_position[1] = EF_U32(object + 4u);
@@ -147,8 +147,8 @@ void reset_scene_record_92f10(void)
         if (scene_lookup_named_word(EF_S32(object + 0x1eu) >> 16) != 0)
             g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(object + 0x1eu) >> 16);
     }
-    init_bounds_d0b68(0x00214378u);
-    update_chase_camera_9357c();
+    set_identity_matrix(0x00214378u);
+    update_chase_camera();
 }
 
 /* 0x940e0, 8 bytes. Whether the scene record pointer is unset. */
@@ -282,7 +282,7 @@ void reset_scene_update_94194(void)
     g_view_offset[2] = 0;
     nudge_view_orientation_91df4();
     recompute_scene_extents_9202c();
-    update_offset_camera_93a8c();
+    update_offset_camera();
     request_scene_refresh();
 }
 
@@ -293,7 +293,7 @@ void reset_scene_update_941bc(void)
     g_view_offset[2] = 0;
     nudge_view_orientation_91df4();
     recompute_scene_extents_9202c();
-    update_offset_camera_93a8c();
+    update_offset_camera();
     request_scene_refresh();
 }
 
@@ -309,7 +309,7 @@ void reset_scene_words_and_update(void)
     g_view_offset[2] = 0;
     g_view_offset[1] = 0;
     g_view_offset[0] = 0;
-    update_tracked_camera_94a74();
+    update_tracked_camera();
 }
 
 /* 0x94ffc, 28 bytes. Signed high word of dword 0x21449e selects a filtered

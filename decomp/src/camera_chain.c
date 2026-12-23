@@ -109,8 +109,9 @@ void read_camera_record_97ca8(ef_addr32 out_x, ef_addr32 out_y, ef_addr32 out_z,
     EF_U32(out_z) = EF_U32(record + 0x00212284u);
 }
 
-/* 0x97d10, 125 bytes. Set the view origin to the centre of the box (x1, x2, y1, y2), latch its corners and run the 0xdc71b / 0xcdf48 box updates. */
-void update_box_view_97d10(int16_t x1, int16_t x2, int16_t y1, int16_t y2)
+/* 0x97d10, 125 bytes. Set the view origin to the middle of the box X1..X2,
+ * Y1..Y2 and clip to it. */
+void set_box_view(int16_t x1, int16_t x2, int16_t y1, int16_t y2)
 {
     int32_t a = x1;
     int32_t b = x2;

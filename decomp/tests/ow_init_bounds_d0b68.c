@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 
-void init_bounds_d0b68(ef_addr32 record)
+void set_identity_matrix(ef_addr32 record)
 {
     volatile uint32_t *bounds = (volatile uint32_t *)(uintptr_t)record;
     bounds[3] = 0;

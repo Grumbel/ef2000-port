@@ -244,7 +244,7 @@ void wait_target_count_7eccc(void)
             g_network_player_count = g_network_players_ready;
             return;
         }
-        update_frame_time_53270();
+        update_frame_time();
         if (g_network_players_ready >= g_network_player_count)
             break;
     }

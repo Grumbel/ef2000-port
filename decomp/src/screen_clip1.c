@@ -7,8 +7,9 @@
 
 /* Clipped screen operations and buffer setup. */
 
-/* 0xc3770, 121 bytes. Allocate the two work buffers at 0x146e40/0x146e44 (size 0x164600) if needed, complain when either failed, then zero both. */
-void init_work_buffers_c3770(void)
+/* 0xc3770, 121 bytes. Allocate the two work frames when needed, reporting a
+ * failure, and clear both. */
+void init_work_frames(void)
 {
     if (g_work_frame_a == 0u)
         g_work_frame_a = guest_fn_c3f70(g_video_frame_bytes);
@@ -20,8 +21,10 @@ void init_work_buffers_c3770(void)
     fill_bytes_b3fb0(g_work_frame_b, 0u, g_video_frame_bytes);
 }
 
-/* 0x8bd58, 121 bytes. Reset the UI state (record table, four work areas, pool) and then run 0x8bad4 with the caller's two arguments. */
-uint32_t reset_ui_state_8bd58(uint32_t a, uint32_t b)
+/* 0x8bd58, 121 bytes. Reset the lists of the scene: the page hook, the plane
+ * table, four work areas, the rounds and the effects, then run 0x8bad4 with
+ * the two arguments. */
+uint32_t reset_scene_objects(uint32_t a, uint32_t b)
 {
     EF_U32(0x0020f420u) = g_page_point_request_hook;
     load_record_table_8fe58();
@@ -157,8 +160,9 @@ uint32_t read_plane_pixel_dec4c(int32_t x, int32_t y)
     return EF_U8(EF_U32(0x00163200u + (uint32_t)y * 4u) + (uint32_t)x + g_raster_framebuffer);
 }
 
-/* 0xdcc10, 67 bytes. Reset the 320x200 clip state. */
-void reset_clip_dcc10(void)
+/* 0xdcc10, 67 bytes. Set the clip rectangle to 320 x 200 and reset the
+ * scrolling text. */
+void reset_clip_320x200(void)
 {
     store_four_dwords_17cf9c(0, 0x13f, 0, 0xc7);
     EF_U8(0x0015ee5cu) = 0;
@@ -167,8 +171,8 @@ void reset_clip_dcc10(void)
     g_scrolling_text_visible_characters = 0;
 }
 
-/* 0xdcc54, 67 bytes. Same as dcc10 with the stores in a different order. */
-void reset_clip_dcc54(void)
+/* 0xdcc54, 67 bytes. The same as 0xdcc10 with its stores in another order. */
+void reset_clip_320x200_again(void)
 {
     store_four_dwords_17cf9c(0, 0x13f, 0, 0xc7);
     EF_U16(0x00425fa4u) = 1;

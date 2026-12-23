@@ -87,7 +87,7 @@ static void move_to_marker_hit(ef_addr32 round)
  * marker hit point. A hit marks the round done and fires its effects with
  * the kind of the most recent hit (which carries over from round to round);
  * in a network game the round is also sent unless it came from there. */
-void update_round_impacts_888cc(void)
+void update_round_impacts(void)
 {
 	ef_addr32 round;
 	int32_t height;

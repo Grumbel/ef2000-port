@@ -78,7 +78,7 @@ void fire_object_slot_2a1fc(int16_t id, uint8_t slot, uint32_t arg)
 	cx = EF_S16(row);
 	di = EF_S16(row + 2u);
 	bx = EF_S16(row + 4u);
-	init_bounds_d0b68(mp);
+	set_identity_matrix(mp);
 	update_scene_angle_first(mp, EF_U16(obj + 0xeu));
 	update_scene_angle_second(mp, EF_U16(obj + 0xcu));
 	update_scene_angle_third(mp, EF_U16(obj + 0x10u));
@@ -111,7 +111,7 @@ void fire_object_slot_2a1fc(int16_t id, uint8_t slot, uint32_t arg)
 	k = EF_S32(ent + 0x198u) >> 24;
 	if (k == 9 || k == 0x14)
 		return;
-	update_station_part_8f22c((int16_t)id, (uint8_t)slot);
+	update_station_part((int16_t)id, (uint8_t)slot);
 	if (g_network_game != 0u)
 		send_object_state_packet(id, slot);
 }

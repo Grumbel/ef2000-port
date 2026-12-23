@@ -71,8 +71,10 @@ void set_serial_divisor_e06ac(void)
     outp_117b0c(base + 3u, 3u);
 }
 
-/* 0xe0930, 81 bytes. Program the serial port at base dword 0x15eed0 (nothing when it is zero): clear the modem control (base + 4), set the interrupt enable from byte 0x15eeac, open the divisor latch (base + 3 = 0x80), write the divisor bytes 0x15eeae/0x15eeaf (base and base + 1), close the latch (base + 3 = 0x7f) and set the line control from byte 0x15eead. */
-void init_serial_port_e0930(void)
+/* 0xe0930, 81 bytes. Give the serial port at g_serial_io_base its saved
+ * settings back: interrupts, divisor and line control. Nothing without a
+ * port. */
+void restore_serial_port(void)
 {
     uint32_t base = g_serial_io_base;
     if (base == 0u)
@@ -106,7 +108,7 @@ uint32_t shutdown_serial_port_e0a90(void)
 		release_hook_slot_7b4(EF_U32(0x15eea8));
 		EF_U32(0x15eea8) = 0xffffffffu;
 	}
-	init_serial_port_e0930();
+	restore_serial_port();
 	g_serial_io_base = 0;
 	return 1;
 }

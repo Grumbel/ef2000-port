@@ -51,8 +51,9 @@ uint8_t all_entries_ready_3da24(void)
     return ready == (uint16_t)g_trigger_count;
 }
 
-/* 0x3dbf0, 189 bytes. Flag the player unit as out of the map when its cell leaves the valid range. */
-void check_unit_leaves_map_3dbf0(void)
+/* 0x3dbf0, 189 bytes. Report the player's unit as out of the map when its
+ * cell lies outside 2..0x18d in either direction. */
+void check_player_leaves_map(void)
 {
     int32_t id = g_watched_unit;
     int16_t x;
@@ -79,8 +80,9 @@ void check_unit_leaves_map_3dbf0(void)
     g_flight_finished = 1;
 }
 
-/* 0x3dccc, 56 bytes. Reset the drivers and step the four channels, then refresh the matching table. */
-void reset_channels_3dccc(void)
+/* 0x3dccc, 56 bytes. Blacken the palette, step the four video pages and set
+ * the flight palette (or the alternate one). */
+void fade_in_flight_palette(void)
 {
     uint32_t i;
 

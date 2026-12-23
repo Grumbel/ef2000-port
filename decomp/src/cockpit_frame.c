@@ -91,11 +91,11 @@ void update_cockpit_frame(void)
     prepare_cockpit_geometry();
     if (g_radar_page_enabled != 0u) {
         if (g_radar_surface_mode == 0u)
-            update_flight_62454();
+            update_flight();
         else
             refresh_all_624f4();
     }
-    update_notice_list_654b8();
+    update_rwr_contacts();
     rank_air_contacts_633ac();
     if (g_tactical_entry_retains_lock != 0u)
         refresh_view_cursor_848e0(0x002117b0u, g_active_entry_block);

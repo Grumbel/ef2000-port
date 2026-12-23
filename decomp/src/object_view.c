@@ -107,8 +107,8 @@ void load_object_view_92c28(ef_addr32 object)
 		if (object == g_scene_subject)
 			apply_rotated_offset_95bf4();
 	}
-	init_bounds_d0b68(CAMERA_MATRIX);
-	update_chase_camera_9357c();
+	set_identity_matrix(CAMERA_MATRIX);
+	update_chase_camera();
 }
 
 /* 0x8b530, 38 bytes. Copy 0x8e dwords from the filtered object selected by

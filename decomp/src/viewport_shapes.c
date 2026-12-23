@@ -182,8 +182,9 @@ void fill_scaled_rect_c99ac(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t 
     fill_rect_clipped_cec00(colour & 0xffu, rx0, ry0, rx1, ry1);
 }
 
-/* 0xc9ecc, 92 bytes. Set the view origin to the screen size (0x15b744 x 0x15b748) minus one with the half-size corner, and latch the full rectangle twice. */
-void init_view_corners_c9ecc(void)
+/* 0xc9ecc, 92 bytes. Set the view origin, its middle and both clip
+ * rectangles to the whole screen. */
+void set_whole_screen_clip(void)
 {
     int32_t w = (int32_t)g_video_width;
     int32_t h = (int32_t)g_video_height;
@@ -207,7 +208,7 @@ void set_view_rect_c9f28(uint32_t obj)
     guest_fn_ce328_w(x0, x1, y0, y1);
     store_four_dwords_17cf9c((uint32_t)x0, (uint32_t)x1, (uint32_t)y0, (uint32_t)y1);
     if (EF_U8(obj + 0x3cu) & 1u)
-        update_view_scale_dc314();
+        use_default_view_scale();
 }
 
 /* 0xce08c, 6 bytes. */

@@ -193,7 +193,7 @@ uint8_t object_faces_camera_97534(ef_addr32 object)
     ef_addr32 base = ef_guest_address(a);
     int32_t dot;
 
-    init_bounds_d0b68(base);
+    set_identity_matrix(base);
     update_scene_angle_first(base, EF_U16(object + 0x24u));
     update_scene_angle_second(base, EF_U16(object + 0x28u));
     update_scene_angle_third(base, EF_U16(object + 0x2cu));

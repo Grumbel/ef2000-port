@@ -61,7 +61,7 @@ static void run_autopilot(void)
         load = g_total_mass * 2.0 * GRAVITY;
         if (pressure * g_lift_coefficient_max > load &&
             pressure * g_load_lift_max > load)
-            update_autopilot_11fd90();
+            update_autopilot();
     }
 }
 
@@ -271,7 +271,7 @@ static void limit_mach_number(void)
 
 /* 0x118b60, 2869 bytes. Run the autopilot, then turn the rate demands into
  * surface positions; below 20 m/s the stick moves the surfaces directly. */
-void update_flight_control_response_118b60(void)
+void update_flight_control_response(void)
 {
     run_autopilot();
     level_and_move_surfaces();
@@ -437,7 +437,7 @@ static void autopilot_speed_control(void)
  * to the heading, by pitch and roll rate demands, and hold the speed. In
  * throttle mode the player keeps the stick. The axis swap element is always
  * 1, so its tests never change anything. */
-void update_autopilot_11fd90(void)
+void update_autopilot(void)
 {
     double pitch;
     double bank;

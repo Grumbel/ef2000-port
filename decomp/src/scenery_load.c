@@ -122,9 +122,9 @@ uint32_t load_scenery_stream_7ab00(ef_addr32 filename)
     return slot;
 }
 
-/* 0x7a454, 44 bytes. Call 0x7a9bc if dword 0x12afd0 is set; clear
- * 0x1f8ea0 and 0x12afd0 and set 0x12afc0 to 0xffffffff. */
-void reset_sound_state_7a454(void)
+/* 0x7a454, 44 bytes. Replay the plane grid if the scenery is loaded and mark
+ * it as not loaded. */
+void release_scenery(void)
 {
     if (g_scenery_initialized != 0)
         replay_plane_grid_7a9bc();

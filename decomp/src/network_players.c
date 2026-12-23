@@ -7,8 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x540d0, 64 bytes. */
-void reset_selection_540d0(void)
+/* 0x540d0, 64 bytes. Restart the tracked pair and map row cursors and load
+ * the page "ejected" once. */
+void reset_tracked_pairs(void)
 {
     uint16_t cached = EF_U16(0x001a5c1eu);
 
@@ -38,8 +39,11 @@ void cycle_frame_54210(void)
     update_table_slots_8f4c(EF_U8(0x001a5c20u));
 }
 
-/* 0x54410, 174 bytes. Reset every unit's team word, the owner flags and the 8 counters. */
-void reset_unit_teams_54410(void)
+/* 0x54410, 174 bytes. Give every unit its owner at the start: on the host
+ * the player's unit belongs to the host and the others to nobody (0xff), on
+ * a client all to player 0. Clear the owners of the flights and the owner
+ * counters. */
+void reset_unit_owners(void)
 {
     int16_t i;
     int16_t owner_count;

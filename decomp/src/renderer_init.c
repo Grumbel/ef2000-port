@@ -76,8 +76,8 @@ void build_dither_seeds_fef70(void)
 	}
 }
 
-/* 0xfc8c2, 6 bytes. */
-void init_dither_seeds_fc8c2(void)
+/* 0xfc8c2, 6 bytes. Build the dither seeds (0xfef70). */
+void init_dither_seeds(void)
 {
 	build_dither_seeds_fef70();
 }
@@ -85,7 +85,7 @@ void init_dither_seeds_fc8c2(void)
 /* 0xfc9b0, 71 bytes. Once: allocate a selector over 0x164668 (limit -1) for
  * the texture window, record the data segment base, and register 0xfc9a0
  * to release it at exit. */
-void init_texture_window_fc9b0(void)
+void init_texture_window(void)
 {
 	if (EF_U8(TEXTURE_WINDOW_FLAG) != 0)
 		return;
@@ -96,7 +96,7 @@ void init_texture_window_fc9b0(void)
 }
 
 /* 0xc428d, 123 bytes. */
-void init_renderer_c428d(void)
+void init_renderer(void)
 {
 	uint32_t n;
 
@@ -111,8 +111,8 @@ void init_renderer_c428d(void)
 	for (n = RECIPROCAL_ENTRIES; n != 0; --n)
 		EF_U32(RECIPROCAL_TABLE + 4u * n) = 0x1000000u / n;
 	g_texture_reciprocal_table_first = 0;
-	init_dither_seeds_fc8c2();
-	init_texture_window_fc9b0();
+	init_dither_seeds();
+	init_texture_window();
 	g_polygon_span_index = 0xffffffffu;
 }
 
@@ -120,7 +120,7 @@ void init_renderer_c428d(void)
 void renderer_crt_init_e3e38(void)
 {
 	EF_U8(0x0017d3c8u) = 1;
-	init_renderer_c428d();
+	init_renderer();
 	load_colour_table_107310();
 }
 

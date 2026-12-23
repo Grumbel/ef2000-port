@@ -66,7 +66,7 @@ void close_widget_a4b80(uint32_t id)
     mp_ui_guest_call_084(0xa4b80u, id, 0);
 }
 
-void reset_view_ac9e8(void)
+void use_whole_screen_view(void)
 {
     mp_ui_guest_call_084(0xac9e8u, 0, 0);
 }
@@ -146,7 +146,7 @@ void update_dialog_bindings(ef_addr32 first, ef_addr32 second)
     mp_ui_guest_call_084(0x4f314u, first, second);
 }
 
-void update_counter_widget_4e7b8(uint32_t show)
+void show_waypoint_height(uint32_t show)
 {
     mp_ui_guest_call_084(0x4e7b8u, show, 0);
 }

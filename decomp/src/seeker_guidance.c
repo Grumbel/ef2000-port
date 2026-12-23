@@ -368,7 +368,7 @@ static void md_wr_f64(uint32_t addr, double v)
 
 /* 0x8a1dc, 313 bytes. Updates the best (smallest-angle) target direction for
  * an object that has a detail block, using its three detail fields. */
-void update_best_direction_8a1dc(ef_addr32 obj)
+void update_best_direction(ef_addr32 obj)
 {
 	double d50, d58, d60, limit, c50, len;
 	double v0[3], v18[3], v30[3];

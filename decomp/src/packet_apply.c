@@ -260,7 +260,7 @@ void receive_station_empty(ef_addr32 message)
     slot = EF_U8(message + 3u);
     if (EF_U16(unit + slot * 3u + 0x19cu) == 0)
         return;
-    update_station_part_8f22c((int16_t)EF_U16(message + 1u), (uint8_t)slot);
+    update_station_part((int16_t)EF_U16(message + 1u), (uint8_t)slot);
 }
 
 /* 0x57218, 116 bytes. */

@@ -31,7 +31,7 @@ static uint32_t handle_net_packet_581b0(ef_addr32 data, uint8_t slot)
     case 0x1a: set_flag_54efc(); return 1;
     case 0x1b: mark_slot_54f04(data); return 2;
     case 0x1c: commit_marker_selection(data); return 2;
-    case 0x1d: update_view_557e8(); return 1;
+    case 0x1d: finish_client_round(); return 1;
     case 0x1e: set_activity_record_flag(data); return 2;
     case 0x1f: finish_marker_round_558b0(); return 1;
     case 0x21: receive_scene_node_position(data); return 0x19;

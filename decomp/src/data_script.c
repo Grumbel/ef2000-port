@@ -7,8 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x50c70, 51 bytes. */
-void reset_text_50c70(void)
+/* 0x50c70, 51 bytes. Set the script scanner back to the start of the loaded
+ * text file. */
+void rewind_script_text(void)
 {
     uint8_t value;
 

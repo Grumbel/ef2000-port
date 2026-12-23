@@ -145,7 +145,7 @@ void start_flight_model_e740c(void)
     g_heading_angle = g_flight_start.heading;
     g_pitch_angle = g_flight_start.pitch;
     g_roll_angle = g_flight_start.roll;
-    update_attitude_matrix_e9c00();
+    update_attitude_matrix();
     g_flight_velocity[0] = g_attitude_matrix[0][0] * g_flight_start.speed;
     g_flight_velocity[1] = g_attitude_matrix[1][0] * g_flight_start.speed;
     g_flight_velocity[2] = g_attitude_matrix[2][0] * g_flight_start.speed;

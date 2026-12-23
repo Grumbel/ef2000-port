@@ -19,7 +19,7 @@
  * 39). The thrust (never negative) is scaled by the two engines' output
  * and, vectored by the two nozzle angles or straight ahead,
  * becomes the force and the moments about the engine position. */
-void update_engine_thrust_119be0(void)
+void update_engine_thrust(void)
 {
 	double ratio;
 	double thrust;

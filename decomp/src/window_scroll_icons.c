@@ -144,7 +144,7 @@ void drag_vertical_slider_f1678(ef_addr32 icon)
             window->vertical_position =
                 (int16_t)truncate_scroll_value((double)offset / window->y_scale);
         }
-        update_widget_extent_a558c(ICON_WINDOW(icon));
+        limit_scroll_offset(ICON_WINDOW(icon));
         refresh_object_f13ac(ICON_WINDOW(icon));
     }
 }
@@ -168,7 +168,7 @@ void drag_horizontal_slider_f1728(ef_addr32 icon)
             window->horizontal_position =
                 (int16_t)truncate_scroll_value((double)offset / window->x_scale);
         }
-        update_widget_extent_a558c(ICON_WINDOW(icon));
+        limit_scroll_offset(ICON_WINDOW(icon));
         refresh_object_f13ac(ICON_WINDOW(icon));
     }
 }

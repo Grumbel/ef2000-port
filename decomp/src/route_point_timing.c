@@ -94,7 +94,7 @@ static int32_t route_seconds(const extended_route_seconds *leg, const timed_rout
 #endif
 
 /* 0xb52bc. Set arrival times from the preceding point and leg distance. */
-void update_route_point_times_b52bc(ef_addr32 route_address, int16_t speed)
+void update_route_point_times(ef_addr32 route_address, int16_t speed)
 {
     const timed_route *route = ef_guest_memory_ptr(route_address);
     int index;

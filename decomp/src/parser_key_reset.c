@@ -8,7 +8,7 @@
 /* 0xa9bfc, 209 bytes. No inputs or consumed output, six GPRs
  * preserved, plain RET. Sole caller aafb4 retains EDI and ECX.
  * Install the original ten 15-byte option buffers in their original order. */
-void reset_key_tables_a9bfc(void)
+void reset_parser_options(void)
 {
     g_menu_picture_state = 0;
     g_parser_state_1371fb = 0;
@@ -34,8 +34,9 @@ void reset_key_tables_a9bfc(void)
     g_parser_state_137201 = 0;
 }
 
-/* 0x9d938, 41 bytes. */
-void reset_parser_state_9d938(void)
+/* 0x9d938, 41 bytes. Free the table of quoted strings and restart the
+ * resource slots. */
+void reset_quoted_strings(void)
 {
     EF_U8(0x00132b12u) = 0;
     g_quoted_string_table = 0;

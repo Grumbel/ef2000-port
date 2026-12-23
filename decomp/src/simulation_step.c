@@ -198,7 +198,7 @@ void simulation_frame_1cde8(void)
 }
 
 /* 0x1d318, 149 bytes. Reset the game-loop state and run ten warm-up ticks. */
-void reset_loop_state_1d318(void)
+void reset_simulation(void)
 {
     int16_t i;
 
@@ -221,8 +221,8 @@ void reset_loop_state_1d318(void)
     g_saved_autopilot_engaged = 0;
 }
 
-/* 0x1d420, 11 bytes. Reset the 0x132ae0 handler pointer. */
-void reset_handler_1d420(void)
+/* 0x1d420, 11 bytes. Install the page relation hook 0x1d42c. */
+void restore_page_relation_hook(void)
 {
     g_page_relation_hook = 0x0001d42cu;
 }

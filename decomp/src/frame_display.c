@@ -55,7 +55,7 @@ void update_frame_display(void)
 
     if (g_environment_view_flags & 1u) {
         if (g_ground_effects_enabled != 0u)
-            update_g_vision_75ca0();
+            update_g_vision();
         if (g_view_marker_enabled != 0u)
             compute_view_marker_75f00();
         if (g_palette_flash_request != 0u) {
@@ -75,7 +75,7 @@ void update_frame_display(void)
     }
 
     select_frame_palette();
-    (void)update_screen_palette_76370((uint32_t)(int32_t)g_view_pitch,
+    (void)update_screen_palette((uint32_t)(int32_t)g_view_pitch,
                                      (uint32_t)(int32_t)g_view_roll);
     update_cockpit_frame();
     draw = g_scene_display_entries[g_view_mode].draw;

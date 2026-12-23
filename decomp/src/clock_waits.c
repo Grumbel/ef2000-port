@@ -96,7 +96,7 @@ uint32_t elapsed_ticks(void)
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* 0xe3120, 57 bytes. Sample the tick counter and store the scaled change since the previous sample. */
-void update_tick_rate_e3120(void)
+void update_tick_rate(void)
 {
     float now = (float)(double)guest_fn_f8248_x();
     float delta = (float)((double)now - (double)EF_F32(0x0015f8f0u));

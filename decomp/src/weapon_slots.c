@@ -199,7 +199,7 @@ uint32_t next_weapon_slot_85d00(uint32_t tag)
 }
 
 /* 0x8ca24, 194 bytes. Initialise the 20 three-byte weapon slots of the unit REC from the loadout record INDEX (202-byte entries at dword 0x19bb58, slot types at +0xa1): each slot's word +0x19c is 1, 0 for type 0 and 0x13 for types 9 and 0x14, and its type byte +0x19b is copied. Then set the unit's word +0x1d5 to 0 or 0x6e0 depending on its class byte (+0xe9 minus 0x18: 0..3 and 8..12 give 0, everything else 0x6e0), byte +0x1d4 = 1, words +0x1d8/+0x1da = 0x96 and refresh the unit (0x8f07c). */
-void init_weapon_slots_8ca24(uint32_t rec, uint32_t index)
+void init_weapon_slots(uint32_t rec, uint32_t index)
 {
     uint32_t i;
     uint32_t cls;
@@ -224,8 +224,9 @@ void init_weapon_slots_8ca24(uint32_t rec, uint32_t index)
     set_pylon_shapes_8f07c(rec);
 }
 
-/* 0x8cae8, 120 bytes. Fill an object's 20 slot entries from the defaults table and reset its cursor. */
-void reset_slot_entries_8cae8(ef_addr32 object)
+/* 0x8cae8, 120 bytes. Give OBJECT the 20 stores chosen on the loadout page
+ * (0x1f6ef4), a full gun and station 1. */
+void load_chosen_weapons(ef_addr32 object)
 {
     int16_t i;
 

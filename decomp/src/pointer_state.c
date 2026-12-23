@@ -153,7 +153,7 @@ static void notify_widget_rest(ef_addr32 pt, uint32_t field)
  * drag after 0.06 s; the last window and widget are told they were left,
  * and the widgets' event handlers run. The pointer's offset from the drag
  * start goes to 0x41ef04/0x41ef02. */
-void update_pointer_acfb8(ef_addr32 pt)
+void update_pointer(ef_addr32 pt)
 {
 	uint32_t now = g_gui_clock;
 	uint16_t x = PT16(PT_X);

@@ -20,9 +20,9 @@ void show_title_sequence_97dcc(void)
 	uint16_t toggle;
 	uint8_t running;
 
-	if (!check_data_file_e3b7c(0x0015b7e7u))
+	if (!is_valid_data_file(0x0015b7e7u))
 		return;
-	reset_engine_e4264();
+	stop_3d_engine();
 	set_black_palette_d65e8();
 	EF_U32(0x00214564u) = 0x0012dce6u;
 	EF_U32(0x00214568u) = 0x0012dceau;
@@ -46,9 +46,9 @@ void show_title_sequence_97dcc(void)
 		} while (pending != 0);
 	}
 	release_pending_handle_eae10();
-	init_pattern_display_e4188();
-	update_box_view_97d10(0, 0x13f, 0, 0xc7);
-	update_view_scale_dc314();
+	start_3d_engine();
+	set_box_view(0, 0x13f, 0, 0xc7);
+	use_default_view_scale();
 	if (open_resource_file_e378c(0x0015b7e7u)) {
 		clear_screen_buffer();
 		flip_video_page();
@@ -57,7 +57,7 @@ void show_title_sequence_97dcc(void)
 		g_key_scancode = 0;
 		ticks = sample_tick_counter();
 		do {
-			reset_view_c4105();
+			begin_render_queue();
 			running = reload_halfword_table_e3ad0();
 			guest_fn_d86e0_x(EF_U16(0x001590a8u), EF_U16(0x001590b0u));
 			toggle = (uint16_t)~toggle;
@@ -74,9 +74,9 @@ void show_title_sequence_97dcc(void)
 		} while (running != 0);
 		release_saved_handle_e3b58();
 	}
-	reset_engine_e4264();
-	init_pattern_display_e4188();
-	update_view_scale_dc314();
+	stop_3d_engine();
+	start_3d_engine();
+	use_default_view_scale();
 }
 
 /* 0x97d90, 48 bytes. 0xe30e0 at (0, x+1, y+1) and (6, x, y), with ECX = EBX. */

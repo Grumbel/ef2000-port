@@ -87,7 +87,7 @@ so it remains `blocked`. Current tracker: 3,249 `compiles`, 5 `verified`, 1
 `spliced`, 2 `blocked`, 247 `drafted`, 669 `unknown`, and 3 `library`. See
 `docs/subsystems/decomp-batch-114.md`.
 
-**Batch-115 update (2026-11-06):** `init_bounds_d0b68` (`0xd0b68`, 63
+**Batch-115 update (2026-11-06):** `set_identity_matrix` (`0xd0b68`, 63
 bytes) is now the sixth strictly verified OpenWatcom replacement. The
 production body and fixture both equal the original 63 bytes. Twelve
 isolated cases, three captured caller-state differentials, and the repeated

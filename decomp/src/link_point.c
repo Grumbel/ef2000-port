@@ -57,7 +57,7 @@ void place_link_point_70438(void)
            EF_F64(p + 16u) * cos_b45a2(pitch) * cos_b45a2(roll) - EF_F64(origin + 16u);
     if (formation_offset_6e1c4(ef_guest_address(v)))
         steer_formation_6e3e0(0.2, 0.05);
-    check_link_contact_772d0((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), g_current_unit_index);
+    check_link_contact((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), g_current_unit_index);
 }
 
 #define CURRENT_ROUTE_PATH_INDEX 0x209u

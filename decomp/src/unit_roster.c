@@ -201,8 +201,10 @@ void bind_unit_entry_76b80(uint32_t id)
     EF_U8(tbl + slot * 25u) = EF_U8(unit + 0xe9u) == 0x21u ? 1u : 0u;
 }
 
-/* 0x76cc4, 358 bytes. Initialise the table of 30 (0x1e) 25 byte slots with 0x76b10 (count byte 0x1f8920), set the word at +1 of every slot to 0xff and fill the constant block at 0x12a6cc.. (type byte 2, then pairs of IEEE doubles; byte 0x12a715 = 3) used by the table's model parameters. */
-void init_slot_table_76cc4(void)
+/* 0x76cc4, 358 bytes. Allocate the 30 link records between objects (25 bytes
+ * each, word +1 is 0xff when free) and set the link points of the two
+ * profiles: two for the first, three for the second. */
+void init_object_links(void)
 {
     uint8_t n;
     uint8_t i;
@@ -290,8 +292,11 @@ void refresh_unit_roster_76e2c(uint32_t a, uint32_t b)
         draw_record_entries_461e8((uint32_t)unit, (uint32_t)cls, 0x42u, 0u, 0u, 0u);
 }
 
-/* 0x775f0, 315 bytes. Clears the state of a unit slot and refreshes related UI/network state. */
-void reset_unit_slot_775f0(uint32_t eax, uint32_t edx)
+/* 0x775f0, 315 bytes. Release unit EDX from its link with unit EAX: free its
+ * slot in the link record, return it to state 1, play the page texts, and
+ * for the player's unit withdraw the probe and its sound. In a network game
+ * tell the other side. */
+void release_unit_link(uint32_t eax, uint32_t edx)
 {
 	int16_t a = (int16_t)eax;
 	int16_t b = (int16_t)edx;

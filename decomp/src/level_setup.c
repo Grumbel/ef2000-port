@@ -26,7 +26,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     if (guest_callptr_eax_ret_x(g_resource_size_hook, ef_guest_address(path)) == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x00132884u /* "Datenset nicht gefunden. ..." */);
     reset_ui_record_pool();
-    init_game_state_58d64();
+    init_flight_game_state();
     store_runtime_control_word(0u);
 
     switch (g_detail_level) {
@@ -83,13 +83,13 @@ void setup_level_3cfc0(ef_addr32 scenery)
         EF_U32(0x0015b7c4u) = 0x4000;
         fill_random_table_685ac();
     }
-    init_record_tables_87700();
+    init_round_tables();
     fill_random_table_685ac();
     init_explosion_nodes();
-    reset_handler_1d420();
-    init_entries_2a720();
+    restore_page_relation_hook();
+    init_flak_bursts();
     nop_80d88();
-    reset_scene_angle_state_919d4();
+    reset_scene_angle_state();
     if ((EF_U8(OPTIONS) & 0x04u) != 0u)
         EF_U16(0x0012651au) = EF_U16(lookup_key_a7ec4(0x0018381cu /* "corrtype" */));
     else
@@ -111,8 +111,8 @@ void setup_level_3cfc0(ef_addr32 scenery)
         if (result < 0)
             guest_callptr1_x(g_gui_error_hook, 0x00183840u /* "SetupLevel failure altitude !" */);
     }
-    reset_ui_state_8bd58(0x001a58b4u, 0x001a5a1cu);
-    init_entries_90a70();
+    reset_scene_objects(0x001a58b4u, 0x001a5a1cu);
+    init_parachutes();
     if (g_semaphore_count != 0u)
         resolve_entry_cells_3ce70();
     probe_cursor_cell_3cd9c();

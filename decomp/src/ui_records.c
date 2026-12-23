@@ -49,7 +49,7 @@ uint32_t process_name_table_7a738(void)
 	uint8_t buf[0x50];
 	int32_t i;
 	int32_t off;
-	init_status_text_7a4a4();
+	load_mission_text();
 	(void)copy_active_buffer_pointer();
 	EF_U16(g_active_plane_aux) = 0u;
 	if ((uint32_t)g_quick_mission_flag != 0u)

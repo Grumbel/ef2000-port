@@ -43,7 +43,7 @@ static void draw_tactical_text_caret(int16_t x, int16_t y, ef_addr32 text)
 }
 
 /* 0x48e7c, 464 bytes. Process one frame of the tactical text entry. */
-uint8_t update_tactical_text_entry_48e7c(void)
+uint8_t update_tactical_text_entry(void)
 {
     ef_addr32 text = ef_guest_address(g_tactical_text_entry.text);
     uint8_t result = text_entry_pending;

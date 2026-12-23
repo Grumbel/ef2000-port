@@ -36,7 +36,7 @@ static void level_attitude(void)
  * view matrix and attitude to level, apply the stored view angles,
  * publish the eye position, reset the flight model, take the position from
  * the viewed group (or the first one) and clear the flight inputs. */
-void reset_cockpit_view_52f38(void)
+void reset_cockpit_view(void)
 {
     const ef_flight_group *flight;
     int16_t viewed;
@@ -59,7 +59,7 @@ void reset_cockpit_view_52f38(void)
     g_player_eye_z = (float)g_player_height;
     EF_U32(0x00127d74u) = 0u;
     g_player_eye_x = (float)g_player_y;
-    reset_flight_model_e78b4();
+    reset_flight_model();
     viewed = (int16_t)(EF_S32(VIEWED_OBJECT) >> 16);
     flight = EF_FLIGHT_GROUP(viewed != 0xff ? viewed : 0);
     g_player_position[0] = flight->position[0];
@@ -91,8 +91,8 @@ void reinit_screens_5fd8(void)
 {
     initialize_runtime_probe_latch();
     reinitialize_runtime_slots();
-    reset_target_state_65960();
-    reset_menu_page_5f634();
+    reset_target_state();
+    reset_hud_page();
     show_pilot_aids(g_pilot_aids_enabled);
     g_cockpit_mode_initialized = 0;
     clear_command_state_6bf4();
@@ -107,10 +107,10 @@ void init_sequence_5f60(void)
     fill_sine_table_5f944();
     initialize_runtime_probe_latch();
     reinitialize_runtime_slots();
-    init_free_list_64fa4();
-    reset_target_state_65960();
-    reset_menu_page_5f634();
-    reset_scroll_state_1f960();
+    init_rwr_contact_list();
+    reset_target_state();
+    reset_hud_page();
+    reset_scrolling_text();
     load_cockpit_map();
     notify_selected_object();
     g_pilot_aids_enabled = 1;

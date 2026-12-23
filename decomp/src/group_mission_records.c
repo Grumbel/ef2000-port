@@ -7,8 +7,10 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0xb4fb4, 391 bytes. Initialise the sub-records (0x7c bytes each, count at +0x12, array at +0x13) of an object from a template: allocate each one's 0x19-byte state block, copy the template's position and extent words, and clear the remaining fields. */
-void init_sub_records_b4fb4(ef_addr32 obj, ef_addr32 tmpl)
+/* 0xb4fb4, 391 bytes. Prepare the flights of a mission (0x7c bytes each,
+ * count at +0x12, array at +0x13) from the target TMPL: give each a 25-byte
+ * waypoint of kind 0x0d at the target's position and clear its other fields. */
+void init_intercept_flights(ef_addr32 obj, ef_addr32 tmpl)
 {
     int16_t i;
 

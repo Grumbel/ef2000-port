@@ -9,7 +9,7 @@
 #include "ef_mem.h"
 
 /* 0x53270, 149 bytes. Advance the smoothed frame time: the elapsed ticks (0x10688, low word as signed, at least 1) are stored in word 0x12afd4; above 10 the byte flag 0x127d9c is set and the step capped to 10, otherwise the flag is cleared. The double at 0x127d94 becomes (old * 3.0 + step) * 0.25 and the double 0x1a5b30 is set to step * 0.02. Finally word 0x127d92 receives the step (multiplied by 5 when byte 0x1a3647 is non-zero). */
-void update_frame_time_53270(void)
+void update_frame_time(void)
 {
 	int32_t step = (int32_t)(int16_t)elapsed_ticks();
 	double d, n, v;

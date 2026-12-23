@@ -7,8 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x33e78, 109 bytes. */
-void update_buttons_33e78(void)
+/* 0x33e78, 109 bytes. Open the dialog "socketerror" with message 1, or
+ * message 2 for start-up status 4. */
+void show_socket_error(void)
 {
     ef_addr32 button = find_named_or_abort_a46cc(0x00182d6cu);
     uint8_t flag = 1;
@@ -140,8 +141,9 @@ void update_mission_page_34f94(void)
     }
 }
 
-/* 0x35528, 59 bytes. */
-void reset_state_35528(void)
+/* 0x35528, 59 bytes. Forget the fragments of the incoming block and expect a
+ * new one. */
+void reset_transfer_block(void)
 {
     g_fragments_expected = 0x7fff;
     g_transfer_block_complete = 0;
@@ -293,8 +295,9 @@ void scan_entries_34f30(void)
     }
 }
 
-/* 0x35144, 85 bytes. */
-void reset_flags_35144(void)
+/* 0x35144, 85 bytes. Reset the transfer, session and page state of the
+ * network menus and open "players". */
+void reset_network_pages(void)
 {
     g_incoming_transfer_state = 0;
     g_outgoing_packet_key = 0x43;

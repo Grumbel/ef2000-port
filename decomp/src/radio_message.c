@@ -312,8 +312,9 @@ void update_radio_message(void)
     draw_shadowed_text_48c90(15, 10, 10, MESSAGE_TEXT);
 }
 
-/* 0x77be0, 54 bytes. */
-void reset_slots_77be0(void)
+/* 0x77be0, 54 bytes. End the eight message lines at once and forget the last
+ * radio message and navigation marker. */
+void clear_message_lines(void)
 {
     uint8_t i;
 

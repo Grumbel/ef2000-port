@@ -57,7 +57,7 @@ void place_midpoint_camera_31818(void)
 }
 
 /* 0x31b40, 462 bytes. Rebuild the view-angle results at 0x19e5d3/0x19e5d5/0x19e5d7 from the camera state at 0x19e55f..0x19e5b5: rotate the offset vector by the camera angles, take the direction angles to the target (or the explicit target at 0x19e572), and for the tracking mode (0x19e558 != 2) or the 2 mode use a scratch scene built from the angle words to derive the angle results. */
-void update_view_angles_31b40(void)
+void update_view_angles(void)
 {
     uint32_t frame[0x11];
     uint32_t *a = &frame[9];
@@ -68,7 +68,7 @@ void update_view_angles_31b40(void)
     ef_addr32 bAddr = ef_guest_address(b);
     ef_addr32 outAddr = ef_guest_address(out);
 
-    init_bounds_d0b68(scene);
+    set_identity_matrix(scene);
     update_scene_angle_first(scene, (uint16_t)g_key_view_focus_angles[1]);
     update_scene_angle_second(scene, (uint16_t)g_key_view_focus_angles[0]);
     update_scene_angle_third(scene, (uint16_t)g_key_view_focus_angles[2]);
@@ -126,7 +126,7 @@ void aim_angles_to_point_324b0(ef_addr32 from, ef_addr32 angles, ef_addr32 to, e
     v[0] = (EF_S32(to) - EF_S32(from)) >> 8;
     v[1] = (EF_S32(to + 4u) - EF_S32(from + 4u)) >> 8;
     dz = EF_S32(to + 8u) - EF_S32(from + 8u);
-    init_bounds_d0b68(scene);
+    set_identity_matrix(scene);
     update_scene_angle_first(scene, EF_U16(angles + 2u));
     update_scene_angle_second(scene, EF_U16(angles));
     v[2] = dz >> 8;

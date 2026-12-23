@@ -68,7 +68,7 @@ void steer_record_26744(ef_addr32 rec)
 }
 
 /* 0x26960, 483 bytes. Update the speed (dword +0x12) of the moving record REC (EAX) towards its target and advance it. The limit L is the signed word at 0x123813 + 164 * byte +0x3a. Three cases: when the owner's controller (dword owner +0x18, byte +0xc) is set and byte +0x3a is below 0x1b the speed is reduced by ticks * L / 100 (not below 0); when byte +0x3b is zero it grows by ticks * L / 100 up to 3 * L / 5; otherwise the position error to the target (dwords +0x54 - +0, +0x5c - +8, clamped to +-0x3fff) is projected onto the mount record's heading (word +0xe, sine/cosine tables 0x141e08 / 0x142e08), scaled (>> 15, / 64, clamped to +-L) and added to the mount record's speed (dword +0x12) with the result capped at L and floored at 0. Finally the record is advanced by speed * ticks (0xcef3c with +0xc). */
-void update_record_speed_26960(ef_addr32 rec)
+void update_record_speed(ef_addr32 rec)
 {
 	uint32_t owner = EF_U32(rec + 0x34u);
 	uint32_t n = EF_U8(rec + 0x3au);
@@ -158,7 +158,7 @@ void compact_slots_3739c(int32_t unit)
 }
 
 /* 0x381a0, 225 bytes. Update the follower record INDEX (AX; 69 byte records at 0x1a14f8): fetch the scene object of the word +0x26 >> 16 (0x8ffe8), copy its position >> 8 into +7, +0xb, +0xf and, if the record has a link (+0x18) with the position at its +0, +4, +8, measure the squared distance (saturated to 0x7fffffff when any axis differs by 0x8000 or more). Within 0x800 the link is refreshed with 0x3856c, except that a link of kind 1 (+0xc) is skipped when its stamp +0xd is -1 or above the clock 0x1a14f0. */
-void update_follower_381a0(uint32_t index)
+void update_follower_position(uint32_t index)
 {
     ef_addr32 rec = g_ground_sites + (uint32_t)((int32_t)(int16_t)index * 69);
     ef_addr32 u = guest_lookup_object_8ffe8((int32_t)EF_U32(rec + 0x26u) >> 16);
@@ -305,7 +305,7 @@ void advance_follow_slot_3a148(int32_t a)
         if ((guest_fn_3a268_x((uint32_t)v) & 0xffu) != 0u)
             report_nearest_object_39edc((uint32_t)(int32_t)ia, (uint32_t)v);
     } else {
-        update_external_track_3a000(ia, (int16_t)v);
+        update_external_track(ia, (int16_t)v);
     }
 }
 
@@ -315,10 +315,10 @@ void clear_part_flags_266f8(ef_addr32 object)
     uint8_t i;
 
     steer_record_26744(object);
-    update_record_speed_26960(object);
+    update_record_speed(object);
     for (i = 0; i < EF_U8(0x00123819u + (uint32_t)EF_U8(object + 0x3au) * 0xa4u); i++) {
         EF_U8(EF_U32(object + 0x48u) + (uint32_t)i * 0x44u + 0x16u) &= 0xfbu;
-        update_scene_weapon_26b60(EF_S16(object + 0x16u), i);
+        update_scene_weapon(EF_S16(object + 0x16u), i);
     }
 }
 

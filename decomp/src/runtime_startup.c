@@ -82,7 +82,7 @@ void run_exit_handlers_9bdbb(uint32_t eax, uint32_t edx)
 }
 
 /* 0x9d834, 258 bytes. Initialise the C-runtime style globals: zero 0x132b08/0x132b0c and byte 0x132ac2, point 0x411080 at 0x18b22c, set -1 into 0x417160/0x132b18/words 0x132ac4, 0x132ad0, 0x132ad2, clear byte 0x132b1c and words 0x40f140/0x40f142, set word 0x132b10 = 1, and store the table pointers 0x9d770..0x9d780 into 0x132ad4..0x132af0. On the first call only (byte 0x132b12 clear) build the default path in 0x41719a, append 0x18b234 to it, run 0x9da80 and mark the byte. */
-void init_runtime_globals_9d834(void)
+void init_page_script_state(void)
 {
     g_quoted_string_table = 0u;
     g_quoted_string_storage = 0u;

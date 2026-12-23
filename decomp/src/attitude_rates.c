@@ -68,5 +68,5 @@ void integrate_attitude_d6090(void)
             g_roll_angle = g_flight_control_time_step * g_roll_angle_rate + g_roll_angle;
         }
     }
-    update_attitude_matrix_e9c00();
+    update_attitude_matrix();
 }

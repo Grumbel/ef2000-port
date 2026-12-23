@@ -11,7 +11,7 @@ void clear_ui_state_ac16c(void)
 {
     uint8_t device;
 
-    clear_pool_ab8c4();
+    clear_ui_pool();
     clear_record_flags_ca5e4();
     g_gui_windows_defined = 0u;
     g_gui_windows_counted = 0u;

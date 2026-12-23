@@ -162,8 +162,9 @@ void clear_session_entries(void)
     }
 }
 
-/* 0xa3bfc, 27 bytes. Pointer table 0x1368bc[i] = 0x136dfc + 0x21*i, i = 0..7. */
-void init_entry_table_a3bfc(void)
+/* 0xa3bfc, 27 bytes. Point the eight dwords at 0x1368bc to the 33-byte
+ * strings at 0x136dfc. */
+void init_player_name_table(void)
 {
     uint32_t i;
     for (i = 0; i < 8; ++i)

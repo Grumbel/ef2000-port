@@ -29,7 +29,7 @@ uint8_t initialize_modem(void)
     store_serial_settings();
     guest_fn_e06ac();
     guest_fn_e1110(1);
-    reset_table_15f5fd();
+    discard_serial_input();
     guest_fn_e10a0(0x00190638u);
     guest_fn_e115c(2);
     guest_fn_e0b88(0x0015f5bdu);

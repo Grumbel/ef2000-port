@@ -67,5 +67,5 @@ void smooth_camera_view_position_31e2c(void)
             state->previous_target[axis] = g_camera_view_target[axis];
     }
     if (g_camera_view_keep_target_yaw == 1)
-        update_distance_minima_3237c();
+        keep_camera_above_ground();
 }

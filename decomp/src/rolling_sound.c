@@ -25,7 +25,7 @@
    to the speed, and while it runs the rolling voices follow speed changes.
    Off the ground, suppressed or at 10 knots and below, the loop is
    released. */
-void update_rolling_sound_7f850(ef_addr32 unit)
+void update_rolling_sound(ef_addr32 unit)
 {
 	ef_addr32 sample;
 	int32_t saved_pitch;
@@ -144,7 +144,7 @@ static void view_slide_sample_16(uint16_t pitch, uint16_t step, uint8_t state)
    unit drops the pitch. Volume changes go to voices 10 and 13 and a new
    sample restarts voice 10. Finally the one-shot flags for samples 0xd,
    0x1b and 0x16 advance and sample 0x16 slides toward its wanted pitch. */
-void update_view_sound_7ef14(void)
+void update_view_sound(void)
 {
 	uint8_t sample = NO_SAMPLE;
 	ef_addr32 unit = 0;
@@ -327,8 +327,9 @@ void update_view_sound_7ef14(void)
 	}
 }
 
-/* 0x7eec4, 50 bytes. */
-void reset_menu_7eec4(void)
+/* 0x7eec4, 50 bytes. Release voice 0x16, give its sample back its rate
+ * 0x5622 and clear its flags. */
+void reset_sliding_sound(void)
 {
     ef_addr32 menu = g_effect_samples;
 
@@ -378,7 +379,7 @@ uint8_t select_contact_icon_7f9e4(ef_addr32 unit)
         return flag ? 0x42 : 0x26;
     }
     if ((uint16_t)g_watched_unit == EF_U16(unit + 0x16u)) {
-        update_rolling_sound_7f850(unit);
+        update_rolling_sound(unit);
         if (g_left_engine_running != 0 || g_right_engine_running != 0) {
             if ((EF_U8(unit + 0x24u) & 0x20u) == 0)
                 return flag ? 0x42 : 0x3e;

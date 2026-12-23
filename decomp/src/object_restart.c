@@ -40,7 +40,7 @@ void restart_object_8d11c(int16_t index)
     g_autopilot_engaged = 0;
     g_realism_option_3 = 0;
     set_runtime_phase_five();
-    reset_working_state_e76c8();
+    clear_flight_model_state();
     select_page_9e3f8((uint32_t)(int16_t)EF_U16(obj + OBJ_PAGE));
     run_page_text_9e508((int16_t)EF_U16(obj + OBJ_PAGE), 0);
     open_entry_cd150((int16_t)EF_U16(obj + OBJ_PAGE));
@@ -62,7 +62,7 @@ void restart_object_8d11c(int16_t index)
         g_target_unit_mirror = 0xffffu;
         EF_U32(obj + OBJ_TARGET) = 0;
         g_missile_warning = 0;
-        reset_menu_7eec4();
+        reset_sliding_sound();
         cell = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
         place_unit_in_formation_7ee8(index, cell->base);
         cell = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));

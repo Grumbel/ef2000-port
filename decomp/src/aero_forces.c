@@ -9,7 +9,7 @@
 #include "ef_mem.h"
 
 /* 0xe6c54, 289 bytes. The atmosphere at the present altitude: air density from the altitude in km (at least 0.088, corrected above 10 km), temperature falling with the lapse rate up to the tropopause, speed of sound and pressure. */
-void update_atmosphere_e6c54(void)
+void update_atmosphere(void)
 {
 	double p, m, q, w, r, s, z, v, f, t;
 
@@ -282,14 +282,14 @@ void push_body_point_11a5c0(ef_addr32 obj)
 /* 0x1196a0, 40 bytes. Run the seven table initialisers, then 0x11c20c. */
 void compute_aero_forces_1196a0(void)
 {
-    update_lift_coefficient_1196c8();
+    update_lift_coefficient();
     compute_drag_119844();
     compute_side_force_1198ec();
     compute_pitch_moment_119938();
     compute_roll_moment_1199c8();
     compute_yaw_moment_119a54();
     combine_aero_forces_119acc();
-    update_contact_points_11c20c();
+    update_contact_points();
 }
 
 /* 0x1198ec, 75 bytes. The aerodynamic side force from rudder and sideslip. */

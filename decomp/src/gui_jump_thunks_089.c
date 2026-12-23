@@ -63,7 +63,7 @@ void gnNetAbort(void)
 /* 0x84b2c, 5 bytes. */
 void rxmissMainloop(void)
 {
-    reset_flags_35144();
+    reset_network_pages();
 }
 
 /* 0x84b34, 5 bytes. */
@@ -111,7 +111,7 @@ void gpwGenerateCampaign(void)
 /* 0x84b6c, 5 bytes. */
 void gpwClickCampaign(void)
 {
-    reset_name_record_40e20();
+    start_conflict_dialog();
 }
 
 /* 0x84b74, 5 bytes. */
@@ -241,7 +241,7 @@ void gcClickMap(void)
 /* 0x84c1c, 5 bytes. */
 void QuitEF2000(void)
 {
-    update_panel_pages_42e8c();
+    show_campaign_result();
 }
 
 /* 0x84c24, 5 bytes. */
@@ -283,7 +283,7 @@ void sumgencamp(void)
 /* 0x84c5c, 5 bytes. */
 void openservicesell(void)
 {
-    update_item_dialog_34298();
+    show_game_list();
 }
 
 /* 0x84c64, 5 bytes. */
@@ -307,7 +307,7 @@ void gpwUpdateTime(void)
 /* 0x84c7c, 5 bytes. */
 void InitCustom(void)
 {
-    update_flight_options_widgets_7e2a8();
+    update_flight_options_widgets();
 }
 
 /* 0x84c4c jumps to 0x9bcf8. Its callback entry remains outside the

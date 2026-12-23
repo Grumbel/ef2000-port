@@ -121,8 +121,12 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
     }
 }
 
-/* 0xcaa28, 392 bytes. Initialise every node of the list whose head pointer is at HEAD (next at +4): when 0x137992 or 0x137994 is set swap the dwords at +0x1a and +0x1e, pick the words +0x32/+0x34 (random 1000..5000 for node types 0x31, 0x49, 0x0b, 0x56, else 1000/500), the word +0x28 from 0xca9fc and the byte +0xa from TABLE_A at the cell index (y/10*0x28 + x/10, y = 0x190 - dword +0x1a, x = dword +0x16); then always clear +0x30/+0x36, set the byte +9 from TABLE_B at the same index and reset the sub-records (count word +0x2a, array at +0x2c, stride 0x15: weight byte +6 from 0xcbd30, byte +5 = 100 when 0x137992 is set, dword +1 and byte +0x14 cleared). */
-void init_nodes_from_grids_caa28(ef_addr32 head, ef_addr32 table_a, ef_addr32 table_b)
+/* 0xcaa28, 392 bytes. Prepare the ground nodes of the list HEAD. In a new
+ * campaign or conflict turn the map's y axis round, choose the stocks
+ * (+0x32, +0x34; random for the kinds 0x31, 0x49, 0x0b and 0x56), the grid
+ * cell and the side from TABLE_A. Always clear +0x30 and +0x36, take byte +9
+ * from TABLE_B and reset the parts of each node. */
+void init_ground_nodes(ef_addr32 head, ef_addr32 table_a, ef_addr32 table_b)
 {
     ef_addr32 node;
 

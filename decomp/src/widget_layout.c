@@ -190,8 +190,9 @@ void tidy_chain_a7204(ef_addr32 object)
     }
 }
 
-/* 0xa63c0, 60 bytes. Update a widget's position words from the colour nibble. */
-void update_widget_metrics_a63c0(ef_addr32 widget)
+/* 0xa63c0, 60 bytes. Set the title's size: its text width plus 8, and the
+ * height the font table gives for its font. */
+void set_title_size(ef_addr32 widget)
 {
     uint8_t nibble = (uint8_t)(EF_U8(widget + 0x8bu) >> 4);
 

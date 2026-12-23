@@ -50,7 +50,7 @@ void prepare_campaign_minute(void)
             g_campaign_day++;
         }
     }
-    reset_queue_46038();
+    reset_radio_messages();
     store_runtime_control_word(CONTROL_SKIP);
     g_step_next_unit = 0;
     g_step_next_follower = 0;
@@ -116,8 +116,9 @@ void move_campaign_units(void)
         finish_campaign_minute();
 }
 
-/* 0x42e8c, 238 bytes. Switch the panel pages or finish the pending camera move. */
-void update_panel_pages_42e8c(void)
+/* 0x42e8c, 238 bytes. Show the end of the campaign, "warwon" or "warlost" of
+ * campaign.cg, when it is decided; otherwise finish the pending camera move. */
+void show_campaign_result(void)
 {
     if (g_campaign_goal_one != 0) {
         guest_fn_a4c84_w();

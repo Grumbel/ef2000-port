@@ -53,7 +53,7 @@ static void world_point(double out[3], ef_addr32 model, int16_t unit, ef_addr32 
  * OBJECT owned by another valid side sends the link packet and moves UNIT
  * to the linked state; otherwise the slot event (0x48/0x49/0x47 for slots
  * 0/1/2) and the linked event are dispatched. */
-void check_link_contact_772d0(int16_t object, int16_t unit)
+void check_link_contact(int16_t object, int16_t unit)
 {
     ef_addr32 obj = lookup_filtered_indexed_object(object);
     ef_addr32 rec;

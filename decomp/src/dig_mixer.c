@@ -179,7 +179,7 @@ static int32_t clamp_sample_control(int32_t value)
 }
 
 /* 0x10535c. Update per-channel gains or rebuild the 8-bit PCM gain tables. */
-void EF_CDECL update_dig_sample_gain_10535c(ef_addr32 sample)
+void EF_CDECL update_dig_sample_gain(ef_addr32 sample)
 {
     int32_t volume = EF_S32(sample + 0x40u);
     int32_t pan = EF_S32(sample + 0x44u);

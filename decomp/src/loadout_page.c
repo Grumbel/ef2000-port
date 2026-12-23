@@ -67,8 +67,9 @@ void resolve_weapon_names_68efc(void)
     }
 }
 
-/* 0x6900c, 115 bytes. */
-void reset_view_6900c(void)
+/* 0x6900c, 115 bytes. Reset the loadout page: no component hit, the start
+ * position and zoom, the first weapon and 20 empty stations. */
+void reset_loadout_page(void)
 {
     int16_t i;
 
@@ -146,8 +147,10 @@ uint32_t page_row_85c90(int16_t index)
     return (uint32_t)((int32_t)index * 6) + base;
 }
 
-/* 0xa4eec, 274 bytes. Compute the current and maximum load figures of a loadout record from its flag bytes (+0x3a/+0x3b) and raise the stored maxima at +0x4b and +0x49. */
-void update_loadout_maxima_a4eec(ef_addr32 rec)
+/* 0xa4eec, 274 bytes. Work out the smallest size of a window from its scroll
+ * bar and title flags (+0x3a, +0x3b), 15 for each bar, and raise the minimum
+ * sizes at +0x4b and +0x49 to it. */
+void update_window_minimum_size(ef_addr32 rec)
 {
     uint8_t f = EF_U8(rec + 0x3au);
     uint8_t g = EF_U8(rec + 0x3bu);

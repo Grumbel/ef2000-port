@@ -10,7 +10,7 @@
 #include "ef_mem.h"
 
 /* 0x24074, 577 bytes. Update unit AX's accumulated threat value (double +0x150) with respect to unit DX (both signed 16-bit ids, units via 0x6a1b4). Does nothing when unit A is missing or A == B; with B missing the selector double 0x1f6fe8 is cleared. If both units belong to the same class row side (word +0x15 of the rows, B's row not 0xff) the value is reset to 0. Otherwise the selector 0x1f6fe8 is set from the angle double 0x1f7018 and the sign of the dot product of the two unit vectors (doubles +0xa1, +0xb9, +0xd1): above 2.0943951 gives 3.0 (negative dot) or 5.0; below 0.7853981634 gives 2.0 or 4.0; otherwise 1.0. Then 0x1f7050 = 2*[0x1f7058] + [0x1f6ff8] + 1 (clamped to 3.0 when negative) and the value becomes cos(angle)*0.1 / (distance*0.0005 + 1) + 0.9 * value, reset to 0 when the selector is 3.0. */
-void update_threat_value_24074(uint32_t ax, uint32_t dx)
+void update_threat_value(uint32_t ax, uint32_t dx)
 {
 	int32_t a = (int32_t)(int16_t)ax;
 	int32_t b = (int32_t)(int16_t)dx;

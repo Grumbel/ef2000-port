@@ -15,7 +15,7 @@ void initialize_network_dialog_34bcc(void)
     char number[16];
     ef_addr32 dialog;
 
-    if (g_network_driver_mode == 3u && check_files_343dc() == 0)
+    if (g_network_driver_mode == 3u && require_service_and_game() == 0)
         return;
     status = initialize_comms_a3c18();
     if (status == 0) {

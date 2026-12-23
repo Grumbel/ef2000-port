@@ -179,7 +179,7 @@ void draw_target_camera_2206c(int16_t panel)
             return;
         enter_scroll_mode_c39f0(text, 0x100u, 0xc0u);
     }
-    update_view_scale_dc314();
+    use_default_view_scale();
     right = cx + half_width;
     left = cx - half_width;
     bottom = cy + half_height;
@@ -210,7 +210,7 @@ void draw_target_camera_2206c(int16_t panel)
     g_scene_input_high.z = (uint16_t)((uint32_t)g_scene_input_triplet.z >> 16);
     set_view_angles((uint32_t)-(int32_t)g_view_roll,
                              (uint32_t)-(int32_t)angles[1], (uint32_t)-(int32_t)angles[0]);
-    reset_view_c4105();
+    begin_render_queue();
     draw_effects_at_camera_8bb18();
     visit_all_scene_nodes();
     renderer_finish_queue_c4167();

@@ -170,11 +170,11 @@ static void run_frame(uint8_t *last_sent)
 	}
 	draw_nearby_entries_87fe4();
 	draw_effects_at_camera_8bb18();
-	update_effect_entries_90f50();
+	draw_parachutes();
 	draw_markers_2f740();
 	age_effect_nodes_288c8();
 	play_queued_effects_1d474();
-	update_grid_nodes_2a7f8();
+	draw_flak_bursts();
 	fade_effect_slots_8fc24();
 	draw_effect_records_80c3c();
 	store_runtime_control_word(6);
@@ -183,7 +183,7 @@ static void run_frame(uint8_t *last_sent)
 	visit_all_scene_nodes();
 	store_runtime_control_word(7);
 	if (step_view_transition_913dc(0xff, 2) < 4) {
-		update_view_target_817a8();
+		draw_sun_or_lightning();
 		pop_triple_2a970();
 		adjust_zoom_7baa4();
 		renderer_finish_queue_c4167();
@@ -237,8 +237,8 @@ static void run_frame(uint8_t *last_sent)
 	if (g_network_game)
 		tick_broadcast_ring_56318();
 	update_timers_48064();
-	update_tactical_text_entry_48e7c();
-	update_hud_79128();
+	update_tactical_text_entry();
+	draw_hud_messages();
 	if (g_mission_recording_open != 0) {
 		draw_text_e30e0(0, 0x137, 1, EF_U32(0x00126544u));
 		draw_text_e30e0(6, 0x136, 0, EF_U32(0x00126544u));
@@ -269,10 +269,10 @@ void mission_loop_3dd30(void)
 	dos_commit_f44();
 	g_frame_paused = 0;
 	reseed_generator_a45a8();
-	reset_selection_7597c();
+	force_palette_update();
 	g_page_relation_hook = 0x0001d470u;
 	refresh_node_progress_1e28c();
-	reset_handler_1d420();
+	restore_page_relation_hook();
 	g_flight_finished = 0;
 	if (sound_effects_are_on() != 0)
 		start_page_7feb0();
@@ -286,19 +286,19 @@ void mission_loop_3dd30(void)
 	guest_fn_52f38_x();
 	clear_tactical_accumulators();
 	clear_flight_switches();
-	reset_slots_77be0();
+	clear_message_lines();
 	clear_radio_history();
 	g_simulation_tick_step = 5;
 	advance_runtime_tick();
 	g_key_scancode = 0;
 	g_local_paused = 0;
 	EF_U8(0x001a3623u) = 0;
-	reset_selection_540d0();
+	reset_tracked_pairs();
 	init_sequence_5f60();
 	init_ejection_chain();
 	reset_player_names();
-	init_menu_entries_8fa84();
-	reset_channels_3dccc();
+	init_explosion_plane_entries();
+	fade_in_flight_palette();
 	reseed_generator_a45a8();
 	if (g_network_game)
 		clear_comms_counters();
@@ -308,7 +308,7 @@ void mission_loop_3dd30(void)
 	do {
 		g_frame_paused = g_local_paused;
 		if (g_network_game) {
-			update_frame_delta_a4138();
+			update_frame_delta();
 			for (i = 0; i < g_dialog_active_index_count; i++)
 				g_frame_paused |= PLAYER_PAUSED(i);
 			if (g_frame_paused) {
@@ -323,7 +323,7 @@ void mission_loop_3dd30(void)
 		}
 		if (!g_frame_paused) {
 			run_entry_chain_a0060();
-			update_tick_rate_e3120();
+			update_tick_rate();
 		}
 		if (g_control_delay != 0 && --g_control_delay == 0) {
 			if (g_options_sfx_enabled)
@@ -346,12 +346,12 @@ void mission_loop_3dd30(void)
 			refresh_frame_tables_54110();
 			run_timed_events_3db9c();
 			scan_triggers_3d950();
-			check_unit_leaves_map_3dbf0();
+			check_player_leaves_map();
 			age_timers_1e684();
 			check_base_contact_9114();
-			update_view_sound_7ef14();
+			update_view_sound();
 			restart_cd_music();
-			update_sound_mode_98198();
+			choose_flight_music();
 		}
 		store_runtime_control_word(2);
 		simulation_frame_1cde8();
@@ -364,9 +364,9 @@ void mission_loop_3dd30(void)
 		if (!g_frame_paused)
 			step_impacts();
 		setup_viewport_window_76620();
-		reset_view_c4105();
+		begin_render_queue();
 		latch_values_ce328(0, g_video_width - 1, 0, g_video_height - 1);
-		update_view_scale_dc314();
+		use_default_view_scale();
 		if (g_tactical_display_mode)
 			set_view_shift_dc334(1, 1);
 		store_runtime_control_word(0x28);
@@ -389,7 +389,7 @@ void mission_loop_3dd30(void)
 				draw_shadowed_text_48c90(0xf,
 					(int16_t)(0xa0 - ((int32_t)(int16_t)formatted_width_48d5c(WAIT_TEXT) >> 1)),
 					0x64, WAIT_TEXT);
-			update_frame_time_53270();
+			update_frame_time();
 		} else {
 			run_frame(&last_sent);
 		}
@@ -408,7 +408,7 @@ void mission_loop_3dd30(void)
 	if (g_frontend_connection_mode == 3 && g_local_player == 0) {
 		call_79ff0_12af60();
 		replay_elapsed_steps_c630();
-		reset_menu_80120();
+		reset_flight_sounds();
 	}
 	reroll_list_entries_1e3c4();
 }

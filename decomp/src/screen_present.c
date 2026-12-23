@@ -88,7 +88,7 @@ void set_mode_640x400_d1da8(uint32_t first, uint32_t second)
     initialize_vesa_fc534();
     if (((uint8_t)set_video_mode_fc600(first) & 0xffu) == 0 && ((uint8_t)set_video_mode_fc600(second) & 0xffu) == 0)
         ui_report_missing_record(0x0018f73cu);
-    init_video_d1d40(0x280u, 0x190u);
+    set_video_size(0x280u, 0x190u);
 }
 
 /* 0xd1de8, 82 bytes. Set up the 640x480 video mode; other modes abort but continue. */
@@ -104,13 +104,13 @@ void set_video_mode_d1de8(uint32_t mode, uint32_t mode_id, uint32_t height, uint
     initialize_vesa_fc534();
     if (((uint8_t)set_video_mode_fc600(mode_id) & 0xffu) == 0)
         ui_report_missing_record(0x0018f77cu);
-    init_video_d1d40(width, height);
+    set_video_size(width, height);
 }
 
 /* 0xdc250, 46 bytes. Show the page just drawn and prepare the other one. */
 void flip_video_page(void)
 {
-    check_error_flag_eb35c();
+    report_pending_error();
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eax_x(g_video_present_callback, g_video_display_page);
 #else
@@ -127,7 +127,7 @@ void flip_video_page(void)
 /* 0xdc280, 60 bytes. Cycle the page flag through 0..2 around the page callbacks. */
 void cycle_page_dc280(void)
 {
-    check_error_flag_eb35c();
+    report_pending_error();
 #ifdef EF_DECOMP_NATIVE
     guest_callptr_eax_x(g_video_present_callback, g_video_display_page);
 #else

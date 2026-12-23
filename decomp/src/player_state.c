@@ -124,7 +124,7 @@ void run_ai_state_6c488(void)
             unit_owner_update_6b344((uint32_t)(int32_t)PLAYER_SLOT);
         break;
     case CLASS_RUN_770D4:
-        update_linked_unit_slots_770d4(PLAYER_SLOT);
+        update_linked_unit_slots(PLAYER_SLOT);
         break;
     case CLASS_TARGET_TYPE:
         if (state_may_hand_over() && choose_fighter_target_6aeb4(PLAYER_SLOT)) {
@@ -137,7 +137,7 @@ void run_ai_state_6c488(void)
         }
         break;
     }
-    update_current_object_engagement_6c710();
+    update_current_object_engagement();
 }
 
 static double take_off_pitch(double height)
@@ -210,7 +210,7 @@ void take_off_712e8(void)
 
 /* 0x770d4, 505 bytes. Check each linked unit and reassign invalid or
  * inactive links after dispatching the appropriate state events. */
-void update_linked_unit_slots_770d4(int16_t unit_index)
+void update_linked_unit_slots(int16_t unit_index)
 {
     ef_addr32 unit_address = lookup_filtered_indexed_object(unit_index);
     const ef_linked_object *unit;
@@ -262,7 +262,7 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
         if (unit->state == 2)
             dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x4cu, 0u, 0u, 0u);
         if (linked->state != 0x0e) {
-            reset_unit_slot_775f0((uint32_t)(int32_t)unit_index, (uint32_t)(int32_t)linked_index);
+            release_unit_link((uint32_t)(int32_t)unit_index, (uint32_t)(int32_t)linked_index);
             assign_slot_77088(unit_address, slot);
         }
     }

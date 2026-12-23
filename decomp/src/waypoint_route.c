@@ -177,7 +177,7 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
 }
 
 /* 0x1d7a4, 159 bytes. Initialise an autopilot context from its waypoint table. */
-void init_autopilot_context_1d7a4(ef_addr32 context)
+void init_autopilot_context(ef_addr32 context)
 {
     ef_addr32 table = EF_U32(context + 0xa1u);
     double scale = 2.4384;

@@ -83,8 +83,9 @@ void copy_identifier_10934c(ef_addr32 dest, ef_addr32 cursor)
     EF_U32(cursor) = cur;
 }
 
-/* 0x109070, 19 bytes. Set editor operands and dispatch the saved key. */
-uint32_t reset_with_saved_byte_109070(ef_addr32 text, ef_addr32 caret,
+/* 0x109070, 19 bytes. Point the text editor at TEXT, CARET and INSERT_MODE
+ * with the length LIMIT and give it the last key pressed. */
+uint32_t edit_text_with_last_key(ef_addr32 text, ef_addr32 caret,
                                       ef_addr32 insert_mode, uint32_t limit)
 {
     set_settings_e6120(text, caret, insert_mode, limit, 0);
@@ -120,7 +121,7 @@ void expect_byte_109328(ef_addr32 cursor, uint32_t expected)
 void step_flight_controls(void)
 {
     guest_fn_10944c_s();
-    update_flight_control_response_118b60();
+    update_flight_control_response();
 }
 
 #ifdef EF_DECOMP_NATIVE

@@ -176,8 +176,9 @@ uint32_t report_message_b3374(uint32_t value)
     return alloc_checked_cc744((uint32_t)(uintptr_t)buf);
 }
 
-/* 0xb1b10, 123 bytes. */
-void reset_view_tables_b1b10(void)
+/* 0xb1b10, 123 bytes. Free the lists of the campaign: groups, nodes,
+ * missions, records and the rest, and clear their head pointers. */
+void free_campaign_lists(void)
 {
     guest_fn_b1814(0x00137960u, 0x00137964u);
     guest_fn_b1974(0x00137958u, 0x0013795cu);

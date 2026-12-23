@@ -8,8 +8,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x101a90, 169 bytes. One-time runtime init guarded by the flag at 0x17d2cc: register the exit handler pair (0x101a90, 0x103d48) and mark eight 4-byte ranges (0x4dd620..0x4dd640) through 0x104908. */
-void init_once_101a90(void)
+/* 0x101a90, 169 bytes. Lock the memory used by the AIL timer interrupt,
+ * once: the code 0x101a90..0x103d48 and eight dwords. */
+void lock_ail_timer_memory(void)
 {
     if (EF_U32(0x0017d2ccu) == 0u) {
         guest_fn_104840(0x00101a90u, 0x00103d48u);
@@ -67,7 +68,7 @@ void AIL_startup(void)
     uint32_t stream;
     uint32_t now;
     uint32_t slot;
-    init_once_101a90();
+    lock_ail_timer_memory();
     EF_U32(0x004dd624u) = 0u;
     EF_U32(0x004dd628u) = 0u;
     debug_file = getenv_9c858(0x001937b0u);
@@ -206,7 +207,7 @@ void AIL_API_startup(void)
         0xc8, 1, 0x8000, 0x64, 0x10, 0x64, 0x28f, 0, 0, 1, 0, 0x78, 8, 0x7f, 1, 0, 2, 1, 1
     };
     uint32_t i;
-    init_locked_ranges_103d80();
+    lock_ail_api_memory();
     for (i = 0; i < 19u; i++)
         AIL_set_preference(i, defaults[i]);
     for (i = 4u; i != 0x44u; i += 4u)
@@ -230,8 +231,10 @@ void release_runtime_buffers_1046c4(void)
     EF_U32(0x0017d2d4u) = 0u;
 }
 
-/* 0x105230, 191 bytes. One-time runtime init guarded by the flag at 0x17d360: register the handler pair (0x105230, 0x106b1c), mark nine ranges (0x17d2dc..0x4dd850) through 0x104908, run 0x117ace and set the flag. */
-void init_once_105230(void)
+/* 0x105230, 191 bytes. Lock the memory used by the digital mixer interrupt,
+ * once: the code 0x105230..0x106b1c and its data, then the ranges of
+ * 0x117ace. */
+void lock_digital_mixer_memory(void)
 {
     if (EF_U32(0x0017d360u) != 0u)
         return;

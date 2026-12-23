@@ -88,8 +88,9 @@ uint8_t object_glyph_7fb9c(ef_addr32 object)
     return 0x47;
 }
 
-/* 0x80120, 105 bytes. */
-void reset_menu_80120(void)
+/* 0x80120, 105 bytes. Reset the warnings and the rolling sound and release
+ * all voices. */
+void reset_flight_sounds(void)
 {
     EF_U8(0x001f9097u) = 0x0e;
     EF_U8(0x001f9096u) = 0;
@@ -398,8 +399,9 @@ void alloc_slot_table_39db0(uint8_t count)
     g_slot_pointer_table = guest_callptr_eax_ret_x(g_allocation_callback, (uint32_t)count * 4u);
 }
 
-/* 0x39dc4, 72 bytes. Reset the ten-entry table at dword 0x1a1860. */
-void reset_table_39dc4(void)
+/* 0x39dc4, 72 bytes. Allocate the table of ten follow slots and mark all as
+ * free. */
+void init_follow_slots(void)
 {
     uint8_t count;
     uint8_t i;

@@ -8,8 +8,11 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x817a8, 188 bytes. Per-frame hook of the tracked view target (record at 0x425b*): when its mode word 0x425bc8 is clear, or the dword 0x425bce >> 16 exceeds the dword 0x1a5bf0, and word 0x425bb8 is set, load the call block 0x15bddc.. (0x15bde0 = 0x425bb6 >> 16, 0x15bde8 = camera x 0x21444c, 0x15bdec = camera y 0x214448 - (0x425bb2 >> 16), 0x15bdf0 = camera z 0x214450 - (0x425bae >> 16), zeros in 0x15bddc/0x15bde4, 0xfa0 in 0x15be0c) and run 0x15be10. With the mode word set and within range, run 0x81680 when bit 0x80 of byte 0x425bc4 is set. Finally run 0x2a4c8 when word 0x1a5a8e is set. */
-void update_view_target_817a8(void)
+/* 0x817a8, 188 bytes. Below or without the cloud layer draw the sun or moon
+ * at its fixed offset from the camera; above it, when bit 7 of byte 0x425bc4
+ * is set, flash lightning. Then set off a flak burst when the player is in a
+ * zone. */
+void draw_sun_or_lightning(void)
 {
     int taken = 0;
     if (g_cloud_layer_enabled != 0u && (int32_t)((int32_t)g_cloud_layer_height_packed >> 16) > g_player_height)
@@ -28,7 +31,7 @@ void update_view_target_817a8(void)
             append_projected_global_record();
         }
     } else if ((EF_U8(0x00425bc4u) & 0x80u) != 0u) {
-        update_random_effect_81680();
+        flash_random_lightning();
     }
     if ((uint16_t)g_burst_zone_count != 0u)
         spawn_zone_burst_2a4c8();
@@ -122,7 +125,7 @@ void refresh_view_cursor_848e0(ef_addr32 src, ef_addr32 rec)
     memcpy_dc832(0x001fcc20u, src + 0xcu, 6u);
     EF_U32(0x001fcc26u) = (uint32_t)((int32_t)EF_U32(src + 0x12u) >> 16);
     if ((EF_U8(rec + 0x23u) & 0x10u) != 0u)
-        reset_unit_view_846c8(rec);
+        reset_designator_view(rec);
     latch_control_bits_84788(rec);
     classify_view_axis_83a40();
     EF_U8(0x001fcbe3u) = (uint8_t)(EF_U8(0x001fcbe3u) & 0xfeu);
@@ -304,8 +307,8 @@ void load_camera_92e30(uint32_t unit)
     ef_addr32 obj;
     double v = (double)g_player_eye_z;
     g_player_height = (uint32_t)(int32_t)truncate_9d72c(v);
-    init_bounds_d0b68(0x00214404u);
-    init_bounds_d0b68(0x00214378u);
+    set_identity_matrix(0x00214404u);
+    set_identity_matrix(0x00214378u);
     obj = lookup_filtered_indexed_object((int32_t)(int16_t)unit);
     if (obj == 0u) {
         g_scene_change_pending = 1u;
@@ -323,7 +326,7 @@ void load_camera_92e30(uint32_t unit)
     update_scene_angle_third(0x00214378u, EF_U16(obj + 0x10u));
     if ((uint16_t)scene_lookup_named_word((int32_t)EF_U32(obj + 0x1eu) >> 16) != 0u)
         g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(obj + 0x1eu) >> 16);
-    update_chase_camera_9357c();
+    update_chase_camera();
 }
 
 /* 0x942cc, 162 bytes. Rebuild the 9-dword record at 0x21439c from the template 0x12dbec: set its word at +0x0e from 0xd13dc(0x400), classify the angle (0x92070), rotate by 0xd0ebc(0), and if the signed high word at 0x12db98 exceeds 0x6800 call 0x95018 and rotate again by 0xfc00. Then rotate by 0xf800 (0xd0dbc, EBX undefined in the original), back-copy the record to 0x12dbec, run 0x93a8c and finally store the record in the second buffer 0x2143c0 via 0xd099c. */
@@ -340,7 +343,7 @@ void rebuild_angle_record_942cc(void)
     memcpy_dc832(0x002143c0u, 0x0021439cu, 36u);
     update_scene_angle_second(0x0021439cu, 0xf800u);
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
-    update_offset_camera_93a8c();
+    update_offset_camera();
     transpose_matrix3_d099c(0x0012dbecu, 0x002143c0u);
 }
 
@@ -358,7 +361,7 @@ void rebuild_angle_record_rev_94370(void)
     memcpy_dc832(0x002143c0u, 0x0021439cu, 36u);
     update_scene_angle_second(0x0021439cu, 0xf800u);
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
-    update_offset_camera_93a8c();
+    update_offset_camera();
     transpose_matrix3_d099c(0x0012dbecu, 0x002143c0u);
 }
 
@@ -366,7 +369,7 @@ void rebuild_angle_record_rev_94370(void)
 void setup_camera_955c0(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0)
 {
     uint32_t p = g_scene_subject;
-    init_bounds_d0b68(0x0012dbecu);
+    set_identity_matrix(0x0012dbecu);
     update_scene_angle_first(0x0012dbecu, (0u - s0) & 0xffffu);
     update_scene_angle_second(0x0012dbecu, (0u - d) & 0xffffu);
     g_view_offset[0] = (uint16_t)(0u - a);
@@ -376,14 +379,14 @@ void setup_camera_955c0(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t
     g_scene_camera_position[0] = EF_U32(p);
     g_scene_camera_position[1] = EF_U32(p + 4u);
     g_scene_camera_position[2] = EF_U32(p + 8u);
-    update_chase_camera_9357c();
+    update_chase_camera();
 }
 
 /* 0x95704, 196 bytes. Set up the external view from the angle words A, B, C (EAX, EDX, EBX), D (ECX) and the stack argument E (ret 4): reset the view matrix 0x12dbec (0xd0b68), rotate it by -E (0xd0ebc) and -D (0xd0dbc), store the angles at words 0x12dba2/a4/a6 (negated, word 0x12dba0 = 0), copy the target's position (dwords 0 .. 8 of the record at dword 0x20f15c) to 0x21446c/70/74 and, when the target's class (high word of +0x2c) passes 0x9125c, store the same lookup result for it in word 0x21448a. Finishes with 0x9357c. */
 void setup_external_view_95704(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e)
 {
     uint32_t tgt;
-    init_bounds_d0b68(0x0012dbecu);
+    set_identity_matrix(0x0012dbecu);
     update_scene_angle_first(0x0012dbecu, (uint16_t)(0u - e));
     update_scene_angle_second(0x0012dbecu, (uint16_t)(0u - d));
     tgt = g_follow_target;
@@ -399,7 +402,7 @@ void setup_external_view_95704(uint32_t a, uint32_t b, uint32_t c, uint32_t d, u
     g_view_offset[2] = (uint16_t)(0u - c);
     if ((scene_lookup_named_word((int32_t)EF_U32(tgt + 0x2cu) >> 16) & 0xffffu) != 0u)
         g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(g_follow_target + 0x2cu) >> 16);
-    update_chase_camera_9357c();
+    update_chase_camera();
 }
 
 /* 0x95bf4, 313 bytes. Rotates a small vector by the object's angles and adds the result to the camera position words. */
@@ -428,7 +431,7 @@ void apply_rotated_offset_95bf4(void)
 	x = EF_S16(vec);
 	y = EF_S16(vec + 2);
 	z = EF_S16(vec + 4);
-	init_bounds_d0b68(ef_guest_address(m));
+	set_identity_matrix(ef_guest_address(m));
 	update_scene_angle_first(ef_guest_address(m), EF_U16(rec + 0xe));
 	update_scene_angle_second(ef_guest_address(m), EF_U16(rec + 0xc));
 	update_scene_angle_third(ef_guest_address(m), EF_U16(rec + 0x10));
@@ -444,7 +447,7 @@ void update_view_94880(ef_addr32 argument)
 
     if (((uint32_t)scene_lookup_named_word(EF_S16(unit + 0x20u)) & 0xffffu) != 0)
         g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S16(unit + 0x20u));
-    update_scene_camera_9457c(unit, argument);
+    update_scene_camera(unit, argument);
 }
 
 /* 0x948c4, 132 bytes. Pair the current unit with a target unit, or reset the target state. */
@@ -462,11 +465,11 @@ void pair_with_target_948c4(int16_t target_id)
     word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
     if (word != 0)
         g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
-    update_scene_camera_9457c(self, target);
+    update_scene_camera(self, target);
 }
 
 /* 0x94954, 198 bytes. Update the navigation target of a unit from its linked object. */
-void update_navigation_target_94954(int16_t unit_id)
+void update_navigation_target(int16_t unit_id)
 {
     ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     ef_addr32 target;
@@ -493,7 +496,7 @@ void update_navigation_target_94954(int16_t unit_id)
 }
 
 /* 0x9586c, 256 bytes. Chase-camera distance control driven by the speed input bits. */
-void update_chase_distance_9586c(void)
+void update_chase_distance(void)
 {
     uint32_t step = (uint32_t)g_simulation_tick_step * 20u;
     int32_t v;
@@ -530,5 +533,5 @@ void update_camera_94484(void)
         update_scene_angle_first(0x0021439cu, 0x400u);
     }
     transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
-    update_offset_camera_93a8c();
+    update_offset_camera();
 }

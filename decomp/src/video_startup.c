@@ -17,7 +17,7 @@
 
 /* 0xd1d40, 102 bytes. EAX width, EDX height; EBX/ECX/EDX and
  * ESI/EDI/EBP preserved, plain RET. Callers d1dde and d1e31. */
-void init_video_d1d40(uint32_t width, uint32_t height)
+void set_video_size(uint32_t width, uint32_t height)
 {
     uint32_t step;
     uint32_t count;
@@ -34,7 +34,7 @@ void init_video_d1d40(uint32_t width, uint32_t height)
     fill_table_fef26();
     apply_palette_d663c(0x00420a90u);
     free_buffers_c37ec();
-    init_work_buffers_c3770();
+    init_work_frames();
     guest_callptr_eax_x(g_video_prepare_callback, 0u);
     clear_screen_buffer();
     guest_callptr_eax_x(g_video_present_callback, 0u);

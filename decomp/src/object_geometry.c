@@ -63,9 +63,9 @@ uint8_t lower_object_limit(ef_addr32 object)
     return 0;
 }
 
-/* 0x0006b58c, size 0x1a. Original caller functions 0x2ce18,
- * 0x6d38c, 0x8c49c and 0x8cb60. A rejected lookup does nothing. */
-void reset_object_limit(int16_t object)
+/* 0x6b58c. Fill the tanks of unit OBJECT to its type's capacity; nothing for
+ * a missing unit. */
+void refuel_unit(int16_t object)
 {
     ef_addr32 address = lookup_filtered_indexed_object(object);
     if (address != 0) {

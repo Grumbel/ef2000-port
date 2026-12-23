@@ -328,7 +328,7 @@ static int32_t flight_offset(const ef_flight_group *a, const ef_flight_group *b,
 
 static int in_radar_scan(ef_addr32 player, int16_t index)
 {
-    return check_unit_link_candidate_73210(g_watched_unit, index,
+    return is_radar_contact(g_watched_unit, index,
                                            (double)(int32_t)(RADAR_RANGE(EF_U8(player + UNIT_TYPE)) * 1000),
                                            VIEW_AZIMUTH(g_cockpit_tilt_index), 0.0, SCAN_WIDTH * 0.5, SCAN_HEIGHT * 0.5,
                                            RADAR_MODE_SEARCH) != 0u;

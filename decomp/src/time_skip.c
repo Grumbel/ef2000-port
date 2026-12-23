@@ -80,7 +80,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 
 	for (i = 0; i < g_unit_count; i++)
 		reset_grid_cell_state(i);
-	reset_queue_46038();
+	reset_radio_messages();
 	store_runtime_control_word(CONTROL_SKIP);
 	draw_iff_to_buffer_c36b4(SKIP_PICTURE, 0x27u, 0u, 0x23u, 0x1eu, SKIP_PICTURE_DEST);
 	if (skips_to_start() && start != target)
@@ -89,7 +89,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 
 	while (limit > elapsed && stop == 0u) {
 		if (skips_to_start() && start != target)
-			update_progress_985f4(g_tactical_display_mode, elapsed + start);
+			show_progress(g_tactical_display_mode, elapsed + start);
 		if (g_active_group != NO_FLIGHT) {
 			for (i = 0; i < 3; i++)
 				g_player_position[i] = EF_FLIGHT_GROUP(g_active_group)->position[i];

@@ -77,7 +77,7 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 	rotate_add_words_e9b38(page_row_85c90((int16_t)(EF_S32(object + OBJECT_PAGE) >> 24)),
 	                       (uint32_t)(int32_t)g_view_roll, (uint32_t)(int32_t)g_view_heading,
 	                       (uint32_t)(int32_t)g_view_pitch, ef_guest_address(position));
-	init_unit_record_87a20(PROBE, (uint32_t)position[0], (uint32_t)position[1], (uint32_t)position[2],
+	init_round_record(PROBE, (uint32_t)position[0], (uint32_t)position[1], (uint32_t)position[2],
 	                       (uint32_t)(int32_t)g_view_pitch, (uint32_t)(int32_t)g_view_heading,
 	                       (uint32_t)(int32_t)g_view_roll, (uint32_t)g_player_speed, (uint32_t)(int32_t)kind, 0u, object);
 

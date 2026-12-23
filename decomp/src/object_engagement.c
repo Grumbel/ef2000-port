@@ -22,11 +22,11 @@ static int16_t engagement_unit_index(void)
 }
 
 /* 0x6c710, 463 bytes. Update the current object and its engagement state. */
-void update_current_object_engagement_6c710(void)
+void update_current_object_engagement(void)
 {
     const ef_object_relation_fields *object;
 
-    update_unit_engagement_29f54(engagement_unit_index());
+    update_unit_engagement(engagement_unit_index());
     if (current_engagement_object()->state == 2)
         return;
 

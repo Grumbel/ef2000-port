@@ -159,7 +159,7 @@ static int32_t prepare_horizon(uint16_t heading, int quad_shades)
 
     if (quad_shades)
         g_terrain_reverse_quad_shades = heading >= 0x2000u && heading <= 0xa000u;
-    init_camera_table_d7b6c();
+    init_horizon_texture();
     depth = (int16_t)(0u - (uint16_t)g_horizon_height) >> 2;
     g_terrain_current_quad_index = 0xe0;
     g_horizon_slope_sine = g_sine_table[index];
@@ -418,8 +418,9 @@ void draw_horizon_d86e0(uint32_t pitch_bits, uint32_t heading_bits)
         draw_near_bands(depth);
 }
 
-/* 0xd7b6c, 129 bytes. Initialise the camera table from the mode handle, or copy the default. */
-void init_camera_table_d7b6c(void)
+/* 0xd7b6c, 129 bytes. Set up the quads of the horizon for the texture in
+ * slot 0x15bb3e, or use the untextured ones when there is none. */
+void init_horizon_texture(void)
 {
     if (EF_U16(0x0015bb3eu) == 0xffff) {
         g_horizon_draw_quad = g_horizon_draw_last_quad;

@@ -17,7 +17,7 @@ void select_view_angles_91afc(uint32_t yaw, uint32_t pitch)
     int16_t i;
     uint16_t id = (uint16_t)pitch;
 
-    reset_view_c4105();
+    begin_render_queue();
     for (i = 0x27; i >= 0; i--) {
         uint32_t rec = (uint32_t)((int32_t)i * 5);
 
@@ -46,7 +46,7 @@ void select_view_angles_91afc(uint32_t yaw, uint32_t pitch)
         g_scene_input_high.z = 0u;
         guest_fn_9e0c4((int32_t)(int16_t)EF_U16(0x0042239bu + rec), 0u, 0u, 0u);
         guest_fn_c4167_x();
-        reset_view_c4105();
+        begin_render_queue();
         return;
     }
     guest_fn_d86e0_x((uint16_t)yaw, id);
@@ -260,7 +260,7 @@ ef_addr32 select_target_object_92668(void)
  * 0x21454e..0x214551, rebuild the angles, apply the zoom keys (bits 4/5),
  * place the camera at the node position offset by the zoom-scaled basis, and
  * push angles, pair and input triplet to the scene helpers. */
-void update_scene_camera_node_92984(void)
+void update_scene_camera_node(void)
 {
     ef_addr32 node = lookup_scene_node((int16_t)EF_U8(0x0012dc35u));
     int32_t zoom;
@@ -270,7 +270,7 @@ void update_scene_camera_node_92984(void)
         g_view_mode = g_previous_view_mode;
         return;
     }
-    init_bounds_d0b68(0x00214404u);
+    set_identity_matrix(0x00214404u);
     if (EF_U8(0x002144aau) & 1u)
         EF_U8(0x0021454fu) = (uint8_t)(EF_U8(0x0021454fu) + 2u);
     if (EF_U8(0x002144aau) & 2u)
@@ -317,7 +317,7 @@ void update_scene_camera_node_92984(void)
 }
 
 /* 0x9457c, 583 bytes. Update the scene camera for OBJECT: when OBJECT or ENABLED is zero only reset the pending flag (0x21449c = 1) and copy the mode byte 0x214486 to 0x12db9e; otherwise derive the view angles from the navigation component (0x92254), apply the zoom keys (0x2144aa bits 0x10/0x20 on 0x12dba0), scale the basis axes at 0x21440c/18/24 by the zoom, add the object position (>>8 and <<8 forms) to the camera, fall back to the remaining scene metric when the threshold check fails, and push the angles, scene pair and input triplet to the scene helpers. */
-void update_scene_camera_9457c(ef_addr32 object, uint32_t enabled)
+void update_scene_camera(ef_addr32 object, uint32_t enabled)
 {
     uint16_t a;
     uint16_t b;
@@ -330,7 +330,7 @@ void update_scene_camera_9457c(ef_addr32 object, uint32_t enabled)
         g_view_mode = g_previous_view_mode;
         return;
     }
-    init_bounds_d0b68(0x00214404u);
+    set_identity_matrix(0x00214404u);
     g_scene_direction_words[0] = 0u;
     g_scene_direction_words[1] = 0u;
     prepare_navigation_component(object, enabled);
@@ -393,7 +393,7 @@ void look_at_unit_947c4(int16_t unit)
     }
     if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
         g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16);
-    update_scene_camera_9457c(target, player);
+    update_scene_camera(target, player);
 }
 
 /* 0x94830, 78 bytes. */
@@ -403,7 +403,7 @@ void look_from_player_94830(int16_t unit)
     ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
     if ((uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16) != 0)
         g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16);
-    update_scene_camera_9457c(player, target);
+    update_scene_camera(player, target);
 }
 
 /* 0x94a1c, 87 bytes. Unit 0xff means the record at dword 0x1a821c. */
@@ -417,5 +417,5 @@ void look_at_target_94a1c(int16_t unit)
         target = lookup_filtered_indexed_object((int32_t)unit);
     if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
         g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16);
-    update_scene_camera_9457c(target, player);
+    update_scene_camera(target, player);
 }

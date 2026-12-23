@@ -238,7 +238,7 @@ void key_next_aam_17f38(void)
 
     if (lookup_filtered_indexed_object(selected_object_index()) == 0u || flight_keys_blocked())
         return;
-    reset_menu_7eec4();
+    reset_sliding_sound();
     clear_aam_lock();
     select_next_weapon(1u);
     EF_U8(WEAPON_PANEL_MODE) = 0u;
@@ -492,10 +492,10 @@ void key_release_ground_stores_185e8(void)
         if (!releasable_store(object, slot, CATEGORY_GROUND_STORE))
             continue;
         set_secondary_object_byte((uint8_t)slot);
-        update_player_weapon_86110();
+        update_player_weapon();
         if (kind != STORE_KIND_TANK)
             continue;
-        update_station_part_8f22c(selected_object_index(), (uint8_t)slot);
+        update_station_part(selected_object_index(), (uint8_t)slot);
         if (g_network_game != 0u)
             send_object_state_packet(selected_object_index(), (uint8_t)slot);
         EF_U16(object + (ef_addr32)(slot * 3) + STORE_COUNT) = 0u;
@@ -534,10 +534,10 @@ void key_release_cell_stores_1872c(void)
                 continue;
             if (unit == g_watched_unit) {
                 set_secondary_object_byte((uint8_t)slot);
-                update_player_weapon_86110();
+                update_player_weapon();
                 continue;
             }
-            update_station_part_8f22c(unit, (uint8_t)slot);
+            update_station_part(unit, (uint8_t)slot);
             if (g_network_game != 0u)
                 send_object_state_packet(unit, (uint8_t)slot);
             EF_U16(object + (ef_addr32)(slot * 3) + STORE_COUNT) = 0u;
@@ -804,7 +804,7 @@ static void enter_free_camera(void)
     if (g_view_mode == SCENE_EVENT_PAN)
         return;
     record_scene_event(SCENE_EVENT_PAN);
-    init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
+    set_identity_matrix(SCENE_CAMERA_BOUNDS);
     g_scene_camera_pending = 1u;
 }
 
@@ -877,7 +877,7 @@ void key_camera_centre_194f0(void)
         g_scene_transition_flags = 0u;
         return;
     }
-    init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
+    set_identity_matrix(SCENE_CAMERA_BOUNDS);
     g_scene_camera_pending = 1u;
 }
 
@@ -1102,7 +1102,7 @@ void key_follow_camera_19eb0(void)
         return;
     g_scene_transition_flags = 0u;
     (void)step_view_transition_913dc(0xffu, 4u);
-    init_follow_angles_9211c();
+    init_follow_angles();
     record_scene_event(SCENE_EVENT_FOLLOW);
 }
 
@@ -1114,7 +1114,7 @@ void key_chase_camera_19f48(void)
     g_scene_transition_flags = 0u;
     (void)step_view_transition_913dc(0xffu, 4u);
     record_scene_event(SCENE_EVENT_CHASE);
-    init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
+    set_identity_matrix(SCENE_CAMERA_BOUNDS);
     update_scene_angle_first(0x12dbecu, 0x8000u);
     g_scene_camera_pending = 1u;
 }
@@ -1123,7 +1123,7 @@ void key_chase_camera_19f48(void)
 void key_toggle_control_mode_19fb8(void)
 {
     if (set_control_mode_a((uint8_t)(1u - sound_effects_are_on())) == 0u)
-        reset_menu_80120();
+        reset_flight_sounds();
 }
 
 /* 0x19fd8: cycle the sound mode off -> effects -> effects and music. */
@@ -1139,7 +1139,7 @@ void key_cycle_sound_19fd8(void)
         break;
     case 2:
         g_sound_slot_mode = 0u;
-        reset_sound_state_984b4();
+        stop_cd_music();
         break;
     default:
         break;
@@ -1160,7 +1160,7 @@ void key_rearm_1a044(void)
         lookup_filtered_indexed_object(selected_object_index()) == 0u)
         return;
     refresh_weapon_state_8cb60();
-    reset_object_limit(selected_object_index());
+    refuel_unit(selected_object_index());
 }
 
 /* 0x1a0a0: training: toggle invulnerability. */
@@ -1359,7 +1359,7 @@ void key_cockpit_view_1aef4(void)
         EF_U16(VIEW_COCKPIT_CHOICE) = 0xcu;
     } else if (choice == 0x12u) {
         record_scene_event(SCENE_EVENT_PAN);
-        init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
+        set_identity_matrix(SCENE_CAMERA_BOUNDS);
         g_scene_camera_pending = 1u;
         EF_U16(VIEW_COCKPIT_CHOICE) = 0x12u;
     }
@@ -1374,7 +1374,7 @@ void key_look_back_1b004(void)
         return;
     g_scene_transition_flags = 0u;
     record_scene_event(0x35);
-    init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
+    set_identity_matrix(SCENE_CAMERA_BOUNDS);
     update_scene_angle_second(SCENE_CAMERA_BOUNDS, 0x1000u);
     g_scene_camera_pending = 1u;
     g_scene_transition_flags = 0u;
@@ -1615,7 +1615,7 @@ void target_view_1b6b0(void)
     }
     case 0x2d:
         g_scene_camera_pending = 1u;
-        init_bounds_d0b68(SCENE_CAMERA_BOUNDS);
+        set_identity_matrix(SCENE_CAMERA_BOUNDS);
         if (target != 0xff) {
             g_view_distance = 0x14u;
             update_scene_angle_first(SCENE_CAMERA_BOUNDS, 0x500u);
@@ -1652,7 +1652,7 @@ void key_external_view_1bb8c(void)
     g_scene_transition_flags = 0u;
     EF_U8(VIEW_FOLLOW_SELECTED) = 1u;
     (void)step_view_transition_913dc(0xffu, 4u);
-    init_follow_angles_9211c();
+    init_follow_angles();
     record_scene_event(0x14);
     g_scene_follow_source = ef_guest_address(&g_tactical_selected_object);
 }
@@ -1718,7 +1718,7 @@ void key_launched_weapon_view_1bdf4(void)
     g_scene_transition_flags = 0u;
     record_scene_event(0x18);
     (void)step_view_transition_913dc(0xffu, 4u);
-    init_follow_angles_9211c();
+    init_follow_angles();
 }
 
 /* 0x1be6c: weapon in flight views 0x0f -> 0x10 -> 0x43 -> 0x44 -> 0x0f. */
@@ -1749,8 +1749,8 @@ void key_weapon_flight_view_1be6c(void)
         record_scene_event(0x10);
         break;
     case 0x43:
-        init_bounds_d0b68(CAMERA_VIEW_MATRIX);
-        init_bounds_d0b68(CAMERA_COMBINED_MATRIX);
+        set_identity_matrix(CAMERA_VIEW_MATRIX);
+        set_identity_matrix(CAMERA_COMBINED_MATRIX);
         update_scene_angle_first(CAMERA_VIEW_MATRIX, 0x500u);
         update_scene_angle_second(CAMERA_VIEW_MATRIX, 0x500u);
         g_scene_transition_ticks = 0x14u;

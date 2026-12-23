@@ -144,7 +144,7 @@ static int round_in_flight(void)
  * the listed stores are spent and no round is in flight. Once decided, the
  * flight menu (or the network handshake 0x56bdc) follows ten seconds
  * later when GOAL_END is set. */
-void check_mission_goals_11820(void)
+void check_mission_goals(void)
 {
 	ef_addr32 player;
 	ef_addr32 goal;

@@ -54,7 +54,7 @@ static void test_quit_wrappers(void)
     X(gnClosedown, start_session_34ca4, 0x34ca4u) \
     X(rxmissStartup, end_session_34e18, 0x34e18u) \
     X(gnNetAbort, host_refuse_new_players, 0x33750u) \
-    X(rxmissMainloop, reset_flags_35144, 0x35144u) \
+    X(rxmissMainloop, reset_network_pages, 0x35144u) \
     X(rxmissClosedown, step_menu_screen_35590, 0x35590u) \
     X(txmissStartup, start_screen_357a4, 0x357a4u) \
     X(txmissMainloop, prepare_briefing_file_35cfc, 0x35cfcu) \
@@ -62,7 +62,7 @@ static void test_quit_wrappers(void)
     X(gnReadyToFly, reset_list_view_3711c, 0x3711cu) \
     X(gpwWeaponsAccepted, rebuild_tactical_screen_69fac, 0x69facu) \
     X(gpwGenerateCampaign, copy_table_689f0, 0x689f0u) \
-    X(gpwClickCampaign, reset_name_record_40e20, 0x40e20u) \
+    X(gpwClickCampaign, start_conflict_dialog, 0x40e20u) \
     X(InitSim2, show_main_widgets_7cc5c, 0x7cc5cu) \
     X(simShowDebrief, run_named_widget_7cc38, 0x7cc38u) \
     X(gpwContinueArcade, reset_menu_state_4738, 0x4738u) \
@@ -73,17 +73,17 @@ static void test_quit_wrappers(void)
     X(gpwClickTimeAdjust, apply_two_a4b80_b544, 0xb544u) \
     X(gpwCloseDebrief, refresh_status_widgets_d550, 0xd550u) \
     X(gpwNextFLight, emit_and_advance_d628, 0xd628u) \
-    X(QuitEF2000, update_panel_pages_42e8c, 0x42e8cu) \
+    X(QuitEF2000, show_campaign_result, 0x42e8cu) \
     X(sumaircraftgraph, draw_box_rows_99ee4, 0x99ee4u) \
     X(sumgroundgraph, draw_box_rows_99fe0, 0x99fe0u) \
     X(sumstaticgraph, draw_box_rows_9a0dc, 0x9a0dcu) \
     X(sumgenbar, draw_box_rows_9a1d8, 0x9a1d8u) \
     X(sumgencamp, draw_hud_frame_9bba4, 0x9bba4u) \
-    X(openservicesell, update_item_dialog_34298, 0x34298u) \
+    X(openservicesell, show_game_list, 0x34298u) \
     X(entergamename, show_notice_34390, 0x34390u) \
     X(simrecallmiss, toggle_debrief_group, 0x7bc00u) \
     X(gpwUpdateTime, bind_page_widgets_42f7c, 0x42f7cu) \
-    X(InitCustom, update_flight_options_widgets_7e2a8, 0x7e2a8u) \
+    X(InitCustom, update_flight_options_widgets, 0x7e2a8u) \
     X(ChooseEnemy, finish_enemy_selection_7ccdc, 0x7ccdcu) \
     X(gpwExitSimulator, close_simulator_7d2f8, 0x7d2f8u) \
     X(onopenParams, open_simulator_parameters_7c770, 0x7c770u) \

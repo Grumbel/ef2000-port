@@ -20,7 +20,7 @@
 /* Object fields: +0/+4/+8 int32 x/y/z, +0xc/+0xe/+0x10 int16 angles,
    +0x61/+0x69/+0x71 angles in radians, +0xa1..+0xe1 the 3x3 matrix,
    +0xe9 no-eye-offset flag, +0x49/+0x51/+0x59 view position. */
-void update_object_orientation_73ee0(int16_t index)
+void update_object_orientation(int16_t index)
 {
 	ef_addr32 object = lookup_filtered_indexed_object(index);
 	double pi, unit;

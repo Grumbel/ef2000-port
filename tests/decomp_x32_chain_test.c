@@ -131,7 +131,7 @@ void set_keyboard_leds_cd414(uint32_t mask)
     ++keyboard_count;
 }
 
-void init_keys_cd430(void)
+void init_keyboard_tables(void)
 {
     assert(keyboard_count == 1u);
     EF_U8(0x0041f831u) = 0x5au; /* caller-visible witness */

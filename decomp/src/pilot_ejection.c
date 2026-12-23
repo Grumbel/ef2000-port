@@ -106,7 +106,7 @@ void eject_watched_pilot(void)
 
     store_triple_ea864(ef_guest_address(position), EF_U32(object), EF_U32(object + 4u),
                        EF_U32(object + 8u));
-    init_bounds_d0b68(matrix_address);
+    set_identity_matrix(matrix_address);
     update_scene_angle_first(matrix_address, (uint16_t)-EF_S16(object + OBJECT_ANGLES + 2u));
     update_scene_angle_second(matrix_address, (uint16_t)-EF_S16(object + OBJECT_ANGLES));
     update_scene_angle_third(matrix_address, EF_U16(object + OBJECT_ANGLES + 4u));

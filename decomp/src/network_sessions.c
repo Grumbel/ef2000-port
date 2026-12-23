@@ -301,8 +301,9 @@ void accumulate_offsets_a36b0(void)
     g_comms_initial_clock_dx = now;
 }
 
-/* 0xa2900, 44 bytes. Check a count against the limit at 0x1357ac, aborting if above. */
-uint8_t check_count_a2900(uint16_t count)
+/* 0xa2900, 44 bytes. Abort with "comms: Sys Data packet too long" when COUNT
+ * exceeds g_packet_size_limit; returns 1. */
+uint8_t check_packet_size(uint16_t count)
 {
     if (count > g_packet_size_limit)
         guest_report_parser_enum_error(0x0018cbb8u, count, g_packet_size_limit);
@@ -349,7 +350,7 @@ void request_status_string_a3280(uint16_t index)
     EF_U16(0x00137160u) = index;
     saved = g_comms_initial_clock_dx;
     copy_string_9d749(0x00137162u, EF_U32(0x001368bcu + (uint32_t)index * 4u));
-    update_frame_delta_a4138();
+    update_frame_delta();
     g_comms_initial_clock_dx = saved;
     issue_request_a3e50(0x00137158u, 0x1b, 2);
 }

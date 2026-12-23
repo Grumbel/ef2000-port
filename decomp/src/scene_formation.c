@@ -35,7 +35,7 @@ void refresh_scene_formation_37934(ef_addr32 address)
     formation = group->formation;
     for (axis = 0; axis < 3; ++axis)
         origin[axis] = group->origin[axis] << 8;
-    init_bounds_d0b68(ef_guest_address(basis));
+    set_identity_matrix(ef_guest_address(basis));
     update_scene_angle_first(ef_guest_address(basis), (uint16_t)-heading);
 
     for (member = 0; member < EF_SCENE_FORMATION_MEMBERS; ++member) {

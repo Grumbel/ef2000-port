@@ -25,7 +25,7 @@ void reposition_camera_31774(void)
 }
 
 /* 0x319ac, 318 bytes. Update the camera position (dwords 0x19e5c1/5c5/5c9): rotate the offset (0, 0, -dword 0x19e597) by the angle pair at words 0x19e5a5/5a7 into the position, then, when byte 0x19e558 is 2, rotate the offset (0x19e58b/58f/593 + position) by the angles at words 0x19e56c/56e/570 and add the velocity dwords 0x19e560/564/568 to the result; otherwise just add the velocity to the position. */
-void update_camera_position_319ac(void)
+void update_camera_position(void)
 {
     uint16_t angles[4];
     int32_t vec[3];
@@ -66,7 +66,7 @@ void recompute_bounds_31d7c(void)
         return;
     memset(rec, 0, sizeof(rec));
     aim_angles_to_point_324b0(0x0019e560u, 0x0019e56cu, 0x0019e572u, r + 0x24u);
-    init_bounds_d0b68(r);
+    set_identity_matrix(r);
     update_scene_angle_first(r, (uint16_t)g_key_view_focus_angles[1]);
     update_scene_angle_second(r, (uint16_t)g_key_view_focus_angles[0]);
     update_scene_angle_third(r, (uint16_t)g_key_view_focus_angles[2]);
@@ -108,8 +108,9 @@ void jitter_offset_322ac(void)
     g_camera_view_angles.pitch = (uint16_t)(g_camera_view_angles.pitch + (uint32_t)(r - half));
 }
 
-/* 0x3237c, 150 bytes. Update two running minima (0x19e5c5 with its companion word 0x19e5a5, and 0x19e5b9) from the distances computed by 0x7b16c between pairs of fixed-point values, offset by 0x19e55b. */
-void update_distance_minima_3237c(void)
+/* 0x3237c, 150 bytes. Lift the camera target and the eye of the key view
+ * above the ground below them, by the margin 0x19e55b. */
+void keep_camera_above_ground(void)
 {
     int32_t d = -(int32_t)cell_distance_at_7b16c(0u, (uint32_t)(g_camera_view_target[0] >> 8), (uint32_t)(g_camera_view_target[2] >> 8));
     int32_t v = (int32_t)((uint32_t)d << 8) + EF_S32(0x0019e55bu);

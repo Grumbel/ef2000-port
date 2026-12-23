@@ -25,7 +25,7 @@ uint32_t setup_mission_type_b47e4(ef_addr32 mission, uint32_t escort, uint32_t v
 
 	switch (EF_U8(mission + MISSION_KIND)) {
 	case 1:
-		init_sub_records_b4fb4(mission, owner);
+		init_intercept_flights(mission, owner);
 		break;
 	case 2:
 		build_cap_route_b5fe8(mission, owner, kind16);

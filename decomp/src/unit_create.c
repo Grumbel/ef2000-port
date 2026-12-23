@@ -141,7 +141,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     EF_U32(unit + 0x75u) = 0;
     EF_U8(unit + 0x16cu) = EF_FLIGHT_GROUP(type)->mode;
     place_unit(unit, type);
-    init_weapon_slots_8ca24(unit, (uint32_t)(int32_t)type);
+    init_weapon_slots(unit, (uint32_t)(int32_t)type);
     if (g_flight_world_active != 0u)
         notify_record_action_8c988(unit);
 
@@ -155,7 +155,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     EF_U32(unit + 0x14cu) = 0;
     EF_U32(unit + 0x150u) = 0;
     EF_U32(unit + 0x154u) = 0;
-    reset_unit_links_8ccec(slot);
+    reset_unit_links(slot);
     set_unit_speed_8cc40(slot);
 
     EF_FLIGHT_GROUP(type)->count++;
@@ -166,7 +166,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
         claim_unit_slot_39e0c(slot);
     if (EF_FLIGHT_GROUP(type)->mission == ROLE_BIND)
         bind_object_slot_6e74((uint32_t)(int32_t)slot);
-    reset_object_limit(slot);
+    refuel_unit(slot);
     EF_U8(unit + 0x1d7u) = (uint8_t)first_nonignored_activity_slot(slot);
 
     if (g_flight_world_active != 0u && EF_U8(unit + UNIT_CLASS) == 0u)

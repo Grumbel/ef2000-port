@@ -28,6 +28,6 @@ void gui_campaign_warning_ok_4b1a4(void)
  * pointer result from terminal a4db0, plain RET. Registry mpDrawFuelBar. */
 ef_addr32 gui_draw_fuel_bar_50638(void)
 {
-    reset_view_ac9e8();
+    use_whole_screen_view();
     return apply_a4b80_a4db0(0x00184ec4u);
 }

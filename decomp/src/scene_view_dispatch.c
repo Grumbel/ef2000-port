@@ -84,7 +84,7 @@ static void cockpit_view(void)
 {
 	g_view_external = 1;
 	g_camera_view_keep_target_yaw = 1;
-	update_key_view_3122c();
+	update_key_view();
 	request_scene_refresh();
 }
 
@@ -92,7 +92,7 @@ static void cockpit_view(void)
  * turn back, heading by a quarter turn forward). */
 static void aim_camera_at_follow_target(void)
 {
-	init_bounds_d0b68(CAMERA_MATRIX);
+	set_identity_matrix(CAMERA_MATRIX);
 	update_scene_angle_first(CAMERA_MATRIX, (uint16_t)(EF_U16(g_follow_target + 0xeu) - 0x100u));
 	update_scene_angle_second(CAMERA_MATRIX, (uint16_t)(EF_U16(g_follow_target + 0xcu) + 0x100u));
 	update_scene_angle_third(CAMERA_MATRIX, EF_U16(g_follow_target + 0x10u));
@@ -119,14 +119,14 @@ static void place_camera_on_follow_target(ef_addr32 target)
 	for (i = 0; i < 3; ++i)
 		g_scene_camera_position[i] = EF_S32(target + (uint32_t)i * 4u);
 	aim_camera_at_follow_target();
-	update_chase_camera_9357c();
+	update_chase_camera();
 }
 
 /* Missing follow target: reset the view matrix and leave in view 0x3d. */
 static void abandon_follow_camera(void)
 {
 	g_view_distance = 0x14u;
-	init_bounds_d0b68(VIEW_MATRIX);
+	set_identity_matrix(VIEW_MATRIX);
 	g_scene_change_pending = 1;
 	g_view_mode = 0x3d;
 }
@@ -135,7 +135,7 @@ static void abandon_follow_camera(void)
 static void subject_entry_view(ef_addr32 entry, int clear_offset)
 {
 	g_view_snap_frames = 1;
-	init_bounds_d0b68(CAMERA_MATRIX);
+	set_identity_matrix(CAMERA_MATRIX);
 	update_scene_angle_first(CAMERA_MATRIX, EF_U16(g_scene_subject + 0xeu));
 	update_scene_angle_second(CAMERA_MATRIX, EF_U16(g_scene_subject + 0xcu));
 	update_scene_angle_third(CAMERA_MATRIX, EF_U16(g_scene_subject + 0x10u));
@@ -149,7 +149,7 @@ static void tracked_camera_view(void)
 {
 	g_tactical_angles_locked = 1;
 	g_view_offset[2] = 0;
-	update_tracked_camera_94a74();
+	update_tracked_camera();
 	request_scene_refresh();
 }
 
@@ -234,7 +234,7 @@ static void key_view_countdown(void)
 		}
 	}
 	g_view_external = 1;
-	update_key_view_3122c();
+	update_key_view();
 	request_scene_refresh();
 }
 
@@ -280,7 +280,7 @@ static void position_bin_navigation_view(void)
 		}
 	}
 	if (navigate)
-		update_navigation_target_94954(high_word(g_position_bin_packed));
+		update_navigation_target(high_word(g_position_bin_packed));
 	else
 		start_selected_scene_transition();
 	g_view_external = 1;
@@ -300,7 +300,7 @@ static void tracked_navigation_view(void)
 		goto fallback;
 	if (lookup_filtered_indexed_object(subject_field_id(object, 0x144u)) == 0u)
 		goto fallback;
-	update_navigation_target_94954(high_word(TRACKED_UNIT));
+	update_navigation_target(high_word(TRACKED_UNIT));
 	request_scene_refresh();
 	return;
 fallback:
@@ -366,7 +366,7 @@ static int dispatch_view(void)
 			g_view_mode = 6;
 		}
 		g_view_external = 1;
-		update_key_view_3122c();
+		update_key_view();
 		request_scene_refresh();
 		break;
 	case 0x06:
@@ -378,7 +378,7 @@ static int dispatch_view(void)
 		break;
 	case 0x46:
 		g_tactical_angles_locked = 1;
-		reset_angle_limits_93f44();
+		reset_angle_limits();
 		break;
 	case 0x47:
 		g_tactical_angles_locked = 1;
@@ -386,19 +386,19 @@ static int dispatch_view(void)
 		break;
 	case 0x29:
 		clear_view_offset();
-		init_bounds_d0b68(VIEW_MATRIX);
+		set_identity_matrix(VIEW_MATRIX);
 		update_scene_angle_first(VIEW_MATRIX, 0x8000u);
 		g_view_snap_frames = 1;
 		g_view_distance = 0u;
 		SCENE_ANGLE_WORD = (uint16_t)matrix_heading(VIEW_MATRIX);
-		update_offset_camera_93a8c();
+		update_offset_camera();
 		request_scene_refresh();
 		break;
 	case 0x20:
-		update_scene_roll_941e4();
+		update_scene_roll();
 		break;
 	case 0x1a:
-		update_scene_camera_node_92984();
+		update_scene_camera_node();
 		request_scene_refresh();
 		break;
 	case 0x1b:
@@ -441,9 +441,9 @@ static int dispatch_view(void)
 		if (g_view_mode == 0x0d)
 			copy_record9_d0858(CAMERA_MATRIX, PLAYER_ROTATION);
 		else
-			init_bounds_d0b68(CAMERA_MATRIX);
+			set_identity_matrix(CAMERA_MATRIX);
 		take_subject_view_word();
-		update_chase_camera_9357c();
+		update_chase_camera();
 		request_scene_refresh();
 		break;
 	case 0x25: {
@@ -453,7 +453,7 @@ static int dispatch_view(void)
 		PLAYER_ANGLE(1) = heading;
 		copy_record9_d0858(CAMERA_MATRIX, PLAYER_ROTATION);
 		take_subject_view_word();
-		update_chase_camera_9357c();
+		update_chase_camera();
 		request_scene_refresh();
 		break;
 	}
@@ -481,13 +481,13 @@ static int dispatch_view(void)
 		request_scene_refresh();
 		break;
 	case 0x24:
-		reset_view_97064();
+		reset_view();
 		break;
 	case 0x0f:
 		setup_scene_camera_95ae0();
 		break;
 	case 0x3d:
-		update_scene_intro_9596c();
+		update_scene_intro();
 		break;
 	case 0x10:
 		flyby_view();
@@ -550,7 +550,7 @@ static int dispatch_view(void)
 		if (g_followed_weapon != 0u) {
 			g_tactical_angles_locked = 1;
 			g_view_offset[2] = 0;
-			update_tracked_camera_94a74();
+			update_tracked_camera();
 		} else {
 			return_to_saved_mode();
 		}
@@ -563,11 +563,11 @@ static int dispatch_view(void)
 		request_scene_refresh();
 		break;
 	case 0x28:
-		update_flyby_view_95020();
+		update_flyby_view();
 		request_scene_refresh();
 		break;
 	case 0x31:
-		reset_scene_record_92f10();
+		reset_scene_record();
 		request_scene_refresh();
 		break;
 	case 0x32:
@@ -575,11 +575,11 @@ static int dispatch_view(void)
 		request_scene_refresh();
 		break;
 	case 0x34:
-		update_follow_camera_93170();
+		update_follow_camera();
 		request_scene_refresh();
 		break;
 	case 0x33:
-		update_chase_distance_9586c();
+		update_chase_distance();
 		request_scene_refresh();
 		break;
 	case 0x37:
@@ -598,7 +598,7 @@ static int dispatch_view(void)
 		subject_entry_view(0x0018ac1cu, 1);
 		break;
 	case 0x22: case 0x42: case 0x45:
-		update_flyby_camera_94d08();
+		update_flyby_camera();
 		break;
 	default:
 		break;
@@ -639,7 +639,7 @@ void scene_view_dispatch_95e58(void)
 
 	if ((int16_t)REPLAY_STAGE == 1) {
 		REPLAY_STAGE = 2;
-		init_bounds_d0b68(VIEW_MATRIX);
+		set_identity_matrix(VIEW_MATRIX);
 		update_scene_angle_second(VIEW_MATRIX, 0x1000u);
 	}
 	g_scene_subject = lookup_filtered_indexed_object(g_watched_unit);
@@ -757,7 +757,7 @@ void start_selected_scene_transition(void)
     if (mode == SCENE_MODE_FIXED) {
         ef_addr32 matrix = VIEW_MATRIX;
 
-        init_bounds_d0b68(matrix);
+        set_identity_matrix(matrix);
         update_scene_angle_first(matrix, 0x500u);
         update_scene_angle_second(matrix, 0x500u);
     }

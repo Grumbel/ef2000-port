@@ -14,12 +14,12 @@ void clear_screen_buffer(void)
     guest_fn_b3fb0(g_raster_framebuffer, 0, g_video_frame_bytes);
 }
 
-/* 0xdc314, 32 bytes. Unless both dwords 0x15bdd4 and 0x15bdd8 equal 0x100,
- * run 0xdc3d5 and 0xce354. */
-void update_view_scale_dc314(void)
+/* 0xdc314, 32 bytes. Set the view scale back to 0x100 in both directions,
+ * unless it is that already, and rebuild the clip planes. */
+void use_default_view_scale(void)
 {
     if ((uint32_t)g_view_scale_x != 0x100u || (uint32_t)g_view_scale_y != 0x100u) {
-        reset_scale_dc3d5();
+        reset_view_scale();
         rebuild_clip_planes_ce354();
     }
 }
@@ -110,9 +110,9 @@ void advance_counter_15f07d(void)
     g_serial_parity_index = (uint8_t)((g_serial_parity_index + 1u) & 7u);
 }
 
-/* 0xe10e0, 48 bytes. Byte 0x15f685 = 0, fill 0x80 bytes at 0x15f5fd with 0xff,
- * byte 0x15f684 = 0, byte 0x15f685 = 1. */
-void reset_table_15f5fd(void)
+/* 0xe10e0, 48 bytes. Discard the serial input: fill the 128-byte buffer at
+ * 0x15f5fd with 0xff and raise g_serial_discarding. */
+void discard_serial_input(void)
 {
     g_serial_discarding = 0;
     guest_fn_b3fb0(0x0015f5fdu, 0xff, 0x80);
@@ -157,9 +157,9 @@ void wait_for_counter_15f748(int32_t count)
     }
 }
 
-/* 0xe2a1c, 50 bytes. Clear dwords 0x15f764/68, dword 0x15f758 = dword
- * 0x15f760, dword 0x15f754 = dword 0x15f75c, then clear that buffer. */
-void reset_buffer_e2a1c(void)
+/* 0xe2a1c, 50 bytes. Free the whole arena: set the cursor back to its base
+ * and clear it. */
+void clear_arena(void)
 {
     uint32_t pointer;
     g_arena_live_bytes = 0;

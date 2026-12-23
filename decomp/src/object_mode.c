@@ -60,7 +60,7 @@ static int leader_reached(void)
  * 2 -> 0 at the leader, on a steep climb or beyond 8000; 3..7 -> 0;
  * 8 -> 2 when the target is gone or flagged (+0x42). A damage
  * level above 0.6 raises event 0x10 while the double at 0x1f6fe8 is 5. */
-void update_object_mode_239ac(void)
+void update_object_mode(void)
 {
     ef_addr32 target = g_current_object_target;
     ef_addr32 leader;

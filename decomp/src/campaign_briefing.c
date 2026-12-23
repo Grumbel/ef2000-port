@@ -489,7 +489,7 @@ void draw_target_zoom_b69c(void)
 
 	cy = (uint16_t)g_map_marker_y_offset;
 	cx = (uint16_t)g_map_marker_x_offset;
-	reset_view_c4105();
+	begin_render_queue();
 	if ((EF_U8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */),
 	                                     0x00180834u /* "zoom" */) + WIDGET_FLAGS) & WIDGET_SET) != 0u)
 		g_target_view_mode = 1u;

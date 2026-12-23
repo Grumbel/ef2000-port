@@ -11,7 +11,7 @@
 /* Reset the flight model: load the axis swap matrix (x <-> z), the time
    constants and the geometry (0x10c1b0), then clear the accumulators and
    rates and copy the derived reference values. */
-void reset_flight_model_e78b4(void)
+void reset_flight_model(void)
 {
 	static const double axis_swap[9] = {
 		0.0, 0.0, 1.0,
@@ -22,7 +22,7 @@ void reset_flight_model_e78b4(void)
 
 	for (i = 0; i < 9u; ++i)
 		g_axis_swap_matrix[i] = axis_swap[i];
-	init_atmosphere_e7850();
+	init_atmosphere();
 	for (i = 0; i < 3u; ++i)
 		EF_F64(0x432000u + i * 8u) = 0.0;
 	initialize_default_flight_geometry_10c1b0();
@@ -51,8 +51,9 @@ static void clear_dwords(uint32_t addr, uint32_t count)
         EF_U32(addr + i * 4u) = 0;
 }
 
-/* 0xe76c8, 365 bytes. Clear the 0x4322xx..0x432axx working state and set the 0.6 default scale. */
-void reset_working_state_e76c8(void)
+/* 0xe76c8, 365 bytes. Clear the working state of the flight model
+ * (0x4322a8..0x432a70). */
+void clear_flight_model_state(void)
 {
     clear_dwords(0x004322a8u, 6);
     clear_dwords(0x004322c8u, 6);
@@ -70,7 +71,7 @@ void reset_working_state_e76c8(void)
 }
 
 /* 0xe7850, 97 bytes. Set the constants of the standard atmosphere. */
-void init_atmosphere_e7850(void)
+void init_atmosphere(void)
 {
     g_sea_level_density = 1.225;
     g_sea_level_temperature = 288.15;

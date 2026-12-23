@@ -82,8 +82,10 @@ void age_effect_nodes_288c8(void)
 	} while (head != 0u && ((int32_t)EF_U32(head + 6u) >> 16) == 7);
 }
 
-/* 0x2a7f8, 178 bytes. When the larger of the two coordinate distances between (0x125250, 0x125254) and (0x1a5bec, 0x1a5be8) is at most 0x7fff, run 0x9e0c4 for every node of the list at 0x19bb3c (next pointer at +0x12) with the node's four words (the first three scaled by 65536), add the step [0x127d92] to the counter word 0x125258 and recycle the oldest grid node when it exceeds 1000. */
-void update_grid_nodes_2a7f8(void)
+/* 0x2a7f8, 178 bytes. Draw the flak bursts of the list at 0x19bb3c when the
+ * player is within 0x7fff of their origin, and free the oldest one every
+ * 1000 ticks. */
+void draw_flak_bursts(void)
 {
     uint32_t dx = abs_cf94a((int32_t)((uint32_t)g_burst_origin_x - (uint32_t)g_player_x));
     uint32_t dy = abs_cf94a((int32_t)((uint32_t)g_burst_origin_y - (uint32_t)g_player_y));
@@ -153,8 +155,9 @@ void draw_effect_records_80c3c(void)
     }
 }
 
-/* 0x81680, 273 bytes. Periodic pseudo-random effect update: steps a small word generator and spawns a record at a rotated offset. */
-void update_random_effect_81680(void)
+/* 0x81680, 273 bytes. Every few animation steps draw a lightning sprite at a
+ * pseudo-random bearing from the player and flash the palette. */
+void flash_random_lightning(void)
 {
 	int16_t out[2];
 	uint32_t old;
@@ -220,8 +223,11 @@ void fire_object_effects_882b0(ef_addr32 obj, int32_t arg)
 	}
 }
 
-/* 0x90f50, 419 bytes. When byte 0x125847 is set, walk the 40 effect entries of 0x30 bytes at 0x211af0 (skipping entries with flag 2 in byte +0x24). An entry whose position dwords (+0, +4, +8; >> 8) are each within 0x1000 of the viewer position (dwords 0x21444c, 0x214448, 0x214450) and whose +4 value passes the scene gate (0x8bf1c) is published as a segment in the globals at 0x420904..0x42091c (viewer and entry positions) and the words 0x420930..0x42093a. If the check 0x7b7d8 then returns zero the entry's three words (+0xa, +0xc, +0xe) are stored with 0xa0ea8 for the record in the high word at +0x1e and the entry position (<< 8) is passed to 0x9e0c4. */
-void update_effect_entries_90f50(void)
+/* 0x90f50, 419 bytes. Draw the parachutes in use (forty 0x30-byte entries at
+ * 0x211af0, flag 2 in byte +0x24 means free) that are within 0x1000 of the
+ * camera on every axis, visible at their height and not hidden by the ground
+ * on the line to the camera. */
+void draw_parachutes(void)
 {
 	int32_t i;
 	uint32_t e;

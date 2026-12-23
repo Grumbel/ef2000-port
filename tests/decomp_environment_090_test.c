@@ -149,7 +149,7 @@ void load_companion_files_dbf3c(ef_addr32 destination, ef_addr32 name, ef_addr32
     record_call(0xdbf3cu, destination, name, data);
 }
 
-void init_record_pool_80d8c(ef_addr32 name)
+void init_smoke_trail_pool(ef_addr32 name)
 {
     assert(strcmp(guest_string(name), fixture.text) == 0);
     record_call(0x80d8cu, name, 0u, 0u);

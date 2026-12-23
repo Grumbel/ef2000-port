@@ -57,7 +57,7 @@ uint32_t build_scenery_map_7a844(void)
     start_transfer_985b0(2u, 0x0013292cu, 0u, 0x18fu);
     for (col = 0; col < 0x190; col++) {
         uint32_t off;
-        update_progress_985f4(2u, col);
+        show_progress(2u, col);
         for (off = 0u; off != 0x27100u; off += 0x190u) {
             uint16_t result;
             uint32_t hi = EF_U8(g_active_plane_high + off + (uint32_t)col);

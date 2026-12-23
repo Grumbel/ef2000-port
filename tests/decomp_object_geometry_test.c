@@ -93,9 +93,9 @@ int main(void)
     assert(lower_object_limit(0x1000) == 0);
     object->fuel = NAN;
     assert(lower_object_limit(0x1000) == 0);
-    reset_object_limit(5);
+    refuel_unit(5);
     assert(object->fuel == 10);
-    reset_object_limit(31); /* rejected lookup */
+    refuel_unit(31); /* rejected lookup */
 
     row->position[0] = 3;
     row->position[1] = 4;

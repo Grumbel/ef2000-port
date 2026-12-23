@@ -42,7 +42,7 @@ void move_widget_a5484(ef_addr32 widget, int16_t x, int16_t y)
     }
     EF_U16(widget + 0x41u) = (uint16_t)x;
     EF_U16(widget + 0x43u) = (uint16_t)y;
-    update_widget_child_a51dc(widget);
+    place_window_close_icon(widget);
 }
 
 /* 0xa570c, 87 bytes. Toggle the child controls of kinds 5, 6, 0xd, 0xe and 0xf. */

@@ -45,7 +45,7 @@ static int16_t object_id(ef_addr32 object)
    unit that is no longer alive (categories 1 and 3 except type 1), and,
    when it targets the living player, test it against the player
    position (lowered by 3) and report the hit by the type's hit kind. */
-void check_object_contact_88134(ef_addr32 object)
+void check_missile_contact(ef_addr32 object)
 {
 	ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
 	int32_t target = EF_S32(object + OBJ_TARGET) >> 16;

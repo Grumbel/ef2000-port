@@ -129,14 +129,14 @@ void step_impacts(void)
 {
     apply_pending_394e0();
     step_objects_8846c();
-    update_round_impacts_888cc();
+    update_round_impacts();
 }
 
 /* 0x410d0, 36 bytes. Run 0x53270, clear byte 0x125847, 0x8bd58(0x1a58b4,
  * 0x1a5a1c) and 0x49228. */
 void reset_world_state_410d0(void)
 {
-    update_frame_time_53270();
+    update_frame_time();
     g_flight_world_active = 0;
     guest_fn_8bd58(0x001a58b4u, 0x001a5a1cu);
     setup_mission_world_49228();

@@ -135,7 +135,7 @@ static int view_mode_in(uint8_t mode, int with_41, int with_24)
  * metric is lifted onto it and the subject matrix restored when the camera
  * did not climb. Finally the scene pair, angles, angle triplet and input
  * triplet are set and byte 0x21454a raised. */
-void update_chase_camera_9357c(void)
+void update_chase_camera(void)
 {
     int32_t target[3];
     int32_t back;
@@ -209,7 +209,7 @@ void update_chase_camera_9357c(void)
  * position moves a sixteenth of the way to the distance along the forward
  * axis plus the (zero) rotated offset, and the angles follow by 1/16, 1/16
  * and 1/8. The camera is kept above the ground and the scene updated. */
-void update_follow_camera_93170(void)
+void update_follow_camera(void)
 {
     ef_addr32 subject = g_scene_subject;
     int32_t target[3];
@@ -335,7 +335,7 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
                 step = TRANSITION_STEPS;
                 g_view_transition_step = (int16_t)step;
             }
-            init_bounds_d0b68(0x0012dbecu);
+            set_identity_matrix(0x0012dbecu);
             step = transition_step_913dc();
             angle = blend_913dc(EF_U32(0x0021434cu), TRANSITION_STEPS - step);
             if (is_fixed_slot_913dc(slot))
@@ -377,7 +377,7 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
             if (!transition_blends_913dc() || step < 0)
                 step = 0;
             g_view_transition_step = (int16_t)step;
-            init_bounds_d0b68(0x0012dbecu);
+            set_identity_matrix(0x0012dbecu);
             step = transition_step_913dc();
             g_view_transition_angle = (int16_t)blend_913dc(EF_U32(0x0021434cu), step);
             update_scene_angle_second(0x0012dbecu, (uint16_t)g_view_transition_angle);
@@ -415,7 +415,7 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
         EF_U32(0x00214348u) = 0;
         EF_U32(0x00214354u) = 0;
         EF_U32(0x00214350u) = 0;
-        init_bounds_d0b68(0x0012dbecu);
+        set_identity_matrix(0x0012dbecu);
         g_view_transition_slot = 0xff;
         g_view_transition_returning = 1;
         step = transition_step_913dc();
@@ -448,7 +448,7 @@ void update_viewpoint_92f98(void)
     ef_addr32 position;
     if (lookup_filtered_indexed_object(g_watched_unit) == 0) {
         record_scene_event(0x12);
-        init_bounds_d0b68(0x0012dc10u);
+        set_identity_matrix(0x0012dc10u);
         g_scene_camera_pending = 1u;
         return;
     }

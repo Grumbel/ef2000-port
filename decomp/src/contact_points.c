@@ -29,7 +29,7 @@ static ef_addr32 contact_record(int index)
    and moment, share record 2's value with records 2 and 3 when record 2
    is active, then compute each record's force and moment, rotate them
    into the record's frame and accumulate them (0x11c350). */
-void update_contact_points_11c20c(void)
+void update_contact_points(void)
 {
 	struct contact_frame frame;
 	int i;

@@ -49,7 +49,7 @@ uint32_t take_pool_block_b3db0(uint32_t size)
 /* 0xb3e48, priority 0x50 in the Watcom initializer table at 0x195ac0.
  * The call to 0xfa360 is a bare RET. The two fixed-size areas precede
  * the downward-growing pool and its array of four-byte handles. */
-void init_stack_pool_b3e48(void)
+void init_stack_pool(void)
 {
     uint32_t total;
     g_pool_initialized = 1u;
@@ -69,14 +69,14 @@ void init_stack_pool_b3e48(void)
     g_stack_pool_base = g_state_pool_base + 0x4000u;
     g_stack_pool_handle_table = g_stack_pool_base + g_stack_pool_capacity;
     push_handler_9c3cf(0x000b3f0cu);
-    update_ring_b3d74();
+    empty_stack_pool();
 }
 
 /* 0xb3f0c, registered by 0xb3e48. Repeated cleanup is harmless. */
 void release_stack_pool_b3f0c(void)
 {
     if (g_pool_allocation) {
-        update_ring_b3d74();
+        empty_stack_pool();
         guest_fn_c3f80(g_pool_allocation);
         g_pool_allocation = 0;
         g_stack_pool_handle_table = 0;
@@ -122,8 +122,9 @@ uint32_t read_counter_b3d68(void)
     return g_stack_pool_handle_count;
 }
 
-/* 0xb3d74, 57 bytes. */
-void update_ring_b3d74(void)
+/* 0xb3d74, 57 bytes. Give the stack pool its whole size and all handles
+ * back; handle numbers go on from the last ones, or from 0x101 near the end. */
+void empty_stack_pool(void)
 {
     uint32_t count = EF_U32(0x00146e2cu);
     uint32_t size = (uint32_t)g_stack_pool_handle_limit;

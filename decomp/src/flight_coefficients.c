@@ -13,7 +13,7 @@
  * from the planforms of the wing, tailplane and fin at the current Mach
  * number, then take the wing's area, span and chord as the reference
  * measures. Most helpers get 6.0 as a trailing, unused argument. */
-void update_flight_coefficients_10a220(void)
+void update_flight_coefficients(void)
 {
     ef_addr32 wing = ef_guest_address(g_wing_planform);
     ef_addr32 tailplane = ef_guest_address(g_tailplane_planform);

@@ -52,7 +52,7 @@ void report_gui_late_position_f6174(void)
 }
 
 /* 0xa7754, 64 bytes. Clear the icon defaults of a new window. */
-void reset_gui_icon_defaults_a7754(void)
+void reset_gui_icon_defaults(void)
 {
     fill_bytes_b3fb0(GUI_DEFAULTS, 0u, GUI_ICON_SIZE);
     EF_U8(0x0041ec46u) = (uint8_t)((EF_U8(0x0041ec46u) & 0xc7u) | 0x20u);
@@ -95,7 +95,7 @@ void copy_gui_icon_defaults_a786c(ef_addr32 icon)
 }
 
 /* 0xa6ab4, 80 bytes. Clear the system icon template. */
-void reset_gui_icon_template_a6ab4(void)
+void reset_gui_icon_template(void)
 {
     fill_bytes_b3fb0(GUI_TEMPLATE, 0u, GUI_ICON_SIZE);
     EF_U8(0x0041ed59u) = 0x35u;
@@ -167,7 +167,7 @@ void define_gui_window_a61ec(void)
     g_gui_section = GUI_CONTEXT_WINDOW;
     g_gui_icon_number = 0u;
     g_gui_windows_defined = (uint16_t)(g_gui_windows_defined + 1u);
-    reset_gui_icon_defaults_a7754();
+    reset_gui_icon_defaults();
     if (g_gui_windows_defined > g_gui_windows_counted)
         GUI_REPORT0(0x0018d0dcu);
     g_gui_window = alloc_zeroed_ab840(GUI_WINDOW_SIZE);
@@ -221,7 +221,7 @@ void define_gui_icon_a7604(void)
             GUI_REPORT4(0x0018d3ccu, g_cfg_file_name, CFG_LINE, CFG_TEXT, g_gui_window);
     }
     g_gui_section = GUI_CONTEXT_ICON;
-    reset_gui_icon_template_a6ab4();
+    reset_gui_icon_template();
     copy_gui_icon_defaults_a786c(GUI_TEMPLATE);
     g_gui_icon_template_kind &= 0xe0u;
     copy_string_9d749(0x0041ed17u, CFG_TEXT);
@@ -597,7 +597,7 @@ void style_gui_system_icon_f6dd0(ef_addr32 icon)
  * template. */
 static void start_gui_system_icon(uint8_t kind)
 {
-    reset_gui_icon_template_a6ab4();
+    reset_gui_icon_template();
     g_gui_icon_template_kind = (uint8_t)((g_gui_icon_template_kind & 0xe0u) | kind);
     style_gui_system_icon_f6dd0(GUI_TEMPLATE);
 }
@@ -626,7 +626,7 @@ void define_gui_title_f6924(void)
         report_gui_window_parameter_f614c();
     copy_string_9d749(g_gui_window + 0x12u, CFG_TEXT);
     EF_U8(g_gui_window + 0x3au) |= 0x01u;
-    reset_gui_icon_template_a6ab4();
+    reset_gui_icon_template();
     EF_U16(0x0041ece6u) = 0x1010u;
     EF_U16(0x0041ece8u) = 0x2024u;
     g_gui_icon_template_kind = (uint8_t)((g_gui_icon_template_kind & 0xe0u) | 9u);
@@ -644,7 +644,7 @@ void define_gui_title_f6924(void)
     EF_U16(0x0041ed7au) = (uint16_t)g_unselected_title_width;
     title = append_gui_icon_a6b28(g_gui_window);
     set_record_name_a7510(title, g_gui_window + 0x12u);
-    update_widget_metrics_a63c0(title);
+    set_title_size(title);
 
     width = EF_U16(g_gui_window + 0x45u);
     if ((EF_U8(g_gui_window + 0x3au) & 0x40u) != 0u)
@@ -724,7 +724,7 @@ static void start_gui_scroll_part(uint8_t set, uint8_t keep, ef_addr32 routine)
 {
     uint8_t kind;
 
-    reset_gui_icon_template_a6ab4();
+    reset_gui_icon_template();
     size_gui_system_icon_f6dbc(GUI_TEMPLATE);
     kind = (uint8_t)(g_gui_icon_template_kind | set);
     g_gui_icon_template_kind = kind;
@@ -740,7 +740,7 @@ static void append_gui_scroll_slider(uint8_t set, uint8_t keep, ef_addr32 routin
 {
     uint8_t kind;
 
-    reset_gui_icon_template_a6ab4();
+    reset_gui_icon_template();
     size_gui_system_icon_f6dbc(GUI_TEMPLATE);
     EF_U16(0x0041ece0u) = 0xc6u;
     g_gui_part_routine = routine;

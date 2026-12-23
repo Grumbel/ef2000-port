@@ -46,8 +46,8 @@ void init_widget_margins(ef_addr32 widget)
     EF_U16(widget + 0x5du) = (uint16_t)(base + 2u);
 }
 
-/* 0xa5980, 44 bytes. 0xa5764(dword 0x41edfc[i]) for i = 1..word 0x41eed8. */
-void update_all_widgets_a5980(void)
+/* 0xa5980, 44 bytes. Lay out the scroll bars of every window. */
+void lay_out_all_scrollbars(void)
 {
     uint16_t i = 1;
     while (i <= g_gui_windows_counted) {
@@ -56,8 +56,9 @@ void update_all_widgets_a5980(void)
     }
 }
 
-/* 0xa59d8, 144 bytes. Run the per-object initialisation steps once for every entity (1..word 0x41eed8). */
-void init_entities_a59d8(void)
+/* 0xa59d8, 144 bytes. Work out margins, size, position, scroll bars and
+ * children of every window not yet laid out. */
+void lay_out_gui_windows(void)
 {
     uint32_t i;
     for (i = 1; (uint16_t)i <= g_gui_windows_counted; ++i) {
@@ -65,7 +66,7 @@ void init_entities_a59d8(void)
         if (EF_U8(object + 0x3bu) & 0x80u)
             continue;
         init_widget_margins(object);
-        update_loadout_maxima_a4eec(object);
+        update_window_minimum_size(object);
         clamp_extents_a5000(object);
         limit_widget_size_a5070(object);
         refresh_widget_position(object);
@@ -75,13 +76,14 @@ void init_entities_a59d8(void)
         walk_children_a6a64(object);
         init_timers_a6940(object);
         clear_child_words_a59ac(object);
-        update_widget_child_a51dc(object);
+        place_window_close_icon(object);
         EF_U8(object + 0x3bu) |= 0x80u;
     }
 }
 
-/* 0xa5a68, 84 bytes. */
-void update_entities_a5a68(void)
+/* 0xa5a68, 84 bytes. Take every window with both flags 2 and 4 out of the
+ * window order and put it in again. */
+void restack_flagged_windows(void)
 {
     uint32_t i;
     for (i = 1; (uint16_t)i <= g_gui_windows_counted; ++i) {

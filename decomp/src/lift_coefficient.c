@@ -13,7 +13,7 @@
    maximum (softly, by up to the share of the leading edge flap, when it is enabled) and
    the negative maximum, and derive the lift force
    0.5 * rho * V^2 * area * CL. */
-void update_lift_coefficient_1196c8(void)
+void update_lift_coefficient(void)
 {
 	uint8_t limited = 0;
 

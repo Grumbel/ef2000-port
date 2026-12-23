@@ -231,8 +231,9 @@ uint8_t triangle_is_clockwise_d22d0(ef_addr32 triangle)
     return (uint8_t)(((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0)) < 0);
 }
 
-/* 0xd0b68, 63 bytes. verified: exact-body+replay. Reset a 9-dword bounds record (0x7fff limits). */
-void init_bounds_d0b68(ef_addr32 record)
+/* 0xd0b68, 63 bytes. Set the nine dwords of RECORD to the identity matrix
+ * (0x7fff is one). */
+void set_identity_matrix(ef_addr32 record)
 {
 #if defined(__WATCOMC__)
     volatile uint32_t *bounds = (volatile uint32_t *)(uintptr_t)record;

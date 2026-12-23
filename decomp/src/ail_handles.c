@@ -119,7 +119,7 @@ void AIL_API_init_sample(uint32_t p)
     EF_U32(p + 0x848u) = 0u;
     EF_U32(p + 0x84cu) = 0u;
     EF_U32(p + 0x850u) = 0u;
-    update_dig_sample_gain_10535c(p);
+    update_dig_sample_gain(p);
 }
 
 /* 0x112808, 132 bytes. cdecl (OBJ): flush the 32 pending slot dwords at OBJ + 0x558 (one per 4 bytes of OBJ): every slot not equal to -1 is posted (0x1123a4 with OBJ, slot | 0x80, the matching dword at +0x5d8, 0, 0) and reset to -1; afterwards dword +0x554 is cleared, 0x111df0 is told about the object's first dword and, when something was posted and 0x102020 returns 0, trace code 3 is emitted. */

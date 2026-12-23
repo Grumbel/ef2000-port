@@ -199,7 +199,7 @@ void load_saved_campaign_bfcc(void)
     g_reference_copy_mode = 0;
     g_planner_mode = 0;
     g_camera_view_keep_target_yaw = 1;
-    init_screen_413b0();
+    load_map_sprites();
     if (g_performance_display != 0) {
         dialog = find_named_or_abort_a46cc(NAME_PERFORMANCE);
         widget = find_widget_checked_a78bc(dialog, NAME_PERFORMANCE);

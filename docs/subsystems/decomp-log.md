@@ -1287,7 +1287,7 @@ here. Ghidra-derived function bodies remain only under ignored `local/`.
   recovery of the main entry at `0x8b274`, native binding of callbacks and
   enough recovered video/platform services to display a real frame.
 - Standalone GCC first startup call, 2026-11-09: linked the actual recovered
-  `init_arena_e29a0` (0xe29a0) and `reset_buffer_e2a1c` (0xe2a1c) through
+  `init_arena_e29a0` (0xe29a0) and `clear_arena` (0xe2a1c) through
   native `guest_fn_c3f70`, `guest_fn_9c3cf`, `guest_fn_e2a1c` and bounded
   `guest_fn_b3fb0` bindings, with separate-function linker sections to discard
   unrelated/unresolved guest paths. The new optional Linux `--image ...
@@ -2142,7 +2142,7 @@ here. Ghidra-derived function bodies remain only under ignored `local/`.
   unverified here. Warnings elsewhere in the archive still indicate missing
   64-bit callback and Watcom-only function-thunk ports; they were not hidden.
 - Stream B tranche 1, 2026-11-10: recovered one unknown leaf, `0xdc5a9` (158 bytes, `pair_word_dc5a9`, module `unk_leaves1`), to `compiles`. Caller-stack ABI (`ret 0xc`, arguments X, Y, DST at entry `[esp+4..12]`), confirmed from three direct callers (`3bf44`, `d86e0`, `d8fd8`) and the wdis listing of the compiled OMF. The `#pragma aux ... parm routine []` line is a draft, not yet a hybrid splice. Skipped in this tranche: `0x10d63b` (LSL selector intrinsic, one caller), `0x407c4` (branch at +0x1f leaves the body), `0x32c04` (tail jump into a block Ghidra removed as unreachable), `0xc5e02` (indirect jump), `0xf023f` and `0xefdae` (soft-float 80-bit helpers), and most other unknown leaves with one or zero direct callers, which cannot satisfy the two-caller `confirmed` rule. `ef2000-wcc` needed `NIXPKGS_ALLOW_UNFREE=1 nix develop --impure` in this environment.
-- Stream A, 2026-11-11: hybrid M2 reached. Bisects 009-054 demoted ~110 single-redirect culprits and a policy exclusion removed 313 unreviewed mechanical bodies; a static comparison of each recovered function's `ret` immediate with the original then found 62 functions with wrong stack cleanup (59 caller-cleanup wrappers compiled as `ret N`; `select_page_e3c6c`, `reset_clip_bounds_c58cc`, `nop_9d774` with arguments in registers instead of on the stack). Fixed with `#pragma aux ... parm caller [eax] [edx] [ebx] [ecx]` / `parm routine []` in `ef_abi.h`. Main-menu and quick-fight-setup replays pass bit-exactly with 1,707 redirects; the cockpit replay renders the cockpit but differs from the original in game time (instruction-counted timing). Still unlinked: mixed register/stack functions `0x2d894`, `0x106b0`, `0x55b44` and the ST0-argument math helpers (`cos`, `sin`, `tan`, `atan`, `atan2`, `truncate`), whose C versions take stack doubles.
+- Stream A, 2026-11-11: hybrid M2 reached. Bisects 009-054 demoted ~110 single-redirect culprits and a policy exclusion removed 313 unreviewed mechanical bodies; a static comparison of each recovered function's `ret` immediate with the original then found 62 functions with wrong stack cleanup (59 caller-cleanup wrappers compiled as `ret N`; `select_page_e3c6c`, `set_vertical_axis`, `nop_9d774` with arguments in registers instead of on the stack). Fixed with `#pragma aux ... parm caller [eax] [edx] [ebx] [ecx]` / `parm routine []` in `ef_abi.h`. Main-menu and quick-fight-setup replays pass bit-exactly with 1,707 redirects; the cockpit replay renders the cockpit but differs from the original in game time (instruction-counted timing). Still unlinked: mixed register/stack functions `0x2d894`, `0x106b0`, `0x55b44` and the ST0-argument math helpers (`cos`, `sin`, `tan`, `atan`, `atan2`, `truncate`), whose C versions take stack doubles.
 - Coverage of the main-menu replay, 2026-11-11 (hybrid with 1,708 redirects): the replay reaches the main menu with a byte-identical framebuffer and guest-hash to the original at 500 M instructions. Hooking every non-redirected tracker entry (`--trace-patch-entry`, incremental rounds: hook, drop what was seen, double the budget; hooks make the run ~300x slower, so all hooks at once never finishes) shows 137 original functions still execute up to ~20 M instructions and none new up to 40 M: x386/Watcom startup, DOS/X-32 bridges, C runtime (fopen/scanf/heap/handles/sscanf), timers, AIL init, parser/loader (`0xe882c`, `0xea270`). The cause for most (~110) is not missing C: `hybrid_link` drops whole modules on one unresolved external (`guest_ail_trace_debug_path_101c87_` 50 functions, Watcom 64-bit helpers `__I8M`/`__U8M`/`__U8LS` 22, `guest_fatal_arg_` 9, `guest_report_parser_enum_error_` 6, `in_`, `ROUND_`, `SegmentLimit_`), 12 have no hand-written public definition, 5 are mechanical objects without a public definition. Resolving those externals (aliases to original addresses or C definitions) is the next step toward "no replacements"; the DOS-extender/startup/C-runtime part belongs to the standalone native build (Stream E). `tools/asm_match.py` (constants, offsets, calls, ret per function) is a heuristic fingerprint check: ~50 % of functions differ, mostly compiler idioms, so it is only a triage aid.
 
 ## 2026-11-11 AIL trace initializer and tool fix
@@ -2354,7 +2354,7 @@ it calls the segment-limit helper `0x10d63b` as an external guest function
 - 2026-11-13: recovered `parse_angle_line_db32c` (0xdb32c); builds; isolated fuzz weak (reads the global text cursor, the original faults on random pointers), no instruction-level comparison done.
 - 2026-11-13: recovered `pick_target_at_4e204` (0x4e204); isolated fuzz PASS 1000 cases.
 - 2026-11-13: recovered `ray_hits_plane_cfde4` (0xcfde4); isolated fuzz PASS 380 completed cases. 0xc3ae8 blocked (VGA port output, indirect calls).
-- 2026-11-13: recovered `init_nodes_from_grids_caa28` (0xcaa28); isolated fuzz PASS 60 completed cases (940 skipped).
+- 2026-11-13: recovered `init_ground_nodes` (0xcaa28); isolated fuzz PASS 60 completed cases (940 skipped).
 - 2026-11-13: recovered `select_next_target_65a88` (0x65a88); isolated fuzz PASS 1000 cases.
 
 - 0x14d58 `draw_framed_box_14d58`: framed box from 19-byte record table (fuzz PASS 1000).
@@ -2367,7 +2367,7 @@ it calls the segment-limit helper `0x10d63b` as an external guest function
 
 - 0x6c1c `update_damage_flags_6c1c`: damage-bit randomiser (fuzz PASS 1000).
 
-- 0x31b40 `update_view_angles_31b40`: view-angle results from camera state (fuzz PASS 1000).
+- 0x31b40 `update_view_angles`: view-angle results from camera state (fuzz PASS 1000).
 
 - 0x324b0 `aim_angles_to_point_324b0`: direction angles with clamp windows (fuzz PASS 381).
 
@@ -2383,7 +2383,7 @@ it calls the segment-limit helper `0x10d63b` as an external guest function
 
 - 0x275e0 `draw_stat_row_275e0`: statistics table row draw (fuzz PASS 696).
 
-### 2026-11-13 update_scene_camera_9457c (0x9457c)
+### 2026-11-13 update_scene_camera (0x9457c)
 
 Recovered the scene camera update (derive view angles from the navigation component, zoom keys, camera offset, scene metric fallback, angle/pair/input-triplet pushes). Fuzz reports only guest RAM 0x159064 differing (original 0x80, patched 0x6c): that word is the renderer's diagnostic saved ESP, written by a callee, so it reflects this function's stack frame depth (20 bytes difference), not behavior. All other RAM and registers matched in the completed cases.
 
@@ -2413,11 +2413,11 @@ Recovered from disassembly: debug overlay printing the selected object's header 
 
 - 2026-11-13: recovered `odometer_text_5e21c` (0x5e21c). Fuzz PASS (19 completed cases of 1000). The original's packed stack locals (stale mode dword overwritten by x in the minus branch) are mirrored by semantic locals.
 
-- 2026-11-13: recovered `update_screen_palette_76370` (0x76370). Fuzz weak (0 of 1000 completed; callees fault on random state), so verified from the disassembly only.
+- 2026-11-13: recovered `update_screen_palette` (0x76370). Fuzz weak (0 of 1000 completed; callees fault on random state), so verified from the disassembly only.
 
 - 2026-11-13: recovered `select_target_object_92668` (0x92668). Fuzz PASS (1000/1000).
 
-- 2026-11-13: recovered `update_scene_camera_node_92984` (0x92984, fuzz PASS 1000), `hit_test_pointer_acbe4` (0xacbe4, fuzz PASS on 766 completed cases), `draw_progress_panel_98658` (0x98658, fuzz weak: 0 completed, checked against the disassembly only) and `dump_record_b1f80` (0xb1f80, fuzz weak: 0 completed, checked against the disassembly only).
+- 2026-11-13: recovered `update_scene_camera_node` (0x92984, fuzz PASS 1000), `hit_test_pointer_acbe4` (0xacbe4, fuzz PASS on 766 completed cases), `draw_progress_panel_98658` (0x98658, fuzz weak: 0 completed, checked against the disassembly only) and `dump_record_b1f80` (0xb1f80, fuzz weak: 0 completed, checked against the disassembly only).
 
 - 2026-11-13: recovered `reserve_requirements_bd92c` (0xbd92c). Fuzz PASS on 245 completed cases.
 
@@ -2467,7 +2467,7 @@ Recovered from disassembly: debug overlay printing the selected object's header 
 
 - 2026-11-13: recovered 0x39548 `classify_view_sample_39548`. Random fuzz PASS 45 completed; a controlled sweep (300 scenarios, in-range fixed-point positions, real 0x7b2f4/0x39744/0x39874 callees) gave 99 agree / 0 differ (201 original faults skipped). Uses `guest_fn_39744` so the full EAX (AH leftovers) feeds the `cwtl` exactly like the original.
 
-- 2026-11-13: recovered 0x3bd50 `init_angle_tables_3bd50` (37-iteration table init; random fuzz skipped everything on the 20000-step budget, so a differential with a 5M budget over 6 randomised register/string scenarios was used: all agree, 5332 bytes of RAM written identically each time).
+- 2026-11-13: recovered 0x3bd50 `init_ladder_marker_tables` (37-iteration table init; random fuzz skipped everything on the 20000-step budget, so a differential with a 5M budget over 6 randomised register/string scenarios was used: all agree, 5332 bytes of RAM written identically each time).
 
 - 2026-11-13: recovered 0x3bf44 `draw_compass_strip_3bf44` (adds prototype/pragma for the stack-only `pair_word_dc5a9`). Verified with a controlled differential (`ctl7`: 80 scenarios with synthetic 37-record tables, c8ccc/48bb0 stubbed and their stack args logged, table RAM compared): 80 agree, 2060 line calls and 213 text calls compared. Line-call args are compared as 16-bit (the original pushes sign-extended words, the C pushes zero-extended uint16; c8ccc stores only the low word).
 
@@ -2491,11 +2491,11 @@ Recovered from disassembly: debug overlay printing the selected object's header 
 
 - 2026-11-13: recovered `draw_route_overlay_4e360()` (0x4e360, 602 bytes): draws the closed route polygon from the point tables at 0x1a559e/0x1a55d2 (types at 0x1a5672, 0x11 terminates) through 0xc95ac in the mode colour, then stamps a marker with the blocked 0xca620 at each leg end (type 8/5/default) and midpoint. Isolated fuzz (PASS	300, tab = status/completed); `ctl15.py` (0xc95ac/0xca620 stubbed, table RAM randomised) 300/300 agree over 2745 events.
 
-- 2026-11-13 `init_game_state_58d64` (0x58d64): straight-line game-state initialiser; calls 0x151a0, 0x75c84, 0x767f4, 0x768fc, 0x3bd50, 0x150d4, stores the scalar defaults (theatre word at 0x1a5a84 selects 0x197de4 and 0x12815e/0x128160), runs 0x58d24 and probes 0x913dc(0xff,4,0,3). Evidence: isolated fuzz cannot complete (callees fault); callee-stubbed differential ctl16 300/300 agree on callee call sequence/registers and a 896 KiB RAM snapshot.
+- 2026-11-13 `init_flight_game_state` (0x58d64): straight-line game-state initialiser; calls 0x151a0, 0x75c84, 0x767f4, 0x768fc, 0x3bd50, 0x150d4, stores the scalar defaults (theatre word at 0x1a5a84 selects 0x197de4 and 0x12815e/0x128160), runs 0x58d24 and probes 0x913dc(0xff,4,0,3). Evidence: isolated fuzz cannot complete (callees fault); callee-stubbed differential ctl16 300/300 agree on callee call sequence/registers and a 896 KiB RAM snapshot.
 
 - 2026-11-13 `load_record_a1ec8` (0xa1ec8): record loader reading from the stream via 0xa1afc into the structure at 0x417174 (counts from 0x41717c), skipping the data when the name hash (0xebfd0) or counts differ. Evidence: isolated fuzz not applicable (stream callee); callee-stubbed differential ctl17 (stubs for 0xa1afc/0xebfd0/0xde864/0xdc832 with scripted data) 300/300 agree on call log and the 8 KiB record RAM.
 
-- 2026-11-13 `reset_object_position_8cd78` (0x8cd78): per-object position reset/notify (local-object counters, plane cell lookup, link-word clears, remote notification). Evidence: isofuzz PASS 500 (mostly early returns); callee-stubbed differential ctl18 (nine callees stubbed incl. 0x7489c object lookup) 400/400 agree on call logs and RAM (object record plus 0x1a3600..0x1cff). 0x7ef14 stays blocked (called via guest_fn_7ef14_x).
+- 2026-11-13 `reset_object_position` (0x8cd78): per-object position reset/notify (local-object counters, plane cell lookup, link-word clears, remote notification). Evidence: isofuzz PASS 500 (mostly early returns); callee-stubbed differential ctl18 (nine callees stubbed incl. 0x7489c object lookup) 400/400 agree on call logs and RAM (object record plus 0x1a3600..0x1cff). 0x7ef14 stays blocked (called via guest_fn_7ef14_x).
 
 - 2026-11-13 `show_title_sequence_97dcc` (0x97dcc): data-file driven title sequence (22 callees, polling loops on the tick counter and 0x41f833). Evidence: isolated fuzz not meaningful; callee-stubbed differential ctl19 with scripted returns for the file checks, record pump, tick counter, frame callback and key flag: 400/400 agree on the full call/register sequence and the 0x214560/0x41f830 state. Callees 0xeac48, 0xd86e0, 0xc4167 stay original (wrappers).
 
@@ -2503,7 +2503,7 @@ Recovered from disassembly: debug overlay printing the selected object's header 
 
 - 2026-11-13 `refresh_selected_label_5c354` (0x5c354): variant of 0x5c7dc for the selected object (word 0x1a823e): range gate 0x197220, 0x5ca88 projection, 0x5d520 update, cross when +0x1c is set, label drawn below the point and two crossing lines for flag 0x40. Evidence: isofuzz PASS 300; callee-stubbed differential ctl21 (ten callees, logged args) 500/500 agree. Also corrected the preserved-register lists of 0x58d64, 0xa1ec8, 0x8cd78 and 0x97dcc to include edi/ebp (the originals never touch them).
 
-- 0x87700 `init_record_tables_87700` recovered: resolves the 0x91-byte record table text references via 0xde864/0x9ddfc and links the 0x8f-byte node pool free list. Isolated fuzz is weak (callees fault); callee-stubbed differential (ctl22, 300 cases incl. RAM snapshot of the node pool, table, globals and preserved registers) matches 300/300. 0xb9aa4 re-blocked: callees 0xb52bc (x87) and 0xb8cf8 (segment/port access) are blocked.
+- 0x87700 `init_round_tables` recovered: resolves the 0x91-byte record table text references via 0xde864/0x9ddfc and links the 0x8f-byte node pool free list. Isolated fuzz is weak (callees fault); callee-stubbed differential (ctl22, 300 cases incl. RAM snapshot of the node pool, table, globals and preserved registers) matches 300/300. 0xb9aa4 re-blocked: callees 0xb52bc (x87) and 0xb8cf8 (segment/port access) are blocked.
 
 - 0x5e87c `draw_corner_table_5e87c` recovered: latches the clip box from 0x1a6cee.., draws the 0x1a666a corner-table segments and the closing edges via 0xc8ccc. Isolated fuzz not applicable (callees); callee-stubbed differential (ctl23, 400 cases, 2809 logged calls incl. stack args) matches 400/400. 0xbe59c re-blocked: 11 stack args (ret 0x2c) with 9 callees, one taking 7 stack args.
 
@@ -2577,7 +2577,7 @@ returns): 400/400 agree (326 non-faulting; 154 label draws); isolated
 isofuzz PASS 170/300; `functions_redirected` verified 1. New wrapper:
 `guest_fn_5dc20`. Harness note: reset the scripted-return counter per run.
 
-### 0x7e2a8 `update_flight_options_widgets_7e2a8`
+### 0x7e2a8 `update_flight_options_widgets`
 
 Recovered (749 bytes): copies the option byte groups (0xdc832), clamps
 0x1f8ff4 to the limit at 0x1357b0, formats the five slot labels with
@@ -2620,7 +2620,7 @@ calls; `functions_redirected` verified 1. New wrappers: `guest_fn_7e0a4`.
 
 - 2026-11-13: recovered 0xbefb8 as `spawn_event_record_befb8` (event record kinds 0x1b/0x1c/0x1d, allocates record plus 0x7c sub-record, links via bc570; kind 0x1c builds a position block from find_node_by_pair). Isolated fuzz: 299 completed cases, PASS, redirected=1. Added register-only `guest_fn_b5d8c_x` prototype for the blocked callee 0xb5d8c.
 
-- 2026-11-13: recovered 0x86110 as `update_player_weapon_86110` (per-frame player weapon/muzzle update: creates the unit via 0x87db8, counts hits per kind, switches slot when ammo is gone). Relinked with functions_redirected=1; isolated fuzz 300 cases PASS.
+- 2026-11-13: recovered 0x86110 as `update_player_weapon` (per-frame player weapon/muzzle update: creates the unit via 0x87db8, counts hits per kind, switches slot when ammo is gone). Relinked with functions_redirected=1; isolated fuzz 300 cases PASS.
 
 - 2026-11-13: recovered 0x5b2f0 as `draw_heading_tape_5b2f0` (HUD compass/heading tape: four labelled tick positions via sprintf 0x185f00, text width, boxes when the tick matches the heading, fallback side brackets otherwise). Verified with a stubbed-callee differential (cdf48, ce328, cf78c, a4342, 48c34, 48bb0, cec00, c8ccc; call args + ESP/preserved regs compared): 400/400 agree, 8839 logged calls. Plain isolated fuzz is weak (original faults without real state).
 

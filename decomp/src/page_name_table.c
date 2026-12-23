@@ -103,8 +103,9 @@ void load_page_name_table_9da80(void)
     arena_free_e2af4(buffer);
 }
 
-/* 0x80a18, 162 bytes. Reset the 256 name entries, register them in the page table and clear 16 slots. */
-void init_name_entries_80a18(void)
+/* 0x80a18, 162 bytes. Clear the 256 trail entries, give each a page
+ * "FX_TRAIL" registered under "SMOKETAG" and clear 16 slots. */
+void init_smoke_trail_entries(void)
 {
     int16_t i;
 

@@ -43,7 +43,7 @@ static int16_t word_at(ef_addr32 address)
  * the snap flags is set. The eye sits OFFSET_DISTANCE back along the view
  * axis plus the shake offset rotated by the camera matrix (>> 15), around
  * the subject's position. */
-void update_offset_camera_93a8c(void)
+void update_offset_camera(void)
 {
     ef_addr32 camera = ef_guest_address(g_scene_camera_matrix);
     ef_addr32 rotation = ef_guest_address(g_scene_subject_matrix);

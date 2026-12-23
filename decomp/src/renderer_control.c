@@ -267,8 +267,9 @@ void install_graphics_dispatch_c448b(void)
     guest_fn_d1f88_x();
 }
 
-/* 0xc58cc, 38 bytes. Reset three clip bounds; both stack arguments are ignored. */
-void reset_clip_bounds_c58cc(uint32_t stack_a, uint32_t stack_b)
+/* 0xc58cc, 38 bytes. Set the axis at 0x15b258 to (0, 0x7fff, 0); both stack
+ * arguments are ignored. */
+void set_vertical_axis(uint32_t stack_a, uint32_t stack_b)
 {
     (void)stack_a;
     (void)stack_b;
@@ -277,8 +278,9 @@ void reset_clip_bounds_c58cc(uint32_t stack_a, uint32_t stack_b)
     EF_U32(0x0015b260u) = 0;
 }
 
-/* 0xdc3d5, 91 bytes. Reset the scale factors and the patched shift counts to 8. */
-void reset_scale_dc3d5(void)
+/* 0xdc3d5, 91 bytes. Set the view scale to 1 (0x100) and the shift counts
+ * patched into the projection code to 8. */
+void reset_view_scale(void)
 {
     g_view_scale_x = 0x100;
     g_view_scale_y = 0x100;

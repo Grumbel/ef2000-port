@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 /* 0x654b8, 181 bytes. Per-frame update of the notice list headed by dword 0x1a7c54 (link at +0x16): clear the notice count word 0x1a81b2, then for every record by its kind byte +0xc: kinds 1 and 2 insert it into the nearest list (0x65570) unless byte +0x10 is 1, kind 3 runs the range check 0x657c4, kind 4 inserts it and runs 0x65748; every record then ages its word +0x1a by word 0x127d92, clears byte +0xd and is released (0x65360, kind and the id word +0xe) once the age reaches 250. Afterwards advance both countdowns (0x658cc, 0x6583c) and apply the pending notices (0x6563c). */
-void update_notice_list_654b8(void)
+void update_rwr_contacts(void)
 {
     ef_addr32 node;
     ef_addr32 next;
@@ -23,11 +23,11 @@ void update_notice_list_654b8(void)
                 insert_nearest_65570(node);
             break;
         case 2:
-            check_range_657c4(node);
+            flag_infrared_missile_range(node);
             break;
         case 3:
             insert_nearest_65570(node);
-            check_range_65748(node);
+            flag_radar_missile_range(node);
             break;
         default:
             break;
@@ -229,8 +229,10 @@ uint32_t record_field_16_or_default(ef_addr32 record)
     return EF_U32(record + 0x16u);
 }
 
-/* 0x65748, 124 bytes. Flag 4 or 1 in byte 0x1a81de when the object is within range of the viewpoint (positions scaled by 256). */
-void check_range_65748(ef_addr32 object)
+/* 0x65748, 124 bytes. Warn of a radar missile (contact kind 4) flying at the
+ * player: bit 4 of byte 0x1a81de when it is near, bit 1 when it is further
+ * off. */
+void flag_radar_missile_range(ef_addr32 object)
 {
     ef_addr32 target = find_ui_linked_tag((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
     int32_t dx, dz, distance;
@@ -247,8 +249,11 @@ void check_range_65748(ef_addr32 object)
         EF_U8(0x001a81deu) |= 1;
 }
 
-/* 0x657c4, 120 bytes. As 0x65748 without the second shift, flags in byte 0x1a81dd. */
-void check_range_657c4(ef_addr32 object)
+/* 0x657c4, 120 bytes. Warn of an infrared missile (contact kind 3) flying at
+ * the player: bit 4 of byte 0x1a81dd when it is near, bit 1 when it is
+ * further off. Its differences are not divided by 256 as in 0x65748, so the
+ * range is much shorter. */
+void flag_infrared_missile_range(ef_addr32 object)
 {
     ef_addr32 target = find_ui_linked_tag((EF_S32(object + 0xcu) >> 28) & 0xff, EF_U16(object + 0xeu) & 0xfffu);
     int32_t dx, dz, distance;

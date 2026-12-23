@@ -158,10 +158,10 @@ static void update_flying_state(ef_addr32 pu)
 			break;
 		}
 		if ((EF_U8(pu + UNIT_FLAGS2) & UNIT_PROBE_OUT) == 0u || g_player_throttle < 0.7)
-			reset_unit_slot_775f0((uint32_t)(int32_t)EF_S16(g_current_object + UNIT_LINK), (uint32_t)(int32_t)g_watched_unit);
+			release_unit_link((uint32_t)(int32_t)EF_S16(g_current_object + UNIT_LINK), (uint32_t)(int32_t)g_watched_unit);
 		return;
 	case 16:
-		check_link_contact_772d0(EF_S16(pu + UNIT_LINK), g_watched_unit);
+		check_link_contact(EF_S16(pu + UNIT_LINK), g_watched_unit);
 		return;
 	default:
 		return;
@@ -178,7 +178,7 @@ static void update_flying_state(ef_addr32 pu)
  * target). Then count down the cooldown by the frame ticks and step the
  * unit's state machine: on the ground by airspeed, in flight by its
  * state's own condition. Finally run the slot's follow-up 0x74fb4. */
-void update_player_unit_72944(void)
+void update_player_unit(void)
 {
 	ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 	ef_addr32 pu;
@@ -297,7 +297,7 @@ static void filter_ai_climb_rate(ef_motion_object *object, double damping)
 }
 
 /* 0x6cc5c, 675 bytes. Apply the player's speed response, damping and drag. */
-void update_hover_speed_6cc5c(void)
+void update_hover_speed(void)
 {
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
     double height_response = ai_thrust_at_height(object, g_ai_thrust_height_scale);
@@ -391,7 +391,7 @@ static void apply_jet_ground_drag(ef_motion_object *object)
 }
 
 /* 0x6cf00, 1044 bytes. Update standard speed response and its damage limits. */
-void update_jet_speed_6cf00(void)
+void update_jet_speed(void)
 {
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
     double height_response = ai_thrust_at_height(object, g_ai_jet_thrust_height_scale);

@@ -24,7 +24,7 @@ static void count_matching_rows_86110(ef_addr32 p, ef_addr32 counters)
 #define KIND_86110(p) ((int32_t)EF_U32(SLOT_86110(p) + 0x198u) >> 24)
 
 /* 0x86110, 1476 bytes. Per-frame update of the player's object (looked up with 0x7489c): when it exists and the flags 0x122c5c/0x1a363a/0x127d42/0x132ac2 are clear and its weapon slot (+0x1d4 >> 24) is not 0x14, find the muzzle position (page row 0x85c90 rotated by the angle words at +0xc/+0xe/+0x10, scaled by 1/0x6900 and added to the position); if the slot's ammo word (+0x19c + 3*slot) is positive create a unit there (0x87db8), report it (0x8f22c, 0x56f0c), use up a round and for kind 1 adjust the ammo and word 0x20f19e. When the target entry matches 0x125835 and state 0x125846 is 3, count hits per kind in 0x19b960/0x19b96c/0x19b966 and send object codes 4a/4b/4c. With the ammo gone pick the next slot (0x8600c, 0x85f78, 0x8bf00); finally 0x86720. */
-void update_player_weapon_86110(void)
+void update_player_weapon(void)
 {
     ef_addr32 p;
     ef_addr32 r;
@@ -56,7 +56,7 @@ void update_player_weapon_86110(void)
     c = (int16_t)EF_U16(r);
     b = (int16_t)EF_U16(r + 2u);
     a = (int16_t)EF_U16(r + 4u);
-    init_bounds_d0b68(ef_guest_address(m));
+    set_identity_matrix(ef_guest_address(m));
     update_scene_angle_first(ef_guest_address(m), EF_U16(p + 0xeu));
     update_scene_angle_second(ef_guest_address(m), EF_U16(p + 0xcu));
     update_scene_angle_third(ef_guest_address(m), EF_U16(p + 0x10u));
@@ -72,7 +72,7 @@ void update_player_weapon_86110(void)
                          g_tactical_cursor_lock, p);
         kind = KIND_86110(p);
         if (kind != 9 && kind != 0x14) {
-            update_station_part_8f22c((int16_t)g_watched_unit, EF_U8(p + 0x1d7u));
+            update_station_part((int16_t)g_watched_unit, EF_U8(p + 0x1d7u));
             if (g_network_game != 0u)
                 guest_fn_56f0c_x(g_watched_unit, EF_U8(p + 0x1d7u));
         }
@@ -124,9 +124,10 @@ void update_player_weapon_86110(void)
     sum_store_weights_86720();
 }
 
-/* Original 0x87700 (454 bytes): resolve the 0x91-byte record table text
- * references, then link the 0x8f-byte node pool into a free list. */
-void init_record_tables_87700(void)
+/* 0x87700, 454 bytes. Load the shapes of the weapon classes (0x91-byte
+ * records at 0x12bc68), showing the progress, load the pylon shape, fill the
+ * gun and link the pool of 0x8f-byte rounds into its free list. */
+void init_round_tables(void)
 {
 	int32_t i, base, rec, link;
 	uint32_t p;
@@ -149,7 +150,7 @@ void init_record_tables_87700(void)
 		rec = (int16_t)i * 0x91;
 		if (EF_U32(0x0012bc68u + (uint32_t)rec) == 0u)
 			break;
-		update_progress_985f4(2u, (int32_t)(int16_t)i);
+		show_progress(2u, (int32_t)(int16_t)i);
 		EF_U16(0x0012bc8au + (uint32_t)rec) =
 			(uint16_t)load_shape_de864(EF_U32(0x0012bc74u + (uint32_t)rec));
 		EF_U16(0x0012bc92u + (uint32_t)rec) = 0u;

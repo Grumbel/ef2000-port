@@ -43,7 +43,7 @@ static void impact(int16_t id, ef_addr32 obj, int16_t event)
     int32_t pos[3];
 
     EF_U32(obj + OBJ_TARGET) = 0;
-    reset_object_position_8cd78(id);
+    reset_object_position(id);
     load_position(pos, obj);
     dispatch_two_object_events(ef_guest_address(pos), event);
 }
@@ -75,7 +75,7 @@ void advance_projectile_8de9c(int32_t id_in)
     if (EF_U8(obj + OBJ_NEEDS_SPEED) != 0 && speed_is_zero(obj))
         return;
     if (!(EF_F64(obj + OBJ_DELAY) <= 0.0)) {
-        reset_object_position_8cd78(id);
+        reset_object_position(id);
         return;
     }
 
@@ -101,7 +101,7 @@ void advance_projectile_8de9c(int32_t id_in)
     if (id == g_watched_unit) {
         hit = (uint8_t)find_object_near_90940(obj);
         if (hit == 0)
-            hit = (uint8_t)check_position_hit_777f4(obj);
+            hit = (uint8_t)check_position_hit(obj);
     }
     if (EF_U8(obj + OBJ_FLAGS) & OBJ_FLAG_GHOST)
         return;

@@ -1550,7 +1550,7 @@ static void call_axis_hook(uint32_t x, uint32_t z)
     ef_addr32 hook = EF_U32(0x0015b268u);
 
     switch (hook) {
-    case 0x000c58ccu: reset_clip_bounds_c58cc(z, x); break;
+    case 0x000c58ccu: set_vertical_axis(z, x); break;
     case 0x000e7f60u: project_position_e7f60(z, x); break;
     default: guest_callptr0_x(hook); break;
     }

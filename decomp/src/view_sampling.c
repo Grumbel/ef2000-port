@@ -86,7 +86,7 @@ uint8_t centre_view_sample_39744(int16_t a, uint16_t d, int16_t b, uint16_t c)
     half_h = (int32_t)g_video_height / 2;
     cx = (int16_t)half_w;
     cy = (int16_t)half_h;
-    reset_view_c4105();
+    begin_render_queue();
     guest_fn_ce328_w((int32_t)(cx - 2), (int32_t)(cx + 2), (int32_t)(cy - 2), (int32_t)(cy + 2));
     set_view_angles(0u, 0u, 0xc000u);
     g_scene_input_triplet.x = (uint32_t)(((uint32_t)d - 0x400u) << 16);

@@ -27,8 +27,10 @@ void draw_clock_text_78934(void)
     draw_shadowed_text_48c90(15u, 10u, 0x6eu, (uint32_t)(uintptr_t)buf);
 }
 
-/* 0x78a0c, 155 bytes. For each of the 8 slots (0x7a bytes at 0x1f8930, countdown word at +0x78): count it down by the frame step 0x127d92 (clamped to the remaining value), uppercase its name text, mark 0x127b1a and print the name at (15, 10, 0x55 + 10 * slot); a non-positive counter is reset to 0. */
-void update_slot_texts_78a0c(void)
+/* 0x78a0c, 155 bytes. Draw the eight message lines (0x7a bytes each at
+ * 0x1f8930, time left in word +0x78) that still have time, in upper case at
+ * line 10 * slot + 0x55, and take this frame's ticks from their time. */
+void draw_message_lines(void)
 {
     uint8_t slot;
     for (slot = 0u; slot < 8u; slot++) {

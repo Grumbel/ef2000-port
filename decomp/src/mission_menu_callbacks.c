@@ -13,14 +13,14 @@ void mp_mission_1_click_4ec44(void)
     g_route_speed = speed;
     if (speed < 120u)
         g_route_speed = 120u;
-    update_route_summary_4ec70();
+    update_route_summary();
 }
 
 static void close_warning(ef_addr32 identifier)
 {
     ef_addr32 window = find_named_or_abort_a46cc(identifier);
     close_widget_a4b80(EF_U8(window + 0x10u));
-    reset_view_ac9e8();
+    use_whole_screen_view();
 }
 
 /* 0x4f2f8, 28 bytes: dialog OK selects its widget's +0x10 byte. */
@@ -49,7 +49,7 @@ void mp_no_quit_50604(void)
     g_map_show_nato = EF_U8(0x1a53d8u);
     g_map_show_russian = EF_U8(0x1a53d9u);
     g_map_show_neutral = EF_U8(0x1a53dau);
-    reset_view_ac9e8();
+    use_whole_screen_view();
     g_planner_mode = 6u;
 }
 

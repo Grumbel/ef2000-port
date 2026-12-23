@@ -195,7 +195,7 @@ static void steer_flight_step(flight_step_record *record, ef_addr32 address)
     mode = g_weapon_types[(uint32_t)record->type * 145u];
     if ((mode == 1 || mode == 3) && record->alternate_target == 0 &&
         indexed_object_is_canonical(record->target) && g_flight_speed != 0.0)
-        update_best_direction_8a1dc(address);
+        update_best_direction(address);
 
     steer_flight_vector_89fbc();
 }

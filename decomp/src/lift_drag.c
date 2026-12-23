@@ -47,7 +47,7 @@ static double rate_for(double lift, double load)
  * parasite drag 0x128484 (0x1f7168, plus 0.025 with the airbrake, plus the
  * stores' drag) and the induced drag L^2 * 0x1f7190 / q, else both are 0;
  * the total drag 0x12848c is never negative. */
-void update_lift_and_drag_6c92c(void)
+void update_lift_and_drag(void)
 {
 	double max_lift;
 	double min_lift;

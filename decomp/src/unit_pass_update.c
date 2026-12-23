@@ -38,7 +38,7 @@ static int locally_owned(ef_addr32 object)
  * Finally the panel source word decides the side panel: 1 shows it
  * (allocating a strip once) with the object's position and angles,
  * otherwise a shown panel is cleared. */
-void update_unit_pass_8d3d4(int16_t unit)
+void update_unit_pass(int16_t unit)
 {
     ef_addr32 object = lookup_filtered_indexed_object(unit);
     ef_addr32 source;

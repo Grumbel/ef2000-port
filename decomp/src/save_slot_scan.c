@@ -69,8 +69,11 @@ int16_t scan_save_slots_28224(uint8_t mode)
     return (int16_t)slot;
 }
 
-/* 0x283c8, 289 bytes. Draw the splash buttons and probe the data file for its magic word. */
-void check_data_file_283c8(void)
+/* 0x283c8, 289 bytes. Ask for the first name, name and call sign of a new
+ * pilot (defaults DIRK, LOOSE CANNON and INFERNO). The rank is the last
+ * answer's return value, or 1 when the file waytxt\a starts with the word
+ * 0x1736. */
+void ask_pilot_names(void)
 {
     uint8_t name[0x98];
     uint16_t magic = 0;

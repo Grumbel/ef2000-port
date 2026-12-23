@@ -52,7 +52,7 @@ static void use_top_speed(ef_addr32 object)
  * type's top speed or half the cruise speed depending on the target range
  * and manoeuvre; states 2, 3, 1 and every other state 5 use the default
  * speed. The demand never drops below the minimum speed 0x1f7010. */
-void update_speed_demand_24f24(void)
+void update_speed_demand(void)
 {
 	ef_addr32 object;
 	double base;
@@ -105,9 +105,9 @@ void update_speed_demand_24f24(void)
 /* 0x24f08, 28 bytes, falls through into 0x24f24. Update the bank demand,
  * decay the throttle level 0x1f70e0 by the factor 1 - 0x1f7068 and set the
  * speed demand. */
-void update_steering_24f08(void)
+void update_steering(void)
 {
-	update_bank_demand_24f94();
+	update_bank_demand();
 	g_ai_pitch_rate_demand = (1.0 - g_pursuit_skill_weight) * g_ai_pitch_rate_demand;
-	update_speed_demand_24f24();
+	update_speed_demand();
 }

@@ -143,10 +143,10 @@ void draw_map_view_from_above(void)
         g_map_view_height -= 50;
     fill_rect_ceccc(0, left, top, right, bottom);
     set_map_clip(left, right, top, bottom);
-    reset_view_c4105();
+    begin_render_queue();
     set_view_origin_dc21c((uint32_t)bottom, (uint32_t)right, (uint32_t)center_y,
                           (uint32_t)center_x);
-    update_view_scale_dc314();
+    use_default_view_scale();
     guest_fn_dc71b_x((uint32_t)center_y, (uint32_t)bottom, (uint32_t)top, (uint32_t)right,
                      (uint32_t)left);
     g_scene_input_triplet.x = (int32_t)((uint32_t)g_player_x << 16);

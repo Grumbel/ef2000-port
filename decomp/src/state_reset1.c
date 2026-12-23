@@ -10,8 +10,9 @@
 
 /* State resets. */
 
-/* 0xa29f8, 126 bytes. Reset the input/menu state: default words and the 7-byte block at 0x13579b, clear the table, then set the control flags. */
-void reset_input_state_a29f8(void)
+/* 0xa29f8, 126 bytes. Set the network and serial settings to their defaults:
+ * no host, eight players, the default address, channel and port. */
+void reset_comms_settings(void)
 {
     uint32_t i;
     g_network_host = 0u;
@@ -21,7 +22,7 @@ void reset_input_state_a29f8(void)
     for (i = 0; i < 7u; i++)
         EF_U8(0x0013579bu + i) = EF_U8(0x0018cc24u + i);
     g_network_channel_number = 1u;
-    reset_table_ece90();
+    clear_network_segments();
     EF_U8(0x0015f07cu) = 0u;
     g_serial_parity_index = 0u;
     EF_U8(0x0015f07eu) = 0u;
@@ -32,8 +33,9 @@ void reset_input_state_a29f8(void)
     g_serial_fifo_length_index = 3u;
 }
 
-/* 0x2ce18, 127 bytes. Reset a 0xca-byte page record: clear the object limit of each of its six slots (unless 0xff), recompute its grid limit, and copy the two saved dwords at +0x99/+0x9d over +0x91/+0x95. */
-void reset_page_record_2ce18(uint32_t page)
+/* 0x2ce18, 127 bytes. Fill the tanks of the flight's six units, work out the
+ * flight's fuel again and remember it as the last fuel. */
+void refuel_flight(uint32_t page)
 {
     int16_t p = (int16_t)page;
     ef_flight_group *rec;
@@ -42,15 +44,16 @@ void reset_page_record_2ce18(uint32_t page)
         return;
     for (i = 0; i < 6; i++) {
         if ((uint16_t)EF_FLIGHT_GROUP(p)->units[i] != 0xffu)
-            reset_object_limit(EF_FLIGHT_GROUP(p)->units[i]);
+            refuel_unit(EF_FLIGHT_GROUP(p)->units[i]);
     }
     recompute_grid_limit(p);
     rec = EF_FLIGHT_GROUP(p);
     rec->last_fuel = rec->fuel;
 }
 
-/* 0x103d80, 138 bytes. One-time setup of the runtime's locked ranges: register the code range 0x103d80..0x1046c4 and the six data ranges below, then mark it done at 0x17d2d4. */
-void init_locked_ranges_103d80(void)
+/* 0x103d80, 138 bytes. Lock the memory used by the AIL interface during
+ * interrupts, once: the code 0x103d80..0x1046c4 and six data ranges. */
+void lock_ail_api_memory(void)
 {
     if (EF_U32(0x0017d2d4u) != 0u)
         return;
@@ -149,7 +152,7 @@ void reload_game_data_8b2d8(void)
     build_path_with_name_e7cec(0x0018a804u, 0x0018a7f8u, 0x0018a7f4u, buf);
     guest_callptr_eaxedx_x(g_resource_load_hook, buf, 0x00425190u);
     guest_fn_97dcc_x();
-    reset_engine_e4264();
+    stop_3d_engine();
     restore_page_cd554();
     restore_video_mode_cdc64();
 }

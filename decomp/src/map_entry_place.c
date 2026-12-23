@@ -54,8 +54,9 @@ void place_map_entry_90ac4(int16_t id, int32_t x, int32_t z, int32_t y)
     }
 }
 
-/* 0x90a70, 84 bytes. Initialise the forty 0x30-byte entries at 0x211b00. */
-void init_entries_90a70(void)
+/* 0x90a70, 84 bytes. Mark the forty 48-byte entries at 0x211af0 as free and
+ * load the page "para1" for each. */
+void init_parachutes(void)
 {
     int32_t i;
     for (i = 0; i < 0x28; ++i) {

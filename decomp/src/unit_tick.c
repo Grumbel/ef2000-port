@@ -122,7 +122,7 @@ void update_unit_2d488(int16_t n, double rate)
 		unit = EF_FLIGHT_GROUP(n);
 		if ((unit->mode == EF_MODE_INTERCEPT || unit->mode == EF_MODE_CRUISE) && unit->target != NO_UNIT &&
 			unit->target_kind != EF_TARGET_NONE)
-			check_target_range_2d9a4((uint32_t)(int32_t)n);
+			check_target_range((uint32_t)(int32_t)n);
 		break;
 	}
 
