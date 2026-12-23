@@ -376,7 +376,7 @@ void ally_nato_with_sweden(uint32_t head, uint32_t arg)
             (side_is_neutral(0u, 2u, head) & 0xffffu) != 0u &&
             (side_is_neutral(2u, 0u, head) & 0xffffu) != 0u &&
             g_campaign_day > 2 &&
-            (int16_t)count_positive_filtered_node_matches(0u, head, arg) < 7) {
+            (int16_t)count_positive_filtered_node_matches(0u, arg, head) < 7) {
             make_side_friendly(0u, 2u, head);
             make_side_friendly(2u, 0u, head);
             make_side_hostile(2u, 1u, head);
