@@ -253,25 +253,25 @@ void onopenDirectPlaySettings(void)
 /* 0x84c2c, 5 bytes. */
 void sumaircraftgraph(void)
 {
-    draw_box_rows_99ee4();
+    draw_total_loss_graph();
 }
 
 /* 0x84c34, 5 bytes. */
 void sumgroundgraph(void)
 {
-    draw_box_rows_99fe0();
+    draw_plane_loss_graph();
 }
 
 /* 0x84c3c, 5 bytes. */
 void sumstaticgraph(void)
 {
-    draw_box_rows_9a0dc();
+    draw_ground_loss_graph();
 }
 
 /* 0x84c44, 5 bytes. */
 void sumgenbar(void)
 {
-    draw_box_rows_9a1d8();
+    draw_area_loss_graph();
 }
 
 /* 0x84c54, 5 bytes. */

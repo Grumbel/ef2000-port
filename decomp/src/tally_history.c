@@ -19,7 +19,7 @@ static void advance_history(int16_t *last, ef_addr32 history)
     if (*last < HISTORY_LAST)
         ++*last;
     else
-        shift_tables_9bb64(history);
+        scroll_loss_history(history);
 }
 
 /* All losses of side SIDE, in quarters. */
@@ -55,7 +55,7 @@ void record_tally_history(void)
 }
 
 /* 0x9bb64, 64 bytes. Shift the three 20-entry word tables of a record down by one. */
-void shift_tables_9bb64(ef_addr32 record)
+void scroll_loss_history(ef_addr32 record)
 {
     int16_t i;
 

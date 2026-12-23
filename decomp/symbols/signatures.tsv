@@ -1409,7 +1409,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00098280	deselect_tune			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098280 (31 bytes); Stop the active tune and choose none.; callers 3ea0c@3eede; docs/compiler-abi.md
 0x000982a0	start_cd_music			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000982a0 (50 bytes); ; callers 8b39c@8b4b5; docs/compiler-abi.md
 0x000984f0	alloc_zeroed_984f0	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000984f0 (25 bytes); Allocate size bytes and clear them.; callers 6df0@6e03,7780@7794,2aef8@2af0b; docs/compiler-abi.md
-0x0009bb64	shift_tables_9bb64	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009bb64 (64 bytes); Shift the three 20-entry word tables of a record down by one.; callers 9b8a0@9b8c0,9b8a0@9b8e0,9b8a0@9b900; docs/compiler-abi.md
+0x0009bb64	scroll_loss_history	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009bb64 (64 bytes); Shift the three 20-entry word tables of a record down by one.; callers 9b8a0@9b8c0,9b8a0@9b8e0,9b8a0@9b900; docs/compiler-abi.md
 0x00007dec	apply_slot_7dec	AX:int16_t,DL:uint8_t,BL:uint8_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00007dec (85 bytes); ; callers 2c778@2cae2,70a58@70b7e; docs/compiler-abi.md
 0x0000825c	find_free_slot_825c	AL:uint8_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000825c (92 bytes); Find the first free slot of table al (0xfe if all are used, 0xff if none usable).; callers 84b8@8546,8fe4@8ff6,2ab54@2acfb; docs/compiler-abi.md
 0x00008f4c	update_table_slots_8f4c	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00008f4c (77 bytes); ; callers c630@c6f9,54210@5426a,7e8c0@7ebb6; docs/compiler-abi.md
@@ -2581,10 +2581,10 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000450f4	draw_hotspots_450f4	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000450f4 (382 bytes); Draw the hotspot markers for list type 0x5.; callers 45574@455eb; docs/compiler-abi.md
 0x00045274	draw_hotspots_45274	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00045274 (382 bytes); Draw the hotspot markers for list type 0x49.; callers 45574@4563e,4bf1c@4bfe3; docs/compiler-abi.md
 0x000453f4	draw_hotspots_453f4	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000453f4 (382 bytes); Draw the hotspot markers for list type 0x4f.; callers 45574@455bc,4bf1c@4bf8e; docs/compiler-abi.md
-0x00099ee4	draw_box_rows_99ee4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00099ee4 (251 bytes); Graph of all losses.; callers none direct; docs/compiler-abi.md
-0x00099fe0	draw_box_rows_99fe0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00099fe0 (251 bytes); Graph of the lost aircraft.; callers none direct; docs/compiler-abi.md
-0x0009a0dc	draw_box_rows_9a0dc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009a0dc (251 bytes); Graph of the lost ground units.; callers none direct; docs/compiler-abi.md
-0x0009a1d8	draw_box_rows_9a1d8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009a1d8 (251 bytes); Graph of the destroyed target areas.; callers none direct; docs/compiler-abi.md
+0x00099ee4	draw_total_loss_graph			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00099ee4 (251 bytes); Graph of all losses.; callers none direct; docs/compiler-abi.md
+0x00099fe0	draw_plane_loss_graph			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00099fe0 (251 bytes); Graph of the lost aircraft.; callers none direct; docs/compiler-abi.md
+0x0009a0dc	draw_ground_loss_graph			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009a0dc (251 bytes); Graph of the lost ground units.; callers none direct; docs/compiler-abi.md
+0x0009a1d8	draw_area_loss_graph			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009a1d8 (251 bytes); Graph of the destroyed target areas.; callers none direct; docs/compiler-abi.md
 0x00043834	draw_extent_markers_43834	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00043834 (368 bytes); Draw the extent markers for list type 0xe.; callers 4bf1c@4c051; docs/compiler-abi.md
 0x000439a4	draw_extent_markers_439a4	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000439a4 (368 bytes); Draw the extent markers for list type 0x17.; callers 4bf1c@4c067; docs/compiler-abi.md
 0x00043c84	draw_extent_markers_43c84	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00043c84 (368 bytes); Draw the extent markers for list type 0xf.; callers 45574@45676,4bf1c@4bff9; docs/compiler-abi.md
@@ -3955,10 +3955,10 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00084c04	gpwCloseDebrief			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xd550; direct C tail call to refresh_status_widgets_d550. OpenWatcom emits a single JMP to the named target.
 0x00084c0c	gpwNextFLight			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xd628; direct C tail call to emit_and_advance_d628. OpenWatcom emits a single JMP to the named target.
 0x00084c1c	QuitEF2000			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x42e8c; direct C tail call to show_campaign_result. OpenWatcom emits a single JMP to the named target.
-0x00084c2c	sumaircraftgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x99ee4; direct C tail call to draw_box_rows_99ee4. OpenWatcom emits a single JMP to the named target.
-0x00084c34	sumgroundgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x99fe0; direct C tail call to draw_box_rows_99fe0. OpenWatcom emits a single JMP to the named target.
-0x00084c3c	sumstaticgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9a0dc; direct C tail call to draw_box_rows_9a0dc. OpenWatcom emits a single JMP to the named target.
-0x00084c44	sumgenbar			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9a1d8; direct C tail call to draw_box_rows_9a1d8. OpenWatcom emits a single JMP to the named target.
+0x00084c2c	sumaircraftgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x99ee4; direct C tail call to draw_total_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c34	sumgroundgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x99fe0; direct C tail call to draw_plane_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c3c	sumstaticgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9a0dc; direct C tail call to draw_ground_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c44	sumgenbar			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9a1d8; direct C tail call to draw_area_loss_graph. OpenWatcom emits a single JMP to the named target.
 0x00084c54	sumgencamp			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9bba4; direct C tail call to draw_hud_frame_9bba4. OpenWatcom emits a single JMP to the named target.
 0x00084c5c	openservicesell			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x34298; direct C tail call to show_game_list. OpenWatcom emits a single JMP to the named target.
 0x00084c64	entergamename			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x34390; direct C tail call to show_notice_34390. OpenWatcom emits a single JMP to the named target.

@@ -74,10 +74,10 @@ static void test_quit_wrappers(void)
     X(gpwCloseDebrief, refresh_status_widgets_d550, 0xd550u) \
     X(gpwNextFLight, emit_and_advance_d628, 0xd628u) \
     X(QuitEF2000, show_campaign_result, 0x42e8cu) \
-    X(sumaircraftgraph, draw_box_rows_99ee4, 0x99ee4u) \
-    X(sumgroundgraph, draw_box_rows_99fe0, 0x99fe0u) \
-    X(sumstaticgraph, draw_box_rows_9a0dc, 0x9a0dcu) \
-    X(sumgenbar, draw_box_rows_9a1d8, 0x9a1d8u) \
+    X(sumaircraftgraph, draw_total_loss_graph, 0x99ee4u) \
+    X(sumgroundgraph, draw_plane_loss_graph, 0x99fe0u) \
+    X(sumstaticgraph, draw_ground_loss_graph, 0x9a0dcu) \
+    X(sumgenbar, draw_area_loss_graph, 0x9a1d8u) \
     X(sumgencamp, draw_hud_frame_9bba4, 0x9bba4u) \
     X(openservicesell, show_game_list, 0x34298u) \
     X(entergamename, show_notice_34390, 0x34390u) \

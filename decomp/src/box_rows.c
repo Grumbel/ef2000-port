@@ -33,25 +33,25 @@ static void draw_loss_graph(int16_t (*history)[20], const int16_t *last)
 }
 
 /* 0x99ee4, 251 bytes. The graph of all losses. */
-void draw_box_rows_99ee4(void)
+void draw_total_loss_graph(void)
 {
     draw_loss_graph(g_total_loss_history, &g_tally_history_count);
 }
 
 /* 0x99fe0, 251 bytes. The graph of the lost aircraft. */
-void draw_box_rows_99fe0(void)
+void draw_plane_loss_graph(void)
 {
     draw_loss_graph(g_plane_loss_history, &g_plane_history_count);
 }
 
 /* 0x9a0dc, 251 bytes. The graph of the lost ground units. */
-void draw_box_rows_9a0dc(void)
+void draw_ground_loss_graph(void)
 {
     draw_loss_graph(g_ground_loss_history, &g_ground_history_count);
 }
 
 /* 0x9a1d8, 251 bytes. The graph of the destroyed target areas. */
-void draw_box_rows_9a1d8(void)
+void draw_area_loss_graph(void)
 {
     draw_loss_graph(g_area_loss_history, &g_area_history_count);
 }

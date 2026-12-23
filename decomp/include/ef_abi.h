@@ -2207,7 +2207,7 @@ void deselect_tune(void);
 void start_cd_music(void);
 ef_addr32 alloc_zeroed_984f0(uint32_t size);
 ef_addr32 pool_alloc_zeroed_9850c(uint32_t size);
-void shift_tables_9bb64(ef_addr32 record);
+void scroll_loss_history(ef_addr32 record);
 void record_tally_history(void);
 void collect_node_contacts_62edc(void); /* 0x62edc */
 void rank_air_contacts_633ac(void); /* 0x633ac */
@@ -5025,10 +5025,10 @@ void guest_fn_440f4_s(uint32_t sel, int32_t x, int32_t y, uint32_t w, ef_addr32 
 #endif
 
 /* box_rows.c */
-void draw_box_rows_99ee4(void);
-void draw_box_rows_99fe0(void);
-void draw_box_rows_9a0dc(void);
-void draw_box_rows_9a1d8(void);
+void draw_total_loss_graph(void);
+void draw_plane_loss_graph(void);
+void draw_ground_loss_graph(void);
+void draw_area_loss_graph(void);
 
 void draw_extent_markers_43834(ef_addr32 head, ef_addr32 holder);
 void draw_extent_markers_439a4(ef_addr32 head, ef_addr32 holder);

@@ -1959,10 +1959,10 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x00084c14	5	gcClickMap	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0xe48c reaches a bare RET; preserves all GPRs and flags.
 0x00084c1c	5	QuitEF2000	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x42e8c; direct C tail call to show_campaign_result. OpenWatcom emits a single JMP to the named target.
 0x00084c24	5	onopenDirectPlaySettings	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x98bec; exact C tail JMP through the named hybrid binding open_directplay_settings_98bec.
-0x00084c2c	5	sumaircraftgraph	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x99ee4; direct C tail call to draw_box_rows_99ee4. OpenWatcom emits a single JMP to the named target.
-0x00084c34	5	sumgroundgraph	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x99fe0; direct C tail call to draw_box_rows_99fe0. OpenWatcom emits a single JMP to the named target.
-0x00084c3c	5	sumstaticgraph	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x9a0dc; direct C tail call to draw_box_rows_9a0dc. OpenWatcom emits a single JMP to the named target.
-0x00084c44	5	sumgenbar	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x9a1d8; direct C tail call to draw_box_rows_9a1d8. OpenWatcom emits a single JMP to the named target.
+0x00084c2c	5	sumaircraftgraph	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x99ee4; direct C tail call to draw_total_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c34	5	sumgroundgraph	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x99fe0; direct C tail call to draw_plane_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c3c	5	sumstaticgraph	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x9a0dc; direct C tail call to draw_ground_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c44	5	sumgenbar	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x9a1d8; direct C tail call to draw_area_loss_graph. OpenWatcom emits a single JMP to the named target.
 0x00084c54	5	sumgencamp	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x9bba4; direct C tail call to draw_hud_frame_9bba4. OpenWatcom emits a single JMP to the named target.
 0x00084c5c	5	openservicesell	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x34298; direct C tail call to show_game_list. OpenWatcom emits a single JMP to the named target.
 0x00084c64	5	entergamename	gui_jump_thunks_089	compiles	thunk	confirmed		Original JMP 0x34390; direct C tail call to show_notice_34390. OpenWatcom emits a single JMP to the named target.
@@ -2311,10 +2311,10 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0009921c	1091	draw_air_summary_9921c	summary_screen	spliced	game	confirmed	decomp/tests/0x0009921c.json	
 0x00099660	1493	draw_site_summary_99660	summary_screen	spliced	game	confirmed	decomp/tests/0x00099660.json	
 0x00099c38	683	draw_summary_key_99c38	summary_screen	spliced	game	confirmed	decomp/tests/0x00099c38.json	
-0x00099ee4	251	draw_box_rows_99ee4	box_rows	compiles	game	confirmed	decomp/tests/0x00099ee4.json	Graph of all losses.
-0x00099fe0	251	draw_box_rows_99fe0	box_rows	compiles	game	confirmed	decomp/tests/0x00099fe0.json	Graph of the lost aircraft.
-0x0009a0dc	251	draw_box_rows_9a0dc	box_rows	compiles	game	confirmed	decomp/tests/0x0009a0dc.json	Graph of the lost ground units.
-0x0009a1d8	251	draw_box_rows_9a1d8	box_rows	compiles	game	confirmed	decomp/tests/0x0009a1d8.json	Graph of the destroyed target areas.
+0x00099ee4	251	draw_total_loss_graph	box_rows	compiles	game	confirmed	decomp/tests/0x00099ee4.json	Graph of all losses.
+0x00099fe0	251	draw_plane_loss_graph	box_rows	compiles	game	confirmed	decomp/tests/0x00099fe0.json	Graph of the lost aircraft.
+0x0009a0dc	251	draw_ground_loss_graph	box_rows	compiles	game	confirmed	decomp/tests/0x0009a0dc.json	Graph of the lost ground units.
+0x0009a1d8	251	draw_area_loss_graph	box_rows	compiles	game	confirmed	decomp/tests/0x0009a1d8.json	Graph of the destroyed target areas.
 0x0009a348	400	clear_loss_statistics	combat_log_dump	compiles	game	confirmed	decomp/tests/0x0009a348.json	Clear the statistics of the losses.
 0x0009a4d8	108	clear_war_statistics	combat_log_dump	compiles	game	confirmed	decomp/tests/0x0009a4d8.json	Clear the histories and the statistics of the losses.
 0x0009a544	221	open_loss_report	combat_log_dump	compiles	game	confirmed	decomp/tests/0x0009a544.json	Create the next file sum<n>.txt with title, day and time.
@@ -2332,7 +2332,7 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x0009b668	278	count_units_by_side	combat_log_dump	compiles	game	confirmed	decomp/tests/0x0009b668.json	docs/compiler-abi.md; Rebuild the per-side tallies: clear the two 0x18-byte tables at 0x40ce70 and 0x40cf78, then for every node of the list a; callers b1e0@b3d7; guest pending
 0x0009b780	287	subtract_lost_units	combat_log_dump	compiles	game	confirmed	decomp/tests/0x0009b780.json	docs/compiler-abi.md; Remove the contribution of each active entry to the side tallies: for every 0x36-byte entry of the table at [0x1379bc] (; callers 9a624@9a6e9; guest pending
 0x0009b8a0	707	record_tally_history	tally_history	compiles	game	confirmed	decomp/tests/0x0009b8a0.json	Append current-minus-baseline tallies to the 20-entry histories (halves, raw, quarter sums); the int16 /4 idiom was misread as carry-chain code; tally_history.c
-0x0009bb64	64	shift_tables_9bb64	tally_history	compiles	game	confirmed	decomp/tests/0x0009bb64.json	docs/compiler-abi.md; Shift the three 20-entry word tables of a record down by one.; callers 9b8a0@9b8c0,9b8a0@9b8e0,9b8a0@9b900; guest pending
+0x0009bb64	64	scroll_loss_history	tally_history	compiles	game	confirmed	decomp/tests/0x0009bb64.json	docs/compiler-abi.md; Shift the three 20-entry word tables of a record down by one.; callers 9b8a0@9b8c0,9b8a0@9b8e0,9b8a0@9b900; guest pending
 0x0009bba4	253	draw_hud_frame_9bba4	hud_symbols	compiles	game	confirmed	decomp/tests/0x0009bba4.json	docs/compiler-abi.md; Draw the HUD frame: three vertical rails and four border lines.; callers none direct; guest pending
 0x0009bca4	83	draw_bar_9bca4	screen_clip1	compiles	game	confirmed	decomp/tests/0x0009bca4.json	docs/compiler-abi.md; Draw a bar of height h (when non-zero) at x: a coloured strip via 0xc99ac and a highlight via 0xc9a98.; callers 98eac@98ecd,98eac@98eea,98eac@98f07; guest pending
 0x0009bd20	79	watcom_cmain		library	clib	unverified		Watcom C entry: startup command buffer and EBP initialization, calls candidate game main 0x8b274; docs/startup-symbols.md
