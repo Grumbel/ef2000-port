@@ -1632,6 +1632,15 @@
 #define g_saved_reheat (*(uint8_t *)ef_guest_memory_ptr(0x00198465u))
 #define g_saved_autopilot_mode (*(uint16_t *)ef_guest_memory_ptr(0x0019844au))
 #define g_saved_autopilot_engaged (*(uint16_t *)ef_guest_memory_ptr(0x0019844eu))
+#define g_view_hears_cockpit (*(uint8_t *)ef_guest_memory_ptr(0x0012b078u))
+#define g_view_sound_sample (*(uint32_t *)ef_guest_memory_ptr(0x0012b080u))
+#define g_seeker_tone (*(uint8_t *)ef_guest_memory_ptr(0x001f9094u))
+#define g_gun_sound_state (*(uint8_t *)ef_guest_memory_ptr(0x001f9096u))
+#define g_seeker_tone_wanted (*(uint8_t *)ef_guest_memory_ptr(0x001f9098u))
+#define g_launch_cue_state (*(uint8_t *)ef_guest_memory_ptr(0x001f909bu))
+#define g_loaded_texture_count (*(uint32_t *)ef_guest_memory_ptr(0x0015b730u))
+#define g_texture_release_unregistered (*(uint8_t *)ef_guest_memory_ptr(0x0015b734u))
+#define g_texture_slots (*(ef_addr32 (*)[600])ef_guest_memory_ptr(0x0041f840u))
 
 /* Guest addresses for EF_GLOBAL_ADDRESS (ef_guest_memory.h). */
 #define EF_ADDRESS_g_sim_glacier 0x00187f9cu

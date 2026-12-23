@@ -3246,6 +3246,16 @@ extern uint8_t g_saved_reheat; /* 0x00198465 */
 extern uint16_t g_saved_autopilot_mode; /* 0x0019844a */
 extern uint16_t g_saved_autopilot_engaged; /* 0x0019844e */
 
+extern uint8_t g_view_hears_cockpit; /* 0x0012b078 */
+extern uint32_t g_view_sound_sample; /* 0x0012b080 */
+extern uint8_t g_seeker_tone; /* 0x001f9094 */
+extern uint8_t g_gun_sound_state; /* 0x001f9096 */
+extern uint8_t g_seeker_tone_wanted; /* 0x001f9098 */
+extern uint8_t g_launch_cue_state; /* 0x001f909b */
+extern uint32_t g_loaded_texture_count; /* 0x0015b730 */
+extern uint8_t g_texture_release_unregistered; /* 0x0015b734 */
+extern ef_addr32 g_texture_slots[600]; /* 0x0041f840 */
+
 #ifdef EF_DECOMP_NATIVE
 #include "ef_native_globals.h"
 #endif

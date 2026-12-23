@@ -3200,3 +3200,12 @@ addr	size	type	name	evidence	notes
 0x00198465	1	uint8_t	g_saved_reheat	0x18e48	reheat stage before the auto level key
 0x0019844a	2	uint16_t	g_saved_autopilot_mode	0x18e48	autopilot mode before the auto level key
 0x0019844e	2	uint16_t	g_saved_autopilot_engaged	0x18e48	autopilot state before the auto level key
+0x0012b078	1	uint8_t	g_view_hears_cockpit	0x801e4, 0x7ef14	the view is the cockpit, so its own sounds are heard
+0x0012b080	4	uint32_t	g_view_sound_sample	0x7ef14, 0x80120	effect playing on channel 10 for the viewed unit, 0x47 = none
+0x001f9094	1	uint8_t	g_seeker_tone	0x7ef14, 0x7eec4	tone of the infrared seeker: 0 off, 1 low (searching), 2 high (locked)
+0x001f9096	1	uint8_t	g_gun_sound_state	0x87a20, 0x7ef14	gun sound: 0 off, 1 fired this frame, 2 ends unless fired again
+0x001f9098	1	uint8_t	g_seeker_tone_wanted	0x6697c, 0x7ef14	tone the seeker should have, values as in g_seeker_tone
+0x001f909b	1	uint8_t	g_launch_cue_state	radar_pages.c, 0x7ef14	sound of the target in range cue: 0 off, 1 due this frame, 2 ends unless due again
+0x0015b730	4	uint32_t	g_loaded_texture_count	0xcd754, 0xcd7a0	textures loaded into the slots from 100 on
+0x0015b734	1	uint8_t	g_texture_release_unregistered	0xcd6fc	the release of the texture slots is not registered yet
+0x0041f840	2400	ef_addr32[600]	g_texture_slots	0xcd640, 0xcd7f0	address of the 0xc000-byte texture in each slot, 0 = none

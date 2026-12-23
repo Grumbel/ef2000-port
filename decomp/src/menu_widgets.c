@@ -124,7 +124,7 @@ void read_button_selection_7cf64(void)
 
 /* 0x801e4, 198 bytes. Play effect INDEX, ARG times (0 = for ever), on a free
  * effect channel. FLAG plays it at the volume of the view's sound; without
- * it only when the view hears the cockpit (0x12b078). An effect that plays
+ * it only when g_view_hears_cockpit is set. An effect that plays
  * alone is not started twice. */
 void play_effect_sound(int32_t index, uint32_t arg, uint32_t flag)
 {
@@ -136,7 +136,7 @@ void play_effect_sound(int32_t index, uint32_t arg, uint32_t flag)
     if ((flag & 0xffu) != 0u)
         count = g_view_sound_volume;
     else
-        count = EF_U8(0x0012b078u);
+        count = g_view_hears_cockpit;
     if (count == 0u)
         return;
     if (sample_plays_alone(EF_U32(g_effect_samples + (uint32_t)(int32_t)(int16_t)index * 4u)) != 0u) {
@@ -151,7 +151,7 @@ void play_effect_sound(int32_t index, uint32_t arg, uint32_t flag)
             return;
     } else {
         count = 0u;
-        if (EF_U8(0x0012b078u) == 0u)
+        if (g_view_hears_cockpit == 0u)
             return;
     }
     slot = claim_sample_channel((uint8_t)get_sample_priority(EF_U32(g_effect_samples + (uint32_t)(int32_t)(int16_t)index * 4u)));

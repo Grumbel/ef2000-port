@@ -113,7 +113,7 @@ void select_cursor_mode_6697c(void)
     int32_t slot;
     int16_t kind;
 
-    EF_U8(0x001f9098u) = 0;
+    g_seeker_tone_wanted = 0;
     if (obj == 0)
         return;
     slot = EF_S32(obj + 0x1d4u) >> 24;
@@ -125,9 +125,9 @@ void select_cursor_mode_6697c(void)
             g_tactical_panel_mode = 6;
         } else if (kind == 2) {
             if (g_tactical_cursor_lock == 0)
-                EF_U8(0x001f9098u) = 1;
+                g_seeker_tone_wanted = 1;
             else
-                EF_U8(0x001f9098u) = 2;
+                g_seeker_tone_wanted = 2;
             g_tactical_panel_mode = 0;
         } else if (kind == 4 || kind == 5) {
             g_tactical_panel_mode = 1;

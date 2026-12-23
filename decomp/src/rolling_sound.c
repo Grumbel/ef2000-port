@@ -8,7 +8,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define KNOTS_PER_MPS 0x188718u     /* double 1 / 0.515 */
-#define SOUND_BANK 0x1f9078u        /* dword, bank whose +0xc record is the loop sample */
 #define VOICE_KIND 0x1f9088u        /* 10 bytes, 3 = rolling loop */
 
 #define UNIT_ON_GROUND 0x18du       /* byte */
@@ -53,11 +52,11 @@ void update_rolling_sound(ef_addr32 unit)
 	if (g_rolling_sound_on == 0) {
 		if ((EF_U8(unit + UNIT_FLAGS) & 0x10u) != 0 || g_rolling_knots <= 10)
 			return;
-		sample = EF_U32(EF_U32(SOUND_BANK) + 0xcu);
+		sample = EF_U32(g_effect_samples + 0xcu);
 		saved_pitch = get_sample_volume(sample);
 		set_sample_volume(sample, (uint16_t)(uint32_t)g_rolling_knots);
 		play_effect_sound(ROLL_LOOP_CONTROL, 0, 1);
-		set_sample_volume(EF_U32(EF_U32(SOUND_BANK) + 0xcu), (uint16_t)saved_pitch);
+		set_sample_volume(EF_U32(g_effect_samples + 0xcu), (uint16_t)saved_pitch);
 		g_rolling_sound_on = 1;
 		return;
 	}
@@ -77,23 +76,16 @@ void update_rolling_sound(ef_addr32 unit)
 	g_rolling_sound_on = 0;
 }
 
-#define VIEW_SAMPLE 0x12b080u        /* dword, sample playing on voice 10 */
-#define VIEW_AUDIBLE 0x12b078u       /* byte, source is audible outside */
-#define SOUND_BANK 0x1f9078u
-#define FLAG_SOUND_1B 0x1f909bu      /* byte, 0 off, 1 started, 2 running */
-#define FLAG_SOUND_D 0x1f9096u       /* byte */
-#define FLAG_SOUND_16 0x1f9094u      /* byte, 0 off, 1/2 at the low/high pitch */
-#define WANT_SOUND_16 0x1f9098u      /* byte, wanted state for sample 0x16 */
 
 #define NO_SAMPLE 0x47u
 #define NO_PITCH 0x2b11u
 #define VIEW_VOICE 10u
 #define SECOND_VOICE 13u
 #define BURNER_SAMPLE 0x41u
-#define SAMPLE_1B 0x1bu
-#define SAMPLE_16 0x16u
+#define LAUNCH_CUE_SAMPLE 0x1bu
+#define SEEKER_SAMPLE 0x16u
 
-#define SAMPLE_RECORD(s) EF_U32(EF_U32(SOUND_BANK) + (uint32_t)(s) * 4u)
+#define SAMPLE_RECORD(s) EF_U32(g_effect_samples + (uint32_t)(s) * 4u)
 
 /* Sound source of a unit: sample code and squared distance. */
 static ef_addr32 view_unit_source(ef_addr32 unit, uint8_t *sample)
@@ -103,13 +95,13 @@ static ef_addr32 view_unit_source(ef_addr32 unit, uint8_t *sample)
 	return unit;
 }
 
-static void view_set_audible_outside(void)
+static void set_view_hears_cockpit(void)
 {
-	EF_U8(VIEW_AUDIBLE) = g_view_external == 0;
+	g_view_hears_cockpit = g_view_external == 0;
 }
 
 /* Advance a one-shot flag: 1 becomes 2, anything else releases. */
-static void view_step_flag(uint32_t flag, uint16_t sample)
+static void advance_tone_state(uint32_t flag, uint16_t sample)
 {
 	if (EF_U8(flag) == 1)
 		EF_U8(flag) = 2;
@@ -119,20 +111,20 @@ static void view_step_flag(uint32_t flag, uint16_t sample)
 	}
 }
 
-/* Move sample 0x16 toward PITCH in steps of STEP; once there, play it. */
+/* Move the seeker tone toward PITCH in steps of STEP; once there, play it. */
 static void slide_seeker_tone(uint16_t pitch, uint16_t step, uint8_t state)
 {
 	ef_addr32 record;
 
-	end_effect_sample(SAMPLE_16);
-	record = SAMPLE_RECORD(SAMPLE_16);
+	end_effect_sample(SEEKER_SAMPLE);
+	record = SAMPLE_RECORD(SEEKER_SAMPLE);
 	if (get_sample_rate(record) != pitch) {
 		add_to_sample_rate(record, step);
-		play_effect_sound(SAMPLE_16, 0, 0);
+		play_effect_sound(SEEKER_SAMPLE, 0, 0);
 		return;
 	}
-	play_effect_sound(SAMPLE_16, 0, 0);
-	EF_U8(FLAG_SOUND_16) = state;
+	play_effect_sound(SEEKER_SAMPLE, 0, 0);
+	g_seeker_tone = state;
 }
 
 /* 0x7ef14, 1944 bytes. Pick the sound source for the current view: the
@@ -160,14 +152,14 @@ void update_view_sound(void)
 	case 0x2b:
 	case 0x3c:
 		unit = view_unit_source(lookup_filtered_indexed_object(EF_FLIGHT_GROUP(g_active_group)->units[g_view_member_index]), &sample);
-		view_set_audible_outside();
+		set_view_hears_cockpit();
 		break;
 	case 0x3b:
 		unit = lookup_filtered_indexed_object(g_watched_unit);
 		if (unit != 0)
 			unit = lookup_filtered_indexed_object(EF_S16(unit + 0x43u));
 		view_unit_source(unit, &sample);
-		view_set_audible_outside();
+		set_view_hears_cockpit();
 		break;
 	case 0x2d:
 	case 0x2e:
@@ -180,12 +172,12 @@ void update_view_sound(void)
 		} else if (g_tactical_cursor_lock != 0 && EF_U16(g_tactical_cursor_lock + 0x1au) == 0)
 			unit = g_tactical_cursor_lock;
 		view_unit_source(unit, &sample);
-		EF_U8(VIEW_AUDIBLE) = 0;
+		g_view_hears_cockpit = 0;
 		break;
 	case 0x3e:
 	case 0x3f:
 		unit = view_unit_source(lookup_filtered_indexed_object(g_view_target_unit), &sample);
-		EF_U8(VIEW_AUDIBLE) = 0;
+		g_view_hears_cockpit = 0;
 		break;
 	case 0x06:
 	case 0x0f:
@@ -194,13 +186,13 @@ void update_view_sound(void)
 		fixed_sample = 1;
 		sample = object_glyph_7fb9c(g_follow_target);
 		g_view_sound_distance = squared_distance_7f7dc(g_follow_target);
-		EF_U8(VIEW_AUDIBLE) = 0;
+		g_view_hears_cockpit = 0;
 		break;
 	case 0x10:
 		fixed_sample = 1;
 		sample = object_glyph_7fb9c(g_follow_target);
 		g_view_sound_distance = 0;
-		EF_U8(VIEW_AUDIBLE) = 0;
+		g_view_hears_cockpit = 0;
 		break;
 	case 0x24:
 		if ((uint16_t)g_view_scene_camera == 0) {
@@ -212,7 +204,7 @@ void update_view_sound(void)
 	default:
 		if (g_aid_active != 1) {
 			unit = view_unit_source(lookup_filtered_indexed_object(g_watched_unit), &sample);
-			view_set_audible_outside();
+			set_view_hears_cockpit();
 			break;
 		}
 		switch (g_aid_subject_kind) {
@@ -222,14 +214,14 @@ void update_view_sound(void)
 		case 6:
 			unit = view_unit_source(g_aid_player, &sample);
 			g_view_sound_distance >>= 2;
-			view_set_audible_outside();
+			set_view_hears_cockpit();
 			break;
 		case 2:
 		case 7:
 			sample = object_glyph_7fb9c(g_aid_weapon);
 			g_view_sound_distance = squared_distance_7f7dc(g_aid_weapon) >> 2;
 			fixed_sample = 1;
-			EF_U8(VIEW_AUDIBLE) = 0;
+			g_view_hears_cockpit = 0;
 			break;
 		}
 		break;
@@ -270,7 +262,7 @@ void update_view_sound(void)
 		g_view_sound_volume_sent = g_view_sound_volume;
 	}
 
-	if (sample != EF_U8(VIEW_SAMPLE)) {
+	if (sample != (uint8_t)g_view_sound_sample) {
 		saved_level = get_sample_volume(SAMPLE_RECORD(sample));
 		set_sample_volume(SAMPLE_RECORD(sample), (uint16_t)g_view_sound_volume);
 		if ((uint32_t)g_view_sound_pitch != NO_PITCH) {
@@ -279,7 +271,7 @@ void update_view_sound(void)
 		}
 		end_sample(VIEW_VOICE);
 		play_view_sample(sample);
-		EF_U32(VIEW_SAMPLE) = sample;
+		g_view_sound_sample = sample;
 		g_view_sound_throttle_sent = 0;
 		set_sample_volume(SAMPLE_RECORD(sample), (uint16_t)(int16_t)saved_level);
 		if ((uint32_t)g_view_sound_pitch != NO_PITCH)
@@ -289,39 +281,39 @@ void update_view_sound(void)
 	if (g_view_sound_volume == 0)
 		g_view_sound_volume = (uint32_t)get_sample_volume(SAMPLE_RECORD(sample));
 
-	if (EF_U8(FLAG_SOUND_D) != 0) {
-		if (EF_U8(FLAG_SOUND_D) == 1)
-			EF_U8(FLAG_SOUND_D) = 2;
+	if (g_gun_sound_state != 0) {
+		if (g_gun_sound_state == 1)
+			g_gun_sound_state = 2;
 		else {
 			end_sample(SECOND_VOICE);
-			EF_U8(FLAG_SOUND_D) = 0;
+			g_gun_sound_state = 0;
 		}
 	}
-	if (EF_U8(FLAG_SOUND_1B) != 0) {
-		if (EF_U8(FLAG_SOUND_1B) == 1 && EF_U8(VIEW_AUDIBLE) != 0)
-			EF_U8(FLAG_SOUND_1B) = 2;
-		else if (EF_U8(FLAG_SOUND_1B) == 2 || EF_U8(VIEW_AUDIBLE) == 0) {
-			end_effect_sample(SAMPLE_1B);
-			EF_U8(FLAG_SOUND_1B) = 0;
+	if (g_launch_cue_state != 0) {
+		if (g_launch_cue_state == 1 && g_view_hears_cockpit != 0)
+			g_launch_cue_state = 2;
+		else if (g_launch_cue_state == 2 || g_view_hears_cockpit == 0) {
+			end_effect_sample(LAUNCH_CUE_SAMPLE);
+			g_launch_cue_state = 0;
 		}
 	}
-	if (EF_U8(FLAG_SOUND_16) != 0)
-		view_step_flag(FLAG_SOUND_16, SAMPLE_16);
+	if (g_seeker_tone != 0)
+		advance_tone_state(ef_guest_address(&g_seeker_tone), SEEKER_SAMPLE);
 
-	if (EF_U8(WANT_SOUND_16) == 0 && EF_U8(FLAG_SOUND_16) == 0)
+	if (g_seeker_tone_wanted == 0 && g_seeker_tone == 0)
 		return;
-	switch (EF_U8(WANT_SOUND_16)) {
+	switch (g_seeker_tone_wanted) {
 	case 0:
-		end_effect_sample(SAMPLE_16);
-		set_sample_rate(SAMPLE_RECORD(SAMPLE_16), 0x5622);
-		EF_U8(FLAG_SOUND_16) = 0;
+		end_effect_sample(SEEKER_SAMPLE);
+		set_sample_rate(SAMPLE_RECORD(SEEKER_SAMPLE), 0x5622);
+		g_seeker_tone = 0;
 		break;
 	case 1:
-		if (EF_U8(FLAG_SOUND_16) != 1)
+		if (g_seeker_tone != 1)
 			slide_seeker_tone(0x5622, (uint16_t)-5000, 1);
 		break;
 	case 2:
-		if (EF_U8(FLAG_SOUND_16) != 2)
+		if (g_seeker_tone != 2)
 			slide_seeker_tone(0xf262, 5000, 2);
 		break;
 	}
@@ -333,8 +325,8 @@ void stop_seeker_tone(void)
 {
     ef_addr32 menu = g_effect_samples;
 
-    EF_U8(0x001f9094u) = 0;
-    EF_U8(0x001f9098u) = 0;
+    g_seeker_tone = 0;
+    g_seeker_tone_wanted = 0;
     if (menu != 0)
         set_sample_rate(EF_U32(menu + 0x58u), 0x5622);
     end_effect_sample(0x16);

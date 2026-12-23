@@ -93,13 +93,13 @@ uint8_t object_glyph_7fb9c(ef_addr32 object)
 void reset_flight_sounds(void)
 {
     EF_U8(0x001f9097u) = 0x0e;
-    EF_U8(0x001f9096u) = 0;
-    EF_U8(0x001f909bu) = 0;
-    EF_U8(0x001f9094u) = 0;
+    g_gun_sound_state = 0;
+    g_launch_cue_state = 0;
+    g_seeker_tone = 0;
     g_unit_warning_latched = 0;
     g_low_value_warning_latched = 0;
     g_rolling_sound_on = 0;
-    EF_U32(0x0012b080u) = 0x47;
+    g_view_sound_sample = 0x47;
     g_rolling_start_played = 1;
     g_rolling_knots = 0;
     g_samples_paused = 0;
