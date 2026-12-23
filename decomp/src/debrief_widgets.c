@@ -91,3 +91,42 @@ void refresh_status_widgets_d550(void)
     activate_widget_a4cb4(EF_U8(w + 0x10u));
     refresh_flagged_object_a4b08(w);
 }
+
+/* Original 0xbc38: fill the named dialog with the strings and numbers of the
+ * 67-byte record `idx` of the table at 0x197668. */
+void fill_record_dialog_bc38(ef_addr32 name, uint8_t idx)
+{
+	uint8_t buf[0x20];
+	ef_addr32 dlg, buffer, child, rec;
+	uint32_t off = (uint32_t)idx * 67u;
+
+	buffer = lookup_id_b3f58((int32_t)(int16_t)take_pool_block_b3db0(0xe10u));
+	draw_iff_to_buffer_c36b4(0x001808a4u, 0u, 0u, 0x3cu, 0x3cu, buffer);
+	dlg = find_named_or_abort_a46cc(name);
+	child = find_widget_checked_a78bc(dlg, 0x001808b0u);
+	set_record_links_ca1c8(child, buffer, 0x3cu, 0x3cu, 0x3cu, 1u, 1u);
+	child = find_widget_checked_a78bc(dlg, 0x001808b8u);
+	rec = g_pilot_records + off;
+	copy_string_9d749(ef_guest_address(buf), rec);
+	guest_fn_9ca57(ef_guest_address(buf), 0x001808c0u);
+	guest_fn_9ca57(ef_guest_address(buf), g_pilot_records + off + 0xcu);
+	show_widget_a7588(child, ef_guest_address(buf));
+	child = find_widget_checked_a78bc(dlg, 0x001808c4u);
+	show_widget_a7588(child, g_pilot_records + off + 0x18u);
+	child = find_widget_checked_a78bc(dlg, 0x001808d0u);
+	guest_fn_a4342_va(ef_guest_address(buf), 0x00180608u,
+	                  (uint32_t)(int32_t)EF_S16(g_pilot_records + off + 0x3du));
+	show_widget_a7588(child, ef_guest_address(buf));
+	child = find_widget_checked_a78bc(dlg, 0x001808d8u);
+	guest_fn_a4342_va(ef_guest_address(buf), 0x00180608u,
+	                  (uint32_t)(int32_t)EF_S16(g_pilot_records + off + 0x35u));
+	show_widget_a7588(child, ef_guest_address(buf));
+	child = find_widget_checked_a78bc(dlg, 0x001808e4u);
+	guest_fn_a4342_va(ef_guest_address(buf), 0x00180608u,
+	                  (uint32_t)(int32_t)EF_S16(g_pilot_records + off + 0x37u));
+	show_widget_a7588(child, ef_guest_address(buf));
+	child = find_widget_checked_a78bc(dlg, 0x001808ecu);
+	guest_fn_a4342_va(ef_guest_address(buf), 0x00180608u,
+	                  (uint32_t)(int32_t)EF_S16(g_pilot_records + off + 0x39u));
+	show_widget_a7588(child, ef_guest_address(buf));
+}

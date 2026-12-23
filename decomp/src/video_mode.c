@@ -253,3 +253,73 @@ uint32_t set_and_check_video_mode_fe710(uint32_t mode)
 #endif
     return ((out[0] - mode) & 0xffu) == 0u ? 1u : 0u;
 }
+
+/* Original 0x76370 (688 bytes). Palette fade/tint update for the current
+ * screen mode (byte 0x12db9e); returns the blend factor (nominally 25). */
+int32_t update_screen_palette_76370(uint32_t xIndex, uint32_t yIndex)
+{
+    int32_t a = EF_S32(0x00142e06u + ((xIndex & 0xffffu) >> 3) * 2u) >> 31;
+    int32_t b = EF_S32(0x00142e06u + ((yIndex & 0xffffu) >> 3) * 2u) >> 31;
+    int32_t factor = (int32_t)((int16_t)a * (int32_t)(int16_t)b) / 0x19 + 0x19;
+    uint8_t mode, slot;
+
+    if (EF_U8(0x001f88eau) != g_view_mode)
+        g_vision_tint_changed = 1u;
+    if ((int16_t)factor != EF_S16(0x0012855cu) || g_vision_tint_changed != 0u) {
+        EF_U16(0x0012855cu) = (uint16_t)factor;
+        EF_U16(0x001f88eau) = (uint16_t)g_view_mode;
+    }
+    blend_palette_757bc((int16_t)factor, 0x001f74e0u, 0x001f71e0u, 0x001f74e0u, 0x100u, 0u);
+    if (g_palette_flash_level != 0u) {
+        blend_palette_758c0(g_palette_flash_level, 0x001f74e0u, 0x001f74e0u, 0x3fu, 0x3fu, 0x3fu);
+        g_palette_flash_level = (uint8_t)(g_palette_flash_level + 1u);
+        if (g_palette_flash_level > 0x32u)
+            g_palette_flash_level = 0u;
+    }
+    mode = g_view_mode;
+    if (mode == 0x0cu || (mode >= 0x12u && mode <= 0x16u) || mode == 0x1bu || mode == 0x20u ||
+        mode == 0x29u || mode == 0x30u || mode == 0x35u || mode == 0x36u || mode == 0x46u ||
+        mode == 0x47u) {
+        slot = g_vision_fade_mode;
+        if (slot == 1u) {
+            claim_ui_slot_801e4(0x41, 1u, 0u);
+            blend_palette_758c0((uint16_t)g_vision_fade[1], 0x001f74e0u,
+                                0x001f74e0u, 0x3fu, 0u, 0u);
+        } else if (slot == 2u) {
+            claim_ui_slot_801e4(0x41, 1u, 0u);
+            blend_palette_758c0((uint16_t)g_vision_fade[0], 0x001f74e0u,
+                                0x001f74e0u, 0u, 0u, 0u);
+        }
+    }
+    mode = g_view_mode;
+    if (mode == 0x10u || mode == 0x21u) {
+        if (g_alternate_palette_active == 0u) {
+            apply_palette_d663c(0x00425190u);
+            g_alternate_palette_active = 1u;
+        }
+        return factor;
+    }
+    if ((g_campaign_render_flags & 0x80u) != 0u && g_map_grid_shown != 0u &&
+        g_scene_transition_flags == 0u &&
+        (mode == 0x12u || mode == 0x0cu || mode == 0x13u || mode == 0x14u || mode == 0x36u ||
+         mode == 0x15u || mode == 0x16u || mode == 0x29u || mode == 0x18u)) {
+        if (g_alternate_palette_active == 0u) {
+            apply_palette_d663c(0x00425190u);
+            g_alternate_palette_active = 1u;
+        }
+        return factor;
+    }
+    if (g_vision_tint_changed != 0u) {
+        fade_palette_76948();
+        apply_palette_d663c(0x001f74e0u);
+        g_vision_tint_changed = 0u;
+        g_alternate_palette_active = 0u;
+        return factor;
+    }
+    if (g_alternate_palette_active != 0u) {
+        apply_palette_d663c(0x001f74e0u);
+        g_vision_tint_changed = 0u;
+        g_alternate_palette_active = 0u;
+    }
+    return factor;
+}

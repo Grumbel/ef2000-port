@@ -274,3 +274,117 @@ void update_pointer_acfb8(ef_addr32 pt)
 	g_gui_drag_dx = (uint16_t)(x - g_gui_drag_start_x);
 	g_gui_drag_dy = (uint16_t)(y - (uint16_t)g_gui_drag_start_y);
 }
+
+/* Original 0xacbe4 (980 bytes). Pointer hit test: poll the pointer device
+ * (0xac854), store the position/button state in RESULT (+0x18..+0x1e), then
+ * either keep the captured target at RESULT+0x45/0x49 (when its button bit is
+ * held) or search the widget table at 0x41eda8 from the top for the first
+ * enabled widget under the pointer (corner 3x3 excluded) and, inside it, for
+ * the child (list head at +0x91, next at +0x21) under the pointer. */
+void hit_test_pointer_acbe4(ef_addr32 result)
+{
+    int16_t px, py;
+    uint8_t hitWidget = 0u;
+    uint8_t hitInner = 0u;
+    int16_t i;
+    ef_addr32 obj = 0u;
+    ef_addr32 child;
+    int32_t slot;
+
+    poll_pointer_device_ac854();
+    px = g_ui_cursor_x;
+    py = g_ui_cursor_y;
+    EF_U16(result + 0x18u) = (uint16_t)px;
+    EF_U16(result + 0x1au) = (uint16_t)py;
+    EF_U8(result + 0x1cu) = EF_U8(0x0041f2f1u);
+    EF_U8(result + 0x1eu) = (uint8_t)((EF_U8(result + 0x1eu) & 0xfeu) | (EF_U8(0x0041f2f2u) != 0u));
+    EF_U8(result + 0x1eu) = (uint8_t)((EF_U8(result + 0x1eu) & 0xfdu) |
+                                      ((EF_U8(0x0041f2f0u) != 0u) << 1));
+    EF_U8(result + 0x1eu) = (uint8_t)((EF_U8(result + 0x1eu) & 0xfbu) |
+                                      ((EF_U8(0x0041f2f3u) != 0u) << 2));
+    if (EF_U32(result + 0x49u) != 0u && (EF_U8(result + 0x1eu) & 1u) != 0u) {
+        EF_U16(result) = EF_U16(result + 0x4du);
+        EF_U32(result + 4u) = EF_U32(result + 0x45u);
+        EF_U16(result + 0xcu) = EF_U16(result + 0x4fu);
+        EF_U32(result + 0x10u) = EF_U32(result + 0x49u);
+        goto done;
+    }
+    for (i = (int16_t)(g_gui_windows_counted - 1u); i >= 0 && hitWidget == 0u; i--) {
+        uint16_t id = EF_U16(0x0041eda8u + (uint32_t)(int32_t)i * 2u);
+        int32_t x, y, w, h;
+
+        if (id == 0u)
+            continue;
+        obj = EF_U32(0x0041edfcu + (uint32_t)id * 4u);
+        if ((EF_U8(obj + 0x3bu) & 4u) == 0u)
+            continue;
+        if (EF_U8(obj + 0xc1u) < EF_U8(0x0041f2e0u))
+            continue;
+        x = EF_S16(obj + 0x41u);
+        y = EF_S16(obj + 0x43u);
+        w = EF_S16(obj + 0x45u);
+        h = EF_S16(obj + 0x47u);
+        if (px < x || x + w <= px || py < y || y + h <= py)
+            continue;
+        if (!(px >= x + 3 || py >= y + 3))
+            continue;
+        hitWidget = 1u;
+        EF_U32(result + 4u) = obj;
+        EF_U16(result) = id;
+        {
+            int32_t e = EF_S16(obj + 0x71u), g = EF_S16(obj + 0x73u);
+            int32_t f = EF_S16(obj + 0x75u), hh = EF_S16(obj + 0x77u);
+
+            if (px < x + e || px >= x + e + f)
+                continue;
+            if (py < y + g || py >= y + g + hh)
+                continue;
+            hitInner = 1u;
+        }
+    }
+    if (hitWidget == 0u) {
+        EF_U16(result) = 0u;
+        EF_U32(result + 4u) = 0u;
+        EF_U16(result + 0xcu) = 0u;
+        EF_U32(result + 0x10u) = 0u;
+        goto done;
+    }
+    EF_U16(result + 0xcu) = 0u;
+    EF_U32(result + 0x10u) = 0u;
+    slot = 1;
+    child = EF_U32(obj + 0x91u);
+    while (child != 0u) {
+        int32_t cx = EF_S16(child);
+        int32_t cy = EF_S16(child + 2u);
+        int32_t cw = EF_U16(child + 4u);
+        int32_t ch = EF_U16(child + 6u);
+        int32_t ox = EF_S16(obj + 0x41u);
+        int32_t oy = EF_S16(obj + 0x43u);
+        int32_t lo, top;
+
+        if ((EF_U8(child + 0x1du) & 0x40u) == 0u) {
+            if ((EF_U8(child + 0x8cu) & 0x1fu) != 0u) {
+                lo = ox + cx;
+                top = oy + cy;
+                if (px >= lo && px < lo + cw && py >= top && py < top + ch) {
+                    EF_U32(result + 0x10u) = child;
+                    EF_U16(result + 0xcu) = (uint16_t)slot;
+                    break;
+                }
+            } else if (hitInner != 0u) {
+                lo = EF_S16(obj + 0x71u) + ox - EF_S16(obj + 0x69u) + cx;
+                top = EF_S16(obj + 0x73u) + oy - EF_S16(obj + 0x6bu) + cy;
+                if (lo <= px && lo + cw > px && top <= py && top + ch > py) {
+                    EF_U32(result + 0x10u) = child;
+                    EF_U16(result + 0xcu) = (uint16_t)slot;
+                    break;
+                }
+            }
+        }
+        child = EF_U32(child + 0x21u);
+        slot++;
+    }
+done:
+    g_pointer_x = (uint16_t)px;
+    g_pointer_y = (uint16_t)py;
+}

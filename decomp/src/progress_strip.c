@@ -34,3 +34,107 @@ void save_and_draw_strip_98b68(uint32_t x, uint32_t y)
     g_progress_strip_y = (uint16_t)y;
     blit_transparent_cd957(0u, 0x1eu, 0x23u, (uint16_t)y, (uint16_t)x, 0x0040c958u);
 }
+
+/* Original 0x98658 (1126 bytes). Draw the loading/progress panel: AL selects the
+ * low-resolution (0) or high-resolution (nonzero) layout.  Restores the strip
+ * saved by 0x98ac0, prints the message at 0x12dda0, draws a rectangular
+ * frame through the record at 0x4208e4..0x4208ec, fills the percentage bar
+ * from 0x40c11c, prints the percentage and saves the strips; at 100% the
+ * strip rows are copied back and the saved positions invalidated. */
+void draw_progress_panel_98658(uint8_t highRes)
+{
+    char buf[0x50];
+    ef_addr32 text = ef_guest_address(buf);
+    int32_t percent;
+    int32_t length;
+    int32_t filled;
+    uint32_t textX, textY;
+
+    restore_strip_98ac0(highRes);
+    guest_sprintf_a4342(text, 0x0018ad88u, EF_U32(0x0012dda0u));
+    length = (int32_t)guest_string_length(EF_U32(0x0012dda0u));
+    if (highRes == 0u) {
+        draw_glyph_string_eb008(0xfu, (uint32_t)(0x140 - (length * 4 + length)) >> 1, 0xa5u, text);
+        filled = (int32_t)((uint32_t)g_transfer_percent * 0xdau) / 100;
+        put_screen_rows_eb050(0xfu, 0xa0u, 0x23u, 0x1eu, 0x0040c124u);
+        g_line_request.x0 = 0xfu;
+        g_line_request.color = 7u;
+        g_line_request.y0 = 0xa0u;
+        g_line_request.x1 = 0x32u;
+        g_line_request.y1 = 0xa0u;
+        forward_record_cf78c();
+        g_line_request.x0 = 0x32u;
+        g_line_request.x1 = 0x32u;
+        g_line_request.color = 7u;
+        g_line_request.y0 = 0xa0u;
+        g_line_request.y1 = 0xbeu;
+        forward_record_cf78c();
+        g_line_request.x0 = 0x32u;
+        g_line_request.color = 7u;
+        g_line_request.y0 = 0xbeu;
+        g_line_request.x1 = 0xfu;
+        g_line_request.y1 = 0xbeu;
+        forward_record_cf78c();
+        g_line_request.x0 = 0xfu;
+        g_line_request.x1 = 0xfu;
+        g_line_request.color = 7u;
+        g_line_request.y0 = 0xbeu;
+        g_line_request.y1 = 0xa0u;
+        forward_record_cf78c();
+        fill_rect_ceccc(7u, 0x32, 0xae, filled + 0x32, 0xaf);
+        filled += 0x32;
+        save_and_draw_strip_98b68((uint32_t)(int32_t)(int16_t)filled, 0xa0u);
+        textY = 0xadu;
+        textX = 0u;
+    } else {
+        draw_glyph_string_eb008(0xfu, (uint32_t)(0x280 - (length * 4 + length)) >> 1, 0x16du, text);
+        filled = (int32_t)((uint32_t)g_transfer_percent * 0x1b6u) / 100;
+        put_screen_rows_eb050(0x41u, 0x168u, 0x23u, 0x1eu, 0x0040c124u);
+        g_line_request.x1 = 0x64u;
+        g_line_request.color = 7u;
+        g_line_request.x0 = 0x41u;
+        g_line_request.y0 = 0x168u;
+        g_line_request.y1 = 0x168u;
+        forward_record_cf78c();
+        g_line_request.x0 = 0x64u;
+        g_line_request.x1 = 0x64u;
+        g_line_request.color = 7u;
+        g_line_request.y0 = 0x168u;
+        g_line_request.y1 = 0x186u;
+        forward_record_cf78c();
+        g_line_request.x1 = 0x64u;
+        g_line_request.color = 7u;
+        g_line_request.x0 = 0x41u;
+        g_line_request.y0 = 0x186u;
+        g_line_request.y1 = 0x186u;
+        forward_record_cf78c();
+        g_line_request.color = 7u;
+        g_line_request.x0 = 0x41u;
+        g_line_request.y0 = 0x168u;
+        g_line_request.x1 = 0x41u;
+        g_line_request.y1 = 0x186u;
+        forward_record_cf78c();
+        fill_rect_ceccc(7u, 0x64, 0x176, filled + 0x64, 0x177);
+        filled += 0x64;
+        save_and_draw_strip_98b68((uint32_t)(int32_t)(int16_t)filled, 0x168u);
+        textY = 0x175u;
+        textX = 1u;
+    }
+    guest_sprintf_a4342(text, 0x0018ad8cu, (uint32_t)g_transfer_percent);
+    percent = g_transfer_percent;
+    if (percent < 10)
+        draw_glyph_string_eb008(0xfu, textX ? 0x4du : 0x1bu, textY, text);
+    else if (percent < 100)
+        draw_glyph_string_eb008(0xfu, textX ? 0x4au : 0x18u, textY, text);
+    else
+        draw_glyph_string_eb008(0xfu, textX ? 0x47u : 0x15u, textY, text);
+    toggle_page_dc250();
+    if (g_transfer_percent == 100) {
+        if (textX)
+            put_screen_rows_eb050(0x41u, 0x168u, 0x1fcu, 0x1eu, 0x00408590u);
+        else
+            put_screen_rows_eb050(0xfu, 0xa0u, 0xfdu, 0x1eu, 0x00408590u);
+        g_progress_strip_y = 0xffffu;
+        g_progress_strip_x = 0xffffu;
+    }
+}

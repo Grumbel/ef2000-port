@@ -423,3 +423,46 @@ uint32_t page_point_distance_cfa9c(uint32_t id, uint32_t xa, uint32_t ya, uint32
     den = (int32_t)EF_U32(e + 0x2au) >> 16;
     return abs_a28f2(num / den);
 }
+
+/* Original 0xa1ec8 (405 bytes): read one record from the stream at 0xa1afc into
+ * the structure at 0x417174 (table 0x41717c gives the byte counts).  When the
+ * stored name hash or either count differs the stream is skipped instead. */
+void load_record_a1ec8(void)
+{
+	uint8_t buf[0x80];
+	uint8_t tmp[0x2b];
+	uint8_t hdr[0x10];
+	uint32_t p;
+	uint32_t rec;
+	uint32_t cur;
+	int16_t i;
+	uint8_t b;
+
+	read_checked_a1afc((uint32_t)(uintptr_t)hdr, 0xd);
+	rec = g_active_page_record_data;
+	p = g_active_page_point_data;
+	if (name_hash_ebfd0(EF_U32(0x00411080u + (uint32_t)EF_U16(rec) * 4u)) != *(uint32_t *)hdr ||
+	    EF_U8(p) != hdr[4] || EF_U8(p + 1u) != hdr[5]) {
+		for (i = 0; i < (int16_t)hdr[5]; i++)
+			read_checked_a1afc((uint32_t)(uintptr_t)tmp, 0x2b);
+		read_checked_a1afc((uint32_t)(uintptr_t)buf, EF_U8(g_active_page_point_data));
+		return;
+	}
+	b = hdr[6];
+	EF_U8(rec + 0xau) = (uint8_t)((((EF_U8(rec + 0xau) & 0xf0u) | (b & 0xfu)) & 0xefu) | (b & 0x10u));
+	EF_U16(rec + 2u) = *(uint16_t *)(hdr + 7);
+	EF_U16(rec + 4u) = *(uint16_t *)(hdr + 9);
+	EF_U16(rec + 6u) = *(uint16_t *)(hdr + 11);
+	cur = rec + 0xbu;
+	for (i = 0; i < (int16_t)EF_U8(g_active_page_point_data + 1u); i++) {
+		uint32_t e = cur + (uint32_t)((int32_t)i * 0x1d);
+		read_checked_a1afc((uint32_t)(uintptr_t)tmp, 0x2b);
+		memcpy_dc832(e + 0x14u, ef_guest_address(tmp), 8);
+		EF_U8(e + 0x1cu) = tmp[8];
+		memcpy_dc832(e + 2u, ef_guest_address(tmp + 0x19), 0x10);
+		EF_U16(e + 0x12u) = *(uint16_t *)(tmp + 0x29);
+		EF_U16(e) = (uint16_t)load_shape_de864(ef_guest_address(tmp + 9));
+	}
+	p = g_active_page_point_data;
+	read_checked_a1afc(g_active_page_record_data + 0xbu + (uint32_t)EF_U8(p + 1u) * 0x1du, EF_U8(p));
+}

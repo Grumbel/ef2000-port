@@ -4664,7 +4664,7 @@ void write_planar_image_d1afc(void);
 uint32_t guest_fn_10d63b(void); /* 0x10d63b: segment limit based size, EAX */
 uint32_t align_block_size_10d94f(uint32_t *size);
 
-/* game_helpers130.c */
+/* Displays, cameras, targets and campaign nodes */
 void init_sub_records_b4fb4(ef_addr32 obj, ef_addr32 tmpl);
 void dump_area_list_b31f0(ef_addr32 list_holder, uint32_t handle);
 uint32_t position_in_box_bfb88(ef_addr32 obj, ef_addr32 b, ef_addr32 head);

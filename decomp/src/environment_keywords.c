@@ -370,3 +370,35 @@ void env_load_craters_daef4(void)
     g_crater_ring = link_crater_ring(g_crater_records, g_crater_count);
     g_crater_slot_ring = link_crater_ring(g_crater_slots, g_crater_slot_count);
 }
+
+/* 0xdb32c, 244 bytes. Parse one text line of the parameter file at the cursor 0x425af8 (split at LF/NUL; as in the 15 sibling readers the byte before the terminator is cleared too): scan a word plus three integers, append a suffix string, store the word value at 0x425bb8, then rotate a point by the two angles (the integers scaled from degrees by 1/360 of a full turn, 16-bit) and store the resulting words at 0x425bb2, 0x425bb4 and 0x425bb0. */
+void parse_angle_line_db32c(void)
+{
+    char text[0x14];
+    int16_t pt[2];
+    int32_t a18;
+    int32_t a1c;
+    int32_t a20;
+    ef_addr32 start = g_env_script_cursor;
+    ef_addr32 end = start;
+    int16_t saved;
+
+    while (EF_U8(end) != 0u && EF_U8(end) != 10u)
+        ++end;
+    EF_U8(end) = 0u;
+    ++end;
+    EF_U8(end - 2u) = 0u;
+    g_env_script_cursor = end;
+    sscanf_df26f(0u, 0u, 0u, 0u, start, 0x00190328u, (uint32_t)(uintptr_t)text, (uint32_t)(uintptr_t)&a20,
+                 (uint32_t)(uintptr_t)&a1c, (uint32_t)(uintptr_t)&a18);
+    strcat_9ca57(ef_guest_address(text), 0x00190324u);
+    g_heavenly_shape = load_shape_de864(ef_guest_address(text));
+    load_sincos_dc7bc((uint32_t)((int32_t)((uint32_t)a18 << 16) / 0x168) & 0xffffu);
+    rotate_point_dc7e4(ef_guest_address(pt), (int16_t)a20, 0);
+    load_sincos_dc7bc((uint32_t)((int32_t)((uint32_t)a1c << 16) / 0x168) & 0xffffu);
+    saved = pt[1];
+    rotate_point_dc7e4(ef_guest_address(pt), 0, pt[0]);
+    EF_U16(0x425bb2u) = (uint16_t)pt[0];
+    g_heavenly_value2 = (uint16_t)saved;
+    g_heavenly_value3 = (uint16_t)pt[1];
+}
