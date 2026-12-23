@@ -15,7 +15,8 @@ difference in the reviewed output/preserved registers, ESP cleanup, RAM
 (outside dead stack), port writes or DOS calls is a failure.
 
 ``--state`` replaces the initial image by the RAM of a captured game, so that
-functions find real objects.
+functions find real objects.  ``--vary`` gives chosen globals another value in
+each scenario, so that functions without arguments leave the captured path.
 
 Like func_differential this is an ABI/RAM oracle, not a proof.
 """
@@ -148,7 +149,20 @@ def _pooled_arena(rng, plausible, seed):
     return _STATE[key]
 
 
-def _init(executable, payload, patches, state=None):
+def _read_vary(path):
+    """Lines of ``ADDRESS FORMAT VALUE...``, FORMAT a struct code such as d or B."""
+    rows = []
+    for line in open(path):
+        fields = line.split('#')[0].split()
+        if fields:
+            convert = float if fields[1] in 'fd' else lambda text: int(text, 0)
+            rows.append((int(fields[0], 0),
+                         [struct.pack('<' + fields[1], convert(v)) for v in fields[2:]]))
+    return rows
+
+
+def _init(executable, payload, patches, state=None, vary=None):
+    _STATE['vary'] = _read_vary(vary) if vary else []
     original = fd.load_image(executable=Path(executable) if executable else None,
                              payload_path=Path(payload) if payload else None)
     patched, _ = fd.apply_patches(original, [Path(p) for p in patches], GUEST)
@@ -324,6 +338,8 @@ class Machine:
         cpu = self.cpu
         cpu.context_restore(self.context)
         self.write(ARENA, arena)
+        for address, data in registers.get('pokes', ()):
+            self.write(address, data)
         self.write(STACK, struct.pack(f'<{len(args) + 1}I', SENTINEL, *args))
         for name in fd.INITIAL_REGS:
             cpu.reg_write(getattr(x86, 'UC_X86_REG_' + name.upper()), registers[name])
@@ -516,6 +532,8 @@ def _run(job):
                 args[slot:slot + 2] = struct.unpack('<II', struct.pack('<d', _double(rng)))
         if x87_inputs:
             regs['x87_input'] = b''.join(_extended(_double(rng)) for _ in x87_inputs)
+        if _STATE['vary']:
+            regs['pokes'] = [(at, rng.choice(values)) for at, values in _STATE['vary']]
         scenario = (signature, regs, args, arena)
         failing = index % 4 == 1
         services, patched_services = Services(failing), Services(failing)
@@ -562,6 +580,8 @@ def main():
     parser.add_argument('--patch', action='append', required=True)
     parser.add_argument('--state', help='EFCAP001 capture whose guest RAM replaces the initial '
                         'image, so that game objects exist')
+    parser.add_argument('--vary', help='file of globals to change per scenario: '
+                                       'address, struct format, values to choose from')
     parser.add_argument('--addresses', required=True,
                         help='file with one hex address per line')
     parser.add_argument('--cases', type=int, default=40)
@@ -578,7 +598,7 @@ def main():
              args.signatures, args.functions) for a in addresses]
     counts = {}
     with ProcessPoolExecutor(args.jobs, initializer=_init,
-                             initargs=(args.executable, args.payload, args.patch, args.state)) as pool, \
+                             initargs=(args.executable, args.payload, args.patch, args.state, args.vary)) as pool, \
             open(args.output, 'w') as out:
         for address, status, detail, ran, skipped in pool.map(_run, jobs, chunksize=4):
             counts[status] = counts.get(status, 0) + 1
