@@ -138,7 +138,7 @@ void toggle_view_state_a9d48(void)
         save_table_a7e4c();
         save_table_418e38();
         if (g_data_on_cd != 0)
-            mouse_request_de4b0();
+            cd_stop_audio();
     } else {
         g_script_current_instruction = EF_U32(0x004195bcu);
         g_current_menu_strip = EF_U32(0x004195b8u);
@@ -152,7 +152,7 @@ void toggle_view_state_a9d48(void)
         if (EF_U8(0x00137208u) != 0) {
             g_script_current_instruction = EF_U32(g_script_current_instruction + 1u);
             EF_U8(0x00137208u) = 0;
-            apply_request_f41c4();
+            resume_cd_music();
         }
     }
     g_parser_state_137200 = 0;

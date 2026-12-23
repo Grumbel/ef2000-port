@@ -204,7 +204,7 @@ original's no-device branch would. The probe now executes recovered
   it does not preseed the timer guard, and it does not claim to exercise
   TACTCOM's preceding file/options phase or a complete game main startup.
   Another opt-in mode, `--probe-x32-tactcom-timer`, enters the real recovered
-  `start_timer_service_e28e8` and `init_module_d6dc4` C bodies from that
+  `start_timer_service_e28e8` and `start_sound_library` C bodies from that
   same cold state. It confirms the original one-time guard write
   (`0x15f751 = 1`) and stops at the first unimplemented external sound
   initialization call `0x101c54`, before the module-ready flag at
@@ -217,7 +217,7 @@ original's no-device branch would. The probe now executes recovered
   `0x101a90`, `0x103d80`, `0x104580` and `0x104908` issue sixteen exactly
   checked inert code/data memory-lock requests, clear the AIL trace flags,
   and pass all nineteen default values through previously verified
-  `exchange_slot_1041e4`. The next strict stop is `0x110fd4`, whose
+  `AIL_API_set_preference`. The next strict stop is `0x110fd4`, whose
   original instructions begin interrupt-sensitive initialization (`CLI`).
   No DOS interrupt or sound device is initialized by this probe.
   The further opt-in `--probe-x32-tactcom-ail-irq` runs the recovered
@@ -238,7 +238,7 @@ original's no-device branch would. The probe now executes recovered
   offset into `0x17d7a4`, `0x17d7a8`, `0x17d7aa` respectively, makes one inert
   IRQ 8 vector installation request (`AX=2506h`, original handler `0x110de6`),
   and writes state `2` at `0x17d6a0`. It stops at `0x1110ab` before the
-  `trace_call_1021f4` timer callback registration (`slot offset 0x3c`, callback
+  `AIL_set_timer_period` timer callback registration (`slot offset 0x3c`, callback
   `0xd68d`). Note that `0x17d6a0` is also **slot 15** in the first
   16-dword table previously cleared at `0x17d664`, so that slot is now `2`
   while the other 63 table entries remain zero. Neither a real vector nor
@@ -257,7 +257,7 @@ original's no-device branch would. The probe now executes recovered
   register a working callback or audio driver. The earlier stop modes retain
   their stricter bounds; guest differential tests remain pending.
   An independent `--probe-x32-tactcom-ail-module` mode continues through
-  the already recovered source-C `register_stack_ranges_d6df0` and the
+  the already recovered source-C `lock_sample_callbacks` and the
   original module's `push_handler_9c3cf` cleanup registration, followed by
   two more code/data locks in `start_timer_service_e28e8`. All four lock
   requests are validated against the exact original exclusive-end ranges
@@ -266,14 +266,14 @@ original's no-device branch would. The probe now executes recovered
   Execution stops in the no-debug AIL wrapper at `0x111365`, before the
   timer slot for `0xe28c4` is allocated; there is no working host timer.
   The further independent `--probe-x32-tactcom-ail-slot` mode runs recovered
-  source-C `claim_table_slot_111365` after the virtual IRQ initializer has
+  source-C `AIL_API_register_timer` after the virtual IRQ initializer has
   returned. The first free table entry at `0x17d664` changes from 0 to
   state 1, its paired callback at `0x17d624` becomes `0xe28c4`, and the
   original handle at `0x15f74c` becomes offset 0. The existing IRQ slot
   15 stays at state 2 with period `0xd68d`. This mode stops at `0x1114f7`
   before programming the new interval; it does not start a host timer.
   The subsequent `--probe-x32-tactcom-ail-rate` mode follows already
-  recovered `set_rate_1114f7`, `set_table_slot_value_1114c7` and
+  recovered `AIL_API_set_timer_frequency`, `AIL_API_set_timer_period` and
   `timer_reprogram_110f6f`. The requested rate `0x32` selects period
   `1000000 / 50 = 20000`, which replaces `0xd68d` as the cached minimum;
   `scale_110f3c` converts it to channel-zero reload `0x5d3a` (23866).
@@ -282,7 +282,7 @@ original's no-device branch would. The probe now executes recovered
   callback `0xe28e0`. The new stop is at `0x11141f`, before the original
   timer slot changes from state 1 to 2; earlier stops remain intact.
   A distinct `--probe-x32-tactcom-ail-start` continuation executes recovered
-  `table_slot_1_to_2_11141f` (including the software critical-section
+  `AIL_API_start_timer` (including the software critical-section
   bracket) and observes slot zero change to state 2. The first TACTCOM
   timer-service initializer then returns to the call site at `0x8b4c9`,
   where this mode stops strictly before any later hardware dispatch. It
@@ -393,7 +393,7 @@ The verified OpenWatcom OMF replacements are
 `store_runtime_control_word`, `initialize_mode_limits`,
 `copy_active_buffer_pointer`, `set_control_mode_a`, `set_control_mode_b`,
 `set_control_mode_c`, `resolve_link_pointer`, `refresh_link_pointer`,
-`exchange_slot_1041e4`, `strip_cr_inplace` and `find_last_char`.
+`AIL_API_set_preference`, `strip_cr_inplace` and `find_last_char`.
 Their isolated differentials and deterministic guest replays pass. The encoder uses two flag-neutral nops to
 retain the original instruction count; its only isolated memory difference
 is the 8-byte callee stack scratch below incoming ESP. Replay determinism

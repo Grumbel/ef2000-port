@@ -44,7 +44,7 @@ void ef_native_audio_install(ef_addr32 driver)
     for (unsigned i = 0; i < EF_AUDIO_CHANNELS; ++i) {
         ef_addr32 sample = samples + i * 0x894u;
         EF_U32(sample) = driver;
-        set_state_1_106634(sample);
+        AIL_API_release_sample_handle(sample);
     }
 }
 
@@ -54,7 +54,7 @@ void ef_native_audio_mix(ef_addr32 driver, int16_t output[EF_AUDIO_SAMPLES])
     memset(buffer, 0, EF_AUDIO_SAMPLES * sizeof(*buffer));
     for (unsigned i = 0; i < EF_AUDIO_CHANNELS; ++i) {
         ef_addr32 sample = EF_U32(driver + 0x5cu) + i * 0x894u;
-        if (get_state_106708(sample) == 4u)
+        if (AIL_API_sample_status(sample) == 4u)
             mix_digital_sample_1177f4(sample);
     }
     for (unsigned i = 0; i < EF_AUDIO_SAMPLES; ++i) {

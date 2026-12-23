@@ -30,23 +30,23 @@ static void test_digital_audio(void)
     EF_U8(data + 2) = 255;
     ef_native_audio_install(driver);
     ef_addr32 sample = EF_U32(driver + 0x5cu);
-    reset_stream_block_106644(sample);
-    set_range_106718(sample, data, 3);
-    set_field_10677c(sample, EF_AUDIO_RATE);
-    set_field_10679c(sample, 127);
-    set_field_10682c(sample, 2);
+    AIL_API_init_sample(sample);
+    AIL_API_set_sample_address(sample, data, 3);
+    AIL_API_set_sample_playback_rate(sample, EF_AUDIO_RATE);
+    AIL_API_set_sample_volume(sample, 127);
+    AIL_API_set_sample_loop_count(sample, 2);
     EF_U32(sample + 4) = 4;
     ef_native_audio_mix(driver, block);
     for (unsigned i = 0; i < EF_AUDIO_SAMPLES; ++i)
         assert(block[i] == (i < 12 ? wave[i / 2 % 3] : 0));
-    assert(get_state_106708(sample) == 2);
+    assert(AIL_API_sample_status(sample) == 2);
 
     /* A paused loop holds its position. Half speed duplicates each frame. */
-    reset_stream_block_106644(sample);
-    set_range_106718(sample, data, 3);
-    set_field_10677c(sample, EF_AUDIO_RATE / 2);
-    set_field_10679c(sample, 127);
-    set_field_10682c(sample, 0);
+    AIL_API_init_sample(sample);
+    AIL_API_set_sample_address(sample, data, 3);
+    AIL_API_set_sample_playback_rate(sample, EF_AUDIO_RATE / 2);
+    AIL_API_set_sample_volume(sample, 127);
+    AIL_API_set_sample_loop_count(sample, 0);
     EF_U32(sample + 4) = 8;
     ef_native_audio_mix(driver, block);
     assert(EF_U32(sample + 0x18u) == 0);
@@ -56,8 +56,8 @@ static void test_digital_audio(void)
     ef_native_audio_mix(driver, block);
     for (unsigned i = 0; i < EF_AUDIO_SAMPLES; ++i)
         assert(block[i] == wave[i / 4 % 3]);
-    assert(get_state_106708(sample) == 4);
-    set_and_notify_106988(driver, 0);
+    assert(AIL_API_sample_status(sample) == 4);
+    AIL_API_set_digital_master_volume(driver, 0);
     ef_native_audio_mix(driver, block);
     for (unsigned i = 0; i < EF_AUDIO_SAMPLES; ++i)
         assert(block[i] == 0);

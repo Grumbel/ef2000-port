@@ -130,7 +130,7 @@ static uint32_t read_display_io_base(void);
 
 /* 0x1112ed. Discover the display I/O base through the extender probe,
  * then wait for the requested number of complete retrace intervals. */
-uint32_t wait_display_retrace_1112ed(uint32_t count)
+uint32_t AIL_API_delay(uint32_t count)
 {
     uint32_t base = read_display_io_base();
     uint32_t port = base + 6u;
@@ -186,7 +186,7 @@ static void clear_ail_direction(void);
 
 /* 0x11124c. Marshal the optional word registers and call the driver
  * through the X-32 real-mode bridge. DX returns in the bridge frame. */
-int32_t call_ail_driver_11124c(uint32_t initial_si, uint32_t initial_dx,
+int32_t AIL_API_call_driver(uint32_t initial_si, uint32_t initial_dx,
                              ef_addr32 driver, uint32_t command,
                              ef_addr32 input, ef_addr32 output)
 {

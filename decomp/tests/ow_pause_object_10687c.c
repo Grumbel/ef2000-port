@@ -9,7 +9,7 @@ static void pause_object_10687c_original_sequence(void);
     0xc7 0x40 0x04 0x08 0x00 0x00 0x00 \
     __modify [eax]
 
-void EF_CDECL pause_object_10687c(ef_addr32 object)
+void EF_CDECL AIL_API_stop_sample(ef_addr32 object)
 {
     (void)object;
     pause_object_10687c_original_sequence();

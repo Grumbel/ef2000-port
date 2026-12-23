@@ -13,14 +13,14 @@ void init_once_101a90(void)
 {
     if (EF_U32(0x0017d2ccu) == 0u) {
         guest_fn_104840(0x00101a90u, 0x00103d48u);
-        stack_range_104908(0x004dd624u, 4u);
-        stack_range_104908(0x004dd628u, 4u);
-        stack_range_104908(0x004dd620u, 4u);
-        stack_range_104908(0x004dd62cu, 4u);
-        stack_range_104908(0x004dd63cu, 4u);
-        stack_range_104908(0x004dd638u, 4u);
-        stack_range_104908(0x004dd640u, 4u);
-        stack_range_104908(0x004dd630u, 4u);
+        lock_memory(0x004dd624u, 4u);
+        lock_memory(0x004dd628u, 4u);
+        lock_memory(0x004dd620u, 4u);
+        lock_memory(0x004dd62cu, 4u);
+        lock_memory(0x004dd63cu, 4u);
+        lock_memory(0x004dd638u, 4u);
+        lock_memory(0x004dd640u, 4u);
+        lock_memory(0x004dd630u, 4u);
         EF_U32(0x0017d2ccu) = 1u;
     }
 }
@@ -61,7 +61,7 @@ uint32_t write_status_lines_101ba8(void)
  * reset, the 100 Hz timer slot 0x4dd630 running 0x101b3c is claimed and
  * started, and "AIL_startup()" is logged with the trace mode word 0x4dd634
  * set to 1 around the status line. AIL_SYS_DEBUG selects flag 0x4dd628. */
-void initialize_ail_trace_101c54(void)
+void AIL_startup(void)
 {
     uint32_t debug_file;
     uint32_t stream;
@@ -72,7 +72,7 @@ void initialize_ail_trace_101c54(void)
     EF_U32(0x004dd628u) = 0u;
     debug_file = getenv_9c858(0x001937b0u);
     if (debug_file == 0u) {
-        reset_settings_104580();
+        AIL_API_startup();
         return;
     }
     if (getenv_9c858(0x001937bcu) != 0u)
@@ -80,7 +80,7 @@ void initialize_ail_trace_101c54(void)
     stream = run_if_available_bc36a(debug_file, 0x001937ccu);
     g_ail_trace_stream = stream;
     if (stream == 0u) {
-        reset_settings_104580();
+        AIL_API_startup();
         return;
     }
     if (is_device_handle_1101be(EF_U32(stream + 0x10u)) != 0u)
@@ -93,15 +93,15 @@ void initialize_ail_trace_101c54(void)
     stream_printf_bc400(g_ail_trace_stream, 0x0019382cu, 0x00193824u);
     stream_printf_bc400(g_ail_trace_stream, 0x00193874u, 0x004dd644u);
     stream_printf_bc400(g_ail_trace_stream, 0x00193884u);
-    reset_settings_104580();
+    AIL_API_startup();
     EF_U32(0x004dd62cu) = 0u;
     EF_U32(0x004dd63cu) = 0u;
     EF_U32(0x004dd638u) = 0u;
-    slot = claim_table_slot_111365(0x00101b3cu);
+    slot = AIL_API_register_timer(0x00101b3cu);
     EF_U32(0x004dd640u) = 0u;
     EF_U32(0x004dd630u) = slot;
-    set_rate_1114f7(slot, 100u);
-    table_slot_1_to_2_11141f(EF_U32(0x004dd630u));
+    AIL_API_set_timer_frequency(slot, 100u);
+    AIL_API_start_timer(EF_U32(0x004dd630u));
     EF_U32(0x004dd624u) = 1u;
     g_ail_trace_mode = 1u;
     write_status_lines_101ba8();
@@ -110,7 +110,7 @@ void initialize_ail_trace_101c54(void)
 }
 
 /* 0x102028, 283 bytes. Traced lookup (cdecl, two stack arguments): calls 0x103f04 and, with tracing on (0x17d2c8 == 1), logs the request (format 0x1939e4) and then either the six fields of the found record (name at +0x80, the pointer, the signed words +0x100..+0x106; formats 0x193a00..0x193a50) or a failure line (0x193a60). Returns the record. */
-uint32_t traced_lookup_102028(uint32_t p1, uint32_t p2)
+uint32_t AIL_read_INI(uint32_t p1, uint32_t p2)
 {
     uint32_t r;
     uint32_t s;
@@ -141,10 +141,10 @@ void send_guarded_message_103e0c(uint32_t obj)
     if (EF_U32(0x0017d2d0u) != 0u)
         return;
     EF_U32(0x0017d2d0u) = 1u;
-    h = tail_jump_101f70(0u); /* EAX is not set by the original; the callee ignores it */
+    h = AIL_disable_interrupts(0u); /* EAX is not set by the original; the callee ignores it */
     EF_U32(0x004dd7c8u) = h;
     guest_fn_101f88(obj, 0x302u, 0u, 0u);
-    forward_to_1111e5_101f78(EF_U32(0x004dd7c8u));
+    AIL_restore_interrupts(EF_U32(0x004dd7c8u));
     EF_U32(0x0017d2d0u) = 0u;
 }
 
@@ -181,7 +181,7 @@ int32_t parse_number_103e5c(uint32_t str, int32_t base, uint32_t endp)
 }
 
 /* 0x104504, 121 bytes. Resolve the far pointer at [[obj+0x10]+0x12]; if set and a current pointer exists, copy its name into [obj+0x10]+0x3a, send message 0x303 and return a copy of the 24-byte record at +0x16 in 0x4dd818 (0 on failure). */
-uint32_t send_303_104504(ef_addr32 obj)
+uint32_t AIL_API_get_IO_environment(ef_addr32 obj)
 {
     uint32_t p = EF_U32(obj + 0x10u);
     uint32_t v = EF_U32(p + 0x12u);
@@ -192,7 +192,7 @@ uint32_t send_303_104504(ef_addr32 obj)
     if (cur == 0)
         return 0;
     copy_padded(p + 0x3au, cur, 0x80u);
-    if (trace_call_101f88(obj, 0x303u, 0, 0) == 0xffffffffu)
+    if (AIL_call_driver(obj, 0x303u, 0, 0) == 0xffffffffu)
         return 0;
     memcpy(ef_guest_memory_ptr((ef_addr32)0x004dd818u),
            ef_guest_memory_ptr((ef_addr32)(EF_U32(obj + 0x10u) + 0x16u)), 24);
@@ -200,7 +200,7 @@ uint32_t send_303_104504(ef_addr32 obj)
 }
 
 /* 0x104580, 273 bytes. Reset the 19 runtime settings (via 0x101e14: index, value) to their defaults after 0x103d80, clear the 16 dwords at 0x4dd670..0x4dd6ac and the byte 0x4dd6b0, and continue into 0x110fd4 (tail jump). */
-void reset_settings_104580(void)
+void AIL_API_startup(void)
 {
     static const uint16_t defaults[19] = {
         0xc8, 1, 0x8000, 0x64, 0x10, 0x64, 0x28f, 0, 0, 1, 0, 0x78, 8, 0x7f, 1, 0, 2, 1, 1
@@ -208,7 +208,7 @@ void reset_settings_104580(void)
     uint32_t i;
     init_locked_ranges_103d80();
     for (i = 0; i < 19u; i++)
-        trace_call_101e14(i, defaults[i]);
+        AIL_set_preference(i, defaults[i]);
     for (i = 4u; i != 0x44u; i += 4u)
         EF_U32(0x004dd66cu + i) = 0u;
     EF_U8(0x004dd6b0u) = 0u;
@@ -221,12 +221,12 @@ void release_runtime_buffers_1046c4(void)
     if (EF_U32(0x0017d2d4u) == 0u)
         return;
     guest_fn_1048b4(0x00103d80u, 0x001046c4u);
-    stack_range_104920(0x004dd670u, 0x40u);
-    stack_range_104920(0x004dd7ccu, 0x4cu);
-    stack_range_104920(0x004dd6b0u, 0x100u);
-    stack_range_104920(0x004dd7b0u, 0x18u);
-    stack_range_104920(0x0017d2d0u, 4u);
-    stack_range_104920(0x004dd7c8u, 4u);
+    unlock_memory(0x004dd670u, 0x40u);
+    unlock_memory(0x004dd7ccu, 0x4cu);
+    unlock_memory(0x004dd6b0u, 0x100u);
+    unlock_memory(0x004dd7b0u, 0x18u);
+    unlock_memory(0x0017d2d0u, 4u);
+    unlock_memory(0x004dd7c8u, 4u);
     EF_U32(0x0017d2d4u) = 0u;
 }
 
@@ -236,15 +236,15 @@ void init_once_105230(void)
     if (EF_U32(0x0017d360u) != 0u)
         return;
     guest_fn_104840(0x00105230u, 0x00106b1cu);
-    stack_range_104908(0x0017d2dcu, 0x80u);
-    stack_range_104908(0x0017d35cu, 4u);
-    stack_range_104908(0x004dd84cu, 4u);
-    stack_range_104908(0x004dd840u, 0xcu);
-    stack_range_104908(0x004dd850u, 4u);
-    stack_range_104908(0x004dd83cu, 4u);
-    stack_range_104908(0x004dd834u, 4u);
-    stack_range_104908(0x004dd838u, 4u);
-    stack_range_104908(0x004dd830u, 4u);
+    lock_memory(0x0017d2dcu, 0x80u);
+    lock_memory(0x0017d35cu, 4u);
+    lock_memory(0x004dd84cu, 4u);
+    lock_memory(0x004dd840u, 0xcu);
+    lock_memory(0x004dd850u, 4u);
+    lock_memory(0x004dd83cu, 4u);
+    lock_memory(0x004dd834u, 4u);
+    lock_memory(0x004dd838u, 4u);
+    lock_memory(0x004dd830u, 4u);
     register_locked_ranges_117ace();
     EF_U32(0x0017d360u) = 1u;
 }
@@ -255,15 +255,15 @@ void teardown_once_106b1c(void)
     if (EF_U32(0x0017d360u) == 0u)
         return;
     guest_fn_1048b4(0x00105230u, 0x00106b1cu);
-    stack_range_104920(0x0017d2dcu, 0x80u);
-    stack_range_104920(0x0017d35cu, 4u);
-    stack_range_104920(0x004dd84cu, 4u);
-    stack_range_104920(0x004dd840u, 0xcu);
-    stack_range_104920(0x004dd850u, 4u);
-    stack_range_104920(0x004dd83cu, 4u);
-    stack_range_104920(0x004dd834u, 4u);
-    stack_range_104920(0x004dd838u, 4u);
-    stack_range_104920(0x004dd830u, 4u);
+    unlock_memory(0x0017d2dcu, 0x80u);
+    unlock_memory(0x0017d35cu, 4u);
+    unlock_memory(0x004dd84cu, 4u);
+    unlock_memory(0x004dd840u, 0xcu);
+    unlock_memory(0x004dd850u, 4u);
+    unlock_memory(0x004dd83cu, 4u);
+    unlock_memory(0x004dd834u, 4u);
+    unlock_memory(0x004dd838u, 4u);
+    unlock_memory(0x004dd830u, 4u);
     EF_U32(0x0017d360u) = 0u;
 }
 
@@ -278,9 +278,9 @@ void register_ranges_111c90(void)
     if (EF_U32(0x0017e25cu) != 0u)
         return;
     guest_fn_104840(0x00111c90u, 0x00114ad8u);
-    stack_range_104908(0x0017e1d8u, 0x80u);
+    lock_memory(0x0017e1d8u, 0x80u);
     for (i = 0; i < sizeof(words) / sizeof(words[0]); i++)
-        stack_range_104908(words[i], 4u);
+        lock_memory(words[i], 4u);
     EF_U32(0x0017e25cu) = 1u;
 }
 
@@ -295,9 +295,9 @@ void release_locked_ranges_114ad8(void)
     if (EF_U32(0x0017e25cu) == 0u)
         return;
     guest_fn_1048b4(0x00111c90u, 0x00114ad8u);
-    stack_range_104920(0x0017e1d8u, 0x80u);
+    unlock_memory(0x0017e1d8u, 0x80u);
     for (i = 0u; i < 12u; i++)
-        stack_range_104920(cell[i], 4u);
+        unlock_memory(cell[i], 4u);
     EF_U32(0x0017e25cu) = 0u;
 }
 
@@ -309,7 +309,7 @@ void register_locked_ranges_117ace(void)
 }
 
 /* 0x1068b8, 70 bytes. Deactivate a record that is not yet state 1 or 2: set state 2, run the callbacks at 0x84c and 0x850 (cdecl, record on the stack). */
-void deactivate_record_1068b8(ef_addr32 rec)
+void AIL_API_end_sample(ef_addr32 rec)
 {
     uint32_t state;
     ef_addr32 callback;
@@ -339,7 +339,7 @@ void teardown_record_1115fc(ef_addr32 rec)
     if (EF_U32(rec + 0x874u) != 0)
         guest_callptr1_x(EF_U32(rec + 0x874u), rec);
     if (EF_S32(rec + 0x88cu) > 0)
-        trace_call_102644(rec);
+        AIL_release_sample_handle(rec);
     EF_S32(rec + 0x88cu) = -1;
 }
 
@@ -367,11 +367,11 @@ void reset_table_record_112b1c(ef_addr32 stack_rec)
 }
 
 /* 0x114170, 47 bytes. Activate a record: trace it, set state 2 and run its field 0x28 callback (cdecl, record on the stack). */
-void activate_record_114170(ef_addr32 rec)
+void AIL_API_end_sequence(ef_addr32 rec)
 {
     ef_addr32 callback;
     if (rec != 0 && EF_U32(rec + 4u) != 1u) {
-        trace_call_103148(rec);
+        AIL_stop_sequence(rec);
         callback = EF_U32(rec + 0x28u);
         EF_U32(rec + 4u) = 2;
         if (callback != 0)
@@ -389,7 +389,7 @@ void shutdown_103d48(void)
 }
 
 /* 0x1041e4, 25 bytes. verified: diff+capture+replays. Exchange dword 0x4dd7cc[index]; return old value. */
-uint32_t EF_CDECL exchange_slot_1041e4(uint32_t index, uint32_t value)
+uint32_t EF_CDECL AIL_API_set_preference(uint32_t index, uint32_t value)
 {
     uint32_t old = EF_U32(0x004dd7ccu + index * 4u);
     EF_U32(0x004dd7ccu + index * 4u) = value;
@@ -397,21 +397,21 @@ uint32_t EF_CDECL exchange_slot_1041e4(uint32_t index, uint32_t value)
 }
 
 /* 0x104464, 158 bytes. Destroy a record: run its field 0x24 callback with field 0x28, trace-call fields 0x20 and 0x1c, send message 0x306, free the 0x2c-byte record and drop it from the 16-entry table at 0x4dd670 (cdecl, record on the stack). */
-void destroy_record_104464(ef_addr32 rec)
+void AIL_API_uninstall_driver(ef_addr32 rec)
 {
     uint32_t i;
     if (EF_U32(rec + 0x24u) != 0)
         guest_callptr1_x(EF_U32(rec + 0x24u), EF_U32(rec + 0x28u));
     if (EF_U32(rec + 0x20u) != 0xffffffffu)
-        trace_call_102384(EF_U32(rec + 0x20u));
+        AIL_release_timer_handle(EF_U32(rec + 0x20u));
     if (EF_U32(rec + 0x18u) != 0) {
         if (EF_U32(rec + 0x1cu) != 0xffffffffu)
-            trace_call_101f44(EF_U32(rec + 0x1cu));
+            AIL_restore_USE16_ISR(EF_U32(rec + 0x1cu));
         guest_fn_101f88(rec, 0x306u, 0, 0);
     }
-    trace_call_101ed4(0x66u, EF_U32(EF_U32(rec + 0x10u) + 0x36u));
+    AIL_set_real_vect(0x66u, EF_U32(EF_U32(rec + 0x10u) + 0x36u));
     nop_10483c();
-    free_block_1047c4(rec, 0x2cu);
+    free_locked_memory(rec, 0x2cu);
     for (i = 0; i != 0x40u; i += 4u) {
         if (rec == EF_U32(0x004dd670u + i))
             EF_U32(0x004dd670u + i) = 0;
@@ -419,13 +419,13 @@ void destroy_record_104464(ef_addr32 rec)
 }
 
 /* 0x104694, 45 bytes. Call 0x102488 on each non-null dword 0x4dd670[0..15], then 0x1023b0 and 0x1110c5. */
-void shutdown_104694(void)
+void AIL_API_shutdown(void)
 {
     int32_t offset;
     for (offset = 0x3c; offset != -4; offset -= 4) {
         uint32_t value = EF_U32(0x004dd670u + (uint32_t)offset);
         if (value != 0)
-            trace_call_102488(value);
+            AIL_uninstall_driver(value);
     }
     guest_fn_1023b0();
     guest_fn_1110c5();

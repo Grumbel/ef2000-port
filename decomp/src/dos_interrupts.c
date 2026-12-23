@@ -112,14 +112,14 @@ void int386x_core_9c47a(uint32_t intno, uint32_t in, uint32_t out, uint32_t sreg
 }
 
 /* 0x1111e1, 4 bytes. Save the flags register and disable interrupts (PUSHF; POP EAX; CLI). The flags image is modelled as 0x202 (interrupts enabled), as the guest runs with them enabled. */
-uint32_t save_flags_disable_interrupts_1111e1(void)
+uint32_t AIL_API_disable_interrupts(void)
 {
 	disable_interrupts_11f2d3();
 	return 0x202u;
 }
 
 /* 0x1111e5, 21 bytes. Restore the interrupt flag from a saved flags image (cdecl FLAGS): interrupts are enabled when bit 9 (0x200) is set, otherwise left disabled. */
-void restore_flags_1111e5(uint32_t flags)
+void AIL_API_restore_interrupts(uint32_t flags)
 {
 	disable_interrupts_11f2d3();
 	if (flags & 0x200u)

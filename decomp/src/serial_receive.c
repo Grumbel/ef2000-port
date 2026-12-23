@@ -66,7 +66,7 @@ static void line_status(uint8_t status)
 		g_serial_line_errors++;
 	} else if ((status & LSR_FRAME_ERRORS) != 0u && g_serial_receive_state == STATE_DATA && g_serial_link_up != 0u) {
 		g_serial_link_event = 5u;
-		latch_menu_entry_df65c();
+		restart_receive_packet();
 	}
 }
 
@@ -74,7 +74,7 @@ static void receive_sync(uint8_t value)
 {
 	if (--g_serial_sync_timeout == 0xffffu) {
 		g_serial_link_event = 1u;
-		latch_menu_entry_df65c();
+		restart_receive_packet();
 		return;
 	}
 	if (value != SYNC_PATTERN(g_serial_sync_match)) {
@@ -110,7 +110,7 @@ static void finish_packet(void)
 	g_serial_receive_state = STATE_IDLE;
 	g_serial_rx_segment = 0;
 	if (g_serial_link_up != 0u)
-		menu_step_back_df4f4();
+		take_receive_packet();
 }
 
 /* A segment is complete: check it and move to the next. */
@@ -127,7 +127,7 @@ static void next_segment(void)
 			g_serial_link_detail = (g_serial_link_detail << 8) + 0x25u;
 			PACKET_STATUS = STATUS_TOO_LONG;
 			g_serial_packet_errors++;
-			latch_menu_entry_df65c();
+			restart_receive_packet();
 		}
 		break;
 	case 2:
@@ -138,7 +138,7 @@ static void next_segment(void)
 			PACKET_STATUS = STATUS_CRC;
 			g_serial_link_event = 2u;
 			g_serial_packet_errors++;
-			latch_menu_entry_df65c();
+			restart_receive_packet();
 		} else {
 			finish_packet();
 		}
@@ -149,7 +149,7 @@ static void next_segment(void)
 			g_serial_link_detail = 0x40u;
 			g_serial_link_event = 0x60u;
 			g_serial_packet_errors++;
-			latch_menu_entry_df65c();
+			restart_receive_packet();
 		}
 		break;
 	}

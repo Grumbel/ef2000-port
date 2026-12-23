@@ -80,8 +80,8 @@ void init_sound_bank_81230(void)
     guest_fn_d6f90(g_speech_sample_table);
     EF_U32(0x0012b108u) = 1;
     EF_U32(0x0012b114u) = guest_fn_d7764_7(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
-    set_dword_d7758(EF_U32(0x0012b114u), 0x32000u);
-    alloc_object_text_d6fa8(EF_U32(0x0012b114u));
+    set_sample_length(EF_U32(0x0012b114u), 0x32000u);
+    load_sample_file(EF_U32(0x0012b114u));
     guest_fn_9c3cf(0x0008115cu);
 }
 
@@ -136,7 +136,7 @@ void reset_sound_slot_980e8(uint8_t slot)
 {
     if (g_ui_status_flag_c != 0) {
         if (slot < 4)
-            release_block_d5ec0(g_sound_slot_records + (uint32_t)slot * 13u);
+            stop_midi_sequence(g_sound_slot_records + (uint32_t)slot * 13u);
         if (slot > 4)
             guest_fatal_arg(0x0018ad0cu, slot);
     }
@@ -172,7 +172,7 @@ void update_sound_chain_9ab30(void)
 uint32_t play_voice_if_enabled_815f4(uint8_t channel, ef_addr32 sample, uint32_t length)
 {
     if (g_speech_on != 0)
-        return start_voice_sample_d72b4(channel, sample, length);
+        return play_speech_sample(channel, sample, length);
     return 0;
 }
 
@@ -197,7 +197,7 @@ void forward_sound_state_982d4(void)
 void reset_sound_state_984b4(void)
 {
     if (g_ui_status_flag_c == 2)
-        mouse_request_de4b0();
+        cd_stop_audio();
     g_cd_playing_track = 0xffffffffu;
     EF_U8(0x0012dd00u) = 1;
 }

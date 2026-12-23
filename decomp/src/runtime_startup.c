@@ -114,13 +114,13 @@ void init_runtime_globals_9d834(void)
 }
 
 /* 0x1111b1, 25 bytes. Compare the dword at 0x17d7c0 with -1 and do nothing either way (an empty check left over in the runtime). */
-void check_marker_1111b1(void)
+void AIL_API_set_USE16_ISR(void)
 {
     (void)g_ail_timer_divisor;
 }
 
 /* 0x1111ca, 23 bytes. Set the dword at 0x17d7c0 to -1 (frame with saved registers, no arguments). */
-void reset_marker_1111ca(void)
+void AIL_API_restore_USE16_ISR(void)
 {
     g_ail_timer_divisor = 0xffffffffu;
 }

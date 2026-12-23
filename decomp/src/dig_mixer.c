@@ -254,7 +254,7 @@ void EF_CDECL service_digital_audio_105648(ef_addr32 driver)
     g_dig_service_active = 1;
     g_dig_service_driver = driver;
     if (g_dig_service_irq_enabled != 0)
-        g_dig_service_irq_state = tail_jump_101f70(0);
+        g_dig_service_irq_state = AIL_disable_interrupts(0);
 
     state = g_dig_service_driver;
     if (EF_U32(state + 0x54u) != 0) {
@@ -302,6 +302,6 @@ void EF_CDECL service_digital_audio_105648(ef_addr32 driver)
         }
     }
     if (g_dig_service_irq_enabled != 0)
-        forward_to_1111e5_101f78(g_dig_service_irq_state);
+        AIL_restore_interrupts(g_dig_service_irq_state);
     g_dig_service_active = 0;
 }

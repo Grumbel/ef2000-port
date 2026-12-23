@@ -11,7 +11,7 @@ static uint32_t exchange_slot_original_sequence(void);
     0x89 0x1c 0x85 0xcc 0xd7 0x4d 0x00 0x89 0xd0 \
     __value [eax] __modify [eax edx]
 
-uint32_t EF_CDECL exchange_slot_1041e4(uint32_t index, uint32_t value)
+uint32_t EF_CDECL AIL_API_set_preference(uint32_t index, uint32_t value)
 {
     (void)index;
     (void)value;

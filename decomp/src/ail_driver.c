@@ -44,21 +44,21 @@ static uint32_t release_driver(ef_addr32 drv, ef_addr32 message)
 {
     set_ail_error(message);
     nop_10483c();
-    free_block_1047c4(drv, DRV_RECORD_SIZE);
+    free_locked_memory(drv, DRV_RECORD_SIZE);
     return 0;
 }
 
 /* 0x104200, 609 bytes. AIL_install_driver: copy a driver image into DOS
    memory, identify it, assign a handle and hook its timer. Returns the
    descriptor, or 0 with a message in the AIL error buffer. */
-uint32_t EF_CDECL install_driver_104200(ef_addr32 image, uint32_t size)
+uint32_t EF_CDECL AIL_API_install_driver(ef_addr32 image, uint32_t size)
 {
     ef_addr32 drv;
     ef_addr32 header;
     uint32_t handle;
     uint32_t timer;
 
-    drv = allocate_and_init_1047a4(DRV_RECORD_SIZE);
+    drv = allocate_locked_memory(DRV_RECORD_SIZE);
     if (drv == 0) {
         set_ail_error(0x0019484cu); /* "Insufficient memory for driver descriptor\n" */
         return 0;
@@ -67,7 +67,7 @@ uint32_t EF_CDECL install_driver_104200(ef_addr32 image, uint32_t size)
     if (dos_alloc_block_1047e4((size + 15u) >> 4, drv + DRV_LINEAR,
                                drv + DRV_SEGMENT, drv + DRV_SELECTOR) == 0) {
         set_ail_error(0x00194878u); /* "Insufficient low memory\n" */
-        free_block_1047c4(drv, DRV_RECORD_SIZE);
+        free_locked_memory(drv, DRV_RECORD_SIZE);
         return 0;
     }
     guest_memmove_109e6f(EF_U32(drv + DRV_LINEAR), image, size);
@@ -94,28 +94,28 @@ uint32_t EF_CDECL install_driver_104200(ef_addr32 image, uint32_t size)
     EF_U16(header + HDR_FIELD_30) = 0;
     EF_U32(drv + DRV_FIELD_18) = 0;
     EF_U32(drv + DRV_FIELD_1C) = 0xffffffffu;
-    EF_U32(header + HDR_REAL_MODE) = trace_call_101e80(0x66u);
+    EF_U32(header + HDR_REAL_MODE) = AIL_get_real_vect(0x66u);
     guest_fn_101ed4_c(0x66u, EF_U16(header + HDR_ENTRY) + EF_U32(drv + DRV_SEGMENT));
     EF_U32(drv + DRV_FIELD_24) = 0;
     EF_U32(drv + DRV_FIELD_28) = 0;
-    trace_call_101f88(drv, 0x300u, 0, 0);
+    AIL_call_driver(drv, 0x300u, 0, 0);
 
     if (EF_S16(header + HDR_SERVICE_RATE + 2u) <= 0) {
         EF_U32(drv + DRV_TIMER) = 0xffffffffu;
         return drv;
     }
-    timer = trace_call_102144(TIMER_CALLBACK);
+    timer = AIL_register_timer(TIMER_CALLBACK);
     EF_U32(drv + DRV_TIMER) = timer;
     if (timer == 0xffffffffu) {
         set_ail_error(0x001948d4u); /* "Out of timer handles\n" */
         guest_fn_101ed4_c(0x66u, EF_U32(header + HDR_REAL_MODE));
         nop_10483c();
-        free_block_1047c4(drv, DRV_RECORD_SIZE);
+        free_locked_memory(drv, DRV_RECORD_SIZE);
         return 0;
     }
-    trace_call_102198(timer, drv);
-    trace_call_102228(EF_U32(drv + DRV_TIMER), (uint32_t)(EF_S32(header + HDR_SERVICE_RATE) >> 16));
-    trace_call_1022dc(EF_U32(drv + DRV_TIMER));
+    AIL_set_timer_user(timer, drv);
+    AIL_set_timer_frequency(EF_U32(drv + DRV_TIMER), (uint32_t)(EF_S32(header + HDR_SERVICE_RATE) >> 16));
+    AIL_start_timer(EF_U32(drv + DRV_TIMER));
     return drv;
 }
 
@@ -194,7 +194,7 @@ static uint32_t fail_install(ef_addr32 state, ef_addr32 message, int shut_down)
         guest_fn_101f88(EF_U32(state + MDI_DRIVER), AIL_SHUTDOWN, 0, 0);
         EF_U32(EF_U32(state + MDI_DRIVER) + DRV_FIELD_18) = 0;
     }
-    free_block_1047c4(state, MDI_STATE_SIZE);
+    free_locked_memory(state, MDI_STATE_SIZE);
     return 0;
 }
 
@@ -239,7 +239,7 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
     uint32_t i;
 
     register_ranges_111c90();
-    state = allocate_and_init_1047a4(MDI_STATE_SIZE);
+    state = allocate_locked_memory(MDI_STATE_SIZE);
     if (state == 0) {
         set_ail_error(0x001953f0u); /* "Could not allocate memory for driver\n" */
         return 0;
@@ -272,7 +272,7 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
     if (io_params != 0 && try_io_params(state, io_params, 1))
         found = io_params;
     if (found == 0) {
-        defaults = trace_call_1023d8(EF_U32(state + MDI_DRIVER));
+        defaults = AIL_get_IO_environment(EF_U32(state + MDI_DRIVER));
         if (defaults != 0 && try_io_params(state, defaults, 1))
             found = defaults;
     }
@@ -300,7 +300,7 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
         return fail_install(state, 0x00195450u, 1); /* "Could not initialize instrument manager\n" */
 
     EF_S32(state + MDI_SEQ_COUNT) = g_xmidi_sequences;
-    EF_U32(state + MDI_SEQUENCES) = allocate_and_init_1047a4((uint32_t)g_xmidi_sequences * SEQ_SIZE);
+    EF_U32(state + MDI_SEQUENCES) = allocate_locked_memory((uint32_t)g_xmidi_sequences * SEQ_SIZE);
     if (EF_U32(state + MDI_SEQUENCES) == 0)
         return fail_install(state, 0x0019547cu, 1); /* "Could not allocate SEQUENCE structures\n" */
     for (i = 0; (int32_t)i < EF_S32(state + MDI_SEQ_COUNT); i++) {
@@ -318,26 +318,26 @@ uint32_t install_xmidi_driver_1133f8(ef_addr32 driver, ef_addr32 io_params)
     for (i = 0; i < CHANNELS * 6u; i++)
         EF_U32(state + MDI_CHANNEL_TABLES + i * 4u) = 0;
 
-    EF_U32(state + MDI_TIMER) = trace_call_102144(XMIDI_SERVICE);
+    EF_U32(state + MDI_TIMER) = AIL_register_timer(XMIDI_SERVICE);
     if (EF_U32(state + MDI_TIMER) == 0xffffffffu) {
         set_ail_error(0x001954a4u); /* "Out of timer handles\n" */
         guest_fn_101f88(EF_U32(state + MDI_DRIVER), AIL_SHUTDOWN, 0, 0);
         EF_U32(EF_U32(state + MDI_DRIVER) + DRV_FIELD_18) = 0;
-        free_block_1047c4(EF_U32(state + MDI_SEQUENCES), EF_U32(state + MDI_SEQ_COUNT) * SEQ_SIZE);
-        free_block_1047c4(state, MDI_STATE_SIZE);
+        free_locked_memory(EF_U32(state + MDI_SEQUENCES), EF_U32(state + MDI_SEQ_COUNT) * SEQ_SIZE);
+        free_locked_memory(state, MDI_STATE_SIZE);
         return 0;
     }
-    trace_call_102198(EF_U32(state + MDI_TIMER), state);
+    AIL_set_timer_user(EF_U32(state + MDI_TIMER), state);
     EF_U32(EF_U32(state + MDI_DRIVER) + DRV_FIELD_24) = XMIDI_RELEASE;
     EF_U32(EF_U32(state + MDI_DRIVER) + DRV_FIELD_28) = state;
 
     for (i = 0; i < CHANNELS; i++) {
         reset_channel(state, i);
         if ((i & 3u) == 0)
-            trace_call_101ff4(3);
+            AIL_delay(3);
     }
-    trace_call_102228(EF_U32(state + MDI_TIMER), (uint32_t)g_xmidi_service_rate);
-    trace_call_1022dc(EF_U32(state + MDI_TIMER));
+    AIL_set_timer_frequency(EF_U32(state + MDI_TIMER), (uint32_t)g_xmidi_service_rate);
+    AIL_start_timer(EF_U32(state + MDI_TIMER));
     return state;
 }
 
@@ -396,7 +396,7 @@ static uint32_t fail_dig_install(ef_addr32 state, ef_addr32 driver, ef_addr32 me
 {
     set_ail_error(message);
     if (EF_U32(driver + DRV_FIELD_1C) != 0xffffffffu)
-        trace_call_101f44(EF_U32(driver + DRV_FIELD_1C));
+        AIL_restore_USE16_ISR(EF_U32(driver + DRV_FIELD_1C));
     guest_fn_101f88(EF_U32(state + DIG_DRIVER), AIL_SHUTDOWN, 0, 0);
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_18) = 0;
     free_dma_buffer(state);
@@ -425,7 +425,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     int32_t i;
 
     init_once_105230();
-    state = allocate_and_init_1047a4(DIG_STATE_SIZE);
+    state = allocate_locked_memory(DIG_STATE_SIZE);
     if (state == 0) {
         set_ail_error(0x0019491cu); /* "Could not allocate memory for driver\n" */
         return 0;
@@ -433,7 +433,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     EF_U32(state + DIG_DRIVER) = driver;
     if (EF_U32(driver + DRV_TYPE) != 0) {
         set_ail_error(0x00194944u); /* ".DIG driver required\n" */
-        free_block_1047c4(state, DIG_STATE_SIZE);
+        free_locked_memory(state, DIG_STATE_SIZE);
         return 0;
     }
 
@@ -453,7 +453,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     if (io_params != 0 && try_dig_io_params(state, io_params, 1))
         found = io_params;
     if (found == 0) {
-        defaults = trace_call_1023d8(EF_U32(state + DIG_DRIVER));
+        defaults = AIL_get_IO_environment(EF_U32(state + DIG_DRIVER));
         if (defaults != 0 && try_dig_io_params(state, defaults, 1))
             found = defaults;
     }
@@ -472,7 +472,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
     }
     if (found == 0) {
         set_ail_error(0x0019495cu); /* "Digital sound hardware not found\n" */
-        free_block_1047c4(state, DIG_STATE_SIZE);
+        free_locked_memory(state, DIG_STATE_SIZE);
         return 0;
     }
     copy_io_params(g_io_params, found);
@@ -485,7 +485,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
                                    ef_guest_address(&dma_segment),
                                    ef_guest_address(&dma_selector)) == 0) {
             set_ail_error(0x00194980u); /* "Could not allocate DMA buffer\n" */
-            free_block_1047c4(state, DIG_STATE_SIZE);
+            free_locked_memory(state, DIG_STATE_SIZE);
             return 0;
         }
         /* a buffer crossing a 64K page is kept until the next one is in hand */
@@ -499,7 +499,7 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
 
     if (guest_fn_10585c(state) == 0) {
         free_dma_buffer(state);
-        free_block_1047c4(state, DIG_STATE_SIZE);
+        free_locked_memory(state, DIG_STATE_SIZE);
         return 0;
     }
 
@@ -509,19 +509,19 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
         / (EF_S32(state + DIG_CHANNELS) * EF_S32(state + DIG_SAMPLE_BYTES));
     EF_S32(state + DIG_SAMPLES) = EF_S32(state + DIG_BUFFER_SIZE) / EF_S32(state + DIG_SAMPLE_BYTES);
     EF_U32(state + DIG_BUILD_SIZE) = EF_U32(state + DIG_SAMPLES) << 2;
-    EF_U32(state + DIG_BUILD_BUFFER) = allocate_and_init_1047a4(EF_U32(state + DIG_BUILD_SIZE));
+    EF_U32(state + DIG_BUILD_BUFFER) = allocate_locked_memory(EF_U32(state + DIG_BUILD_SIZE));
     if (EF_U32(state + DIG_BUILD_BUFFER) == 0) {
         fail_dig_install(state, driver, 0x001949a0u); /* "Could not allocate build buffer\n" */
-        free_block_1047c4(state, DIG_STATE_SIZE);
+        free_locked_memory(state, DIG_STATE_SIZE);
         return 0;
     }
 
     EF_S32(state + DIG_SAMPLE_COUNT) = g_dig_samples;
-    EF_U32(state + DIG_SAMPLE_LIST) = allocate_and_init_1047a4((uint32_t)g_dig_samples * SAMPLE_SIZE);
+    EF_U32(state + DIG_SAMPLE_LIST) = allocate_locked_memory((uint32_t)g_dig_samples * SAMPLE_SIZE);
     if (EF_U32(state + DIG_SAMPLE_LIST) == 0) {
         fail_dig_install(state, driver, 0x001949c4u); /* "Could not allocate SAMPLE structures\n" */
-        free_block_1047c4(EF_U32(state + DIG_BUILD_BUFFER), EF_U32(state + DIG_BUILD_SIZE));
-        free_block_1047c4(state, DIG_STATE_SIZE);
+        free_locked_memory(EF_U32(state + DIG_BUILD_BUFFER), EF_U32(state + DIG_BUILD_SIZE));
+        free_locked_memory(state, DIG_STATE_SIZE);
         return 0;
     }
     for (i = 0; i < EF_S32(state + DIG_SAMPLE_COUNT); i++) {
@@ -529,17 +529,17 @@ uint32_t install_dig_driver_105e38(ef_addr32 driver, ef_addr32 io_params)
         EF_U32(EF_U32(state + DIG_SAMPLE_LIST) + (uint32_t)i * SAMPLE_SIZE + SAMPLE_STATE) = state;
     }
 
-    EF_U32(state + DIG_TIMER) = trace_call_102144(DIG_SERVICE);
+    EF_U32(state + DIG_TIMER) = AIL_register_timer(DIG_SERVICE);
     if (EF_U32(state + DIG_TIMER) == 0xffffffffu) {
         fail_dig_install(state, driver, 0x001949ecu); /* "Out of timer handles\n" */
-        free_block_1047c4(EF_U32(state + DIG_SAMPLE_LIST), EF_U32(state + DIG_SAMPLE_COUNT) * SAMPLE_SIZE);
-        free_block_1047c4(EF_U32(state + DIG_BUILD_BUFFER), EF_U32(state + DIG_BUILD_SIZE));
-        free_block_1047c4(state, DIG_STATE_SIZE);
+        free_locked_memory(EF_U32(state + DIG_SAMPLE_LIST), EF_U32(state + DIG_SAMPLE_COUNT) * SAMPLE_SIZE);
+        free_locked_memory(EF_U32(state + DIG_BUILD_BUFFER), EF_U32(state + DIG_BUILD_SIZE));
+        free_locked_memory(state, DIG_STATE_SIZE);
         return 0;
     }
-    trace_call_102198(EF_U32(state + DIG_TIMER), state);
-    trace_call_102228(EF_U32(state + DIG_TIMER), g_dig_service_rate);
-    trace_call_1022dc(EF_U32(state + DIG_TIMER));
+    AIL_set_timer_user(EF_U32(state + DIG_TIMER), state);
+    AIL_set_timer_frequency(EF_U32(state + DIG_TIMER), g_dig_service_rate);
+    AIL_start_timer(EF_U32(state + DIG_TIMER));
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_24) = DIG_RELEASE;
     EF_U32(EF_U32(state + DIG_DRIVER) + DRV_FIELD_28) = state;
     clear_buffer_117aa2(state);
@@ -575,7 +575,7 @@ static int ini_is_space(ef_addr32 line, uint32_t i)
    decimal; I/O fields not given stay 0xffff). Returns 1 and copies the
    record to INI when both names were found, 0 when the file cannot be
    opened, or 0 with "Corrupted .INI file" in the AIL error buffer. */
-uint32_t read_ini_103f04(ef_addr32 ini, ef_addr32 filename)
+uint32_t AIL_API_read_INI(ef_addr32 ini, ef_addr32 filename)
 {
     uint8_t record_buf[INI_SIZE];
     uint8_t line_buf[INI_LINE_SIZE];

@@ -87,7 +87,7 @@ static void remove_timbre(ef_addr32 timb, uint32_t i)
    list, drop those the driver already has and ask the driver to install
    the rest. Returns 1, 0 for an invalid sequence, or -1 with a message in
    the AIL error buffer when the timbres cannot be installed. */
-int32_t init_sequence_113d10(ef_addr32 seq, ef_addr32 file, int32_t number)
+int32_t AIL_API_init_sequence(ef_addr32 seq, ef_addr32 file, int32_t number)
 {
     uint16_t regs[4];             /* AX, BX, CX, DX */
     ef_addr32 chunk;
@@ -156,7 +156,7 @@ int32_t init_sequence_113d10(ef_addr32 seq, ef_addr32 file, int32_t number)
     if (EF_U16(TIMB_COPY + TIMB_COUNT) == 0)
         return 1;
 
-    if (tail_jump_102020(0) != 0) {
+    if (AIL_interrupt_divisor(0) != 0) {
         set_ail_error(0x00195584u); /* "No timbres loaded\n" */
         return -1;
     }

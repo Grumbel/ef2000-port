@@ -24,7 +24,7 @@ void fill_cd_track_starts(void)
 	if (g_cd_track_count > 1) {
 		do {
 			EF_U32(TRACK_STARTS + (uint32_t)((int32_t)slot * 4)) =
-				(uint32_t)dos_date_request_dde80((uint32_t)(int32_t)track);
+				(uint32_t)cd_read_track_start((uint32_t)(int32_t)track);
 			slot++;
 			track++;
 		} while (slot < g_cd_track_count);
@@ -38,8 +38,8 @@ void fill_cd_track_starts(void)
  * fill the track start table. */
 void read_cd_track_table_ddce8(void)
 {
-	mouse_request_de12c();
-	setup_disk_request_ddd48();
+	cd_reset_drive();
+	cd_read_disk_info();
 	fill_cd_track_starts();
 }
 
@@ -83,7 +83,7 @@ static int restarted_changed_disc(void)
 	read_cd_track_table_ddce8();
 	(void)cd_media_check();
 	g_cd_track = 0;
-	send_mouse_requests_de3b4(0u);
+	cd_play_from_track(0u);
 	g_cd_playing_track = g_cd_track;
 	return 1;
 }
@@ -95,11 +95,11 @@ void play_next_cd_track(void)
 		return;
 	if (g_cd_track_count > g_cd_track) {
 		g_cd_track++;
-		send_mouse_requests_de3b4((uint32_t)(int32_t)(int16_t)g_cd_track);
+		cd_play_from_track((uint32_t)(int32_t)(int16_t)g_cd_track);
 		g_cd_playing_track = g_cd_track;
 	} else {
 		/* Track 1 plays, but the position restarts at 0. */
-		send_mouse_requests_de3b4(1u);
+		cd_play_from_track(1u);
 		g_cd_track = 0;
 		g_cd_playing_track = 0;
 	}
@@ -112,9 +112,9 @@ void play_previous_cd_track(void)
 		return;
 	if (g_cd_track > 1) {
 		g_cd_track--;
-		send_mouse_requests_de3b4((uint32_t)(int32_t)(int16_t)g_cd_track);
+		cd_play_from_track((uint32_t)(int32_t)(int16_t)g_cd_track);
 	} else {
-		send_mouse_requests_de3b4((uint32_t)(int32_t)g_cd_track_count);
+		cd_play_from_track((uint32_t)(int32_t)g_cd_track_count);
 		g_cd_track = g_cd_track_count;
 	}
 	g_cd_playing_track = g_cd_track;

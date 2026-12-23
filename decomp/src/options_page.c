@@ -111,7 +111,7 @@ void read_options_mouse_d68a0(void)
 }
 
 /* 0x102acc, 84 bytes. Traced AIL call 0x1069c8 (sfx volume) on a driver. */
-uint32_t trace_call_102acc(uint32_t driver)
+uint32_t AIL_digital_master_volume(uint32_t driver)
 {
     uint32_t result;
 
@@ -124,7 +124,7 @@ uint32_t trace_call_102acc(uint32_t driver)
 }
 
 /* 0x1033fc, 84 bytes. Traced AIL call 0x114318 (music volume) on a driver. */
-uint32_t trace_call_1033fc(uint32_t driver)
+uint32_t AIL_XMIDI_master_volume(uint32_t driver)
 {
     uint32_t result;
 
@@ -141,7 +141,7 @@ uint32_t sfx_volume_d73f0(void)
 {
     if (g_sfx_driver_ready == 0u)
         return 0u;
-    return trace_call_102acc(g_sfx_driver_handle);
+    return AIL_digital_master_volume(g_sfx_driver_handle);
 }
 
 /* 0xd7418, 63 bytes. Set the sound effect volume (0..127) and remember it. */
@@ -149,7 +149,7 @@ void set_sfx_volume_d7418(int32_t volume)
 {
     if (g_sfx_driver_ready == 0u || volume > 0x7f || volume < 0)
         return;
-    trace_call_102a98(g_sfx_driver_handle, (uint32_t)volume);
+    AIL_set_digital_master_volume(g_sfx_driver_handle, (uint32_t)volume);
     g_ui_status_flag_a = (uint8_t)volume;
 }
 
@@ -158,7 +158,7 @@ uint32_t music_volume_d5ffc(void)
 {
     if (g_midi_driver_ready == 0u)
         return 0u;
-    return trace_call_1033fc(g_midi_driver);
+    return AIL_XMIDI_master_volume(g_midi_driver);
 }
 
 /* 0x80354, 16 bytes. Sound effect volume while sound effects are enabled. */
@@ -180,7 +180,7 @@ void set_sfx_volume_80364(int32_t volume)
 void set_music_volume_98134(uint32_t volume)
 {
     if (g_ui_status_flag_c != 0u)
-        note_value_d5fc8(volume);
+        set_music_volume(volume);
 }
 
 /* 0x98144, 16 bytes. Music volume while music is available. */

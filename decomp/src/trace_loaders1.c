@@ -19,30 +19,30 @@ static uint32_t load_resource_common(uint32_t name, uint32_t arg, uint32_t defau
         return 0u;
     }
     size = file_size_by_name_105024(name);
-    data = trace_call_10242c(handle, size);
+    data = AIL_install_driver(handle, size);
     guest_fn_c3f80(handle);
     if (data == 0u)
         return 0u;
     result = parse(data, arg);
     if (result == 0u)
-        trace_call_102488(data);
+        AIL_uninstall_driver(data);
     return result;
 }
 
 /* 0x106464, 115 bytes. Load and parse a resource by name; on a missing file install the 23-byte default block at 0x194a04. */
-uint32_t load_resource_106464(uint32_t name, uint32_t arg)
+uint32_t AIL_API_install_DIG_driver_file(uint32_t name, uint32_t arg)
 {
     return load_resource_common(name, arg, 0x00194a04u, guest_fn_105e38_x);
 }
 
 /* 0x113a40, 115 bytes. Same with parser 0x1133f8 and default block 0x1954bc. */
-uint32_t load_resource_113a40(uint32_t name, uint32_t arg)
+uint32_t AIL_API_install_MDI_driver_file(uint32_t name, uint32_t arg)
 {
     return load_resource_common(name, arg, 0x001954bcu, guest_fn_1133f8_x);
 }
 
 /* 0x1065c8, 106 bytes. Find the first type-1 0x894-byte entry in the list of an object (array pointer +0x5c, count +0x60); if none is type 1 install the default block 0x194a44 at 0x4dd6b0 and return 0, else trace-call 0x102670 on it and return it. */
-uint32_t find_open_entry_1065c8(ef_addr32 obj)
+uint32_t AIL_API_allocate_sample_handle(ef_addr32 obj)
 {
     uint32_t p, i = 0, n;
     guest_fn_101e70();
@@ -64,7 +64,7 @@ uint32_t find_open_entry_1065c8(ef_addr32 obj)
         return 0u;
     }
     p = EF_U32(obj + 0x5cu) + i * 0x894u;
-    trace_call_102670(p);
+    AIL_init_sample(p);
     guest_fn_101e78();
     return p;
 }

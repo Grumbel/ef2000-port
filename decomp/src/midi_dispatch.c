@@ -74,13 +74,13 @@ static void set_channel_lock(ef_addr32 sequence, ef_addr32 driver_addr,
             return;
         assigned = guest_fn_103b08_stack(driver_addr);
         if (assigned) {
-            trace_call_103b90(sequence, logical_number, assigned);
+            AIL_map_sequence_channel(sequence, logical_number, assigned);
             driver->lock_owner[assigned - 1] = sequence;
         }
     } else if (driver->channel_lock[channel] == 1) {
         guest_fn_11288c_stack(sequence, logical);
-        trace_call_103b5c(driver_addr, channel + 1);
-        trace_call_103b90(sequence, logical_number, logical_number);
+        AIL_release_channel(driver_addr, channel + 1);
+        AIL_map_sequence_channel(sequence, logical_number, logical_number);
     }
 }
 
@@ -158,7 +158,7 @@ void dispatch_midi_event_1123a4(ef_addr32 sequence_addr, uint32_t status,
                     seq->override_callback, sequence_addr, logical, (uint32_t)value);
             break;
         case 109:
-            trace_call_1037e0(sequence_addr, (uint32_t)value);
+            AIL_branch_index(sequence_addr, (uint32_t)value);
             return;
         case 110:
             set_channel_lock(sequence_addr, driver_addr, driver, logical, channel, value);

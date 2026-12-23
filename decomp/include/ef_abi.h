@@ -336,9 +336,9 @@ void renderer_reset_opcode_b_c54d6(uint32_t index);
 
 /* DOS INT 21 register-block adapter. */
 void dos_int21_register_gate(void); /* 0x9c5bb */
-uint32_t wait_display_retrace_1112ed(uint32_t count); /* 0x1112ed */
+uint32_t AIL_API_delay(uint32_t count); /* 0x1112ed */
 #ifdef __WATCOMC__
-#pragma aux wait_display_retrace_1112ed parm caller [] value [eax] modify exact [eax ecx edx]
+#pragma aux AIL_API_delay parm caller [] value [eax] modify exact [eax ecx edx]
 #endif
 void dos_int2f_register_gate(void); /* 0x9c5e5 */
 void dpmi_int31_register_gate(void); /* 0x9c5eb */
@@ -1248,13 +1248,13 @@ int32_t angle_d13ec(ef_addr32 record);
 void call_a7990_420944(void);
 void copy_four_dwords_15b87c(void);
 void forward_record_d2110(ef_addr32 record);
-void call_103778_if_enabled(uint32_t first, uint32_t second);
+void get_midi_position(uint32_t first, uint32_t second);
 uint32_t sum_three_bytes(ef_addr32 bytes);
-uint8_t store_handle_if_enabled(ef_addr32 destination);
-void process_string_list(ef_addr32 list);
-uint8_t device_state_is_2(uint8_t index);
-uint8_t device_state_is_4(uint8_t index);
-int32_t add_to_word_11(ef_addr32 record, uint16_t delta);
+uint8_t read_joystick_hat(ef_addr32 destination);
+void load_sample_list(ef_addr32 list);
+uint8_t sample_channel_is_done(uint8_t index);
+uint8_t sample_channel_is_playing(uint8_t index);
+int32_t add_to_sample_volume(ef_addr32 record, uint16_t delta);
 void guest_fn_9c3cf(uint32_t handler); /* 0x9c3cf EAX */
 void guest_fn_103778(uint32_t a, uint32_t b, uint32_t c); /* 0x103778 cdecl */
 
@@ -1349,30 +1349,30 @@ uint32_t call_fba6c(uint32_t first, ef_addr32 record);
 uint32_t map_address_fddd2(uint32_t address);
 void fill_table_fef26(void);
 void update_fc9f8(int32_t value);
-void trace_call_101f44(uint32_t a);
-void trace_call_101ff4(uint32_t a);
-void trace_call_1022dc(uint32_t a);
-void EF_CDECL trace_call_102330(uint32_t a);
-void EF_CDECL trace_call_102384(uint32_t a);
-void trace_call_102488(uint32_t a);
-void trace_call_102644(uint32_t a);
-void trace_call_102670(uint32_t a);
-void trace_call_102774(uint32_t a);
-void EF_CDECL trace_call_1027a0(uint32_t a);
-void trace_call_1027cc(uint32_t a);
-void trace_call_1027f8(uint32_t a);
-void trace_call_10311c(uint32_t a);
-void trace_call_103148(uint32_t a);
-void trace_call_1031a0(uint32_t a);
-void trace_call_101ed4(uint32_t a, uint32_t b);
-void EF_CDECL trace_call_1021f4(uint32_t a, uint32_t b);
-void trace_call_102228(uint32_t a, uint32_t b);
-void EF_CDECL trace_call_10225c(uint32_t a, uint32_t b);
-void EF_CDECL trace_call_102824(uint32_t a, uint32_t b);
-void EF_CDECL trace_call_102858(uint32_t a, uint32_t b);
-void trace_call_10288c(uint32_t a, uint32_t b);
-void EF_CDECL trace_call_1028c0(uint32_t a, uint32_t b);
-void trace_call_102a98(uint32_t a, uint32_t b);
+void AIL_restore_USE16_ISR(uint32_t a);
+void AIL_delay(uint32_t a);
+void AIL_start_timer(uint32_t a);
+void EF_CDECL AIL_stop_timer(uint32_t a);
+void EF_CDECL AIL_release_timer_handle(uint32_t a);
+void AIL_uninstall_driver(uint32_t a);
+void AIL_release_sample_handle(uint32_t a);
+void AIL_init_sample(uint32_t a);
+void AIL_start_sample(uint32_t a);
+void EF_CDECL AIL_stop_sample(uint32_t a);
+void AIL_resume_sample(uint32_t a);
+void AIL_end_sample(uint32_t a);
+void AIL_start_sequence(uint32_t a);
+void AIL_stop_sequence(uint32_t a);
+void AIL_end_sequence(uint32_t a);
+void AIL_set_real_vect(uint32_t a, uint32_t b);
+void EF_CDECL AIL_set_timer_period(uint32_t a, uint32_t b);
+void AIL_set_timer_frequency(uint32_t a, uint32_t b);
+void EF_CDECL AIL_set_timer_divisor(uint32_t a, uint32_t b);
+void EF_CDECL AIL_set_sample_playback_rate(uint32_t a, uint32_t b);
+void EF_CDECL AIL_set_sample_volume(uint32_t a, uint32_t b);
+void AIL_set_sample_pan(uint32_t a, uint32_t b);
+void EF_CDECL AIL_set_sample_loop_count(uint32_t a, uint32_t b);
+void AIL_set_digital_master_volume(uint32_t a, uint32_t b);
 void guest_fn_1111ca(uint32_t a); /* 0x1111ca cdecl */
 void EF_CDECL guest_fn_11141f(uint32_t a); /* 0x11141f cdecl */
 void EF_CDECL guest_fn_111473(uint32_t a); /* 0x111473 cdecl */
@@ -1419,33 +1419,33 @@ void init_renderer_c428d(void);
 void renderer_crt_init_e3e38(void);
 
 /* Functions in 0x103244..0x10dfe0; stack-argument functions are cdecl unless noted. */
-void trace_call_103244(uint32_t a, uint32_t b);
-void trace_call_1033c8(uint32_t a, uint32_t b);
-void trace_call_103504(uint32_t a);
-void trace_call_1037e0(uint32_t a, uint32_t b);
-void trace_call_103b5c(uint32_t a, uint32_t b);
-void trace_call_103b90(uint32_t a, uint32_t b, uint32_t c);
+void AIL_set_sequence_loop_count(uint32_t a, uint32_t b);
+void AIL_set_XMIDI_master_volume(uint32_t a, uint32_t b);
+void AIL_set_GTL_filename_prefix(uint32_t a);
+void AIL_branch_index(uint32_t a, uint32_t b);
+void AIL_release_channel(uint32_t a, uint32_t b);
+void AIL_map_sequence_channel(uint32_t a, uint32_t b, uint32_t c);
 void shutdown_103d48(void);
-uint32_t EF_CDECL exchange_slot_1041e4(uint32_t index, uint32_t value);
-void shutdown_104694(void);
-uint32_t allocate_and_init_1047a4(uint32_t size);
-void free_block_1047c4(uint32_t block, uint32_t size);
-void stack_range_104908(uint32_t base, uint32_t length);
-void stack_range_104920(uint32_t base, uint32_t length);
+uint32_t EF_CDECL AIL_API_set_preference(uint32_t index, uint32_t value);
+void AIL_API_shutdown(void);
+uint32_t allocate_locked_memory(uint32_t size);
+void free_locked_memory(uint32_t block, uint32_t size);
+void lock_memory(uint32_t base, uint32_t length);
+void unlock_memory(uint32_t base, uint32_t length);
 void stop_object_105334(ef_addr32 object);
-void EF_CDECL set_state_1_106634(ef_addr32 object);
-uint32_t EF_CDECL get_state_106708(ef_addr32 object);
-void set_range_106718(ef_addr32 object, uint32_t first, uint32_t second);
-void set_pair_106740(ef_addr32 object, uint32_t first, uint32_t second);
-void EF_CDECL set_field_10677c(ef_addr32 object, uint32_t value);
-void set_field_10679c(ef_addr32 object, uint32_t value);
-void set_field_1067cc(ef_addr32 object, uint32_t value);
-void EF_CDECL set_field_10682c(ef_addr32 object, uint32_t value);
-void stop_selected_10683c(ef_addr32 object);
-void EF_CDECL pause_object_10687c(ef_addr32 object);
-void resume_object_106894(ef_addr32 object);
-uint32_t EF_CDECL exchange_callback_106938(ef_addr32 object, uint32_t value);
-void set_and_notify_106988(ef_addr32 object, uint32_t value);
+void EF_CDECL AIL_API_release_sample_handle(ef_addr32 object);
+uint32_t EF_CDECL AIL_API_sample_status(ef_addr32 object);
+void AIL_API_set_sample_address(ef_addr32 object, uint32_t first, uint32_t second);
+void AIL_API_set_sample_type(ef_addr32 object, uint32_t first, uint32_t second);
+void EF_CDECL AIL_API_set_sample_playback_rate(ef_addr32 object, uint32_t value);
+void AIL_API_set_sample_volume(ef_addr32 object, uint32_t value);
+void AIL_API_set_sample_pan(ef_addr32 object, uint32_t value);
+void EF_CDECL AIL_API_set_sample_loop_count(ef_addr32 object, uint32_t value);
+void AIL_API_start_sample(ef_addr32 object);
+void EF_CDECL AIL_API_stop_sample(ef_addr32 object);
+void AIL_API_resume_sample(ef_addr32 object);
+uint32_t EF_CDECL AIL_API_register_EOS_callback(ef_addr32 object, uint32_t value);
+void AIL_API_set_digital_master_volume(ef_addr32 object, uint32_t value);
 int32_t times_100(int32_t value);
 int32_t times_100_div_10(int32_t value);
 uint8_t elapsed_at_least(int32_t start, int32_t duration);
@@ -1467,19 +1467,19 @@ void guest_fn_1141a0(uint32_t a, uint32_t b); /* 0x1141a0 cdecl */
 void guest_fn_1142cc(uint32_t a, uint32_t b); /* 0x1142cc cdecl */
 void guest_fn_113c24(uint32_t a); /* 0x113c24 cdecl */
 void guest_fn_11458c(uint32_t a, uint32_t b); /* 0x11458c cdecl */
-void EF_CDECL release_midi_channel_114878(ef_addr32 driver, uint32_t channel);
+void EF_CDECL AIL_API_release_channel(ef_addr32 driver, uint32_t channel);
 void guest_fn_114994(uint32_t a, uint32_t b, uint32_t c); /* 0x114994 cdecl */
 /* AIL trace wrappers and their targets: cdecl, EBX not preserved. */
 #ifdef __WATCOMC__
-#pragma aux trace_call_10311c parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_103148 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_1031a0 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_103244 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_1033c8 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_103504 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_1037e0 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_103b5c parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_103b90 parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_start_sequence parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_stop_sequence parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_end_sequence parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_set_sequence_loop_count parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_set_XMIDI_master_volume parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_set_GTL_filename_prefix parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_branch_index parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_release_channel parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_map_sequence_channel parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_11402c parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_114058 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_114170 parm caller [] modify [eax ebx ecx edx]
@@ -1487,7 +1487,7 @@ void guest_fn_114994(uint32_t a, uint32_t b, uint32_t c); /* 0x114994 cdecl */
 #pragma aux guest_fn_1142cc parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_113c24 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_11458c parm caller [] modify [eax ebx ecx edx]
-#pragma aux release_midi_channel_114878 parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_release_channel parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_114994 parm caller [] modify [eax ebx ecx edx]
 #endif
 void guest_fn_1048b4(uint32_t first, uint32_t last); /* 0x1048b4 cdecl */
@@ -1534,17 +1534,17 @@ uint32_t elapsed_centiseconds(void);
 ef_addr32 localtime_110123(ef_addr32 time); /* localtime into the static record 0x4dd988 */
 void store_flagged_value(uint32_t index, uint32_t value);
 uint32_t lookup_slot_11024e(int32_t index);
-void increment_17d7ba(void);
-void decrement_17d7ba(void);
+void AIL_API_lock(void);
+void AIL_API_unlock(void);
 uint32_t scale_110f3c(uint32_t value);
-uint32_t value_17d7b6(void);
+uint32_t AIL_API_interrupt_divisor(void);
 uint32_t value_17d7ae(void);
-uint32_t EF_CDECL exchange_slot_1113ac(uint32_t index, uint32_t value);
-void for_each_slot_1113fb(void);
+uint32_t EF_CDECL AIL_API_set_timer_user(uint32_t index, uint32_t value);
+void AIL_API_release_all_timers(void);
 void for_each_slot_11144f(void);
 void for_each_slot_1114a3(void);
-void EF_CDECL set_rate_1114f7(uint32_t slot, uint32_t divisor);
-void EF_CDECL set_period_111527(uint32_t slot, uint32_t value);
+void EF_CDECL AIL_API_set_timer_frequency(uint32_t slot, uint32_t divisor);
+void EF_CDECL AIL_API_set_timer_divisor(uint32_t slot, uint32_t value);
 void guest_fn_11d258(uint32_t a, uint32_t b); /* 0x11d258 EAX/EDX */
 uint32_t guest_fn_10e872(uint32_t a, uint32_t b); /* 0x10e872 EAX/EDX */
 uint32_t guest_fn_10f1bf(ef_addr32 stream); /* 0x10f1bf EAX */
@@ -1837,10 +1837,10 @@ void copy_block_d7c40(void);
 void permute_block_d7e94(void);
 void advance_position_d8358(int16_t delta);
 void reset_scale_dc3d5(void);
-uint32_t query_mouse_ddc88(void);
-void mouse_request_de12c(void);
-uint32_t mouse_request_de2d8(void);
-void mouse_request_de4b0(void);
+uint32_t cd_find_drives(void);
+void cd_reset_drive(void);
+uint32_t cd_read_channel_info(void);
+void cd_stop_audio(void);
 void guest_fn_8b8(uint32_t code, ef_addr32 block); /* 0x8b8 */
 void guest_fn_c4a50(ef_addr32 a); /* 0xc4a50 */
 void guest_fn_ca874(ef_addr32 a, ef_addr32 b); /* 0xca874 */
@@ -1860,9 +1860,9 @@ int32_t rescale_horizon_corners(void);
 
 
 /* Sound-setup, script-parser and display-mode helpers. */
-void fill_channel_e0870(void);
-uint8_t setup_sound_e1194(void);
-uint8_t any_device_e1260(void);
+void store_serial_settings(void);
+uint8_t initialize_modem(void);
+uint8_t modem_reply_is_failure(void);
 void rewrite_template_ea4c0(void);
 uint32_t resolve_entry_eb9f8(uint32_t key, ef_addr32 object);
 ef_addr32 parse_format_flags(ef_addr32 text, ef_addr32 spec);
@@ -1895,29 +1895,29 @@ uint32_t byte_swap_111f50(uint32_t value);
 #pragma aux midi_data_length_111d98 parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux byte_swap_111f50 parm caller [] value [eax] modify [eax ebx ecx edx]
 #endif
-void strip_extension_113c24(ef_addr32 path);
-void set_owner_slot_114994(ef_addr32 owner, uint32_t slot, uint32_t index);
+void AIL_API_set_GTL_filename_prefix(ef_addr32 path);
+void AIL_API_map_sequence_channel(ef_addr32 owner, uint32_t slot, uint32_t index);
 #ifdef __WATCOMC__
-#pragma aux strip_extension_113c24 parm caller [] modify [eax ebx ecx edx]
-#pragma aux set_owner_slot_114994 parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_set_GTL_filename_prefix parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_map_sequence_channel parm caller [] modify [eax ebx ecx edx]
 #endif
 /* AIL allocation, DPMI range locks and the 0x1112ed trace wrapper: cdecl,
  * EBX not preserved (0x104840 and 0x1048b4 load it from the stack). */
 #ifdef __WATCOMC__
-#pragma aux allocate_and_init_1047a4 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux free_block_1047c4 parm caller [] modify [eax ebx ecx edx]
-#pragma aux stack_range_104908 parm caller [] modify [eax ebx ecx edx]
-#pragma aux stack_range_104920 parm caller [] modify [eax ebx ecx edx]
+#pragma aux allocate_locked_memory parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux free_locked_memory parm caller [] modify [eax ebx ecx edx]
+#pragma aux lock_memory parm caller [] modify [eax ebx ecx edx]
+#pragma aux unlock_memory parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_104840 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_1048b4 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_101ff4 parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_delay parm caller [] modify [eax ebx ecx edx]
 #endif
 /* AIL timer trace wrappers: cdecl, EBX/ECX/EDX not preserved. */
 #ifdef __WATCOMC__
-#pragma aux trace_call_102144 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux trace_call_102198 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux trace_call_102228 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_1022dc parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_register_timer parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_set_timer_user parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_set_timer_frequency parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_start_timer parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_101f88 parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux apply_default_record_1132b8 parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux stop_object_105334 parm caller [] modify [eax ebx ecx edx]
@@ -1932,11 +1932,11 @@ void set_owner_slot_114994(ef_addr32 owner, uint32_t slot, uint32_t index);
 uint32_t configure_dig_format_10585c(ef_addr32 state);
 #ifdef __WATCOMC__
 #pragma aux configure_dig_format_10585c parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux trace_call_101f44 parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_restore_USE16_ISR parm caller [] modify [eax ebx ecx edx]
 #endif
-void clear_buffered_record_117ea8(ef_addr32 record);
+void free_serial_ring(ef_addr32 record);
 uint32_t alloc_serial_state_117f14(ef_addr32 record);
-int32_t ring_pop_1184c4(ef_addr32 record);
+int32_t serial_get_byte(ef_addr32 record);
 void serial_reset_1185ec(ef_addr32 record);
 void serial_set_flow_118664(ef_addr32 record, uint32_t enable);
 void serial_set_dtr_118694(ef_addr32 record, uint32_t enable);
@@ -2013,13 +2013,13 @@ void forward_record_cf78c(void);
 ef_addr32 copy_record9_d0858(ef_addr32 destination, ef_addr32 source);
 void init_bounds_d0b68(ef_addr32 record);
 void remap_palette_d65a8(ef_addr32 destination, ef_addr32 source);
-void init_module_d6dc4(void);
+void start_sound_library(void);
 void build_path_d7040(ef_addr32 buffer, ef_addr32 second);
 void reset_clip_dcc10(void);
 void reset_clip_dcc54(void);
 void guest_fn_eb478(ef_addr32 text); /* 0xeb478 EAX */
 void guest_fn_101c54(void); /* 0x101c54 */
-void initialize_ail_trace_101c54(void); /* 0x101c54, cold no-debug branch */
+void AIL_startup(void); /* 0x101c54, cold no-debug branch */
 void initialize_ail_irq_tables_110fd4(void); /* 0x110fd4, before INT 21h */
 uint16_t guest_ail_irq_enter_110fd9(void);
 uint64_t guest_ail_irq8_vector_query_11105b(uint32_t vector);
@@ -2077,10 +2077,10 @@ void clear_byte_c90c0(void);
 ef_addr32 signed_to_digits_cbd0f(int32_t value, ef_addr32 buffer, uint32_t base);
 ef_addr32 script_cursor_data_cd29c(void);
 void call_d16d0_d16fc(uint32_t value);
-uint32_t read_byte_d6f88(void);
-ef_addr32 build_path_d7070(ef_addr32 second);
-uint32_t read_field_d7738(ef_addr32 record);
-uint32_t read_field_d7748(ef_addr32 record);
+uint32_t sample_player_ready(void);
+ef_addr32 sample_file_path(ef_addr32 second);
+uint32_t get_sample_priority(ef_addr32 record);
+uint32_t sample_plays_alone(ef_addr32 record);
 void append_two_e7cd0(ef_addr32 first, ef_addr32 second);
 uint32_t read_link_ea414(void);
 void store_triple_ea864(ef_addr32 destination, uint32_t a, uint32_t b, uint32_t c);
@@ -2485,15 +2485,15 @@ uint32_t return_zero_8f3c0(void);
 uint8_t return_esc_cc8e0(void);
 uint32_t get_global_ce08c(void);
 uint32_t abs_cf94a(int32_t value);
-void set_word_d76f4(ef_addr32 record, uint16_t value);
-uint16_t get_word_d76fc(ef_addr32 record);
-void set_word_d7714(ef_addr32 record, uint16_t value);
-int32_t get_high_word_d771c(ef_addr32 record);
-uint32_t get_dword_d7730(ef_addr32 record);
-uint32_t get_dword_d7754(ef_addr32 record);
-void set_dword_d7758(ef_addr32 record, uint32_t value);
-uint32_t get_dword_d775c(ef_addr32 record);
-void set_dword_d7800(ef_addr32 record, uint32_t value);
+void set_sample_rate(ef_addr32 record, uint16_t value);
+uint16_t get_sample_rate(ef_addr32 record);
+void set_sample_volume(ef_addr32 record, uint16_t value);
+int32_t get_sample_volume(ef_addr32 record);
+uint32_t get_sample_range(ef_addr32 record);
+uint32_t get_sample_length(ef_addr32 record);
+void set_sample_length(ef_addr32 record, uint32_t value);
+uint32_t get_sample_data(ef_addr32 record);
+void set_sample_pan(ef_addr32 record, uint32_t value);
 uint32_t get_global_e2b54(void);
 uint32_t get_address_e2fd5(void);
 uint32_t get_address_ebd30(void);
@@ -2571,9 +2571,9 @@ uint32_t forward_word_cd81c(int16_t stack_value);
 
 
 /* Device slot and small arithmetic helpers. */
-uint32_t claim_device_slot_d70a0(uint8_t priority);
-uint32_t add_word_d7704(ef_addr32 record, uint16_t delta);
-int32_t scale_by_magnitude_d77dc(int16_t a, int16_t b);
+uint32_t claim_sample_channel(uint8_t priority);
+uint32_t add_to_sample_rate(ef_addr32 record, uint16_t delta);
+int32_t pan_from_direction(int16_t a, int16_t b);
 void shift_window_d7bf0(void);
 
 
@@ -2619,19 +2619,19 @@ ef_addr32 bsearch_entries_eb4dc(ef_addr32 key_ptr, ef_addr32 table, int32_t coun
 /* Recorder, key-match and slot-assignment helpers. */
 uint32_t assign_page_words_68e84(uint32_t object);
 void record_word_7a5f0(uint32_t index);
-void match_default_key_aae6c(void);
+void detect_data_on_cd(void);
 
 
 /* Recorder, key-match and slot-assignment helpers. */
 uint32_t assign_page_words_68e84(uint32_t object);
 void record_word_7a5f0(uint32_t index);
-void match_default_key_aae6c(void);
+void detect_data_on_cd(void);
 
 
 /* Recorder, key-match and slot-assignment helpers. */
 uint32_t assign_page_words_68e84(uint32_t object);
 void record_word_7a5f0(uint32_t index);
-void match_default_key_aae6c(void);
+void detect_data_on_cd(void);
 uint8_t test_indexed_object_bit(int16_t index, uint16_t bit); /* 0x68ccc AX/DX -> AL, object_flags.c */
 void initialize_packed_vector_record(ef_addr32 dst, ef_addr32 src); /* 0x11c0b4, packed_vector.c */
 #ifdef __WATCOMC__
@@ -2668,7 +2668,7 @@ void latch_mode_word_8b5f0(ef_addr32 pointer);
 uint32_t step_generator_a45b3(void);
 uint32_t find_id_a4640(uint16_t id);
 void clear_id_table_a4e6c(void);
-void update_mouse_request_a9cd0(void);
+void keep_cd_track_playing(void);
 void set_pending_name_ac7a8(ef_addr32 name);
 uint32_t ratio_lookup_b3ae0(uint32_t a, uint32_t b);
 void reset_clip_bounds_c58cc(uint32_t stack_a, uint32_t stack_b);
@@ -2692,7 +2692,7 @@ void latch_mode_word_8b5f0(ef_addr32 pointer);
 uint32_t step_generator_a45b3(void);
 uint32_t find_id_a4640(uint16_t id);
 void clear_id_table_a4e6c(void);
-void update_mouse_request_a9cd0(void);
+void keep_cd_track_playing(void);
 void set_pending_name_ac7a8(ef_addr32 name);
 uint32_t ratio_lookup_b3ae0(uint32_t a, uint32_t b);
 void reset_clip_bounds_c58cc(uint32_t stack_a, uint32_t stack_b);
@@ -2709,13 +2709,13 @@ void raise_gauge_90c2c(int16_t index);
 void move_targets_90c6c(void);
 void copy_page_byte_a0b98(int16_t from, int16_t row, int16_t to);
 void refresh_flagged_object_a4b08(ef_addr32 object);
-int32_t rate_divisor_df2b0(void);
+int32_t serial_baud_rate(void);
 void release_saved_handle_e3b58(void);
 uint32_t advance_window_f2141(int32_t count, ef_addr32 window);
 void draw_text_f261c(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text);
 void draw_text_f29ec(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text);
-void remember_request_f41a8(void);
-void apply_request_f41c4(void);
+void suspend_cd_music(void);
+void resume_cd_music(void);
 void latch_words_f5e6c(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint32_t stack_e, uint32_t stack_f);
 void guest_fn_f25b0(uint32_t color, uint32_t x, uint32_t y, uint32_t glyph); /* 0xf25b0 EAX/EDX/EBX/ECX */
 
@@ -3038,12 +3038,12 @@ void write_log_d16d0(uint32_t buffer, uint32_t count);
 void open_log_d1774(ef_addr32 name);
 void set_mode_640x400_d1da8(uint32_t first, uint32_t second);
 void set_video_mode_d1de8(uint32_t mode, uint32_t mode_id, uint32_t height, uint32_t width);
-void alloc_object_text_d6fa8(ef_addr32 object);
-void channel_call_102858_d73b8(uint8_t channel, uint32_t value);
-void channel_call_102824_d7458(uint8_t channel, uint32_t value);
-void channel_call_1027a0_d7490(uint8_t channel);
-void channel_start_d74d0(uint8_t channel);
-void channel_call_1027cc_d7530(uint8_t channel);
+void load_sample_file(ef_addr32 object);
+void change_sample_volume(uint8_t channel, uint32_t value);
+void change_sample_rate(uint8_t channel, uint32_t value);
+void stop_sample(uint8_t channel);
+void end_sample(uint8_t channel);
+void resume_sample(uint8_t channel);
 void run_named_handler_da190(ef_addr32 table, ef_addr32 name);
 void toggle_page_dc250(void);
 void cycle_page_dc280(void);
@@ -3561,7 +3561,7 @@ void discard_three_1105d0(uint32_t stack_a, uint32_t stack_b,
                           uint32_t stack_c);
 void discard_two_1105d4(uint32_t stack_a, uint32_t stack_b);
 uint32_t dword_shr8_1115f0(ef_addr32 stack_ptr);
-void set_record_field_1141a0(ef_addr32 stack_record,
+void AIL_API_set_sequence_loop_count(ef_addr32 stack_record,
                              uint32_t stack_value);
 double box_width_11af88(ef_addr32 box);
 double box_extent_sum_11af9c(ef_addr32 box);
@@ -3585,10 +3585,10 @@ uint32_t tail_jump_c3f80(uint32_t a);
 uint32_t tail_jump_cbc9b(uint32_t a);
 uint32_t tail_jump_11c0a4(uint32_t a);
 uint32_t tail_jump_e5bfe(uint32_t a);
-uint32_t tail_jump_101e70(uint32_t a);
-uint32_t tail_jump_101e78(uint32_t a);
-uint32_t tail_jump_101f70(uint32_t a);
-uint32_t tail_jump_102020(uint32_t a);
+uint32_t AIL_lock(uint32_t a);
+uint32_t AIL_unlock(uint32_t a);
+uint32_t AIL_disable_interrupts(uint32_t a);
+uint32_t AIL_interrupt_divisor(uint32_t a);
 uint32_t tail_jump_106be0(uint32_t a);
 uint32_t tail_jump_115984(uint32_t a);
 uint32_t tail_jump_11d24e(uint32_t a);
@@ -3674,7 +3674,7 @@ void copy_constants_c469b(void);
 void restore_video_mode_cdc64(void);
 uint8_t refresh_cached_chunk_ea3ec(ef_addr32 descriptor, ef_addr32 text);
 int32_t set_default_file_buffer_11159a(ef_addr32 file, ef_addr32 buffer);
-uint32_t entry_empty_118520(ef_addr32 record);
+uint32_t serial_receive_empty(ef_addr32 record);
 void compute_aero_forces_1196a0(void);
 void store_derived_pair_11f538(ef_addr32 out, uint32_t value);
 void guest_fn_c868_w(ef_addr32 widget); /* 0xc868 EAX */
@@ -4068,7 +4068,7 @@ void draw_transparent_span_d4250(void);
 #endif
 
 /* Menu entry activation and table refresh. */
-uint8_t latch_menu_entry_df65c(void);
+uint8_t restart_receive_packet(void);
 uint8_t reload_halfword_table_e3ad0(void);
 void guest_fn_e393c_w(void); /* 0xe393c */
 int32_t guest_fn_e3908_w(int32_t a); /* 0xe3908 EAX */
@@ -4088,7 +4088,7 @@ void pick_ground_target_65e10(void); /* 0x65e10, ground_pick.c */
 void guest_fn_73d50_w(int32_t a); /* 0x73d50 EAX */
 
 /* Menu back-step and table stream setup. */
-uint8_t menu_step_back_df4f4(void);
+uint8_t take_receive_packet(void);
 void stream_saved_tables_e393c(void);
 void guest_fn_e3170_w(uint32_t addr, uint32_t size); /* 0xe3170 EAX/EDX */
 void guest_fn_e330c_w(uint32_t flag, uint32_t addr, uint32_t size); /* 0xe330c EAX/EDX/EBX */
@@ -4439,22 +4439,22 @@ void bearing_between_positions_dcaa4(ef_addr32 out, ef_addr32 a, ef_addr32 b);
 void run_pair_106e2c(uint32_t object, uint32_t u1, uint32_t second);
 void reset_table_record_and_link_112bbc(ef_addr32 rec);
 void trace_and_mark_113cf4(ef_addr32 rec);
-void EF_CDECL clear_table_entry_1113d4(uint32_t index);
+void EF_CDECL AIL_API_release_timer_handle(uint32_t index);
 void guest_fn_106d00_x(uint32_t a); /* 0x106d00 EAX */
 void guest_fn_106dc4_x(uint32_t a, uint32_t b); /* 0x106dc4 EAX EDX */
 
 /* Row clearing and the 15-slot sound channel table. */
 void clear_rows_110b70(ef_addr32 dest, int16_t stride, int16_t len, int16_t count);
-uint32_t EF_CDECL claim_table_slot_111365(uint32_t value);
-void EF_CDECL table_slot_1_to_2_11141f(uint32_t slot);
-void EF_CDECL table_slot_2_to_1_111473(uint32_t slot);
-void EF_CDECL set_table_slot_value_1114c7(uint32_t slot, uint32_t value);
+uint32_t EF_CDECL AIL_API_register_timer(uint32_t value);
+void EF_CDECL AIL_API_start_timer(uint32_t slot);
+void EF_CDECL AIL_API_stop_timer(uint32_t slot);
+void EF_CDECL AIL_API_set_timer_period(uint32_t slot, uint32_t value);
 uint32_t read_varlen_111f20(ef_addr32 cursor);
 void guest_fn_110f6f_x(void); /* 0x110f6f */
 
 /* File size, timed value ramp and MIDI channel volume sender. */
 uint32_t file_size_115989(uint32_t handle);
-void start_value_ramp_1141b0(ef_addr32 obj, int32_t target, int32_t time);
+void AIL_API_set_sequence_tempo(ef_addr32 obj, int32_t target, int32_t time);
 void send_channel_volumes_112bd8(ef_addr32 player);
 void EF_CDECL serve_xmidi_112c10(ef_addr32 timer); /* 0x112c10 */
 void guest_fn_1123a4_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4); /* 0x1123a4 5 stack args, caller cleanup */
@@ -4565,8 +4565,8 @@ ef_addr32 format_time_f9dcb(ef_addr32 tm, ef_addr32 out);
 
 /* Swapped dword log write, buffer holder init and channel refresh. */
 void write_log_dword_swapped_d170c(uint32_t value);
-uint32_t attach_buffer_117ed4(ef_addr32 obj, ef_addr32 holder, uint16_t size);
-void refresh_player_channels_1142cc(ef_addr32 player, uint32_t value);
+uint32_t init_serial_ring(ef_addr32 obj, ef_addr32 holder, uint16_t size);
+void AIL_API_set_XMIDI_master_volume(ef_addr32 player, uint32_t value);
 
 /* Free slot run search in a 9-byte entry table. */
 int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need);
@@ -4576,10 +4576,10 @@ void register_status_description_7aa2c(void);
 uint32_t remap_address_d5c84(int32_t addr);
 
 /* Small record and palette helpers. */
-void activate_record_114170(ef_addr32 rec);
+void AIL_API_end_sequence(ef_addr32 rec);
 void teardown_record_1115fc(ef_addr32 rec);
 int32_t compare_remapped_palette_d660c(ef_addr32 palette);
-void register_stack_ranges_d6df0(void);
+void lock_sample_callbacks(void);
 int32_t angle_of_fitted_pair_dc8d8(int32_t x, int32_t y);
 void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg); /* indirect cdecl call with one stack argument */
 uint32_t guest_callptr_stack1_ret_x(ef_addr32 fn, uint32_t arg); /* one callee-cleaned stack argument, EAX result */
@@ -4591,7 +4591,7 @@ void guest_callptr_ebxesi_x(ef_addr32 fn, uint32_t kind, uint32_t index);
 #endif
 
 /* Record shutdown and handle seek helpers. */
-void deactivate_record_1068b8(ef_addr32 rec);
+void AIL_API_end_sample(ef_addr32 rec);
 void seek_record_eb698(ef_addr32 pos, ef_addr32 ctx);
 void copy_name_and_flag_a3424(uint16_t index);
 
@@ -4624,7 +4624,7 @@ void send_pending_count_message_111df0(ef_addr32 rec);
 /* Serial divisor, stream putc and record destruction. */
 int32_t set_serial_rate_117e0c(ef_addr32 obj, int32_t rate);
 int32_t stream_fputc_10f43b(uint32_t c, ef_addr32 stream);
-void destroy_record_104464(ef_addr32 rec);
+void AIL_API_uninstall_driver(ef_addr32 rec);
 
 /* Stream flush. */
 int32_t stream_flush_fa8a0(ef_addr32 stream);
@@ -4895,14 +4895,14 @@ void EF_CDECL cache_midi_channel_event_1121e0(ef_addr32 cache, uint32_t status,
 void EF_CDECL restore_midi_channel_1128e4(ef_addr32 sequence, uint32_t channel);
 void clear_buffer_117aa2(ef_addr32 rec);
 void destroy_sound_object_105da0(ef_addr32 rec);
-void reset_controllers_114058(ef_addr32 rec);
+void AIL_API_stop_sequence(ef_addr32 rec);
 int32_t stream_refill_10f1bf(ef_addr32 stream);
 void guest_fn_112808_x(ef_addr32 rec); /* 0x112808 cdecl */
 uint32_t guest_fn_11d63f_x(void); /* 0x11d63f: console getch with pushback (DOS int 21h) */
 int32_t guest_fn_10f0e8_x(uint32_t handle, ef_addr32 buf, uint32_t count); /* 0x10f0e8 EAX/EDX/EBX: DOS read */
 
 /* MIDI event dispatch. */
-void dispatch_midi_event_1149e0(ef_addr32 rec, uint32_t port, uint32_t status, uint32_t data1, int32_t data2);
+void AIL_API_send_channel_voice_message(ef_addr32 rec, uint32_t port, uint32_t status, uint32_t data1, int32_t data2);
 uint32_t guest_callptr5_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* indirect cdecl call with five stack arguments */
 void guest_fn_1123a4_x(uint32_t port, uint32_t status, uint32_t data1, uint32_t data2, uint32_t zero); /* 0x1123a4 cdecl */
 
@@ -4917,7 +4917,7 @@ int32_t open_shared_fa4a9(ef_addr32 name, uint32_t flags, uint32_t share, uint32
 int32_t guest_fn_fa4a9_x(ef_addr32 name, uint32_t oflag, uint32_t shflag, uint32_t pmode); /* 0xfa4a9 cdecl (open/sopen) */
 
 void apply_palette_d663c(ef_addr32 palette);
-void finish_record_range_d710c(ef_addr32 rec);
+void sample_ended(ef_addr32 rec);
 
 /* Formatted text sizing and drawing, record block reads. */
 int32_t formatted_text_width_48c34(uint32_t mode, ef_addr32 fmt, ...);
@@ -4936,7 +4936,7 @@ void guest_fn_e5db4_x(uint32_t color, int16_t x, int16_t y, ef_addr32 text); /* 
 void guest_fn_e605c_x(uint32_t color, int16_t x, int16_t y, ef_addr32 text); /* 0xe605c EAX/EDX/EBX/ECX */
 void guest_fn_dc71b_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* 0xdc71b stack */
 
-void start_record_11402c(ef_addr32 rec);
+void AIL_API_start_sequence(ef_addr32 rec);
 
 void copy_rows_109dd0(ef_addr32 dst, ef_addr32 src, uint32_t len, int32_t count);
 void copy_rows_at_109e40(uint32_t x, uint32_t idx, uint32_t len, int32_t count);
@@ -4945,51 +4945,51 @@ void copy_rows_at_109e40(uint32_t x, uint32_t idx, uint32_t len, int32_t count);
 void set_resource_addresses_d1f88(void);
 void reset_name_record_40e20(void);
 int32_t guest_sprintf_a4342(ef_addr32 buf, ef_addr32 fmt, ...);
-void note_value_d5fc8(uint32_t value);
+void set_music_volume(uint32_t value);
 
 /* AIL trace wrappers. */
-uint32_t trace_call_101ddc(void);
-uint32_t EF_CDECL trace_call_101e14(uint32_t a0, uint32_t a1);
-uint32_t trace_call_101e80(uint32_t a0);
-uint32_t trace_call_101f08(uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_101f88(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3);
-uint32_t trace_call_102144(uint32_t a0);
-uint32_t trace_call_102198(uint32_t a0, uint32_t a1);
-uint32_t trace_call_1023d8(uint32_t a0);
-uint32_t trace_call_10242c(uint32_t a0, uint32_t a1);
-uint32_t trace_call_1024b4(uint32_t a0);
-uint32_t trace_call_102508(uint32_t a0, uint32_t a1);
-uint32_t trace_call_102590(uint32_t a0);
-uint32_t trace_call_1026fc(uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_102738(uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_1028f4(uint32_t a0);
-uint32_t EF_CDECL trace_call_102dbc(uint32_t a0, uint32_t a1);
-uint32_t trace_call_102f60(uint32_t a0);
-uint32_t trace_call_102fb4(uint32_t a0, uint32_t a1);
-uint32_t trace_call_10303c(uint32_t a0);
-uint32_t trace_call_1030bc(uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_1031cc(uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_1034b0(uint32_t a0);
-uint32_t trace_call_103778(uint32_t a0, uint32_t a1, uint32_t a2);
-uint32_t trace_call_103b08(uint32_t a0);
-uint32_t trace_call_103c28(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4);
-uint32_t trace_call_1023b0(void);
+uint32_t AIL_shutdown(void);
+uint32_t EF_CDECL AIL_set_preference(uint32_t a0, uint32_t a1);
+uint32_t AIL_get_real_vect(uint32_t a0);
+uint32_t AIL_set_USE16_ISR(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t AIL_call_driver(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3);
+uint32_t AIL_register_timer(uint32_t a0);
+uint32_t AIL_set_timer_user(uint32_t a0, uint32_t a1);
+uint32_t AIL_get_IO_environment(uint32_t a0);
+uint32_t AIL_install_driver(uint32_t a0, uint32_t a1);
+uint32_t AIL_install_DIG_INI(uint32_t a0);
+uint32_t AIL_install_DIG_driver_file(uint32_t a0, uint32_t a1);
+uint32_t AIL_allocate_sample_handle(uint32_t a0);
+uint32_t AIL_set_sample_address(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t AIL_set_sample_type(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t AIL_sample_status(uint32_t a0);
+uint32_t EF_CDECL AIL_register_EOS_callback(uint32_t a0, uint32_t a1);
+uint32_t AIL_install_MDI_INI(uint32_t a0);
+uint32_t AIL_install_MDI_driver_file(uint32_t a0, uint32_t a1);
+uint32_t AIL_allocate_sequence_handle(uint32_t a0);
+uint32_t AIL_init_sequence(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t AIL_set_sequence_tempo(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t AIL_MDI_driver_type(uint32_t a0);
+uint32_t AIL_sequence_position(uint32_t a0, uint32_t a1, uint32_t a2);
+uint32_t AIL_lock_channel(uint32_t a0);
+uint32_t AIL_send_channel_voice_message(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4);
+uint32_t AIL_release_all_timers(void);
 uint32_t guest_fn_104694_t(void); /* 0x104694 cdecl */
 uint32_t EF_CDECL guest_fn_1041e4_t(uint32_t a0, uint32_t a1); /* 0x1041e4 cdecl */
 uint32_t guest_fn_111118_t(uint32_t a0); /* 0x111118 cdecl */
 uint32_t guest_fn_1111b1_t(uint32_t a0, uint32_t a1, uint32_t a2); /* 0x1111b1 cdecl */
-int32_t call_ail_driver_11124c(uint32_t initial_si, uint32_t initial_dx,
+int32_t AIL_API_call_driver(uint32_t initial_si, uint32_t initial_dx,
                              ef_addr32 driver, uint32_t command,
                              ef_addr32 input, ef_addr32 output);
 #ifdef __WATCOMC__
-#pragma aux call_ail_driver_11124c parm caller [esi] [edx] value [eax] modify exact [eax ecx edx]
+#pragma aux AIL_API_call_driver parm caller [esi] [edx] value [eax] modify exact [eax ecx edx]
 #pragma aux guest_fn_11124c_t parm caller [] value [eax] modify exact [eax ecx edx]
 #endif
 uint32_t guest_fn_11124c_t(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3); /* 0x11124c cdecl */
 uint32_t EF_CDECL guest_fn_111365_t(uint32_t a0); /* 0x111365 cdecl */
 uint32_t EF_CDECL guest_fn_1113ac_t(uint32_t a0, uint32_t a1); /* 0x1113ac cdecl */
 uint32_t guest_fn_104504_t(uint32_t a0); /* 0x104504 cdecl */
-uint32_t EF_CDECL install_driver_104200(ef_addr32 image, uint32_t size); /* 0x104200 */
+uint32_t EF_CDECL AIL_API_install_driver(ef_addr32 image, uint32_t size); /* 0x104200 */
 void EF_CDECL guest_fn_101ed4_c(uint32_t a, uint32_t b); /* 0x101ed4 cdecl */
 uint32_t guest_fn_106514_t(uint32_t a0); /* 0x106514 cdecl */
 uint32_t guest_fn_106464_t(uint32_t a0, uint32_t a1); /* 0x106464 cdecl */
@@ -5005,7 +5005,7 @@ uint32_t guest_fn_113d10_t(uint32_t a0, uint32_t a1, uint32_t a2); /* 0x113d10 c
 uint32_t guest_fn_1141b0_t(uint32_t a0, uint32_t a1, uint32_t a2); /* 0x1141b0 cdecl */
 uint32_t guest_fn_113b78_t(uint32_t a0); /* 0x113b78 cdecl */
 uint32_t guest_fn_11451c_t(uint32_t a0, uint32_t a1, uint32_t a2); /* 0x11451c cdecl */
-uint32_t EF_CDECL lock_midi_channel_1146ec(ef_addr32 driver);
+uint32_t EF_CDECL AIL_API_lock_channel(ef_addr32 driver);
 uint32_t guest_fn_1149e0_t(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4); /* 0x1149e0 cdecl */
 uint32_t guest_fn_1113fb_t(void); /* 0x1113fb cdecl */
 
@@ -5062,7 +5062,7 @@ uint32_t map_code_74448(uint32_t code);
 uint8_t map_code_ba0e4(uint32_t code);
 
 /* Small forwarding wrappers. */
-void forward_trace_call_d605c(uint32_t a, uint32_t b, uint32_t c);
+void send_midi_message(uint32_t a, uint32_t b, uint32_t c);
 
 /* Small file and lookup helpers. */
 void close_log_handle_a1cb4(void);
@@ -5246,7 +5246,7 @@ uint8_t guest_fn_15c0ea_x(uint32_t a0, uint32_t a1, uint32_t a2, ef_addr32 out);
 
 /* Tiny guarded forwarders. */
 void redraw_if_unsaved_dd8c0(void);
-void forward_to_1111e5_101f78(uint32_t value);
+void AIL_restore_interrupts(uint32_t value);
 void guest_fn_1111e5_x(uint32_t a); /* 0x1111e5 cdecl, one stack argument, caller cleanup */
 
 uint32_t release_ref_108ffa(ef_addr32 obj);
@@ -5274,7 +5274,7 @@ uint32_t random_delay_a9fc(void);
 ef_addr32 utoa_cbcc5(uint32_t value, ef_addr32 dst, uint32_t base);
 
 uint32_t owner_has_weight_8557c(uint32_t owner);
-void release_block_d5ec0(ef_addr32 block);
+void stop_midi_sequence(ef_addr32 block);
 
 void run_state_handler_84678(void);
 void draw_pending_message_912b8(ef_addr32 text);
@@ -5331,8 +5331,8 @@ void draw_glyph_e5c30(uint32_t x, uint32_t y, uint32_t glyph);
 void draw_glyph_f2320(uint32_t x, uint32_t y, uint32_t glyph);
 
 /* trace_loaders1.c */
-uint32_t load_resource_106464(uint32_t name, uint32_t arg);
-uint32_t load_resource_113a40(uint32_t name, uint32_t arg);
+uint32_t AIL_API_install_DIG_driver_file(uint32_t name, uint32_t arg);
+uint32_t AIL_API_install_MDI_driver_file(uint32_t name, uint32_t arg);
 uint32_t guest_fn_105070_x(uint32_t a0, uint32_t a1); /* 0x105070 cdecl, two stack arguments, caller cleanup */
 uint32_t guest_fn_105e38_x(uint32_t a0, uint32_t a1); /* 0x105e38 cdecl, two stack arguments, caller cleanup */
 uint32_t guest_fn_1133f8_x(uint32_t a0, uint32_t a1); /* 0x1133f8 cdecl, two stack arguments, caller cleanup */
@@ -5363,7 +5363,7 @@ void draw_summary_key_99c38(ef_addr32 screen); /* 0x99c38 EAX, summary_screen.c 
 
 
 /* Text search and cell tests. */
-uint32_t find_text_in_buffer_e0b10(ef_addr32 text);
+uint32_t find_modem_reply(ef_addr32 text);
 uint32_t cell_changed_3a268(uint32_t index);
 uint8_t guest_fn_85bc8_x(ef_addr32 point); /* 0x85bc8 EAX, result in AL */
 
@@ -5376,7 +5376,7 @@ ef_addr32 claim_page_slot_a1770(uint32_t page, uint32_t idx);
 
 void fill_record_f8da8(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32 owner, uint32_t extra);
 
-uint32_t find_open_entry_1065c8(ef_addr32 obj);
+uint32_t AIL_API_allocate_sample_handle(ef_addr32 obj);
 
 
 
@@ -5494,7 +5494,7 @@ void guest_fn_ef9aa_x(uint32_t x0, uint32_t x1, uint32_t y0, uint32_t y1, uint32
 void guest_fn_efbd9_x(uint32_t x0, uint32_t x1, uint32_t y0, uint32_t y1, uint32_t esi_in, ef_addr32 out); /* 0xefbd9, same convention */
 void guest_fn_efdae_x(uint32_t x0, uint32_t x1, uint32_t y0, uint32_t y1, uint32_t esi_in, ef_addr32 out); /* 0xefdae, same convention */
 
-void release_record_ranges_d6ffc(uint32_t list);
+void free_sample_list(uint32_t list);
 uint32_t seek_context_9cee8(uint32_t amount, uint32_t flags);
 void add_scaled_vector_97914(uint32_t obj);
 void walk_effect_records_8ba98(uint32_t rec);
@@ -5529,7 +5529,7 @@ void default_view_entry_e1d14(ef_addr32 address);
 #pragma aux close_quit_dialog_84ad4 parm [eax] modify exact [eax]
 #pragma aux default_view_entry_e1d14 parm [eax] modify exact [eax]
 #endif
-void append_entry_7ff0c(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1, uint32_t s2);
+void append_effect_sample(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1, uint32_t s2);
 void write_node_position_ab060(uint32_t handle);
 void guest_fn_a7318_2_x(uint32_t node, uint32_t key); /* 0xa7318 EAX/EDX */
 
@@ -5539,7 +5539,7 @@ void guest_fn_a7318_2_x(uint32_t node, uint32_t key); /* 0xa7318 EAX/EDX */
 void send_key_request_35220(uint32_t key);
 void update_widget_chain_7ca78(void);
 void init_view_corners_c9ecc(void);
-uint32_t queue_byte_118428(uint32_t obj, uint32_t ch);
+uint32_t serial_put_byte(uint32_t obj, uint32_t ch);
 void guest_fn_117b18_x(uint32_t obj); /* 0x117b18 EAX */
 
 
@@ -5547,13 +5547,13 @@ void guest_fn_117b18_x(uint32_t obj); /* 0x117b18 EAX */
 uint32_t layout_digits_11d322(uint32_t out, uint32_t src, int32_t intdigits, int32_t frac);
 
 void right_align_number_11d385(uint32_t buf, int32_t len, int32_t width);
-void advance_text_cursor_11451c(uint32_t obj, uint32_t out_col, uint32_t out_row);
+void AIL_API_sequence_position(uint32_t obj, uint32_t out_col, uint32_t out_row);
 void redraw_entries_a6038(void);
 
 void integrate_motion_97950(uint32_t obj);
 void apply_drag_979c8(uint32_t obj); /* 0x979c8, object_motion.c */
 void flush_pending_a374c(uint32_t code);
-uint32_t create_entry_d7764(uint32_t name, uint32_t b13, uint32_t b14, uint32_t w15, uint32_t w17, uint32_t d19, uint32_t b23);
+uint32_t create_sample(uint32_t name, uint32_t b13, uint32_t b14, uint32_t w15, uint32_t w17, uint32_t d19, uint32_t b23);
 uint32_t text_width_dd2f4(uint32_t str);
 
 uint32_t project_position_5cb1c(uint32_t arg, int32_t x, int32_t y, int32_t z);
@@ -5687,7 +5687,7 @@ uint32_t add_progress_cd2e8(uint32_t delta);
 int32_t parse_number_103e5c(uint32_t str, int32_t base, uint32_t endp);
 uint8_t classify_cell_85bc8(ef_addr32 pos);
 
-uint8_t init_mouse_ddbe0(void);
+uint8_t init_cd_audio(void);
 void read_cd_track_table_ddce8(void); /* 0xddce8, cd_track_table.c */
 void round_extended_f023f(ef_addr32 x, uint32_t control); /* 0xf023f EAX/DX, extended_round.c */
 
@@ -5760,7 +5760,7 @@ void draw_quad_curve_fd164(uint32_t shift, uint32_t control, uint32_t end, uint3
 #endif
 void guest_fn_10d9e3_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0x10d9e3 EAX/EDX/EBX/ECX */
 
-uint32_t classify_record_113b78(ef_addr32 ctx);
+uint32_t AIL_API_MDI_driver_type(ef_addr32 ctx);
 void reload_text_file_f819c(ef_addr32 name);
 void update_bearing_9f664(int32_t index);
 void guest_callptr3_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c); /* indirect cdecl call with three stack arguments */
@@ -5785,7 +5785,7 @@ void load_list_names_aa3dc(void);
 
 void count_matching_tiles_d3844(ef_addr32 obj);
 void update_grid_nodes_2a7f8(void);
-uint32_t register_trace_block_d5e0c(ef_addr32 rec);
+uint32_t play_midi_sequence(ef_addr32 rec);
 
 void add_direction_offset_cee88(ef_addr32 vec, uint32_t a, uint32_t b, int32_t k);
 void set_clip_rect_c94f4(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t x1, uint32_t y1);
@@ -5802,7 +5802,7 @@ void decode_run_literal_e330c(uint32_t fill, uint32_t dst, uint32_t count);
 
 void teardown_once_106b1c(void);
 void mark_matching_slots_35f04(void);
-uint32_t start_trace_d5d18(uint32_t a);
+uint32_t init_music(uint32_t a);
 
 void init_once_105230(void);
 void set_slot_state_50b68(uint32_t index, uint32_t kind);
@@ -5875,8 +5875,8 @@ void keyboard_irq_fe61f(void); /* IRQ 1 handler body, native build only */
 void wait_vsync_dc2e0(void);
 uint32_t lseek_fa95f(uint32_t handle, uint32_t offset, uint32_t whence);
 void intdos_2b0(uint32_t in, uint32_t out);
-uint32_t dos_range_104840(uint32_t first, uint32_t last);
-uint32_t dos_range_1048b4(uint32_t first, uint32_t last);
+uint32_t lock_memory_range(uint32_t first, uint32_t last);
+uint32_t unlock_memory_range(uint32_t first, uint32_t last);
 void guest_fn_1101e8_x(uint32_t a); /* 0x1101e8 EAX */
 void guest_dos_intdos_x(uint32_t in, uint32_t out, uint32_t sregs); /* int 21h without storing the flags */
 
@@ -5918,9 +5918,9 @@ void guest_fn_10dfec_x(uint32_t a, uint32_t b); /* 0x10dfec 2 stack, callee clea
 void draw_clipped_text_e605c(uint32_t color, int32_t x, int32_t y, uint32_t str);
 void guest_fn_e5f64_x(uint32_t x, uint32_t y, uint32_t code); /* 0xe5f64 EAX/EDX/EBX */
 
-void reset_stream_block_106644(uint32_t p);
+void AIL_API_init_sample(uint32_t p);
 
-uint32_t remaining_share_7fc34(uint32_t scale, uint32_t index);
+uint32_t sample_volume_at_distance(uint32_t scale, uint32_t index);
 uint32_t write_status_lines_101ba8(void);
 void update_remote_view_f2ac0(void);
 void guest_fn_a7bd4_x(void); /* 0xa7bd4 */
@@ -5937,7 +5937,7 @@ void draw_planar_sprite_cdd18(uint32_t dst, uint32_t src, uint32_t xmin, uint32_
 
 void compute_view_corners_d8528(void);
 
-int32_t dos_date_request_dde80(uint32_t value);
+int32_t cd_read_track_start(uint32_t value);
 
 void set_unit_target_73734(int32_t a, int32_t b);
 
@@ -5996,7 +5996,7 @@ uint32_t pack_bit_planes_d19ec(uint32_t dst, uint32_t src);
 
 void assign_roster_slot_740e4(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t slot);
 
-void reset_settings_104580(void);
+void AIL_API_startup(void);
 void guest_fn_110fd4_x(void); /* 0x110fd4 (tail jump) */
 
 void init_video_mode_cdb20(void);
@@ -6011,11 +6011,11 @@ void dump_page_header_9ab6c(uint32_t stream);
 void init_roster_state_77a8(uint32_t n);
 uint32_t guest_fn_7780_x(uint32_t count, uint32_t size); /* 0x7780 EAX/EDX -> EAX */
 
-uint32_t traced_lookup_102028(uint32_t p1, uint32_t p2);
+uint32_t AIL_read_INI(uint32_t p1, uint32_t p2);
 uint32_t guest_fn_103f04_x(uint32_t a, uint32_t b); /* 0x103f04 cdecl, 2 stack arguments */
-uint32_t read_ini_103f04(ef_addr32 ini, ef_addr32 filename);
+uint32_t AIL_API_read_INI(ef_addr32 ini, ef_addr32 filename);
 int32_t segment_may_hit_rect_fe730(int32_t by, int32_t bx, int32_t ay, int32_t ax);
-int32_t init_sequence_113d10(ef_addr32 seq, ef_addr32 file, int32_t number);
+int32_t AIL_API_init_sequence(ef_addr32 seq, ef_addr32 file, int32_t number);
 uint32_t guest_callptr3_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c); /* indirect cdecl call with three stack arguments and a result */
 
 void draw_tactical_header_3b58(void);
@@ -6122,7 +6122,7 @@ void draw_map_markers_436dc(uint32_t head, uint32_t list);
 
 
 
-void start_sample_d7158(uint32_t chan, uint32_t pan, uint32_t rec, uint32_t vol);
+void play_sample(uint32_t chan, uint32_t pan, uint32_t rec, uint32_t vol);
 
 void projectile_ground_test_1df90(uint32_t rec);
 void record_ground_result_110ec(int16_t outcome, int16_t damage); /* 0x110ec AX/DX, combat_result.c */
@@ -6137,10 +6137,10 @@ void init_event_record_bb324(uint32_t rec, uint32_t kind, uint32_t arg);
 uint32_t get_video_mode_fe700(void);
 void set_patch_dword_a45e4(uint32_t value);
 
-void reset_marker_1111ca(void);
-void check_marker_1111b1(void);
+void AIL_API_restore_USE16_ISR(void);
+void AIL_API_set_USE16_ISR(void);
 uint32_t largest_free_block_eb2a8(void);
-void set_rm_vector_111142(uint32_t num, uint32_t value);
+void AIL_API_set_real_vect(uint32_t num, uint32_t value);
 void poll_serial_dff4c(void);
 void receive_serial_dfac8(void); /* 0xdfac8, serial_receive.c */
 
@@ -6232,10 +6232,10 @@ void unpack_settings_3519c(ef_addr32 src);
 void poll_modem_status_df738(void);
 void transmit_serial_df7b4(void); /* 0xdf7b4, serial_transmit.c */
 
-void select_animation_11458c(uint32_t rec, uint32_t key);
+void AIL_API_branch_index(uint32_t rec, uint32_t key);
 
 void reposition_camera_31774(void);
-void serial_status_dfeb8(void);
+void handle_line_status(void);
 
 void send_command_packet_55f54(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                                uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
@@ -6243,7 +6243,7 @@ void send_command_packet_55f54(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
 
 void draw_count_icon_4d24c(uint32_t x, uint32_t y, uint32_t rec, uint32_t count);
 
-uint32_t reserve_entries_81394(uint32_t unused, uint32_t list, uint32_t sum);
+uint32_t queue_speech_samples(uint32_t unused, uint32_t list, uint32_t sum);
 
 void init_weapon_slots_8ca24(uint32_t rec, uint32_t index);
 
@@ -6361,7 +6361,7 @@ uint32_t checksum_bytes_10dc1d(uint32_t p, uint32_t count);
 void swap_buffers_ded60(uint32_t a, uint32_t b, uint32_t count);
 
 void build_row_table_fc39c(uint32_t count, uint32_t step);
-uint32_t handler_address_117dd8(uint32_t index);
+uint32_t serial_interrupt_handler(uint32_t index);
 
 uint32_t project_relative_point_c89cc(uint32_t src, uint32_t out, uint32_t dst);
 uint32_t project_offset_point_c89f4(uint32_t src, uint32_t out, uint32_t dst);
@@ -6583,7 +6583,7 @@ void handle_event_record_a348c(uint32_t index);
 
 uint32_t run_choice_prompt_7a194(void);
 
-void send_mouse_requests_de3b4(uint32_t start);
+void cd_play_from_track(uint32_t start);
 
 void draw_framed_panel_38be8(uint32_t id, uint32_t y, uint32_t x);
 
@@ -6626,7 +6626,7 @@ uint32_t start_stream_ebb58(uint32_t key, ef_addr32 obj);
 
 void select_mode_byte_9338(uint32_t kind);
 
-uint32_t start_voice_sample_d72b4(uint32_t idx, ef_addr32 obj, uint32_t size);
+uint32_t play_speech_sample(uint32_t idx, ef_addr32 obj, uint32_t size);
 
 ef_addr32 create_slot_record_fc0ec(uint32_t a, uint32_t b);
 
@@ -6676,9 +6676,9 @@ uint32_t expand_placeholders_a80b0(ef_addr32 text);
 
 void send_packets_3617c(uint32_t total, uint32_t flag);
 
-uint32_t init_sound_driver_d6e58(void);
+uint32_t init_sample_player(void);
 
-uint32_t get_realmode_vector_111118(uint32_t intno);
+uint32_t AIL_API_get_real_vect(uint32_t intno);
 void register_locked_ranges_117ace(void);
 
 uint32_t close_handle_fa9a0(uint32_t handle);
@@ -7011,7 +7011,7 @@ void handle_mission_command(int32_t count, ef_addr32 args); /* 0x3ea0c */
 void mission_loop_3dd30(void); /* 0x3dd30 */
 void draw_unit_debug_page_3f7fc(void); /* 0x3f7fc */
 
-void setup_disk_request_ddd48(void);
+void cd_read_disk_info(void);
 uint32_t guest_fn_604_x(uint32_t addr); /* 0x604 EAX -> EAX, linear address to segment:offset */
 
 
@@ -7584,13 +7584,13 @@ uint32_t alloc_object_entry_d36c4(uint32_t s0);
 void build_shade_tables_d6478(void);
 
 void forward_record_cf788(ef_addr32 record);
-uint32_t save_flags_disable_interrupts_1111e1(void);
+uint32_t AIL_API_disable_interrupts(void);
 void load_ds_from_120cd4_222(void);
 void forward_record_cf788(ef_addr32 record);
-uint32_t save_flags_disable_interrupts_1111e1(void);
+uint32_t AIL_API_disable_interrupts(void);
 void load_ds_from_120cd4_222(void);
 
-void restore_flags_1111e5(uint32_t flags);
+void AIL_API_restore_interrupts(uint32_t flags);
 
 
 
@@ -7990,19 +7990,19 @@ void timer_reprogram_110f6f(void); /* 0x110f6f */
 void compute_yaw_moment_119a54(void);
 void compute_yaw_moment_119a54(void); /* 0x119a54 */
 
-uint32_t lookup_pair_113af0(ef_addr32 a0);
-uint32_t claim_slot_113c7c(ef_addr32 obj);
-uint32_t lookup_pair_113af0(ef_addr32 a0); /* 0x113af0 */
-uint32_t claim_slot_113c7c(ef_addr32 obj); /* 0x113c7c */
+uint32_t AIL_API_install_MDI_INI(ef_addr32 a0);
+uint32_t AIL_API_allocate_sequence_handle(ef_addr32 obj);
+uint32_t AIL_API_install_MDI_INI(ef_addr32 a0); /* 0x113af0 */
+uint32_t AIL_API_allocate_sequence_handle(ef_addr32 obj); /* 0x113c7c */
 
-uint32_t send_303_104504(ef_addr32 obj);
-uint32_t send_303_104504(ef_addr32 obj); /* 0x104504 */
+uint32_t AIL_API_get_IO_environment(ef_addr32 obj);
+uint32_t AIL_API_get_IO_environment(ef_addr32 obj); /* 0x104504 */
 
 void add_ground_force_119f10(uint32_t eax, uint32_t edx);
 void add_ground_force_119f10(uint32_t eax, uint32_t edx); /* 0x119f10 */
 
-uint32_t lookup_pair_106514(ef_addr32 a0);
-uint32_t lookup_pair_106514(ef_addr32 a0); /* 0x106514 */
+uint32_t AIL_API_install_DIG_INI(ef_addr32 a0);
+uint32_t AIL_API_install_DIG_INI(ef_addr32 a0); /* 0x106514 */
 
 void compute_roll_moment_1199c8(void);
 void compute_roll_moment_1199c8(void); /* 0x1199c8 */
@@ -8232,59 +8232,59 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux draw_linked_pages_2c600 parm caller [eax] [edx] [ebx] [ecx] /* 0x2c600 */
 #pragma aux draw_hotspots_453f4 parm caller [eax] [edx] [ebx] [ecx] /* 0x453f4 */
 #pragma aux convert_scene_scalar parm caller [eax] [edx] [ebx] [ecx] /* 0x88d84 */
-#pragma aux finish_record_range_d710c parm caller [] modify [eax ebx ecx edx] /* 0xd710c */
+#pragma aux sample_ended parm caller [] modify [eax ebx ecx edx] /* 0xd710c */
 #pragma aux restore_rect_list_e516c parm caller [eax] [edx] [ebx] [ecx] /* 0xe516c */
 #pragma aux copy_rows_to_screen_eb0b0 parm caller [] modify [eax ebx ecx edx] /* 0xeb0b0 */
 #pragma aux run_section_two_f4d0c parm caller [eax] [edx] [ebx] [ecx] /* 0xf4d0c */
-#pragma aux trace_call_101e80 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101e80 */
-#pragma aux trace_call_101f08 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101f08 */
+#pragma aux AIL_get_real_vect parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101e80 */
+#pragma aux AIL_set_USE16_ISR parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101f08 */
 #pragma aux report_bad_record_d68 parm caller [] modify [eax ebx ecx edx] /* 0xd68 */
 #pragma aux far_to_linear_9c024 parm caller [] value [eax] modify [eax ecx edx] /* 0x9c024 */
 #pragma aux high_word_9c1a1 parm caller [] value [eax] modify [eax ecx] /* 0x9c1a1 */
 #pragma aux identity_9c1b1 parm caller [] value [eax] modify [eax ecx] /* 0x9c1b1 */
-#pragma aux trace_call_101ed4 parm caller [] modify [eax ebx ecx edx] /* 0x101ed4 */
-#pragma aux trace_call_102488 parm caller [] modify [eax ebx ecx edx] /* 0x102488 */
-#pragma aux trace_call_1027cc parm caller [] modify [eax ebx ecx edx] /* 0x1027cc */
+#pragma aux AIL_set_real_vect parm caller [] modify [eax ebx ecx edx] /* 0x101ed4 */
+#pragma aux AIL_uninstall_driver parm caller [] modify [eax ebx ecx edx] /* 0x102488 */
+#pragma aux AIL_resume_sample parm caller [] modify [eax ebx ecx edx] /* 0x1027cc */
 #pragma aux load_file_105070 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x105070 */
-#pragma aux set_range_106718 parm caller [] modify [eax edx] /* 0x106718 */
-#pragma aux resume_object_106894 parm caller [] modify [eax ebx ecx edx] /* 0x106894 */
+#pragma aux AIL_API_set_sample_address parm caller [] modify [eax edx] /* 0x106718 */
+#pragma aux AIL_API_resume_sample parm caller [] modify [eax ebx ecx edx] /* 0x106894 */
 #pragma aux set_timer_divisor_110f0c parm caller [] modify [eax] /* 0x110f0c */
 #pragma aux scale_110f3c parm caller [] value [eax] modify [eax ecx edx] /* 0x110f3c */
-#pragma aux get_realmode_vector_111118 parm caller [] value [eax] modify [eax ecx edx] /* 0x111118 */
-#pragma aux set_rm_vector_111142 parm caller [] modify [eax ecx edx] /* 0x111142 */
-#pragma aux restore_flags_1111e5 parm caller [] modify [eax] /* 0x1111e5 */
+#pragma aux AIL_API_get_real_vect parm caller [] value [eax] modify [eax ecx edx] /* 0x111118 */
+#pragma aux AIL_API_set_real_vect parm caller [] modify [eax ecx edx] /* 0x111142 */
+#pragma aux AIL_API_restore_interrupts parm caller [] modify [eax] /* 0x1111e5 */
 #pragma aux guest_fn_1111ca parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_111142 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_110f0c parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_111118_t parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_1111b1_t parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_106718_t parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux forward_to_1111e5_101f78 parm caller [] modify [eax ebx ecx edx] /* 0x101f78 */
-#pragma aux trace_call_101f88 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101f88 */
-#pragma aux trace_call_1023d8 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1023d8 */
-#pragma aux trace_call_10242c parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x10242c */
-#pragma aux trace_call_1024b4 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1024b4 */
-#pragma aux trace_call_102508 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102508 */
-#pragma aux trace_call_102590 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102590 */
-#pragma aux trace_call_1026fc parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1026fc */
-#pragma aux trace_call_102738 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102738 */
-#pragma aux trace_call_1028f4 parm caller [] modify [eax ecx edx] /* 0x1028f4 */
-#pragma aux trace_call_102f60 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102f60 */
-#pragma aux trace_call_102fb4 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102fb4 */
-#pragma aux trace_call_10303c parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x10303c */
-#pragma aux trace_call_1030bc parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1030bc */
-#pragma aux trace_call_1031cc parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1031cc */
-#pragma aux trace_call_1034b0 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1034b0 */
-#pragma aux trace_call_103778 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103778 */
-#pragma aux trace_call_103b08 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103b08 */
-#pragma aux trace_call_103c28 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103c28 */
-#pragma aux destroy_record_104464 parm caller [] modify [eax ebx ecx edx] /* 0x104464 */
+#pragma aux AIL_restore_interrupts parm caller [] modify [eax ebx ecx edx] /* 0x101f78 */
+#pragma aux AIL_call_driver parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x101f88 */
+#pragma aux AIL_get_IO_environment parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1023d8 */
+#pragma aux AIL_install_driver parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x10242c */
+#pragma aux AIL_install_DIG_INI parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1024b4 */
+#pragma aux AIL_install_DIG_driver_file parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102508 */
+#pragma aux AIL_allocate_sample_handle parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102590 */
+#pragma aux AIL_set_sample_address parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1026fc */
+#pragma aux AIL_set_sample_type parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102738 */
+#pragma aux AIL_sample_status parm caller [] modify [eax ecx edx] /* 0x1028f4 */
+#pragma aux AIL_install_MDI_INI parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102f60 */
+#pragma aux AIL_install_MDI_driver_file parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x102fb4 */
+#pragma aux AIL_allocate_sequence_handle parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x10303c */
+#pragma aux AIL_init_sequence parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1030bc */
+#pragma aux AIL_set_sequence_tempo parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1031cc */
+#pragma aux AIL_MDI_driver_type parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1034b0 */
+#pragma aux AIL_sequence_position parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103778 */
+#pragma aux AIL_lock_channel parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103b08 */
+#pragma aux AIL_send_channel_voice_message parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x103c28 */
+#pragma aux AIL_API_uninstall_driver parm caller [] modify [eax ebx ecx edx] /* 0x104464 */
 #pragma aux file_size_by_name_105024 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x105024 */
 #pragma aux send_record_size_message_1052f0 parm caller [] modify [eax ebx ecx edx] /* 0x1052f0 */
 #pragma aux destroy_sound_object_105da0 parm caller [] modify [eax ebx ecx edx] /* 0x105da0 */
-#pragma aux load_resource_106464 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x106464 */
-#pragma aux find_open_entry_1065c8 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1065c8 */
-#pragma aux deactivate_record_1068b8 parm caller [] modify [eax ebx ecx edx] /* 0x1068b8 */
+#pragma aux AIL_API_install_DIG_driver_file parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x106464 */
+#pragma aux AIL_API_allocate_sample_handle parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1065c8 */
+#pragma aux AIL_API_end_sample parm caller [] modify [eax ebx ecx edx] /* 0x1068b8 */
 #pragma aux dword_shr8_1115f0 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x1115f0 */
 #pragma aux teardown_record_1115fc parm caller [] modify [eax ebx ecx edx] /* 0x1115fc */
 #pragma aux send_pending_count_message_111df0 parm caller [] modify [eax ebx ecx edx] /* 0x111df0 */
@@ -8298,15 +8298,15 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux reset_table_record_and_link_112bbc parm caller [] modify [eax ebx ecx edx] /* 0x112bbc */
 #pragma aux send_channel_volumes_112bd8 parm caller [] modify [eax ebx ecx edx] /* 0x112bd8 */
 #pragma aux release_record_array_113398 parm caller [] modify [eax ebx ecx edx] /* 0x113398 */
-#pragma aux load_resource_113a40 parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x113a40 */
+#pragma aux AIL_API_install_MDI_driver_file parm caller [] value [eax] modify [eax ebx ecx edx] /* 0x113a40 */
 #pragma aux trace_and_mark_113cf4 parm caller [] modify [eax ebx ecx edx] /* 0x113cf4 */
-#pragma aux start_record_11402c parm caller [] modify [eax ebx ecx edx] /* 0x11402c */
-#pragma aux reset_controllers_114058 parm caller [] modify [eax ebx ecx edx] /* 0x114058 */
-#pragma aux activate_record_114170 parm caller [] modify [eax ebx ecx edx] /* 0x114170 */
-#pragma aux set_record_field_1141a0 parm caller [] modify [eax ebx ecx edx] /* 0x1141a0 */
-#pragma aux start_value_ramp_1141b0 parm caller [] modify [eax ebx ecx edx] /* 0x1141b0 */
-#pragma aux refresh_player_channels_1142cc parm caller [] modify [eax ebx ecx edx] /* 0x1142cc */
-#pragma aux dispatch_midi_event_1149e0 parm caller [] modify [eax ebx ecx edx] /* 0x1149e0 */
+#pragma aux AIL_API_start_sequence parm caller [] modify [eax ebx ecx edx] /* 0x11402c */
+#pragma aux AIL_API_stop_sequence parm caller [] modify [eax ebx ecx edx] /* 0x114058 */
+#pragma aux AIL_API_end_sequence parm caller [] modify [eax ebx ecx edx] /* 0x114170 */
+#pragma aux AIL_API_set_sequence_loop_count parm caller [] modify [eax ebx ecx edx] /* 0x1141a0 */
+#pragma aux AIL_API_set_sequence_tempo parm caller [] modify [eax ebx ecx edx] /* 0x1141b0 */
+#pragma aux AIL_API_set_XMIDI_master_volume parm caller [] modify [eax ebx ecx edx] /* 0x1142cc */
+#pragma aux AIL_API_send_channel_voice_message parm caller [] modify [eax ebx ecx edx] /* 0x1149e0 */
 #pragma aux clear_buffer_117aa2 parm caller [] modify [eax ebx ecx edx] /* 0x117aa2 */
 #endif
 /* Original callee pops stack arguments (`ret N`); the registers named in the
@@ -8328,21 +8328,21 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux install_trap_handlers_9c8b4 parm caller [] modify [eax ebx ecx edx]
 #pragma aux unpack_planes_c38cc parm caller [] modify [eax ebx ecx edx]
 #pragma aux copy_rows_eb174 parm caller [] modify [eax ebx ecx edx]
-#pragma aux traced_lookup_102028 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_read_INI parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux send_guarded_message_103e0c parm caller [] modify [eax ebx ecx edx]
 #pragma aux parse_number_103e5c parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux send_303_104504 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_API_get_IO_environment parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux dos_alloc_block_1047e4 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux dos_range_104840 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux dos_range_1048b4 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux lookup_pair_106514 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux reset_stream_block_106644 parm caller [] modify [eax ebx ecx edx]
+#pragma aux lock_memory_range parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux unlock_memory_range parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_API_install_DIG_INI parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_API_init_sample parm caller [] modify [eax ebx ecx edx]
 #pragma aux flush_pending_slots_112808 parm caller [] modify [eax ebx ecx edx]
-#pragma aux lookup_pair_113af0 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux classify_record_113b78 parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux claim_slot_113c7c parm caller [] value [eax] modify [eax ebx ecx edx]
-#pragma aux advance_text_cursor_11451c parm caller [] modify [eax ebx ecx edx]
-#pragma aux select_animation_11458c parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_install_MDI_INI parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_API_MDI_driver_type parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_API_allocate_sequence_handle parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_API_sequence_position parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_branch_index parm caller [] modify [eax ebx ecx edx]
 /* Stack-cleaning originals preserve every register but the result; hybrid_link adds no
  * register-saving trampoline for them (abi_check.py --stack-clobbers). */
 #pragma aux read_four_words_105a4 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify [eax edx]
@@ -8365,7 +8365,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux activate_node_65410 parm routine [eax] [edx] [ebx] [ecx] modify [eax edx]
 #pragma aux estimate_coefficient_6c1f0 parm routine [] value [8087] modify [eax]
 #pragma aux demand_roll_rate_6eaf4 parm routine [] modify [eax]
-#pragma aux append_entry_7ff0c parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
+#pragma aux append_effect_sample parm routine [eax] [edx] [ebx] [ecx] modify [eax ebx ecx edx]
 #pragma aux make_record_17_82000 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify exact [eax edx]
 #pragma aux fill_unit_entry_84ff0 parm routine [eax] [edx] modify [eax edx]
 #pragma aux store_scaled_angles_88ddc parm routine [eax] modify [eax]
@@ -8452,17 +8452,17 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux dispatch_menu_state_a9e70 modify [eax edi ebp]
 #pragma aux latch_and_forward_b33ac modify [eax ebp]
 #pragma aux forward_record_d2110 modify [eax edi]
-#pragma aux set_field_10679c parm caller [] modify [eax ebx ecx edx]
-#pragma aux set_pair_106740 parm caller [] modify [eax ebx ecx edx]
-#pragma aux stop_selected_10683c parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_1027f8 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_10288c parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_102644 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_102670 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_102774 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_1021f4 modify [eax ebx ecx edx]
+#pragma aux AIL_API_set_sample_volume parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_set_sample_type parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_start_sample parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_end_sample parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_set_sample_pan parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_release_sample_handle parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_init_sample parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_start_sample parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_set_timer_period modify [eax ebx ecx edx]
 #pragma aux guest_fn_1067cc parm caller [] modify [eax ebx ecx edx]
-#pragma aux set_field_1067cc parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_set_sample_pan parm caller [] modify [eax ebx ecx edx]
 #pragma aux init_entries_90a70 modify [eax ebx ecx]
 #pragma aux guest_fn_33630 modify [eax ebx ecx]
 #pragma aux return_zero_10d9e0 modify [eax ebx]
@@ -8708,9 +8708,9 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux guest_fn_f9ee0_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_10dfec_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_103f04_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
-#pragma aux read_ini_103f04 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_API_read_INI parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux segment_may_hit_rect_fe730 parm routine [] value [eax] modify [ebx ecx edx]
-#pragma aux init_sequence_113d10 parm caller [] value [eax] modify [eax ebx ecx edx]
+#pragma aux AIL_API_init_sequence parm caller [] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_callptr3_ret_x parm [eax] [edx] [ebx] [ecx] value [eax] modify [eax ebx ecx edx]
 #pragma aux guest_fn_a7ac8_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_df26f_x parm caller [] modify [eax ebx ecx edx esi edi ebp]
@@ -9400,17 +9400,17 @@ uint32_t music_volume_98144(void); /* 0x98144 */
 uint32_t sfx_volume_d73f0(void); /* 0xd73f0 */
 void set_sfx_volume_d7418(int32_t volume); /* 0xd7418 */
 uint32_t music_volume_d5ffc(void); /* 0xd5ffc */
-uint32_t trace_call_102acc(uint32_t driver); /* 0x102acc cdecl */
-uint32_t trace_call_1033fc(uint32_t driver); /* 0x1033fc cdecl */
+uint32_t AIL_digital_master_volume(uint32_t driver); /* 0x102acc cdecl */
+uint32_t AIL_XMIDI_master_volume(uint32_t driver); /* 0x1033fc cdecl */
 uint32_t guest_fn_1069c8(uint32_t driver); /* 0x1069c8 cdecl */
 uint32_t guest_fn_114318(uint32_t driver); /* 0x114318 cdecl */
 #ifdef __WATCOMC__
-#pragma aux trace_call_102acc parm caller [] modify [eax ecx edx]
-#pragma aux trace_call_1033fc parm caller [] modify [eax ecx edx]
+#pragma aux AIL_digital_master_volume parm caller [] modify [eax ecx edx]
+#pragma aux AIL_XMIDI_master_volume parm caller [] modify [eax ecx edx]
 #pragma aux guest_fn_1069c8 parm caller [] modify [eax ebx ecx edx]
 #pragma aux guest_fn_114318 parm caller [] modify [eax ebx ecx edx]
-#pragma aux trace_call_102a98 parm caller [] modify [eax ebx ecx edx]
-#pragma aux set_and_notify_106988 parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_set_digital_master_volume parm caller [] modify [eax ebx ecx edx]
+#pragma aux AIL_API_set_digital_master_volume parm caller [] modify [eax ebx ecx edx]
 #endif
 /* Scene display hooks and their helpers (cockpit_panels.c). */
 void draw_sprite_text_15910(int16_t x, int16_t y, ef_addr32 text); /* 0x15910 */

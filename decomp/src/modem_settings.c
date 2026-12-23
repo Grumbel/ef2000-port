@@ -18,7 +18,7 @@ void show_modem_settings_33888(ef_addr32 root)
                             (uint32_t)g_serial_port_index + 1u);
     widget = find_widget_checked_a78bc(root, 0x00182bf0u);
     show_widget_a7588(widget, buffer);
-    rate = rate_divisor_df2b0();
+    rate = serial_baud_rate();
     (void)guest_sprintf_a4342(buffer, 0x00182bfcu, rate);
     widget = find_widget_checked_a78bc(root, 0x00182c00u);
     show_widget_a7588(widget, buffer);

@@ -49,7 +49,7 @@ void feed_string_106d00(uint32_t obj, uint32_t str)
     if (g_tracker_verbose != 0u)
         stdout_printf_cd12e(0x00194a60u, str);
     while (EF_U8(str) != 0u) {
-        queue_byte_118428(EF_U32(obj), EF_U8(str));
+        serial_put_byte(EF_U32(obj), EF_U8(str));
         str++;
     }
 }
@@ -64,8 +64,8 @@ uint32_t poll_device_106d34(ef_addr32 obj, uint32_t duration)
 		feed_string_106d00(obj, 0x194a6c);
 		inner = tail_jump_106be0(obj);
 		for (;;) {
-			if (entry_empty_118520(EF_U32(obj)) == 0) {
-				int32_t c = ring_pop_1184c4(EF_U32(obj));
+			if (serial_receive_empty(EF_U32(obj)) == 0) {
+				int32_t c = serial_get_byte(EF_U32(obj));
 				if (g_tracker_verbose != 0)
 					stdout_printf_cd12e(0x194a70, (uint32_t)c, (uint32_t)(uint8_t)c);
 				if (c == 0x4f)
@@ -266,8 +266,8 @@ uint32_t read_ring_bytes_106cb0(ef_addr32 rec, ef_addr32 buf, uint32_t count, ui
     uint32_t start = tail_jump_106be0(rec);
     uint32_t n = 0u;
     for (;;) {
-        if (entry_empty_118520(EF_U32(rec)) == 0u) {
-            EF_U8(buf++) = (uint8_t)ring_pop_1184c4(EF_U32(rec));
+        if (serial_receive_empty(EF_U32(rec)) == 0u) {
+            EF_U8(buf++) = (uint8_t)serial_get_byte(EF_U32(rec));
             n++;
             if (n == count)
                 return 0u;

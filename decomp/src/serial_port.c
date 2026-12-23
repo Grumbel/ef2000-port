@@ -24,8 +24,12 @@ void poll_modem_status_df738(void)
         g_comms_initialize_flag_2 = 1u;
 }
 
-/* 0xdfeb8, 145 bytes. Serial line status handler: store (line status (port 0x15eed0 + 5) >> 1) & 0xf in byte 0x15eed5; when bit 3 of that is set, switch the receive state byte 0x15f089 from 1 to 2 (setting byte 0x15f08f and word 0x15f090 = 0xe) and count the error in word 0x15f0a0 while clearing word 0x15f09c; otherwise, in state 3 with byte 0x15f088 set, set dword 0x15f084 = 5 and latch the menu entry (0xdf65c). */
-void serial_status_dfeb8(void)
+/* 0xdfeb8, 145 bytes. Line status interrupt: keep the error bits (port base
+ * + 5) in byte 0x15eed5. A framing error counts as a line error and moves a
+ * receiver that waits for a packet on to state 2. Any other status in state
+ * 3 with the link up reports link event 5 and starts the receive packet
+ * again (0xdf65c). */
+void handle_line_status(void)
 {
     uint32_t st = ((inp_9c430(g_serial_io_base + 5u) & 0xffu) >> 1) & 0xfu;
     EF_U8(0x0015eed5u) = (uint8_t)st;
@@ -41,7 +45,7 @@ void serial_status_dfeb8(void)
     }
     if (g_serial_receive_state == 3u && g_serial_link_up != 0u) {
         g_serial_link_event = 5u;
-        (void)latch_menu_entry_df65c();
+        (void)restart_receive_packet();
     }
 }
 
@@ -221,15 +225,20 @@ void serial_interrupt_117bfc(uint32_t rec)
     outp_117b0c(0x20u, 0x20u);
 }
 
-/* 0x117dd8, 50 bytes. Return the code address (EAX; EDX is set to the code segment) of the INDEX-th (0..3) handler 0x117d38, 0x117d5c, 0x117d80, 0x117da4, or 0 for any larger index. */
-uint32_t handler_address_117dd8(uint32_t index)
+/* 0x117dd8, 50 bytes. Return the code address (EAX; EDX is set to the code
+ * segment) of the interrupt handler of serial port INDEX (0..3): 0x117d38,
+ * 0x117d5c, 0x117d80 or 0x117da4, or 0 for any larger index. */
+uint32_t serial_interrupt_handler(uint32_t index)
 {
     static const uint32_t tbl[4] = { 0x00117d38u, 0x00117d5cu, 0x00117d80u, 0x00117da4u };
     return index > 3u ? 0u : tbl[index];
 }
 
-/* 0x118428, 98 bytes. Queue byte ch into the ring buffer of an open device object (buffer at +4, head word at +2, tail word at +4 of the record at [obj], size word at +6): returns 1 on success or when the object is closed, 0 when full. */
-uint32_t queue_byte_118428(uint32_t obj, uint32_t ch)
+/* 0x118428, 98 bytes. Queue byte CH in the transmit ring of a serial record
+ * (buffer at +4; write position at +2, fill count at +4 and size at +6 of
+ * the ring) and start sending. Returns 1 on success or when the port is
+ * closed, 0 when the ring is full. */
+uint32_t serial_put_byte(uint32_t obj, uint32_t ch)
 {
     uint32_t q;
     int16_t head;
@@ -250,8 +259,9 @@ uint32_t queue_byte_118428(uint32_t obj, uint32_t ch)
     return 1u;
 }
 
-/* 0xdf2b0, 51 bytes. Divide 115200 by the table entry for the current rate index. */
-int32_t rate_divisor_df2b0(void)
+/* 0xdf2b0, 51 bytes. Baud rate of the current rate index: 115200 divided by
+ * its divisor. */
+int32_t serial_baud_rate(void)
 {
     uint32_t index = g_serial_parity_index;
 
@@ -260,8 +270,12 @@ int32_t rate_divisor_df2b0(void)
     return (int32_t)0x1c200 / (int32_t)EF_U16(0x000df290u + index * 2u);
 }
 
-/* 0xdf4f4, 360 bytes. Step the menu back one level; returns 1 when an earlier entry was re-latched. */
-uint8_t menu_step_back_df4f4(void)
+/* 0xdf4f4, 360 bytes. Take a packet buffer from the free list (count at
+ * 0x15eff4, indices at 0x15ef70) and start receiving into it. Returns 0 with
+ * the reason in the low byte of g_serial_link_detail when there is none
+ * (0x11), one is already in use (0x12), the receiver is busy (0x13) or the
+ * link is down (0x14). */
+uint8_t take_receive_packet(void)
 {
     uint32_t edx = g_serial_link_detail;
     uint32_t shifted = edx << 8;
@@ -315,8 +329,10 @@ uint8_t menu_step_back_df4f4(void)
     return 1;
 }
 
-/* 0xdf65c, 218 bytes. Latch the selected menu entry's geometry; returns 1 when an entry was latched. */
-uint8_t latch_menu_entry_df65c(void)
+/* 0xdf65c, 218 bytes. Start receiving into the current packet buffer from
+ * its beginning. Returns 0 with a reason in g_serial_link_detail when there
+ * is no buffer (0x22) or the link is down (0x21). */
+uint8_t restart_receive_packet(void)
 {
     int32_t sel = g_serial_rx_packet;
     uint32_t pos = g_serial_link_detail << 8;
@@ -350,8 +366,10 @@ uint8_t latch_menu_entry_df65c(void)
     return 1;
 }
 
-/* 0xe0b10, 92 bytes. Search the buffer at 0x15f5fd (length byte at 0x15f684) for the text, ignoring case; on a hit remember its position at 0x15f68c, set 0x15f695 and return 1. */
-uint32_t find_text_in_buffer_e0b10(ef_addr32 text)
+/* 0xe0b10, 92 bytes. Search the modem reply at 0x15f5fd (length byte at
+ * 0x15f684) for the text, ignoring case; on a hit remember its position at
+ * 0x15f68c, set 0x15f695 and return 1. */
+uint32_t find_modem_reply(ef_addr32 text)
 {
     uint32_t len, pos, i;
     int32_t limit;

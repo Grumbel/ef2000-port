@@ -55,12 +55,12 @@ void init_locked_ranges_103d80(void)
     if (EF_U32(0x0017d2d4u) != 0u)
         return;
     guest_fn_104840(0x00103d80u, 0x001046c4u);
-    stack_range_104908(0x004dd670u, 0x40u);
-    stack_range_104908(0x004dd7ccu, 0x4cu);
-    stack_range_104908(0x004dd6b0u, 0x100u);
-    stack_range_104908(0x004dd7b0u, 0x18u);
-    stack_range_104908(0x0017d2d0u, 0x4u);
-    stack_range_104908(0x004dd7c8u, 0x4u);
+    lock_memory(0x004dd670u, 0x40u);
+    lock_memory(0x004dd7ccu, 0x4cu);
+    lock_memory(0x004dd6b0u, 0x100u);
+    lock_memory(0x004dd7b0u, 0x18u);
+    lock_memory(0x0017d2d0u, 0x4u);
+    lock_memory(0x004dd7c8u, 0x4u);
     EF_U32(0x0017d2d4u) = 1u;
 }
 

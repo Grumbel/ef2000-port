@@ -52,8 +52,8 @@ int32_t open_serial_driver_117f68(ef_addr32 record, uint32_t port,
     EF_U32(record + 0x20u) = port;
     g_serial_port_owners[port] = record;
     if (!alloc_serial_state_117f14(record) ||
-        !attach_buffer_117ed4(EF_U32(record + 0x2cu) + 0x10u, record, (uint16_t)tx_size) ||
-        !attach_buffer_117ed4(EF_U32(record + 0x2cu) + 0x06u, record + 0x0au, (uint16_t)rx_size)) {
+        !init_serial_ring(EF_U32(record + 0x2cu) + 0x10u, record, (uint16_t)tx_size) ||
+        !init_serial_ring(EF_U32(record + 0x2cu) + 0x06u, record + 0x0au, (uint16_t)rx_size)) {
         close_serial_driver_118290(record);
         return -2;
     }
@@ -87,7 +87,7 @@ int32_t open_serial_driver_117f68(ef_addr32 record, uint32_t port,
     uart_write(record, 1, 0);
     uart_write(record, 2, 0);
 
-    handler = handler_address_117dd8(port);
+    handler = serial_interrupt_handler(port);
     code_selector = serial_code_selector();
     EF_U32(record + 0x3cu) = start_timer_734(EF_U32(record + 0x24u), code_selector,
                                            handler, code_selector);

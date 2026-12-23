@@ -42,7 +42,7 @@ uint32_t main_control_loop(int32_t argc, ef_addr32 argv)
                               0x0018d954u) == 0)
             EF_U8(0x00137204u) = 1u;
     }
-    match_default_key_aae6c();
+    detect_data_on_cd();
     if (argc == 1)
         report_main_message(0x0018d960u);
     if (mouse_button_count_cdf60() == 0u)

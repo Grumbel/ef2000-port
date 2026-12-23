@@ -154,13 +154,13 @@ uint32_t lookup_slot_11024e(int32_t index)
 }
 
 /* 0x110dcc, 13 bytes. */
-void increment_17d7ba(void)
+void AIL_API_lock(void)
 {
     g_ail_timer_lock_depth = g_ail_timer_lock_depth + 1u;
 }
 
 /* 0x110dd9, 13 bytes. */
-void decrement_17d7ba(void)
+void AIL_API_unlock(void)
 {
     g_ail_timer_lock_depth = g_ail_timer_lock_depth - 1u;
 }
@@ -175,7 +175,7 @@ uint32_t scale_110f3c(uint32_t value)
 }
 
 /* 0x111359, 12 bytes. */
-uint32_t value_17d7b6(void)
+uint32_t AIL_API_interrupt_divisor(void)
 {
     return g_ail_irq_depth;
 }
@@ -187,7 +187,7 @@ uint32_t value_17d7ae(void)
 }
 
 /* 0x1113ac, 40 bytes. Exchange dword 0x17d764[index] under the lock 0x101e70/0x101e78. */
-uint32_t EF_CDECL exchange_slot_1113ac(uint32_t index, uint32_t value)
+uint32_t EF_CDECL AIL_API_set_timer_user(uint32_t index, uint32_t value)
 {
     uint32_t result = guest_fn_101e70();
     if (index != 0xffffffffu) {
@@ -198,13 +198,13 @@ uint32_t EF_CDECL exchange_slot_1113ac(uint32_t index, uint32_t value)
     return result;
 }
 
-/* 0x1113fb, 36 bytes. Call trace_call_102384 for the slots 0x38 down to 0. */
-void for_each_slot_1113fb(void)
+/* 0x1113fb, 36 bytes. Call AIL_release_timer_handle for the slots 0x38 down to 0. */
+void AIL_API_release_all_timers(void)
 {
     int32_t slot;
     guest_fn_101e70();
     for (slot = 0x38; slot >= 0; slot -= 4)
-        trace_call_102384((uint32_t)slot);
+        AIL_release_timer_handle((uint32_t)slot);
     guest_fn_101e78();
 }
 
@@ -214,7 +214,7 @@ void for_each_slot_11144f(void)
     int32_t slot;
     guest_fn_101e70();
     for (slot = 0x38; slot >= 0; slot -= 4)
-        trace_call_1022dc((uint32_t)slot);
+        AIL_start_timer((uint32_t)slot);
     guest_fn_101e78();
 }
 
@@ -224,20 +224,20 @@ void for_each_slot_1114a3(void)
     int32_t slot;
     guest_fn_101e70();
     for (slot = 0x38; slot >= 0; slot -= 4)
-        trace_call_102330((uint32_t)slot);
+        AIL_stop_timer((uint32_t)slot);
     guest_fn_101e78();
 }
 
 /* 0x1114f7, 48 bytes. 0x1021f4(a, 1000000 / b) under the lock. */
-void EF_CDECL set_rate_1114f7(uint32_t slot, uint32_t divisor)
+void EF_CDECL AIL_API_set_timer_frequency(uint32_t slot, uint32_t divisor)
 {
     guest_fn_101e70();
-    trace_call_1021f4(slot, 1000000u / divisor);
+    AIL_set_timer_period(slot, 1000000u / divisor);
     guest_fn_101e78();
 }
 
 /* 0x111527, 66 bytes. 0x1021f4(a, b == 0 ? 0xd68d : 10000 * b / 0x2e9c) under the lock. */
-void EF_CDECL set_period_111527(uint32_t slot, uint32_t value)
+void EF_CDECL AIL_API_set_timer_divisor(uint32_t slot, uint32_t value)
 {
     uint32_t scaled;
     guest_fn_101e70();
@@ -245,7 +245,7 @@ void EF_CDECL set_period_111527(uint32_t slot, uint32_t value)
         scaled = 0xd68du;
     else
         scaled = (uint32_t)(((uint64_t)0x2710u * value) / 0x2e9cu);
-    trace_call_1021f4(slot, scaled);
+    AIL_set_timer_period(slot, scaled);
     guest_fn_101e78();
 }
 
@@ -342,19 +342,19 @@ uint32_t field_10dfe0(void)
 }
 
 /* 0x101e70, tail jump. Forward to 0x110dcc. */
-uint32_t tail_jump_101e70(uint32_t a)
+uint32_t AIL_lock(uint32_t a)
 {
     return guest_tail_110dcc(a);
 }
 
 /* 0x101e78, tail jump. Forward to 0x110dd9. */
-uint32_t tail_jump_101e78(uint32_t a)
+uint32_t AIL_unlock(uint32_t a)
 {
     return guest_tail_110dd9(a);
 }
 
 /* 0x102020, tail jump. Forward to 0x111359. */
-uint32_t tail_jump_102020(uint32_t a)
+uint32_t AIL_interrupt_divisor(uint32_t a)
 {
     return guest_tail_111359(a);
 }

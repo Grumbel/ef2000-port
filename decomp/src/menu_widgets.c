@@ -135,9 +135,9 @@ void claim_ui_slot_801e4(int32_t index, uint32_t arg, uint32_t flag)
         count = EF_U8(0x0012b078u);
     if (count == 0u)
         return;
-    if (read_field_d7748(EF_U32(g_effect_samples + (uint32_t)(int32_t)(int16_t)index * 4u)) != 0u) {
+    if (sample_plays_alone(EF_U32(g_effect_samples + (uint32_t)(int32_t)(int16_t)index * 4u)) != 0u) {
         for (i = 0u; i < 10u; i++) {
-            if ((uint16_t)EF_U8(0x001f9088u + i) == (uint16_t)index && (device_state_is_2(i) & 0xffu) == 0u)
+            if ((uint16_t)EF_U8(0x001f9088u + i) == (uint16_t)index && (sample_channel_is_done(i) & 0xffu) == 0u)
                 return;
         }
     }
@@ -150,7 +150,7 @@ void claim_ui_slot_801e4(int32_t index, uint32_t arg, uint32_t flag)
         if (EF_U8(0x0012b078u) == 0u)
             return;
     }
-    slot = claim_device_slot_d70a0((uint8_t)read_field_d7738(EF_U32(g_effect_samples + (uint32_t)(int32_t)(int16_t)index * 4u)));
+    slot = claim_sample_channel((uint8_t)get_sample_priority(EF_U32(g_effect_samples + (uint32_t)(int32_t)(int16_t)index * 4u)));
     if ((slot & 0xffu) == 0xeu)
         return;
     EF_U8(0x001f9088u + (slot & 0xffu)) = (uint8_t)index;

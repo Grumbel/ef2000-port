@@ -2856,7 +2856,7 @@ addr	size	type	name	evidence	notes
 0x0015913c	1	uint8_t	g_source_colour	0xc64d0, shape_stream.c run_colour_hook, shape_stream.c draw_polygon	Colour of the shape before offset and shading
 0x00159140	1	uint8_t	g_colour_offset	0xc47e0, 0xc6428, 0xc64d0	Added to every shape colour before the shade table
 0x0015b72e	1	uint8_t	g_input_service_state	0xcd554, 0xcd4d4	1 while the keyboard service is installed, 2 after its removal
-0x0015bac0	1	uint8_t	g_joystick_axes_present	sound_driver.c store_handle_if_enabled, flight_key_actions.c capture_rudder_center, 0xd6cac	Bit 0 throttle, bit 1 second throttle, bit 2 rudder
+0x0015bac0	1	uint8_t	g_joystick_axes_present	sound_driver.c read_joystick_hat, flight_key_actions.c capture_rudder_center, 0xd6cac	Bit 0 throttle, bit 1 second throttle, bit 2 rudder
 0x0015ee88	2	uint16_t	g_pointer_width	0xdd9e4, 0xdd988, 0xdd8dc	Width of the pointer image
 0x0015ee8a	2	uint16_t	g_pointer_height	0xdd9e4, 0xdd988, 0xdd8dc	Height of the pointer image
 0x0015ee90	4	uint32_t	g_pointer_saved_pixels	0xdd9e4, 0xdd988, 0xdd8dc	Pixels saved under the pointer
@@ -2954,7 +2954,7 @@ addr	size	type	name	evidence	notes
 0x00426098	4	uint32_t	g_cd_request_header	cd_track_table.c cd_media_check, 0xde12c, 0xde2d8	0x1a-byte MSCDEX IOCTL request header
 0x004260a4	4	uint32_t	g_cd_transfer_block	cd_track_table.c cd_media_check, 0xde12c, 0xde2d8	Address given to MSCDEX as transfer address
 0x004260b0	4	uint32_t	g_cd_control_block	0xddbe0, 0xdde80	7-byte MSCDEX control block
-0x00426120	2	int16_t	g_cd_drive_number	cd_track_table.c cd_media_check, 0xddc88, cd_requests.c mouse_request_tail	CX of the MSCDEX send-request call
+0x00426120	2	int16_t	g_cd_drive_number	cd_track_table.c cd_media_check, 0xddc88, cd_requests.c send_cd_request	CX of the MSCDEX send-request call
 0x00426128	2	uint16_t	g_cd_drive_count	0xddc88, 0xaae6c	Number of CD-ROM drives
 0x0042612a	2	uint16_t	g_cd_first_drive	0xddc88, 0xaae6c	First CD-ROM drive, 0 = A
 0x00426147	1	uint8_t	g_cd_audio_playing	0xde4b0, 0xa9cd0, 0xddbe0	Set by the play request, cleared by the stop request

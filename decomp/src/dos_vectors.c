@@ -143,7 +143,7 @@ void restore_timer_vector_1110c5(void)
 }
 
 /* 0x111118, 42 bytes. cdecl: look up interrupt INTNO with the DOS extender calls 0x2502 (protected-mode vector, result discarded) and 0x2503 (real-mode vector) and return the real-mode vector held in EBX. */
-uint32_t get_realmode_vector_111118(uint32_t intno)
+uint32_t AIL_API_get_real_vect(uint32_t intno)
 {
     uint32_t out[7];
     run_dos_int_ex(0x21u, 0x2502u, 0u, intno & 0xffu, 0u, out);
@@ -152,7 +152,7 @@ uint32_t get_realmode_vector_111118(uint32_t intno)
 }
 
 /* 0x111142, 26 bytes. DOS4G set real-mode interrupt vector (int 21h, AX = 0x2505) for interrupt number CL = NUM (low byte) with EBX = VALUE; cdecl. */
-void set_rm_vector_111142(uint32_t num, uint32_t value)
+void AIL_API_set_real_vect(uint32_t num, uint32_t value)
 {
     uint32_t in[7];
     uint32_t out[7];

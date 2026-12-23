@@ -9,7 +9,7 @@ static void set_state_1_106634_original_sequence(void);
     0xc7 0x40 0x04 0x01 0x00 0x00 0x00 \
     __modify [eax]
 
-void EF_CDECL set_state_1_106634(ef_addr32 object)
+void EF_CDECL AIL_API_release_sample_handle(ef_addr32 object)
 {
     (void)object;
     set_state_1_106634_original_sequence();

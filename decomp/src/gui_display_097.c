@@ -28,7 +28,7 @@ void gui_options_display_f3f84(void)
     unsigned i;
 
     if (EF_U8(0x161e22u) != 0u)
-        apply_request_f41c4();
+        resume_cd_music();
     present_status_frame_f34cc();
 
     index = EF_S16(0x00161e1eu);

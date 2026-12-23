@@ -12,7 +12,7 @@ static uint32_t exchange_callback_original_sequence(void);
     0x89 0x98 0x50 0x08 0x00 0x00 0x89 0xd0 \
     __value [eax] __modify [edx]
 
-uint32_t EF_CDECL exchange_callback_106938(ef_addr32 object, uint32_t value)
+uint32_t EF_CDECL AIL_API_register_EOS_callback(ef_addr32 object, uint32_t value)
 {
     (void)object;
     (void)value;

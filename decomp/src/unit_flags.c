@@ -102,14 +102,14 @@ void reset_menu_80120(void)
     g_rolling_start_played = 1;
     g_rolling_knots = 0;
     g_ui_control_initialized = 0;
-    if (read_byte_d6f88() != 0)
+    if (sample_player_ready() != 0)
         ui_release_all_controls();
 }
 
 /* 0x81308, 74 bytes. Prepare the 0x28-byte block at 0x1fc980; returns its descriptor or 0. */
 uint32_t prepare_block_81308(void)
 {
-    if (g_speech_on == 0 || (uint8_t)device_state_is_4(0xb) != 0)
+    if (g_speech_on == 0 || (uint8_t)sample_channel_is_playing(0xb) != 0)
         return 0;
     g_speech_buffer_remaining = 0x32000;
     guest_fn_b3fb0(0x001fc980u, 0, 0x28);
@@ -146,33 +146,33 @@ uint32_t play_queued_speech_81448(void)
     ef_addr32 destination;
     unsigned i;
 
-    if (g_speech_on == 0 || !device_state_is_2(SPEECH_CHANNEL))
+    if (g_speech_on == 0 || !sample_channel_is_done(SPEECH_CHANNEL))
         return 1;
 
     if (g_combined_speech_sample != 0)
         nop_d7760();
     g_combined_speech_sample =
-        create_entry_d7764(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
+        create_sample(0x00188910u, 1, 1, 0x5622u, 0x7fu, 1, 0);
     if (g_combined_speech_sample == 0)
         guest_callptr1_x(g_gui_error_hook, 0x00188998u);
 
-    set_dword_d7758(g_combined_speech_sample,
+    set_sample_length(g_combined_speech_sample,
                     SPEECH_BUFFER_CAPACITY - g_speech_buffer_remaining);
-    alloc_object_text_d6fa8(g_combined_speech_sample);
-    destination = get_dword_d775c(g_combined_speech_sample);
+    load_sample_file(g_combined_speech_sample);
+    destination = get_sample_data(g_combined_speech_sample);
     if (destination == 0) {
         guest_callptr1_x(g_gui_error_hook, 0x001889b8u);
         return 1;
     }
 
     for (i = 0; i < MAX_QUEUED_SPEECH && g_speech_sample_queue[i] != 0; ++i) {
-        ef_addr32 source = get_dword_d775c(queued_speech_sample(i));
+        ef_addr32 source = get_sample_data(queued_speech_sample(i));
 
         if (source != 0) {
-            uint32_t length = get_dword_d7754(queued_speech_sample(i));
+            uint32_t length = get_sample_length(queued_speech_sample(i));
 
             copy_blocks_e9a24(length, source, destination);
-            destination += get_dword_d7754(queued_speech_sample(i));
+            destination += get_sample_length(queued_speech_sample(i));
             nop_d7760();
         }
     }
@@ -190,9 +190,9 @@ void trigger_sound_8160c(uint16_t index)
         return;
     if (g_view_external != 0 || g_speech_on == 0 || g_mode_output_c == 0)
         return;
-    if ((uint8_t)device_state_is_4(0xc) != 0)
+    if ((uint8_t)sample_channel_is_playing(0xc) != 0)
         return;
-    start_sample_d7158(0xc, 1, EF_U32(g_speech_sample_table + (uint32_t)(int32_t)(int16_t)index * 4u), 0x7f);
+    play_sample(0xc, 1, EF_U32(g_speech_sample_table + (uint32_t)(int32_t)(int16_t)index * 4u), 0x7f);
 }
 
 /* 0x895bc, 77 bytes. */

@@ -227,7 +227,7 @@ void show_splash_picture_f41dc(uint32_t name)
     uint32_t size;
     EF_U8(0x00161e20u) = 0u;
     EF_U8(0x00161e22u) = 1u;
-    remember_request_f41a8();
+    suspend_cd_music();
     (void)guest_sprintf_a4342(p, 0x00191a7cu, name);
     size = guest_callptr_eax_ret_x(g_resource_size_hook, p);
     if (size == 0u) {

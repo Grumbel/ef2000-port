@@ -111,7 +111,7 @@ void send_channel_volumes_112bd8(ef_addr32 player)
 }
 
 /* 0x114058, 171 bytes. Reset the controllers of a state-4 sound record: set state 8, run 0x112808, then for each of its 16 channels send controller 0x40 / 0x70 (control change) events and clear or retrigger the per-channel entries whose values are 0x40 or more (cdecl, record on the stack). */
-void reset_controllers_114058(ef_addr32 rec)
+void AIL_API_stop_sequence(ef_addr32 rec)
 {
     ef_addr32 p;
     ef_addr32 owner;
@@ -129,12 +129,12 @@ void reset_controllers_114058(ef_addr32 rec)
         if (EF_S32(p + 0x254u) >= 0x40)
             append_midi_event_111e40(owner, channel | 0xb0u, 0x70u, 0);
         if (EF_S32(p + 0x194u) >= 0x40)
-            trace_call_103b5c(owner, channel + 1u);
+            AIL_release_channel(owner, channel + 1u);
     }
 }
 
 /* 0x1142cc, 75 bytes. When the value at the argument changes, resend the channel volumes of every active (state 4) channel of the player. */
-void refresh_player_channels_1142cc(ef_addr32 player, uint32_t value)
+void AIL_API_set_XMIDI_master_volume(ef_addr32 player, uint32_t value)
 {
     uint32_t count;
     ef_addr32 ch;
@@ -210,7 +210,7 @@ static unsigned find_midi_channel_to_lock(ef_addr32 driver, int allow_protected)
 
 /* 0x1146ec. Reserve one MIDI channel and return its one-based number,
  * or zero when no channel is eligible. */
-uint32_t EF_CDECL lock_midi_channel_1146ec(ef_addr32 driver)
+uint32_t EF_CDECL AIL_API_lock_channel(ef_addr32 driver)
 {
     unsigned selected;
     ef_addr32 fields;
@@ -239,7 +239,7 @@ uint32_t EF_CDECL lock_midi_channel_1146ec(ef_addr32 driver)
 
 /* 0x114878. Release a locked MIDI channel, stop its active notes,
  * then restore the controller values of the sequence that owned it. */
-void EF_CDECL release_midi_channel_114878(ef_addr32 driver, uint32_t channel)
+void EF_CDECL AIL_API_release_channel(ef_addr32 driver, uint32_t channel)
 {
     uint32_t index = channel - 1u;
     ef_addr32 channel_fields = driver + index * 4u;
@@ -260,7 +260,7 @@ void EF_CDECL release_midi_channel_114878(ef_addr32 driver, uint32_t channel)
 }
 
 /* 0x114994, 52 bytes. Record slot b of owner a as value c-1 (cdecl). */
-void set_owner_slot_114994(ef_addr32 owner, uint32_t slot, uint32_t index)
+void AIL_API_map_sequence_channel(ef_addr32 owner, uint32_t slot, uint32_t index)
 {
     ef_addr32 entry;
 
@@ -273,7 +273,7 @@ void set_owner_slot_114994(ef_addr32 owner, uint32_t slot, uint32_t index)
 }
 
 /* 0x1149e0, 178 bytes. Dispatch a MIDI event for a sound record (cdecl: record, port, status, data1, data2): with a non-zero port forward it to 0x1123a4; otherwise scale channel volume (controller 7) by the record's master volume at +0x1b0, offer it to the record's callback at +0x1a0 and, unless the callback consumes it, queue it in the event buffer; then flush. */
-void dispatch_midi_event_1149e0(ef_addr32 rec, uint32_t port, uint32_t status, uint32_t data1, int32_t data2)
+void AIL_API_send_channel_voice_message(ef_addr32 rec, uint32_t port, uint32_t status, uint32_t data1, int32_t data2)
 {
     EF_U32(rec + 0x14u) += 1u;
     if (port == 0) {

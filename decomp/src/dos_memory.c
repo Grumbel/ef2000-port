@@ -133,8 +133,10 @@ uint32_t dos_alloc_block_1047e4(uint32_t paragraphs, uint32_t blocks_out, uint32
     return 1u;
 }
 
-/* 0x104840, 113 bytes. Run DOS service 0x252b / 0x501 over the address range [min(FIRST, LAST), max(...)] (cdecl). Returns 1 when the carry flag in the result is clear. */
-uint32_t dos_range_104840(uint32_t first, uint32_t last)
+/* 0x104840, 113 bytes. Lock the memory between FIRST and LAST (cdecl): DOS
+ * extender service 0x252b / 0x501. Returns 1 when the carry flag in the
+ * result is clear. */
+uint32_t lock_memory_range(uint32_t first, uint32_t last)
 {
     uint32_t in[4];
     uint32_t out[7];
@@ -150,8 +152,12 @@ uint32_t dos_range_104840(uint32_t first, uint32_t last)
     return out[6] == 0u;
 }
 
-/* 0x1048b4, 82 bytes. Like 0x104840 for the service 0x252b / 0x61, issued through intdos (0x2b0). ORIGINAL BUG: 0x2b0 does not store the carry word, so the result tests an uninitialised stack word (always taken as "carry clear" here). */
-uint32_t dos_range_1048b4(uint32_t first, uint32_t last)
+/* 0x1048b4, 82 bytes. Unlock the memory between FIRST and LAST, issued through
+ * intdos (0x2b0). ORIGINAL BUGS: the service is 0x252b / 0x61, probably meant
+ * as 0x601 (unlock, as 0x501 locks); and 0x2b0 does not store the carry word,
+ * so the result tests an uninitialised stack word (always taken as "carry
+ * clear" here). */
+uint32_t unlock_memory_range(uint32_t first, uint32_t last)
 {
     uint32_t in[4];
     uint32_t out[7] = { 0, 0, 0, 0, 0, 0, 0 };
@@ -204,32 +210,32 @@ uint32_t add_far_offset_9bfe3(uint32_t far_ptr, int32_t delta)
     return (seg << 16) | (uint32_t)off;
 }
 
-/* 0x1047a4, 32 bytes. Allocate with 0xc3f70(size) and, if successful, run 0x104908(block, size). */
-uint32_t allocate_and_init_1047a4(uint32_t size)
+/* 0x1047a4, 32 bytes. Allocate a block and lock it. */
+uint32_t allocate_locked_memory(uint32_t size)
 {
     uint32_t block = guest_fn_c3f70(size);
     if (block != 0)
-        stack_range_104908(block, size);
+        lock_memory(block, size);
     return block;
 }
 
-/* 0x1047c4, 32 bytes. For a non-null block run 0x104920(block, size) then free it with 0xc3f80. */
-void free_block_1047c4(uint32_t block, uint32_t size)
+/* 0x1047c4, 32 bytes. Unlock and free a block. */
+void free_locked_memory(uint32_t block, uint32_t size)
 {
     if (block == 0)
         return;
-    stack_range_104920(block, size);
+    unlock_memory(block, size);
     guest_fn_c3f80(block);
 }
 
-/* 0x104908, 21 bytes. 0x104840(base, base + length). */
-void stack_range_104908(uint32_t base, uint32_t length)
+/* 0x104908, 21 bytes. Lock LENGTH bytes from BASE on. */
+void lock_memory(uint32_t base, uint32_t length)
 {
     guest_fn_104840(base, base + length);
 }
 
-/* 0x104920, 21 bytes. 0x1048b4(base, base + length). */
-void stack_range_104920(uint32_t base, uint32_t length)
+/* 0x104920, 21 bytes. Unlock LENGTH bytes from BASE on. */
+void unlock_memory(uint32_t base, uint32_t length)
 {
     guest_fn_1048b4(base, base + length);
 }

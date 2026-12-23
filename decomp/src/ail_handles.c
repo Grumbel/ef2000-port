@@ -79,21 +79,21 @@ uint32_t apply_defaults_105c94(ef_addr32 pobj, ef_addr32 src)
 }
 
 /* 0x106514, 117 bytes. Twin of 0x113af0 using lookup 0x102508: returns 1 if the first lookup fails (error text from 0x194a24 copied to 0x4dd6b0), 2 if the second yields 0, else 0; the second result is stored through a0. */
-uint32_t lookup_pair_106514(ef_addr32 a0)
+uint32_t AIL_API_install_DIG_INI(ef_addr32 a0)
 {
     uint8_t b[0x118];
     uint32_t r;
-    if (traced_lookup_102028((uint32_t)(uintptr_t)&b[4], 0x00194a1cu) == 0) {
+    if (AIL_read_INI((uint32_t)(uintptr_t)&b[4], 0x00194a1cu) == 0) {
         memcpy(ef_guest_memory_ptr((ef_addr32)0x004dd6b0u), ef_guest_memory_ptr((ef_addr32)0x00194a24u), 29);
         return 1;
     }
-    r = trace_call_102508((uint32_t)(uintptr_t)&b[0x80], (uint32_t)(uintptr_t)&b[0x100]);
+    r = AIL_install_DIG_driver_file((uint32_t)(uintptr_t)&b[0x80], (uint32_t)(uintptr_t)&b[0x100]);
     EF_U32(a0) = r;
     return r == 0 ? 2u : 0u;
 }
 
 /* 0x106644, 196 bytes. Reset the stream control block P (cdecl): fixed defaults in the fields up to +0x40 (the clock word 0x4dd7e0 goes into +0x40, 0x2b11 into +0x3c), +0x44 is 0 when the owner's (+0) mode word at +0x18 is 0 or 1 and 0x40 otherwise, the buffer counters at +0x848/+0x84c/+0x850 are cleared, and the block is passed to 0x10535c. */
-void reset_stream_block_106644(uint32_t p)
+void AIL_API_init_sample(uint32_t p)
 {
     uint32_t mode;
     if (p == 0u)
@@ -136,8 +136,8 @@ void flush_pending_slots_112808(uint32_t obj)
     }
     EF_U32(obj + 0x554u) = 0u;
     send_pending_count_message_111df0(EF_U32(obj));
-    if (posted != 0u && tail_jump_102020(0u) == 0u)
-        trace_call_101ff4(3u);
+    if (posted != 0u && AIL_interrupt_divisor(0u) == 0u)
+        AIL_delay(3u);
 }
 
 /* 0x1132b8, 221 bytes. cdecl (OBJ, REC): copy the 24-byte record REC, fill every part of it that is below 1 (four signed words, then four signed dwords) from the default table addressed by dword +0xc of the object's descriptor (real-mode seg:off plus 0x120cc6), provided word +0x10 of that descriptor is non-zero, store the result at descriptor +0x16 and send message 0x304 to the object; returns the message result. */
@@ -170,21 +170,21 @@ uint32_t apply_default_record_1132b8(uint32_t obj, uint32_t rec)
 }
 
 /* 0x113af0, 117 bytes. Resolve a lookup; returns 1 if the first lookup fails (error text copied to 0x4dd6b0), 2 if the second yields 0, else 0; the second result is stored through a0. */
-uint32_t lookup_pair_113af0(ef_addr32 a0)
+uint32_t AIL_API_install_MDI_INI(ef_addr32 a0)
 {
     uint8_t b[0x118];
     uint32_t r;
-    if (traced_lookup_102028((uint32_t)(uintptr_t)&b[4], 0x001954d4u) == 0) {
+    if (AIL_read_INI((uint32_t)(uintptr_t)&b[4], 0x001954d4u) == 0) {
         memcpy(ef_guest_memory_ptr((ef_addr32)0x004dd6b0u), ef_guest_memory_ptr((ef_addr32)0x001954dcu), 29);
         return 1;
     }
-    r = trace_call_102fb4((uint32_t)(uintptr_t)&b[0x80], (uint32_t)(uintptr_t)&b[0x100]);
+    r = AIL_install_MDI_driver_file((uint32_t)(uintptr_t)&b[0x80], (uint32_t)(uintptr_t)&b[0x100]);
     EF_U32(a0) = r;
     return r == 0 ? 2u : 0u;
 }
 
 /* 0x113b78, 169 bytes. Classify the record pair CTX (cdecl): returns 3 when the name of the first record (+0xba, only when its size at +8 is at least 0x112) matches neither string at 0x1954fc nor 0x195510, otherwise looks up the name referenced by the second record's far pointer (segment base table 0x120cc6): 1 when it equals the string at 0x19552c and the size at +0xc is at most 0x5000, 2 when it equals the string at 0x195530, else 0. */
-uint32_t classify_record_113b78(ef_addr32 ctx)
+uint32_t AIL_API_MDI_driver_type(ef_addr32 ctx)
 {
     uint32_t rec = EF_U32(EF_U32(ctx) + 0x10u);
     uint32_t far_ptr;
@@ -210,7 +210,7 @@ uint32_t classify_record_113b78(ef_addr32 ctx)
 }
 
 /* 0x113c7c, 120 bytes. Under the lock, find the first 0x718-byte slot in obj[+0x18] (count at +0x1c) whose state [+4] is 1, mark it 2, reset it and return it; 0 with error text copied to 0x4dd6b0 if none. */
-uint32_t claim_slot_113c7c(ef_addr32 obj)
+uint32_t AIL_API_allocate_sequence_handle(ef_addr32 obj)
 {
     int32_t i = 0;
     uint32_t slot;
@@ -238,7 +238,7 @@ uint32_t claim_slot_113c7c(ef_addr32 obj)
 }
 
 /* 0x11451c, 110 bytes. Advance a (column, row) cursor of a text object by 0x4dd804 steps: each step adds +0x68 to the accumulator at +0x6c and carries into the column (+0x5c) and row (+0x60) against the limits at +0x70 and +0x64. Stores row and column through the two pointers. */
-void advance_text_cursor_11451c(uint32_t obj, uint32_t out_col, uint32_t out_row)
+void AIL_API_sequence_position(uint32_t obj, uint32_t out_col, uint32_t out_row)
 {
     int32_t col;
     int32_t row;
@@ -278,7 +278,7 @@ void advance_text_cursor_11451c(uint32_t obj, uint32_t out_col, uint32_t out_row
 }
 
 /* 0x11458c, 138 bytes. Cdecl (REC, KEY): look KEY up in the 6-byte entry table of the animation set at REC+0xc (count: signed word +8, entries from +0xa, key word first); when found, clear REC dword +0x30, set REC +0x14 to REC +0x10 + 8 + the entry's dword +2 and, unless dword 0x4dd808 is set, reset the four dwords at REC +0x84..+0x90 to -1. Does nothing when REC or its set is missing or KEY is not found. */
-void select_animation_11458c(uint32_t rec, uint32_t key)
+void AIL_API_branch_index(uint32_t rec, uint32_t key)
 {
     uint32_t set, ent, i;
     int32_t n;

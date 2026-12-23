@@ -116,7 +116,7 @@ static void update_joystick_hat(void)
 {
     uint32_t handle;
 
-    if (store_handle_if_enabled(ef_guest_address(&handle))) {
+    if (read_joystick_hat(ef_guest_address(&handle))) {
         static const uint8_t masks[] = { 0xf8u, 0xf0u, 0xf4u, 0xf1u };
         static const uint8_t flags[] = { 8u, 2u, 4u, 1u };
         if (scene_words_differ())

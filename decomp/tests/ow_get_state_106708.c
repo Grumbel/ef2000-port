@@ -3,7 +3,7 @@
 
 #include "ef_abi.h"
 
-uint32_t EF_CDECL get_state_106708(ef_addr32 object)
+uint32_t EF_CDECL AIL_API_sample_status(ef_addr32 object)
 {
     if (object == 0)
         return 0;

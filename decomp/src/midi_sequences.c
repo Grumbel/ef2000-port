@@ -21,18 +21,18 @@ void release_record_array_113398(ef_addr32 ctx)
     uint32_t offset = 0;
     if (EF_S32(ctx + 0x1cu) > 0) {
         do {
-            trace_call_1031a0(EF_U32(ctx + 0x18u) + offset);
+            AIL_end_sequence(EF_U32(ctx + 0x18u) + offset);
             i++;
             offset += 0x718u;
         } while (i < EF_S32(ctx + 0x1cu));
     }
-    trace_call_102384(EF_U32(ctx + 0xcu));
-    free_block_1047c4(EF_U32(ctx + 0x18u), EF_U32(ctx + 0x1cu) * 0x718u);
-    free_block_1047c4(ctx, 0x1d4u);
+    AIL_release_timer_handle(EF_U32(ctx + 0xcu));
+    free_locked_memory(EF_U32(ctx + 0x18u), EF_U32(ctx + 0x1cu) * 0x718u);
+    free_locked_memory(ctx, 0x1d4u);
 }
 
 /* 0x113c24, 86 bytes. Copy a path to 0x17e1d8 and cut the extension (cdecl). */
-void strip_extension_113c24(ef_addr32 path)
+void AIL_API_set_GTL_filename_prefix(ef_addr32 path)
 {
     uint32_t i;
     uint32_t length;
@@ -59,23 +59,23 @@ void strip_extension_113c24(ef_addr32 path)
 void trace_and_mark_113cf4(ef_addr32 rec)
 {
     if (rec != 0) {
-        trace_call_103148(rec);
+        AIL_stop_sequence(rec);
         EF_U32(rec + 4u) = 1;
     }
 }
 
 /* 0x11402c, 42 bytes. Start a record that is not yet state 1: trace-call it, reset its table record and link, and set state 4 (cdecl, record on the stack). */
-void start_record_11402c(ef_addr32 rec)
+void AIL_API_start_sequence(ef_addr32 rec)
 {
     if (rec != 0 && EF_U32(rec + 4u) != 1u) {
-        trace_call_103148(rec);
+        AIL_stop_sequence(rec);
         reset_table_record_and_link_112bbc(rec);
         EF_U32(rec + 4u) = 4;
     }
 }
 
 /* 0x1141b0, 95 bytes. Start a ramp of the value at +0x48 to a target over time; sets the per-step delta at +0x54. */
-void start_value_ramp_1141b0(ef_addr32 obj, int32_t target, int32_t time)
+void AIL_API_set_sequence_tempo(ef_addr32 obj, int32_t target, int32_t time)
 {
     if (obj == 0)
         return;
@@ -94,7 +94,7 @@ void start_value_ramp_1141b0(ef_addr32 obj, int32_t target, int32_t time)
 }
 
 /* 0x1141a0, 16 bytes. Store a value at +0x2c of a record when the record exists. */
-void set_record_field_1141a0(ef_addr32 stack_record,
+void AIL_API_set_sequence_loop_count(ef_addr32 stack_record,
                              uint32_t stack_value)
 {
     if (stack_record != 0)

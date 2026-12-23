@@ -62,7 +62,7 @@ void allocate_effect_samples(void)
     if (g_effect_samples == 0u)
         guest_callptr1_x(g_gui_error_hook, NO_EFFECT_MEMORY);
     EF_U32(g_effect_samples + count * 4u) =
-        create_entry_d7764(EMPTY_EFFECT_NAME, 0u, 0u, 0u, 0u, 0u, 0u);
+        create_sample(EMPTY_EFFECT_NAME, 0u, 0u, 0u, 0u, 0u, 0u);
 }
 
 /* 0x7ffc0, 152 bytes. SfxType: a file name and six numbers, the fifth of
@@ -79,7 +79,7 @@ void add_effect_sample(void)
     if (guest_fn_df26f_x(comma + 1u, EFFECT_FORMAT, &field[0], &field[1], &field[2], &field[3],
                          &field[4], &field[5]) != 6)
         guest_callptr1_x(g_gui_error_hook, BAD_EFFECT_LINE);
-    append_entry_7ff0c(ef_guest_address(name), (uint32_t)field[0], (uint32_t)field[1],
+    append_effect_sample(ef_guest_address(name), (uint32_t)field[0], (uint32_t)field[1],
                        (uint32_t)field[2], (uint32_t)field[3], g_effect_distances[field[4]],
                        (uint32_t)field[5]);
 }
@@ -94,7 +94,7 @@ void allocate_speech_samples(void)
     if (g_speech_sample_table == 0u)
         guest_callptr1_x(g_gui_error_hook, NO_SPEECH_MEMORY);
     EF_U32(g_speech_sample_table + count * 4u) =
-        create_entry_d7764(EMPTY_SPEECH_NAME, 0u, 0u, 0u, 0u, 0u, 0u);
+        create_sample(EMPTY_SPEECH_NAME, 0u, 0u, 0u, 0u, 0u, 0u);
 }
 
 /* 0x811d0, 95 bytes. Speech samples share one rate and volume. */
@@ -104,7 +104,7 @@ void add_speech_sample(void)
 
     if (g_speech_sample_count == g_speech_sample_limit)
         guest_callptr1_x(g_gui_error_hook, TOO_MANY_SPEECHES);
-    entry = create_entry_d7764(ef_guest_address(g_speech_sample_name), 1u, 1u, SPEECH_SAMPLE_RATE,
+    entry = create_sample(ef_guest_address(g_speech_sample_name), 1u, 1u, SPEECH_SAMPLE_RATE,
                                SPEECH_VOLUME, 1u, 0u);
     EF_U32(g_speech_sample_table + g_speech_sample_count * 4u) = entry;
     g_speech_sample_count++;

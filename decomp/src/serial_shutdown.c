@@ -47,9 +47,9 @@ void close_serial_driver_118290(ef_addr32 port)
     set_serial_rate_117e0c(port, EF_S32(port + 0x54u));
     outp_117b0c(EF_U32(port + 0x1cu) + 3u, EF_U32(port + 0x40u));
 
-    clear_buffered_record_117ea8(port);
+    free_serial_ring(port);
     release_serial_lock(&g_serial_transmit_lock);
-    clear_buffered_record_117ea8(port + 0x0au);
+    free_serial_ring(port + 0x0au);
     release_serial_lock(&g_serial_receive_lock);
     EF_U32(ef_guest_address(g_serial_port_owners) + EF_U32(port + 0x20u) * 4u) = 0;
     release_serial_lock(&g_serial_context_lock);

@@ -111,24 +111,26 @@ uint32_t camera_distance_sq_7f6d8(ef_addr32 rec)
     return (uint32_t)(sx * sx + sy * sy + sz * sz);
 }
 
-/* 0x7fc34, 166 bytes. Remaining share of entry INDEX in the table at 0x1f9078: when the record's size (0xd7730) is 1 the value is the record's own 0xd771c result; with a nonzero SCALE and a positive size the value is the own result minus SCALE * own / size (clamped at 0), otherwise the plain own result. */
-uint32_t remaining_share_7fc34(uint32_t scale, uint32_t index)
+/* 0x7fc34, 166 bytes. Volume of effect sample INDEX at the squared distance
+ * SCALE: it falls off linearly and is 0 beyond the range of the sample; a
+ * range of 1 or less or a distance of 0 gives the full volume. */
+uint32_t sample_volume_at_distance(uint32_t scale, uint32_t index)
 {
     uint32_t rec = EF_U32(g_effect_samples + index * 4u);
     uint32_t own;
     uint32_t q;
-    if (get_dword_d7730(rec) == 1u)
-        return get_high_word_d771c(rec);
-    if (scale != 0u && (int32_t)get_dword_d7730(EF_U32(g_effect_samples + index * 4u)) > 0) {
-        uint32_t prod = get_high_word_d771c(EF_U32(g_effect_samples + index * 4u)) * scale;
-        uint32_t size = get_dword_d7730(EF_U32(g_effect_samples + index * 4u));
+    if (get_sample_range(rec) == 1u)
+        return get_sample_volume(rec);
+    if (scale != 0u && (int32_t)get_sample_range(EF_U32(g_effect_samples + index * 4u)) > 0) {
+        uint32_t prod = get_sample_volume(EF_U32(g_effect_samples + index * 4u)) * scale;
+        uint32_t size = get_sample_range(EF_U32(g_effect_samples + index * 4u));
         q = prod / size;
-        own = get_high_word_d771c(EF_U32(g_effect_samples + index * 4u));
+        own = get_sample_volume(EF_U32(g_effect_samples + index * 4u));
         if (q < own)
-            return get_high_word_d771c(EF_U32(g_effect_samples + index * 4u)) - q;
+            return get_sample_volume(EF_U32(g_effect_samples + index * 4u)) - q;
         return 0u;
     }
-    return get_high_word_d771c(EF_U32(g_effect_samples + index * 4u));
+    return get_sample_volume(EF_U32(g_effect_samples + index * 4u));
 }
 
 /* 0x7fcdc, 313 bytes. Starts positional sound effect INDEX if the source is
@@ -149,37 +151,39 @@ uint32_t start_positional_sound_7fcdc(uint32_t eax, ef_addr32 edx)
 	esi = bl;
 	ebp = esi * 4u;
 	record = EF_U32(g_effect_samples + ebp);
-	(void)get_high_word_d771c(record);
+	(void)get_sample_volume(record);
 	dx = (int16_t)(EF_U16(0x21444cu) - EF_U16(edx));
 	dy = (int16_t)(EF_U16(0x214448u) - EF_U16(edx + 2u));
 	dz = (int16_t)(EF_U16(0x214450u) - EF_U16(edx + 4u));
-	res = remaining_share_7fc34((uint32_t)(dx * dx + dy * dy + dz * dz), esi);
+	res = sample_volume_at_distance((uint32_t)(dx * dx + dy * dy + dz * dz), esi);
 	r16 = (int16_t)res;
 	if ((uint16_t)res == 0)
 		return 0;
 	a = (int32_t)(g_view_rotation_q15[8] * dx + g_view_rotation_q15[2] * dz) >> 15;
 	b = (int32_t)(g_view_rotation_q15[0] * dz + dx * g_view_rotation_q15[6]) >> 15;
-	sc = scale_by_magnitude_d77dc((int16_t)a, (int16_t)b);
+	sc = pan_from_direction((int16_t)a, (int16_t)b);
 	record = EF_U32(g_effect_samples + ebp);
-	slot = claim_device_slot_d70a0((uint8_t)(read_field_d7738(record) & 0xffu));
+	slot = claim_sample_channel((uint8_t)(get_sample_priority(record) & 0xffu));
 	if ((uint8_t)slot == 0xe)
 		return 0;
 	slot &= 0xffu;
 	EF_U8(slot + 0x1f9088u) = bl;
 	ui_dispatch_indexed_control(slot, esi, 1, r16);
 	record = EF_U32(g_effect_samples + ebp);
-	set_dword_d7800(record, (uint32_t)sc);
+	set_sample_pan(record, (uint32_t)sc);
 	return 0;
 }
 
-/* 0x7ff0c, 84 bytes. (ret 12) Create an entry through 0xd7764 with the caller's EAX/EDX/EBX/ECX and three stack arguments and append it to the table at 0x1f9078 (count at 0x12b090, capacity 0x12b0b4); reports an error through 0x132a74 when full. */
-void append_entry_7ff0c(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1, uint32_t s2)
+/* 0x7ff0c, 84 bytes. (ret 12) Create a sample record from the arguments
+ * (0xd7764) and append it to the effect samples at 0x1f9078 (count 0x12b090,
+ * capacity 0x12b0b4); reports an error through 0x132a74 when full. */
+void append_effect_sample(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1, uint32_t s2)
 {
     uint32_t entry;
     uint32_t count;
     if (g_effect_sample_count == g_ui_control_limit)
         guest_callptr1_x(g_gui_error_hook, 0x00188790u);
-    entry = create_entry_d7764(eax, edx, ebx, ecx, s0, s1, s2);
+    entry = create_sample(eax, edx, ebx, ecx, s0, s1, s2);
     count = g_effect_sample_count;
     EF_U32(g_effect_samples + count * 4u) = entry;
     g_effect_sample_count = count + 1u;
@@ -189,8 +193,8 @@ void append_entry_7ff0c(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, 
 void init_sound_entries_80374(uint32_t eax)
 {
     g_menu_animation_panel_active = 1u;
-    g_ui_panel_config_ptr = create_entry_d7764(eax, 1u, 1u, 0x5622u, 0x7fu, 1u, 1u);
-    EF_U32(0x001f9024u) = create_entry_d7764(0x0018878cu, 0u, 0u, 0u, 0u, 0u, 0u);
+    g_ui_panel_config_ptr = create_sample(eax, 1u, 1u, 0x5622u, 0x7fu, 1u, 1u);
+    EF_U32(0x001f9024u) = create_sample(0x0018878cu, 0u, 0u, 0u, 0u, 0u, 0u);
     guest_fn_d6f90(0x001f9020u);
 }
 

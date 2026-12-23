@@ -484,12 +484,12 @@ void guest_fn_d6f90(ef_addr32 list)
     /* A short speech list leaves null pointers before the terminator. */
     if (!list || (!effects && EF_U32(0x12b110u) != EF_U32(0x12b10cu)))
         stop_at_guest_boundary(0xd6f90u);
-    process_string_list(list);
+    load_sample_list(list);
 }
 uint32_t guest_fn_d7764_7(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                           uint32_t s1, uint32_t s2, uint32_t s3)
 {
-    return create_entry_d7764(a, b, c, d, s1, s2, s3);
+    return create_sample(a, b, c, d, s1, s2, s3);
 }
 void guest_fn_e93dc(uint32_t table, uint32_t flags)
 {
@@ -510,7 +510,7 @@ void guest_fn_de648_w(uint32_t palette) { fade_palette_out_de648(palette); }
 /* Sound event polling 0xd7594 runs only with digital audio enabled. */
 uint8_t guest_fn_d7594(uint32_t value)
 {
-    return device_state_is_2((uint8_t)value);
+    return sample_channel_is_done((uint8_t)value);
 }
 
 uint32_t guest_fn_c3f70(uint32_t size)
@@ -1444,12 +1444,12 @@ uint8_t texture_byte_fs(uint32_t offset)
 /* Sound device helpers used by show_menu_value_8018c. */
 uint8_t guest_fn_d70a0(uint32_t value)
 {
-    return (uint8_t)claim_device_slot_d70a0((uint8_t)value);
+    return (uint8_t)claim_sample_channel((uint8_t)value);
 }
 
 void ui_control_update(uint32_t arg_a, uint32_t arg_d, uint32_t arg_b, uint32_t arg_c)
 {
-    start_sample_d7158(arg_a, arg_d, arg_b, arg_c);
+    play_sample(arg_a, arg_d, arg_b, arg_c);
 }
 
 void ui_report_out_of_range(int32_t index)
@@ -1965,11 +1965,11 @@ static void report_game_error(ef_addr32 fn, uint32_t format, uint32_t a,
 void guest_callptr1_x(ef_addr32 fn, ef_addr32 arg)
 {
     if (fn == 0xd710cu) {
-        finish_record_range_d710c(arg);
+        sample_ended(arg);
         return;
     }
     if (fn == 0xd7138u) {
-        stack_range_104920(EF_U32(arg + 8u), EF_U32(arg + 0x10u) - 1u);
+        unlock_memory(EF_U32(arg + 8u), EF_U32(arg + 0x10u) - 1u);
         return;
     }
     report_game_error(fn, arg, 0u, 0u, 0u);
@@ -2407,7 +2407,7 @@ static int sound_page_active(void)
 
 uint32_t guest_fn_d6e58_w(void)
 {
-    return init_sound_driver_d6e58();
+    return init_sample_player();
 }
 
 static int audio_enabled;
@@ -2448,7 +2448,7 @@ uint32_t guest_fn_104694_t(void)
 
 uint32_t guest_fn_1065c8_t(uint32_t driver)
 {
-    return find_open_entry_1065c8(driver);
+    return AIL_API_allocate_sample_handle(driver);
 }
 
 /* AIL starts DMA when the first sample starts. SDL drains the build
@@ -2481,7 +2481,7 @@ void guest_fn_101c54(void)
         EF_U8(0x0015bac5u) != 0u)
         fatal_unexpected("first sound module startup service (0x101c54)");
     if (x32_virtual_ail_init) {
-        initialize_ail_trace_101c54();
+        AIL_startup();
         if (x32_virtual_ail_callback && ail_irq_critical_exited == 1u)
             return;
         fatal_unexpected("AIL debug initializer returned without AIL settings boundary");
@@ -2501,7 +2501,7 @@ uint32_t EF_CDECL guest_fn_1041e4_t(uint32_t index, uint32_t value)
 {
     if (probing && main_probe_active && x32_probe_active && sound_page_active() &&
         ail_module_lock_count == 2u && ail_setting_count == 19u && index < 19u)
-        return exchange_slot_1041e4(index, value);
+        return AIL_API_set_preference(index, value);
     if (!probing || !main_probe_active || !x32_probe_active ||
         !x32_virtual_ail_init || index != ail_setting_count || index >= 19u ||
         ail_lock_count != AIL_DEFAULT_LOCK_COUNT ||
@@ -2509,7 +2509,7 @@ uint32_t EF_CDECL guest_fn_1041e4_t(uint32_t index, uint32_t value)
         EF_U32(0x004dd624u) != 0u || EF_U32(0x004dd628u) != 0u)
         fatal_unexpected("AIL default-setting service (0x1041e4)");
     ail_setting_count++;
-    return exchange_slot_1041e4(index, value);
+    return AIL_API_set_preference(index, value);
 }
 
 void guest_fn_110fd4_x(void)
@@ -2607,7 +2607,7 @@ void guest_ail_timer_setup_1110ab(uint32_t slot_offset, uint32_t callback)
         stop_at_guest_boundary(0x001110abu);
     /* The already recovered 0x1021f4 -> 0x1114c7 -> 0x110f6f source-C
      * chain performs all timer metadata writes and schedules PIT requests. */
-    trace_call_1021f4(slot_offset, callback);
+    AIL_set_timer_period(slot_offset, callback);
 }
 
 uint32_t guest_fn_101e70(void)
@@ -2619,7 +2619,7 @@ uint32_t guest_fn_101e70(void)
            ail_irq_critical_exited == 1u)) ||
         EF_U32(0x0017d7bau) >= (x32_virtual_ail_rate ? 3u : 2u))
         fatal_unexpected("AIL nested timer critical section (0x101e70)");
-    increment_17d7ba();
+    AIL_API_lock();
     return EF_U32(0x0017d7bau);
 }
 
@@ -2633,7 +2633,7 @@ void guest_fn_101e78(void)
         EF_U32(0x0017d7bau) == 0u ||
         EF_U32(0x0017d7bau) > (x32_virtual_ail_rate ? 3u : 2u))
         fatal_unexpected("AIL nested timer critical exit (0x101e78)");
-    decrement_17d7ba();
+    AIL_API_unlock();
 }
 
 void EF_CDECL guest_fn_1114c7(uint32_t slot, uint32_t value)
@@ -2647,7 +2647,7 @@ void EF_CDECL guest_fn_1114c7(uint32_t slot, uint32_t value)
            EF_U32(0x0017d664u) == 1u)) ||
         EF_U32(0x0017d2c8u) != 0u)
         fatal_unexpected("AIL first timer callback slot (0x1114c7)");
-    set_table_slot_value_1114c7(slot, value);
+    AIL_API_set_timer_period(slot, value);
 }
 
 void guest_fn_110f6f_x(void)
@@ -2708,7 +2708,7 @@ void guest_fn_d6df0(void)
             stop_at_guest_boundary(0x000d6df0u);
         if (ail_module_lock_count != 0u)
             fatal_unexpected("AIL sound module locks entered twice (0xd6df0)");
-        register_stack_ranges_d6df0();
+        lock_sample_callbacks();
         if (ail_module_lock_count != 2u)
             fatal_unexpected("AIL sound module lock order (0xd6df0)");
         return;
@@ -2763,7 +2763,7 @@ uint32_t EF_CDECL guest_fn_111365_t(uint32_t callback)
                 EF_U32(0x0017d664u) != 0u ||
                 EF_U32(0x0017d6a0u) != 2u)
                 fatal_unexpected("AIL cold timer slot preconditions (0x111365)");
-            return claim_table_slot_111365(callback);
+            return AIL_API_register_timer(callback);
         }
         stop_at_guest_boundary(0x00111365u);
     }
@@ -2782,7 +2782,7 @@ void EF_CDECL guest_fn_1114f7(uint32_t a, uint32_t b)
         EF_U32(0x0017d7bau) == 0u &&
         ail_pit_port_writes == 3u) {
         if (x32_virtual_ail_rate) {
-            set_rate_1114f7(a, b);
+            AIL_API_set_timer_frequency(a, b);
             if (ail_pit_port_writes != 6u ||
                 EF_U32(0x0017d7bau) != 0u)
                 fatal_unexpected("AIL rate update not balanced (0x1114f7)");
@@ -2809,7 +2809,7 @@ void EF_CDECL guest_fn_11141f(uint32_t a)
         EF_U32(0x0017d7bau) == 0u &&
         ail_pit_port_writes == 6u) {
         if (x32_virtual_ail_start) {
-            table_slot_1_to_2_11141f(a);
+            AIL_API_start_timer(a);
             if (EF_U32(0x0017d664u) != 2u ||
                 EF_U32(0x0017d7bau) != 0u)
                 fatal_unexpected("AIL timer slot did not start (0x11141f)");
@@ -4179,7 +4179,7 @@ void guest_fn_e9a24(uint32_t count, uint32_t source, uint32_t destination)
 void menu_call_dc250(void) { toggle_page_dc250(); }
 void menu_call_dcc10(void) { reset_clip_dcc10(); }
 void menu_call_dcc54(void) { reset_clip_dcc54(); }
-void menu_call_a9cd0(void) { update_mouse_request_a9cd0(); }
+void menu_call_a9cd0(void) { keep_cd_track_playing(); }
 void menu_op_a983c(ef_addr32 op) { apply_operation_a983c(op); }
 int32_t guest_compare_parser_token(ef_addr32 token, ef_addr32 candidate)
 {
@@ -4232,7 +4232,7 @@ void menu_op_a9bbc(void) { clear_latch_if_idle(); }
 void menu_op_a99c0(ef_addr32 argument) { load_saved_state_a99c0(argument); }
 void menu_op_a9694(ef_addr32 argument) { run_script_conditions_a9694(argument); }
 void menu_op_a9aa8(ef_addr32 argument) { report_fatal_text_a9aa8(argument); }
-void guest_fn_de3b4(int32_t value) { send_mouse_requests_de3b4((uint32_t)value); }
+void guest_fn_de3b4(int32_t value) { cd_play_from_track((uint32_t)value); }
 ef_addr32 menu_select_a9d0c(void) { return select_list_node_a9d0c(); }
 
 /* EF_DECOMP_SKIP_BOUNDARIES=1 is a survey aid: generated boundary stubs

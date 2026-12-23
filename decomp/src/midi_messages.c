@@ -7,11 +7,12 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0xd5fc8, 52 bytes. When the flag at 0x15b968 is set, trace-call 0x1033c8 with the pointer at 0x420a6c and the value, and remember the low byte at 0x420a71. */
-void note_value_d5fc8(uint32_t value)
+/* 0xd5fc8, 52 bytes. Set the volume of the MIDI driver when it runs and
+ * remember it at 0x420a71. */
+void set_music_volume(uint32_t value)
 {
     if (g_midi_driver_ready != 0) {
-        trace_call_1033c8(g_midi_driver, value);
+        AIL_set_XMIDI_master_volume(g_midi_driver, value);
         g_ui_status_flag_b = (uint8_t)value;
     }
 }
@@ -178,8 +179,9 @@ ef_addr32 find_chunk_111f84(ef_addr32 data, int32_t n)
     return 0;
 }
 
-/* 0xd5fa8, 31 bytes. When byte 0x15b968 is set call cdecl 0x103778(dword 0x420a64, EAX, EDX). */
-void call_103778_if_enabled(uint32_t first, uint32_t second)
+/* 0xd5fa8, 31 bytes. Get the beat and measure of the MIDI sequence when the
+ * driver runs. */
+void get_midi_position(uint32_t first, uint32_t second)
 {
     if (g_midi_driver_ready != 0)
         guest_fn_103778(g_midi_sequence, first, second);

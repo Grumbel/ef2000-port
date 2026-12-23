@@ -47,7 +47,7 @@ void set_param_block_dd9e4(uint32_t eax, uint32_t edx, uint32_t ebx,
 }
 
 #define VOID_CALL(name, target) void name(void) { record_call(target, 0u); }
-VOID_CALL(apply_request_f41c4, 0xf41c4u)
+VOID_CALL(resume_cd_music, 0xf41c4u)
 VOID_CALL(present_status_frame_f34cc, 0xf34ccu)
 VOID_CALL(update_remote_view_f2ac0, 0xf2ac0u)
 VOID_CALL(step_animation_f36a4, 0xf36a4u)

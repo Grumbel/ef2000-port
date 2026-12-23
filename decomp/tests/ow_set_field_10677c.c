@@ -9,7 +9,7 @@ static void set_field_10677c_original_sequence(void);
     0x8b 0x54 0x24 0x08 0x89 0x50 0x3c \
     __modify [eax edx]
 
-void EF_CDECL set_field_10677c(ef_addr32 object, uint32_t value)
+void EF_CDECL AIL_API_set_sample_playback_rate(ef_addr32 object, uint32_t value)
 {
     (void)object;
     (void)value;

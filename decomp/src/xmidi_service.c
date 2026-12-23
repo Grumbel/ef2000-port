@@ -107,7 +107,7 @@ static void end_of_track(void)
 	if (SEQ(SEQ_LOOPS) != 0) {
 		SEQ(SEQ_LOOPS) -= 1;
 		if (SEQ(SEQ_LOOPS) == 0) {
-			trace_call_103148(g_xmidi_sequence);
+			AIL_stop_sequence(g_xmidi_sequence);
 			SEQ(SEQ_STATUS) = 2;
 			if (SEQ(SEQ_END_CALLBACK) != 0)
 				guest_callptr1_x(SEQ(SEQ_END_CALLBACK), g_xmidi_sequence);
@@ -213,7 +213,7 @@ static int channel_event(void)
 		dst = AIL_ERROR_TEXT;
 		for (i = 0; i < NOTE_OVERFLOW_SIZE; i++)
 			EF_U8(dst + i) = EF_U8(src + i);
-		trace_call_103148(g_xmidi_sequence);
+		AIL_stop_sequence(g_xmidi_sequence);
 		return 0;
 	}
 	SEQ(SEQ_ACTIVE_NOTES) += 1;
@@ -259,7 +259,7 @@ static void count_beat(void)
 		SEQ(SEQ_MEASURE) += 1;
 	}
 	if (SEQ(SEQ_BEAT_CALLBACK) != 0) {
-		trace_call_103778(g_xmidi_sequence, g_note_slot_addr,
+		AIL_sequence_position(g_xmidi_sequence, g_note_slot_addr,
 				g_beat_info_addr);
 		call_beat_callback(g_note_slot, g_beat_info);
 	}

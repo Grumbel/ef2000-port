@@ -34,7 +34,7 @@ static const ef_route_roster_entry *radio_roster(int32_t index)
 
 static ef_addr32 queue_phrase(ef_addr32 speech, ef_addr32 queue)
 {
-    return reserve_entries_81394(0, speech, queue);
+    return queue_speech_samples(0, speech, queue);
 }
 
 static ef_addr32 queue_number(int32_t value, ef_addr32 queue)
@@ -279,12 +279,12 @@ void update_radio_message(void)
         copy_and_sync_scene_marker();
         return;
     }
-    if (code == 0x5e && sender == g_watched_unit && !device_state_is_2(12)) {
+    if (code == 0x5e && sender == g_watched_unit && !sample_channel_is_done(12)) {
         advance_ticks_48020();
         return;
     }
 
-    if (!device_state_is_4(11) && g_radio_message.sequence != g_radio_previous_sequence) {
+    if (!sample_channel_is_playing(11) && g_radio_message.sequence != g_radio_previous_sequence) {
         ef_addr32 queue;
 
         language = classify_entry_48ae8(sender, code);

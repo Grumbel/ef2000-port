@@ -141,7 +141,7 @@ uint32_t guest_fn_a1a40_key(ef_addr32 a0) { return lookup_name_value_a1a40(a0); 
 void guest_fn_a3f74_x(uint32_t a0, uint32_t a1) { append_packet_a3f74(ef_guest_address(a0), a1); }
 void guest_fn_bc570_x(ef_addr32 a0, uint32_t a1, ef_addr32 a2) { list_insert_head(a0, a1, a2); }
 void guest_fn_d290_w(void) { (void)fill_completion_events_d290(); }
-void guest_fn_d5fa8_x(ef_addr32 a0, ef_addr32 a1) { call_103778_if_enabled(a0, a1); }
+void guest_fn_d5fa8_x(ef_addr32 a0, ef_addr32 a1) { get_midi_position(a0, a1); }
 void guest_fn_d68c_x(void) { build_war_replay_events_d68c(); }
 int32_t guest_fn_e3908_w(int32_t a0) { return find_word_backwards_e3908(a0); }
 void guest_fn_e393c_w(void) { stream_saved_tables_e393c(); }
@@ -149,7 +149,7 @@ void guest_fn_e5db4_x(uint32_t a0, int16_t a1, int16_t a2, ef_addr32 a3) { draw_
 void guest_fn_e605c_x(uint32_t a0, int16_t a1, int16_t a2, ef_addr32 a3) { draw_clipped_text_e605c(a0, a1, a2, a3); }
 void guest_fn_f314(ef_addr32 a0, uint32_t a1) { (void)parse_component_record_f314(a0, a1); }
 uint8_t guest_fn_f60_x(uint32_t a0) { return random_modulo(a0); }
-void guest_fn_10677c(uint32_t a0, uint32_t a1) { (void)set_field_10677c(a0, a1); }
+void guest_fn_10677c(uint32_t a0, uint32_t a1) { (void)AIL_API_set_sample_playback_rate(a0, a1); }
 void guest_fn_10a9c_x(int32_t a0, int32_t a1, int32_t a2) { record_node_result_10a9c(a0, a1, a2); }
 void guest_fn_1a3cc_x(void) { step_demo_script_1a3cc(); }
 void guest_fn_1a47c_x(void) { dispatch_pending_key_1a47c(); }
@@ -190,7 +190,7 @@ uint16_t guest_fn_cc1ec_x(uint32_t a0, uint32_t a1, uint32_t a2) { return group_
 void guest_fn_cd20c_w(uint32_t a0) { (void)script_store_step_cd20c(a0); }
 void guest_fn_cd2e8(int32_t a0) { (void)add_progress_cd2e8(a0); }
 uint16_t guest_fn_d13ac_w(ef_addr32 a0) { return angle_d13ac(a0); }
-void guest_fn_d605c_x(uint32_t a0, uint32_t a1, uint32_t a2) { forward_trace_call_d605c(a0, a1, a2); }
+void guest_fn_d605c_x(uint32_t a0, uint32_t a1, uint32_t a2) { send_midi_message(a0, a1, a2); }
 void guest_fn_d6340_x(uint32_t a, uint32_t b, uint32_t c) { build_curve_tables_d6340(a, b, c); }
 uint64_t guest_fn_d9b30_w(void) { return probe_service_d9b30(); }
 void guest_fn_d9ba0_w(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { (void)query_device_d9ba0(a0, a1, a2, a3, a4, a5); }
@@ -198,9 +198,9 @@ uint32_t guest_fn_e6684_x(ef_addr32 a0, int32_t a1, int32_t a2, int32_t a3) { re
 void guest_fn_eaf80_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { draw_glyph_6x5_eaf80(a0, a1, a2, a3); }
 void guest_fn_efe8(ef_addr32 a0) { (void)read_record_efe8(a0); }
 uint32_t guest_fn_f8248_x(void) { return elapsed_centiseconds(); }
-uint32_t guest_fn_106718_t(uint32_t a0, uint32_t a1, uint32_t a2) { set_range_106718(a0, a1, a2); return 0; }
-uint32_t guest_fn_106740_t(uint32_t a0, uint32_t a1, uint32_t a2) { set_pair_106740(a0, a1, a2); return 0; }
-uint32_t EF_CDECL guest_fn_106938_t(uint32_t a0, uint32_t a1) { return exchange_callback_106938(a0, a1); }
+uint32_t guest_fn_106718_t(uint32_t a0, uint32_t a1, uint32_t a2) { AIL_API_set_sample_address(a0, a1, a2); return 0; }
+uint32_t guest_fn_106740_t(uint32_t a0, uint32_t a1, uint32_t a2) { AIL_API_set_sample_type(a0, a1, a2); return 0; }
+uint32_t EF_CDECL guest_fn_106938_t(uint32_t a0, uint32_t a1) { return AIL_API_register_EOS_callback(a0, a1); }
 void guest_fn_109440_w(void) { run_pair_109440(); }
 void guest_fn_109a80_w(void) { compute_accelerations_109a80(); }
 void guest_fn_109b20_w(void) { integrate_velocity_and_rates_109b20(); }
@@ -243,7 +243,7 @@ void guest_fn_107060_w(uint32_t a0) { send_command_107060(a0); }
 uint8_t guest_fn_107070_w(uint32_t a0, uint32_t a1) { return serial_read_packet_107070(a0, a1); }
 void guest_fn_10944c_s(void) { apply_pilot_controls_10944c(); }
 void guest_fn_1101e8_x(uint32_t a0) { (void)report_dos_error_1101e8(a0); }
-void guest_fn_118428(uint32_t a0, uint32_t a1) { (void)queue_byte_118428(a0, a1); }
+void guest_fn_118428(uint32_t a0, uint32_t a1) { (void)serial_put_byte(a0, a1); }
 void guest_fn_119844_w(void) { compute_drag_119844(); }
 void guest_fn_1198ec_w(void) { compute_side_force_1198ec(); }
 void guest_fn_119938_w(void) { compute_pitch_moment_119938(); }
@@ -262,7 +262,7 @@ void guest_fn_7eec4_w(void) { reset_menu_7eec4(); }
 uint16_t guest_fn_85d00_w(int32_t a0) { return next_weapon_slot_85d00(a0); }
 void guest_fn_86110_x(void) { update_player_weapon_86110(); }
 void guest_fn_b39ec(uint32_t a0, uint32_t a1, uint32_t a2) { (void)approx_distance3_b39ec(a0, a1, a2); }
-void guest_fn_10682c(uint32_t a0, uint32_t a1) { (void)set_field_10682c(a0, a1); }
+void guest_fn_10682c(uint32_t a0, uint32_t a1) { (void)AIL_API_set_sample_loop_count(a0, a1); }
 double guest_fn_11af14_x(double a0) { return sqrt_branch_11af14(a0); }
 double guest_fn_11b5a8_x(ef_addr32 a0, ef_addr32 a1, ef_addr32 a2, ef_addr32 a3, double a4, double a5) { return profile_term_11b5a8(a0, a1, a2, a3, a4, a5); }
 void guest_fn_2e04_x(void) { select_aid_group_2e04(); }
@@ -344,13 +344,13 @@ void process_object_state_29(ef_addr32 a0) { refresh_object_2a168(a0); }
 void process_object_state_30(ef_addr32 a0) { refresh_record_2a1c4(a0); }
 void reset_grid_cell_derived(int16_t a0) { recompute_grid_limit(a0); }
 void scene_event_callback(void) { (void)reset_ui_panel_selection(); }
-void ui_control_activate(uint32_t a0) { channel_call_1027a0_d7490(a0); }
-void ui_control_deactivate(uint32_t a0) { channel_call_1027cc_d7530(a0); }
-void ui_control_release(uint32_t a0) { channel_start_d74d0(a0); }
+void ui_control_activate(uint32_t a0) { stop_sample(a0); }
+void ui_control_deactivate(uint32_t a0) { resume_sample(a0); }
+void ui_control_release(uint32_t a0) { end_sample(a0); }
 void update_grid_visual_state(int16_t a0) { send_unit_state_packet_54c10(a0); }
 void visit_scene_node_extended(ef_addr32 a0) { drop_object_near_camera_90378(a0); }
 void visit_scene_node_standard(ef_addr32 a0) { update_ground_sound_9021c(a0); }
-void guest_fn_1027a0(uint32_t a0) { (void)trace_call_1027a0(a0); }
+void guest_fn_1027a0(uint32_t a0) { (void)AIL_stop_sample(a0); }
 void guest_fn_6b54c(ef_addr32 a0) { (void)lower_object_limit(a0); }
 void guest_fn_10e4dd_s(uint32_t a0, uint32_t a1, uint32_t a2) { (void)eval_binary_record_10e4dd(a0, a1, a2); }
 ef_addr32 guest_fn_b3f58_id(uint32_t a0) { return lookup_id_b3f58(a0); }
@@ -462,8 +462,8 @@ void guest_mode_36_hook(uint32_t first, uint32_t second)
     set_view_shift_dc334(first, second);
 }
 
-uint32_t guest_fn_106708_t(uint32_t sample) { return get_state_106708(sample); }
-void ui_reset_panel_memory(ef_addr32 list) { release_record_ranges_d6ffc(list); }
+uint32_t guest_fn_106708_t(uint32_t sample) { return AIL_API_sample_status(sample); }
+void ui_reset_panel_memory(ef_addr32 list) { free_sample_list(list); }
 
 /* Aliases of recovered functions whose parameters differ from the C body,
  * which the generated stubs therefore do not forward. */

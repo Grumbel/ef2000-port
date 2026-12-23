@@ -31,8 +31,9 @@ int32_t set_serial_rate_117e0c(ef_addr32 obj, int32_t rate)
     return actual;
 }
 
-/* 0x117ea8, 44 bytes. Free the buffer of a record and clear the record. */
-void clear_buffered_record_117ea8(ef_addr32 record)
+/* 0x117ea8, 44 bytes. Free the buffer of a ring (dword +4) and clear the
+ * 10-byte record. */
+void free_serial_ring(ef_addr32 record)
 {
     ef_addr32 buffer = EF_U32(record + 4u);
 
@@ -43,8 +44,10 @@ void clear_buffered_record_117ea8(ef_addr32 record)
     guest_fn_b3fb0(record, 0, 10);
 }
 
-/* 0x117ed4, 62 bytes. Attach an object to a holder, allocating the holder's block when missing, and reset the object's header words (last word set to the size); returns 1 on success. */
-uint32_t attach_buffer_117ed4(ef_addr32 obj, ef_addr32 holder, uint16_t size)
+/* 0x117ed4, 62 bytes. Attach the ring header OBJ to HOLDER, allocate the
+ * buffer of SIZE bytes when it is missing and empty the ring; returns 1 on
+ * success. */
+uint32_t init_serial_ring(ef_addr32 obj, ef_addr32 holder, uint16_t size)
 {
     EF_U32(holder) = obj;
     if (EF_U32(holder + 4u) == 0) {
@@ -74,8 +77,9 @@ uint32_t alloc_serial_state_117f14(ef_addr32 record)
     return 1;
 }
 
-/* 0x1184c4, 92 bytes. Pop one byte from the ring buffer of a serial record, -1 if empty. */
-int32_t ring_pop_1184c4(ef_addr32 record)
+/* 0x1184c4, 92 bytes. Take one byte from the receive ring of a serial
+ * record, -1 if empty. */
+int32_t serial_get_byte(ef_addr32 record)
 {
     ef_addr32 ring;
     uint32_t value;
@@ -164,8 +168,9 @@ void serial_set_rts_1186cc(ef_addr32 record, uint32_t enable)
     outp_117b0c(EF_U32(record + 0x1cu) + 4u, value);
 }
 
-/* 0x118520, 29 bytes. True when the record has no entry or its entry holds zero. */
-uint32_t entry_empty_118520(ef_addr32 record)
+/* 0x118520, 29 bytes. True when the port is closed or its receive ring is
+ * empty. */
+uint32_t serial_receive_empty(ef_addr32 record)
 {
     ef_addr32 entry;
 

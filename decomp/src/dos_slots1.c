@@ -27,8 +27,8 @@ uint32_t wait_ring_data_106dc4(ef_addr32 rec, uint32_t timeout)
 {
     uint32_t start = tail_jump_106be0(rec);
     for (;;) {
-        if (entry_empty_118520(EF_U32(rec)) == 0u) {
-            int32_t key = ring_pop_1184c4(EF_U32(rec));
+        if (serial_receive_empty(EF_U32(rec)) == 0u) {
+            int32_t key = serial_get_byte(EF_U32(rec));
             if (g_tracker_verbose != 0u)
                 stdout_printf_cd12e(0x00194a80u, key);
             if (key == 0x4f)

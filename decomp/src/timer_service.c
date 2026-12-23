@@ -13,15 +13,15 @@ void start_timer_service_e28e8(void)
     if (EF_U8(0x0015f751u) != 0u)
         return;
     EF_U8(0x0015f751u) = 1u;
-    init_module_d6dc4();
-    stack_range_104908(0x000e28c4u, 0x000e28d8u - 0x000e28c0u);
-    stack_range_104908(0x0015f73cu, 0x0015f750u - 0x0015f73cu);
-    EF_U32(0x0015f74cu) = trace_call_102144(0x000e28c4u);
+    start_sound_library();
+    lock_memory(0x000e28c4u, 0x000e28d8u - 0x000e28c0u);
+    lock_memory(0x0015f73cu, 0x0015f750u - 0x0015f73cu);
+    EF_U32(0x0015f74cu) = AIL_register_timer(0x000e28c4u);
     if (EF_U32(0x0015f74cu) == 0xffffffffu)
         guest_callptr1_x(g_gui_error_hook, 0x00190860u);
-    trace_call_102228(EF_U32(0x0015f74cu), 0x32u);
+    AIL_set_timer_frequency(EF_U32(0x0015f74cu), 0x32u);
     g_clock_callback = 0x000e28e0u;
-    trace_call_1022dc(EF_U32(0x0015f74cu));
+    AIL_start_timer(EF_U32(0x0015f74cu));
 }
 
 /* 0xfe560, 174 bytes. High-resolution timer read. The first call (dword 0x17cf98 clear) points 0x485fc4 at the BIOS tick counter (0x120cc6 + 0x46c), programs PIT channel 0 for a full 16-bit count unless byte 0x15bac5 is set, records the tick in 0x485fc8, sets the flag and returns 0. Later calls latch the PIT count (ports 0x43/0x40, re-read until the tick is stable) and store ((ticks since 0x485fc8) : -(count)) << 16 divided by 0x5d380000 in 0x485fc0, also returning it. */

@@ -97,7 +97,7 @@ void tick_countdown_47f48(void)
 /* 0x47fbc, 97 bytes. Decrease the second countdown word unless device 0xb is in state 4. */
 void tick_countdown_47fbc(void)
 {
-    if ((device_state_is_4(0x0b) & 0xffu) != 0)
+    if ((sample_channel_is_playing(0x0b) & 0xffu) != 0)
         return;
     if (g_time_accelerated == 0)
         g_message_timer = (uint16_t)(g_message_timer - g_simulation_tick_step);

@@ -188,7 +188,7 @@ void build_default_path_abaf0(ef_addr32 buffer)
 }
 
 /* 0xd7070, 20 bytes. */
-ef_addr32 build_path_d7070(ef_addr32 second)
+ef_addr32 sample_file_path(ef_addr32 second)
 {
     build_path_d7040(0x00420e11u, second);
     return 0x00420e11u;

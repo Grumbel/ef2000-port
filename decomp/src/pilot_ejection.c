@@ -101,7 +101,7 @@ void eject_watched_pilot(void)
         return;
     speech[0] = 1;
     speech[1] = SPEECH_EJECT;
-    reserve_entries_81394(0, ef_guest_address(speech), prepare_block_81308());
+    queue_speech_samples(0, ef_guest_address(speech), prepare_block_81308());
     play_queued_speech_81448();
 
     store_triple_ea864(ef_guest_address(position), EF_U32(object), EF_U32(object + 4u),

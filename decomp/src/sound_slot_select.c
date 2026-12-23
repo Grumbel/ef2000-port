@@ -26,7 +26,7 @@ void select_sound_slot_98050(uint8_t slot)
     if (slot != g_active_sound_slot) {
         reset_sound_slot_980e8(slot);
         record = g_sound_slot_records + (uint32_t)slot * 13u;
-        if (register_trace_block_d5e0c(record) != 0u) {
+        if (play_midi_sequence(record) != 0u) {
             g_sound_slot_mode = 0u;
             g_ui_status_flag_c = 0u;
             rewrite_status_file_82e40();

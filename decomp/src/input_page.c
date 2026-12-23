@@ -50,7 +50,7 @@ void draw_input_page_3d37c(void)
 		draw_shadowed_text_48c90(TEXT_COLOUR, TEXT_X, (int16_t)y, ef_guest_address(text));
 		y += LINE_HEIGHT;
 	}
-	if (store_handle_if_enabled(ef_guest_address(&hat)) != 0) {
+	if (read_joystick_hat(ef_guest_address(&hat)) != 0) {
 		ef_addr32 label;
 
 		/* The original copies the label to the stack buffer first. */

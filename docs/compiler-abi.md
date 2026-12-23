@@ -2101,7 +2101,7 @@ in EAX, format string address, one value).
 | `0x111359` | none | EAX:uint32_t | none direct |  |
 | `0x111569` | none | EAX:uint32_t | none direct |  |
 | `0x1113ac` | EAX:uint32_t,EDX:uint32_t | EAX:uint32_t | 102198@1021c4 | Exchange dword 0x17d764[index] under the lock 0x101e70/0x101e78. |
-| `0x1113fb` | none | none | 1023b0@1023d1 | Call trace_call_102384 for the slots 0x38 down to 0. |
+| `0x1113fb` | none | none | 1023b0@1023d1 | Call AIL_release_timer_handle for the slots 0x38 down to 0. |
 | `0x11144f` | none | none | none direct | As 0x1113fb for 0x1022dc. |
 | `0x1114a3` | none | none | none direct | As 0x1113fb for 0x102330. |
 | `0x1114f7` | EAX:uint32_t,EDX:uint32_t | none | 101c54@101d8c,102228@102252 | 0x1021f4(a, 1000000 / b) under the lock. |

@@ -42,7 +42,7 @@ void report_fatal_text_a9aa8(ef_addr32 text)
 			guest_callptr1_x(g_gui_error_hook, 0x0018d840u);
 	}
 	if (g_data_on_cd != 0u)
-		mouse_request_de4b0();
+		cd_stop_audio();
 	guest_sprintf_a4342(0x00419160u, 0x0018d7e8u, text);
 	EF_U8(0x001371f8u) = 1u;
 }
