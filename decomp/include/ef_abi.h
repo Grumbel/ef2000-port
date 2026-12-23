@@ -2836,7 +2836,7 @@ void draw_text_5_dd1b0(uint8_t color, int32_t x, uint16_t y, ef_addr32 text);
 uint32_t text_width_17_dd460(ef_addr32 text);
 uint32_t text_width_5_dd55c(ef_addr32 text);
 uint32_t text_width_6_dd728(ef_addr32 text);
-void init_time_constants_e7850(void);
+void init_atmosphere_e7850(void);
 void initialize_default_flight_geometry_10c1b0(void);
 #ifdef __WATCOMC__
 #pragma aux initialize_default_flight_geometry_10c1b0 parm [] modify exact [eax]
@@ -2855,9 +2855,9 @@ void update_air_data_e6990(void); /* 0xe6990, flight_step.c */
 void reset_flight_model_e78b4(void); /* 0xe78b4 */
 void reset_cockpit_view_52f38(void); /* 0x52f38, cockpit_reset.c */
 void derive_geometry_records_109ec0(void); /* 0x109ec0 */
-void update_aero_scales_e6e58(void); /* 0xe6e58, aero_scales.c */
-void release_sink_warning_109704(void);
-void update_sink_warning_10958c(void); /* 0x10958c */
+void update_aero_coefficients_e6e58(void); /* 0xe6e58, aero_scales.c */
+void autothrottle_speed_up_109704(void);
+void autothrottle_slow_down_10958c(void); /* 0x10958c */
 void update_group_weights_cbff0(ef_addr32 list_holder, ef_addr32 groups); /* 0xcbff0 */
 void interpolate_line_e85f0(ef_addr32 out_x, ef_addr32 out_y);
 uint8_t guest_fn_dcc98(uint32_t glyph, int32_t x, int32_t y, uint32_t color); /* 0xdcc98 AL/EDX/EBX/ECX -> AL */
@@ -3676,7 +3676,7 @@ void restore_video_mode_cdc64(void);
 uint8_t refresh_cached_chunk_ea3ec(ef_addr32 descriptor, ef_addr32 text);
 int32_t set_default_file_buffer_11159a(ef_addr32 file, ef_addr32 buffer);
 uint32_t entry_empty_118520(ef_addr32 record);
-void run_table_initialisers_1196a0(void);
+void compute_aero_forces_1196a0(void);
 void store_derived_pair_11f538(ef_addr32 out, uint32_t value);
 void guest_fn_c868_w(ef_addr32 widget); /* 0xc868 EAX */
 void guest_fn_c768_w(uint32_t value); /* 0xc768 EAX */
@@ -3749,7 +3749,7 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 #endif
 void guest_fn_109a80_w(void); /* 0x109a80 */
 void guest_fn_109b20_w(void); /* 0x109b20 */
-void integrate_angular_rates_109b20(void); /* 0x109b20, rate_damping.c */
+void integrate_velocity_and_rates_109b20(void); /* 0x109b20, rate_damping.c */
 void guest_fn_d6090_w(void); /* 0xd6090 */
 void integrate_attitude_d6090(void); /* 0xd6090, attitude_rates.c */
 void guest_fn_e4340_w(void); /* 0xe4340 */
@@ -4209,7 +4209,7 @@ void matrix_mul_vector_b4550(ef_addr32 out, ef_addr32 vec, ef_addr32 mat);
 uint32_t guest_fn_7b16c_x(uint32_t a, uint32_t b, uint32_t c); /* 0x7b16c EAX/EDX/EBX -> EAX */
 
 /* float_helpers11.c */
-void transform_by_global_matrix_ea038(ef_addr32 out, ef_addr32 vec);
+void body_to_world_ea038(ef_addr32 out, ef_addr32 vec);
 void update_tick_rate_e3120(void);
 uint32_t guest_fn_f8248_x(void); /* 0xf8248 -> EAX */
 
@@ -5638,7 +5638,7 @@ double guest_fn_11af14_x(double x); /* 0x11af14 one double on the stack, callee 
 
 
 
-void update_globals_1198ec(void);
+void compute_side_force_1198ec(void);
 double sqrt_branch_11af14(double a);
 void fdiv_bug_probe_11016c(void);
 
@@ -6301,7 +6301,7 @@ void build_unit_name_7548c(uint32_t dest, uint32_t index);
 
 uint32_t store_scaled_vectors_7b08c(uint32_t a, uint32_t b);
 
-void update_stock_e6d78(void);
+void burn_fuel_e6d78(void);
 
 uint32_t apply_default_record_1132b8(uint32_t obj, uint32_t rec);
 
@@ -6346,7 +6346,7 @@ uint8_t store_inverse_ratio_d6cac(uint32_t out);
 
 void matrix_multiply_d08fc(uint32_t out, uint32_t a, uint32_t b);
 
-void normalise_globals_109a80(void);
+void compute_accelerations_109a80(void);
 
 void draw_dithered_span_d4430(void);
 
@@ -6826,7 +6826,7 @@ void guest_callptr3s_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c); /* ind
 
 void draw_scaled_rect_c95ac(uint32_t colour, uint32_t x1, uint32_t y1, uint32_t x2, uint32_t y2);
 
-void update_mode_e9c00(void);
+void update_attitude_matrix_e9c00(void);
 void guest_fn_e9e7c_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5); /* 0xe9e7c EAX + 6 stack, ret 0x18 */
 void guest_fn_e9f84_x(void); /* 0xe9f84 */
 void guest_fn_e9cd8_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5); /* 0xe9cd8 EAX + 6 stack, ret 0x18 */
@@ -7067,9 +7067,9 @@ void outline_box_c9360(uint32_t color, uint32_t style);
 void draw_map_cursor_5a2d0(void);
 uint8_t guest_fn_5cb1c_x(uint32_t arg, int32_t x, int32_t y, int32_t z); /* 0x5cb1c EAX/EDX/EBX/ECX -> AL */
 
-void derive_view_angles_e9dcc(void);
+void derive_steep_angles_e9dcc(void);
 
-void derive_view_angles_e9f84(void);
+void derive_euler_angles_e9f84(void);
 double guest_fn_deb1a_x(double x); /* 0xdeb1a ST0 -> ST0, arcsine */
 
 void draw_status_overlay_59334(void);
@@ -7989,8 +7989,8 @@ void interp_blend_10a164(uint32_t eax, uint32_t edx, uint32_t ebx); /* 0x10a164 
 void timer_reprogram_110f6f(void);
 void timer_reprogram_110f6f(void); /* 0x110f6f */
 
-void combine_globals_119a54(void);
-void combine_globals_119a54(void); /* 0x119a54 */
+void compute_yaw_moment_119a54(void);
+void compute_yaw_moment_119a54(void); /* 0x119a54 */
 
 uint32_t lookup_pair_113af0(ef_addr32 a0);
 uint32_t claim_slot_113c7c(ef_addr32 obj);
@@ -8000,14 +8000,14 @@ uint32_t claim_slot_113c7c(ef_addr32 obj); /* 0x113c7c */
 uint32_t send_303_104504(ef_addr32 obj);
 uint32_t send_303_104504(ef_addr32 obj); /* 0x104504 */
 
-void accum_cross_119f10(uint32_t eax, uint32_t edx);
-void accum_cross_119f10(uint32_t eax, uint32_t edx); /* 0x119f10 */
+void add_ground_force_119f10(uint32_t eax, uint32_t edx);
+void add_ground_force_119f10(uint32_t eax, uint32_t edx); /* 0x119f10 */
 
 uint32_t lookup_pair_106514(ef_addr32 a0);
 uint32_t lookup_pair_106514(ef_addr32 a0); /* 0x106514 */
 
-void combine_globals_1199c8(void);
-void combine_globals_1199c8(void); /* 0x1199c8 */
+void compute_roll_moment_1199c8(void);
+void compute_roll_moment_1199c8(void); /* 0x1199c8 */
 
 void age_record_chain_a00e8(void);
 void age_record_chain_a00e8(void); /* 0xa00e8 */
@@ -8017,8 +8017,8 @@ void rotate_matrix_c5cd3(ef_addr32 a0);
 void patch_rotation_immediates_dc519(uint32_t a0, uint32_t a1); /* 0xdc519 */
 void rotate_matrix_c5cd3(ef_addr32 a0); /* 0xc5cd3 */
 
-void combine_globals_119938(void);
-void combine_globals_119938(void); /* 0x119938 */
+void compute_pitch_moment_119938(void);
+void compute_pitch_moment_119938(void); /* 0x119938 */
 
 uint32_t poll_device_106d34(ef_addr32 obj, uint32_t duration);
 uint32_t poll_device_106d34(ef_addr32 obj, uint32_t duration); /* 0x106d34 */
@@ -8029,8 +8029,8 @@ void build_matrix_11c4ec(ef_addr32 out, ef_addr32 rec); /* 0x11c4ec */
 uint32_t heap_alloc_110410(uint32_t size, uint32_t seg, ef_addr32 heap);
 uint32_t heap_alloc_110410(uint32_t size, uint32_t seg, ef_addr32 heap); /* 0x110410 */
 
-void combine_globals_119844(void);
-void combine_globals_119844(void); /* 0x119844 */
+void compute_drag_119844(void);
+void compute_drag_119844(void); /* 0x119844 */
 
 void rotate_add_patch_c5c24(ef_addr32 a0);
 void rotate_add_patch_c5c24(ef_addr32 a0); /* 0xc5c24 */
@@ -8085,8 +8085,8 @@ void init_pattern_display_e4188(void); /* 0xe4188 */
 int32_t calendar_day_index_10e872(ef_addr32 p, int32_t year);
 int32_t calendar_day_index_10e872(ef_addr32 p, int32_t year); /* 0x10e872 */
 
-void rotate_view_pair_119acc(void);
-void rotate_view_pair_119acc(void); /* 0x119acc */
+void combine_aero_forces_119acc(void);
+void combine_aero_forces_119acc(void); /* 0x119acc */
 
 void angles_from_vector_118770(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, ef_addr32 out1, ef_addr32 out2, ef_addr32 out3);
 void angles_from_vector_118770(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, ef_addr32 out1, ef_addr32 out2, ef_addr32 out3); /* 0x118770 */
@@ -8120,8 +8120,8 @@ uint32_t dos_read_115871(uint32_t handle, uint32_t buffer, uint32_t count); /* 0
 uint8_t serial_read_packet_107070(ef_addr32 rec, uint32_t timeout);
 uint8_t serial_read_packet_107070(ef_addr32 rec, uint32_t timeout); /* 0x107070 */
 
-void accum_depth_force_11a5c0(ef_addr32 obj);
-void accum_depth_force_11a5c0(ef_addr32 obj); /* 0x11a5c0 */
+void push_body_point_11a5c0(ef_addr32 obj);
+void push_body_point_11a5c0(ef_addr32 obj); /* 0x11a5c0 */
 
 double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b);
 double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b); /* 0x2ccf0 */
@@ -8174,8 +8174,8 @@ void apply_rotated_offset_95bf4(void); /* 0x95bf4 */
 void reset_unit_slot_775f0(uint32_t eax, uint32_t edx);
 void reset_unit_slot_775f0(uint32_t eax, uint32_t edx); /* 0x775f0 */
 
-void update_control_scaling_10944c(void);
-void update_control_scaling_10944c(void); /* 0x10944c */
+void apply_pilot_controls_10944c(void);
+void apply_pilot_controls_10944c(void); /* 0x10944c */
 
 void advance_object_89e08(ef_addr32 obj);
 void advance_object_89e08(ef_addr32 obj); /* 0x89e08 */
@@ -9167,7 +9167,7 @@ void key_afterburner_off_182f0(void);
 void key_afterburner_toggle_18358(void);
 void key_eject_183a0(void);
 void key_drag_chute_183fc(void);
-void key_toggle_hold_18480(void);
+void key_airbrake_18480(void);
 void key_toggle_map_grid_1857c(void);
 void key_decline_message_1858c(void);
 void key_accept_message_1859c(void);

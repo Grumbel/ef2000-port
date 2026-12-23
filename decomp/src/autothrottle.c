@@ -24,7 +24,7 @@ static int is_nonzero(const double *value)
    speed difference and the acceleration, not below 0.6; with reheat lit
    keep full throttle and drop a reheat stage. The airbrake, where fitted,
    is out while the aircraft is more than 5 too fast. */
-void update_sink_warning_10958c(void)
+void autothrottle_slow_down_10958c(void)
 {
 	if (is_nonzero(&g_left_engine_output) || is_nonzero(&g_right_engine_output)) {
 		if (!is_nonzero(&g_reheat_level)) {
@@ -55,7 +55,7 @@ void update_sink_warning_10958c(void)
 /* 0x109704. Speed up: with an engine running, open the throttle by the
    speed difference, to at least 0.6, and add or drop a reheat stage for
    every 30 of difference; close the airbrake. */
-void release_sink_warning_109704(void)
+void autothrottle_speed_up_109704(void)
 {
 	if (is_nonzero(&g_left_engine_output) || is_nonzero(&g_right_engine_output)) {
 		double saved_speed = g_target_speed;

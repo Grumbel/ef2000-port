@@ -22,7 +22,7 @@ void reset_flight_model_e78b4(void)
 
 	for (i = 0; i < 9u; ++i)
 		g_axis_swap_matrix[i] = axis_swap[i];
-	init_time_constants_e7850();
+	init_atmosphere_e7850();
 	for (i = 0; i < 3u; ++i)
 		EF_F64(0x432000u + i * 8u) = 0.0;
 	initialize_default_flight_geometry_10c1b0();

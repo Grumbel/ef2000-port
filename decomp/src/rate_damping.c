@@ -33,7 +33,7 @@ static void relax_rate(double factor, double limit, double *rate, double *accel,
  * fly-by-wire the roll and pitch rates relax exponentially towards the
  * demanded ones, and a vanishing roll rate is cleared. On the ground with
  * the gear down the pitch rate stays within +-0.25. */
-void integrate_angular_rates_109b20(void)
+void integrate_velocity_and_rates_109b20(void)
 {
     double pressure;
     double step;

@@ -96,7 +96,7 @@ uint32_t text_width_6_dd728(ef_addr32 text)
 }
 
 /* 0xe7850, 97 bytes. Set the constants of the standard atmosphere. */
-void init_time_constants_e7850(void)
+void init_atmosphere_e7850(void)
 {
     g_sea_level_density = 1.225;
     g_sea_level_temperature = 288.15;

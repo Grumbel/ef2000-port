@@ -3013,6 +3013,8 @@ extern uint32_t g_ail_trace_mode; /* 0x004dd634 */
 extern int32_t g_view_rotation_q15[9]; /* 0x0015ffda */
 
 /* The player's flight model. */
+extern uint8_t g_player_airbrake_out; /* 0x001a3632, airbrake switch */
+extern uint8_t g_player_airbrake_fitted; /* 0x001a3629, the aircraft has an airbrake */
 extern double g_target_speed; /* 0x00432198, speed the autothrottle holds */
 extern double g_wind_velocity[3]; /* 0x00432028, wind in world axes, metres per second */
 extern double g_steep_precession_rate; /* 0x00432190, rate of g_steep_precession_angle */

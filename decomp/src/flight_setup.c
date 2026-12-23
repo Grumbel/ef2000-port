@@ -19,7 +19,6 @@
 #define SAVED_RATES 0x004332d2u     /* 3 doubles */
 #define SAVED_ACCEL_SCALE 0x004332eau
 #define SAVED_ANGLES 0x004332f2u    /* 3 doubles */
-#define WHEEL_BRAKE 0x001a3632u
 #define FORCES 0x001a2ed8u          /* 3 doubles */
 #define MOMENTS 0x001a2ef8u         /* 3 doubles */
 
@@ -54,7 +53,7 @@ static const uint32_t saved_switches[][2] = {
  * MODE 1 (forced during replays) starts with the engines running at
  * 85% throttle unless KEEP_ENGINES (60% when TRIMMED); MODE 0 starts
  * with the engines off. The player's aircraft supplies the model,
- * altitude, gear, wheel brake and ground flags. */
+ * altitude, gear, airbrake and ground flags. */
 void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, double angle_z,
                         double accel_scale, double altitude, uint32_t on_ground, uint32_t mode,
                         uint32_t keep_engines)
@@ -119,7 +118,7 @@ void start_flight_79d18(ef_addr32 position, double angle_x, double angle_y, doub
         } else {
             g_drag_chute_fitted = 0u;
         }
-        EF_U8(WHEEL_BRAKE) = (EF_U8(aircraft + 0x25u) & 1u) != 0u ? 1u : 0u;
+        g_player_airbrake_out = (EF_U8(aircraft + 0x25u) & 1u) != 0u ? 1u : 0u;
         g_landing_gear_down = (EF_U8(aircraft + 0x24u) & 0x40u) != 0u ? 1u : 0u;
     }
     publish_view_799d4();

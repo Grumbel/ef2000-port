@@ -372,18 +372,19 @@ void key_drag_chute_183fc(void)
     g_drag_chute_open = 1u;
 }
 
-/* 0x18480: toggle the autopilot hold when the system is fitted. */
-void key_toggle_hold_18480(void)
+/* 0x18480: open or close the airbrake where fitted; the autopilot
+ * works it itself. */
+void key_airbrake_18480(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
 
     if (object == 0u || flight_keys_blocked())
         return;
-    if (EF_U8(object + 0x195u) >= 100u || EF_U8(0x1a3629u) == 0u)
+    if (EF_U8(object + 0x195u) >= 100u || g_player_airbrake_fitted == 0u)
         return;
     if (g_autopilot_engaged != 0u && g_autopilot_mode != 4u)
         return;
-    EF_U8(0x1a3632u) = (uint8_t)(1u - EF_U8(0x1a3632u));
+    g_player_airbrake_out = (uint8_t)(1u - g_player_airbrake_out);
     claim_ui_slot_801e4(0x2d, 1u, 0u);
 }
 

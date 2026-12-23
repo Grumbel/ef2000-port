@@ -109,15 +109,15 @@ uint32_t entry_empty_118520(ef_addr32 record)
 }
 
 /* 0x1196a0, 40 bytes. Run the seven table initialisers, then 0x11c20c. */
-void run_table_initialisers_1196a0(void)
+void compute_aero_forces_1196a0(void)
 {
     update_lift_coefficient_1196c8();
-    guest_fn_119844_w();
-    guest_fn_1198ec_w();
-    guest_fn_119938_w();
-    guest_fn_1199c8_w();
-    guest_fn_119a54_w();
-    guest_fn_119acc_w();
+    compute_drag_119844();
+    compute_side_force_1198ec();
+    compute_pitch_moment_119938();
+    compute_roll_moment_1199c8();
+    compute_yaw_moment_119a54();
+    combine_aero_forces_119acc();
     update_contact_points_11c20c();
 }
 

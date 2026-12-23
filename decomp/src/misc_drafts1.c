@@ -7847,7 +7847,7 @@ uint32_t store_scaled_vectors_7b08c(uint32_t a, uint32_t b)
 }
 
 /* 0xe6d78, 221 bytes. Burn fuel: the flow follows the dry thrust, air density and spool plus the reheat, half for each engine; the rates are per kilogram of thrust. Without fuel both engines and the reheat stop. */
-void update_stock_e6d78(void)
+void burn_fuel_e6d78(void)
 {
     double t1 = g_dry_fuel_rate * g_dry_thrust * g_air_density / g_sea_level_density * g_engine_spool;
     double t2 = g_reheat_fuel_rate * g_reheat_thrust * g_reheat_level;
@@ -8413,7 +8413,7 @@ void matrix_multiply_d08fc(uint32_t out, uint32_t a, uint32_t b)
 }
 
 /* 0x109a80, 151 bytes. Accelerations: forces over the mass, moments over the inertias. */
-void normalise_globals_109a80(void)
+void compute_accelerations_109a80(void)
 {
 #define EF_D(a) (*(double *)ef_guest_memory_ptr(a))
     double k = 1.0 / g_total_mass;
@@ -12092,14 +12092,14 @@ void draw_scaled_rect_c95ac(uint32_t colour, uint32_t x1, uint32_t y1, uint32_t 
 }
 
 /* 0xe9c00, 214 bytes. Toggle the mode byte 0x43399d (hysteresis on a distance): in mode 1 run the first constraint solver 0xe9e7c on 0x464480 (six dwords from 0x4321f0, 0x4321f4, 0x432288, 0x43228c, 0x432220, 0x432224) and 0xe9f84 and clear the mode when |double at 0x432298| drops below the double 0x191494; otherwise run 0xe9cd8 (0x432230, 0x432234, 0x432298, 0x43229c, 0x4321f8, 0x4321fc) and 0xe9dcc and set the mode when |double at 0x432298| exceeds the double 0x19148c. */
-void update_mode_e9c00(void)
+void update_attitude_matrix_e9c00(void)
 {
     double d;
     double limit;
     if (g_flight_attitude_mode == 1u) {
         guest_fn_e9e7c_x(ef_guest_address(g_attitude_matrix), g_model_motion_seed[26], g_model_motion_seed[27], g_model_motion_seed[64],
                          g_model_motion_seed[65], g_model_motion_seed[38], g_model_motion_seed[39]);
-        derive_view_angles_e9f84();
+        derive_euler_angles_e9f84();
         d = g_pitch_angle;
         limit = 0.5235987756;
         if (abs_double_b427c(d) < limit)
@@ -12107,7 +12107,7 @@ void update_mode_e9c00(void)
     } else {
         guest_fn_e9cd8_x(ef_guest_address(g_attitude_matrix), g_model_motion_seed[42], g_model_motion_seed[43], g_model_motion_seed[68],
                          g_model_motion_seed[69], g_model_motion_seed[28], g_model_motion_seed[29]);
-        derive_view_angles_e9dcc();
+        derive_steep_angles_e9dcc();
         d = g_pitch_angle;
         limit = 1.0471975512;
         if (abs_double_b427c(d) > limit)
@@ -14814,7 +14814,7 @@ void draw_map_cursor_5a2d0(void)
 }
 
 /* 0xe9dcc, 175 bytes. Derive the three steep attitude angles from the attitude matrix, its last element clamped to [-1, 1] in place. */
-void derive_view_angles_e9dcc(void)
+void derive_steep_angles_e9dcc(void)
 {
     double a, b, c, d, v, lo;
     double r;
@@ -14842,7 +14842,7 @@ void derive_view_angles_e9dcc(void)
 }
 
 /* 0xe9f84, 177 bytes. Derive roll, heading and pitch from the attitude matrix, the sine of the pitch clamped to [-1, 1] in place. */
-void derive_view_angles_e9f84(void)
+void derive_euler_angles_e9f84(void)
 {
     double a, b, c, d, v, lo, r;
     a = g_attitude_matrix[2][1];
@@ -22618,7 +22618,7 @@ void timer_reprogram_110f6f(void)
 }
 
 /* 0x119a54, 117 bytes. The yaw moment from yaw rate, sideslip and rudder. */
-void combine_globals_119a54(void)
+void compute_yaw_moment_119a54(void)
 {
     double a = g_yaw_per_yaw_rate * g_yaw_rate;
     double c = g_wing_span;
@@ -22695,7 +22695,7 @@ uint32_t send_303_104504(ef_addr32 obj)
 }
 
 /* 0x119f10, 119 bytes. Add the force at EDX, acting at the point at EAX, to the ground force and moment. */
-void accum_cross_119f10(uint32_t eax, uint32_t edx)
+void add_ground_force_119f10(uint32_t eax, uint32_t edx)
 {
     double ax = md_rd_f64(eax), ay = md_rd_f64(eax + 8u), az = md_rd_f64(eax + 0x10u);
     double bx = md_rd_f64(edx), by = md_rd_f64(edx + 8u), bz = md_rd_f64(edx + 0x10u);
@@ -22722,7 +22722,7 @@ uint32_t lookup_pair_106514(ef_addr32 a0)
 }
 
 /* 0x1199c8, 139 bytes. The roll moment from rudder, sideslip, ailerons and roll rate. */
-void combine_globals_1199c8(void)
+void compute_roll_moment_1199c8(void)
 {
     double g = g_airspeed;
     double h = g_wing_span;
@@ -22799,7 +22799,7 @@ void rotate_matrix_c5cd3(ef_addr32 a0)
 }
 
 /* 0x119938, 141 bytes. The pitch moment from angle of attack, elevator and pitch rate. */
-void combine_globals_119938(void)
+void compute_pitch_moment_119938(void)
 {
 	double c = g_airspeed;
 	double k = 0.5;
@@ -22870,7 +22870,7 @@ void build_matrix_11c4ec(ef_addr32 out, ef_addr32 rec)
 
 
 /* 0x119844, 166 bytes. The drag from lift, shape, stores, airbrake, landing gear and drag chute. */
-void combine_globals_119844(void)
+void compute_drag_119844(void)
 {
 	double t;
 
@@ -23290,7 +23290,7 @@ static void md_wr_f64(uint32_t addr, double v)
 }
 
 /* 0x119acc, 265 bytes. Turn lift and drag by the angle of attack into the aerodynamic body force and take over side force and moments; none of them act on the ground below a speed of 15. */
-void rotate_view_pair_119acc(void)
+void combine_aero_forces_119acc(void)
 {
 	double a = g_angle_of_attack;
 	double c = cos_b45a2(a);
@@ -23679,12 +23679,12 @@ uint8_t serial_read_packet_107070(ef_addr32 rec, uint32_t timeout)
 }
 
 /* 0x11a5c0, 292 bytes. The ground force on the body point OBJ when it is below the ground and the aircraft is not on its side: a spring on its depth and a damper on its sink speed. */
-void accum_depth_force_11a5c0(ef_addr32 obj)
+void push_body_point_11a5c0(ef_addr32 obj)
 {
 	double a[3], b[3], c[3], acc[3];
 	double d, t;
 	acc[0] = 0.0; acc[1] = 0.0; acc[2] = 0.0;
-	transform_by_global_matrix_ea038(ef_guest_address(c), obj);
+	body_to_world_ea038(ef_guest_address(c), obj);
 	c[0] += g_flight_position[0];
 	c[1] += g_flight_position[1];
 	c[2] += g_flight_position[2];
@@ -23692,7 +23692,7 @@ void accum_depth_force_11a5c0(ef_addr32 obj)
 	b[0] += g_body_velocity[0];
 	b[1] += g_body_velocity[1];
 	b[2] += g_body_velocity[2];
-	transform_by_global_matrix_ea038(ef_guest_address(a), ef_guest_address(b));
+	body_to_world_ea038(ef_guest_address(a), ef_guest_address(b));
 	if (c[2] < g_ground_height)
 		return;
 	if (g_attitude_matrix[2][2] < 0.1)
@@ -23703,7 +23703,7 @@ void accum_depth_force_11a5c0(ef_addr32 obj)
 	acc[0] += t * g_attitude_matrix[2][0];
 	acc[1] += t * g_attitude_matrix[2][1];
 	acc[2] += t * g_attitude_matrix[2][2];
-	accum_cross_119f10(obj, (uint32_t)(uintptr_t)acc);
+	add_ground_force_119f10(obj, (uint32_t)(uintptr_t)acc);
 }
 
 /* 0x2ccf0, 293 bytes. Record-table term: ax selects, edx indexes 0xe5-byte records. */
@@ -24105,7 +24105,7 @@ void reset_unit_slot_775f0(uint32_t eax, uint32_t edx)
 }
 
 /* 0x10944c, 317 bytes. Scales the control input doubles into the two control-response sets selected by a mode flag. */
-void update_control_scaling_10944c(void)
+void apply_pilot_controls_10944c(void)
 {
 	double in_a = g_pitch_stick;
 	double in_b = g_roll_stick;

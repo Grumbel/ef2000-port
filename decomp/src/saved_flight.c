@@ -119,10 +119,10 @@ void load_saved_flight_7957c(void)
         copy_dwords(0x001a30a0u, 0x004331f3u, 2u);
     copy_double(0x001a3068u, 0x004331fbu);
     copy_dwords(0x001a30a8u, 0x004331ebu, 2u);
-    EF_U8(0x001a3632u) = g_reset_flag_b;
+    g_player_airbrake_out = g_reset_flag_b;
     copy_double(0x001a30d0u, 0x0043320bu);
     copy_dwords(0x001a3100u, 0x0043328bu, 2u);
-    EF_U8(0x001a3629u) = EF_U8(0x004330d9u);
+    g_player_airbrake_fitted = EF_U8(0x004330d9u);
     copy_double(0x001a2fc0u, 0x00433282u);
     g_drag_chute_open = g_reset_flag_d;
     g_left_engine_running = truncated_byte(0x00433213u);

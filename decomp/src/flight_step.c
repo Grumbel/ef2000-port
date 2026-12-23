@@ -88,6 +88,6 @@ void update_air_data_e6990(void)
     if (mach > MACH_LIMIT)
         g_mach_number = 6.0;
     g_flight_time = g_flight_control_time_step + g_flight_time;
-    update_aero_scales_e6e58();
-    update_stock_e6d78();
+    update_aero_coefficients_e6e58();
+    burn_fuel_e6d78();
 }

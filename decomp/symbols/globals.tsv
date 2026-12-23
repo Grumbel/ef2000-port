@@ -3140,3 +3140,5 @@ addr	size	type	name	evidence	notes
 0x00464480	72	double[3][3]	g_attitude_matrix	0xe740c, 0xe4340, 0xe6990	body to world rotation, rows are world axes; the last is down in body axes
 0x0043399a	1	uint8_t	g_model_geometry_changed	0xe6e58	recompute planforms and coefficients
 0x004325a8	72	double[3][3]	g_body_contact_points	0x11a6e4	three points of the airframe that touch the ground, body axes
+0x001a3632	1	uint8_t	g_player_airbrake_out	0x18480, 0x7957c, 0x791e0	airbrake switch, copied to g_model_airbrake_out
+0x001a3629	1	uint8_t	g_player_airbrake_fitted	0x18480, 0x7957c	the aircraft has an airbrake

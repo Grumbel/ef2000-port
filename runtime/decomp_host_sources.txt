@@ -553,7 +553,7 @@ decomp/src/flight_inputs.c
 decomp/src/ground_pick.c
 decomp/src/map_entry_place.c
 decomp/src/object_place.c
-decomp/src/sink_warning.c
+decomp/src/autothrottle.c
 decomp/src/game_helpers64.c
 decomp/src/object_restart.c
 decomp/src/flight_menu.c

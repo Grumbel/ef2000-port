@@ -244,7 +244,7 @@ double sqrt_branch_11af14(double a)
 }
 
 /* 0x1198ec, 75 bytes. The aerodynamic side force from rudder and sideslip. */
-void update_globals_1198ec(void)
+void compute_side_force_1198ec(void)
 {
     g_side_force_coefficient = g_side_per_rudder * g_rudder * g_full_rudder_angle + g_sideslip_angle * g_side_per_sideslip;
     g_side_force = g_air_density * 0.5 * g_airspeed_squared * g_wing_area * g_side_force_coefficient;

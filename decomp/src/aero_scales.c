@@ -15,7 +15,7 @@
  * geometry, recomputes the planforms and coefficients. Without the
  * fly-by-wire control its target coefficients are the aircraft's own;
  * otherwise they are chosen for the present speed and air density. */
-void update_aero_scales_e6e58(void)
+void update_aero_coefficients_e6e58(void)
 {
     double q;
     double t;

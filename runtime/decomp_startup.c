@@ -3501,7 +3501,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00018358u: key_afterburner_toggle_18358(); break;
     case 0x000183a0u: key_eject_183a0(); break;
     case 0x000183fcu: key_drag_chute_183fc(); break;
-    case 0x00018480u: key_toggle_hold_18480(); break;
+    case 0x00018480u: key_airbrake_18480(); break;
     case 0x0001851cu: fire_idle_action_1851c(); break;
     case 0x0001857cu: key_toggle_map_grid_1857c(); break;
     case 0x0001858cu: key_decline_message_1858c(); break;

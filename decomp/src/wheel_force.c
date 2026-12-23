@@ -77,7 +77,7 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 	g_wheel_body_point[0] = F64(wheel);
 	g_wheel_body_point[1] = F64(wheel + 8u);
 	g_wheel_body_point[2] = F64(wheel + 16u);
-	transform_by_global_matrix_ea038(ef_guest_address(g_wheel_world_point), ef_guest_address(g_wheel_body_point));
+	body_to_world_ea038(ef_guest_address(g_wheel_world_point), ef_guest_address(g_wheel_body_point));
 	g_wheel_world_point[0] = g_flight_position[0] + g_wheel_world_point[0];
 	g_wheel_world_point[1] = g_flight_position[1] + g_wheel_world_point[1];
 	g_wheel_world_point[2] = g_flight_position[2] + g_wheel_world_point[2];
@@ -85,7 +85,7 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 	g_wheel_body_velocity[0] = g_body_velocity[0] + g_wheel_body_velocity[0];
 	g_wheel_body_velocity[1] = g_body_velocity[1] + g_wheel_body_velocity[1];
 	g_wheel_body_velocity[2] = g_body_velocity[2] + g_wheel_body_velocity[2];
-	transform_by_global_matrix_ea038(ef_guest_address(g_wheel_world_velocity), ef_guest_address(g_wheel_body_velocity));
+	body_to_world_ea038(ef_guest_address(g_wheel_world_velocity), ef_guest_address(g_wheel_body_velocity));
 	if (g_wheel_world_point[2] < g_wheel_ground_height)
 		return;
 	if (g_attitude_matrix[2][2] < MIN_UPRIGHT)
@@ -146,7 +146,7 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 	/* Grip across the heading, or the brakes. */
 	cross_product_doubles(LOCAL(tmp), LOCAL(heading), LOCAL(up));
 	if (normalize_vector_b4424(LOCAL(side), LOCAL(tmp)) == 0u) {
-		accum_cross_119f10(ef_guest_address(g_wheel_body_point), LOCAL(force));
+		add_ground_force_119f10(ef_guest_address(g_wheel_body_point), LOCAL(force));
 		return;
 	}
 	g_wheel_side_force = g_wheel_side_grip * load;
@@ -170,5 +170,5 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 		g_wheel_side_force = g_ground_speed * 0.5 * g_wheel_side_force;
 	force[0] = g_wheel_side_force * side[0] + force[0];
 	force[2] = g_wheel_side_force * side[2] + force[2];
-	accum_cross_119f10(ef_guest_address(g_wheel_body_point), LOCAL(force));
+	add_ground_force_119f10(ef_guest_address(g_wheel_body_point), LOCAL(force));
 }

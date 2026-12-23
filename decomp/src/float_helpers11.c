@@ -11,7 +11,7 @@
 #define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* 0xea038, 99 bytes. out = M * vec with the attitude matrix. */
-void transform_by_global_matrix_ea038(ef_addr32 out, ef_addr32 vec)
+void body_to_world_ea038(ef_addr32 out, ef_addr32 vec)
 {
     uint32_t i;
 

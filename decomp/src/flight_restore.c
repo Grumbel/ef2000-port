@@ -55,7 +55,7 @@ void restore_flight_state_e740c(void)
     copy_double(ef_guest_address(&g_heading_angle), SAVED_ANGLES);
     copy_double(ef_guest_address(&g_pitch_angle), SAVED_ANGLES + 8u);
     copy_double(ef_guest_address(&g_roll_angle), SAVED_ANGLES + 16u);
-    update_mode_e9c00();
+    update_attitude_matrix_e9c00();
     g_flight_velocity[0] = g_attitude_matrix[0][0] * EF_F64(SAVED_SPEED);
     g_flight_velocity[1] = g_attitude_matrix[1][0] * EF_F64(SAVED_SPEED);
     g_flight_velocity[2] = g_attitude_matrix[2][0] * EF_F64(SAVED_SPEED);

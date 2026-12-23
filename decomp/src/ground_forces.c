@@ -131,7 +131,7 @@ void apply_ground_forces_11a6e4(void)
 			guest_fn_119f88_x(ef_guest_address(g_right_wheel_position), 0.0, g_model_right_brake, 2);
 		}
 		for (i = 0; i < WHEELS; i++)
-			accum_depth_force_11a5c0(ef_guest_address(g_body_contact_points[i]));
+			push_body_point_11a5c0(ef_guest_address(g_body_contact_points[i]));
 		if (WHEELS_HELD != 0u && g_left_engine_output != 0.0 && g_right_engine_output != 0.0 &&
 		    g_throttle_demand >= HELD_THROTTLE && THRUST_RELEASED == 0u) {
 			g_ground_force[0] = g_attitude_matrix[0][0] * HELD_THRUST + g_ground_force[0];

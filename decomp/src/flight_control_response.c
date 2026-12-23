@@ -48,7 +48,7 @@ static void update_approach_control(void)
         load = g_total_mass * 2.0 * GRAVITY;
         if (!(pressure * g_lift_coefficient_max >= load) ||
             !(pressure * g_load_lift_max >= load))
-            release_sink_warning_109704();
+            autothrottle_speed_up_109704();
     }
 
     if (!(g_attitude_matrix[2][1] >= APPROACH_ANGLE_LIMIT) &&
@@ -252,14 +252,14 @@ static double limit_demand(double demand)
     return demand;
 }
 
-static void check_control_sink_warning(void)
+static void limit_mach_number(void)
 {
     if (g_mach_limit_enabled && g_mach_number > g_mach_limit) {
         double previous_height = g_target_speed;
 
         g_target_speed = g_speed_of_sound * g_mach_limit *
             MACH_LIMIT_MARGIN;
-        update_sink_warning_10958c();
+        autothrottle_slow_down_10958c();
         g_target_speed = previous_height;
     }
 }
@@ -289,7 +289,7 @@ void update_flight_control_response_118b60(void)
     g_elevator = limit_demand(g_elevator);
     g_aileron = limit_demand(g_aileron);
     g_rudder = limit_demand(g_rudder);
-    check_control_sink_warning();
+    limit_mach_number();
     g_cancel_pitch_requested = 0u;
     g_cancel_roll_requested = 0u;
 }
@@ -414,7 +414,7 @@ static void update_approach_warning(void)
             double previous_height = g_target_speed;
 
             g_target_speed = 1000.0;
-            release_sink_warning_109704();
+            autothrottle_speed_up_109704();
             g_target_speed = previous_height;
         }
 
@@ -425,9 +425,9 @@ static void update_approach_warning(void)
             g_approach_control_enabled = 0u;
     } else {
         if (!(g_ground_speed >= g_target_speed))
-            release_sink_warning_109704();
+            autothrottle_speed_up_109704();
         if (g_ground_speed > g_target_speed)
-            update_sink_warning_10958c();
+            autothrottle_slow_down_10958c();
     }
 }
 

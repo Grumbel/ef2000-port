@@ -202,8 +202,8 @@ uint32_t guest_fn_106718_t(uint32_t a0, uint32_t a1, uint32_t a2) { set_range_10
 uint32_t guest_fn_106740_t(uint32_t a0, uint32_t a1, uint32_t a2) { set_pair_106740(a0, a1, a2); return 0; }
 uint32_t EF_CDECL guest_fn_106938_t(uint32_t a0, uint32_t a1) { return exchange_callback_106938(a0, a1); }
 void guest_fn_109440_w(void) { run_pair_109440(); }
-void guest_fn_109a80_w(void) { normalise_globals_109a80(); }
-void guest_fn_109b20_w(void) { integrate_angular_rates_109b20(); }
+void guest_fn_109a80_w(void) { compute_accelerations_109a80(); }
+void guest_fn_109b20_w(void) { integrate_velocity_and_rates_109b20(); }
 void guest_fn_17754_w(void) { update_trigger_hold_17754(); }
 void guest_fn_2afcc_x(int32_t a0, uint32_t a1) { detach_grid_link_on_mode_change(a0, a1); }
 void guest_fn_2b634_x(int32_t a0) { copy_grid_link_position(a0); }
@@ -241,15 +241,15 @@ uint32_t guest_fn_106bfc_w(uint32_t a0) { return times_100_div_10(a0); }
 uint8_t guest_fn_106d34_w(uint32_t a0, uint32_t a1) { return poll_device_106d34(a0, a1); }
 void guest_fn_107060_w(uint32_t a0) { send_command_107060(a0); }
 uint8_t guest_fn_107070_w(uint32_t a0, uint32_t a1) { return serial_read_packet_107070(a0, a1); }
-void guest_fn_10944c_s(void) { update_control_scaling_10944c(); }
+void guest_fn_10944c_s(void) { apply_pilot_controls_10944c(); }
 void guest_fn_1101e8_x(uint32_t a0) { (void)report_dos_error_1101e8(a0); }
 void guest_fn_118428(uint32_t a0, uint32_t a1) { (void)queue_byte_118428(a0, a1); }
-void guest_fn_119844_w(void) { combine_globals_119844(); }
-void guest_fn_1198ec_w(void) { update_globals_1198ec(); }
-void guest_fn_119938_w(void) { combine_globals_119938(); }
-void guest_fn_1199c8_w(void) { combine_globals_1199c8(); }
-void guest_fn_119a54_w(void) { combine_globals_119a54(); }
-void guest_fn_119acc_w(void) { rotate_view_pair_119acc(); }
+void guest_fn_119844_w(void) { compute_drag_119844(); }
+void guest_fn_1198ec_w(void) { compute_side_force_1198ec(); }
+void guest_fn_119938_w(void) { compute_pitch_moment_119938(); }
+void guest_fn_1199c8_w(void) { compute_roll_moment_1199c8(); }
+void guest_fn_119a54_w(void) { compute_yaw_moment_119a54(); }
+void guest_fn_119acc_w(void) { combine_aero_forces_119acc(); }
 void guest_fn_11d20_x(int32_t a0, int32_t a1) { set_runtime_slot_flag(a0, a1); }
 void guest_fn_11e7c_x(int32_t a0) { draw_button_11e7c(a0); }
 uint32_t guest_fn_11f4d8_w(uint32_t a0) { return trig_full_circle_11f4d8(a0); }

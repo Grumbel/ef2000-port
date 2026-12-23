@@ -5184,7 +5184,7 @@ void draw_offset_frame_5b080(void)
 		buf[1] = (int16_t)((uint32_t)t - (3u << (g_tactical_display_mode & 31u)));
 		mode = 2u;
 	}
-	if (HI(0x00128148u) < 0x1e && EF_U8(0x001a3632u) != 0u)
+	if (HI(0x00128148u) < 0x1e && g_player_airbrake_out != 0u)
 		mode = 6u;
 	t = (int16_t)g_tactical_min_y;
 	if (buf[1] < t) {
