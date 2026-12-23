@@ -192,7 +192,7 @@ target_compile_definitions(ef2000-decomp-record-callers-test PRIVATE EF_DECOMP_H
 target_include_directories(ef2000-decomp-record-callers-test PRIVATE decomp/include)
 add_test(NAME decomp-record-callers-host-model COMMAND ef2000-decomp-record-callers-test)
 add_executable(ef2000-decomp-ui-dispatch-test
-  tests/decomp_ui_dispatch_test.c decomp/src/ui_dispatch.c)
+  tests/decomp_ui_dispatch_test.c decomp/src/sound_effects.c)
 target_compile_features(ef2000-decomp-ui-dispatch-test PRIVATE c_std_11)
 target_compile_options(ef2000-decomp-ui-dispatch-test PRIVATE -Wall -Wextra -Werror)
 target_compile_definitions(ef2000-decomp-ui-dispatch-test PRIVATE EF_DECOMP_HOST_TEST=1)

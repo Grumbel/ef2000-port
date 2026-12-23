@@ -376,7 +376,7 @@ void transform_child_coordinates(ef_addr32 object, ef_addr32 output); /* 0x88c80
 void transform_signed_angle_pair(ef_addr32 object, ef_addr32 output_a,
                                  ef_addr32 output_b); /* 0x88d4c EAX/EDX/EBX */
 
-/* UI dispatcher cluster, original entry points 0x7fbec..0x80400. */
+/* Sound effects, 0x7fbec..0x80400. */
 void play_effect_sample(uint8_t code, int32_t index,
                                   int32_t value, int32_t extra); /* 0x7fbec */
 void pause_all_samples(void); /* 0x7fe18 */
@@ -4656,7 +4656,7 @@ void append_midi_block_111ed4(ef_addr32 rec, ef_addr32 data, uint32_t length);
 void direction_angles_dc91c(ef_addr32 out, ef_addr32 a, ef_addr32 b);
 int32_t can_reactivate_c117c(ef_addr32 rec, ef_addr32 list_a, ef_addr32 list_b);
 
-/* image_dump1.c */
+/* picture_file.c */
 void write_planar_image_d1afc(void);
 
 /* memory_blocks1.c */

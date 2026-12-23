@@ -105,26 +105,3 @@ void wait_for_menu_animation_sample(void)
         } while ((guest_fn_d7594(0) & 0xffu) == 0);
     }
 }
-
-/* 0x84c84, 120 bytes. Play the queued message strings, then wait for a key. */
-void play_queued_messages_84c84(void)
-{
-    guest_fn_ac7c0_w();
-    guest_fn_ac0e0_w();
-    if (g_queued_message_count == 0) {
-        guest_fn_ac408_w(0x00189b5cu);
-    } else {
-        for (;;) {
-            uint16_t n = (uint16_t)(g_queued_message_count - 1);
-            g_queued_message_count = n;
-            if (n == 0xffff)
-                break;
-            guest_fn_ac408_w(EF_U32(g_queued_messages));
-            g_queued_messages += 4;
-        }
-    }
-    do {
-        EF_U32(0x0012b4c8u) = guest_fn_ac5f8_w(1);
-    } while (EF_U32(0x0012b4c8u) == 0);
-    guest_fn_ac7c0_w();
-}

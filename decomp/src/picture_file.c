@@ -5,7 +5,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Image rows written to the log file. */
+/* The .lbm file of a screenshot. */
 
 /* Take SIZE bytes from the stack (the original's "sub esp, eax; mov eax, esp"), without Watcom's stack-grow checks. */
 extern uint32_t stack_take(uint32_t size);

@@ -1206,7 +1206,7 @@
             -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_ui_dispatch_test.c \
-            ${source}/decomp/src/ui_dispatch.c \
+            ${source}/decomp/src/sound_effects.c \
             -o work/ui_dispatch_host_test
           work/ui_dispatch_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \

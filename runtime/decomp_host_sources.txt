@@ -315,7 +315,6 @@ decomp/src/hud_target_boxes.c
 decomp/src/iff_picture.c
 decomp/src/iff_planes.c
 decomp/src/iff_screen.c
-decomp/src/image_dump1.c
 decomp/src/image_wave.c
 decomp/src/indexed_objects.c
 decomp/src/init_tables1.c
@@ -509,6 +508,7 @@ decomp/src/parser_line_records.c
 decomp/src/parser_records.c
 decomp/src/parser_restore.c
 decomp/src/path_animation.c
+decomp/src/picture_file.c
 decomp/src/pilot_ejection.c
 decomp/src/placed_pages.c
 decomp/src/placement_script.c
@@ -635,7 +635,6 @@ decomp/src/screen_present.c
 decomp/src/screen_shapes.c
 decomp/src/script_branch.c
 decomp/src/script_queue.c
-decomp/src/script_text_slots.c
 decomp/src/scrolling_text.c
 decomp/src/seeker_guidance.c
 decomp/src/seeker_targets.c
@@ -672,6 +671,7 @@ decomp/src/soft_x87_decode.c
 decomp/src/sound_banks.c
 decomp/src/sound_channels.c
 decomp/src/sound_driver.c
+decomp/src/sound_effects.c
 decomp/src/spatial.c
 decomp/src/spatial_route.c
 decomp/src/speed_demand.c
@@ -685,6 +685,7 @@ decomp/src/station_model.c
 decomp/src/status_overlay.c
 decomp/src/status_values.c
 decomp/src/stdio_streams.c
+decomp/src/step_script.c
 decomp/src/store_records.c
 decomp/src/stores_page.c
 decomp/src/stream_block_io.c
@@ -731,6 +732,7 @@ decomp/src/text_pool.c
 decomp/src/text_streams.c
 decomp/src/text_width.c
 decomp/src/text_wrap.c
+decomp/src/texture_slots.c
 decomp/src/texture_spans.c
 decomp/src/textured_objects.c
 decomp/src/tfx2_weapon_type.c
@@ -747,7 +749,6 @@ decomp/src/tracked_camera.c
 decomp/src/trig_tables.c
 decomp/src/type_actions.c
 decomp/src/type_refresh.c
-decomp/src/ui_dispatch.c
 decomp/src/ui_effect_records.c
 decomp/src/ui_links.c
 decomp/src/ui_mission_list.c
