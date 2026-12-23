@@ -496,8 +496,14 @@ def run_native_regression_case(runner, executable, output, name, extras=()):
             time.sleep(3)
         elif name == 'german-campaign-map':
             input_event('mousemove_relative', '--', -50, -40, 'sleep', 1)
-            click()
-            time.sleep(4)
+            # On a busy machine the menu may not take the first click either.
+            for _ in range(3):
+                click()
+                time.sleep(4)
+                if menu_label not in screen_text(capture('campaign-screen')):
+                    break
+            else:
+                raise ValueError('the main menu did not open the campaign screen')
             input_event('mousemove_relative', '--', 125, 40, 'sleep', 1)
             # On a busy machine the campaign screen may not take the first click.
             for _ in range(3):
@@ -549,6 +555,12 @@ def run_native_regression_case(runner, executable, output, name, extras=()):
         if report['status'] != 'time_limit' or report['faults'] or exit_code not in (0, 27):
             raise ValueError(f'expected native time limit, got {report["status"]} '
                              f'(launcher exit={exit_code})')
+    except Exception:
+        # Keep the screen the replay gave up on.
+        if game.poll() is None:
+            subprocess.run(['import', '-window', 'root', str(output / 'failure.png')],
+                           check=False, timeout=5)
+        raise
     finally:
         if game.poll() is None:
             os.killpg(game.pid, signal.SIGKILL)
