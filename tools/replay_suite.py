@@ -395,12 +395,17 @@ def run_native_regression_case(runner, executable, output, name, extras=()):
         game = subprocess.Popen(command, stdout=stream, stderr=subprocess.STDOUT,
                                 env=env, start_new_session=True)
 
-    def wait_for(marker, timeout):
+    def logged(marker, timeout):
         deadline = time.monotonic() + timeout
         while game.poll() is None and time.monotonic() < deadline:
             if marker in log.read_text(errors='replace'):
-                return
+                return True
             time.sleep(0.2)
+        return False
+
+    def wait_for(marker, timeout):
+        if logged(marker, timeout):
+            return
         raise ValueError(f'expected {marker!r}, launcher exit={game.poll()}')
 
     def input_event(*args):
@@ -436,6 +441,15 @@ def run_native_regression_case(runner, executable, output, name, extras=()):
                 ['tesseract', str(frame), 'stdout', '--psm', '11'],
                 text=True, stderr=subprocess.DEVNULL, timeout=10).lower()
 
+        def wait_text(label, accept, timeout, region=None):
+            """Read the screen until ACCEPT likes the text; return the last text."""
+            deadline = time.monotonic() + timeout
+            while True:
+                words = screen_text(capture(label, region))
+                if accept(words) or time.monotonic() >= deadline:
+                    return words
+                time.sleep(0.5)
+
         input_event('mousemove', '--window', window, 320, 240)
         title = subprocess.check_output(['xdotool', 'getwindowname', window],
                                         text=True, timeout=5)
@@ -453,7 +467,7 @@ def run_native_regression_case(runner, executable, output, name, extras=()):
         menu_label = 'combat' if name == 'english-quick-combat' else 'gefecht'
         for attempt in range(3):
             time.sleep(2)
-            words = screen_text(capture(f'menu-{attempt}'))
+            words = wait_text(f'menu-{attempt}', lambda text: menu_label in text, 3)
             if menu_label in words:
                 break
             click()
@@ -485,19 +499,25 @@ def run_native_regression_case(runner, executable, output, name, extras=()):
             click()
             time.sleep(4)
             input_event('mousemove_relative', '--', 125, 40, 'sleep', 1)
-            click()
-            wait_for('game: navigation data=', 15)
+            # On a busy machine the campaign screen may not take the first click.
+            for _ in range(3):
+                click()
+                if logged('game: navigation data=', 6):
+                    break
+            wait_for('game: navigation data=', 1)
             time.sleep(2)
             # The captured pointer is near (400, 250) on entering the map.
             # Select two separated rows, exercising selection and overview refresh.
             input_event('mousemove_relative', '--', -320, -170, 'sleep', 1)
             click()
             time.sleep(2)
-            first = screen_text(capture('mission-first', '310x230+5+220'))
+            overview = '310x230+5+220'
+            first = wait_text('mission-first', str.strip, 6, overview)
             input_event('mousemove_relative', '--', 0, 72, 'sleep', 1)
             click()
             time.sleep(2)
-            second = screen_text(capture('mission-second', '310x230+5+220'))
+            second = wait_text('mission-second',
+                               lambda text: text.strip() and text != first, 6, overview)
             (output / 'mission-overviews.json').write_text(json.dumps(
                 {'first': first, 'second': second}, indent=2) + '\n')
             if not first.strip() or not second.strip() or first == second:
