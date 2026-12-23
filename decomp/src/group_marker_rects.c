@@ -5,28 +5,18 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define NODE_NEXT    0x04u
-#define NODE_VALUE   0x09u
-#define NODE_TYPE    0x0au
-#define NODE_RECORD  0x13u /* record: kind byte +0, position pointer +0x20 */
-#define RECORD_POSITION 0x20u
-
-#define TYPE_PAIRED  0x14u /* counts when 0xcc81c accepts value and kind */
-#define TYPE_MARK_A  0x1cu
-#define TYPE_MARK_B  0x1du
-
 #define MARKER_HALF  12
 #define MARKER_LIMIT 0x18f
 
 static int node_is_marked(ef_addr32 node)
 {
-    uint32_t type = EF_U8(node + NODE_TYPE);
+    uint32_t type = EF_MISSION(node)->type;
 
-    if (type == TYPE_PAIRED
-        && (uint16_t)pair_matches_cc81c(EF_U8(node + NODE_VALUE), EF_U8(EF_U32(node + NODE_RECORD))) != 0u)
+    if (type == EF_MISSION_AIR_DEFENSE
+        && (uint16_t)pair_matches_cc81c(EF_MISSION(node)->kind, EF_MISSION_FLIGHT(node, 0)->type) != 0u)
         return 1;
-    type = EF_U8(node + NODE_TYPE);
-    return type == TYPE_MARK_A || type == TYPE_MARK_B;
+    type = EF_MISSION(node)->type;
+    return type == EF_MISSION_ANTI_PLAYER_SA || type == EF_MISSION_ANTI_PLAYER_SAS;
 }
 
 static uint32_t clamp_coordinate(int32_t value)
@@ -39,8 +29,8 @@ static uint32_t clamp_coordinate(int32_t value)
 }
 
 /* 0xf918, 504 bytes. EAX list head (0x137960 from both callers). Count
- * the marked nodes (paired type 0x14 accepted by 0xcc81c, or types 0x1c
- * and 0x1d), allocate 16 bytes per node at 0x1a5904 (0 when none) and
+ * the marked nodes (air defence missions accepted by 0xcc81c and the two
+ * surface-to-air missions against the player), allocate 16 bytes per node at 0x1a5904 (0 when none) and
  * store each node's 24-unit box around its position, clamped to
  * 0..0x18f and scaled by 0x800: left, bottom, right, top. The pointer
  * global's existing name predates this use. Called at 0xb273 and 0x505cf. */
@@ -50,7 +40,7 @@ void build_marker_rects_f918(ef_addr32 head)
     int16_t count = 0;
     int16_t index = 0;
 
-    for (node = EF_U32(head); node != 0u; node = EF_U32(node + NODE_NEXT))
+    for (node = EF_U32(head); node != 0u; node = EF_MISSION(node)->next)
         if (node_is_marked(node))
             ++count;
     if (count == 0) {
@@ -58,18 +48,18 @@ void build_marker_rects_f918(ef_addr32 head)
         return;
     }
     g_secondary_parser_text = log_alloc_e764((uint32_t)((int32_t)count << 4));
-    for (node = EF_U32(head); node != 0u; node = EF_U32(node + NODE_NEXT)) {
-        ef_addr32 position;
+    for (node = EF_U32(head); node != 0u; node = EF_MISSION(node)->next) {
+        const ef_mission_waypoint *position;
         ef_addr32 rect;
 
         if (!node_is_marked(node))
             continue;
-        position = EF_U32(EF_U32(node + NODE_RECORD) + RECORD_POSITION);
+        position = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(node, 0), 0);
         rect = g_secondary_parser_text + (uint32_t)((int32_t)index << 4);
-        EF_U32(rect) = clamp_coordinate(EF_S32(position) - MARKER_HALF);
-        EF_U32(rect + 4u) = clamp_coordinate(EF_S32(position + 4u) + MARKER_HALF);
-        EF_U32(rect + 8u) = clamp_coordinate(EF_S32(position) + MARKER_HALF);
-        EF_U32(rect + 12u) = clamp_coordinate(EF_S32(position + 4u) - MARKER_HALF);
+        EF_U32(rect) = clamp_coordinate((int32_t)position->x - MARKER_HALF);
+        EF_U32(rect + 4u) = clamp_coordinate((int32_t)position->y + MARKER_HALF);
+        EF_U32(rect + 8u) = clamp_coordinate((int32_t)position->x + MARKER_HALF);
+        EF_U32(rect + 12u) = clamp_coordinate((int32_t)position->y - MARKER_HALF);
         ++index;
     }
 }

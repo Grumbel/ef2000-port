@@ -4868,8 +4868,8 @@ void project_preview_record_873a4(int16_t kind, ef_addr32 out); /* 0x873a4 AX/ED
 #pragma aux project_preview_record_873a4 parm [eax] [edx] modify exact [eax edx]
 #endif
 void draw_target_box_5a468(void); /* 0x5a468 */
-uint32_t spawn_event_record_befb8(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7, uint32_t s8, uint32_t s9);
-void build_waypoint_route_b5d8c(ef_addr32 object, int16_t x, int16_t y, int16_t time); /* 0xb5d8c EAX/EDX/BX/CX */
+uint32_t spawn_event_record_befb8(uint32_t head, uint32_t tail, uint32_t targets, uint32_t sides, uint32_t mission_type, uint32_t type, uint32_t side, uint32_t role, uint32_t loadout, uint32_t count, uint32_t x, uint32_t y, uint32_t height, uint32_t number);
+void build_waypoint_route_b5d8c(ef_addr32 mission, int16_t x, int16_t y, int16_t height); /* 0xb5d8c EAX/EDX/BX/CX */
 void guest_fn_b59a8(ef_addr32 flight, int32_t x, int32_t y, uint32_t c, uint32_t s0, uint32_t s1,
                     uint32_t s2, uint32_t s3, ef_addr32 s4, ef_addr32 s5, uint32_t s6, uint32_t s7,
                     uint32_t s8); /* 0xb59a8, ret 0x24 */

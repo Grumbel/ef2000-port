@@ -44,18 +44,18 @@ void fill_mission_list_94fc(void)
         EF_U16(PAIRS + (uint32_t)i * 4u) = 0xffffu;
     for (; mission != 0u; ++mission_index) {
         number = (int16_t)EF_U16(mission + 9u);
-        for (group = g_group_list_head; group != 0u; group = EF_U32(group + 4u)) {
+        for (group = g_group_list_head; group != 0u; group = EF_MISSION(group)->next) {
             limit = (int16_t)((uint16_t)g_campaign_hour + 8u);
-            if (EF_U8(group + 9u) != 0u || EF_U8(group + 0xau) == 1u ||
-                (int16_t)EF_U16(group + 0xeu) != number)
+            if (EF_MISSION(group)->kind != EF_MISSION_KIND_PLANE || EF_MISSION(group)->type == EF_MISSION_INTC ||
+                EF_MISSION(group)->base != number)
                 continue;
             pilots = 0;
-            for (i = 0; i < (int16_t)EF_U8(group + 0x12u); ++i) {
+            for (i = 0; i < EF_MISSION(group)->flight_count; ++i) {
                 flight = EF_MISSION_FLIGHT(group, i);
                 if (flight->type == 0u)
                     pilots += flight->count;
             }
-            for (i = 0; i < (int16_t)EF_U8(group + 0x12u); ++i) {
+            for (i = 0; i < EF_MISSION(group)->flight_count; ++i) {
                 flight = EF_MISSION_FLIGHT(group, i);
                 start_hour = EF_MISSION_WAYPOINT(flight, 0)->hour;
                 end_hour = EF_MISSION_WAYPOINT(flight, flight->waypoint_count - 1)->hour;
@@ -67,14 +67,14 @@ void fill_mission_list_94fc(void)
                     continue;
                 if (g_custom_player_mode != 0u && pilots < (int16_t)(uint16_t)g_dialog_active_index_count)
                     continue;
-                if (EF_U8(group + 0xau) == 2u) {
+                if (EF_MISSION(group)->type == EF_MISSION_CAP) {
                     if (kind2 >= 5 || mission_index >= 2)
                         continue;
                     ++kind2;
                 }
                 if (i > 0 && g_custom_player_mode != 0u)
                     continue;
-                EF_U16(PAIRS + (uint32_t)(int32_t)count * 4u) = EF_U16(group + 0x10u);
+                EF_U16(PAIRS + (uint32_t)(int32_t)count * 4u) = (uint16_t)EF_MISSION(group)->number;
                 EF_U16(PAIRS + 2u + (uint32_t)(int32_t)count * 4u) = (uint16_t)i;
                 ++count;
             }

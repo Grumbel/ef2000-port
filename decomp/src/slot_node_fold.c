@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 /* The slot record kind used for the node kinds 0xf, 0x10 and 0x11. Other
@@ -39,19 +40,19 @@ uint16_t fold_slot_nodes_c03b4(int16_t cur, uint8_t kind, uint8_t j, ef_addr32 l
     uint8_t slot_kind = 0u;
     ef_addr32 node;
 
-    for (node = EF_U32(head); node != 0u; node = EF_U32(node + 4u)) {
-        if ((uint16_t)group_flag_negative_cc1ac(j, EF_U8(node + 0xbu), list) == 0u ||
-            EF_U8(node + 0xau) != kind)
+    for (node = EF_U32(head); node != 0u; node = EF_MISSION(node)->next) {
+        if ((uint16_t)group_flag_negative_cc1ac(j, EF_MISSION(node)->side, list) == 0u ||
+            EF_MISSION(node)->type != kind)
             continue;
         while (folds < 1 && trying != 0u) {
             ef_addr32 record;
-            ef_addr32 target = EF_U32(node + 0x13u);
+            const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
             uint32_t found;
 
             slot_kind = slot_kind_for(kind, slot_kind);
             record = create_slot_record_fc0ec(j, slot_kind);
             trying = 1u;
-            found = find_contact_bdd64(record, p0, p1, EF_U32(target + 8u), EF_U32(target + 0xcu),
+            found = find_contact_bdd64(record, p0, p1, flight->start.x, flight->start.y,
                                      cur, p4, list, head);
             if (found != 0u) {
                 cur = (int16_t)create_request_mission_be59c(record, 0u, node, found, (uint32_t)(int32_t)cur, 0u, 1u, head, p3,

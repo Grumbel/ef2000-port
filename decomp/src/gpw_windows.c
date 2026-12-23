@@ -173,7 +173,7 @@ void gpwRedrawTargetWindow(ef_addr32 name)
         return;
     node = g_group_list_head;
     while (node != 0u && (int16_t)i < g_target_group_index) {
-        node = EF_U32(node + 4u);
+        node = EF_MISSION(node)->next;
         ++i;
     }
     if (node == 0u)
@@ -456,10 +456,10 @@ void gpwUpdateMap(ef_addr32 widget)
         node = g_group_list_head;
         draw_cell_grid_42568();
         if (g_flightinfo_mode != 0u) {
-            for (; node != 0u; node = EF_U32(node + 4u)) {
-                for (i = 0; i < (int16_t)EF_U8(node + 0x12u); ++i)
+            for (; node != 0u; node = EF_MISSION(node)->next) {
+                for (i = 0; i < EF_MISSION(node)->flight_count; ++i)
                     draw_segment_records_418c4(ef_guest_address(EF_MISSION_FLIGHT(node, i)),
-                                               EF_U8(node + 0xbu) == 1u ? 1 : 9);
+                                               EF_MISSION(node)->side == 1u ? 1 : 9);
             }
         } else {
             if (g_selected_flight > -1) {
@@ -475,8 +475,8 @@ void gpwUpdateMap(ef_addr32 widget)
                 slot = g_target_member_index;
             }
             for (i = 0; node != 0u && i < group; ++i)
-                node = EF_U32(node + 4u);
-            if (node == 0u || slot >= (int16_t)EF_U8(node + 0x12u))
+                node = EF_MISSION(node)->next;
+            if (node == 0u || slot >= EF_MISSION(node)->flight_count)
                 return;
             member = ef_guest_address(EF_MISSION_FLIGHT(node, slot));
             g_current_map_record = member;

@@ -5,13 +5,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Group node: next at +4, kind bytes at +9/+0xa, index word at +0x10,
- * member count byte at +0x12, member array at +0x13. */
-#define GROUP_NEXT(g)         EF_U32((g) + 0x04u)
-#define GROUP_STATE(g)        EF_U8((g) + 0x09u)
-#define GROUP_TYPE(g)         EF_U8((g) + 0x0au)
-#define GROUP_INDEX(g)        EF_U16((g) + 0x10u)
-#define GROUP_COUNT(g)        EF_U8((g) + 0x12u)
 
 /* Member update record, 27 bytes. */
 #define UPDATE_SIZE           0x1bu
@@ -22,12 +15,9 @@
 #define UPDATE_DATA           0x09u
 
 enum { UPDATE_REMOVE = 0, UPDATE_SET = 1, UPDATE_DESTROY = 2 };
-#define GROUP_MEMBERS(g)      EF_U32((g) + 0x13u)
 
 enum { MEMBER_LIVE = 0, MEMBER_REMOVED = 1, MEMBER_DESTROYED = 9 };
 
-#define GROUP_STATE_PLAIN     0
-#define GROUP_STATE_DONE      2
 #define STR_PURGE_ALLOC       0x0018f328u  /* "Unable to alloc [%d] for groups in PurgeG..." */
 
 static void remove_group(ef_addr32 group, ef_addr32 head, ef_addr32 tail)
@@ -38,13 +28,14 @@ static void remove_group(ef_addr32 group, ef_addr32 head, ef_addr32 tail)
 
 static int is_finished_group(ef_addr32 group, ef_addr32 list, uint32_t extra)
 {
-    uint8_t type = GROUP_TYPE(group);
+    uint8_t type = EF_MISSION(group)->type;
 
-    if (GROUP_STATE(group) == GROUP_STATE_DONE)
+    if (EF_MISSION(group)->kind == EF_MISSION_KIND_GROUND)
         return 1;
-    if (type == 0x14 || type == 0x1b || type == 0x1c || type == 0x1d)
+    if (type == EF_MISSION_AIR_DEFENSE || type == EF_MISSION_ANTI_PLAYER_AA
+        || type == EF_MISSION_ANTI_PLAYER_SA || type == EF_MISSION_ANTI_PLAYER_SAS)
         return 1;
-    return GROUP_STATE(group) == GROUP_STATE_PLAIN
+    return EF_MISSION(group)->kind == EF_MISSION_KIND_PLANE
         && (uint16_t)list_has_matching_entry_cb984(group, list, extra) != 0;
 }
 
@@ -57,7 +48,7 @@ static void apply_updates(ef_addr32 group, int32_t index, ef_mission_flight *mem
     uint32_t b;
 
     for (k = 0; k < update_count; k++, u += UPDATE_SIZE) {
-        if (UPDATE_GROUP(u) != GROUP_INDEX(group) || UPDATE_MEMBER(u) != index)
+        if (UPDATE_GROUP(u) != (uint16_t)EF_MISSION(group)->number || UPDATE_MEMBER(u) != index)
             continue;
         switch (UPDATE_KIND(u)) {
         case UPDATE_REMOVE:
@@ -79,7 +70,7 @@ static void apply_updates(ef_addr32 group, int32_t index, ef_mission_flight *mem
 /* Drop the non-live members of a group, or the whole group when none is live. */
 static void compact_group(ef_addr32 group, ef_addr32 head, ef_addr32 tail)
 {
-    uint32_t count = GROUP_COUNT(group);
+    uint32_t count = EF_MISSION(group)->flight_count;
     uint32_t live = 0, j, size;
     ef_addr32 members, packed;
     ef_mission_flight *member, *dst;
@@ -98,7 +89,7 @@ static void compact_group(ef_addr32 group, ef_addr32 head, ef_addr32 tail)
     packed = guest_fn_cc6c0_z(size, STR_PURGE_ALLOC, size);
     fill_bytes_b3fb0(packed, 0, size);
     dst = EF_MISSION_FLIGHT_AT(packed);
-    for (j = 0; j < GROUP_COUNT(group); j++) {
+    for (j = 0; j < EF_MISSION(group)->flight_count; j++) {
         member = EF_MISSION_FLIGHT(group, j);
         if (member->status == MEMBER_LIVE) {
             *dst++ = *member;
@@ -106,18 +97,18 @@ static void compact_group(ef_addr32 group, ef_addr32 head, ef_addr32 tail)
             free_object_b1740(ef_guest_address(member));
         }
     }
-    members = GROUP_MEMBERS(group);
+    members = EF_MISSION(group)->flights;
     if (members != 0) {
         free_checked(members);
-        GROUP_MEMBERS(group) = 0;
+        EF_MISSION(group)->flights = 0;
     }
-    GROUP_MEMBERS(group) = packed;
-    GROUP_COUNT(group) = (uint8_t)live;
+    EF_MISSION(group)->flights = packed;
+    EF_MISSION(group)->flight_count = (uint8_t)live;
 }
 
 /* 0xcb9f4, 608 bytes (PurgeGroups). Walk the group list at *head: remove
- * finished groups (state 2, types 0x14/0x1b/0x1c/0x1d, or plain groups
- * 0xcb984 matches in list), and apply the member update records to the
+ * finished groups (ground units, air defence and anti-player missions, or
+ * plane groups 0xcb984 matches in list), and apply the member update records to the
  * others (0 marks a member removed, 1 revives it with new data, 2 marks
  * it destroyed). Then compact each group to its live members, removing
  * groups without one, and renumber the remaining groups. */
@@ -129,22 +120,22 @@ void purge_groups_cb9f4(ef_addr32 head, ef_addr32 tail, ef_addr32 list, uint32_t
     uint16_t index;
 
     for (group = EF_U32(head); group != 0; group = next) {
-        next = GROUP_NEXT(group);
+        next = EF_MISSION(group)->next;
         if (is_finished_group(group, list, extra)) {
             remove_group(group, head, tail);
             continue;
         }
-        for (j = 0; j < (int32_t)GROUP_COUNT(group); j++)
+        for (j = 0; j < EF_MISSION(group)->flight_count; j++)
             apply_updates(group, j, EF_MISSION_FLIGHT(group, j),
                           updates, update_count);
     }
 
     for (group = EF_U32(head); group != 0; group = next) {
-        next = GROUP_NEXT(group);
+        next = EF_MISSION(group)->next;
         compact_group(group, head, tail);
     }
 
     index = 0;
-    for (group = EF_U32(head); group != 0; group = GROUP_NEXT(group))
-        GROUP_INDEX(group) = index++;
+    for (group = EF_U32(head); group != 0; group = EF_MISSION(group)->next)
+        EF_MISSION(group)->number = (int16_t)index++;
 }

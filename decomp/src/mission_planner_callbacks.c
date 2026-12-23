@@ -982,7 +982,7 @@ static uint32_t cell_position(uint32_t cell, int16_t offset, int32_t centre)
 void spawn_record_flights_4aa4c(ef_addr32 record)
 {
 	uint8_t side = record_side(record);
-	int16_t owner = EF_S16(record + 0x10u);
+	int16_t owner = EF_MISSION(record)->number;
 	int32_t centre = g_frontend_connection_mode == 3u ? CELL_CENTRE : 0;
 	/* The original keeps the waypoint time in EDI, which its only caller
 	 * (0x49228) enters with the record address; untimed waypoints pass on
@@ -993,7 +993,7 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 	uint8_t i, j;
 
 	EF_U8(g_mission_groups + (uint32_t)((int32_t)owner * 17)) = 1;
-	for (i = 0; i < EF_U8(record + 0x12u); ++i) {
+	for (i = 0; i < EF_MISSION(record)->flight_count; ++i) {
 		ef_mission_flight *flight = EF_MISSION_FLIGHT(record, i);
 		int32_t x = (int32_t)(cell_position(flight->start.x, flight->start.offset_x, centre) << 8);
 		int32_t z = (int32_t)(cell_position(flight->start.y, flight->start.offset_y, centre) << 8);
@@ -1001,10 +1001,10 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 		uint8_t links;
 
 		planned = 1;
-		if (EF_U8(record + 0x09u) == 1u) {
+		if (EF_MISSION(record)->kind == EF_MISSION_KIND_SHIP) {
 			uint8_t type = flight->type;
 			shape = (uint8_t)(type > 12u ? 0x1eu : 0x1bu + type);
-		} else if (EF_U8(record + 0x09u) == 2u) {
+		} else if (EF_MISSION(record)->kind == EF_MISSION_KIND_GROUND) {
 			shape = flight->type;
 			planned = 0;
 		}
@@ -1029,7 +1029,7 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 		}
 
 		object = (int16_t)make_group_37498(x, 0, z, 0, slot, planned, side,
-			EF_U8(record + 0x0bu), flight->count, shape,
+			EF_MISSION(record)->side, flight->count, shape,
 			EF_U32(ef_guest_address(flight) + 0x78u), i, owner);
 		for (links = (uint8_t)flight->last_waypoint; links != 0; --links)
 			refresh_link_pointer(g_ground_sites + (uint32_t)((int32_t)object * EXTERNAL_ROW_SIZE));

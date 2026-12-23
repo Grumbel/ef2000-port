@@ -14,7 +14,7 @@ void copy_row_words_49cd4(ef_addr32 object)
     int16_t source = 0;
     uint32_t dest = 0;
 
-    while (source < (int16_t)EF_U8(object + 0x12u)) {
+    while (source < EF_MISSION(object)->flight_count) {
         int32_t row = g_player_mission_group;
         ef_addr32 entry = (ef_addr32)(row * 0x11) + rows + (uint32_t)((int32_t)source * 2);
 
@@ -43,7 +43,7 @@ void seek_segment_49d2c(ef_addr32 list)
         int16_t limit = (int16_t)(uint16_t)g_player_mission_group;
 
         while (i < limit) {
-            node = EF_U32(node + 4u);
+            node = EF_MISSION(node)->next;
             i++;
             if (node == 0)
                 break;
@@ -58,7 +58,7 @@ void seek_segment_49d2c(ef_addr32 list)
         remaining = (int16_t)(remaining - step);
         g_player_mission_flight = (uint8_t)(g_player_mission_flight + 1u);
         while (EF_MISSION_FLIGHT(node, g_player_mission_flight)->type != 0) {
-            if (count > (int16_t)EF_U8(node + 0x12u))
+            if (count > EF_MISSION(node)->flight_count)
                 ui_report_missing_record(0x001847d0u);
             g_player_mission_flight = (uint8_t)(g_player_mission_flight + 1u);
             count++;
@@ -107,9 +107,9 @@ void locate_segment_4b0d0(ef_addr32 list)
         }
         if (found == 0) {
             index++;
-            if ((int16_t)index >= (int16_t)EF_U8(node + 0x12u)) {
+            if ((int16_t)index >= EF_MISSION(node)->flight_count) {
                 group++;
-                node = EF_U32(node + 4u);
+                node = EF_MISSION(node)->next;
                 index = 0;
             }
         }

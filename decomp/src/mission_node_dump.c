@@ -20,16 +20,6 @@
 #define FMT_EMPTY_PILOT       0x0018e040u /* "PIL \"\" 0 0 0 0 0 0 0 0 0 0 0" */
 #define FMT_BLANK_LINE        0x0018e060u /* "\r\n" */
 
-/* Mission node fields. */
-#define NODE_KIND             0x09u /* 0 plane, 1 ship, 2 ground based */
-#define NODE_MISSION          0x0au
-#define NODE_SIDE             0x0bu
-#define NODE_STATUS           0x0cu
-#define NODE_VALUE_A          0x0eu /* signed words */
-#define NODE_VALUE_B          0x10u
-#define NODE_FLIGHT_COUNT     0x12u
-#define NODE_FLIGHTS          0x13u /* array of 0x7c-byte flight records */
-
 
 static ef_addr32 name_of(ef_addr32 table, uint32_t index)
 {
@@ -57,7 +47,7 @@ void dump_mission_node_b2b00(ef_addr32 node, uint32_t pilot_list, uint32_t out)
 	ef_addr32 fmt;
 	int16_t i;
 
-	switch (EF_U8(node + NODE_KIND)) {
+	switch (EF_MISSION(node)->kind) {
 	case 0: fmt = FMT_MISSION_PLANE; break;
 	case 1: fmt = FMT_MISSION_SHIP; break;
 	case 2: fmt = FMT_MISSION_GBASED; break;
@@ -65,39 +55,55 @@ void dump_mission_node_b2b00(ef_addr32 node, uint32_t pilot_list, uint32_t out)
 	}
 	if (fmt != 0u)
 		print_to_handle_b1bb0(out, fmt,
-		                      name_of(SIDE_NAMES, EF_U8(node + NODE_SIDE)),
-		                      name_of(MISSION_NAMES, EF_U8(node + NODE_MISSION)),
-		                      name_of(STATUS_NAMES, EF_U8(node + NODE_STATUS)),
-		                      (int32_t)EF_S16(node + NODE_VALUE_A),
-		                      (int32_t)EF_S16(node + NODE_VALUE_B),
-		                      (uint32_t)EF_U8(node + NODE_FLIGHT_COUNT));
+		                      name_of(SIDE_NAMES, EF_MISSION(node)->side),
+		                      name_of(MISSION_NAMES, EF_MISSION(node)->type),
+		                      name_of(STATUS_NAMES, EF_MISSION(node)->status),
+		                      (int32_t)EF_MISSION(node)->base,
+		                      (int32_t)EF_MISSION(node)->number,
+		                      (uint32_t)EF_MISSION(node)->flight_count);
 
-	if (EF_U32(node + NODE_FLIGHTS) != 0u) {
-		for (i = 0; i < (int16_t)EF_U8(node + NODE_FLIGHT_COUNT); i++) {
+	if (EF_MISSION(node)->flights != 0u) {
+		for (i = 0; i < EF_MISSION(node)->flight_count; i++) {
 			ef_mission_flight *flight = EF_MISSION_FLIGHT(node, i);
 			uint32_t found;
 
-			switch (EF_U8(node + NODE_MISSION)) {
-			case 1: case 2: case 3: case 4: case 5: case 6: case 7:
-			case 9: case 10: case 11: case 12: case 15: case 16:
-			case 17: case 18: case 19: case 21: case 25: case 27:
+			switch (EF_MISSION(node)->type) {
+			case EF_MISSION_INTC:
+			case EF_MISSION_CAP:
+			case EF_MISSION_CAS:
+			case EF_MISSION_RESCAP:
+			case EF_MISSION_AWACS_KILL:
+			case EF_MISSION_AF_KILL:
+			case EF_MISSION_SEAD:
+			case EF_MISSION_NCONV_KILL:
+			case EF_MISSION_INTERD:
+			case EF_MISSION_ANTI_ARMOUR:
+			case EF_MISSION_BATTLEFIELD_AIR_INTERD:
+			case EF_MISSION_AWACS_PATROL:
+			case EF_MISSION_REFUELLER_PATROL:
+			case EF_MISSION_JSTARS_PATROL:
+			case EF_MISSION_JSTARS_KILL:
+			case EF_MISSION_REFUELLER_KILL:
+			case EF_MISSION_CAPTURE_BASE:
+			case EF_MISSION_FERRY:
+			case EF_MISSION_ANTI_PLAYER_AA:
 				write_flight_record_b2560(ef_guest_address(flight), out);
-				found = print_matching_records_b2758((uint32_t)(int32_t)EF_S16(node + NODE_VALUE_B),
+				found = print_matching_records_b2758((uint32_t)(int32_t)EF_MISSION(node)->number,
 				                                     (uint32_t)(int32_t)i,
 				                                     flight->count,
 				                                     pilot_list, out);
 				pad_pilots(flight, out, found);
 				break;
-			case 13: /* LAND_SUPPLY */
-			case 20: /* AIR_DEFENSE */
-			case 24: /* LAND_KILL */
-			case 28: /* ANTI_PLAYER_SA */
+			case EF_MISSION_LAND_SUPPLY:
+			case EF_MISSION_AIR_DEFENSE:
+			case EF_MISSION_LAND_KILL:
+			case EF_MISSION_ANTI_PLAYER_SA:
 				dump_table_a_b2810(ef_guest_address(flight), out);
 				break;
-			case 14: /* SEA_SUPPLY */
-			case 22: /* CARRIER */
-			case 23: /* SEA_KILL */
-			case 29: /* ANTI_PLAYER_SAS */
+			case EF_MISSION_SEA_SUPPLY:
+			case EF_MISSION_CARRIER:
+			case EF_MISSION_SEA_KILL:
+			case EF_MISSION_ANTI_PLAYER_SAS:
 				dump_table_b_b28b8(ef_guest_address(flight), out);
 				break;
 			default:

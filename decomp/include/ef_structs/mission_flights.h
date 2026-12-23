@@ -6,6 +6,41 @@
 
 #include "ef_types.h"
 
+/* The type of a mission. The names are those of the campaign files (table at
+ * 0x132e6c). */
+enum {
+    EF_MISSION_NONE = 0,
+    EF_MISSION_INTC = 1,
+    EF_MISSION_CAP = 2,
+    EF_MISSION_CAS = 3,
+    EF_MISSION_RESCAP = 4,
+    EF_MISSION_AWACS_KILL = 5,
+    EF_MISSION_AF_KILL = 6,
+    EF_MISSION_SEAD = 7,
+    EF_MISSION_WILD_WEASEL = 8,
+    EF_MISSION_NCONV_KILL = 9,
+    EF_MISSION_INTERD = 10,
+    EF_MISSION_ANTI_ARMOUR = 11,
+    EF_MISSION_BATTLEFIELD_AIR_INTERD = 12,
+    EF_MISSION_LAND_SUPPLY = 13,
+    EF_MISSION_SEA_SUPPLY = 14,
+    EF_MISSION_AWACS_PATROL = 15,
+    EF_MISSION_REFUELLER_PATROL = 16,
+    EF_MISSION_JSTARS_PATROL = 17,
+    EF_MISSION_JSTARS_KILL = 18,
+    EF_MISSION_REFUELLER_KILL = 19,
+    EF_MISSION_AIR_DEFENSE = 20,
+    EF_MISSION_CAPTURE_BASE = 21,
+    EF_MISSION_CARRIER = 22,
+    EF_MISSION_SEA_KILL = 23,
+    EF_MISSION_LAND_KILL = 24,
+    EF_MISSION_FERRY = 25,
+    EF_MISSION_SCRAMBLE = 26,
+    EF_MISSION_ANTI_PLAYER_AA = 27,
+    EF_MISSION_ANTI_PLAYER_SA = 28,
+    EF_MISSION_ANTI_PLAYER_SAS = 29
+};
+
 /* What a flight does at a waypoint of the mission plan. The names are those
  * of the campaign files (table at 0x132c2c). */
 enum {
@@ -82,8 +117,8 @@ EF_STATIC_ASSERT(mission_target_x_off, offsetof(ef_mission_target, x) == 7);
 EF_STATIC_ASSERT(mission_target_heading_off, offsetof(ef_mission_target, heading) == 0x11);
 EF_STATIC_ASSERT(mission_target_size, sizeof(ef_mission_target) == 21);
 
-/* A flight of a planned mission. The missions keep an array of them at
- * +0x13; the campaign map shows the one at g_current_map_record. */
+/* A flight of a planned mission. The missions keep an array of
+ * them; the campaign map shows the one at g_current_map_record. */
 typedef struct EF_PACKED ef_mission_flight {
     uint8_t type;                    /* aircraft, vehicle or ship */
     uint8_t count;                   /* +1, number of them */
@@ -126,12 +161,47 @@ EF_STATIC_ASSERT(mission_flight_attack_route_off, offsetof(ef_mission_flight, at
 EF_STATIC_ASSERT(mission_flight_unit_numbers_off, offsetof(ef_mission_flight, unit_numbers) == 0x78);
 EF_STATIC_ASSERT(mission_flight_size, sizeof(ef_mission_flight) == 0x7c);
 
-/* The flight at guest address ADDRESS, flight INDEX of the mission MISSION,
+/* What the flights of a mission are; the first word after MISSION in the
+ * campaign files. */
+enum {
+    EF_MISSION_KIND_PLANE = 0,
+    EF_MISSION_KIND_SHIP = 1,
+    EF_MISSION_KIND_GROUND = 2       /* GBASED */
+};
+
+/* A mission of the campaign, 27 bytes. They form the list g_campaign_groups;
+ * other code calls them groups. */
+typedef struct EF_PACKED ef_mission {
+    ef_addr32 previous;
+    ef_addr32 next;                  /* +4 */
+    uint8_t reserved_8;
+    uint8_t kind;                    /* +9, EF_MISSION_KIND_... */
+    uint8_t type;                    /* +0xa, EF_MISSION_... */
+    uint8_t side;                    /* +0xb, NATO, RUSSIAN ... */
+    uint8_t status;                  /* +0xc, OK, DEAD ... */
+    uint8_t reserved_d;
+    int16_t base;                    /* +0xe, index of the air base or -1 */
+    int16_t number;                  /* +0x10, index in the list */
+    uint8_t flight_count;            /* +0x12 */
+    ef_addr32 flights;               /* +0x13, array of ef_mission_flight */
+    uint16_t has_awacs;              /* +0x17, an AWACS patrol is on the list */
+    uint16_t has_jstars;             /* +0x19, a JSTARS patrol is on the list */
+} ef_mission;
+
+EF_STATIC_ASSERT(mission_kind_off, offsetof(ef_mission, kind) == 9);
+EF_STATIC_ASSERT(mission_base_off, offsetof(ef_mission, base) == 0xe);
+EF_STATIC_ASSERT(mission_number_off, offsetof(ef_mission, number) == 0x10);
+EF_STATIC_ASSERT(mission_flights_off, offsetof(ef_mission, flights) == 0x13);
+EF_STATIC_ASSERT(mission_has_awacs_off, offsetof(ef_mission, has_awacs) == 0x17);
+EF_STATIC_ASSERT(mission_size, sizeof(ef_mission) == 0x1b);
+
+/* The mission or flight at guest address ADDRESS, flight INDEX of the mission MISSION,
  * and waypoint and target INDEX of FLIGHT (a pointer). */
+#define EF_MISSION(address) ((ef_mission *)ef_guest_memory_ptr(address))
 #define EF_MISSION_FLIGHT_AT(address) \
     ((ef_mission_flight *)ef_guest_memory_ptr(address))
 #define EF_MISSION_FLIGHT(mission, index) \
-    (EF_MISSION_FLIGHT_AT(EF_U32((mission) + 0x13u)) + (index))
+    (EF_MISSION_FLIGHT_AT(EF_MISSION(mission)->flights) + (index))
 #define EF_MISSION_WAYPOINT(flight, index) \
     ((ef_mission_waypoint *)ef_guest_memory_ptr((flight)->waypoints) + (index))
 #define EF_MISSION_TARGET(flight, index) \

@@ -268,7 +268,7 @@ void refresh_slot_list_69d10(void)
 
 	if (mode != 3u) {
 		i = 0;
-		for (p = g_group_list_head; p != 0u; p = EF_U32(p + 4u), i++) {
+		for (p = g_group_list_head; p != 0u; p = EF_MISSION(p)->next, i++) {
 			hi_players = g_dialog_active_index_count;
 			if (!(mode == 1u || i == 0u || (hi_players > 4 && i == 1u)))
 				continue;
@@ -286,7 +286,7 @@ void refresh_slot_list_69d10(void)
 	i = 0;
 	p = g_group_list_head;
 	while (p != 0u && (int32_t)i < g_player_mission_group) {
-		p = EF_U32(p + 4u);
+		p = EF_MISSION(p)->next;
 		i++;
 	}
 	if (p == 0u)

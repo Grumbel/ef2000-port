@@ -277,8 +277,8 @@ uint16_t process_group_nodes_c0624(uint16_t value, uint8_t type, uint8_t group, 
     uint8_t sel = 0;
 
     while (node != 0u) {
-        if ((uint16_t)group_flag_negative_cc1ac(group, EF_U8(node + 0xbu), head) != 0u &&
-            EF_U8(node + 0xau) == type) {
+        if ((uint16_t)group_flag_negative_cc1ac(group, EF_MISSION(node)->side, head) != 0u &&
+            EF_MISSION(node)->type == type) {
             const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
             int32_t a = (int32_t)flight->start.x;
             int32_t b = (int32_t)flight->start.y;
@@ -304,7 +304,7 @@ uint16_t process_group_nodes_c0624(uint16_t value, uint8_t type, uint8_t group, 
                 }
             }
         }
-        node = EF_U32(node + 4u);
+        node = EF_MISSION(node)->next;
     }
     return value;
 }

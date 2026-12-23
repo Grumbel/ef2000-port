@@ -17,13 +17,6 @@
 #define ROUTE_ALLOC_MESSAGE  0x0018e9bcu /* "Unable to alloc [%d] for AWACS wproute" */
 #define ROUTE_POINTS         8
 
-/* Group: byte +0xa kind, word +0x10, byte +0x12 flight count, dword +0x13 flights. */
-#define GROUP_KIND           0x0au
-#define GROUP_WORD_10        0x10u
-#define GROUP_COUNT          0x12u
-#define GROUP_KIND_THEATRE_A 0x0fu
-#define GROUP_KIND_THEATRE_B 0x10u
-#define GROUP_KIND_THEATRE_C 0x11u
 /* Station: word +9 area, byte +0xb variant, position +0x11 (ef_mission_position), word +0x48 rate. */
 #define STATION_AREA         0x09u
 #define STATION_VARIANT      0x0bu
@@ -70,7 +63,7 @@ static void set_orbit(double *x, double *y, double *time, double ox, double oy, 
 }
 
 /* Pick the orbit centre (X, Y) and start time for GROUP over STATION by
-   theatre, station variant or area and aircraft TYPE.  Unknown
+   mission type, station variant or area and aircraft TYPE.  Unknown
    combinations leave the values unset (the original reads stale stack). */
 static void pick_orbit(ef_addr32 group, ef_addr32 station, uint16_t type, double *x, double *y, double *time)
 {
@@ -78,8 +71,8 @@ static void pick_orbit(ef_addr32 group, ef_addr32 station, uint16_t type, double
 	uint8_t variant;
 	uint16_t area;
 
-	switch (EF_U8(group + GROUP_KIND)) {
-	case GROUP_KIND_THEATRE_A:
+	switch (EF_MISSION(group)->type) {
+	case EF_MISSION_AWACS_PATROL:
 		variant = EF_U8(station + STATION_VARIANT);
 		if (variant == 0 || variant == 2 || variant == 5) {
 			if (type == 0)
@@ -99,14 +92,14 @@ static void pick_orbit(ef_addr32 group, ef_addr32 station, uint16_t type, double
 				set_orbit(x, y, time, 376.0, 78.0, 105);
 		}
 		break;
-	case GROUP_KIND_THEATRE_B:
+	case EF_MISSION_REFUELLER_PATROL:
 		area = EF_U16(station + STATION_AREA);
 		if (area < 28) {
 			o = &area_orbits[area][random_coin()];
 			set_orbit(x, y, time, (double)o->x, (double)o->y, 265);
 		}
 		break;
-	case GROUP_KIND_THEATRE_C:
+	case EF_MISSION_JSTARS_PATROL:
 		if (EF_U8(station + STATION_VARIANT) == 0)
 			set_orbit(x, y, time, 76.0, 54.0, 145);
 		break;
@@ -135,7 +128,7 @@ void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type,
 	pick_orbit(group, station, type, &orbit_x, &orbit_y, &orbit_time);
 	cruise = random_coin() ? 250 : 200;
 
-	for (i = 0; i < (int16_t)EF_U8(group + GROUP_COUNT); i++) {
+	for (i = 0; i < EF_MISSION(group)->flight_count; i++) {
 		flight = EF_MISSION_FLIGHT(group, i);
 		flight->waypoints = guest_fn_cc6c0_3(ROUTE_ALLOC_SIZE, ROUTE_ALLOC_MESSAGE, ROUTE_ALLOC_SIZE);
 
@@ -152,14 +145,14 @@ void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type,
 		flight->waypoint_count = ROUTE_POINTS;
 		flight->last_waypoint = 0;
 		flight->attack_route = 0;
-		init_slot_record_b5640(ef_guest_address(flight), station, (uint32_t)(int32_t)start, 1, EF_U8(group + GROUP_COUNT));
+		init_slot_record_b5640(ef_guest_address(flight), station, (uint32_t)(int32_t)start, 1, EF_MISSION(group)->flight_count);
 
 		rate = (int16_t)divisor_for_rate(EF_S16(station + STATION_RATE));
 		run = (int32_t)truncate_9d72c(460.0 / (double)rate);
 		points = flight->waypoint_count;
 		last = EF_MISSION_WAYPOINT(flight, points - 1);
 		last->slot = (int16_t)find_free_slot_run_b58a8(station,
-			(int16_t)(EF_MISSION_WAYPOINT(flight, 0)->slot + run), EF_U8(group + GROUP_COUNT));
+			(int16_t)(EF_MISSION_WAYPOINT(flight, 0)->slot + run), EF_MISSION(group)->flight_count);
 
 		/* The last point's time: the slot times the rate, in hours and minutes past the route clock. */
 		last = EF_MISSION_WAYPOINT(flight, flight->waypoint_count - 1);
@@ -186,10 +179,10 @@ void build_awacs_routes_b69e4(ef_addr32 group, ef_addr32 station, uint16_t type,
 		before->minute = (int16_t)(value % 60);
 		before->second = 0;
 
-		set_table_entry_b4e74(EF_MISSION_WAYPOINT(flight, 0)->slot, EF_U8(group + GROUP_KIND), 1,
-			(uint16_t)i, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
+		set_table_entry_b4e74(EF_MISSION_WAYPOINT(flight, 0)->slot, EF_MISSION(group)->type, 1,
+			(uint16_t)i, (uint32_t)(int32_t)EF_MISSION(group)->number, station);
 		set_table_entry_b4e74(EF_MISSION_WAYPOINT(flight, 7)->slot,
-			EF_U8(group + GROUP_KIND), 2, (uint16_t)i, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
+			EF_MISSION(group)->type, 2, (uint16_t)i, (uint32_t)(int32_t)EF_MISSION(group)->number, station);
 	}
 }
 
@@ -309,17 +302,17 @@ void build_cap_route_b5fe8(ef_addr32 group, ef_addr32 station, int32_t start_slo
 	flight->waypoint_count = ROUTE_POINTS;
 	flight->last_waypoint = 0u;
 	flight->attack_route = 0u;
-	flight_count = EF_U8(group + GROUP_COUNT);
+	flight_count = EF_MISSION(group)->flight_count;
 	guest_fn_b5640(ef_guest_address(flight), station, (uint32_t)(int32_t)(int16_t)start_slot, 1u,
 		flight_count);
 	rate = (int16_t)divisor_for_rate(EF_S16(station + STATION_RATE));
-	stamp_cap_recovery(flight, station, rate, EF_U8(group + GROUP_COUNT));
+	stamp_cap_recovery(flight, station, rate, EF_MISSION(group)->flight_count);
 
 	set_table_entry_b4e74(EF_MISSION_WAYPOINT(flight, 0)->slot,
-		EF_U8(group + GROUP_KIND), 1, 0, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
+		EF_MISSION(group)->type, 1, 0, (uint32_t)(int32_t)EF_MISSION(group)->number, station);
 	flight = EF_MISSION_FLIGHT(group, 0);
 	set_table_entry_b4e74(EF_MISSION_WAYPOINT(flight, 7)->slot,
-		EF_U8(group + GROUP_KIND), 2, 0, (uint32_t)(int32_t)EF_S16(group + GROUP_WORD_10), station);
+		EF_MISSION(group)->type, 2, 0, (uint32_t)(int32_t)EF_MISSION(group)->number, station);
 }
 
 /* 0x85b70, 63 bytes. Forget the AWACS and JSTARS aircraft of the three sides

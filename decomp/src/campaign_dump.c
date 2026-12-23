@@ -28,7 +28,7 @@ void dump_selected_group_a3dc(void)
     waypoint = EF_MISSION_WAYPOINT(picked, 0);
     guest_fn_bc400(stream, 0x00180690u, (int32_t)waypoint->hour, (int32_t)waypoint->minute,
                    (int32_t)waypoint->second);
-    guest_fn_bc400(stream, 0x001806acu, EF_U32(0x00132ee4u + (uint32_t)EF_U8(node + 0xau) * 4u));
+    guest_fn_bc400(stream, 0x001806acu, EF_U32(0x00132ee4u + (uint32_t)EF_MISSION(node)->type * 4u));
     guest_fn_bc400(stream, 0x001806b8u, (uint32_t)g_player_mission_flight + 1u);
     picked = EF_MISSION_FLIGHT(node, member);
     if (picked->targets != 0u)
@@ -48,7 +48,7 @@ void dump_selected_group_a3dc(void)
     guest_fn_bc400(stream, 0x00180708u);
     guest_fn_bc400(stream, found != 0u ? 0x00180714u : 0x0018071cu);
     guest_fn_bc400(stream, 0x00180720u);
-    guest_fn_bc400(stream, EF_U16(node + 0x17u) != 0u ? 0x00180714u : 0x0018071cu);
+    guest_fn_bc400(stream, EF_MISSION(node)->has_awacs != 0u ? 0x00180714u : 0x0018071cu);
     guest_fn_bc421_w(stream);
 }
 
@@ -210,15 +210,15 @@ void dump_area_list_b31f0(ef_addr32 list_holder, uint32_t handle)
     ef_addr32 node;
     int16_t count = 0;
 
-    for (node = EF_U32(list_holder); node != 0; node = EF_U32(node + 4u)) {
-        if (EF_U8(node + 0xau) == 0x14
-            && (uint16_t)pair_matches_cc81c(EF_U8(node + 9u), EF_MISSION_FLIGHT(node, 0)->type) != 0)
+    for (node = EF_U32(list_holder); node != 0; node = EF_MISSION(node)->next) {
+        if (EF_MISSION(node)->type == EF_MISSION_AIR_DEFENSE
+            && (uint16_t)pair_matches_cc81c(EF_MISSION(node)->kind, EF_MISSION_FLIGHT(node, 0)->type) != 0)
             count++;
     }
     print_to_handle_b1bb0(handle, 0x0018e5b0u, (int32_t)count);
-    for (node = EF_U32(list_holder); node != 0; node = EF_U32(node + 4u)) {
-        if (EF_U8(node + 0xau) == 0x14
-            && (uint16_t)pair_matches_cc81c(EF_U8(node + 9u), EF_MISSION_FLIGHT(node, 0)->type) != 0) {
+    for (node = EF_U32(list_holder); node != 0; node = EF_MISSION(node)->next) {
+        if (EF_MISSION(node)->type == EF_MISSION_AIR_DEFENSE
+            && (uint16_t)pair_matches_cc81c(EF_MISSION(node)->kind, EF_MISSION_FLIGHT(node, 0)->type) != 0) {
             const ef_mission_waypoint *centre = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(node, 0), 0);
             int32_t x = (int32_t)centre->x;
             int32_t y = (int32_t)centre->y;

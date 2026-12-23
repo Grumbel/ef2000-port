@@ -16,7 +16,7 @@ void init_intercept_flights(ef_addr32 obj, ef_addr32 tmpl)
 {
     int16_t i;
 
-    for (i = 0; i < (int16_t)EF_U8(obj + 0x12u); i++) {
+    for (i = 0; i < EF_MISSION(obj)->flight_count; i++) {
         ef_mission_waypoint *waypoint;
 
         EF_MISSION_FLIGHT(obj, i)->waypoint_count = 1;
@@ -62,7 +62,7 @@ void init_intercept_flights(ef_addr32 obj, ef_addr32 tmpl)
  * leading fields back out of the buffer. */
 void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint32_t cxin, uint32_t arg)
 {
-#define BASE() EF_U32(obj + 0x13u)
+#define BASE() EF_MISSION(obj)->flights
 	uint32_t node, arr, pa, pb;
 	int32_t ra, rb, r1, r2;
 	uint16_t w20, j;
@@ -77,7 +77,7 @@ void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint
 	pa = (uint32_t)(r1 * 6) + EF_U32(arr + (uint32_t)(ra * 10) + 6u);
 	pb = (uint32_t)(r2 * 6) + EF_U32(arr + (uint32_t)(rb * 10) + 6u);
 	w20 = (uint16_t)(EF_U16(pa) + EF_U16(pb) + 4u);
-	for (j = 0; (int32_t)EF_U8(obj + 0x12u) > (int16_t)j; j++) {
+	for (j = 0; EF_MISSION(obj)->flight_count > (int16_t)j; j++) {
 		uint32_t rec = (uint32_t)((int32_t)(int16_t)j * 0x7c);
 		int32_t w;
 		uint32_t e1, e2;
@@ -94,17 +94,17 @@ void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint
 		e2 = EF_U32(EF_U32(node + 0x20u) + (uint32_t)(ra * 10) + 6u) + (uint32_t)(r1 * 6);
 		guest_fn_b8cf8_x(BASE() + rec, e2, e1, EF_U32(ebxin + 0x11u),
 				 EF_U32(ebxin + 0x15u), (uint32_t)(((int32_t)EF_U32(ebxin + 0x1bu)) >> 16),
-				 (uint32_t)(((int32_t)EF_U32(ebxin + 0x1du)) >> 16), 0u, EF_U8(obj + 9u), 0u);
-		init_slot_record_b5640(BASE() + rec, edxin, (uint32_t)(int32_t)(int16_t)cxin, 0x10u, EF_U8(obj + 0x12u));
+				 (uint32_t)(((int32_t)EF_U32(ebxin + 0x1du)) >> 16), 0u, EF_MISSION(obj)->kind, 0u);
+		init_slot_record_b5640(BASE() + rec, edxin, (uint32_t)(int32_t)(int16_t)cxin, 0x10u, EF_MISSION(obj)->flight_count);
 		guest_fn_b52bc_x(BASE() + rec, (uint32_t)(int32_t)(int16_t)(EF_U8(BASE() + rec + 2u) == 9u ? 0x19 : 0x23), 0u);
-		guest_fn_b5800(BASE() + rec, edxin, EF_U8(obj + 0x12u));
+		guest_fn_b5800(BASE() + rec, edxin, EF_MISSION(obj)->flight_count);
 		guest_fn_b570c(BASE() + rec, edxin, 2u);
-		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), 0)->slot, EF_U8(obj + 0xau), 0x10u, (uint16_t)(int32_t)(int16_t)j,
-			       (uint32_t)(((int32_t)EF_U32(obj + 0xeu)) >> 16), edxin);
+		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), 0)->slot, EF_MISSION(obj)->type, 0x10u, (uint16_t)(int32_t)(int16_t)j,
+			       (uint32_t)EF_MISSION(obj)->number, edxin);
 		w = EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count;
-		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), w - 1)->slot, EF_U8(obj + 0xau), 2u,
+		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), w - 1)->slot, EF_MISSION(obj)->type, 2u,
 			       (uint16_t)(int32_t)(int16_t)j,
-			       (uint32_t)(((int32_t)EF_U32(obj + 0xeu)) >> 16), edxin);
+			       (uint32_t)EF_MISSION(obj)->number, edxin);
 		flight = EF_MISSION_FLIGHT_AT(BASE() + rec);
 		flight->start.x = EF_MISSION_WAYPOINT(flight, 0)->x;
 		flight->start.y = EF_MISSION_WAYPOINT(flight, 0)->y;
@@ -122,14 +122,14 @@ void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint
  * the leading fields are not copied back out of the buffer. */
 void build_path_slot_records_b9aa4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint32_t cxin, uint32_t arg)
 {
-#define BASE() EF_U32(obj + 0x13u)
+#define BASE() EF_MISSION(obj)->flights
 	uint32_t node;
 	uint16_t size, j;
 	node = guest_fn_b55f8(arg, edxin, ebxin, 0x49u);
 	if (node == 0u)
 		return;
 	size = (uint16_t)(EF_U16(EF_U32(EF_U32(node + 0x20u) + 6u)) * 2u + 3u);
-	for (j = 0; (int32_t)EF_U8(obj + 0x12u) > (int16_t)j; j++) {
+	for (j = 0; EF_MISSION(obj)->flight_count > (int16_t)j; j++) {
 		uint32_t rec = (uint32_t)((int32_t)(int16_t)j * 0x7c);
 		uint32_t path;
 		int32_t w = (int16_t)size;
@@ -138,17 +138,17 @@ void build_path_slot_records_b9aa4(uint32_t obj, uint32_t edxin, uint32_t ebxin,
 		EF_MISSION_FLIGHT_AT(BASE() + rec)->last_waypoint = 0;
 		EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoints = guest_fn_cc6c0_q((uint32_t)(w * 0x19), 0x0018eb14u, (uint32_t)(w * 0x19), (uint32_t)w);
 		path = EF_U32(EF_U32(node + 0x20u) + 6u);
-		guest_fn_b8cf8_x(BASE() + rec, path, path, 0u, 0u, 0u, 0u, 0u, EF_U8(obj + 9u), 0u);
-		init_slot_record_b5640(BASE() + rec, edxin, (uint32_t)(int32_t)(int16_t)cxin, 0x10u, EF_U8(obj + 0x12u));
+		guest_fn_b8cf8_x(BASE() + rec, path, path, 0u, 0u, 0u, 0u, 0u, EF_MISSION(obj)->kind, 0u);
+		init_slot_record_b5640(BASE() + rec, edxin, (uint32_t)(int32_t)(int16_t)cxin, 0x10u, EF_MISSION(obj)->flight_count);
 		guest_fn_b52bc_x(BASE() + rec, (uint32_t)(int32_t)(int16_t)(EF_U8(BASE() + rec + 2u) == 9u ? 0x19 : 0x23), 0u);
-		guest_fn_b5800(BASE() + rec, edxin, EF_U8(obj + 0x12u));
+		guest_fn_b5800(BASE() + rec, edxin, EF_MISSION(obj)->flight_count);
 		guest_fn_b570c(BASE() + rec, edxin, 2u);
-		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), 0)->slot, EF_U8(obj + 0xau), 0x10u, (uint16_t)(int32_t)(int16_t)j,
-			       (uint32_t)(((int32_t)EF_U32(obj + 0xeu)) >> 16), edxin);
+		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), 0)->slot, EF_MISSION(obj)->type, 0x10u, (uint16_t)(int32_t)(int16_t)j,
+			       (uint32_t)EF_MISSION(obj)->number, edxin);
 		w = EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count;
-		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), w - 1)->slot, EF_U8(obj + 0xau), 2u,
+		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), w - 1)->slot, EF_MISSION(obj)->type, 2u,
 			       (uint16_t)(int32_t)(int16_t)j,
-			       (uint32_t)(((int32_t)EF_U32(obj + 0xeu)) >> 16), edxin);
+			       (uint32_t)EF_MISSION(obj)->number, edxin);
 	}
 #undef BASE
 }
@@ -199,10 +199,6 @@ ef_addr32 build_object_records_b9c68(uint8_t mode, uint8_t slot, uint8_t flag)
     return buf;
 }
 
-/* Group records built by 0xc1438: a 0x1b-byte header with COUNT (+0x12)
- * 0x7c-byte slot entries at the pointer +0x13. */
-#define GROUP_COUNT(g)       EF_U8((g) + 0x12u)
-#define GROUP_ENTRY(g, i)    EF_MISSION_FLIGHT(g, i)
 #define GROUP_SLOT_KIND      0x001a57c5u /* bytes per slot */
 #define GROUP_SLOT_COUNT     0x001a5536u /* bytes per slot */
 #define GROUP_SLOT_TYPE      0x001a57b1u /* bytes per slot */
@@ -225,7 +221,7 @@ static void copy_bytes_c1438(ef_addr32 dst, ef_addr32 src, uint32_t count)
 uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 collect_list,
                                   ef_addr32 nearest_list, uint32_t mask, uint32_t id)
 {
-    ef_addr32 group = guest_fn_cc6c0_x(0x1bu, 0x0018ed58u);
+    ef_addr32 group = guest_fn_cc6c0_x((uint32_t)sizeof(ef_mission), 0x0018ed58u);
     ef_mission_flight *entry;
     ef_addr32 sel;
     ef_addr32 target;
@@ -235,20 +231,20 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
     int16_t j;
 
     g_campaign_launch_group = group;
-    EF_U8(group + 0x09u) = 0;
-    EF_U8(group + 0x0au) = (uint8_t)g_target_type;
-    EF_U8(group + 0x0bu) = 0;
-    EF_U8(group + 0x0cu) = 0;
-    EF_U8(group + 0x0du) = 0;
-    EF_U16(group + 0x0eu) = EF_U16(g_planner_airbase + 0x09u);
-    EF_U16(group + 0x10u) = (uint16_t)id;
-    EF_U16(group + 0x17u) = (uint16_t)list_has_matching_node(list, 0, 0x0fu);
-    EF_U16(group + 0x19u) = (uint16_t)list_has_matching_node(list, 0, 0x11u);
-    GROUP_COUNT(group) = g_campaign_launch_group_count;
-    EF_U32(group + 0x13u) = guest_fn_cc6c0_x((uint32_t)GROUP_COUNT(group) * 0x7cu, 0x0018ed6cu);
+    EF_MISSION(group)->kind = EF_MISSION_KIND_PLANE;
+    EF_MISSION(group)->type = (uint8_t)g_target_type;
+    EF_MISSION(group)->side = 0;
+    EF_MISSION(group)->status = 0;
+    EF_MISSION(group)->reserved_d = 0;
+    EF_MISSION(group)->base = EF_U16(g_planner_airbase + 0x09u);
+    EF_MISSION(group)->number = (uint16_t)id;
+    EF_MISSION(group)->has_awacs = (uint16_t)list_has_matching_node(list, 0, EF_MISSION_AWACS_PATROL);
+    EF_MISSION(group)->has_jstars = (uint16_t)list_has_matching_node(list, 0, EF_MISSION_JSTARS_PATROL);
+    EF_MISSION(group)->flight_count = g_campaign_launch_group_count;
+    EF_MISSION(group)->flights = guest_fn_cc6c0_x((uint32_t)EF_MISSION(group)->flight_count * (uint32_t)sizeof(ef_mission_flight), 0x0018ed6cu);
 
-    for (i = 0; i < (int16_t)GROUP_COUNT(group); ++i) {
-        entry = GROUP_ENTRY(group, i);
+    for (i = 0; i < EF_MISSION(group)->flight_count; ++i) {
+        entry = EF_MISSION_FLIGHT(group, i);
         type = EF_U8(GROUP_SLOT_TYPE + i);
         entry->type = EF_U8(GROUP_SLOT_KIND + i);
         entry->count = EF_U8(GROUP_SLOT_COUNT + i);
@@ -270,28 +266,28 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
         fill_slots_from_nearest_b686c(group, g_planner_airbase, nearest_list, mask);
 
         sel = g_assignment_selected_record;
-        entry = GROUP_ENTRY(group, i);
+        entry = EF_MISSION_FLIGHT(group, i);
         type = EF_U8(GROUP_SLOT_TYPE + i);
         cls = 4;
         if (sel != 0u) {
             switch (type) {
             case 0:
                 entry->area_name = strdup_fc354(EF_U32(sel + 0x0cu));
-                entry = GROUP_ENTRY(group, i);
+                entry = EF_MISSION_FLIGHT(group, i);
                 entry->targets = 0;
                 entry->attack_route = 0;
                 break;
             case 1:
                 entry->area_kind = EF_U8(sel + 0x0bu);
                 entry->area_name = strdup_fc354(EF_U32(sel + 0x0cu));
-                entry = GROUP_ENTRY(group, i);
+                entry = EF_MISSION_FLIGHT(group, i);
                 copy_bytes_c1438(ef_guest_address(&entry->area), g_assignment_selected_record + 0x16u, 18u);
                 entry->targets = 0;
                 entry->attack_route = 0;
                 entry->target_family = 2;
                 sel = g_assignment_selected_record;
                 target = find_target_be438(EF_U32(sel + 0x16u), EF_U32(sel + 0x1au), list);
-                entry = GROUP_ENTRY(group, i);
+                entry = EF_MISSION_FLIGHT(group, i);
                 entry->target_mission = target != 0u ? EF_U16(target + 0x10u) : 0u;
                 entry->target_flight = 0;
                 cls = 6;
@@ -299,12 +295,12 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
             case 2:
                 entry->area_kind = EF_U8(sel + 0x0bu);
                 entry->area_name = strdup_fc354(EF_U32(sel + 0x0cu));
-                entry = GROUP_ENTRY(group, i);
+                entry = EF_MISSION_FLIGHT(group, i);
                 copy_bytes_c1438(ef_guest_address(&entry->area), g_assignment_selected_record + 0x16u, 18u);
                 entry->targets = guest_fn_cc6c0_z((uint32_t)entry->count * 0x15u, 0x0018ed80u,
                                                          entry->count);
                 for (j = 0;; ++j) {
-                    entry = GROUP_ENTRY(group, i);
+                    entry = EF_MISSION_FLIGHT(group, i);
                     if (j >= (int16_t)entry->count)
                         break;
                     copy_bytes_c1438(ef_guest_address(EF_MISSION_TARGET(entry, j)),
@@ -329,20 +325,20 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
                 cls = 5;
         }
 
-        entry = GROUP_ENTRY(group, i);
+        entry = EF_MISSION_FLIGHT(group, i);
         init_event_record_bb324(ef_guest_address(entry->pylons), entry->type, cls);
-        entry = GROUP_ENTRY(group, i);
+        entry = EF_MISSION_FLIGHT(group, i);
         entry->reserved_72 = entry->count;
         if (entry->role != 0u
             && (g_assignment_selected_record != 0u || entry->role == 0x0bu))
             classify_object_b4ee0(ef_guest_address(entry));
-        collect_list_entries_c193c(ef_guest_address(GROUP_ENTRY(group, i)), collect_list,
+        collect_list_entries_c193c(ef_guest_address(EF_MISSION_FLIGHT(group, i)), collect_list,
                                    EF_U32(g_planner_airbase + 0x11u),
                                    EF_U32(g_planner_airbase + 0x15u));
     }
     list_insert_head(group, list, tail);
     g_player_mission_flight = EF_U8(0x001a57a1u);
-    g_player_mission_group = EF_U16(group + 0x10u);
+    g_player_mission_group = (uint16_t)EF_MISSION(group)->number;
     g_player_mission_target = EF_U8(0x001a5791u);
     return id + 1u;
 }

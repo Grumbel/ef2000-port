@@ -19,7 +19,7 @@ void collect_group_nodes_be7e4(ef_addr32 ctx, ef_addr32 headPtr, uint32_t value,
 {
     int16_t j;
 
-    for (j = 0; (int16_t)EF_U8(ctx + 0x12u) > j; j++) {
+    for (j = 0; EF_MISSION(ctx)->flight_count > j; j++) {
         ef_mission_flight *group = EF_MISSION_FLIGHT(ctx, j);
         uint32_t m = group->count;
         ef_addr32 node, table, ids;
@@ -40,19 +40,19 @@ void collect_group_nodes_be7e4(ef_addr32 ctx, ef_addr32 headPtr, uint32_t value,
             if (EF_U8(node + 0xbu) == 0u) {
                 owner = EF_U32(node + 0x4du);
                 if (EF_U8(owner + 9u) < limit) {
-                    if (EF_U8(ctx + 0xau) == 2u) {
+                    if (EF_MISSION(ctx)->type == EF_MISSION_CAP) {
                         if (EF_U16(node + 0x19u) == (uint16_t)value && EF_U16(node + 0x21u) == 0u)
                             match = 1u;
-                    } else if (EF_U16(node + 0x19u) == EF_U16(ctx + 0x10u) &&
+                    } else if (EF_U16(node + 0x19u) == (uint16_t)EF_MISSION(ctx)->number &&
                                (uint16_t)j == EF_U16(node + 0x21u)) {
                         match = 1u;
-                    } else if (EF_U16(node + 0x1bu) == EF_U16(ctx + 0x10u) &&
+                    } else if (EF_U16(node + 0x1bu) == (uint16_t)EF_MISSION(ctx)->number &&
                                (uint16_t)j == EF_U16(node + 0x23u)) {
                         match = 1u;
-                    } else if (EF_U16(node + 0x1du) == EF_U16(ctx + 0x10u) &&
+                    } else if (EF_U16(node + 0x1du) == (uint16_t)EF_MISSION(ctx)->number &&
                                (uint16_t)j == EF_U16(node + 0x25u)) {
                         match = 1u;
-                    } else if (EF_U16(node + 0x1fu) == EF_U16(ctx + 0x10u) &&
+                    } else if (EF_U16(node + 0x1fu) == (uint16_t)EF_MISSION(ctx)->number &&
                                (uint16_t)j == EF_U16(node + 0x27u)) {
                         match = 1u;
                     }
@@ -181,17 +181,17 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
         node = EF_U32(node + 4u);
     }
 
-    req = guest_fn_cc6c0_z(0x1bu, 0x0018f484u, 0x1bu);
-    EF_U8(req + 9u) = 2u;
-    EF_U8(req + 0xau) = 0x14u;
-    EF_U8(req + 0xcu) = 0u;
-    EF_U16(req + 0xeu) = 0xffffu;
-    EF_U8(req + 0x12u) = 1u;
-    EF_U16(req + 0x17u) = 0u;
-    EF_U16(req + 0x19u) = 0u;
-    EF_U8(req + 0xbu) = EF_U8(owner + 9u);
-    EF_U16(req + 0x10u) = (uint16_t)a;
-    EF_U32(req + 0x13u) = guest_fn_cc6c0_z(0x7cu, 0x0018f4c0u, 0x7cu);
+    req = guest_fn_cc6c0_z((uint32_t)sizeof(ef_mission), 0x0018f484u, (uint32_t)sizeof(ef_mission));
+    EF_MISSION(req)->kind = EF_MISSION_KIND_GROUND;
+    EF_MISSION(req)->type = EF_MISSION_AIR_DEFENSE;
+    EF_MISSION(req)->status = 0u;
+    EF_MISSION(req)->base = -1;
+    EF_MISSION(req)->flight_count = 1u;
+    EF_MISSION(req)->has_awacs = 0u;
+    EF_MISSION(req)->has_jstars = 0u;
+    EF_MISSION(req)->side = EF_U8(owner + 9u);
+    EF_MISSION(req)->number = (uint16_t)a;
+    EF_MISSION(req)->flights = guest_fn_cc6c0_z(0x7cu, 0x0018f4c0u, 0x7cu);
     flight = EF_MISSION_FLIGHT(req, 0);
     flight->type = b;
     flight->count = count;

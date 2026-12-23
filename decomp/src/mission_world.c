@@ -22,7 +22,6 @@
 #define REC_KIND 0xcu                /* byte, 0x31 = base */
 #define REC_DATA 0xdu                /* dword */
 #define REC_Y 0x11u                  /* word */
-#define REC_SIZE 0x12u               /* byte */
 #define REC_X 0x15u                  /* word */
 
 #define BASE_KIND 0x31u
@@ -174,11 +173,11 @@ void setup_mission_world_49228(void)
 	for (i = 0; i < EF_S16(GROUP_COUNT); ++i) {
 		if (rec == 0)
 			continue;
-		if (EF_U8(rec + REC_OWNER) == 0)
-			own_size += EF_U8(rec + REC_SIZE);
+		if (EF_MISSION(rec)->kind == EF_MISSION_KIND_PLANE)
+			own_size += EF_MISSION(rec)->flight_count;
 		else
-			other_size += EF_U8(rec + REC_SIZE);
-		rec = EF_U32(rec + REC_NEXT);
+			other_size += EF_MISSION(rec)->flight_count;
+		rec = EF_MISSION(rec)->next;
 	}
 	alloc_unit_table_2aef8(own_size);
 	alloc_record_table_372d4(other_size);
@@ -222,19 +221,19 @@ void setup_mission_world_49228(void)
 			show_progress(2, i);
 		if (rec == 0)
 			continue;
-		if (EF_U8(rec + REC_OWNER) == 0)
+		if (EF_MISSION(rec)->kind == EF_MISSION_KIND_PLANE)
 			spawn_group_flights_4a210(rec, (int16_t)i);
 		else
 			spawn_record_flights_4aa4c(rec);
-		rec = EF_U32(rec + REC_NEXT);
+		rec = EF_MISSION(rec)->next;
 	}
 	rec = groups;
 	for (i = 0; i < EF_S16(GROUP_COUNT); ++i) {
 		if (rec == 0)
 			continue;
-		if (EF_U8(rec + REC_OWNER) == 0)
+		if (EF_MISSION(rec)->kind == EF_MISSION_KIND_PLANE)
 			assign_group_slots_49fd4(rec);
-		rec = EF_U32(rec + REC_NEXT);
+		rec = EF_MISSION(rec)->next;
 	}
 
 	g_mission_hour = (uint16_t)header1;

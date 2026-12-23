@@ -6,12 +6,6 @@
 #include "ef_mem.h"
 
 /* Group record (0x49228's group list). */
-#define GROUP_MISSION_TYPE 0x0au     /* byte */
-#define GROUP_SIDE_KIND 0x0bu        /* byte */
-#define GROUP_TAG 0x0eu              /* byte */
-#define GROUP_MISSION 0x10u          /* word, mission number */
-#define GROUP_FLIGHT_COUNT 0x12u     /* byte */
-#define GROUP_FLIGHTS 0x13u          /* dword, array of ef_mission_flight */
 
 #define TARGET_ENTRY_SIZE 6u
 #define TARGET_ENTRIES 0x18u         /* in the allocated target block */
@@ -42,27 +36,39 @@ static uint8_t group_side_class(uint8_t kind)
 static uint8_t group_mission_class(uint8_t type)
 {
 	switch (type) {
-	case 0: case 13: case 14: case 25:
+	case EF_MISSION_NONE:
+	case EF_MISSION_LAND_SUPPLY:
+	case EF_MISSION_SEA_SUPPLY:
+	case EF_MISSION_FERRY:
 		return 3;
-	case 1:
+	case EF_MISSION_INTC:
 		return g_frontend_connection_mode == 3 ? 0xd : 0;
-	case 2: case 4: case 27:
+	case EF_MISSION_CAP:
+	case EF_MISSION_RESCAP:
+	case EF_MISSION_ANTI_PLAYER_AA:
 		return 0;
-	case 3:
+	case EF_MISSION_CAS:
 		return 6;
-	case 5: case 18: case 19:
+	case EF_MISSION_AWACS_KILL:
+	case EF_MISSION_JSTARS_KILL:
+	case EF_MISSION_REFUELLER_KILL:
 		return 9;
-	case 6: case 7: case 10: case 21:
+	case EF_MISSION_AF_KILL:
+	case EF_MISSION_SEAD:
+	case EF_MISSION_INTERD:
+	case EF_MISSION_CAPTURE_BASE:
 		return 1;
-	case 9: case 11: case 12:
+	case EF_MISSION_NCONV_KILL:
+	case EF_MISSION_ANTI_ARMOUR:
+	case EF_MISSION_BATTLEFIELD_AIR_INTERD:
 		return 7;
-	case 15:
+	case EF_MISSION_AWACS_PATROL:
 		return 4;
-	case 16:
+	case EF_MISSION_REFUELLER_PATROL:
 		return 5;
-	case 17:
+	case EF_MISSION_JSTARS_PATROL:
 		return 8;
-	case 26:
+	case EF_MISSION_SCRAMBLE:
 		return 0xd;
 	default:
 		return 0xff;
@@ -128,10 +134,10 @@ static ef_addr32 flight_alloc_targets(ef_addr32 group, uint8_t index)
 	++g_target_allocations;
 	block = guest_callptr_eax_ret_x(g_allocation_callback, TARGET_BLOCK_SIZE);
 	if (block == 0)
-		guest_callptr5_x(g_gui_error_hook, 0x184900u, (uint32_t)(int32_t)EF_S16(group + GROUP_MISSION),
+		guest_callptr5_x(g_gui_error_hook, 0x184900u, (uint32_t)(int32_t)EF_MISSION(group)->number,
 			index, TARGET_BLOCK_SIZE, g_target_allocations);
-	if (EF_U32(group + GROUP_FLIGHTS) == 0)
-		guest_callptr3_x(g_gui_error_hook, 0x184938u, (uint32_t)(int32_t)EF_S16(group + GROUP_MISSION), index);
+	if (EF_MISSION(group)->flights == 0)
+		guest_callptr3_x(g_gui_error_hook, 0x184938u, (uint32_t)(int32_t)EF_MISSION(group)->number, index);
 	flight = EF_MISSION_FLIGHT(group, index);
 	EF_U16(block) = (uint16_t)flight->area.y;
 	EF_U32(block + 0xb5u) = 0x544486e0u;  /* 1.5707963268 */
@@ -175,19 +181,19 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 	uint8_t side_kind, side_class, mission_class = 0, waypoint_kind = 0;
 	uint8_t flight_kind, start_kind, index, i, v;
 
-	EF_U8(g_mission_groups + (int32_t)EF_S16(group + GROUP_MISSION) * 17) = 0;
-	side_kind = EF_U8(group + GROUP_SIDE_KIND);
+	EF_U8(g_mission_groups + (int32_t)EF_MISSION(group)->number * 17) = 0;
+	side_kind = EF_MISSION(group)->side;
 	if (g_frontend_connection_mode == 3) {
 		if ((uint16_t)group_flag_negative_cc1ac(0, side_kind, 0x137980u) != 0)
 			side_class = 0;
-		else if (guest_fn_cc1ec_x(0, EF_U8(group + GROUP_SIDE_KIND), 0x137980u) != 0)
+		else if (guest_fn_cc1ec_x(0, EF_MISSION(group)->side, 0x137980u) != 0)
 			side_class = 2;
 		else
 			side_class = 1;
 	} else
 		side_class = group_side_class(side_kind);
 
-	for (index = 0; index < EF_U8(group + GROUP_FLIGHT_COUNT); ++index) {
+	for (index = 0; index < EF_MISSION(group)->flight_count; ++index) {
 		flight = EF_MISSION_FLIGHT(group, index);
 		switch (flight->role) {
 		case 0:
@@ -200,11 +206,11 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 			mission_class = 0xc;
 			break;
 		default:
-			v = group_mission_class(EF_U8(group + GROUP_MISSION_TYPE));
+			v = group_mission_class(EF_MISSION(group)->type);
 			if (v != 0xff)
 				mission_class = v;
 			else
-				guest_callptr3_x(g_gui_error_hook, 0x1848c0u, EF_U8(group + GROUP_MISSION_TYPE),
+				guest_callptr3_x(g_gui_error_hook, 0x1848c0u, EF_MISSION(group)->type,
 					(uint32_t)(int32_t)index_arg);
 			break;
 		}
@@ -222,13 +228,13 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 		flight_position(flight, pos);
 
 		unit = (int16_t)create_unit_2ab54(flight->count, side_class, side_kind, flight_kind,
-			start_kind, EF_U8(group + GROUP_TAG), mission_class, ef_guest_address(loadout), index, block,
+			start_kind, (uint8_t)EF_MISSION(group)->base, mission_class, ef_guest_address(loadout), index, block,
 			ef_guest_address(pos), (uint32_t)(int32_t)flight->target_mission,
 			(uint32_t)(int32_t)flight->target_flight, (uint8_t)flight->waypoint_count,
-			EF_U8(group + GROUP_SIDE_KIND), flight->pilots, flight->unit_numbers);
-		if (EF_U16(group + GROUP_MISSION) == (uint16_t)g_player_mission_group && index == g_player_mission_flight)
+			EF_MISSION(group)->side, flight->pilots, flight->unit_numbers);
+		if ((uint16_t)EF_MISSION(group)->number == (uint16_t)g_player_mission_group && index == g_player_mission_flight)
 			name_formation_units_8fcec(unit);
-		claim_slot_82168(unit, EF_S16(group + GROUP_MISSION), 0);
+		claim_slot_82168(unit, EF_MISSION(group)->number, 0);
 		EF_FLIGHT_GROUP(unit)->keep_schedule = 0;
 		if (unit != NO_UNIT) {
 			for (i = 0; (int16_t)i < flight->waypoint_count; ++i) {

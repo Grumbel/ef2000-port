@@ -195,9 +195,9 @@ void free_object_array_b17d4(ef_addr32 record)
     int16_t i;
     ef_addr32 array;
 
-    for (i = 0; i < (int16_t)EF_U8(record + 0x12u); i++)
+    for (i = 0; i < EF_MISSION(record)->flight_count; i++)
         free_object_b1740(ef_guest_address(EF_MISSION_FLIGHT(record, i)));
-    array = EF_U32(record + 0x13u);
+    array = EF_MISSION(record)->flights;
     if (array != 0)
         guest_fn_cc768(array);
     guest_fn_cc768(record);
@@ -208,7 +208,7 @@ void free_list_b1814(ef_addr32 head, ef_addr32 tail)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {
-        ef_addr32 next = EF_U32(node + 4u);
+        ef_addr32 next = EF_MISSION(node)->next;
         guest_fn_b17d4(node);
         node = next;
     }

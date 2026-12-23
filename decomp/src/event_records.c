@@ -57,98 +57,111 @@ void scatter_probe_afbc(int16_t x, int16_t y, int16_t count, int16_t w, int16_t 
 
 			g_last_route_event = (uint16_t)spawn_event_record_befb8(
 				0x00137960u, 0x00137964u, 0x00137988u, 0x00137980u,
-				0x1du, 6u, 1u, 3u, 4u, (uint32_t)(int32_t)(int16_t)k,
+				EF_MISSION_ANTI_PLAYER_SAS, 6u, 1u, 3u, 4u, (uint32_t)(int32_t)(int16_t)k,
 				(uint32_t)nx, (uint32_t)(int32_t)py, 0u, (uint32_t)v);
 		}
 		i++;
 	} while ((int16_t)i < count);
 }
 
-/* 0xbefb8, 1145 bytes. Spawn an event record of KIND s0 (0x1b/0x1c/0x1d; other kinds do nothing): allocate the 0x1b-byte record and its 0x7c-byte sub-record, fill both from the arguments and link the record into the list with bc570 (EAX/EDX/EBX = a/b/c). Kind 0x1c additionally builds a 0x19-byte position block whose Z span comes from the first 0xff entry of the node found by find_node_by_pair. Returns s9 + 1. */
-uint32_t spawn_event_record_befb8(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
-	uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4,
-	uint32_t s5, uint32_t s6, uint32_t s7, uint32_t s8, uint32_t s9)
+/* 0xbefb8, 1145 bytes. Add a mission against the player to the list HEAD/TAIL:
+ * a flight of planes (ANTI_PLAYER_AA), a ground unit (ANTI_PLAYER_SA) or a
+ * ship (ANTI_PLAYER_SAS); other mission types do nothing. It has one flight of
+ * COUNT units of TYPE at the map cell (X, Y). A ground unit gets a single
+ * waypoint, at the first free place (type 0xff) of the target area found
+ * there in TARGETS; the others get a route at HEIGHT (0xb5d8c), and planes
+ * also a weapon load from LOADOUT (0xbb324). SIDES tells whether the side of
+ * a ground unit is hostile. Returns NUMBER + 1. */
+uint32_t spawn_event_record_befb8(uint32_t head, uint32_t tail, uint32_t targets, uint32_t sides,
+	uint32_t mission_type, uint32_t type, uint32_t side, uint32_t role, uint32_t loadout,
+	uint32_t count, uint32_t x_arg, uint32_t y_arg, uint32_t height, uint32_t number)
 {
-	uint8_t kind = (uint8_t)s0;
-	int16_t px = (int16_t)s6;
-	int16_t py = (int16_t)s7;
+	uint8_t kind = (uint8_t)mission_type;
+	int16_t px = (int16_t)x_arg;
+	int16_t py = (int16_t)y_arg;
 	uint32_t rec;
-	uint32_t sub;
+	ef_mission *mission;
+	ef_mission_flight *flight;
 
-	if (kind != 0x1bu && kind != 0x1cu && kind != 0x1du)
-		return s9 + 1u;
-	rec = guest_fn_cc6c0_x(0x1bu, 0x0018ec88u);
-	EF_U8(rec + 9u) = (kind == 0x1bu) ? 0u : (kind == 0x1cu) ? 2u : 1u;
-	EF_U8(rec + 0xau) = kind;
-	EF_U8(rec + 0x12u) = 1u;
-	EF_U8(rec + 0xbu) = (uint8_t)s2;
-	EF_U16(rec + 0x10u) = (uint16_t)s9;
-	EF_U8(rec + 0xcu) = 0u;
-	EF_U8(rec + 0xdu) = 0u;
-	EF_U16(rec + 0xeu) = (kind == 0x1bu) ? 0u : 0xffffu;
-	sub = guest_fn_cc6c0_z(0x7cu, 0x0018eca0u, (uint32_t)EF_U8(rec + 0x12u));
-	EF_U32(rec + 0x13u) = sub;
-	fill_bytes_b3fb0(sub, 0u, 0x7cu);
-	EF_U8(sub) = (uint8_t)s1;
-	EF_U8(sub + 1u) = (uint8_t)s5;
-	EF_U8(sub + 2u) = (uint8_t)s3;
-	EF_U8(sub + 3u) = 0u;
-	EF_U32(sub + 0x69u) = 0u;
-	EF_U32(sub + 0x24u) = 0u;
-	EF_U32(sub + 0x78u) = 0u;
-	EF_U32(sub + 0x3bu) = 0u;
-	EF_U32(sub + 0x51u) = 0u;
-	EF_U32(sub + 0x74u) = 0u;
-	if (kind == 0x1cu) {
-		uint32_t x;
+	if (kind != EF_MISSION_ANTI_PLAYER_AA && kind != EF_MISSION_ANTI_PLAYER_SA
+	    && kind != EF_MISSION_ANTI_PLAYER_SAS)
+		return number + 1u;
+	rec = guest_fn_cc6c0_x((uint32_t)sizeof(ef_mission), 0x0018ec88u);
+	mission = EF_MISSION(rec);
+	mission->kind = kind == EF_MISSION_ANTI_PLAYER_AA ? EF_MISSION_KIND_PLANE
+		: kind == EF_MISSION_ANTI_PLAYER_SA ? EF_MISSION_KIND_GROUND : EF_MISSION_KIND_SHIP;
+	mission->type = kind;
+	mission->flight_count = 1u;
+	mission->side = (uint8_t)side;
+	mission->number = (int16_t)number;
+	mission->status = 0u;
+	mission->reserved_d = 0u;
+	mission->base = kind == EF_MISSION_ANTI_PLAYER_AA ? 0 : -1;
+	mission->flights = guest_fn_cc6c0_z((uint32_t)sizeof(ef_mission_flight), 0x0018eca0u, (uint32_t)mission->flight_count);
+	fill_bytes_b3fb0(mission->flights, 0u, (uint32_t)sizeof(ef_mission_flight));
+	flight = EF_MISSION_FLIGHT(rec, 0);
+	flight->type = (uint8_t)type;
+	flight->count = (uint8_t)count;
+	flight->role = (uint8_t)role;
+	flight->status = 0u;
+	flight->pilots = 0u;
+	flight->diversion = 0u;
+	flight->unit_numbers = 0u;
+	flight->area_name = 0u;
+	flight->targets = 0u;
+	flight->attack_route = 0u;
+	if (kind == EF_MISSION_ANTI_PLAYER_SA) {
+		ef_mission_waypoint *waypoint;
 		uint32_t node;
-		uint16_t found = 1u;
+		uint16_t searching = 1u;
 
-		EF_U16(sub + 0x1au) = 0u;
-		EF_U16(sub + 0x1cu) = 1u;
-		EF_U16(sub + 0x1eu) = 0u;
-		x = guest_fn_cc6c0_z(0x19u, 0x0018ed24u, 0x19u);
-		EF_U32(sub + 0x20u) = x;
-		EF_U32(x) = (uint32_t)(int32_t)px;
-		EF_U32(x + 4u) = (uint32_t)(int32_t)py;
-		node = find_node_by_pair(px, py, c);
+		flight->speed = 0;
+		flight->waypoint_count = 1;
+		flight->last_waypoint = 0;
+		flight->waypoints = guest_fn_cc6c0_z((uint32_t)sizeof(ef_mission_waypoint), 0x0018ed24u,
+			(uint32_t)sizeof(ef_mission_waypoint));
+		waypoint = EF_MISSION_WAYPOINT(flight, 0);
+		waypoint->x = (uint32_t)(int32_t)px;
+		waypoint->y = (uint32_t)(int32_t)py;
+		node = find_node_by_pair(px, py, targets);
 		if (node != 0u) {
 			int16_t i = (int16_t)(EF_U16(node + 0x2au) - 1u);
 
-			while (i >= 0 && found != 0u) {
+			while (i >= 0 && searching != 0u) {
 				uint32_t entry = EF_U32(node + 0x2cu) + (uint32_t)((int32_t)i * 0x15);
 
 				if (EF_U8(entry) == 0xffu) {
-					EF_U16(x + 8u) = EF_U16(entry + 7u);
-					EF_U16(x + 0xau) = EF_U16(entry + 9u);
-					found = 0u;
+					waypoint->offset_x = EF_S16(entry + 7u);
+					waypoint->offset_y = EF_S16(entry + 9u);
+					searching = 0u;
 				}
 				i--;
 			}
 		}
-		if (found != 0u) {
-			EF_U16(x + 8u) = 0x64u;
-			EF_U16(x + 0xau) = 0xff9cu;
+		if (searching != 0u) {
+			waypoint->offset_x = 100;
+			waypoint->offset_y = -100;
 		}
-		EF_U16(x + 0xcu) = 0u;
-		EF_U16(x + 0xeu) = 0u;
-		EF_U16(x + 0x10u) = (uint16_t)g_campaign_hour;
-		EF_U16(x + 0x12u) = (uint16_t)g_campaign_minute;
-		EF_U16(x + 0x14u) = EF_U16(0x001379a4u);
-		EF_U16(x + 0x16u) = 0u;
-		EF_U8(x + 0x18u) = (uint8_t)(0xeu + ((uint16_t)node_has_negative_flag_cc468((uint8_t)s2, d) != 0u));
-		EF_U32(sub + 8u) = EF_U32(x);
-		EF_U32(sub + 0xcu) = EF_U32(x + 4u);
-		EF_U16(sub + 0x14u) = EF_U16(x + 8u);
-		EF_U16(sub + 0x16u) = EF_U16(x + 0xau);
-		guest_fn_bc570_x(rec, a, b);
-		return s9 + 1u;
+		waypoint->height = 0;
+		waypoint->slot = 0;
+		waypoint->hour = (int16_t)g_campaign_hour;
+		waypoint->minute = (int16_t)g_campaign_minute;
+		waypoint->second = EF_S16(0x001379a4u);
+		waypoint->speed = 0;
+		waypoint->action = (uint16_t)node_has_negative_flag_cc468((uint8_t)side, sides) != 0u
+			? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;
+		flight->start.x = waypoint->x;
+		flight->start.y = waypoint->y;
+		flight->start.offset_x = waypoint->offset_x;
+		flight->start.offset_y = waypoint->offset_y;
+		guest_fn_bc570_x(rec, head, tail);
+		return number + 1u;
 	}
-	if (kind == 0x1bu)
-		init_event_record_bb324(sub + 0x55u, (uint32_t)EF_U8(sub), s4);
-	build_waypoint_route_b5d8c(rec, (int16_t)px, (int16_t)py, (int16_t)s8);
-	guest_fn_bc570_x(rec, a, b);
-	return s9 + 1u;
+	if (kind == EF_MISSION_ANTI_PLAYER_AA)
+		init_event_record_bb324(ef_guest_address(flight->pylons), (uint32_t)flight->type, loadout);
+	build_waypoint_route_b5d8c(rec, (int16_t)px, (int16_t)py, (int16_t)height);
+	guest_fn_bc570_x(rec, head, tail);
+	return number + 1u;
 }
 
 /* 0xa9a8, 67 bytes. Smaller of (table byte + 1) and (random % 3 + 2). */

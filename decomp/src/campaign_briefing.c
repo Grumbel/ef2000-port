@@ -46,15 +46,15 @@ void show_campaign_briefing_357ec(ef_addr32 root)
     flight = (int16_t)g_player_mission_flight;
     target = (int16_t)g_player_mission_target;
     for (group = g_group_list_head; group != 0u && i < (int16_t)(uint16_t)g_player_mission_group; ++i)
-        group = EF_U32(group + 4u);
+        group = EF_MISSION(group)->next;
     if (group == 0u)
         return;
 
     file = open_stream(0x00182fe4u /* "campbrf.brf" */, 0x00182fe0u /* "w" */);
     widget = find_widget_checked_a78bc(root, 0x00182ff0u /* "type" */);
-    show_widget_a7588(widget, EF_U32(TYPE_NAMES + EF_U8(group + 0xau) * 4u));
+    show_widget_a7588(widget, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
     if (file != 0u)
-        stream_printf_bc400(file, 0x00182ff8u /* "TYPE:>%s#" */, EF_U32(TYPE_NAMES + EF_U8(group + 0xau) * 4u));
+        stream_printf_bc400(file, 0x00182ff8u /* "TYPE:>%s#" */, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
 
     widget = find_widget_checked_a78bc(root, 0x00183004u /* "target" */);
     record = EF_MISSION_FLIGHT(group, flight);
@@ -103,7 +103,6 @@ void show_campaign_briefing_357ec(ef_addr32 root)
 
 /* The mission picked on the campaign map. */
 
-#define GROUP_AWACS 0x17u /* group: word, nonzero with AWACS support */
 
 #define NO_DATA 0x0012f69du /* "Keine Angaben" */
 #define TEXT_YES 0x0012f6b0u /* "JA" */
@@ -169,7 +168,7 @@ void fill_mission_brief_9ea0(void)
 	dialog = find_named_or_abort_a46cc(0x0018060cu /* "missionbrief" */);
 	file = open_stream(0x00180660u /* "campbrf.brf" */, 0x0018065cu /* "w" */);
 	for (group = g_group_list_head; group != 0u && i < g_target_group_index; i++)
-		group = EF_U32(group + 4u);
+		group = EF_MISSION(group)->next;
 	if (group == 0u)
 		return;
 
@@ -193,9 +192,9 @@ void fill_mission_brief_9ea0(void)
 	show_widget_a7588(widget, ef_guest_address(text));
 
 	widget = find_widget_checked_a78bc(dialog, 0x00180630u /* "type" */);
-	show_widget_a7588(widget, EF_U32(TYPE_NAMES + EF_U8(group + 0xau) * 4u));
+	show_widget_a7588(widget, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
 	if (file != 0u)
-		stream_printf_bc400(file, 0x001806acu /* "TYPE:>%s#" */, EF_U32(TYPE_NAMES + EF_U8(group + 0xau) * 4u));
+		stream_printf_bc400(file, 0x001806acu /* "TYPE:>%s#" */, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
 
 	widget = find_widget_checked_a78bc(dialog, 0x00180638u /* "flightnum" */);
 	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */, g_target_member_index + 1);
@@ -241,7 +240,7 @@ void fill_mission_brief_9ea0(void)
 	widget = find_widget_checked_a78bc(dialog, 0x00180654u /* "awacs" */);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x00180720u /* "AWACS:>" */);
-	show_yes_no(widget, file, EF_U16(group + GROUP_AWACS) != 0u);
+	show_yes_no(widget, file, EF_MISSION(group)->has_awacs != 0u);
 
 	if (file != 0u)
 		open_list_node_bc421(file);
@@ -253,9 +252,6 @@ void fill_mission_brief_9ea0(void)
 #define STATIC_X 0x16u
 #define STATIC_Z 0x1au
 
-#define GROUP_WEAPON 0x0bu  /* byte */
-#define GROUP_BASE 0x0eu    /* int16 */
-#define GROUP_FLIGHTS 0x12u /* byte */
 
 #define WINDOW_OPEN 0x04u /* dialog byte +0x3b */
 #define WINDOW_ID 0x10u   /* dialog byte */
@@ -360,7 +356,7 @@ void fill_mission_overview_9820(void)
 	}
 
 	for (group = g_group_list_head; group != 0u && i < g_target_group_index; i++)
-		group = EF_U32(group + 4u);
+		group = EF_MISSION(group)->next;
 	if (group == 0u)
 		return;
 
@@ -386,11 +382,11 @@ void fill_mission_overview_9820(void)
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805a8u /* "weapon" */);
 	show_widget_a7588(widget, EF_U32(WEAPON_NAMES + class_selector_code_b9e9c(
-		ef_guest_address(picked_flight(group)), EF_U8(group + GROUP_WEAPON)) * 4u));
+		ef_guest_address(picked_flight(group)), EF_MISSION(group)->side) * 4u));
 
 	widget = find_widget_checked_a78bc(dialog, 0x001805b0u /* "base" */);
 	base = g_campaign_ports.head;
-	for (i = 0; i < EF_S16(group + GROUP_BASE); i++)
+	for (i = 0; i < EF_MISSION(group)->base; i++)
 		base = EF_U32(base + 4u);
 	show_widget_a7588(widget, EF_U32(base + 0xdu));
 
@@ -406,7 +402,7 @@ void fill_mission_overview_9820(void)
 	show_number(find_widget_checked_a78bc(dialog, 0x001805ccu /* "planes" */),
 	            (int32_t)picked_flight(group)->count);
 
-	for (i = 0; i < (int16_t)EF_U8(group + GROUP_FLIGHTS); i++) {
+	for (i = 0; i < EF_MISSION(group)->flight_count; i++) {
 		role = EF_MISSION_FLIGHT(group, i)->role;
 		if (role == 2u || role == 10u || role == 11u)
 			strike++;
@@ -476,10 +472,10 @@ void draw_target_zoom_b69c(void)
 	if (group == 0u)
 		return;
 	for (i = 0; group != 0u && i < g_target_group_index; i++)
-		group = EF_U32(group + 4u);
+		group = EF_MISSION(group)->next;
 	if (group == 0u || g_campaign_target_refresh_mode == 0u)
 		return;
-	if ((int16_t)EF_U8(group + GROUP_FLIGHTS) <= g_target_member_index)
+	if (EF_MISSION(group)->flight_count <= g_target_member_index)
 		return;
 	if (picked_flight(group)->targets == 0u)
 		return;

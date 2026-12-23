@@ -18,16 +18,16 @@ uint32_t count_matching_entries_fba6c(uint32_t a, uint32_t b, ef_addr32 listp)
     node = EF_U32(listp);
     while (node != 0u) {
         index = 0;
-        while ((int16_t)index < (int16_t)EF_U8(node + 0x12u)) {
+        while ((int16_t)index < EF_MISSION(node)->flight_count) {
             flight = EF_MISSION_FLIGHT(node, (int16_t)index);
             if (flight->start.x == a && flight->start.y == b
-                && EF_U8(node + 9u) == 2u) {
+                && EF_MISSION(node)->kind == EF_MISSION_KIND_GROUND) {
                 if ((uint16_t)is_kind_bcbc0(flight->type) != 0u)
                     total++;
             }
             index++;
         }
-        node = EF_U32(node + 4u);
+        node = EF_MISSION(node)->next;
     }
     return total;
 }

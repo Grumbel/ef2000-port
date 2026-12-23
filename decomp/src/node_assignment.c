@@ -61,7 +61,7 @@ void fill_slots_from_nearest_b686c(ef_addr32 rec, ef_addr32 obj, ef_addr32 listh
         node = EF_U32(node + 4u);
     }
     src = best != 0u ? best : obj;
-    for (i = 0; i < (int32_t)EF_U8(rec + 0x12u); i++) {
+    for (i = 0; i < EF_MISSION(rec)->flight_count; i++) {
         ef_addr32 name = EF_U32(src + 0xdu);
         uint32_t copy = name != 0u ? alloc_checked_cc744(name) : 0u;
         ef_mission_flight *flight = EF_MISSION_FLIGHT(rec, i);
@@ -207,7 +207,7 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 		flight->attack_route = 0u;
 		flight->target_family = 2u;
 		t = find_target_be438(EF_U32(src3 + 0x16u), EF_U32(src3 + 0x1au), s0);
-		flight->target_mission = EF_S16(t + 0x10u);
+		flight->target_mission = EF_MISSION(t)->number;
 		flight->target_flight = 0u;
 		kind = 6u;
 	} else if (type == 0xbu) {
@@ -377,9 +377,9 @@ void transfer_entry_weights_be77c(ef_addr32 object, ef_addr32 list)
     int16_t pending = 1;
 
     while (rec != 0 && pending != 0) {
-        if (EF_U16(rec + 9u) == EF_U16(object + 0xeu)) {
+        if (EF_U16(rec + 9u) == (uint16_t)EF_MISSION(object)->base) {
             int16_t i = 0;
-            while (i < (int16_t)EF_U8(object + 0x12u)) {
+            while (i < EF_MISSION(object)->flight_count) {
                 uint8_t w = EF_MISSION_FLIGHT(object, i)->count;
                 EF_U16(rec + 0x23u) = (uint16_t)(EF_U16(rec + 0x23u) - w);
                 EF_U16(rec + 0x25u) = (uint16_t)(EF_U16(rec + 0x25u) + w);
@@ -396,8 +396,8 @@ uint32_t find_kind10_bd344(ef_addr32 ref, ef_addr32 list)
 {
     ef_addr32 p;
 
-    for (p = EF_U32(list); p != 0; p = EF_U32(p + 4u)) {
-        if (EF_U8(p + 0xau) == 0x10 && EF_U16(p + 0xeu) == EF_U16(ref + 9u) &&
+    for (p = EF_U32(list); p != 0; p = EF_MISSION(p)->next) {
+        if (EF_MISSION(p)->type == EF_MISSION_REFUELLER_PATROL && (uint16_t)EF_MISSION(p)->base == EF_U16(ref + 9u) &&
             EF_MISSION_FLIGHT(p, 0)->last_waypoint == 0)
             return 1;
     }

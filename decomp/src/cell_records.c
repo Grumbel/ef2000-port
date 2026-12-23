@@ -399,7 +399,7 @@ uint32_t list_has_matching_entry_cb984(ef_addr32 object, ef_addr32 list, uint32_
     while (rec != 0) {
         const ef_mission_waypoint *ent = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(object, 0), idx);
         if (EF_U32(rec + 0x11u) == ent->x && EF_U32(rec + 0x15u) == ent->y) {
-            if ((uint16_t)guest_fn_cc1ac_x((uint32_t)EF_U8(object + 0xbu), (uint32_t)EF_U8(rec + 0xbu), extra) != 0)
+            if ((uint16_t)guest_fn_cc1ac_x((uint32_t)EF_MISSION(object)->side, (uint32_t)EF_U8(rec + 0xbu), extra) != 0)
                 return 1;
         }
         rec = EF_U32(rec + 4u);

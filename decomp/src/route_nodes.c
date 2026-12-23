@@ -73,7 +73,7 @@ void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index)
         EF_U32(list + 8u) = ((uint32_t *)&heading)[0];
         EF_U32(list + 0xcu) = ((uint32_t *)&heading)[1];
     }
-    group_id = EF_S16(group + 0x10u);
+    group_id = EF_MISSION(group)->number;
     if (node != 0u) {
         double first = square_double_b3fd0((double)EF_S32(node) * EF_F64(MAP_SCALE));
         distance = guest_fn_a4470(square_double_b3fd0((double)EF_S32(node + 4u) *

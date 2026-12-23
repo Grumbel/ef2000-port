@@ -23,12 +23,6 @@
 #define DEFAULT_WIDTH        0x28
 #define DEFAULT_HEIGHT       0x0e
 
-#define GROUP_NEXT           0x04u
-#define GROUP_MEMBER_COUNT   0x12u  /* byte */
-#define GROUP_MEMBERS        0x13u  /* pointer to 0x7c-byte member records */
-#define MEMBER_SIZE          0x7c
-#define MEMBER_WIDTH         0x00u  /* byte */
-#define MEMBER_HEIGHT        0x02u  /* byte */
 
 static ef_mission_waypoint *member_waypoint(ef_addr32 group, int16_t member, int16_t index)
 {
@@ -46,7 +40,7 @@ static void copy_map_route(ef_addr32 group)
 {
     int16_t member, index;
 
-    for (member = 0; member < (int16_t)EF_U8(group + GROUP_MEMBER_COUNT); member++) {
+    for (member = 0; member < EF_MISSION(group)->flight_count; member++) {
         for (index = 0; index < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; index++) {
             if (member_waypoint(group, member, index)->action == EF_ACTION_STRIKE_TARGET)
                 continue;
@@ -129,16 +123,14 @@ void launch_group_mission_b1e0(void)
     }
     group = g_group_list_head;
     for (index = 0; group != 0u && index < g_target_group_index; index++)
-        group = EF_U32(group + GROUP_NEXT);
+        group = EF_MISSION(group)->next;
     if (group == 0u)
         return;
     if (g_reference_copy_mode == 0u)
         copy_map_route(group);
-    for (index = 0; index < (int16_t)EF_U8(group + GROUP_MEMBER_COUNT); index++) {
-        ef_addr32 member = (uint32_t)((int32_t)index * MEMBER_SIZE);
-
-        EF_U16(SLOT_HEIGHTS + 2u * (uint32_t)index) = EF_U8(EF_U32(group + GROUP_MEMBERS) + member + MEMBER_HEIGHT);
-        EF_U16(SLOT_WIDTHS + 2u * (uint32_t)index) = EF_U8(EF_U32(group + GROUP_MEMBERS) + member + MEMBER_WIDTH);
+    for (index = 0; index < EF_MISSION(group)->flight_count; index++) {
+        EF_U16(SLOT_HEIGHTS + 2u * (uint32_t)index) = EF_MISSION_FLIGHT(group, index)->role;
+        EF_U16(SLOT_WIDTHS + 2u * (uint32_t)index) = EF_MISSION_FLIGHT(group, index)->type;
     }
     fill_bytes_b3fb0(0x0019767eu, 0, 6);
     fill_bytes_b3fb0(0x00197684u, 0, 6);

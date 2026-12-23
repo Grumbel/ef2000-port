@@ -5,7 +5,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
-#include "ef_structs/record_pool.h"
 
 /* 0xb00d0, 103 bytes. EAX list pointer, EDX count pointer -> EAX array.
  * Sum the group counts of kind-0 and kind-1 nodes into *COUNTP, add 50
@@ -21,11 +20,10 @@ ef_addr32 alloc_completion_array_b00d0(ef_addr32 listp, ef_addr32 countp)
 
     *count = 0u;
     while (node != 0u) {
-        const ef_pool_source_node *source =
-            (const ef_pool_source_node *)ef_guest_memory_ptr(node);
-        if (source->kind == 0u || source->kind == 1u)
-            *count += source->group_count;
-        node = source->next;
+        const ef_mission *mission = EF_MISSION(node);
+        if (mission->kind == EF_MISSION_KIND_PLANE || mission->kind == EF_MISSION_KIND_SHIP)
+            *count += mission->flight_count;
+        node = mission->next;
     }
     entries = *count + 50u;
     *count = entries;
@@ -40,21 +38,19 @@ ef_addr32 alloc_completion_array_b00d0(ef_addr32 listp, ef_addr32 countp)
 ef_addr32 alloc_record_pool_b0138(ef_addr32 listp, ef_addr32 countp)
 {
     ef_addr32 node = EF_U32(listp);
-    ef_addr32 entry, pool, cursor;
+    ef_addr32 pool, cursor;
     uint32_t index, count, bytes;
 
     EF_U32(countp) = 0u;
     while (node != 0u) {
         index = 0u;
-        while ((int32_t)(int16_t)index < (int32_t)EF_U8(node + 0x12u)) {
-            entry = EF_U32(node + 0x13u)
-                + (uint32_t)(int32_t)(int16_t)index * 124u;
-            count = (uint32_t)EF_U8(entry + 1u) * 20u;
+        while ((int32_t)(int16_t)index < EF_MISSION(node)->flight_count) {
+            count = (uint32_t)EF_MISSION_FLIGHT(node, (int16_t)index)->count * 20u;
             count += EF_U32(countp);
             index++;
             EF_U32(countp) = count;
         }
-        node = EF_U32(node + 4u);
+        node = EF_MISSION(node)->next;
     }
     if (EF_U32(countp) == 0u)
         EF_U32(countp) = 2000u;

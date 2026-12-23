@@ -31,7 +31,7 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
     if (selector <= 2u) {
         ef_addr32 entry = list_nth(0x00137960u, (uint32_t)(EF_S32(request + 0x14u) >> 16));
 
-        flag = EF_U8(entry + 0xbu);
+        flag = EF_MISSION(entry)->side;
         if ((EF_S32(request + 0x18u) >> 16) == -1)
             result = (result & 0xffff0000u) | EF_MISSION_FLIGHT(entry, 0)->type;
     } else if (selector == 3u) {

@@ -13,7 +13,6 @@
 #define EVENT_LIST_B         0x00137964u
 #define EVENT_LIST_C         0x00137988u
 #define EVENT_LIST_D         0x00137980u
-#define EVENT_ROUTE_SPAWN    0x1b
 #define EVENT_ARG_3          3
 #define EVENT_ARG_4          4
 #define DEFAULT_ROUTE_SIDE   1
@@ -33,7 +32,7 @@ static void spawn_route_event(uint32_t code, uint32_t side, int16_t x, int16_t y
 
     g_last_route_event = (uint16_t)spawn_event_record_befb8(
         EVENT_LIST_A, EVENT_LIST_B, EVENT_LIST_C, EVENT_LIST_D,
-        EVENT_ROUTE_SPAWN, code & 0xffu, side, EVENT_ARG_3, EVENT_ARG_4,
+        EF_MISSION_ANTI_PLAYER_AA, code & 0xffu, side, EVENT_ARG_3, EVENT_ARG_4,
         S16ARG(count), S16ARG(x), S16ARG(y), S16ARG(delay), S16ARG(g_last_route_event));
 }
 
@@ -127,8 +126,8 @@ void spawn_selected_mission_events_ab74(void)
         return;
     }
 
-    route = EF_U32(mission + 0x13u);
-    for (i = 0; i < EF_U8(mission + 0x12u); ++i) {
+    route = EF_MISSION(mission)->flights;
+    for (i = 0; i < EF_MISSION(mission)->flight_count; ++i) {
         const ef_mission_flight *member = EF_MISSION_FLIGHT_AT(route) + i;
         uint8_t kind = member->role;
         if (kind == 2u) {
@@ -166,10 +165,10 @@ void spawn_selected_mission_events_ab74(void)
         code = random_code_aa6c();
         delay = random_delay_a9fc();
         count = pick_count_a9a8();
-        route = EF_U32(mission + 0x13u);
+        route = EF_MISSION(mission)->flights;
         g_last_route_event = (uint16_t)spawn_event_record_befb8(
             EVENT_LIST_A, EVENT_LIST_B, EVENT_LIST_C, EVENT_LIST_D,
-            EVENT_ROUTE_SPAWN, code & 0xffu, DEFAULT_ROUTE_SIDE, EVENT_ARG_3, EVENT_ARG_4,
+            EF_MISSION_ANTI_PLAYER_AA, code & 0xffu, DEFAULT_ROUTE_SIDE, EVENT_ARG_3, EVENT_ARG_4,
             S16ARG(count), S16ARG((int16_t)EF_MISSION_FLIGHT_AT(route)->start.x), S16ARG((int16_t)EF_MISSION_FLIGHT_AT(route)->start.y),
             S16ARG(delay), S16ARG(g_last_route_event));
     }

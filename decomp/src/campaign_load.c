@@ -27,8 +27,6 @@
 
 #define WIDGET_Y            0x45u
 #define MAP_WIDGET_OFFSET   0x9fu
-#define GROUP_ENTRIES       0x13u
-#define GROUP_ENTRY_SIZE    0x7cu
 
 static uint32_t widget_id(ef_addr32 widget)
 {
@@ -47,13 +45,11 @@ static void prepare_loaded_campaign(void)
     if (g_reference_copy_mode == 1) {
         for (i = 0; i < g_campaign_launch_group_count; ++i) {
             ef_addr32 group = g_campaign_launch_group;
-            ef_addr32 entries;
 
             if (group == 0)
                 continue;
-            entries = EF_U32(group + GROUP_ENTRIES);
-            if (entries != 0)
-                EF_U8(entries + i * GROUP_ENTRY_SIZE) = 0;
+            if (EF_MISSION(group)->flights != 0)
+                EF_MISSION_FLIGHT(group, i)->type = 0;
         }
     }
 

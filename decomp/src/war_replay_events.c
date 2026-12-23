@@ -115,8 +115,8 @@ static int16_t group_event_sprite(ef_addr32 group)
     /* Positive-side groups classify their first listed unit. The other
      * sides classify the group byte directly. Both paths read the list. */
     uint8_t first_unit = EF_MISSION_FLIGHT(group, 0)->type;
-    int side = classify_event_side(EF_U8(group + 0xbu), 0);
-    uint8_t kind = side == SIDE_POSITIVE ? first_unit : EF_U8(group + 0xau);
+    int side = classify_event_side(EF_MISSION(group)->side, 0);
+    uint8_t kind = side == SIDE_POSITIVE ? first_unit : EF_MISSION(group)->type;
 
     if (code_in_set_cc584(kind) || code_is_10_to_15(kind) ||
         code_is_18_to_1b_1d_1e(kind) || code_is_18_or_1c_to_1f(kind))
@@ -135,8 +135,8 @@ static int16_t installation_event_sprite(ef_addr32 group)
     static const int16_t sprites[3][2] = {
         {0x28, 0x5c}, {0x27, 0x5b}, {0x29, 0x5d}
     };
-    int side = classify_event_side(EF_U8(group + 0xbu), 0);
-    uint8_t kind = EF_U8(group + 9u);
+    int side = classify_event_side(EF_MISSION(group)->side, 0);
+    uint8_t kind = EF_MISSION(group)->kind;
     return (kind == 1 || kind == 2) ? sprites[side][kind - 1] : -1;
 }
 

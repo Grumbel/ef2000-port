@@ -342,20 +342,20 @@ uint32_t read_record_header_f604(ef_addr32 record)
 
     read_parser_line();
     read_parser_token();
-    EF_U8(record + 9u) = (uint8_t)read_parser_enum_two_families();
-    EF_U16(0x00197abau) = EF_U8(record + 9u);
-    EF_U8(record + 0xbu) = (uint8_t)read_parser_enum();
-    EF_U8(record + 0xau) = (uint8_t)read_parser_enum_30_names();
-    EF_U16(0x00197abcu) = EF_U8(record + 0xau);
-    EF_U8(record + 0xcu) = (uint8_t)read_parser_enum_10_names();
-    EF_U16(record + 0xeu) = (uint16_t)read_parser_integer();
-    EF_U16(record + 0x10u) = (uint16_t)read_parser_integer();
+    EF_MISSION(record)->kind = (uint8_t)read_parser_enum_two_families();
+    EF_U16(0x00197abau) = EF_MISSION(record)->kind;
+    EF_MISSION(record)->side = (uint8_t)read_parser_enum();
+    EF_MISSION(record)->type = (uint8_t)read_parser_enum_30_names();
+    EF_U16(0x00197abcu) = EF_MISSION(record)->type;
+    EF_MISSION(record)->status = (uint8_t)read_parser_enum_10_names();
+    EF_MISSION(record)->base = (uint16_t)read_parser_integer();
+    EF_MISSION(record)->number = (uint16_t)read_parser_integer();
     count = (uint32_t)read_parser_integer() & 0xffu;
-    EF_U8(record + 0x12u) = (uint8_t)count;
-    EF_U32(record + 0x13u) = guest_allocate_parser_text(count * 124u, count);
-    while (i < EF_U8(record + 0x12u)) {
+    EF_MISSION(record)->flight_count = (uint8_t)count;
+    EF_MISSION(record)->flights = guest_allocate_parser_text(count * 124u, count);
+    while (i < EF_MISSION(record)->flight_count) {
         i++;
-        guest_fn_f314(EF_U32(record + 0x13u) + offset, EF_U8(record + 0xau));
+        guest_fn_f314(EF_MISSION(record)->flights + offset, EF_MISSION(record)->type);
         offset += 0x7cu;
     }
     return 1;

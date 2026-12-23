@@ -91,22 +91,22 @@ static void draw_extent_markers_common(ef_addr32 head, ef_addr32 holder, uint32_
 {
     ef_addr32 node;
 
-    for (node = EF_U32(holder); node != 0; node = EF_U32(node + 4u)) {
+    for (node = EF_U32(holder); node != 0; node = EF_MISSION(node)->next) {
         uint8_t found = 0;
         ef_addr32 pos = 0;
         const ef_mission_flight *flight;
         int32_t x;
         int32_t y;
 
-        if (EF_U8(node + 0xau) != code)
+        if (EF_MISSION(node)->type != code)
             continue;
-        if ((uint16_t)group_flag_positive_cc22c(0, EF_U8(node + 0xbu), head) != 0 && (uint16_t)g_map_show_nato != 0) {
+        if ((uint16_t)group_flag_positive_cc22c(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_nato != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p1 + 2u) * 0x280 + EF_S16(p1));
             found = 1;
-        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(node + 0xbu), head) != 0 && (uint16_t)g_map_show_russian != 0) {
+        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_russian != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p2 + 2u) * 0x280 + EF_S16(p2));
             found = 1;
-        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_U8(node + 0xbu), head) != 0 && (uint16_t)g_map_show_neutral != 0) {
+        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_neutral != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p3 + 2u) * 0x280 + EF_S16(p3));
             found = 1;
         }
@@ -117,7 +117,7 @@ static void draw_extent_markers_common(ef_addr32 head, ef_addr32 holder, uint32_
         x = (int16_t)((int16_t)flight->start.x - 0xa);
         guest_fn_ca620((int32_t)pos, x, y, 0x14u, 0x14u, 0x280u);
         if (g_map_marker_labels_shown != 0)
-            guest_fn_440f4_x(EF_U8(node + 0xbu), x, y, 0x14u, 0x1au, 0x280u);
+            guest_fn_440f4_x(EF_MISSION(node)->side, x, y, 0x14u, 0x1au, 0x280u);
     }
 }
 

@@ -17,14 +17,14 @@ void rebuild_group_tables_49bdc(uint32_t p)
     int16_t cnt = 0;
     if (p != 0u) {
         while (cnt < n) {
-            p = EF_U32(p + 4u);
+            p = EF_MISSION(p)->next;
             cnt++;
             if (p == 0u)
                 break;
         }
     }
     cnt = 0;
-    for (i = 0; i < (int16_t)EF_U8(p + 0x12u); i++) {
+    for (i = 0; i < EF_MISSION(p)->flight_count; i++) {
         uint32_t roster = g_mission_groups + (uint32_t)((int32_t)(int16_t)(uint16_t)g_player_mission_group * 0x11);
         int16_t unit = (int16_t)EF_U16(roster + (uint32_t)(int32_t)i * 2u + 1u);
         ef_flight_group *rec = EF_FLIGHT_GROUP(unit);
@@ -89,7 +89,7 @@ void rebuild_word_map_49e00(void)
 			cx++;
 			continue;
 		}
-		if (cx >= (int16_t)EF_U8(p + 0x12u))
+		if (cx >= EF_MISSION(p)->flight_count)
 			return;
 		dx = 0;
 		while (dx < (int16_t)EF_U16(0x001a53b0u + (uint32_t)(int32_t)cx * 2u)) {
@@ -104,7 +104,7 @@ void rebuild_word_map_49e00(void)
 			dx++;
 		}
 		cx++;
-		if (cx >= (int16_t)EF_U8(p + 0x12u))
+		if (cx >= EF_MISSION(p)->flight_count)
 			return;
 	}
 }
@@ -113,11 +113,11 @@ void rebuild_word_map_49e00(void)
 void assign_group_slots_49fd4(uint32_t p)
 {
     uint8_t i;
-    if (EF_U8(p + 0x12u) == 0u)
+    if (EF_MISSION(p)->flight_count == 0u)
         return;
     i = 0u;
     do {
-        uint32_t row = g_mission_groups + (uint32_t)((int32_t)(int16_t)EF_U16(p + 0x10u) * 0x11);
+        uint32_t row = g_mission_groups + (uint32_t)((int32_t)EF_MISSION(p)->number * 0x11);
         uint16_t w = EF_U16(row + (uint32_t)i * 2u + 1u);
         int32_t obj = (int16_t)w;
         uint8_t type = EF_FLIGHT_GROUP(obj)->mission;
@@ -135,7 +135,7 @@ void assign_group_slots_49fd4(uint32_t p)
             orec->target_kind = EF_TARGET_NONE;
         }
         i++;
-    } while (i < EF_U8(p + 0x12u));
+    } while (i < EF_MISSION(p)->flight_count);
 }
 
 /* 0x4d5f0, 100 bytes. */

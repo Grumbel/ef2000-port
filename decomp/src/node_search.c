@@ -306,9 +306,9 @@ void reset_list_entries_ca874(ef_addr32 head1, ef_addr32 head2)
 			if (g_campaign_load_mode == 0u && g_campaign_conflict == 0u) {
 				p = EF_U32(head2);
 				while (p != 0u) {
-					if ((EF_U8(p + 9u) == 0u || EF_U8(p + 9u) == 1u) &&
-					    EF_U8(p + 0xau) != 0x1bu && EF_U8(p + 0xau) != 0x1cu && EF_U8(p + 0xau) != 0x1du) {
-						for (i = 0; (int32_t)i < (int32_t)EF_U8(p + 0x12u); i++) {
+					if ((EF_MISSION(p)->kind == EF_MISSION_KIND_PLANE || EF_MISSION(p)->kind == EF_MISSION_KIND_SHIP) &&
+					    EF_MISSION(p)->type != EF_MISSION_ANTI_PLAYER_AA && EF_MISSION(p)->type != EF_MISSION_ANTI_PLAYER_SA && EF_MISSION(p)->type != EF_MISSION_ANTI_PLAYER_SAS) {
+						for (i = 0; (int32_t)i < EF_MISSION(p)->flight_count; i++) {
 							flight = EF_MISSION_FLIGHT(p, i);
 							if (flight->status != 0u)
 								continue;
@@ -319,7 +319,7 @@ void reset_list_entries_ca874(ef_addr32 head1, ef_addr32 head2)
 							}
 						}
 					}
-					p = EF_U32(p + 4u);
+					p = EF_MISSION(p)->next;
 				}
 			}
 			fill_bytes_b3fb0(node + 0x29u, 0xffffffffu, 4u);

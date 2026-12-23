@@ -44,15 +44,15 @@ void draw_group_icons_433fc(uint32_t a, ef_addr32 head)
 	uint8_t flag;
 
 	while (node != 0u) {
-		if (EF_U8(node + 0xau) == 0x10u) {
+		if (EF_MISSION(node)->type == EF_MISSION_REFUELLER_PATROL) {
 			flag = 0u;
-			if ((uint16_t)group_flag_positive_cc22c(0u, EF_U8(node + 0xbu), a) != 0u && (uint16_t)g_map_show_nato != 0u) {
+			if ((uint16_t)group_flag_positive_cc22c(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_nato != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x001342b9u) + (int32_t)(int16_t)EF_U16(0x001342bbu) * 0x280);
 				flag = 1u;
-			} else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 0xbu), a) != 0u && (uint16_t)g_map_show_russian != 0u) {
+			} else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x001342b0u) + (int32_t)(int16_t)EF_U16(0x001342b2u) * 0x280);
 				flag = 1u;
-			} else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_U8(node + 0xbu), a) != 0u && (uint16_t)g_map_show_neutral != 0u) {
+			} else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_neutral != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x001342c2u) + (int32_t)(int16_t)EF_U16(0x001342c4u) * 0x280);
 				flag = 1u;
 			}
@@ -61,10 +61,10 @@ void draw_group_icons_433fc(uint32_t a, ef_addr32 head)
 				x = (int32_t)(int16_t)((uint16_t)EF_MISSION_FLIGHT(node, 0)->start.x - 10u);
 				guest_fn_ca620((int32_t)ebp, x, y, 0x14u, 0x14u, 0x280u);
 				if (g_map_marker_labels_shown != 0u && g_planner_mode == 0u)
-					guest_fn_440f4_x(EF_U8(node + 0xbu), x, y, 0x14u, 0x1au, 0x280u);
+					guest_fn_440f4_x(EF_MISSION(node)->side, x, y, 0x14u, 0x1au, 0x280u);
 			}
 		}
-		node = EF_U32(node + 4u);
+		node = EF_MISSION(node)->next;
 	}
 }
 
@@ -73,8 +73,8 @@ void draw_map_markers_4357c(uint32_t head, uint32_t list)
 {
     uint32_t node = EF_U32(list);
     while (node != 0u) {
-        if (EF_U8(node + 0xau) == 0x14u) {
-            uint32_t idx = EF_U8(node + 0xbu);
+        if (EF_MISSION(node)->type == EF_MISSION_AIR_DEFENSE) {
+            uint32_t idx = EF_MISSION(node)->side;
             uint32_t pos = 0u;
             uint8_t have = 0u;
             if ((group_flag_positive_cc22c(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
@@ -99,7 +99,7 @@ void draw_map_markers_4357c(uint32_t head, uint32_t list)
                     guest_fn_440f4_x(idx, x, y, 0x14u, 0x1au, 0x280u);
             }
         }
-        node = EF_U32(node + 4u);
+        node = EF_MISSION(node)->next;
     }
 }
 
@@ -108,9 +108,9 @@ void draw_map_markers_436dc(uint32_t head, uint32_t list)
 {
     uint32_t node = EF_U32(list);
     while (node != 0u) {
-        uint32_t type = EF_U8(node + 0xau);
-        if (type == 0xeu || type == 0x17u) {
-            uint32_t idx = EF_U8(node + 0xbu);
+        uint32_t type = EF_MISSION(node)->type;
+        if (type == EF_MISSION_SEA_SUPPLY || type == EF_MISSION_SEA_KILL) {
+            uint32_t idx = EF_MISSION(node)->side;
             uint32_t pos = 0u;
             uint8_t have = 0u;
             if ((group_flag_positive_cc22c(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
@@ -135,7 +135,7 @@ void draw_map_markers_436dc(uint32_t head, uint32_t list)
                     guest_fn_440f4_x(idx, x, y, 0x14u, 0x1au, 0x280u);
             }
         }
-        node = EF_U32(node + 4u);
+        node = EF_MISSION(node)->next;
     }
 }
 

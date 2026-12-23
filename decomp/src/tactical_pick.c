@@ -33,15 +33,15 @@ void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head)
 {
 	ef_addr32 node;
 
-	for (node = EF_U32(list_head); node != 0; node = EF_U32(node + 4u)) {
+	for (node = EF_U32(list_head); node != 0; node = EF_MISSION(node)->next) {
 		const ef_mission_flight *flight;
 		uint16_t x, y;
 		float radius;
 
-		if ((uint16_t)EF_U8(node + 0xau) != (uint16_t)g_target_type)
+		if ((uint16_t)EF_MISSION(node)->type != (uint16_t)g_target_type)
 			continue;
-		if ((uint16_t)group_flag_negative_cc1ac(0, EF_U8(node + 0xbu), groups) == 0
-		    && (uint16_t)group_flag_zero_cc1ec(0, EF_U8(node + 0xbu), groups) == 0)
+		if ((uint16_t)group_flag_negative_cc1ac(0, EF_MISSION(node)->side, groups) == 0
+		    && (uint16_t)group_flag_zero_cc1ec(0, EF_MISSION(node)->side, groups) == 0)
 			continue;
 		radius = (float)((double)EF_F32(PICK_RADIUS) / (double)EF_F32(MAP_ZOOM));
 		flight = EF_MISSION_FLIGHT(node, 0);

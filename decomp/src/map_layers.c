@@ -133,9 +133,9 @@ void pick_target_at_4e204(int16_t x, int16_t y)
     EF_U8(0x001a5672u + g_route_selected_slot) = 0x12u;
     if (EF_U8(0x001a5709u) == 1u)
         return;
-    for (; node != 0u; node = EF_U32(node + 4u)) {
-        if (EF_U8(node + 0xau) == 0x10u
-            && (uint16_t)group_flag_positive_cc22c(0u, EF_U8(node + 0xbu), 0x00137980u) != 0u) {
+    for (; node != 0u; node = EF_MISSION(node)->next) {
+        if (EF_MISSION(node)->type == EF_MISSION_REFUELLER_PATROL
+            && (uint16_t)group_flag_positive_cc22c(0u, EF_MISSION(node)->side, 0x00137980u) != 0u) {
             const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
             int16_t bx = (int16_t)flight->start.x;
             int16_t by = (int16_t)(0x190u - (uint16_t)flight->start.y);

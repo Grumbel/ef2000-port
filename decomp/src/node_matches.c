@@ -154,12 +154,12 @@ ef_addr32 find_target_be438(uint32_t key_a, uint32_t key_b, ef_addr32 list)
     ef_addr32 node = EF_U32(list);
 
     while (node != 0) {
-        ef_addr32 target = EF_U32(node + 0x13u);
+        const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
 
-        if (key_a == EF_U32(target + 8u) && key_b == EF_U32(target + 0xcu) && EF_U8(node + 9u) == 2
-            && (is_kind_bcbc0(EF_U8(target)) & 0xffffu) != 0)
+        if (key_a == flight->start.x && key_b == flight->start.y && EF_MISSION(node)->kind == EF_MISSION_KIND_GROUND
+            && (is_kind_bcbc0(flight->type) & 0xffffu) != 0)
             return node;
-        node = EF_U32(node + 4u);
+        node = EF_MISSION(node)->next;
     }
     return 0;
 }
