@@ -15,7 +15,7 @@ void dump_selected_group_a3dc(void)
     uint16_t found = 0u;
     ef_addr32 node;
     ef_addr32 rec;
-    ef_addr32 data;
+    const ef_mission_waypoint *waypoint;
     ef_addr32 name;
     int16_t i;
 
@@ -26,9 +26,9 @@ void dump_selected_group_a3dc(void)
         return;
     guest_fn_bc400(stream, 0x0018066cu, (int32_t)(int16_t)(uint16_t)g_player_mission_group + 1);
     rec = EF_U32(node + 0x13u) + (uint32_t)((int32_t)member * 124);
-    data = EF_U32(rec + 0x20u);
-    guest_fn_bc400(stream, 0x00180690u, (int32_t)EF_S16(data + 0x10u), (int32_t)EF_S16(data + 0x12u),
-                   (int32_t)EF_S16(data + 0x14u));
+    waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(rec), 0);
+    guest_fn_bc400(stream, 0x00180690u, (int32_t)waypoint->hour, (int32_t)waypoint->minute,
+                   (int32_t)waypoint->second);
     guest_fn_bc400(stream, 0x001806acu, EF_U32(0x00132ee4u + (uint32_t)EF_U8(node + 0xau) * 4u));
     guest_fn_bc400(stream, 0x001806b8u, (uint32_t)g_player_mission_flight + 1u);
     rec = EF_U32(node + 0x13u) + (uint32_t)((int32_t)member * 124);
@@ -40,10 +40,11 @@ void dump_selected_group_a3dc(void)
     guest_fn_bc400(stream, 0x001806f8u,
                    (uint32_t)EF_U8(EF_U32(node + 0x13u) + (uint32_t)((int32_t)member * 124) + 1u));
     for (i = 0;; i++) {
-        rec = EF_U32(node + 0x13u) + (uint32_t)((int32_t)member * 124);
-        if (i >= (int16_t)EF_U16(rec + 0x1cu))
+        const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, member);
+
+        if (i >= flight->waypoint_count)
             break;
-        if (EF_U8(EF_U32(rec + 0x20u) + (uint32_t)((int32_t)i * 25) + 0x18u) == 5u)
+        if (EF_MISSION_WAYPOINT(flight, i)->action == EF_ACTION_REFUEL)
             found++;
     }
     guest_fn_bc400(stream, 0x00180708u);

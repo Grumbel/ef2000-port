@@ -10,32 +10,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-typedef struct EF_PACKED timed_route_point {
-    uint32_t x;
-    uint32_t y;
-    uint8_t reserved[8];
-    int16_t hour;
-    int16_t minute;
-    int16_t second;
-    uint8_t reserved2[2];
-    uint8_t action;
-} timed_route_point;
-
-typedef struct EF_PACKED timed_route {
-    uint8_t reserved[0x1c];
-    int16_t count;
-    uint16_t reserved2;
-    ef_addr32 points;
-} timed_route;
-
-EF_STATIC_ASSERT(timed_point_size, sizeof(timed_route_point) == 0x19);
-EF_STATIC_ASSERT(timed_point_hour, offsetof(timed_route_point, hour) == 0x10);
-EF_STATIC_ASSERT(timed_point_minute, offsetof(timed_route_point, minute) == 0x12);
-EF_STATIC_ASSERT(timed_point_second, offsetof(timed_route_point, second) == 0x14);
-EF_STATIC_ASSERT(timed_point_action, offsetof(timed_route_point, action) == 0x18);
-EF_STATIC_ASSERT(timed_route_count, offsetof(timed_route, count) == 0x1c);
-EF_STATIC_ASSERT(timed_route_points, offsetof(timed_route, points) == 0x20);
-
 #ifdef __WATCOMC__
 static int32_t store_route_integer(double value);
 #pragma aux store_route_integer = "push eax" "fistp dword ptr [esp]" "pop eax" \
@@ -53,7 +27,7 @@ static void scale_leg_seconds(extended_route_seconds *seconds, const volatile do
     "fld qword ptr ss:[edx]" "fmul qword ptr [ecx]" "fstp tbyte ptr ss:[eax]" \
     parm [eax] [edx] [ecx] modify exact []
 
-static int32_t route_seconds(const extended_route_seconds *leg, const timed_route_point *previous,
+static int32_t route_seconds(const extended_route_seconds *leg, const ef_mission_waypoint *previous,
                              const double *minute_scale, const double *hour_scale);
 #pragma aux route_seconds = \
     "fld tbyte ptr ss:[eax]" "fld qword ptr [ecx]" \
@@ -83,7 +57,7 @@ static void scale_leg_seconds(extended_route_seconds *seconds, const volatile do
     seconds->value = (long double)*minutes * *minute_scale;
 }
 
-static int32_t route_seconds(const extended_route_seconds *leg, const timed_route_point *previous,
+static int32_t route_seconds(const extended_route_seconds *leg, const ef_mission_waypoint *previous,
                              const double *minute_scale, const double *hour_scale)
 {
     long double sum = leg->value + ((long double)previous->hour * *hour_scale +
@@ -96,13 +70,13 @@ static int32_t route_seconds(const extended_route_seconds *leg, const timed_rout
 /* 0xb52bc. Set arrival times from the preceding point and leg distance. */
 void update_route_point_times(ef_addr32 route_address, int16_t speed)
 {
-    const timed_route *route = ef_guest_memory_ptr(route_address);
+    const ef_mission_flight *route = ef_guest_memory_ptr(route_address);
     int index;
 
-    for (index = 1; index < route->count; ++index) {
-        timed_route_point *points = ef_guest_memory_ptr(route->points);
-        timed_route_point *previous = &points[index - 1];
-        timed_route_point *current = &points[index];
+    for (index = 1; index < route->waypoint_count; ++index) {
+        ef_mission_waypoint *points = ef_guest_memory_ptr(route->waypoints);
+        ef_mission_waypoint *previous = &points[index - 1];
+        ef_mission_waypoint *current = &points[index];
         volatile double distance = int_distance_2d_f83d0(
             (int32_t)(3u * previous->x), (int32_t)(3u * current->x),
             (int32_t)(3u * previous->y), (int32_t)(3u * current->y));
@@ -110,12 +84,12 @@ void update_route_point_times(ef_addr32 route_address, int16_t speed)
         extended_route_seconds leg_seconds;
         int16_t whole;
 
-        points = ef_guest_memory_ptr(route->points);
+        points = ef_guest_memory_ptr(route->waypoints);
         previous = &points[index - 1];
         current = &points[index];
-        if (current->action == 5) {
+        if (current->action == EF_ACTION_REFUEL) {
             minutes = minutes + g_route_action5_delay_minutes;
-        } else if (current->action == 8) {
+        } else if (current->action == EF_ACTION_STRIKE_TARGET) {
             /* All six entries in the original mode table apply this delay. */
             minutes = g_route_action8_delay_numerator /
                 (speed * g_route_minutes_to_hours) + minutes;
@@ -139,13 +113,12 @@ uint8_t find_kind8_entry_9e38(ef_addr32 object, ef_addr32 out_a, ef_addr32 out_b
     uint8_t found = 0;
     int16_t i;
 
-    for (i = 0; i < (int16_t)EF_U16(EF_U32(object + 0x13u) + 0x1cu); i++) {
-        ef_addr32 base = EF_U32(EF_U32(object + 0x13u) + 0x20u);
-        ef_addr32 entry = base + (uint32_t)((int32_t)i * 0x19);
+    for (i = 0; i < EF_MISSION_FLIGHT(object, 0)->waypoint_count; i++) {
+        const ef_mission_waypoint *entry = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(object, 0), i);
 
-        if (EF_U8(entry + 0x18u) == 8) {
-            EF_U16(out_a) = EF_U16(entry + 0x10u);
-            EF_U16(out_b) = EF_U16(EF_U32(EF_U32(object + 0x13u) + 0x20u) + (uint32_t)((int32_t)i * 0x19) + 0x12u);
+        if (entry->action == EF_ACTION_STRIKE_TARGET) {
+            EF_S16(out_a) = entry->hour;
+            EF_S16(out_b) = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(object, 0), i)->minute;
             EF_U16(out_c) = 0;
             found = 1;
         }
@@ -156,37 +129,26 @@ uint8_t find_kind8_entry_9e38(ef_addr32 object, ef_addr32 out_a, ef_addr32 out_b
 /* 0xb570c, 242 bytes. Fill the current (last added) 0x19-byte table entry of an object from a source record and a flag byte. */
 void fill_current_table_entry_b570c(ef_addr32 object, ef_addr32 source, uint8_t flag)
 {
-    int32_t idx = (EF_S32(object + 0x1au) >> 16) - 1;
-    ef_addr32 e = EF_U32(object + 0x20u) + (uint32_t)idx * 0x19u;
+    const ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(object);
+    ef_mission_waypoint *waypoint = EF_MISSION_WAYPOINT(flight, flight->waypoint_count - 1);
 
-    EF_U8(e + 0x18u) = flag;
-    EF_U16(e + 0x16u) = 0;
-    EF_U16(e + 0xcu) = 0;
-    EF_U32(e) = EF_U32(source + 0x11u);
-    EF_U32(e + 4u) = EF_U32(source + 0x15u);
-    EF_U16(e + 8u) = EF_U16(source + 0x1du);
-    EF_U16(e + 0xau) = EF_U16(source + 0x1fu);
+    waypoint->action = flag;
+    waypoint->speed = 0;
+    waypoint->height = 0;
+    waypoint->x = EF_U32(source + 0x11u);
+    waypoint->y = EF_U32(source + 0x15u);
+    waypoint->offset_x = EF_S16(source + 0x1du);
+    waypoint->offset_y = EF_S16(source + 0x1fu);
 }
 
 /* 0xb5800, 165 bytes. Recompute the frame index of the current 25-byte slot (object+0x20 table, 1-based index at +0x1c) and then find a free slot run for it. */
 void update_frame_slot_b5800(ef_addr32 owner, ef_addr32 obj, int16_t need)
 {
-    ef_addr32 slot;
-    int32_t index;
+    const ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(owner);
+    ef_mission_waypoint *last = EF_MISSION_WAYPOINT(flight, flight->waypoint_count - 1);
 
-    index = EF_S16(owner + 0x1cu) - 1;
-    slot = EF_U32(owner + 0x20u) + (uint32_t)(index * 25);
-    {
-        int32_t frame = frame_index_b56d0(EF_S16(slot + 0x10u), EF_S16(slot + 0x12u), obj);
-        index = EF_S16(owner + 0x1cu) - 1;
-        EF_U16(EF_U32(owner + 0x20u) + (uint32_t)(index * 25) + 0xeu) = (uint16_t)frame;
-    }
-    {
-        int32_t start = EF_S16(EF_U32(owner + 0x20u) + (uint32_t)((EF_S16(owner + 0x1cu) - 1) * 25) + 0xeu);
-        int32_t result = find_free_slot_run_b58a8(obj, (int16_t)start, need);
-        index = EF_S16(owner + 0x1cu) - 1;
-        EF_U16(EF_U32(owner + 0x20u) + (uint32_t)(index * 25) + 0xeu) = (uint16_t)result;
-    }
+    last->slot = (int16_t)frame_index_b56d0(last->hour, last->minute, obj);
+    last->slot = (int16_t)find_free_slot_run_b58a8(obj, last->slot, need);
 }
 
 /* 0xb58a8, 253 bytes. Search the object's slot table (9-byte entries, count at +0x48, flag byte at +3 meaning used) from start for a slot whose following window holds at least need free slots; falls back to the first free slot, or the last slot. */

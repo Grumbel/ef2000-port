@@ -8,51 +8,37 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Flight record fields. */
-#define FLIGHT_KIND        0x02u /* byte */
-#define FLIGHT_POINTS      0x20u /* pointer to 25-byte route points */
-
 /* Path: int16 point count, then a pointer to 25-byte points. */
 #define PATH_COUNT         0x00u
 #define PATH_POINTS        0x02u
 
-/* Route point fields. */
-#define POINT_SIZE         0x19u
-#define POINT_X            0x00u
-#define POINT_Y            0x04u
-#define POINT_W8           0x08u
-#define POINT_WA           0x0au
-#define POINT_SPEED        0x0cu /* word */
-#define POINT_ACTION       0x18u /* byte */
+#define PATH_POINT(path, index) \
+    ((const ef_mission_waypoint *)ef_guest_memory_ptr(EF_U32((path) + PATH_POINTS)) + (index))
 
-static ef_addr32 point_at(ef_addr32 flight, int32_t index)
+static ef_mission_waypoint *point_at(ef_addr32 flight, int32_t index)
 {
-    return EF_U32(flight + FLIGHT_POINTS) + (uint32_t)(index * (int32_t)POINT_SIZE);
+    return EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(flight), index);
 }
 
 /* Copy one 25-byte point the way the original's rep movsd/movsb does. */
-static void copy_point(ef_addr32 dst, ef_addr32 src)
+static void copy_point(ef_mission_waypoint *to, const ef_mission_waypoint *from)
 {
-    uint32_t k;
-
-    for (k = 0; k < 24u; k += 4u)
-        EF_U32(dst + k) = EF_U32(src + k);
-    EF_U8(dst + 24u) = EF_U8(src + 24u);
+    *to = *from;
 }
 
 /* Copy the points of PATH in reverse order to the points from FIRST on,
- * until index LIMIT + count; each gets action 0 and SPEED. */
-static void copy_reversed(ef_addr32 flight, ef_addr32 path, int16_t first, int32_t limit, uint16_t speed)
+ * until index LIMIT + count; each gets no action and HEIGHT. */
+static void copy_reversed(ef_addr32 flight, ef_addr32 path, int16_t first, int32_t limit, int16_t height)
 {
     int16_t j = first;
     int16_t m = (int16_t)(EF_U16(path + PATH_COUNT) - 1u);
 
     while ((int32_t)j < limit + (int32_t)(int16_t)EF_U16(path + PATH_COUNT)) {
-        ef_addr32 point = point_at(flight, j);
+        ef_mission_waypoint *point = point_at(flight, j);
 
-        copy_point(point, EF_U32(path + PATH_POINTS) + (uint32_t)((int32_t)m * (int32_t)POINT_SIZE));
-        EF_U8(point + POINT_ACTION) = 0;
-        EF_U16(point + POINT_SPEED) = speed;
+        copy_point(point, PATH_POINT(path, (int32_t)m));
+        point->action = EF_ACTION_NONE;
+        point->height = height;
         m--;
         j++;
     }
@@ -61,20 +47,20 @@ static void copy_reversed(ef_addr32 flight, ef_addr32 path, int16_t first, int32
 /* 0xb8cf8, 1057 bytes. The route starts at point 1, or at point 2 when
  * SKIP_FIRST is set for a flight kind other than 9 and RETURN_DIRECT is
  * not 1 (kind 3 always uses SKIP_FIRST). The points of OUTBOUND follow
- * with SPEED; for kinds 2 and 10 the last one gets speed 5 and action 3.
+ * at HEIGHT; for kinds 2 and 10 the last one, the ingress, is at height 5.
  * The next point is the end point (X, Y), whose form depends on the kind:
- * kinds 2/10 take W8/WA with action 8, kind 12 action 2, kind 3 speed 250,
- * kind 9 (or RETURN_DIRECT 1) a pair of action-10 points, kind 11 the end
+ * kinds 2/10 take OFFSET_X/OFFSET_Y and strike there, kind 12 lands, kind 3
+ * is at height 250, kind 9 (or RETURN_DIRECT 1) a pair of unload points, kind 11 the end
  * point itself and other kinds Y - 2. Unless the kind is 12, the points of
  * RETURN_PATH follow in reverse; they start one point later after a pair
  * and are also read when RETURN_PATH is null. */
 void build_route_points_b8cf8(ef_addr32 flight, ef_addr32 outbound, ef_addr32 return_path, uint32_t x,
-                              uint32_t y, uint16_t w8, uint16_t wa, uint8_t skip_first, uint8_t return_direct,
-                              uint16_t speed)
+                              uint32_t y, uint16_t offset_x, uint16_t offset_y, uint8_t skip_first,
+                              uint8_t return_direct, int16_t height)
 {
-    uint32_t kind = EF_U8(flight + FLIGHT_KIND);
+    uint32_t kind = EF_MISSION_FLIGHT_AT(flight)->role;
     int16_t start, i;
-    ef_addr32 point;
+    ef_mission_waypoint *point;
 
     if (kind != 3u && (kind == 9u || return_direct == 1u))
         start = 1;
@@ -83,72 +69,71 @@ void build_route_points_b8cf8(ef_addr32 flight, ef_addr32 outbound, ef_addr32 re
 
     for (i = start; (int32_t)i < (int32_t)start + (int32_t)(int16_t)EF_U16(outbound + PATH_COUNT); i++) {
         point = point_at(flight, i);
-        copy_point(point, EF_U32(outbound + PATH_POINTS) +
-                              (uint32_t)(((int32_t)i - (int32_t)start) * (int32_t)POINT_SIZE));
-        EF_U8(point + POINT_ACTION) = 0;
-        EF_U16(point + POINT_SPEED) = speed;
+        copy_point(point, PATH_POINT(outbound, ((int32_t)i - (int32_t)start)));
+        point->action = EF_ACTION_NONE;
+        point->height = height;
         if (return_direct == 1u)
             continue;
         if ((int32_t)i == (int32_t)(int16_t)EF_U16(outbound + PATH_COUNT) + (int32_t)start - 1 &&
-            (EF_U8(flight + FLIGHT_KIND) == 2u || EF_U8(flight + FLIGHT_KIND) == 10u)) {
-            EF_U16(point + POINT_SPEED) = 5;
-            EF_U8(point + POINT_ACTION) = 3;
+            (EF_MISSION_FLIGHT_AT(flight)->role == 2u || EF_MISSION_FLIGHT_AT(flight)->role == 10u)) {
+            point->height = 5;
+            point->action = EF_ACTION_INGRESS;
         } else {
-            EF_U16(point + POINT_SPEED) = speed;
-            EF_U8(point + POINT_ACTION) = 0;
+            point->height = height;
+            point->action = EF_ACTION_NONE;
         }
     }
 
-    kind = EF_U8(flight + FLIGHT_KIND);
+    kind = EF_MISSION_FLIGHT_AT(flight)->role;
     point = point_at(flight, i);
     if (kind == 2u || kind == 10u) {
-        EF_U32(point + POINT_X) = x;
-        EF_U32(point + POINT_Y) = y;
-        EF_U16(point + POINT_W8) = w8;
-        EF_U16(point + POINT_WA) = wa;
-        EF_U8(point + POINT_ACTION) = 8;
+        point->x = x;
+        point->y = y;
+        point->offset_x = offset_x;
+        point->offset_y = offset_y;
+        point->action = EF_ACTION_STRIKE_TARGET;
     } else if (kind == 12u) {
-        EF_U32(point + POINT_X) = x;
-        EF_U32(point + POINT_Y) = y;
-        EF_U16(point + POINT_W8) = 0;
-        EF_U16(point + POINT_WA) = 0;
-        EF_U8(point + POINT_ACTION) = 2;
-        EF_U16(point + POINT_SPEED) = 0;
+        point->x = x;
+        point->y = y;
+        point->offset_x = 0;
+        point->offset_y = 0;
+        point->action = EF_ACTION_LANDING;
+        point->height = 0;
     } else if (kind == 3u) {
-        EF_U32(point + POINT_X) = x;
-        EF_U32(point + POINT_Y) = y;
-        EF_U16(point + POINT_W8) = 0;
-        EF_U16(point + POINT_WA) = 0;
-        EF_U8(point + POINT_ACTION) = 0;
-        EF_U16(point + POINT_SPEED) = 250;
+        point->x = x;
+        point->y = y;
+        point->offset_x = 0;
+        point->offset_y = 0;
+        point->action = EF_ACTION_NONE;
+        point->height = 250;
     } else if (kind == 9u || return_direct == 1u) {
-        EF_U32(point + POINT_X) = x;
-        EF_U32(point + POINT_Y) = y;
-        EF_U16(point + POINT_W8) = 0;
-        EF_U16(point + POINT_WA) = 0;
-        EF_U8(point + POINT_ACTION) = 10;
-        EF_U16(point + POINT_SPEED) = speed;
+        point->x = x;
+        point->y = y;
+        point->offset_x = 0;
+        point->offset_y = 0;
+        point->action = EF_ACTION_UNLOAD;
+        point->height = height;
         point = point_at(flight, (int32_t)i + 1);
-        EF_U32(point + POINT_X) = x;
-        EF_U32(point + POINT_Y) = y;
-        EF_U16(point + POINT_W8) = 0;
-        EF_U16(point + POINT_WA) = 0;
-        EF_U8(point + POINT_ACTION) = 10;
-        EF_U16(point + POINT_SPEED) = speed;
+        point->x = x;
+        point->y = y;
+        point->offset_x = 0;
+        point->offset_y = 0;
+        point->action = EF_ACTION_UNLOAD;
+        point->height = height;
     } else {
-        EF_U32(point + POINT_X) = x;
-        EF_U32(point + POINT_Y) = kind == 11u ? y : y - 2u;
-        EF_U16(point + POINT_W8) = 0;
-        EF_U16(point + POINT_WA) = 0;
-        EF_U8(point + POINT_ACTION) = 0;
-        EF_U16(point + POINT_SPEED) = speed;
+        point->x = x;
+        point->y = kind == 11u ? y : y - 2u;
+        point->offset_x = 0;
+        point->offset_y = 0;
+        point->action = EF_ACTION_NONE;
+        point->height = height;
     }
 
-    if (return_path != 0u && EF_U8(flight + FLIGHT_KIND) != 9u && return_direct != 1u) {
-        if (EF_U8(flight + FLIGHT_KIND) == 12u)
+    if (return_path != 0u && EF_MISSION_FLIGHT_AT(flight)->role != 9u && return_direct != 1u) {
+        if (EF_MISSION_FLIGHT_AT(flight)->role == 12u)
             return;
-        copy_reversed(flight, return_path, (int16_t)(i + 1), (int32_t)i + 1, speed);
+        copy_reversed(flight, return_path, (int16_t)(i + 1), (int32_t)i + 1, height);
     } else {
-        copy_reversed(flight, return_path, (int16_t)(i + 2), (int32_t)i + 2, speed);
+        copy_reversed(flight, return_path, (int16_t)(i + 2), (int32_t)i + 2, height);
     }
 }

@@ -27,8 +27,6 @@
 
 #define WIDGET_Y            0x45u
 #define MAP_WIDGET_OFFSET   0x9fu
-#define MAP_MARKER_COUNT    0x1cu
-#define MAP_MARKERS         0x20u
 #define GROUP_ENTRIES       0x13u
 #define GROUP_ENTRY_SIZE    0x7cu
 
@@ -175,11 +173,11 @@ static void save_loaded_map_position(void)
         (uint16_t)truncate_map_index(((*(const double *)ef_guest_memory_ptr(widget + MAP_WIDGET_OFFSET)) + g_campaign_map_index_bias)
                                       * g_campaign_map_index_scale + 1.0);
     if (g_current_map_record != 0) {
-        for (i = 0; i < EF_S16(g_current_map_record + MAP_MARKER_COUNT); ++i) {
-            const ef_campaign_map_marker *markers = (const ef_campaign_map_marker *)
-                ef_guest_memory_ptr(EF_U32(g_current_map_record + MAP_MARKERS));
-            g_saved_marker_positions[i].x = markers[i].x;
-            g_saved_marker_positions[i].y = markers[i].y;
+        for (i = 0; i < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; ++i) {
+            const ef_mission_waypoint *waypoint =
+                EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i);
+            g_saved_marker_positions[i].x = waypoint->x;
+            g_saved_marker_positions[i].y = waypoint->y;
         }
     }
 }

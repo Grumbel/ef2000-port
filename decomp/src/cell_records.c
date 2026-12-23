@@ -393,12 +393,12 @@ void clear_indexed_subentry_flags_cb614(ef_addr32 list, ef_addr32 table, uint32_
 /* 0xcb984, 110 bytes. Return 1 when a list record sits at the same position as the object's last table entry and cc1ac accepts the pair. */
 uint32_t list_has_matching_entry_cb984(ef_addr32 object, ef_addr32 list, uint32_t extra)
 {
-    int16_t idx = (int16_t)(EF_U16(EF_U32(object + 0x13u) + 0x1cu) - 1u);
+    int16_t idx = (int16_t)(EF_MISSION_FLIGHT(object, 0)->waypoint_count - 1);
     ef_addr32 rec = EF_U32(list);
 
     while (rec != 0) {
-        ef_addr32 ent = EF_U32(EF_U32(object + 0x13u) + 0x20u) + (uint32_t)(int32_t)idx * 0x19u;
-        if (EF_U32(rec + 0x11u) == EF_U32(ent) && EF_U32(rec + 0x15u) == EF_U32(ent + 4u)) {
+        const ef_mission_waypoint *ent = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(object, 0), idx);
+        if (EF_U32(rec + 0x11u) == ent->x && EF_U32(rec + 0x15u) == ent->y) {
             if ((uint16_t)guest_fn_cc1ac_x((uint32_t)EF_U8(object + 0xbu), (uint32_t)EF_U8(rec + 0xbu), extra) != 0)
                 return 1;
         }

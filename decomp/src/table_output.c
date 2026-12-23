@@ -2,6 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 #include "ef_abi.h"
+#include "ef_globals.h"
 #include "ef_mem.h"
 
 /* The original variants differ only in the first name dictionary. */
@@ -22,13 +23,13 @@ static void dump_named_table(ef_addr32 rec, uint32_t out, ef_addr32 names)
     middle = EF_S32(rec + 0x18u) >> 16;
     initial = EF_S32(rec + 0x1au) >> 16;
     print_to_handle_b1bb0(out, 0x0018e1acu, initial, middle, last);
-    if (EF_S16(rec + 0x1cu) > 0) {
+    if (EF_MISSION_FLIGHT_AT(rec)->waypoint_count > 0) {
         do {
             current = (int16_t)index;
-            item = EF_U32(rec + 0x20u) + (uint32_t)(int32_t)current * 25u;
+            item = ef_guest_address(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(rec), current));
             index++;
             print_move_record_b2504(item, current, out);
-        } while ((int16_t)index < EF_S16(rec + 0x1cu));
+        } while ((int16_t)index < EF_MISSION_FLIGHT_AT(rec)->waypoint_count);
     }
     print_to_handle_b1bb0(out, 0x0018e1c4u);
 }

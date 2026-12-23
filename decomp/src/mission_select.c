@@ -8,14 +8,12 @@
 #include "ef_globals.h"
 
 #define PAIRS 0x00197370u          /* (group id, flight) word pairs */
-#define FLIGHT_SIZE 0x7cu
-#define ENTRY_SIZE 0x19u
 
 /* 0x94fc, 801 bytes. Walk the missions (0xb4aec/0xb4cdc over 0x137958) and,
  * for each, the groups of the same mission number (+0xe) that are not done
  * (+9 == 0) and not of kind 1 (+0xa). Each idle flight (byte 0 and word
- * +0x1e clear) whose first and last waypoint ranks (+0x10 of the 25-byte
- * entries at +0x20) fit the player's rank 0x1379a0 is listed as (group id
+ * +0x1e clear) that takes off after the campaign clock's hour (0x1379a0) and
+ * lands less than eight hours later is listed as (group id
  * +0x10, flight) at 0x197370; with 0x125839 set only the first flight is
  * listed, and only if the group has enough free pilots (0x1357b0). Kind 2
  * groups are limited to five, from the first two missions. The list widget
@@ -27,16 +25,15 @@ void fill_mission_list_94fc(void)
     ef_addr32 list = find_named_or_abort_a46cc(0x00180550u /* "missionsel" */);
     ef_addr32 mission;
     ef_addr32 group;
-    ef_addr32 flight;
-    ef_addr32 entries;
+    const ef_mission_flight *flight;
     ef_addr32 item;
     int16_t count = 0;
     int16_t kind2 = 0;
     int16_t mission_index = 0;
     int16_t number;
     int16_t limit;
-    int16_t first_rank;
-    int16_t last_rank;
+    int16_t start_hour;
+    int16_t end_hour;
     int16_t pilots;
     int16_t i;
 
@@ -54,21 +51,19 @@ void fill_mission_list_94fc(void)
                 continue;
             pilots = 0;
             for (i = 0; i < (int16_t)EF_U8(group + 0x12u); ++i) {
-                flight = EF_U32(group + 0x13u) + (uint32_t)(int32_t)i * FLIGHT_SIZE;
-                if (EF_U8(flight) == 0u)
-                    pilots += EF_U8(flight + 1u);
+                flight = EF_MISSION_FLIGHT(group, i);
+                if (flight->type == 0u)
+                    pilots += flight->count;
             }
             for (i = 0; i < (int16_t)EF_U8(group + 0x12u); ++i) {
-                flight = EF_U32(group + 0x13u) + (uint32_t)(int32_t)i * FLIGHT_SIZE;
-                entries = EF_U32(flight + 0x20u);
-                first_rank = (int16_t)EF_U16(entries + 0x10u);
-                last_rank = (int16_t)EF_U16(entries + ((int32_t)(int16_t)EF_U16(flight + 0x1cu) - 1) * ENTRY_SIZE +
-                                            0x10u);
-                if (EF_U8(flight) != 0u || EF_U16(flight + 0x1eu) != 0u)
+                flight = EF_MISSION_FLIGHT(group, i);
+                start_hour = EF_MISSION_WAYPOINT(flight, 0)->hour;
+                end_hour = EF_MISSION_WAYPOINT(flight, flight->waypoint_count - 1)->hour;
+                if (flight->type != 0u || flight->last_waypoint != 0)
                     continue;
-                if (first_rank < (int16_t)(uint16_t)g_campaign_hour && ((uint16_t)g_campaign_hour != 0u || first_rank >= 8))
+                if (start_hour < (int16_t)(uint16_t)g_campaign_hour && ((uint16_t)g_campaign_hour != 0u || start_hour >= 8))
                     continue;
-                if (last_rank >= limit)
+                if (end_hour >= limit)
                     continue;
                 if (g_custom_player_mode != 0u && pilots < (int16_t)(uint16_t)g_dialog_active_index_count)
                     continue;

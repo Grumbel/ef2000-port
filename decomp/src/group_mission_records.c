@@ -16,28 +16,28 @@ void init_intercept_flights(ef_addr32 obj, ef_addr32 tmpl)
 
     for (i = 0; i < (int16_t)EF_U8(obj + 0x12u); i++) {
         uint32_t off = (uint32_t)((int32_t)i * 0x7c);
-        ef_addr32 block;
+        ef_mission_waypoint *waypoint;
 
-        EF_U16(EF_U32(obj + 0x13u) + off + 0x1cu) = 1;
-        EF_U16(EF_U32(obj + 0x13u) + off + 0x1au) = 0;
-        EF_U16(EF_U32(obj + 0x13u) + off + 0x1eu) = 0;
-        EF_U32(EF_U32(obj + 0x13u) + off + 0x20u) = guest_alloc_fmt_cc6c0(0x19u, 0x0018e8d0u, 0x19u);
-        block = EF_U32(EF_U32(obj + 0x13u) + off + 0x20u);
-        EF_U32(block) = EF_U32(tmpl + 0x11u);
-        block = EF_U32(EF_U32(obj + 0x13u) + off + 0x20u);
-        EF_U32(block + 4u) = EF_U32(tmpl + 0x15u);
-        block = EF_U32(EF_U32(obj + 0x13u) + off + 0x20u);
-        EF_U16(block + 8u) = EF_U16(tmpl + 0x1du);
-        block = EF_U32(EF_U32(obj + 0x13u) + off + 0x20u);
-        EF_U16(block + 0xau) = EF_U16(tmpl + 0x1fu);
-        block = EF_U32(EF_U32(obj + 0x13u) + off + 0x20u);
-        EF_U16(block + 0xcu) = 0;
-        EF_U16(block + 0xeu) = 0;
-        EF_U16(block + 0x10u) = 0;
-        EF_U16(block + 0x12u) = 0;
-        EF_U16(block + 0x14u) = 0;
-        EF_U16(block + 0x16u) = 0;
-        EF_U8(block + 0x18u) = 0x0d;
+        EF_MISSION_FLIGHT(obj, i)->waypoint_count = 1;
+        EF_MISSION_FLIGHT(obj, i)->reserved_1a = 0;
+        EF_MISSION_FLIGHT(obj, i)->last_waypoint = 0;
+        EF_MISSION_FLIGHT(obj, i)->waypoints = guest_alloc_fmt_cc6c0(0x19u, 0x0018e8d0u, 0x19u);
+        waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
+        waypoint->x = EF_U32(tmpl + 0x11u);
+        waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
+        waypoint->y = EF_U32(tmpl + 0x15u);
+        waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
+        waypoint->offset_x = EF_S16(tmpl + 0x1du);
+        waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
+        waypoint->offset_y = EF_S16(tmpl + 0x1fu);
+        waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(obj, i), 0);
+        waypoint->height = 0;
+        waypoint->slot = 0;
+        waypoint->hour = 0;
+        waypoint->minute = 0;
+        waypoint->second = 0;
+        waypoint->speed = 0;
+        waypoint->action = EF_ACTION_STANDBY;
         EF_U8(EF_U32(obj + 0x13u) + off + 0x3au) = 0;
         EF_U32(EF_U32(obj + 0x13u) + off + 0x3bu) = 0;
         EF_U32(EF_U32(obj + 0x13u) + off + 0x3fu) = 0;
@@ -79,14 +79,15 @@ void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint
 	for (j = 0; (int32_t)EF_U8(obj + 0x12u) > (int16_t)j; j++) {
 		uint32_t rec = (uint32_t)((int32_t)(int16_t)j * 0x7c);
 		int32_t w;
-		uint32_t buf, e1, e2;
-		EF_U16(BASE() + rec + 0x1cu) = w20;
-		EF_U16(BASE() + rec + 0x1au) = 0u;
-		EF_U16(BASE() + rec + 0x1eu) = 0u;
+		uint32_t e1, e2;
+		ef_mission_flight *flight;
+		EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count = (int16_t)w20;
+		EF_MISSION_FLIGHT_AT(BASE() + rec)->reserved_1a = 0;
+		EF_MISSION_FLIGHT_AT(BASE() + rec)->last_waypoint = 0;
 		w = (int16_t)w20;
 		{
 			uint32_t t = guest_fn_cc6c0_q((uint32_t)(w * 0x19), 0x0018eaecu, (uint32_t)(w * 0x19), (uint32_t)w);
-			EF_U32(BASE() + rec + 0x20u) = t;
+			EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoints = t;
 		}
 		e1 = EF_U32(EF_U32(node + 0x20u) + (uint32_t)(rb * 10) + 6u) + (uint32_t)(r2 * 6);
 		e2 = EF_U32(EF_U32(node + 0x20u) + (uint32_t)(ra * 10) + 6u) + (uint32_t)(r1 * 6);
@@ -97,24 +98,19 @@ void build_slot_records_b97a4(uint32_t obj, uint32_t edxin, uint32_t ebxin, uint
 		guest_fn_b52bc_x(BASE() + rec, (uint32_t)(int32_t)(int16_t)(EF_U8(BASE() + rec + 2u) == 9u ? 0x19 : 0x23), 0u);
 		guest_fn_b5800(BASE() + rec, edxin, EF_U8(obj + 0x12u));
 		guest_fn_b570c(BASE() + rec, edxin, 2u);
-		buf = EF_U32(BASE() + rec + 0x20u);
-		guest_fn_b4e74((int16_t)EF_U16(buf + 0xeu), EF_U8(obj + 0xau), 0x10u, (uint16_t)(int32_t)(int16_t)j,
+		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), 0)->slot, EF_U8(obj + 0xau), 0x10u, (uint16_t)(int32_t)(int16_t)j,
 			       (uint32_t)(((int32_t)EF_U32(obj + 0xeu)) >> 16), edxin);
-		w = (int16_t)EF_U16(BASE() + rec + 0x1cu);
-		buf = EF_U32(BASE() + rec + 0x20u);
-		guest_fn_b4e74((int16_t)EF_U16(buf + (uint32_t)((w - 1) * 0x19) + 0xeu), EF_U8(obj + 0xau), 2u,
+		w = EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count;
+		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), w - 1)->slot, EF_U8(obj + 0xau), 2u,
 			       (uint16_t)(int32_t)(int16_t)j,
 			       (uint32_t)(((int32_t)EF_U32(obj + 0xeu)) >> 16), edxin);
-		buf = EF_U32(BASE() + rec + 0x20u);
-		EF_U32(BASE() + rec + 8u) = EF_U32(buf);
-		buf = EF_U32(BASE() + rec + 0x20u);
-		EF_U32(BASE() + rec + 0xcu) = EF_U32(buf + 4u);
-		EF_U32(BASE() + rec + 0x10u) = 0u;
-		buf = EF_U32(BASE() + rec + 0x20u);
-		EF_U16(BASE() + rec + 0x14u) = EF_U16(buf + 8u);
-		buf = EF_U32(BASE() + rec + 0x20u);
-		EF_U16(BASE() + rec + 0x16u) = EF_U16(buf + 0xau);
-		EF_U16(BASE() + rec + 0x18u) = 0u;
+		flight = EF_MISSION_FLIGHT_AT(BASE() + rec);
+		flight->x = EF_MISSION_WAYPOINT(flight, 0)->x;
+		flight->y = EF_MISSION_WAYPOINT(flight, 0)->y;
+		flight->reserved_10 = 0u;
+		flight->offset_x = EF_MISSION_WAYPOINT(flight, 0)->offset_x;
+		flight->offset_y = EF_MISSION_WAYPOINT(flight, 0)->offset_y;
+		flight->reserved_18 = 0;
 	}
 #undef BASE
 }
@@ -134,24 +130,22 @@ void build_path_slot_records_b9aa4(uint32_t obj, uint32_t edxin, uint32_t ebxin,
 	size = (uint16_t)(EF_U16(EF_U32(EF_U32(node + 0x20u) + 6u)) * 2u + 3u);
 	for (j = 0; (int32_t)EF_U8(obj + 0x12u) > (int16_t)j; j++) {
 		uint32_t rec = (uint32_t)((int32_t)(int16_t)j * 0x7c);
-		uint32_t path, buf;
+		uint32_t path;
 		int32_t w = (int16_t)size;
-		EF_U16(BASE() + rec + 0x1cu) = size;
-		EF_U16(BASE() + rec + 0x1au) = 0u;
-		EF_U16(BASE() + rec + 0x1eu) = 0u;
-		EF_U32(BASE() + rec + 0x20u) = guest_fn_cc6c0_q((uint32_t)(w * 0x19), 0x0018eb14u, (uint32_t)(w * 0x19), (uint32_t)w);
+		EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count = (int16_t)size;
+		EF_MISSION_FLIGHT_AT(BASE() + rec)->reserved_1a = 0;
+		EF_MISSION_FLIGHT_AT(BASE() + rec)->last_waypoint = 0;
+		EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoints = guest_fn_cc6c0_q((uint32_t)(w * 0x19), 0x0018eb14u, (uint32_t)(w * 0x19), (uint32_t)w);
 		path = EF_U32(EF_U32(node + 0x20u) + 6u);
 		guest_fn_b8cf8_x(BASE() + rec, path, path, 0u, 0u, 0u, 0u, 0u, EF_U8(obj + 9u), 0u);
 		init_slot_record_b5640(BASE() + rec, edxin, (uint32_t)(int32_t)(int16_t)cxin, 0x10u, EF_U8(obj + 0x12u));
 		guest_fn_b52bc_x(BASE() + rec, (uint32_t)(int32_t)(int16_t)(EF_U8(BASE() + rec + 2u) == 9u ? 0x19 : 0x23), 0u);
 		guest_fn_b5800(BASE() + rec, edxin, EF_U8(obj + 0x12u));
 		guest_fn_b570c(BASE() + rec, edxin, 2u);
-		buf = EF_U32(BASE() + rec + 0x20u);
-		guest_fn_b4e74((int16_t)EF_U16(buf + 0xeu), EF_U8(obj + 0xau), 0x10u, (uint16_t)(int32_t)(int16_t)j,
+		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), 0)->slot, EF_U8(obj + 0xau), 0x10u, (uint16_t)(int32_t)(int16_t)j,
 			       (uint32_t)(((int32_t)EF_U32(obj + 0xeu)) >> 16), edxin);
-		w = (int16_t)EF_U16(BASE() + rec + 0x1cu);
-		buf = EF_U32(BASE() + rec + 0x20u);
-		guest_fn_b4e74((int16_t)EF_U16(buf + (uint32_t)((w - 1) * 0x19) + 0xeu), EF_U8(obj + 0xau), 2u,
+		w = EF_MISSION_FLIGHT_AT(BASE() + rec)->waypoint_count;
+		guest_fn_b4e74(EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(BASE() + rec), w - 1)->slot, EF_U8(obj + 0xau), 2u,
 			       (uint16_t)(int32_t)(int16_t)j,
 			       (uint32_t)(((int32_t)EF_U32(obj + 0xeu)) >> 16), edxin);
 	}
@@ -169,37 +163,37 @@ ef_addr32 build_object_records_b9c68(uint8_t mode, uint8_t slot, uint8_t flag)
     buf = guest_fn_cc6c0_z(count * 25u, 0x0018eb3cu, 0x19u);
     g_war_marker_count = (uint16_t)g_route_point_count;
     for (i = 0; i < (int16_t)g_route_point_count; i++) {
-        ef_addr32 rec = buf + (uint32_t)((int32_t)i * 25);
+        ef_mission_waypoint *rec = (ef_mission_waypoint *)ef_guest_memory_ptr(buf) + i;
         uint16_t x = EF_U16(0x001a55a2u + (uint32_t)i * 2u);
         uint16_t y = EF_U16(0x001a55d6u + (uint32_t)i * 2u);
         uint32_t v0 = 0u, v4 = 0u, v8 = 0u;
 
-        EF_U32(rec) = x;
-        EF_U32(rec + 4u) = y;
+        rec->x = x;
+        rec->y = y;
         EF_U16(0x001a4aa1u + (uint32_t)i * 5u) = x;
         EF_U16(0x001a4aa3u + (uint32_t)i * 5u) = (uint16_t)(0x190u - y);
-        EF_U16(rec + 0xcu) = EF_U16(0x001a560au + (uint32_t)i * 4u);
-        EF_U16(rec + 0x16u) = g_route_speed;
+        rec->height = EF_S16(0x001a560au + (uint32_t)i * 4u);
+        rec->speed = (int16_t)g_route_speed;
         if (slot == 3u) {
-            EF_U8(rec + 0x18u) = 0u;
+            rec->action = EF_ACTION_NONE;
         } else if (mode == 1u || mode == 0u || mode == 0xbu) {
             uint8_t t = EF_U8(0x001a5672u + (uint32_t)i);
 
-            EF_U8(rec + 0x18u) = (t == 8u || t == 3u) ? 0u : t;
+            rec->action = (t == EF_ACTION_STRIKE_TARGET || t == EF_ACTION_INGRESS) ? EF_ACTION_NONE : t;
         } else {
-            EF_U8(rec + 0x18u) = EF_U8(0x001a5672u + (uint32_t)i);
+            rec->action = EF_U8(0x001a5672u + (uint32_t)i);
         }
         add_time_offset_b54d0(ef_guest_address(&v0), ef_guest_address(&v8),
                               ef_guest_address(&v4),
                               EF_S32(0x001a5718u + (uint32_t)flag * 2u) >> 16,
                               (uint32_t)(EF_S32(g_planner_airbase + 0x46u) >> 16));
-        EF_U16(rec + 0x10u) = (uint16_t)v0;
-        EF_U16(rec + 0x14u) = 0u;
-        EF_U16(rec + 0x12u) = (uint16_t)v8;
-        EF_U16(rec + 0xeu) = EF_U16(0x001a5712u + (uint32_t)flag * 2u);
+        rec->hour = (int16_t)v0;
+        rec->second = 0;
+        rec->minute = (int16_t)v8;
+        rec->slot = EF_S16(0x001a5712u + (uint32_t)flag * 2u);
     }
     edx2 = g_campaign_launch_group;
-    set_table_entry_b4e74((int16_t)(EF_S32(buf + 0xcu) >> 16), EF_U8(edx2 + 0xau), 1u, 0u,
+    set_table_entry_b4e74(((ef_mission_waypoint *)ef_guest_memory_ptr(buf))->slot, EF_U8(edx2 + 0xau), 1u, 0u,
                           (uint32_t)(EF_S32(edx2 + 0xeu) >> 16), g_planner_airbase);
     return buf;
 }

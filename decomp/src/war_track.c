@@ -83,6 +83,7 @@ void draw_segment_records_418c4(ef_addr32 obj, int16_t arg)
     uint8_t flag;
     int16_t i;
     int16_t count;
+    const ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(obj);
 
     copy_runtime_input_state(ef_guest_address(&input_a), ef_guest_address(&input_b),
                              ef_guest_address(&flag));
@@ -90,25 +91,25 @@ void draw_segment_records_418c4(ef_addr32 obj, int16_t arg)
         return;
     if ((uint16_t)g_target_window_open == 0u && g_campaign_step_state == 0u)
         return;
-    count = EF_S16(obj + 0x1cu);
+    count = flight->waypoint_count;
     g_war_marker_count = (uint16_t)count;
-    if (EF_U32(obj + 0x20u) == 0u || count <= 0)
+    if (flight->waypoints == 0u || count <= 0)
         return;
     for (i = 0; i < count; i = (int16_t)(i + 1)) {
-        uint32_t rec = EF_U32(obj + 0x20u) + (uint32_t)((int32_t)i * 0x19);
-        uint16_t first = EF_U16(rec);
-        uint16_t second = (uint16_t)(0x190u - EF_U16(rec + 4u));
+        const ef_mission_waypoint *waypoint = EF_MISSION_WAYPOINT(flight, i);
+        uint16_t first = (uint16_t)waypoint->x;
+        uint16_t second = (uint16_t)(0x190u - (uint16_t)waypoint->y);
         uint32_t slot = 0x001a4aa0u + (uint32_t)((int32_t)i * 5);
         uint8_t byte;
 
         EF_U16(slot + 1u) = first;
         EF_U16(slot + 3u) = second;
         if (i > 0)
-            byte = EF_U8(EF_U32(obj + 0x20u) + (uint32_t)(((int32_t)i - 1) * 0x19) + 0x18u);
+            byte = EF_MISSION_WAYPOINT(flight, i - 1)->action;
         else
-            byte = EF_U8(EF_U32(obj + 0x20u) + 0x18u);
+            byte = EF_MISSION_WAYPOINT(flight, 0)->action;
         EF_U8(slot) = byte;
         guest_fn_4161c((int32_t)arg, (int32_t)i, byte, (int16_t)first, (int16_t)second);
-        count = EF_S16(obj + 0x1cu);
+        count = flight->waypoint_count;
     }
 }

@@ -142,7 +142,7 @@ void GenGUIHelp(ef_addr32 widget)
     int16_t x;
     int16_t y;
     uint8_t flags;
-    uint32_t entry;
+    ef_mission_waypoint *waypoint;
 
     if (g_runtime_input_byte_c != 0u)
         return;
@@ -160,9 +160,9 @@ void GenGUIHelp(ef_addr32 widget)
     if ((flags & 0x10u) != 0u)
         g_selected_map_marker = (int16_t)hit_test_markers_45a54((uint32_t)(int32_t)x, (uint32_t)(int32_t)y);
     if ((flags & 0x08u) != 0u && g_selected_map_marker != -1) {
-        entry = (uint32_t)((int32_t)g_selected_map_marker * 25);
-        EF_U32(EF_U32(g_current_map_record + 0x20u) + entry) = (uint32_t)(int32_t)x;
-        EF_U32(EF_U32(g_current_map_record + 0x20u) + entry + 4u) = (uint32_t)(0x190 - (int32_t)y);
+        waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), g_selected_map_marker);
+        waypoint->x = (uint32_t)(int32_t)x;
+        waypoint->y = (uint32_t)(0x190 - (int32_t)y);
         g_map_markers_changed = 1u;
     }
     if ((flags & 0x20u) != 0u)
@@ -410,7 +410,6 @@ void mpClickWPHeight(void)
 }
 
 /* Planner window setup. */
-#define PLANNER_SLOT_SOURCE    0x00197500u /* 12-byte entries, first 8 bytes copied */
 #define PLANNER_FLIGHT_NAMES   0x001a53e3u /* 16 names of 17 bytes */
 #define PLANNER_FLIGHT_IDS     0x001368bcu /* dword per flight */
 #define PLANNER_SCALE          0x001a53dfu /* float */
@@ -485,11 +484,10 @@ void mpSetWindows(void)
 	if (g_campaign_step_state != 0u)
 		return;
 
-	for (i = 0; i < EF_S16(g_current_map_record + 0x1cu); ++i) {
-		ef_addr32 scene = g_current_map_record;
-		ef_addr32 slot = EF_U32(scene + 0x20u) + 25u * i;
-		EF_U32(slot) = EF_U32(PLANNER_SLOT_SOURCE + 12u * i);
-		EF_U32(slot + 4u) = EF_U32(PLANNER_SLOT_SOURCE + 12u * i + 4u);
+	for (i = 0; i < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; ++i) {
+		ef_mission_waypoint *waypoint = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i);
+		waypoint->x = g_saved_marker_positions[i].x;
+		waypoint->y = g_saved_marker_positions[i].y;
 	}
 	EF_U16(0x001a53d2u) = (uint16_t)load_page(0x001849c8u); /* "sea" */
 	EF_U16(0x001a53d6u) = (uint16_t)load_page(0x001849ccu); /* "type42" */
@@ -950,8 +948,6 @@ void mpUpdateMap(ef_addr32 widget)
  * start cell with a route of 0x19-byte waypoints; in connection mode 3 the
  * positions move to the cell centre. */
 #define SIDE_GROUP_HEAD     0x00137980u
-#define FLIGHT_SIZE         0x7cu
-#define WAYPOINT_SIZE       0x19u
 #define EXTERNAL_ROW_SIZE   0x45u
 #define CELL_CENTRE         0x400
 
@@ -978,9 +974,9 @@ static uint8_t record_side(ef_addr32 record)
 	}
 }
 
-static uint32_t cell_position(ef_addr32 cell, ef_addr32 offset, int32_t centre)
+static uint32_t cell_position(uint32_t cell, int16_t offset, int32_t centre)
 {
-	return (EF_U32(cell) << 11) + (uint32_t)(EF_S16(offset) + centre);
+	return (cell << 11) + (uint32_t)(offset + centre);
 }
 
 void spawn_record_flights_4aa4c(ef_addr32 record)
@@ -998,34 +994,34 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 
 	EF_U8(g_mission_groups + (uint32_t)((int32_t)owner * 17)) = 1;
 	for (i = 0; i < EF_U8(record + 0x12u); ++i) {
-		ef_addr32 flight = EF_U32(record + 0x13u) + (uint32_t)i * FLIGHT_SIZE;
-		int32_t x = (int32_t)(cell_position(flight + 0x08u, flight + 0x14u, centre) << 8);
-		int32_t z = (int32_t)(cell_position(flight + 0x0cu, flight + 0x16u, centre) << 8);
+		ef_mission_flight *flight = EF_MISSION_FLIGHT(record, i);
+		int32_t x = (int32_t)(cell_position(flight->x, flight->offset_x, centre) << 8);
+		int32_t z = (int32_t)(cell_position(flight->y, flight->offset_y, centre) << 8);
 		int16_t slot, object;
 		uint8_t links;
 
 		planned = 1;
 		if (EF_U8(record + 0x09u) == 1u) {
-			uint8_t type = EF_U8(flight);
+			uint8_t type = flight->type;
 			shape = (uint8_t)(type > 12u ? 0x1eu : 0x1bu + type);
 		} else if (EF_U8(record + 0x09u) == 2u) {
-			shape = EF_U8(flight);
+			shape = flight->type;
 			planned = 0;
 		}
 
 		slot = (int16_t)take_free_slot_38584();
-		for (j = 0; (int16_t)j < EF_S16(flight + 0x1cu); ++j) {
-			ef_addr32 wp = EF_U32(flight + 0x20u) + (uint32_t)j * WAYPOINT_SIZE;
-			uint32_t wx = cell_position(wp, wp + 0x08u, centre);
-			uint32_t wz = cell_position(wp + 0x04u, wp + 0x0au, centre);
+		for (j = 0; (int16_t)j < flight->waypoint_count; ++j) {
+			const ef_mission_waypoint *wp = EF_MISSION_WAYPOINT(flight, j);
+			uint32_t wx = cell_position(wp->x, wp->offset_x, centre);
+			uint32_t wz = cell_position(wp->y, wp->offset_y, centre);
 			uint8_t timed = 0;
-			uint8_t kind = EF_U8(wp + 0x18u);
+			uint8_t kind = wp->action;
 
-			if (kind == 10u || kind == 0x10u) {
-				time = EF_S16(wp + 0x10u) * 3600 + EF_S16(wp + 0x12u) * 60 + EF_S16(wp + 0x14u);
+			if (kind == EF_ACTION_UNLOAD || kind == EF_ACTION_LAUNCH) {
+				time = wp->hour * 3600 + wp->minute * 60 + wp->second;
 				timed = 1;
 			}
-			if ((int32_t)j == EF_S16(flight + 0x1cu) - 1) {
+			if ((int32_t)j == flight->waypoint_count - 1) {
 				timed = 1;
 				time = -1;
 			}
@@ -1033,9 +1029,9 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 		}
 
 		object = (int16_t)make_group_37498(x, 0, z, 0, slot, planned, side,
-			EF_U8(record + 0x0bu), EF_U8(flight + 0x01u), shape,
-			EF_U32(flight + 0x78u), i, owner);
-		for (links = EF_U8(flight + 0x1eu); links != 0; --links)
+			EF_U8(record + 0x0bu), flight->count, shape,
+			EF_U32(ef_guest_address(flight) + 0x78u), i, owner);
+		for (links = (uint8_t)flight->last_waypoint; links != 0; --links)
 			refresh_link_pointer(g_ground_sites + (uint32_t)((int32_t)object * EXTERNAL_ROW_SIZE));
 		claim_slot_82168(object, owner, 1);
 	}

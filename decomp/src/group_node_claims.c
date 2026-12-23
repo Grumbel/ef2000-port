@@ -157,6 +157,7 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
                                    uint32_t arg3, uint32_t arg4)
 {
     ef_addr32 table, node, req, grp, detail;
+    ef_mission_waypoint *waypoint;
     int16_t n = 0;
     int16_t i;
 
@@ -217,23 +218,24 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
         EF_U16(EF_U32(EF_U32(req + 0x13u) + 0x78u) + (uint32_t)((int32_t)i * 2)) =
             EF_U16(table + (uint32_t)((int32_t)i * 2));
     grp = EF_U32(req + 0x13u);
-    EF_U16(grp + 0x1au) = 0u;
-    EF_U16(grp + 0x1cu) = 1u;
-    EF_U16(grp + 0x1eu) = 0u;
+    EF_MISSION_FLIGHT_AT(grp)->reserved_1a = 0;
+    EF_MISSION_FLIGHT_AT(grp)->waypoint_count = 1;
+    EF_MISSION_FLIGHT_AT(grp)->last_waypoint = 0;
     detail = guest_fn_cc6c0_z(0x19u, 0x0018f52cu, 0x19u);
-    EF_U32(EF_U32(req + 0x13u) + 0x20u) = detail;
-    EF_U32(detail) = EF_U32(owner + 0x16u);
-    EF_U32(detail + 4u) = EF_U32(owner + 0x1au);
-    EF_U16(detail + 8u) = EF_U16(key + 0xcu);
-    EF_U16(detail + 0xau) = EF_U16(key + 0xeu);
-    EF_U16(detail + 0xcu) = 0u;
-    EF_U16(detail + 0xeu) = 0u;
-    EF_U16(detail + 0x10u) = (uint16_t)g_campaign_hour;
-    EF_U16(detail + 0x12u) = (uint16_t)g_campaign_minute;
-    EF_U16(detail + 0x14u) = EF_U16(0x001379a4u);
-    EF_U16(detail + 0x16u) = 0u;
-    EF_U8(detail + 0x18u) =
-        ((uint16_t)node_has_negative_flag_cc468(EF_U8(owner + 9u), arg4) != 0u) ? 0xfu : 0xeu;
+    EF_MISSION_FLIGHT(req, 0)->waypoints = detail;
+    waypoint = ef_guest_memory_ptr(detail);
+    waypoint->x = EF_U32(owner + 0x16u);
+    waypoint->y = EF_U32(owner + 0x1au);
+    waypoint->offset_x = EF_S16(key + 0xcu);
+    waypoint->offset_y = EF_S16(key + 0xeu);
+    waypoint->height = 0;
+    waypoint->slot = 0;
+    waypoint->hour = (int16_t)g_campaign_hour;
+    waypoint->minute = (int16_t)g_campaign_minute;
+    waypoint->second = EF_S16(0x001379a4u);
+    waypoint->speed = 0;
+    waypoint->action =
+        ((uint16_t)node_has_negative_flag_cc468(EF_U8(owner + 9u), arg4) != 0u) ? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;
     guest_fn_bc570_x(req, arg1, headPtr);
     a++;
     if (table != 0u)

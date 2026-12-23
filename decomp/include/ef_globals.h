@@ -52,6 +52,7 @@ extern char g_network_session_title[]; /* 0x19f566, only minimum extent known */
 #include "ef_structs/hiscore.h"
 #include "ef_structs/spatial.h"
 #include "ef_structs/flights.h"
+#include "ef_structs/mission_flights.h"
 #include "ef_structs/object_helpers.h"
 #include "ef_structs/scene_state.h"
 #include "ef_structs/object_links.h"
@@ -1011,7 +1012,7 @@ extern uint8_t g_atc_selected_slot; /* 0x1a5790 */
 extern int16_t g_gui_cursor_x; /* 0x41eef4 */
 extern int16_t g_gui_cursor_y; /* 0x41eef2 */
 extern int16_t g_selected_map_marker; /* 0x126630, -1 = none */
-extern ef_addr32 g_current_map_record; /* 0x1a4a9c, markers: count word +0x1c, 25-byte entries at +0x20 */
+extern ef_addr32 g_current_map_record; /* 0x1a4a9c, the ef_mission_flight the campaign map shows */
 extern uint8_t g_map_markers_changed; /* 0x12654c */
 
 /* Campaign target acceptance, 0xa5d8. */

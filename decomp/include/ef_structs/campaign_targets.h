@@ -33,12 +33,4 @@ EF_STATIC_ASSERT(ef_war_track_point_size, sizeof(ef_war_track_point) == 10);
 EF_STATIC_ASSERT(ef_war_track_point_hour_off, offsetof(ef_war_track_point, hour) == 4);
 EF_STATIC_ASSERT(ef_war_track_point_minute_off, offsetof(ef_war_track_point, minute) == 6);
 
-typedef struct EF_PACKED ef_campaign_map_marker {
-    uint32_t x;
-    uint32_t y;
-    uint8_t unknown_08[17];
-} ef_campaign_map_marker;
-EF_STATIC_ASSERT(ef_campaign_map_marker_size, sizeof(ef_campaign_map_marker) == 25);
-EF_STATIC_ASSERT(ef_campaign_map_marker_y_off, offsetof(ef_campaign_map_marker, y) == 4);
-
 #endif

@@ -25,18 +25,19 @@ void add_time_offset_b54d0(ef_addr32 hours, ef_addr32 minutes, ef_addr32 seconds
 /* 0xb5640, 142 bytes. (ret 4) Fill the sub-record at [obj+0x20] from the object in edx: find a free slot run (0xb58a8 with start bx and count s0), store the run at +0xe, compute the extent with 0xb54d0, then set the byte +0x18 (cl), clear words +0x16 and +0xc and copy +0x11/+0x15/+0x1d/+0x1f of the object into +0, +4, +8, +0xa. */
 void init_slot_record_b5640(uint32_t obj, uint32_t src, uint32_t ecx, uint32_t ebx, uint32_t need)
 {
-    uint32_t rec;
+    const ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(obj);
+    ef_mission_waypoint *rec;
     uint8_t flag = (uint8_t)ecx;
-    EF_U16(EF_U32(obj + 0x20u) + 0xeu) = (uint16_t)find_free_slot_run_b58a8(src, (int16_t)ebx, (int16_t)need);
-    rec = EF_U32(obj + 0x20u);
-    add_time_offset_b54d0(rec + 0x10u, rec + 0x12u, rec + 0x14u, (uint32_t)(int32_t)(int16_t)EF_U16(rec + 0xeu), (uint32_t)(int32_t)(int16_t)EF_U16(src + 0x48u));
-    EF_U8(EF_U32(obj + 0x20u) + 0x18u) = flag;
-    EF_U16(EF_U32(obj + 0x20u) + 0x16u) = 0u;
-    EF_U16(EF_U32(obj + 0x20u) + 0xcu) = 0u;
-    EF_U32(EF_U32(obj + 0x20u)) = EF_U32(src + 0x11u);
-    EF_U32(EF_U32(obj + 0x20u) + 4u) = EF_U32(src + 0x15u);
-    EF_U16(EF_U32(obj + 0x20u) + 8u) = EF_U16(src + 0x1du);
-    EF_U16(EF_U32(obj + 0x20u) + 0xau) = EF_U16(src + 0x1fu);
+    EF_MISSION_WAYPOINT(flight, 0)->slot = (int16_t)find_free_slot_run_b58a8(src, (int16_t)ebx, (int16_t)need);
+    rec = EF_MISSION_WAYPOINT(flight, 0);
+    add_time_offset_b54d0(ef_guest_address(&rec->hour), ef_guest_address(&rec->minute), ef_guest_address(&rec->second), rec->slot, (uint32_t)(int32_t)(int16_t)EF_U16(src + 0x48u));
+    EF_MISSION_WAYPOINT(flight, 0)->action = flag;
+    EF_MISSION_WAYPOINT(flight, 0)->speed = 0;
+    EF_MISSION_WAYPOINT(flight, 0)->height = 0;
+    EF_MISSION_WAYPOINT(flight, 0)->x = EF_U32(src + 0x11u);
+    EF_MISSION_WAYPOINT(flight, 0)->y = EF_U32(src + 0x15u);
+    EF_MISSION_WAYPOINT(flight, 0)->offset_x = EF_S16(src + 0x1du);
+    EF_MISSION_WAYPOINT(flight, 0)->offset_y = EF_S16(src + 0x1fu);
 }
 
 /* 0xb686c, 216 bytes. Fill the slots of the record A (EAX; slot table pointer at +0x13, slot count byte at +0x12, 0x7c byte slots) from the nearest node: walk the node list whose head pointer is at *LISTHEAD (EBX) for a type 0x31 node (+0xc) other than OBJ (EDX) that passes the group test 0xcc22c(OBJ.+0xb, node.+0xb, MASK = ECX) and is closer than 100000.0 by 0xf83d0 (positions at +0x11 and +0x15); the nearest, or OBJ itself when none, then fills every slot: +0x24 gets a copy (0xcc744) of the pointer at node+0xd, +0x28 the 18 bytes at node+0x11. */

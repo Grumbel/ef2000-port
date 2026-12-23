@@ -267,16 +267,16 @@ int32_t hit_test_markers_45a54(uint32_t x, uint32_t y)
     int32_t result = -1;
     uint8_t kind = 0u; /* ORIGINAL BUG: uninitialised stack byte when the table is not scanned */
     if (g_runtime_input_byte_c == 0u && g_campaign_step_state == 0u) {
-        ef_addr32 map = g_current_map_record;
-        g_war_marker_count = EF_U16(map + 0x1cu);
-        if (EF_U32(map + 0x20u) != 0u) {
+        const ef_mission_flight *map = EF_MISSION_FLIGHT_AT(g_current_map_record);
+        g_war_marker_count = (uint16_t)map->waypoint_count;
+        if (map->waypoints != 0u) {
             int32_t i;
-            for (i = 0; (int16_t)i < (int16_t)EF_U16(g_current_map_record + 0x1cu); i++) {
-                ef_addr32 e = EF_U32(g_current_map_record + 0x20u) + (uint32_t)((int32_t)(int16_t)i * 0x19);
-                int32_t ex = (int16_t)EF_U16(e);
-                int32_t ey = (int16_t)(uint16_t)(0x190 - (int32_t)(int16_t)EF_U16(e + 4u));
+            for (i = 0; (int16_t)i < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; i++) {
+                const ef_mission_waypoint *e = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), (int16_t)i);
+                int32_t ex = (int16_t)e->x;
+                int32_t ey = (int16_t)(uint16_t)(0x190 - (int32_t)(int16_t)e->y);
                 int32_t m = 8 / EF_S16(0x0019769eu);
-                kind = EF_U8(e + 0x18u);
+                kind = e->action;
                 if (px > ex - m && px < ex + m && py > ey - m && py < ey + m) {
                     result = i;
                     break;
@@ -284,7 +284,8 @@ int32_t hit_test_markers_45a54(uint32_t x, uint32_t y)
             }
         }
     }
-    if (kind == 1u || kind == 2u || kind == 8u || kind == 5u)
+    if (kind == EF_ACTION_TAKE_OFF || kind == EF_ACTION_LANDING || kind == EF_ACTION_STRIKE_TARGET ||
+        kind == EF_ACTION_REFUEL)
         result = -1;
     return result;
 }

@@ -200,9 +200,9 @@ void gpwCampAccepted(ef_addr32 widget)
     const ef_campaign_target_choice *choice;
     int32_t i;
 
-    for (i = 0; i < (int32_t)(int16_t)EF_U16(g_current_map_record + 0x1cu); ++i) {
-        EF_U32(EF_U32(g_current_map_record + 0x20u) + (uint32_t)i * 25u) = g_saved_marker_positions[i].x;
-        EF_U32(EF_U32(g_current_map_record + 0x20u) + (uint32_t)i * 25u + 4u) = g_saved_marker_positions[i].y;
+    for (i = 0; i < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; ++i) {
+        EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->x = g_saved_marker_positions[i].x;
+        EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->y = g_saved_marker_positions[i].y;
     }
     choice = &g_campaign_target_choices[guest_convert_parser_integer(widget + 0x3fu) - 1];
     g_target_member_index = choice->member;
@@ -219,9 +219,9 @@ void gpwCampAccepted(ef_addr32 widget)
     ui_emit_selected_message();
     fill_mission_overview_9820();
     fill_mission_brief_9ea0();
-    for (i = 0; i < (int32_t)(int16_t)EF_U16(g_current_map_record + 0x1cu); ++i) {
-        g_saved_marker_positions[i].x = EF_U32(EF_U32(g_current_map_record + 0x20u) + (uint32_t)i * 25u);
-        g_saved_marker_positions[i].y = EF_U32(EF_U32(g_current_map_record + 0x20u) + (uint32_t)i * 25u + 4u);
+    for (i = 0; i < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; ++i) {
+        g_saved_marker_positions[i].x = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->x;
+        g_saved_marker_positions[i].y = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->y;
     }
     redraw_item_a5ef8(EF_U8(find_named_or_abort_a46cc(0x00180584u) + 0x10u)); /* "missionoverview" */
 }
@@ -285,9 +285,9 @@ void gpwClosePilots(void)
     if (g_campaign_step_state != 0u)
         return;
     apply_a4b80_a4db0(0x00184558u);                         /* "menu" */
-    for (i = 0; (int16_t)i < (int16_t)EF_U16(g_current_map_record + 0x1cu); ++i) {
-        EF_U32(EF_U32(g_current_map_record + 0x20u) + (uint32_t)i * 25u) = g_saved_marker_positions[i].x;
-        EF_U32(EF_U32(g_current_map_record + 0x20u) + (uint32_t)i * 25u + 4u) = g_saved_marker_positions[i].y;
+    for (i = 0; (int16_t)i < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; ++i) {
+        EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->x = g_saved_marker_positions[i].x;
+        EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->y = g_saved_marker_positions[i].y;
     }
     clear_word_41eeda();
     release_pointer_b1a10(0x001379bcu);

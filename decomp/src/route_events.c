@@ -91,17 +91,17 @@ static void spawn_mission_events_near(const int16_t *x, const int16_t *y,
     }
 }
 
-static void scatter_events_along_route(ef_addr32 route, int stage)
+static void scatter_events_along_route(const ef_mission_flight *route, int stage)
 {
     int first = stage > 3 ? stage - 2 : 1;
     int i;
 
-    for (i = first; i < stage + 2 && i < EF_S16(route + 0x1cu); ++i) {
-        ef_addr32 previous = EF_U32(route + 0x20u) + (uint32_t)(i - 1) * 25u;
-        ef_addr32 next = previous + 25u;
-        int32_t x = (int32_t)(EF_U32(previous) + EF_U32(next)) / 2;
-        int32_t y = (int32_t)(EF_U32(previous + 4u) + EF_U32(next + 4u)) / 2;
-        int count = EF_S16(route + 0x1cu) / 2 - 4;
+    for (i = first; i < stage + 2 && i < route->waypoint_count; ++i) {
+        const ef_mission_waypoint *previous = EF_MISSION_WAYPOINT(route, i - 1);
+        const ef_mission_waypoint *next = previous + 1;
+        int32_t x = (int32_t)(previous->x + next->x) / 2;
+        int32_t y = (int32_t)(previous->y + next->y) / 2;
+        int count = route->waypoint_count / 2 - 4;
 
         scatter_probe_afbc((int16_t)x, (int16_t)y,
                            (int16_t)(count < 2 ? 2 : count), 40, 40);
@@ -139,10 +139,10 @@ void spawn_selected_mission_events_ab74(void)
             }
             route_stage = 0;
             found_stage = 0;
-            while (route_stage < EF_S16(route + 0x1cu) - 1 && !found_stage) {
+            while (route_stage < EF_MISSION_FLIGHT_AT(route)->waypoint_count - 1 && !found_stage) {
                 ++route_stage;
-                found_stage = EF_U8(EF_U32(route + 0x20u)
-                    + (uint32_t)route_stage * 25u + 24u) == 3u;
+                found_stage = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(route), route_stage)->action ==
+                              EF_ACTION_INGRESS;
             }
         } else if (kind == 11u) {
             has_alternate = 1;
@@ -156,7 +156,7 @@ void spawn_selected_mission_events_ab74(void)
         guest_fn_c34cc(0x0018080cu);
         draw_to_frame_a();
         if (found_stage)
-            scatter_events_along_route(EF_U32(mission + 0x13u), route_stage);
+            scatter_events_along_route(EF_MISSION_FLIGHT(mission, 0), route_stage);
         leave_scroll_mode_c39ac();
     } else if (has_alternate) {
         uint32_t code, delay;

@@ -29,37 +29,29 @@
 #define MEMBER_SIZE          0x7c
 #define MEMBER_WIDTH         0x00u  /* byte */
 #define MEMBER_HEIGHT        0x02u  /* byte */
-#define MEMBER_ROUTE         0x20u  /* pointer to 25-byte waypoints */
-#define WAYPOINT_SIZE        0x19
-#define WAYPOINT_KIND        0x18u
-#define WAYPOINT_FIXED       8u
 
-#define MAP_MARKER_COUNT     0x1cu  /* int16 */
-#define MAP_MARKERS          0x20u
-
-static ef_addr32 member_waypoint(ef_addr32 group, int16_t member, int16_t index)
+static ef_mission_waypoint *member_waypoint(ef_addr32 group, int16_t member, int16_t index)
 {
-    return EF_U32(EF_U32(group + GROUP_MEMBERS) + (int32_t)member * MEMBER_SIZE + MEMBER_ROUTE) +
-           (uint32_t)((int32_t)index * WAYPOINT_SIZE);
+    return EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT(group, member), index);
 }
 
-static ef_addr32 map_marker(int16_t index)
+static ef_mission_waypoint *map_marker(int16_t index)
 {
-    return EF_U32(g_current_map_record + MAP_MARKERS) + (uint32_t)((int32_t)index * WAYPOINT_SIZE);
+    return EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), index);
 }
 
 /* Copy the map's marker positions into the route of every member of
- * GROUP, keeping waypoints of the fixed kind. */
+ * GROUP, keeping the strike targets. */
 static void copy_map_route(ef_addr32 group)
 {
     int16_t member, index;
 
     for (member = 0; member < (int16_t)EF_U8(group + GROUP_MEMBER_COUNT); member++) {
-        for (index = 0; index < EF_S16(g_current_map_record + MAP_MARKER_COUNT); index++) {
-            if (EF_U8(member_waypoint(group, member, index) + WAYPOINT_KIND) == WAYPOINT_FIXED)
+        for (index = 0; index < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; index++) {
+            if (member_waypoint(group, member, index)->action == EF_ACTION_STRIKE_TARGET)
                 continue;
-            EF_U32(member_waypoint(group, member, index)) = EF_U32(map_marker(index));
-            EF_U32(member_waypoint(group, member, index) + 4u) = EF_U32(map_marker(index) + 4u);
+            member_waypoint(group, member, index)->x = map_marker(index)->x;
+            member_waypoint(group, member, index)->y = map_marker(index)->y;
         }
     }
 }
