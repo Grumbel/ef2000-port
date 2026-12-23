@@ -34,7 +34,7 @@ void advance_player_frame_53ecc(void)
 	EF_U32(PREVIOUS_POSITION) = EF_U32(POSITION + 8);
 	EF_U32(PREVIOUS_POSITION + 8) = (uint32_t)g_player_y;
 	guest_fn_819b0_x();
-	g_player_ground_height = terrain_pitch_limit_82478(g_watched_unit, HEIGHT_PROBE_DEPTH);
+	g_terrain_pitch_limit = terrain_pitch_limit_82478(g_watched_unit, HEIGHT_PROBE_DEPTH);
 
 	if (EF_U8(REPLAY_ACTIVE) != 0) {
 		step_replay_drift();
@@ -61,7 +61,7 @@ void advance_player_frame_53ecc(void)
 			advance_simulation_time(seconds);
 	}
 
-	g_player_speed = (int32_t)truncate_9d72c(g_snapshot_airspeed * EF_F64(KNOTS_PER_METRE_SECOND));
+	g_player_speed = (int32_t)truncate_9d72c(g_flight_output.ground_speed * EF_F64(KNOTS_PER_METRE_SECOND));
 }
 
 /* 0x53c80, 446 bytes. One replay frame. Byte 0x1a364e selects the

@@ -1,27 +1,12 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Loading the flight model from the saved flight record at 0x4330d9. */
-
-#include <string.h>
+/* The flight model's results for the game: taking them from the output
+ * record (0x4330d9). */
 
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
-
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-
-/* Copy a double through the x87 like the original (fld/fstp quiets a
- * signalling NaN; an integer copy would not). */
-static void fpu_copy(void *dst, const void *src);
-#pragma aux fpu_copy = "fld qword ptr [eax]" "fstp qword ptr [edx]" \
-    parm [edx] [eax] modify exact []
-#ifdef EF_DECOMP_NATIVE
-static void fpu_copy(void *dst, const void *src)
-{
-    memcpy(dst, src, 8);
-}
-#endif
 
 /* fistp of an already truncated value. */
 static int32_t store_integer(double x);
@@ -34,108 +19,87 @@ static int32_t store_integer(double x)
 }
 #endif
 
-static void copy_double(ef_addr32 dst, ef_addr32 src)
+static uint8_t truncated_byte(double value)
 {
-    fpu_copy(ef_guest_memory_ptr(dst), ef_guest_memory_ptr(src));
+    return (uint8_t)store_integer(truncate_9d72c(value));
 }
 
-static void copy_dwords(ef_addr32 dst, ef_addr32 src, unsigned count)
-{
-    unsigned i;
+#define GEAR_LIMIT_SPEED 150.0
+#define AUTOPILOT_MODE_4 4u
 
-    for (i = 0; i < count; ++i)
-        EF_U32(dst + i * 4u) = EF_U32(src + i * 4u);
-}
-
-static uint8_t truncated_byte(ef_addr32 src)
-{
-    return (uint8_t)store_integer(truncate_9d72c(EF_F64(src)));
-}
-
-typedef struct {
-    uint32_t dst;
-    uint32_t src;
-} copy_pair;
-
-/* Attitude matrix (destination, saved). */
-static const copy_pair attitude[] = {
-    { 0x001a2f80u, 0x0043316bu }, { 0x001a2f90u, 0x00433183u },
-    { 0x001a2f50u, 0x0043319bu }, { 0x001a2f78u, 0x00433173u },
-    { 0x001a2ec8u, 0x0043318bu }, { 0x001a2f48u, 0x004331a3u },
-    { 0x001a2f88u, 0x0043317bu }, { 0x001a2ed0u, 0x00433193u },
-    { 0x001a2f70u, 0x004331abu },
-};
-
-#define STALL_SPEED 0x00187b54u
-#define AIRSPEED 0x001a3078u
-#define PITCH 0x001a2fb0u
-#define FIRE_STAGE_OUT 4u
-
-/* 0x0007957c, 1111 bytes. Load the flight model from the saved flight
- * record: rates, velocities, position, attitude, engines and switches.
- * Restoring above stall speed on the ground toggles the autopilot hint;
- * the altitude is kept when 0x125846 is 1; a saved engine fire that is
- * out clears the current one unless it is burning out (stage 4). Ends by
- * publishing the cockpit view. */
+/* 0x0007957c, 1111 bytes. Take the flight model's results over into the
+ * player's globals and publish the cockpit view. The gear is pulled up
+ * (0x18118) above 150 m/s. The fuel stays as it is while 0x125846 is 1. An
+ * autopilot the model has given up is switched off, except in mode 4. */
 void load_saved_flight_7957c(void)
 {
-    double roll;
     double heading;
+    double roll;
     unsigned i;
 
-    copy_double(0x001a2f58u, 0x0043310bu);
-    copy_dwords(0x001a2f60u, 0x00433113u, 2u);
-    g_player_on_ground = EF_U8(0x00433276u);
-    copy_dwords(0x001a2f68u, 0x0043311bu, 2u);
-    copy_dwords(0x001a2f30u, 0x00433123u, 6u);
-    copy_dwords(0x001a30c8u, 0x00433133u, 2u);
-    copy_dwords(0x001a30d8u, 0x004331cbu, 2u);
-    copy_dwords(AIRSPEED, 0x004331c3u, 2u);
-    if (g_tactical_airspeed > EF_F64(STALL_SPEED) && g_landing_gear_down != 0u)
+    g_player_on_ground = g_flight_output.on_ground;
+    for (i = 0; i < 3u; ++i) {
+        g_player_acceleration[i] = g_flight_output.acceleration[i];
+        g_player_velocity[i] = g_flight_output.velocity[i];
+    }
+    g_tactical_climb_rate = g_flight_output.velocity[2];
+    g_player_equivalent_airspeed = g_flight_output.equivalent_airspeed;
+    g_player_ground_speed = g_flight_output.ground_speed;
+    if (g_player_ground_speed > GEAR_LIMIT_SPEED && g_landing_gear_down != 0u)
         toggle_hint_flag_18118();
-    g_player_horizontal_speed = cos_b45a2(g_saved_flight_angle_y) * g_snapshot_airspeed;
-    copy_dwords(0x001a3020u, 0x004330dbu, 6u);
-    copy_dwords(0x001a3038u, 0x00433233u, 2u);
-    copy_dwords(0x001a3050u, 0x00433243u, 2u);
-    copy_dwords(0x001a3000u, 0x0043324bu, 2u);
-    copy_dwords(0x001a3060u, 0x00433253u, 2u);
-    EF_U8(0x001a362bu) = truncated_byte(0x00433279u);
-    copy_double(0x001a3088u, 0x0043325bu);
-    copy_double(0x001a3090u, 0x00433263u);
-    copy_dwords(0x001a3098u, 0x0043326bu, 2u);
-    roll = EF_F64(0x00433153u);
-    heading = EF_F64(0x00433163u);
-    EF_F64(0x001a3070u) = roll;
-    EF_F64(0x001a3080u) = roll;
-    EF_F64(0x001a3058u) = heading;
-    copy_dwords(0x001a2ef0u, 0x004331d3u, 2u);
-    copy_double(PITCH, 0x0043315bu);
-    g_saved_flight_angle_x = roll;
-    g_saved_flight_angle_z = heading;
-    copy_dwords(0x001a2f10u, 0x0043313bu, 6u);
-    EF_F64(0x001a3010u) = g_saved_flight_angle_y;
-    copy_dwords(0x001a3040u, 0x00433203u, 2u);
+    /* The pitch is still that of the last frame. */
+    g_player_horizontal_speed = cos_b45a2(g_player_pitch_angle) * g_flight_output.ground_speed;
+    for (i = 0; i < 3u; ++i)
+        g_player_position[i] = g_flight_output.position[i];
+    g_player_flap_angle = g_flight_output.flap_angle;
+    g_player_elevator_angle = g_flight_output.elevator_angle;
+    g_player_aileron_angle = g_flight_output.aileron_angle;
+    g_player_rudder_angle = g_flight_output.rudder_angle;
+    g_player_nose_wheel_angle = truncated_byte(g_flight_output.nose_wheel_angle);
+    g_player_nose_strut = g_flight_output.nose_strut;
+    g_player_left_strut = g_flight_output.left_strut;
+    g_player_right_strut = g_flight_output.right_strut;
+    heading = g_flight_output.heading;
+    roll = g_flight_output.roll;
+    g_player_heading_copy_1 = heading;
+    g_player_heading_copy_2 = heading;
+    g_player_roll_copy = roll;
+    g_player_angle_of_attack = g_flight_output.angle_of_attack;
+    g_player_pitch_angle = g_flight_output.pitch;
+    g_player_heading_angle = heading;
+    g_player_roll_angle = roll;
+    for (i = 0; i < 3u; ++i)
+        g_player_body_rates[i] = g_flight_output.body_rates[i];
+    g_player_pitch_copy = g_player_pitch_angle;
+    g_load_factor = g_flight_output.normal_load;
     if (g_frontend_connection_mode != 1u)
-        copy_dwords(0x001a30a0u, 0x004331f3u, 2u);
-    copy_double(0x001a3068u, 0x004331fbu);
-    copy_dwords(0x001a30a8u, 0x004331ebu, 2u);
-    g_player_airbrake_out = g_reset_flag_b;
-    copy_double(0x001a30d0u, 0x0043320bu);
-    copy_dwords(0x001a3100u, 0x0043328bu, 2u);
-    g_player_airbrake_fitted = EF_U8(0x004330d9u);
-    copy_double(0x001a2fc0u, 0x00433282u);
-    g_drag_chute_open = g_reset_flag_d;
-    g_left_engine_running = truncated_byte(0x00433213u);
-    EF_U8(0x001a3630u) = EF_U8(0x00433275u);
-    g_right_engine_running = truncated_byte(0x0043321bu);
-    g_flight_frozen = EF_U8(0x004332c7u);
-    g_cockpit_tracking_active = EF_U8(0x00433293u);
-    EF_U8(0x001a3642u) = EF_U8(0x00433294u);
-    if (EF_U8(0x00433295u) == 0u && g_autopilot_engaged != 0u &&
-        g_autopilot_mode != FIRE_STAGE_OUT)
+        g_fuel_remaining = g_flight_output.fuel_mass;
+    g_player_fuel_flow = g_flight_output.fuel_flow;
+    g_tactical_mach = g_flight_output.mach_number;
+    g_player_airbrake_out = g_flight_output.airbrake_out;
+    g_engine_power = g_flight_output.engine_spool;
+    g_player_afterburner = g_flight_output.reheat;
+    g_player_airbrake_fitted = g_flight_output.airbrake_fitted;
+    g_player_airbrake_position = g_flight_output.airbrake_position;
+    g_drag_chute_open = g_flight_output.drag_chute_open;
+    g_left_engine_running = truncated_byte(g_flight_output.left_engine);
+    g_player_hook_down = g_flight_output.arrestor_hook_down;
+    g_right_engine_running = truncated_byte(g_flight_output.right_engine);
+    g_flight_frozen = g_flight_output.frozen;
+    g_cockpit_tracking_active = g_flight_output.cancel_pitch;
+    g_cancel_roll_command = g_flight_output.cancel_roll;
+    if (g_flight_output.autopilot == 0u && g_autopilot_engaged != 0u &&
+        g_autopilot_mode != AUTOPILOT_MODE_4)
         g_autopilot_engaged = 0u;
-    copy_dwords(0x001a3108u, 0x0043329fu, 2u);
-    for (i = 0; i < sizeof(attitude) / sizeof(attitude[0]); ++i)
-        copy_dwords(attitude[i].dst, attitude[i].src, 2u);
+    g_grid_displayed_slot_height = g_flight_output.autopilot_height;
+    g_player_attitude_00 = g_flight_output.attitude[0][0];
+    g_player_attitude_01 = g_flight_output.attitude[0][1];
+    g_player_attitude_02 = g_flight_output.attitude[0][2];
+    g_player_attitude_10 = g_flight_output.attitude[1][0];
+    g_player_attitude_11 = g_flight_output.attitude[1][1];
+    g_player_attitude_12 = g_flight_output.attitude[1][2];
+    g_player_attitude_20 = g_flight_output.attitude[2][0];
+    g_player_attitude_21 = g_flight_output.attitude[2][1];
+    g_player_attitude_22 = g_flight_output.attitude[2][2];
     publish_view_799d4();
 }

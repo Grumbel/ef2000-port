@@ -11996,7 +11996,7 @@ void jitter_offset_322ac(void)
     obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj == 0u || EF_U8(obj + 0x18du) == 0u)
         return;
-    a = g_tactical_airspeed;
+    a = g_player_ground_speed;
     b = 0.005555555555555555;
     c = 50.0;
     amp = (int32_t)truncate_9d72c(a * b * c);
@@ -12673,7 +12673,7 @@ uint32_t position_clear_2dee4(uint32_t id)
     limit = g_grid_visibility_distance;
     k = 1.2;
     limit *= k;
-    if (limit > distance_2d_b415c(0x001a3020u, rec + 0x61u))
+    if (limit > distance_2d_b415c(ef_guest_address(g_player_position), rec + 0x61u))
         ok = 0u;
     if (g_network_game == 0u)
         return ok;
@@ -13732,7 +13732,7 @@ uint32_t in_kind_range_b04e8(ef_addr32 a, ef_addr32 b)
     }
 }
 
-/* 0x5c2d8, 123 bytes. Show the scaled value (double 0x1a2ef0 * 0x185f9a * 0x185fa2, rounded to float): format it into a 16 byte buffer with 0x185f8c when it is negative or 0x185f94 otherwise, and display the text through 0x5e21c using the word at 0x128170 + 15 * the byte 0x1a6d1b. */
+/* 0x5c2d8, 123 bytes. Show the angle of attack in degrees: format it into a 16 byte buffer with 0x185f8c when it is negative or 0x185f94 otherwise, and display the text through 0x5e21c using the word at 0x128170 + 15 * the byte 0x1a6d1b. */
 void show_scaled_value_5c2d8(void)
 {
     char buf[16];
@@ -13740,7 +13740,7 @@ void show_scaled_value_5c2d8(void)
     float f;
     uint16_t id;
     uint32_t idx = g_tactical_layout_index;
-    memcpy(&a, ef_guest_memory_ptr(0x001a2ef0u), sizeof a);
+    a = g_player_angle_of_attack;
     b = 180.0;
     c = 0.3183098861827565;
     f = (float)(a * b * c);
@@ -13763,7 +13763,7 @@ void label_box_5fc80(uint32_t entry)
     int32_t hh = (int32_t)(int16_t)EF_U16(e + 6u) >> 1;
     int32_t y = (int16_t)(uint16_t)(sy - hh + 2);
     double a, b;
-    a = g_tactical_airspeed;
+    a = g_player_ground_speed;
     b = 1.941747572815534;
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(sx - hw + 5), y, 0x0018604cu, a * b);
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(hw + sx - 0x1e), y, 0x00186064u, (uint32_t)g_info_altitude);
@@ -14883,7 +14883,7 @@ void draw_status_overlay_59334(void)
     draw_shadowed_text_48c90(0xfu, 0, 0xaa, ef_guest_address(buf));
     lim = g_tactical_mach;
     if (1.0 > lim) {
-        a = g_tactical_airspeed;
+        a = g_player_ground_speed;
         b = 1.941747572815534;
         v = a * b;
         guest_sprintf_a4342(ef_guest_address(buf), 0x00185e60u, 0x0012f43eu, v);
@@ -18527,7 +18527,7 @@ void attack_ground_target_70278(void)
 	follow_target_flight_6f758(ef_guest_address(v), EF_U8(row + 0xbcu), heading);
 }
 
-/* 0x74d98, 320 bytes. Apply an impulse to unit AX (signed 16-bit id) from the force vector pair A (EDX) and B (EBX) (pointers to three doubles each; nothing when the unit is missing, either pointer is NULL or the double 0x1a5b30 is not positive). Both vectors are converted for the unit (0x6a538), their cross product (0xb43f4) O is taken and the unit's doubles +0x81, +0x79, +0x89 are increased by O0 * 0.05 / m, O1 * 0.05 / m and O2 * 0.003 / m (m = double 0x128569 + 0xe5 * byte unit+0xe9). For the selected unit (word 0x1f71ca) the camera accumulators 0x1a2ef8, 0x1a2f00, 0x1a2f08 also get O0 * 10.0 / [0x1a5b30], O1 / [0x1a5b30] and O2 / [0x1a5b30] added. */
+/* 0x74d98, 320 bytes. Apply an impulse to unit AX (signed 16-bit id) from the force vector pair A (EDX) and B (EBX) (pointers to three doubles each; nothing when the unit is missing, either pointer is NULL or the double 0x1a5b30 is not positive). Both vectors are converted for the unit (0x6a538), their cross product (0xb43f4) O is taken and the unit's doubles +0x81, +0x79, +0x89 are increased by O0 * 0.05 / m, O1 * 0.05 / m and O2 * 0.003 / m (m = double 0x128569 + 0xe5 * byte unit+0xe9). For the player's aircraft g_player_external_moment also gets O0 * 10.0 / [0x1a5b30], O1 / [0x1a5b30] and O2 / [0x1a5b30] added. */
 void apply_impulse_74d98(uint32_t ax, ef_addr32 va, ef_addr32 vb)
 {
 	int32_t id = (int32_t)(int16_t)ax;
@@ -18561,17 +18561,11 @@ void apply_impulse_74d98(uint32_t ax, ef_addr32 va, ef_addr32 vb)
 	if ((uint16_t)ax == (uint16_t)g_watched_unit) {
 		inv = 1.0 / g;
 		v = o[0] * 10.0 * inv;
-		memcpy(&w, ef_guest_memory_ptr(0x001a2ef8u), 8);
-		w = v + w;
-		memcpy(ef_guest_memory_ptr(0x001a2ef8u), &w, 8);
+		g_player_external_moment[0] = v + g_player_external_moment[0];
 		v = o[1] * inv;
-		memcpy(&w, ef_guest_memory_ptr(0x001a2f00u), 8);
-		w = v + w;
-		memcpy(ef_guest_memory_ptr(0x001a2f00u), &w, 8);
+		g_player_external_moment[1] = v + g_player_external_moment[1];
 		v = inv * o[2];
-		memcpy(&w, ef_guest_memory_ptr(0x001a2f08u), 8);
-		w = v + w;
-		memcpy(ef_guest_memory_ptr(0x001a2f08u), &w, 8);
+		g_player_external_moment[2] = v + g_player_external_moment[2];
 	}
 }
 
@@ -23937,16 +23931,16 @@ void offset_project_86e44(ef_addr32 outp)
 	g_preview_initializing = 1;
 	bz = (int32_t)truncate_9d72c(k * (double)md_rd_f32_86e44(0x1a5bbcu));
 	g_tactical_view_origin[2] = bz;
-	if (md_rd_f64(0x1a30d8u) > 10.0) {
+	if (g_player_equivalent_airspeed > 10.0) {
 		double k2 = 800.0;
-		int32_t tx = (int32_t)truncate_9d72c(md_rd_f64(0x1a2f38u) * k2);
-		int32_t ty = (int32_t)truncate_9d72c(md_rd_f64(0x1a2f40u) * k2);
-		int32_t tz = (int32_t)truncate_9d72c(k2 * md_rd_f64(0x1a2f30u));
+		int32_t tx = (int32_t)truncate_9d72c(g_player_velocity[1] * k2);
+		int32_t ty = (int32_t)truncate_9d72c(g_player_velocity[2] * k2);
+		int32_t tz = (int32_t)truncate_9d72c(k2 * g_player_velocity[0]);
 		x = bx + tx;
 		y = by + ty;
 		z = bz + tz;
 	} else {
-		double a = g_saved_flight_angle_x;
+		double a = g_player_heading_angle;
 		double s = sin_b45ac(a);
 		double c = cos_b45a2(a);
 		double k3 = 10000.0;
@@ -24095,7 +24089,7 @@ void reset_unit_slot_775f0(uint32_t eax, uint32_t edx)
 	if ((uint16_t)b == (uint16_t)g_watched_unit) {
 		claim_ui_slot_801e4(1, 1, 1);
 		ui_release_matching_control(0x2f);
-		EF_U8(0x1a362c) = 0;
+		g_player_probe_out = 0;
 		run_page_text_9e508((int16_t)EF_S16(ua + 0x20), 0xe);
 		run_page_text_9e508((int16_t)EF_S16(ua + 0x20), 0x10);
 	}

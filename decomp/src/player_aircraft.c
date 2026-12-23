@@ -14,7 +14,6 @@
 #define GROUP_SIZE 0xcau
 #define SLOT_TABLE 0x001a5c30u
 #define SLOT_SIZE 27u
-#define ROLL_DEMAND 0x001a3110u
 #define WEAPON_KINDS 0x0012bc94u
 #define WEAPON_KIND_SIZE 0x91u
 #define SCENE_TAKEOVER 0x12
@@ -25,7 +24,7 @@
 #define OBJ_POSITION 0x49u
 #define OBJ_ANGLES 0x61u
 #define OBJ_ACCEL_SCALE 0x91u
-#define OBJ_ALTITUDE 0x177u
+#define OBJ_FUEL 0x177u
 #define OBJ_TRIMMED 0x18du
 #define OBJ_SLOT 0x1d7u
 #define OBJ_STORES 0x19bu
@@ -102,18 +101,17 @@ void take_control_8f644(int16_t object)
     reset_working_state_e76c8();
     start_flight_79d18(aircraft + OBJ_POSITION, EF_F64(aircraft + OBJ_ANGLES),
                        EF_F64(aircraft + OBJ_ANGLES + 8u), EF_F64(aircraft + OBJ_ANGLES + 16u),
-                       EF_F64(aircraft + OBJ_ACCEL_SCALE), EF_F64(aircraft + OBJ_ALTITUDE),
+                       EF_F64(aircraft + OBJ_ACCEL_SCALE), EF_F64(aircraft + OBJ_FUEL),
                        EF_U8(aircraft + OBJ_TRIMMED), airborne_mode, 0u);
     publish_entry_position_8f930();
     g_pending_view_entry_timer = 50u;
     g_pending_view_entry_count = 0u;
     if (g_weapons_armed != 0u)
         refresh_weapon_state_8cb60();
-    g_fuel_remaining = EF_F64(aircraft + OBJ_ALTITUDE);
+    g_fuel_remaining = EF_F64(aircraft + OBJ_FUEL);
     g_drag_chute_open = 0u;
     g_drag_chute_released = 0u;
-    EF_U32(ROLL_DEMAND) = 0u;
-    EF_U32(ROLL_DEMAND + 4u) = 0u;
+    g_player_damage = 0.0;
     g_player_object = lookup_filtered_indexed_object(g_watched_unit);
     EF_U8(aircraft + OBJ_SLOT) = first_nonignored_activity_slot(object);
     store = EF_S8(aircraft + OBJ_STORES + (uint32_t)((int32_t)EF_S8(aircraft + OBJ_SLOT) * 3));

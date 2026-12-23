@@ -48,6 +48,7 @@ extern uint16_t g_x87_initial_control_word; /* 0x0017d500 */
 extern uint8_t g_character_class_table[256]; /* 0x195af0, byte-wrapped c+1 */
 extern uint8_t g_input_button_was_held; /* 0x198464 */
 extern char g_network_session_title[]; /* 0x19f566, only minimum extent known */
+#include "ef_structs/flight_records.h"
 #include "ef_structs/hiscore.h"
 #include "ef_structs/spatial.h"
 #include "ef_structs/world_grid.h"
@@ -399,7 +400,6 @@ extern uint8_t g_aid_object_kind; /* 0x0019707e */
 extern uint16_t g_aid_selector_interval; /* 0x00197089 */
 extern uint32_t g_aid_group_interval; /* 0x0019708b */
 extern uint8_t g_aid_selection_changes; /* 0x00121194 */
-extern double g_grid_reference_position[2]; /* 0x001a3020 */
 extern double g_grid_visibility_distance; /* 0x001252a4 */
 extern double g_grid_distance_scale; /* 0x0018251a, 2D distance conversion */
 extern uint8_t g_object_kind_modes[]; /* 0x00128568, stride 0xe5 */
@@ -508,13 +508,6 @@ extern ef_unit_scan_record g_active_unit_records[]; /* 0x001a7d33 */
 extern uint16_t g_radar_contact_cursor; /* 0x001282ac */
 extern int16_t g_round_robin_count; /* 0x001a81b0 */
 extern uint16_t g_round_robin_ids[]; /* 0x001a78e0 */
-extern uint8_t g_reset_flag_a; /* 0x004338d9 */
-extern uint8_t g_reset_flag_b; /* 0x00433281 */
-extern uint8_t g_reset_flag_c; /* 0x004338da */
-extern uint8_t g_reset_flag_d; /* 0x0043328a */
-extern uint32_t g_reset_accumulator_a[2]; /* 0x00433861 */
-extern uint32_t g_reset_accumulator_b[2]; /* 0x0043328b */
-extern uint32_t g_reset_accumulator_c[2]; /* 0x00433919 */
 
 /* Callers of existing clock/object/strip helpers and coordinate transforms. */
 extern float g_short_to_float_scale; /* 0x00185b50 */
@@ -559,7 +552,6 @@ extern ef_addr32 g_ui_record_cursor; /* 0x0020f168 */
 extern uint32_t g_flyby_target; /* 0x002119e8 */
 extern ef_tactical_layout g_tactical_layouts[]; /* 0x00128170 */
 extern uint8_t g_tactical_layout_index; /* 0x001a6d1b */
-extern double g_tactical_gear_height; /* 0x001a3030 */
 extern double g_tactical_feet_per_meter; /* 0x00185f82 */
 extern uint8_t g_landing_gear_down; /* 0x00126528 */
 extern int16_t g_tactical_gear_level; /* 0x001281f6 */
@@ -581,7 +573,7 @@ extern double g_fuel_remaining; /* 0x001a30a0 */
 extern int16_t g_view_pitch; /* 0x00127d3c */
 extern int16_t g_view_roll; /* 0x00127d40 */
 extern double g_tactical_mach; /* 0x001a30a8 */
-extern double g_tactical_airspeed; /* 0x001a3078 */
+extern double g_player_ground_speed; /* 0x001a3078 */
 extern double g_tactical_airspeed_scale; /* 0x00185f5a */
 extern double g_tactical_bingo_limit; /* 0x00185f62 */
 extern int16_t g_tactical_warning_phase; /* 0x0012814a */
@@ -1793,7 +1785,6 @@ extern uint32_t g_model_reference_seed[18]; /* 0x00433040 */
 extern uint32_t g_fin_box[16]; /* 0x00433408 */
 extern uint32_t g_tailplane_box[16]; /* 0x004334e0 */
 extern uint32_t g_wing_box[16]; /* 0x00433768 */
-extern uint8_t g_model_mode_flags[30]; /* 0x0043397d */
 extern double g_model_body_axis_bias; /* 0x00432008 */
 extern double g_empty_roll_inertia; /* 0x00432f28 */
 extern double g_empty_pitch_inertia; /* 0x00432cd8 */
@@ -1891,8 +1882,8 @@ extern double g_roll_rate_limit; /* 0x00432878 */
 extern double g_elevator_trim; /* 0x004322e0 */
 extern double g_pilot_elevator; /* 0x00432970 */
 extern double g_flap_zero_alpha_lift; /* 0x00432cc0 */
-extern uint8_t g_control_attitude_held; /* 0x00433983 */
-extern uint8_t g_control_previous_dynamic_mode; /* 0x0043397e */
+extern uint8_t g_elevator_trim_held; /* 0x00433983 */
+extern uint8_t g_flap_demand_held; /* 0x0043397e */
 extern uint8_t g_mach_limit_enabled; /* 0x0043397d */
 extern double g_mach_number; /* 0x00432ad8 */
 extern double g_mach_limit; /* 0x00432358 */
@@ -2023,9 +2014,9 @@ extern uint8_t g_map_circle_ready; /* 0x00125824 */
 extern uint8_t g_debug_page; /* 0x00122c52 */
 extern uint8_t g_menu_picture_palette[0x300]; /* 0x00425c8c */
 extern uint8_t g_frame_palette[0x300]; /* 0x001f74e0 */
-extern double g_saved_flight_angle_x; /* 0x001a2fa0 */
-extern double g_saved_flight_angle_y; /* 0x001a2fb0 */
-extern double g_saved_flight_angle_z; /* 0x001a2fd8 */
+extern double g_player_heading_angle; /* 0x001a2fa0 */
+extern double g_player_pitch_angle; /* 0x001a2fb0 */
+extern double g_player_roll_angle; /* 0x001a2fd8 */
 
 /* Radio command menu and shared message text table. */
 typedef struct EF_PACKED radio_phrase {
@@ -2697,7 +2688,7 @@ extern uint32_t g_key_view_focus_height; /* 0x0019e582 */
 extern int32_t g_formation_target_z; /* 0x001a14fc */
 extern int32_t g_formation_target_x; /* 0x001a1500 */
 extern uint8_t g_tactical_page_kind; /* 0x001a2de0 */
-extern double g_player_ground_height; /* 0x001a2f28 */
+extern double g_terrain_pitch_limit; /* 0x001a2f28 */
 extern int16_t g_substep_clock; /* 0x001a35e6 */
 extern uint8_t g_debug_taxi_slot; /* 0x001a3628 */
 extern uint8_t g_drag_chute_fitted; /* 0x001a362d */
@@ -2811,11 +2802,6 @@ extern int16_t g_cd_first_track; /* 0x0042611c */
 extern int16_t g_cd_track_count; /* 0x00426122 */
 extern double g_flight_time; /* 0x00431fd0 */
 extern double g_normal_load; /* 0x00432f40 */
-extern double g_snapshot_airspeed; /* 0x004331c3 */
-extern uint8_t g_flight_restore_pending; /* 0x004332c8 */
-extern uint8_t g_saved_drag_chute_fitted; /* 0x004332d1 */
-extern uint8_t g_saved_on_ground; /* 0x0043330a */
-extern uint8_t g_saved_flight_model; /* 0x0043330b */
 extern uint8_t g_flight_model_frozen; /* 0x0043399c */
 extern uint8_t g_flight_attitude_mode; /* 0x0043399d */
 extern uint32_t g_line_shape_x; /* 0x00464370 */
@@ -3013,6 +2999,79 @@ extern uint32_t g_ail_trace_mode; /* 0x004dd634 */
 extern int32_t g_view_rotation_q15[9]; /* 0x0015ffda */
 
 /* The player's flight model. */
+extern double g_cockpit_view_target_x; /* 0x001a30e0, position the autopilot flies to */
+extern double g_cockpit_view_target_y; /* 0x001a30e8 */
+extern double g_cockpit_tracking_range; /* 0x001a3130, distance to the tanker in cockpit mode 6 */
+extern double g_autopilot_heading; /* 0x001a3138, commanded heading, radians */
+extern uint8_t g_model_unused_switch_3; /* 0x00433999, set with the model, never read */
+extern uint8_t g_surface_loads_enabled; /* 0x00433985, the force comes from the five lifting surfaces instead of the coefficients */
+extern uint8_t g_model_unused_switch_2; /* 0x00433984, set with the model, never read */
+extern uint8_t g_model_unused_switch_1; /* 0x00433982, set with the model, never read */
+extern double g_player_position[3]; /* 0x001a3020, world position in metres, z down */
+extern ef_flight_output g_flight_output; /* 0x004330d9, state of the flight model for the game */
+extern ef_flight_start g_flight_start; /* 0x004332c8, start of a flight for the flight model */
+extern ef_flight_input g_flight_input; /* 0x00433840, controls and surroundings for the flight model */
+extern double g_player_velocity[3]; /* 0x001a2f30, velocity in world axes, metres per second, z down */
+extern double g_player_acceleration[3]; /* 0x001a2f58, acceleration in body axes */
+extern double g_player_equivalent_airspeed; /* 0x001a30d8, airspeed at sea level density with the same dynamic pressure */
+extern double g_player_flap_angle; /* 0x001a3038, flap angle shown on the aircraft, radians */
+extern double g_player_elevator_angle; /* 0x001a3050, elevator angle shown on the aircraft, radians */
+extern double g_player_aileron_angle; /* 0x001a3000, aileron angle shown on the aircraft, radians */
+extern double g_player_rudder_angle; /* 0x001a3060, rudder angle shown on the aircraft, radians */
+extern uint8_t g_player_nose_wheel_angle; /* 0x001a362b, steering angle of the nose wheel cut to an integer, never read */
+extern double g_player_nose_strut; /* 0x001a3088, how far the nose wheel is pressed in */
+extern double g_player_left_strut; /* 0x001a3090, how far the left wheel is pressed in */
+extern double g_player_right_strut; /* 0x001a3098, how far the right wheel is pressed in */
+extern double g_player_heading_copy_1; /* 0x001a3070, copy of the heading, never read */
+extern double g_player_heading_copy_2; /* 0x001a3080, copy of the heading, never read */
+extern double g_player_roll_copy; /* 0x001a3058, bank for the flight model page */
+extern double g_player_pitch_copy; /* 0x001a3010, pitch for the flight model page */
+extern double g_player_angle_of_attack; /* 0x001a2ef0, angle of attack in radians */
+extern double g_player_body_rates[3]; /* 0x001a2f10, roll, pitch and yaw rate, radians per second */
+extern double g_player_fuel_flow; /* 0x001a3068, fuel used per second */
+extern double g_player_airbrake_position; /* 0x001a2fc0, airbrake position 0..1 */
+extern uint8_t g_player_hook_down; /* 0x001a3630, arrestor hook is down in the flight model, never read */
+extern uint8_t g_player_cable_present; /* 0x001a362f, an arrestor cable is in reach; nothing sets it */
+extern uint8_t g_cancel_roll_command; /* 0x001a3642, set in cockpit mode 2, asks the flight model to cancel the roll */
+extern double g_player_attitude_00; /* 0x001a2f80, body to world matrix, row 0, column 0 */
+extern double g_player_attitude_01; /* 0x001a2f78, body to world matrix, row 0, column 1 */
+extern double g_player_attitude_02; /* 0x001a2f88, body to world matrix, row 0, column 2 */
+extern double g_player_attitude_10; /* 0x001a2f90, body to world matrix, row 1, column 0 */
+extern double g_player_attitude_11; /* 0x001a2ec8, body to world matrix, row 1, column 1 */
+extern double g_player_attitude_12; /* 0x001a2ed0, body to world matrix, row 1, column 2 */
+extern double g_player_attitude_20; /* 0x001a2f50, body to world matrix, row 2, column 0 */
+extern double g_player_attitude_21; /* 0x001a2f48, body to world matrix, row 2, column 1 */
+extern double g_player_attitude_22; /* 0x001a2f70, body to world matrix, row 2, column 2 */
+extern double g_player_external_force[3]; /* 0x001a2ed8, force from hits and recoil, given to the flight model */
+extern double g_player_external_moment[3]; /* 0x001a2ef8, moment from hits and recoil, given to the flight model */
+extern double g_player_flap_demand; /* 0x00126534, flap position 0..1 for the flight model; always 0 */
+extern double g_player_elevator_trim; /* 0x0012653c, elevator trim for the flight model; always 0 */
+extern double g_wind[3]; /* 0x001a3118, wind in world axes, metres per second */
+extern double g_player_unused_inputs[3]; /* 0x001a2eb0, always 0, copied to the flight model */
+extern double g_player_store_mass; /* 0x001a30b0, mass of the stores in kilograms */
+extern double g_player_store_drag; /* 0x001a3018, drag coefficient of the stores */
+extern uint8_t g_unused_flight_option_1; /* 0x001a3643, copied to the flight model, never read there */
+extern uint8_t g_unused_flight_option_2; /* 0x001a3633, copied to the flight model, never read there */
+extern uint8_t g_unused_flight_option_3; /* 0x001a3635, copied to the start record, never read */
+extern uint8_t g_player_probe_out; /* 0x001a362c, the refuelling probe is out */
+extern uint8_t g_model_realism_option_6; /* 0x0015fa84, never read */
+extern uint8_t g_wet_runway; /* 0x0015fa85, less wheel grip */
+extern uint8_t g_model_unused_option_1; /* 0x0015fa86, never read */
+extern uint8_t g_model_unused_option_2; /* 0x0015fa87, never read */
+extern uint8_t g_model_gear_damage; /* 0x0015fa88, never read */
+extern uint8_t g_model_realism_option_3; /* 0x0015fa89, never read */
+extern double g_model_unused_input_1; /* 0x00432020, never read */
+extern double g_model_unused_input_2; /* 0x00432018, never read */
+extern double g_model_unused_input_3; /* 0x00432050, never read */
+extern double g_model_unused_control; /* 0x004329f0, cleared with the controls, never read */
+extern uint8_t g_model_linked_session; /* 0x0043397a, wheels keep almost no side grip */
+extern uint8_t g_model_base_contact_blocked; /* 0x0043397b, wheels keep almost no side grip */
+extern uint8_t g_catapult_engaged; /* 0x00433988, catapult push with both engines at 0.6 throttle; nothing sets it */
+extern uint8_t g_model_brakes_set; /* 0x0043398b, brakes set by the player */
+extern uint8_t g_model_unused_flag; /* 0x0043399b, never read */
+extern double g_nose_strut_travel; /* 0x00433359, how far the nose wheel is pressed in */
+extern double g_left_strut_travel; /* 0x004333aa, how far the left wheel is pressed in; always 0 */
+extern double g_right_strut_travel; /* 0x004333fb, how far the right wheel is pressed in; always 0 */
 extern uint8_t g_player_airbrake_out; /* 0x001a3632, airbrake switch */
 extern uint8_t g_player_airbrake_fitted; /* 0x001a3629, the aircraft has an airbrake */
 extern double g_target_speed; /* 0x00432198, speed the autothrottle holds */

@@ -17,7 +17,6 @@
 #define UNIT_HEADING 0x61u
 #define SLOPE_SCALE 0x00188a78u
 #define AIM_RANGE 0x00188a68u
-#define AIM_DIRECTION 0x001a2f30u
 #define CELL_SCALE 0x00188a70u
 #define CROSS_SOUND 0x3eu
 
@@ -81,9 +80,9 @@ double terrain_pitch_limit_82478(int16_t unit, double depth)
     if (unit == g_watched_unit) {
         double range = EF_F64(AIM_RANGE);
         double scale;
-        double aim_x = EF_F64(AIM_DIRECTION) * range + EF_F64(object + UNIT_X);
-        double aim_y = EF_F64(AIM_DIRECTION + 8u) * range + EF_F64(object + UNIT_Y);
-        double aim_z = range * EF_F64(AIM_DIRECTION + 16u) + EF_F64(object + UNIT_Z);
+        double aim_x = g_player_velocity[0] * range + EF_F64(object + UNIT_X);
+        double aim_y = g_player_velocity[1] * range + EF_F64(object + UNIT_Y);
+        double aim_z = range * g_player_velocity[2] + EF_F64(object + UNIT_Z);
         int32_t end_x;
         int32_t end_y;
         int32_t end_z;

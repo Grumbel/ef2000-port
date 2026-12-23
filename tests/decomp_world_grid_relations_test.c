@@ -26,7 +26,7 @@ int16_t g_current_unit_index;
 int16_t g_watched_unit;
 ef_grid_category_type g_grid_category_types[256];
 ef_grid_external_probe g_grid_external_probes[8];
-double g_grid_reference_position[2];
+double g_player_position[3];
 double g_grid_visibility_distance;
 int16_t g_active_group;
 uint8_t g_network_game;

@@ -160,10 +160,9 @@ void setup_mission_world_49228(void)
 		header3 = (uint16_t)g_campaign_orientation_kind;
 		c = cos_b45a2(heading);
 		s = sin_b45ac(heading);
-		EF_F64(0x1a3118u) = c * range;
-		EF_F64(0x1a3120u) = range * s;
-		EF_U32(0x1a3128u) = 0;
-		EF_U32(0x1a312cu) = 0;
+		g_wind[0] = c * range;
+		g_wind[1] = range * s;
+		g_wind[2] = 0.0;
 	}
 
 	alloc_grid_table_82060(EF_S16(GROUP_COUNT));

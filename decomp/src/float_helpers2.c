@@ -64,7 +64,7 @@ uint8_t point_near_player_37cdc(int16_t index)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = distance_2d_b415c(0x001a3020u, ef_guest_address(v));
+    d = distance_2d_b415c(ef_guest_address(g_player_position), ef_guest_address(v));
     return !(d >= 120000.0);
 }
 
@@ -94,7 +94,7 @@ uint8_t point_not_far_from_player_37e00(int16_t index)
     v[0] = (double)EF_S32(entry + 0xfu) * scale;
     v[1] = (double)EF_S32(entry + 7u) * scale;
     v[2] = (double)EF_S32(entry + 0xbu) * scale;
-    d = distance_2d_b415c(0x001a3020u, ef_guest_address(v));
+    d = distance_2d_b415c(ef_guest_address(g_player_position), ef_guest_address(v));
     return d >= 140000.0;
 }
 

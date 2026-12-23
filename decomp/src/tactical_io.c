@@ -133,14 +133,15 @@ uint16_t next_round_robin_record(void)
     return g_round_robin_ids[next];
 }
 
-/* 0x79524, 87 bytes. Four independent status bytes and six dwords. */
+/* 0x79524, 87 bytes. Clear the airbrake, the drag chute and the reheat in
+ * the flight model's input and output records, and the ground height. */
 void clear_runtime_transient_counters(void)
 {
-    g_reset_flag_a = 0;
-    g_reset_flag_b = 0;
-    g_reset_flag_c = 0;
-    g_reset_flag_d = 0;
-    g_reset_accumulator_a[0] = g_reset_accumulator_a[1] = 0;
-    g_reset_accumulator_b[0] = g_reset_accumulator_b[1] = 0;
-    g_reset_accumulator_c[0] = g_reset_accumulator_c[1] = 0;
+    g_flight_input.airbrake_out = 0;
+    g_flight_output.airbrake_out = 0;
+    g_flight_input.drag_chute_open = 0;
+    g_flight_output.drag_chute_open = 0;
+    g_flight_input.reheat = 0.0;
+    g_flight_output.reheat = 0.0;
+    g_flight_input.ground_height = 0.0;
 }

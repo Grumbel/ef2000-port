@@ -35,7 +35,7 @@ void flag_sub_entry_side_8394(uint8_t index, uint8_t sub)
 {
     ef_addr32 entry = g_route_roster + (uint32_t)index * 34u;
     ef_addr32 rec = EF_U32(entry + 0x16u) + (uint32_t)sub * 56u;
-    double d = wrap_angle_b42f0(atan2_b4620(EF_F64(0x001a3120u), EF_F64(0x001a3118u)) - EF_F64(rec + 0x18u));
+    double d = wrap_angle_b42f0(atan2_b4620(g_wind[1], g_wind[0]) - EF_F64(rec + 0x18u));
 
     if (d >= 1.5707963268)
         EF_U8(EF_U32(g_route_roster + (uint32_t)index * 34u + 0x16u) + (uint32_t)sub * 56u + 0x24u) = 0xff;
@@ -57,7 +57,7 @@ int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub)
     return (int32_t)value;
 }
 
-/* 0x18118, 154 bytes. Toggle the autopilot hint flag when the player is in the right state. */
+/* 0x18118, 154 bytes. Raise or lower the landing gear in flight, unless it is damaged; it is not lowered above 150 m/s. */
 void toggle_hint_flag_18118(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
@@ -178,7 +178,7 @@ double unit_slot_value_84f60(int16_t unit, uint8_t slot)
     return EF_F64(p + 8u);
 }
 
-/* 0x86720, 146 bytes. Sum the weighted entries of the player's slot list into two doubles. */
+/* 0x86720, 146 bytes. Sum the mass and the drag of the stores on the player's aircraft. */
 void sum_slot_weights_86720(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
@@ -186,18 +186,16 @@ void sum_slot_weights_86720(void)
 
     if (unit == 0)
         return;
-    EF_U32(0x001a30b0u) = 0;
-    EF_U32(0x001a30b4u) = 0;
-    EF_U32(0x001a3018u) = 0;
-    EF_U32(0x001a301cu) = 0;
+    g_player_store_mass = 0.0;
+    g_player_store_drag = 0.0;
     for (i = 0; i < 0x14; i++) {
         ef_addr32 slot = unit + (uint32_t)i * 3u;
         uint32_t row = (uint32_t)(EF_S32(slot + 0x198u) >> 24) * 0x91u;
         double w = (double)EF_S16(slot + 0x19cu);
 
-        EF_F64(0x001a30b0u) = w * EF_F64(row + 0x0012bc99u) + EF_F64(0x001a30b0u);
-        EF_F64(0x001a3018u) = (double)(w * (double)*(float *)ef_guest_memory_ptr(row + 0x0012bca8u))
-                              + EF_F64(0x001a3018u);
+        g_player_store_mass = w * EF_F64(row + 0x0012bc99u) + g_player_store_mass;
+        g_player_store_drag = (double)(w * (double)*(float *)ef_guest_memory_ptr(row + 0x0012bca8u))
+                              + g_player_store_drag;
     }
 }
 

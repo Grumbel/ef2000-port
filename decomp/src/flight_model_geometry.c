@@ -1119,8 +1119,8 @@ void initialize_flight_model4_10b4e0(void)
 {
     double third_inertia;
 
-    g_model_mode_flags[0x1d] = 1u;
-    g_model_mode_flags[0x1c] = 1u;
+    g_model_geometry_changed = 1u;
+    g_model_unused_switch_3 = 1u;
     apply_flight_seed(model4_before_inertia, FLIGHT_SEED_COUNT(model4_before_inertia));
     g_empty_roll_inertia = guest_fn_a4470(g_model4_inertia_factors[0]) *
         g_model4_inertia_factors[1] * g_model4_inertia_factors[2] *
@@ -1136,16 +1136,16 @@ void initialize_flight_model4_10b4e0(void)
     apply_flight_seed(shared_flight_state, FLIGHT_SEED_COUNT(shared_flight_state));
     apply_flight_seed(model4_state, FLIGHT_SEED_COUNT(model4_state));
 
-    g_model_mode_flags[0x00] = 0u;
-    g_model_mode_flags[0x02] = 1u;
-    g_model_mode_flags[0x03] = 1u;
-    g_model_mode_flags[0x04] = 1u;
-    g_model_mode_flags[0x05] = 1u;
-    g_model_mode_flags[0x07] = 1u;
-    g_model_mode_flags[0x10] = 0u;
-    g_model_mode_flags[0x12] = 1u;
-    g_model_mode_flags[0x13] = 1u;
-    g_model_mode_flags[0x16] = 1u;
+    g_mach_limit_enabled = 0u;
+    g_fly_by_wire = 1u;
+    g_slats_enabled = 1u;
+    g_automatic_flaps = 1u;
+    g_model_unused_switch_1 = 1u;
+    g_model_unused_switch_2 = 1u;
+    g_thrust_vectoring = 0u;
+    g_engine_type = 1u;
+    g_reheat_available = 1u;
+    g_airbrake_fitted = 1u;
 }
 
 
@@ -1155,8 +1155,8 @@ void initialize_default_flight_geometry_10c1b0(void)
 {
     double third_inertia;
 
-    g_model_mode_flags[0x1d] = 1u;
-    g_model_mode_flags[0x1c] = 1u;
+    g_model_geometry_changed = 1u;
+    g_model_unused_switch_3 = 1u;
     apply_flight_seed(shared_contact_geometry, FLIGHT_SEED_COUNT(shared_contact_geometry));
     apply_flight_seed(default_geometry, FLIGHT_SEED_COUNT(default_geometry));
 
@@ -1182,17 +1182,17 @@ void initialize_default_flight_geometry_10c1b0(void)
 
     apply_flight_seed(shared_flight_state, FLIGHT_SEED_COUNT(shared_flight_state));
     apply_flight_seed(default_state, FLIGHT_SEED_COUNT(default_state));
-    g_model_mode_flags[0x00] = 0u;
-    g_model_mode_flags[0x02] = 1u;
-    g_model_mode_flags[0x03] = 1u;
-    g_model_mode_flags[0x04] = 1u;
-    g_model_mode_flags[0x05] = 1u;
-    g_model_mode_flags[0x07] = 1u;
-    g_model_mode_flags[0x08] = 0u;
-    g_model_mode_flags[0x10] = 0u;
-    g_model_mode_flags[0x12] = 1u;
-    g_model_mode_flags[0x13] = 1u;
-    g_model_mode_flags[0x16] = 1u;
+    g_mach_limit_enabled = 0u;
+    g_fly_by_wire = 1u;
+    g_slats_enabled = 1u;
+    g_automatic_flaps = 1u;
+    g_model_unused_switch_1 = 1u;
+    g_model_unused_switch_2 = 1u;
+    g_surface_loads_enabled = 0u;
+    g_thrust_vectoring = 0u;
+    g_engine_type = 1u;
+    g_reheat_available = 1u;
+    g_airbrake_fitted = 1u;
 }
 
 
@@ -1202,8 +1202,8 @@ void initialize_flight_model3_10a580(void)
 {
     ef_addr32 spring;
 
-    g_model_mode_flags[0x1d] = 1u;
-    g_model_mode_flags[0x1c] = 0u;
+    g_model_geometry_changed = 1u;
+    g_model_unused_switch_3 = 0u;
     apply_flight_seed(shared_contact_geometry, FLIGHT_SEED_COUNT(shared_contact_geometry));
     apply_flight_seed(model3_geometry, FLIGHT_SEED_COUNT(model3_geometry));
 
@@ -1229,15 +1229,15 @@ void initialize_flight_model3_10a580(void)
     g_empty_roll_inertia = 200000.0;
     g_empty_pitch_inertia = 400000.0;
     g_yaw_inertia = 550000.0;
-    g_model_mode_flags[0x03] = 0u;
-    g_model_mode_flags[0x04] = 1u;
-    g_model_mode_flags[0x05] = 0u;
-    g_model_mode_flags[0x00] = 0u;
-    g_model_mode_flags[0x02] = 0u;
-    g_model_mode_flags[0x07] = 1u;
-    g_model_mode_flags[0x08] = 1u;
-    g_model_mode_flags[0x10] = 0u;
-    g_model_mode_flags[0x12] = 1u;
-    g_model_mode_flags[0x13] = 0u;
-    g_model_mode_flags[0x16] = 1u;
+    g_slats_enabled = 0u;
+    g_automatic_flaps = 1u;
+    g_model_unused_switch_1 = 0u;
+    g_mach_limit_enabled = 0u;
+    g_fly_by_wire = 0u;
+    g_model_unused_switch_2 = 1u;
+    g_surface_loads_enabled = 1u;
+    g_thrust_vectoring = 0u;
+    g_engine_type = 1u;
+    g_reheat_available = 0u;
+    g_airbrake_fitted = 1u;
 }

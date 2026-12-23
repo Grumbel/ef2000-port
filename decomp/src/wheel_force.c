@@ -11,11 +11,6 @@
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define LOCAL(p) (ef_guest_address(p))
 
-#define WET_RUNWAY EF_U8(0x0015fa85u)
-#define SKID_LEFT EF_U8(0x0043397au)
-#define SKID_RIGHT EF_U8(0x0043397bu)
-
-/* The working state of the current wheel. */
 
 /* Wheel record fields. */
 #define WHEEL_COMPRESSION 0x49u /* double */
@@ -131,7 +126,7 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 		force[2] = scale * roll[2] + force[2];
 	}
 
-	if (SKID_RIGHT != 0u || SKID_LEFT != 0u || g_ground_speed < TAXI_SPEED) {
+	if (g_model_base_contact_blocked != 0u || g_model_linked_session != 0u || g_ground_speed < TAXI_SPEED) {
 		g_wheel_side_grip = SKID_GRIP;
 	} else {
 		g_wheel_side_grip = g_ground_speed * 0.041 - guest_fn_a4470(g_ground_speed) * 0.123;
@@ -140,7 +135,7 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 			force[2] = force[2] - (double)shake * g_ground_speed * g_ground_speed;
 		}
 	}
-	if (WET_RUNWAY != 0u)
+	if (g_wet_runway != 0u)
 		g_wheel_side_grip = g_wheel_side_grip * WET_FACTOR;
 
 	/* Grip across the heading, or the brakes. */
@@ -152,7 +147,7 @@ void wheel_force_119f88(ef_addr32 wheel, double steer, double brake, int32_t ind
 	g_wheel_side_force = g_wheel_side_grip * load;
 	if (brake != 0.0) {
 		g_wheel_grip = g_wheel_friction * brake;
-		if (WET_RUNWAY != 0u)
+		if (g_wet_runway != 0u)
 			g_wheel_grip = g_wet_friction_factor * g_wheel_grip;
 		if (g_wheel_grip < g_wheel_side_grip)
 			g_wheel_grip = g_wheel_side_grip;

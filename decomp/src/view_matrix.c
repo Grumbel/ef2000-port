@@ -26,17 +26,9 @@ static int32_t store_integer(double x)
 #define MATRIX_SCALE 0x00187b5cu
 #define POSITION_SCALE 0x00187b64u
 #define ANGLE_SCALE 0x00187b6cu
-#define POSITION 0x001a3020u     /* 3 doubles */
 #define FIXED_MATRIX 0x001a5bc0u /* 9 dwords */
 #define VIEW_MATRIX 0x00433f08u  /* 9 dwords */
 #define VIEW_ANGLES 0x00127d3cu  /* 3 words */
-
-/* The attitude matrix, row by row, as kept by the flight model. */
-static const uint32_t attitude[9] = {
-    0x001a2ec8u, 0x001a2ed0u, 0x001a2f90u,
-    0x001a2f48u, 0x001a2f70u, 0x001a2f50u,
-    0x001a2f78u, 0x001a2f88u, 0x001a2f80u,
-};
 
 static int32_t fixed(double value)
 {
@@ -63,31 +55,36 @@ void publish_view_799d4(void)
         group = g_group_table + (uint32_t)((int32_t)g_active_group * GROUP_SIZE);
         model = EF_U8(group + 0x19u);
         if (model == 0u) {
-            ((uint32_t *)&offset[0])[0] = 0xcc81e6d8u; /* 3.4834 */
-            ((uint32_t *)&offset[0])[1] = 0x400bde0fu;
-            ((uint32_t *)&offset[1])[0] = 0xcf59e9c0u; /* -1.0683 */
-            ((uint32_t *)&offset[1])[1] = 0xbff1178eu;
+            offset[0] = 3.483428571428572;
+            offset[1] = -1.068251428571429;
         } else if (model == 0x20u) {
             offset[1] = -3.0;
         }
     }
     scale = EF_F64(MATRIX_SCALE);
-    for (i = 0; i < 9u; ++i)
-        EF_S32(FIXED_MATRIX + i * 4u) = fixed(EF_F64(attitude[i]) * scale);
+    EF_S32(FIXED_MATRIX) = fixed(g_player_attitude_11 * scale);
+    EF_S32(FIXED_MATRIX + 4u) = fixed(g_player_attitude_12 * scale);
+    EF_S32(FIXED_MATRIX + 8u) = fixed(g_player_attitude_10 * scale);
+    EF_S32(FIXED_MATRIX + 12u) = fixed(g_player_attitude_21 * scale);
+    EF_S32(FIXED_MATRIX + 16u) = fixed(g_player_attitude_22 * scale);
+    EF_S32(FIXED_MATRIX + 20u) = fixed(g_player_attitude_20 * scale);
+    EF_S32(FIXED_MATRIX + 24u) = fixed(g_player_attitude_01 * scale);
+    EF_S32(FIXED_MATRIX + 28u) = fixed(g_player_attitude_02 * scale);
+    EF_S32(FIXED_MATRIX + 32u) = fixed(g_player_attitude_00 * scale);
     position_scale = EF_F64(POSITION_SCALE);
-    g_player_eye_x = (float)((EF_F64(attitude[8]) * offset[0] + g_grid_reference_position[0] +
-                             EF_F64(attitude[7]) * offset[1]) * position_scale);
-    g_player_eye_y = (float)((EF_F64(attitude[2]) * offset[0] + EF_F64(POSITION + 8u) +
-                             EF_F64(attitude[1]) * offset[1]) * position_scale);
-    g_player_eye_z = (float)((EF_F64(attitude[5]) * offset[0] + EF_F64(POSITION + 16u) +
-                             EF_F64(attitude[4]) * offset[1]) * position_scale);
+    g_player_eye_x = (float)((g_player_attitude_00 * offset[0] + g_player_position[0] +
+                             g_player_attitude_02 * offset[1]) * position_scale);
+    g_player_eye_y = (float)((g_player_attitude_10 * offset[0] + g_player_position[1] +
+                             g_player_attitude_12 * offset[1]) * position_scale);
+    g_player_eye_z = (float)((g_player_attitude_20 * offset[0] + g_player_position[2] +
+                             g_player_attitude_22 * offset[1]) * position_scale);
     for (i = 0; i < 9u; ++i)
         EF_U32(VIEW_MATRIX + i * 4u) = EF_U32(FIXED_MATRIX + i * 4u);
     g_player_x = store_integer(truncate_9d72c(g_player_eye_y));
     g_player_height = store_integer(truncate_9d72c(g_player_eye_z));
     g_player_y = store_integer(truncate_9d72c(g_player_eye_x));
     angle_scale = EF_F64(ANGLE_SCALE);
-    g_view_pitch = (uint16_t)store_integer(truncate_9d72c(-g_saved_flight_angle_y * scale * angle_scale));
-    EF_U16(VIEW_ANGLES + 2u) = (uint16_t)store_integer(truncate_9d72c(g_saved_flight_angle_x * scale * angle_scale));
-    EF_U16(VIEW_ANGLES + 4u) = (uint16_t)store_integer(truncate_9d72c(-g_saved_flight_angle_z * scale * angle_scale));
+    g_view_pitch = (uint16_t)store_integer(truncate_9d72c(-g_player_pitch_angle * scale * angle_scale));
+    EF_U16(VIEW_ANGLES + 2u) = (uint16_t)store_integer(truncate_9d72c(g_player_heading_angle * scale * angle_scale));
+    EF_U16(VIEW_ANGLES + 4u) = (uint16_t)store_integer(truncate_9d72c(-g_player_roll_angle * scale * angle_scale));
 }

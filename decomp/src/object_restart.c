@@ -97,13 +97,12 @@ void restart_object_8d11c(int16_t index)
 }
 
 #define PLAYER_SLOT          0x001f71c8u /* 16.16, index of the player object */
-#define BANK_ANGLE           0x001a3088u /* double */
 #define BANK_SCALE           0x0018a933u /* double 0.41010... */
 #define BANK_UNITS           0x0018a93bu /* double 256.0 */
 
 /* 0x8e494, 132 bytes. Rotate the scene matrix for page PAGE: when the
- * player object shows that page, its middle angle word is
- * trunc(-angle * scale * 256) from the double at 0x1a3088, otherwise zero.
+ * player object shows that page, its middle angle word is the nose strut's
+ * travel in map units, otherwise zero.
  * The angles go through 0xc5c24, a zero rotation through 0xc5cd3, and the
  * id 0x1b is selected with 0xc5d8f. */
 void tilt_page_matrix_8e494(int16_t page)
@@ -115,7 +114,7 @@ void tilt_page_matrix_8e494(int16_t page)
     angles[0] = angles[1] = angles[2] = 0;
     zero[0] = zero[1] = zero[2] = 0;
     if (player != 0 && (int16_t)EF_U16(player + OBJ_PAGE) == page)
-        angles[1] = (uint16_t)(int32_t)truncate_9d72c(-*(double *)ef_guest_memory_ptr(BANK_ANGLE) *
+        angles[1] = (uint16_t)(int32_t)truncate_9d72c(-g_player_nose_strut *
                                                       *(double *)ef_guest_memory_ptr(BANK_SCALE) *
                                                       *(double *)ef_guest_memory_ptr(BANK_UNITS));
     rotate_add_patch_c5c24(ef_guest_address(angles));
@@ -172,7 +171,7 @@ void draw_part_8e0f0(int16_t page)
     uint16_t angles[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        angles[0] = slew_angle(0x0012db62u, angle_units(F64(0x001a3050u) * 8192.0 *
+        angles[0] = slew_angle(0x0012db62u, angle_units(g_player_elevator_angle * 8192.0 *
                                                         0.3183098861827565), 0xb6);
     draw_turned_part(angles, 0x15);
 }
@@ -193,7 +192,7 @@ void draw_part_8e1fc(int16_t page)
     uint16_t angles[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        angles[0] = slew_angle(0x0012db64u, angle_units((F64(0x001a3038u) + F64(0x001a3000u)) *
+        angles[0] = slew_angle(0x0012db64u, angle_units((g_player_flap_angle + g_player_aileron_angle) *
                                                         10430.06004055038), 0x16c);
     draw_turned_part(angles, 0x17);
 }
@@ -204,7 +203,7 @@ void draw_part_8e2b8(int16_t page)
     uint16_t angles[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        angles[0] = slew_angle(0x0012db66u, angle_units((F64(0x001a3038u) - F64(0x001a3000u)) *
+        angles[0] = slew_angle(0x0012db66u, angle_units((g_player_flap_angle - g_player_aileron_angle) *
                                                         10430.06004055038), 0x16c);
     draw_turned_part(angles, 0x18);
 }
@@ -215,7 +214,7 @@ void draw_part_8e374(int16_t page)
     uint16_t angles[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        angles[1] = slew_angle(0x0012db68u, angle_units(-F64(0x001a3060u) * 10430.06004055038), 0x16c);
+        angles[1] = slew_angle(0x0012db68u, angle_units(-g_player_rudder_angle * 10430.06004055038), 0x16c);
     draw_turned_part(angles, 0x19);
 }
 
@@ -225,7 +224,7 @@ void draw_part_8e430(int16_t page)
     uint16_t angles[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        angles[0] = (uint16_t)angle_units(-F64(0x001a2fc0u) * 10430.06004055038);
+        angles[0] = (uint16_t)angle_units(-g_player_airbrake_position * 10430.06004055038);
     draw_turned_part(angles, 0x1a);
 }
 
@@ -235,7 +234,7 @@ void draw_part_8e518(int16_t page)
     uint16_t offset[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        offset[1] = (uint16_t)angle_units(-F64(0x001a3090u) * 0.4101049868766404 * 256.0);
+        offset[1] = (uint16_t)angle_units(-g_player_left_strut * 0.4101049868766404 * 256.0);
     draw_shifted_part(offset, 0x1c);
 }
 
@@ -245,6 +244,6 @@ void draw_part_8e584(int16_t page)
     uint16_t offset[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        offset[1] = (uint16_t)angle_units(-F64(0x001a3098u) * 0.4101049868766404 * 256.0);
+        offset[1] = (uint16_t)angle_units(-g_player_right_strut * 0.4101049868766404 * 256.0);
     draw_shifted_part(offset, 0x1d);
 }

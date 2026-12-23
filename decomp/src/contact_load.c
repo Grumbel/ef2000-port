@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define ACCUMULATE_TOTALS 0x433985u
 #define RECORD_FORCE 0xa5 /* three doubles in the record frame */
 #define RECORD_MOMENT 0xbd /* three doubles in the record frame */
 
@@ -34,7 +33,7 @@ void accumulate_contact_load_11c350(ef_addr32 force, ef_addr32 moment, ef_addr32
 	/* Copied as raw bytes, as the original does with integer moves. */
 	memcpy(ef_guest_memory_ptr(record + RECORD_FORCE), local_force, sizeof local_force);
 	memcpy(ef_guest_memory_ptr(record + RECORD_MOMENT), local_moment, sizeof local_moment);
-	if (EF_U8(ACCUMULATE_TOTALS) != 0) {
+	if (g_surface_loads_enabled != 0) {
 		for (i = 0; i < 3; i++) {
 			g_aero_force[i] += local_force[i];
 			g_aero_moment[i] += local_moment[i];

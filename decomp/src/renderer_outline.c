@@ -528,7 +528,7 @@ void draw_tactical_gear_indicator_5c0cc(void)
     int16_t y = (int16_t)(((uint32_t)offset << (zoom & 31u))
                           + g_tactical_coordinate_offset_y);
     int32_t height = store_tactical_integer(truncate_9d72c(
-        -g_tactical_gear_height * g_tactical_feet_per_meter));
+        -g_player_position[2] * g_tactical_feet_per_meter));
     ef_addr32 label = ef_guest_address(g_tactical_gear_transition_text);
     int32_t half_width = tactical_gear_label_half_width(label);
     int16_t text_y;
@@ -681,7 +681,7 @@ void draw_tactical_flight_readout_5bd8c(void)
 
     if (g_tactical_mach < 1.0) {
         guest_sprintf_a4342(buffer, ef_guest_address(g_tactical_airspeed_format),
-                            g_tactical_airspeed * g_tactical_airspeed_scale);
+                            g_player_ground_speed * g_tactical_airspeed_scale);
         draw_tactical_coordinates(-60, -40, buffer);
     } else {
         guest_sprintf_a4342(buffer, ef_guest_address(g_tactical_mach_format),

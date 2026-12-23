@@ -10,7 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define FRAME_DAMAGE_SCALE 0x00186beeu
-#define THRUST 0x001a3100u
 
 #define OBJ_X 0x00u
 #define OBJ_Z 0x08u
@@ -43,11 +42,11 @@ static int32_t random_below(int32_t limit)
 }
 
 /* A damaged part above WORSENING gets worse at random while ENABLED. */
-static void worsen(ef_addr32 part, uint8_t enabled, int32_t step, int need_thrust)
+static void worsen(ef_addr32 part, uint8_t enabled, int32_t step, int need_afterburner)
 {
     if (EF_U8(part) <= WORSENING || enabled == 0u)
         return;
-    if (need_thrust && !is_nonzero_double(THRUST))
+    if (need_afterburner && g_player_afterburner == 0.0)
         return;
     EF_U8(part) = (uint8_t)(EF_U8(part) + random_below(step));
 }

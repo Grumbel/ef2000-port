@@ -8,31 +8,10 @@
 #define DOUBLE_AT(address) (*(double *)ef_guest_memory_ptr(address))
 
 #ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_autopilot_mode;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_view_scale;
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-extern double g_cockpit_view_target_x;
-#endif
-#ifndef EF_DECOMP_NATIVE
-extern double g_cockpit_view_target_y;
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-extern double g_cockpit_tracking_range;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_cockpit_track_delta_x;
@@ -71,8 +50,7 @@ static void update_view_target(ef_addr32 watched)
                               (uint32_t)(int32_t)g_watched_unit, sub);
         g_cockpit_view_target_x = position[1] * g_cockpit_view_scale;
         g_cockpit_view_target_y = position[0] * g_cockpit_view_scale;
-        EF_U32(0x001a30f0u) = EF_U32(0x0012379cu);
-        EF_U32(0x001a30f4u) = EF_U32(0x001237a0u);
+        g_cockpit_view_target_z = g_grid_remembered_slot_height;
     }
 
     if (g_autopilot_mode == 2u) {
@@ -137,7 +115,7 @@ void update_cockpit_frame(void)
             update_tracking_range(watched, tracked);
     }
     if (g_cockpit_mode == 2u)
-        EF_U8(0x001a3642u) = 1;
+        g_cancel_roll_command = 1;
     if (g_autopilot_engaged != 0u)
         update_view_target(watched);
 

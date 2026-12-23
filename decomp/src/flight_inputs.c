@@ -1,111 +1,85 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Loading the flight model's inputs from the aircraft input block. */
+/* The game's inputs to the flight model of the player's aircraft: taking
+ * them from the input record (0x433840). */
 
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-
-#define AUTOPILOT_HOLD 0x00433979u   /* input 0x4338e5 */
-#define FREEZE_INPUTS 0x0043397fu
-
-struct copy {
-    uint32_t dst;
-    uint32_t src;
-};
-
-/* Doubles and single bytes copied unconditionally, after the controls. */
-static const struct copy input_doubles[] = {
-    { 0x004328f8u, 0x004338c1u }, { 0x00432568u, 0x00433847u },
-    { 0x00432590u, 0x0043384fu }, { 0x004327f8u, 0x00433861u },
-    { 0x00432f58u, 0x00433869u }, { 0x00432170u, 0x004338dcu },
-    { 0x004321a8u, 0x004338e7u }, { 0x004321d8u, 0x004338efu },
-    { 0x00432198u, 0x004338f7u },
-};
-
-static const struct copy input_bytes[] = {
-    { 0x00433991u, 0x004338d9u }, { 0x00433995u, 0x004338dau },
-    { 0x0043398bu, 0x00433846u }, { 0x00433986u, 0x00433844u },
-    { 0x00433987u, 0x00433845u }, { 0x0043399cu, 0x00433972u },
-    { 0x00433978u, 0x004338dbu }, { 0x00433975u, 0x004338e4u },
-    { AUTOPILOT_HOLD, 0x004338e5u }, { 0x00433976u, 0x004338e6u },
-};
-
-static const struct copy model_doubles[] = {
-    { 0x00432240u, 0x00433919u }, { 0x004328e8u, 0x004338b1u },
-    { 0x004328f0u, 0x004338b9u }, { 0x00432a50u, 0x00433942u },
-    { 0x00432a58u, 0x0043394au }, { 0x00432a60u, 0x00433952u },
-    { 0x004329f8u, 0x0043395au }, { 0x00432a00u, 0x00433962u },
-    { 0x00432a08u, 0x0043396au }, { 0x00432180u, 0x0043393au },
-    { 0x00432f50u, 0x00433879u }, { 0x00432020u, 0x00433881u },
-    { 0x00432018u, 0x00433889u }, { 0x00432050u, 0x00433891u },
-    { 0x00432cb8u, 0x00433871u },
-};
-
-static const struct copy model_bytes[] = {
-    { 0x0043397bu, 0x00433973u }, { 0x0043397au, 0x00433974u },
-    { 0x0015fa85u, 0x004332cau }, { 0x0015fa84u, 0x004332c9u },
-    { 0x0015fa86u, 0x004332cbu }, { 0x0015fa87u, 0x004332cdu },
-    { 0x0015fa89u, 0x004332ceu }, { 0x0015fa88u, 0x004332cfu },
-    { 0x0043399bu, 0x00433939u },
-};
-
-static void copy_words(uint32_t dst, uint32_t src, unsigned count)
-{
-    unsigned i;
-
-    for (i = 0; i < count; ++i)
-        EF_U32(dst + i * 4u) = EF_U32(src + i * 4u);
-}
-
-static void copy_table(const struct copy *table, unsigned count, unsigned size)
-{
-    unsigned i;
-
-    for (i = 0; i < count; ++i) {
-        if (size == 1u)
-            EF_U8(table[i].dst) = EF_U8(table[i].src);
-        else
-            copy_words(table[i].dst, table[i].src, 2u);
-    }
-}
-
-#define COUNT(t) (sizeof(t) / sizeof((t)[0]))
-
-/* 0x000e70fc, 784 bytes. Copy the aircraft input block (0x433843..)
- * into the flight model. The heading, altitude and speed targets are
- * kept while the autopilot holds them or the inputs are frozen; a set
- * restore flag finally reloads the saved flight state. */
+/* 0x000e70fc, 784 bytes. Take the input record into the flight model.
+ * The autopilot keeps its throttle, the fly-by-wire control its flap
+ * demand and elevator trim. A pending start finally puts the aircraft at
+ * its start position. */
 void load_flight_inputs_e70fc(void)
 {
-    uint8_t frozen;
-    uint8_t restore;
+    uint8_t by_wire;
+    uint8_t start;
+    unsigned i;
 
-    if (EF_U8(AUTOPILOT_HOLD) == 0u)
-        copy_words(0x004327c0u, 0x00433857u, 2u);
-    frozen = EF_U8(FREEZE_INPUTS);
-    copy_words(0x00432028u, 0x00433921u, 6u); /* position */
-    g_model_mode_flags[15] = EF_U8(0x00433843u);
-    g_control_attitude_held = EF_U8(0x00433918u);
-    g_control_previous_dynamic_mode = EF_U8(0x00433917u);
-    if (frozen == 0u) {
-        if (EF_U8(0x00433917u) == 0u)
-            copy_words(0x004323b0u, 0x004338c9u, 2u);
-        if (g_control_attitude_held == 0u)
-            copy_words(0x004322e0u, 0x004338d1u, 2u);
+    if (g_approach_control_enabled == 0u)
+        g_throttle_demand = g_flight_input.throttle;
+    by_wire = g_fly_by_wire;
+    for (i = 0; i < 3u; ++i)
+        g_wind_velocity[i] = g_flight_input.wind[i];
+    g_model_gear_down = g_flight_input.gear_down;
+    g_elevator_trim_held = g_flight_input.hold_elevator_trim;
+    g_flap_demand_held = g_flight_input.hold_flap_demand;
+    if (by_wire == 0u) {
+        if (g_flap_demand_held == 0u)
+            g_flap_demand = g_flight_input.flap_demand;
+        if (g_elevator_trim_held == 0u)
+            g_elevator_trim = g_flight_input.elevator_trim;
     }
-    copy_table(input_doubles, COUNT(input_doubles), 8u);
-    g_left_engine_output = (double)EF_U8(0x0043385fu);
-    g_right_engine_output = (double)EF_U8(0x00433860u);
-    copy_table(input_bytes, COUNT(input_bytes), 1u);
-    if (EF_U8(AUTOPILOT_HOLD) != 0u)
-        copy_words(0x004321b0u, 0x004338ffu, 6u);
-    restore = g_flight_restore_pending;
-    copy_table(model_doubles, COUNT(model_doubles), 8u);
-    copy_table(model_bytes, COUNT(model_bytes), 1u);
-    if (restore != 0u)
+    g_rudder_pedal = g_flight_input.rudder_pedal;
+    g_model_left_brake = g_flight_input.left_brake;
+    g_model_right_brake = g_flight_input.right_brake;
+    g_reheat_level = g_flight_input.reheat;
+    g_fuel_mass = g_flight_input.fuel_mass;
+    g_control_cancel_speed = g_flight_input.cancel_speed;
+    g_approach_bearing = g_flight_input.autopilot_bearing;
+    g_approach_reference_height = g_flight_input.autopilot_height;
+    g_target_speed = g_flight_input.target_speed;
+    g_left_engine_output = (double)g_flight_input.left_engine;
+    g_right_engine_output = (double)g_flight_input.right_engine;
+    g_model_airbrake_out = g_flight_input.airbrake_out;
+    g_model_drag_chute_open = g_flight_input.drag_chute_open;
+    g_model_brakes_set = g_flight_input.brakes_set;
+    g_arrestor_cable_present = g_flight_input.arrestor_cable_present;
+    g_arrestor_hook_down = g_flight_input.arrestor_hook_down;
+    g_flight_model_frozen = g_flight_input.frozen;
+    g_cancel_pitch_requested = g_flight_input.cancel_pitch;
+    g_cancel_roll_requested = g_flight_input.cancel_roll;
+    g_approach_control_enabled = g_flight_input.autopilot;
+    g_approach_mode = g_flight_input.autopilot_mode;
+    if (g_approach_control_enabled != 0u) {
+        for (i = 0; i < 3u; ++i)
+            g_approach_target_position[i] = g_flight_input.autopilot_target[i];
+    }
+    start = g_flight_start.pending;
+    g_ground_height = g_flight_input.ground_height;
+    g_roll_stick = g_flight_input.roll_stick;
+    g_pitch_stick = g_flight_input.pitch_stick;
+    for (i = 0; i < 3u; ++i) {
+        g_external_force[i] = g_flight_input.external_force[i];
+        g_external_moment[i] = g_flight_input.external_moment[i];
+    }
+    g_approach_minimum_pitch = g_flight_input.minimum_pitch;
+    g_store_mass = g_flight_input.store_mass;
+    g_model_unused_input_1 = g_flight_input.unused[0];
+    g_model_unused_input_2 = g_flight_input.unused[1];
+    g_model_unused_input_3 = g_flight_input.unused[2];
+    g_store_drag = g_flight_input.store_drag;
+    g_model_base_contact_blocked = g_flight_input.base_contact_blocked;
+    g_model_linked_session = g_flight_input.linked_session;
+    g_wet_runway = g_flight_start.wet_runway;
+    g_model_realism_option_6 = g_flight_start.realism_option_6;
+    g_model_unused_option_1 = g_flight_start.unused_option_03;
+    g_model_unused_option_2 = g_flight_start.unused_option_05;
+    g_model_realism_option_3 = g_flight_start.realism_option_3;
+    g_model_gear_damage = g_flight_start.gear_damage;
+    g_model_unused_flag = g_flight_input.unused_f9;
+    if (start != 0u)
         restore_flight_state_e740c();
 }

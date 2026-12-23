@@ -238,8 +238,8 @@ static void use_fixed_control_geometry(void)
         trim_inverse * (-(load_speed_inverse * (lift_per_speed * g_load_factor_max) +
           (trim_bias + trim_feedback * ((g_load_lift_max - g_flap_zero_alpha_lift) *
                                       g_pitch_per_alpha)))) - g_elevator_offset;
-    g_control_attitude_held = 0u;
-    g_control_previous_dynamic_mode = 0u;
+    g_elevator_trim_held = 0u;
+    g_flap_demand_held = 0u;
     g_aileron_limit = 1.0;
 }
 

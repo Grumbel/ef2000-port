@@ -43,10 +43,11 @@ void refresh_selection_frame_8bb50(void)
     if (g_network_game != 0) {
         uint8_t i = g_local_player;
         uint32_t base = (uint32_t)i * 27u + 0x001a5c33u;
-        uint32_t k;
+        double *position = ef_guest_memory_ptr(base);
 
-        for (k = 0; k < 6; k++)
-            EF_U32(base + k * 4u) = EF_U32(0x001a3020u + k * 4u);
+        position[0] = g_player_position[0];
+        position[1] = g_player_position[1];
+        position[2] = g_player_position[2];
         if (i == 0 && g_network_players_ready < g_network_player_count)
             guest_fn_7eccc_w();
         if (g_message_filter != 0 && g_local_player == 0) {

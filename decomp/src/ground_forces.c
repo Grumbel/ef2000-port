@@ -1,8 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* The flight model's ground forces: wheel contacts, thrust held on the
- * ground and the arrestor cable. */
+/* The flight model's ground forces: wheel contacts, a catapult and
+ * the arrestor cable. */
 
 #include "ef_abi.h"
 #include "ef_mem.h"
@@ -13,11 +13,9 @@
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define CLEARANCE 4.0
-#define HELD_THRUST 500000.0
-#define HELD_THROTTLE 0.6
+#define CATAPULT_THRUST 500000.0
+#define CATAPULT_THROTTLE 0.6
 
-#define WHEELS_HELD EF_U8(0x00433988u)
-#define THRUST_RELEASED EF_U8(0x0043398bu)
 
 #define WHEELS 3
 
@@ -112,12 +110,11 @@ static void update_cable(void)
 /* 0x11a6e4, 1337 bytes. Gather the ground forces into the body force and
  * moment, both cleared first. While the position's z is above
  * the ground height - 4 the wheels with the gear down (0x119f88) and the three
- * contact points (0x11a5c0) push; held wheels with both engines running
- * and the throttle at 0.6 or more push along the attitude's first row
- * (x and z, 500000 strong) unless released (0x43398b); and the arrestor
- * hook catches, pulls or drops the cable. A body force that does
- * not push down leaves the aircraft unsupported and the wheels unheld; a
- * frozen flight model has no force or moment. */
+ * contact points (0x11a5c0) push; an engaged catapult pushes with 500 kN
+ * once both engines run at 0.6 throttle or more and the brakes are off
+ * (nothing in the game engages it); and the arrestor hook catches, pulls
+ * or drops the cable. An aircraft the ground does not push up has left it
+ * and the catapult; a frozen flight model has no force or moment. */
 void apply_ground_forces_11a6e4(void)
 {
 	int i;
@@ -132,10 +129,10 @@ void apply_ground_forces_11a6e4(void)
 		}
 		for (i = 0; i < WHEELS; i++)
 			push_body_point_11a5c0(ef_guest_address(g_body_contact_points[i]));
-		if (WHEELS_HELD != 0u && g_left_engine_output != 0.0 && g_right_engine_output != 0.0 &&
-		    g_throttle_demand >= HELD_THROTTLE && THRUST_RELEASED == 0u) {
-			g_ground_force[0] = g_attitude_matrix[0][0] * HELD_THRUST + g_ground_force[0];
-			g_ground_force[2] = HELD_THRUST * g_attitude_matrix[0][2] + g_ground_force[2];
+		if (g_catapult_engaged != 0u && g_left_engine_output != 0.0 && g_right_engine_output != 0.0 &&
+		    g_throttle_demand >= CATAPULT_THROTTLE && g_model_brakes_set == 0u) {
+			g_ground_force[0] = g_attitude_matrix[0][0] * CATAPULT_THRUST + g_ground_force[0];
+			g_ground_force[2] = CATAPULT_THRUST * g_attitude_matrix[0][2] + g_ground_force[2];
 		}
 		update_cable();
 	}
@@ -143,7 +140,7 @@ void apply_ground_forces_11a6e4(void)
 	if (0.0 > g_ground_force[2]) {
 		g_model_on_ground = 1;
 	} else {
-		WHEELS_HELD = 0;
+		g_catapult_engaged = 0;
 		g_model_on_ground = 0;
 	}
 	if (g_flight_model_frozen != 0u) {

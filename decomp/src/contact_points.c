@@ -9,7 +9,6 @@
 
 #define CONTACT_RECORD_SIZE 0xd5
 #define CONTACT_COUNT 5
-#define ACCUMULATE_TOTALS 0x433985u
 
 /* Per-record work vectors, laid out as the original stack frame. */
 struct contact_frame {
@@ -35,7 +34,7 @@ void update_contact_points_11c20c(void)
 	struct contact_frame frame;
 	int i;
 
-	if (EF_U8(ACCUMULATE_TOTALS) != 0) {
+	if (g_surface_loads_enabled != 0) {
 		for (i = 0; i < 3; i++) {
 			g_aero_force[i] = 0.0;
 			g_aero_moment[i] = 0.0;

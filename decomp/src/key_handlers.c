@@ -16,8 +16,6 @@ enum {
     CAMERA_VIEW_MATRIX = 0x12dbecu,
     LEFT_ENGINE = 0x1a363fu,
     RIGHT_ENGINE = 0x1a3638u,
-    AFTERBURNER_LO = 0x1a3100u,
-    AFTERBURNER_HI = 0x1a3104u,
     SCENE_EVENT_PAN = 0x12
 };
 
@@ -90,7 +88,7 @@ void key_pan_view_right_17668(void)
     pan_scene_view(0x2000u);
 }
 
-/* 0x176cc: toggle the selected unit's marker while it is not destroyed. */
+/* 0x176cc: extend or retract the refuelling probe. */
 void key_toggle_unit_marker_176cc(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
@@ -98,7 +96,7 @@ void key_toggle_unit_marker_176cc(void)
     if (object == 0u || flight_keys_blocked())
         return;
     if (EF_U8(object + 0x195u) < 100u)
-        EF_U8(0x1a362cu) = (uint8_t)(1u - EF_U8(0x1a362cu));
+        g_player_probe_out = (uint8_t)(1u - g_player_probe_out);
 }
 
 /* 0x17724: switch the cockpit to mode 6. */
@@ -151,11 +149,8 @@ static void toggle_engine(ef_addr32 engine, ef_addr32 other)
         EF_U8(engine) = 1u;
         return;
     }
-    if (((EF_U32(AFTERBURNER_HI) & 0x7fffffffu) != 0u || EF_U32(AFTERBURNER_LO) != 0u) &&
-        EF_U8(other) == 0u) {
-        EF_U32(AFTERBURNER_LO) = 0u;
-        EF_U32(AFTERBURNER_HI) = 0u;
-    }
+    if (g_player_afterburner != 0.0 && EF_U8(other) == 0u)
+        g_player_afterburner = 0.0;
     EF_U8(engine) = 0u;
 }
 
@@ -306,13 +301,7 @@ static int throttle_keys_blocked(void)
 
 static int afterburner_off(void)
 {
-    return (EF_U32(AFTERBURNER_HI) & 0x7fffffffu) == 0u && EF_U32(AFTERBURNER_LO) == 0u;
-}
-
-static void set_afterburner(uint32_t high)
-{
-    EF_U32(AFTERBURNER_LO) = 0u;
-    EF_U32(AFTERBURNER_HI) = high;
+    return g_player_afterburner == 0.0;
 }
 
 /* 0x18258: light the afterburner when an engine runs and the warning
@@ -324,14 +313,14 @@ void key_afterburner_on_18258(void)
     if (0.0 >= g_fuel_remaining)
         return;
     if (g_left_engine_running != 0u || g_right_engine_running != 0u)
-        set_afterburner(0x3ff00000u);
+        g_player_afterburner = 1.0;
 }
 
 /* 0x182f0: cut the afterburner. */
 void key_afterburner_off_182f0(void)
 {
     if (!throttle_keys_blocked() && !afterburner_off())
-        set_afterburner(0u);
+        g_player_afterburner = 0.0;
 }
 
 /* 0x18358: toggle the afterburner between 0 and 1. */
@@ -433,8 +422,8 @@ static uint8_t weapon_page_for_owner(ef_addr32 owner)
     return (uint8_t)((store_category(kind) != CATEGORY_AIR_TO_AIR) + 3);
 }
 
-/* 0x18920: clamp the selected unit's speed warning to the type limit
- * after stores changed. */
+/* 0x18920: cut the player's fuel to what the aircraft can hold after the
+ * stores changed. */
 static void clamp_speed_warning_18920(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
@@ -445,8 +434,7 @@ static void clamp_speed_warning_18920(void)
     limit = object_type_limit(object);
     if (EF_F64(object + 0x177u) > limit) {
         EF_F64(object + 0x177u) = limit;
-        EF_U32(0x1a30a0u) = EF_U32(object + 0x177u);
-        EF_U32(0x1a30a4u) = EF_U32(object + 0x17bu);
+        g_fuel_remaining = limit;
     }
 }
 
@@ -1459,14 +1447,14 @@ void key_drop_camera_1b22c(void)
         double lead = 256.0;
         double velocity_scale = (double)256.0f;
 
-        if (g_tactical_airspeed < 20.0)
+        if (g_player_ground_speed < 20.0)
             return;
         EF_S32(DROP_CAMERA_POSITION) = (int32_t)truncate_9d72c(
-            EF_F64(0x1a2f38u) * lead + g_player_eye_y * velocity_scale + offset_x);
+            g_player_velocity[1] * lead + g_player_eye_y * velocity_scale + offset_x);
         EF_S32(DROP_CAMERA_POSITION + 4u) = (int32_t)truncate_9d72c(
-            EF_F64(0x1a2f40u) * lead + g_player_eye_z * velocity_scale + offset_y);
+            g_player_velocity[2] * lead + g_player_eye_z * velocity_scale + offset_y);
         EF_S32(DROP_CAMERA_POSITION + 8u) = (int32_t)truncate_9d72c(
-            velocity_scale * g_player_eye_x + lead * EF_F64(0x1a2f30u) + offset_z);
+            velocity_scale * g_player_eye_x + lead * g_player_velocity[0] + offset_z);
         record_scene_event(0x22);
         g_key_view_stepped_in_scene_8 = 1u;
         return;

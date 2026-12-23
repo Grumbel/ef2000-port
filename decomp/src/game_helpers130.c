@@ -5233,7 +5233,7 @@ void draw_view_box_5f698(void)
 	sh = g_tactical_display_mode & 31u;
 	e = (int32_t)(0xau << sh);
 	s = (int32_t)(4u << sh);
-	d = g_player_ground_height;
+	d = g_terrain_pitch_limit;
 	if (abs_double_b427c(d) > 1.41371669412)
 		d = sign_double_b42b0(d) * 1.41371669412;
 	k = 256.0;
@@ -5243,7 +5243,7 @@ void draw_view_box_5f698(void)
 	g_tactical_view_origin[1] = by;
 	bz = (int32_t)guest_fn_9d72c_x((double)g_player_eye_x * k);
 	g_tactical_view_origin[2] = bz;
-	a = g_saved_flight_angle_x;
+	a = g_player_heading_angle;
 	k2 = 10000.0;
 	{
 		double sn = sin_b45ac(a);

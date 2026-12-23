@@ -319,11 +319,11 @@ static void move_player_on_map(int16_t motion_x, int16_t motion_y)
         step = g_keyboard_held_keys[KEY_CONTROL] != 0 ? 100 : 204;
     g_player_x = clamp_to_map(g_player_x + motion_x * step);
     g_player_y -= motion_y * step;
-    g_grid_reference_position[1] = (double)g_player_x * METRES_PER_UNIT;
+    g_player_position[1] = (double)g_player_x * METRES_PER_UNIT;
     g_player_y = clamp_to_map(g_player_y);
-    g_grid_reference_position[0] = (double)g_player_y * METRES_PER_UNIT;
-    start_flight_79d18(EF_GLOBAL_ADDRESS(g_grid_reference_position), g_saved_flight_angle_x,
-                       g_saved_flight_angle_y, g_saved_flight_angle_z, g_tactical_airspeed,
+    g_player_position[0] = (double)g_player_y * METRES_PER_UNIT;
+    start_flight_79d18(EF_GLOBAL_ADDRESS(g_player_position), g_player_heading_angle,
+                       g_player_pitch_angle, g_player_roll_angle, g_player_ground_speed,
                        g_fuel_remaining, g_player_on_ground, 1, 0);
 }
 

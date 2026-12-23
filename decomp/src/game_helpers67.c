@@ -7,23 +7,39 @@
 
 /* Unit state snapshot and cursor mode selection. */
 
-/* 0x7222c, 354 bytes. Copy the player's tracked state block into a unit record and refresh it. */
+/* Unit fields: doubles in the order of the flight model. */
+#define OBJ_POSITION 0x49u
+#define OBJ_ANGLES 0x61u
+#define OBJ_MATRIX 0xa1u
+
+/* 0x7222c, 354 bytes. Copy the player's position, angles and attitude matrix into a unit record and refresh it. */
 void snapshot_unit_state_7222c(int16_t unit)
 {
-    static const uint32_t map[30][2] = {
-        {0x49, 0x1a3020}, {0x4d, 0x1a3024}, {0x51, 0x1a3028}, {0x55, 0x1a302c}, {0x59, 0x1a3030}, {0x5d, 0x1a3034},
-        {0x69, 0x1a2fb0}, {0x6d, 0x1a2fb4}, {0x61, 0x1a2fa0}, {0x65, 0x1a2fa4}, {0x71, 0x1a2fd8}, {0x75, 0x1a2fdc},
-        {0xa1, 0x1a2f80}, {0xa5, 0x1a2f84}, {0xa9, 0x1a2f78}, {0xad, 0x1a2f7c}, {0xb1, 0x1a2f88}, {0xb5, 0x1a2f8c},
-        {0xb9, 0x1a2f90}, {0xbd, 0x1a2f94}, {0xc1, 0x1a2ec8}, {0xc5, 0x1a2ecc}, {0xc9, 0x1a2ed0}, {0xcd, 0x1a2ed4},
-        {0xd1, 0x1a2f50}, {0xd5, 0x1a2f54}, {0xd9, 0x1a2f48}, {0xdd, 0x1a2f4c}, {0xe1, 0x1a2f70}, {0xe5, 0x1a2f74}
-    };
     ef_addr32 obj = lookup_filtered_indexed_object(unit);
-    uint32_t i;
+    double *position;
+    double *angles;
+    double *attitude;
 
     if (obj == 0)
         return;
-    for (i = 0; i < 30; i++)
-        EF_U32(obj + map[i][0]) = EF_U32(map[i][1]);
+    position = ef_guest_memory_ptr(obj + OBJ_POSITION);
+    angles = ef_guest_memory_ptr(obj + OBJ_ANGLES);
+    attitude = ef_guest_memory_ptr(obj + OBJ_MATRIX);
+    position[0] = g_player_position[0];
+    position[1] = g_player_position[1];
+    position[2] = g_player_position[2];
+    angles[0] = g_player_heading_angle;
+    angles[1] = g_player_pitch_angle;
+    angles[2] = g_player_roll_angle;
+    attitude[0] = g_player_attitude_00;
+    attitude[1] = g_player_attitude_01;
+    attitude[2] = g_player_attitude_02;
+    attitude[3] = g_player_attitude_10;
+    attitude[4] = g_player_attitude_11;
+    attitude[5] = g_player_attitude_12;
+    attitude[6] = g_player_attitude_20;
+    attitude[7] = g_player_attitude_21;
+    attitude[8] = g_player_attitude_22;
     guest_fn_73d50_w(unit);
 }
 

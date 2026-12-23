@@ -18,18 +18,10 @@
 #define DISTANCE_MODE3 0x001237d4u
 /* Mode 1 also has its own height and an orbit angle (radians). */
 #define HEIGHT_MODE1 0x001237bcu
-#define ORBIT_ANGLE 0x001237b4u
-#define ORBIT_ANGLE_SHOWN 0x001a3138u
 
 #define HEIGHT_STEP 30.48 /* 100 ft */
 #define DISTANCE_STEP 5.15
 #define ANGLE_STEP 0.01745329252 /* one degree */
-
-static void copy_f64(ef_addr32 to, ef_addr32 from)
-{
-	EF_U32(to) = EF_U32(from);
-	EF_U32(to + 4u) = EF_U32(from + 4u);
-}
 
 /* Raise or lower the height HEIGHT (and the displayed one) by 100 ft
  * within -60.96 .. -18257.52 (heights grow downwards). */
@@ -90,20 +82,18 @@ void adjust_view_1cfd8(void)
 		adjust_height(HEIGHT_MODE1);
 		if (g_key_roll_left != 0u) {
 			if (!(degrees() >= -178.0)) {
-				EF_U32(ORBIT_ANGLE) = 0x544486e0u; /* 3.1415926536 */
-				EF_U32(ORBIT_ANGLE + 4u) = 0x400921fbu;
+				g_autopilot_mode1_heading = 3.1415926536;
 			} else {
 				g_autopilot_mode1_heading = g_autopilot_mode1_heading + -ANGLE_STEP;
 			}
-			copy_f64(ORBIT_ANGLE_SHOWN, ORBIT_ANGLE);
+			g_autopilot_heading = g_autopilot_mode1_heading;
 		} else if (g_key_roll_right != 0u) {
 			if (degrees() > 179.0) {
-				EF_U32(ORBIT_ANGLE) = 0xc6ffe126u; /* -3.12413936108 */
-				EF_U32(ORBIT_ANGLE + 4u) = 0xc008fe3cu;
+				g_autopilot_mode1_heading = -3.12413936108;
 			} else {
 				g_autopilot_mode1_heading = g_autopilot_mode1_heading + ANGLE_STEP;
 			}
-			copy_f64(ORBIT_ANGLE_SHOWN, ORBIT_ANGLE);
+			g_autopilot_heading = g_autopilot_mode1_heading;
 		} else {
 			adjust_distance(DISTANCE_MODE1, zoom_out, zoom_in);
 		}

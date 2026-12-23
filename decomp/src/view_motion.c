@@ -204,7 +204,7 @@ void update_chase_camera_9357c(void)
  * rotated offset is applied; the subject's named word, when nonzero, is
  * the minimum distance. As in 0x9357c the subject matrix is saved and the
  * combined matrix built and given its third angle. The distance is
- * trunc(2 * 0x1a2f58 + 35) (constants 0x18ab44, 0x18ab4c), at least the
+ * trunc(2 * forward acceleration + 35) (constants 0x18ab44, 0x18ab4c), at least the
  * minimum; the
  * position moves a sixteenth of the way to the distance along the forward
  * axis plus the (zero) rotated offset, and the angles follow by 1/16, 1/16
@@ -235,7 +235,7 @@ void update_follow_camera_93170(void)
     matrix_multiply_d08fc(VIEW_COMBINED_MATRIX, VIEW_PREVIOUS_MATRIX, VIEW_SUBJECT_MATRIX);
     update_scene_angle_third(VIEW_COMBINED_MATRIX, EF_U16(0x0012db96u));
 
-    distance = (int16_t)(int32_t)truncate_9d72c(EF_F64(0x001a2f58u) * 2.0 + 35.0);
+    distance = (int16_t)(int32_t)truncate_9d72c(g_player_acceleration[0] * 2.0 + 35.0);
     g_view_distance = (uint16_t)distance;
     if (distance < view_s16(VIEW_MIN_DISTANCE))
         g_view_distance = g_view_data_word;

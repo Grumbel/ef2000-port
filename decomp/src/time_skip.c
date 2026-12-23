@@ -22,7 +22,6 @@
 #define FLIGHT_OWNER 0x00u  /* byte, player of a network flight */
 #define FLIGHT_VIEW 0x61u   /* six dwords */
 #define FLIGHT_CLOCK 0x8au  /* dword, record with the start clock at +0x10 */
-#define VIEW 0x001a3020u
 
 #define PAIR_SIZE 5u
 
@@ -103,8 +102,8 @@ uint8_t skip_time_7e8c0(int32_t limit)
 			update_progress_985f4(g_tactical_display_mode, elapsed + start);
 		if (g_active_group != NO_FLIGHT) {
 			view = flight(g_active_group) + FLIGHT_VIEW;
-			for (i = 0; i < 6; i++)
-				EF_U32(VIEW + (uint32_t)i * 4u) = EF_U32(view + (uint32_t)i * 4u);
+			for (i = 0; i < 3; i++)
+				g_player_position[i] = *(double *)ef_guest_memory_ptr(view + (uint32_t)i * 8u);
 		}
 		stop = scene_slot_valid();
 		if (g_time_skip_blocked == 1u)

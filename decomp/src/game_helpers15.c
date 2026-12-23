@@ -43,9 +43,8 @@ void reset_loop_state_1d318(void)
     initialize_key_bindings_1a580();
     g_time_acceleration_on = 0;
     EF_U16(0x00198430u) = 0;
-    EF_U32(0x001a3104u) = 0;
     g_gun_trigger_frames = 0;
-    EF_U32(0x001a3100u) = 0;
+    g_player_afterburner = 0.0;
     EF_U16(0x00198424u) = 0;
     g_eject_key_presses = 0;
     g_terrain_use_quad_shades = 1;

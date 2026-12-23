@@ -137,7 +137,7 @@ uint8_t record_close_and_active_2dc84(int16_t index)
     if (index == 0xff)
         return 0;
     base = g_group_table + (uint32_t)(int32_t)index * 0xcau;
-    if (distance_2d_b415c(0x001a3020u, base + 0x61u) < g_grid_visibility_distance)
+    if (distance_2d_b415c(ef_guest_address(g_player_position), base + 0x61u) < g_grid_visibility_distance)
         result = 1;
     if (EF_U8(g_group_table + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
         result = 0;

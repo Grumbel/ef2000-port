@@ -42,7 +42,7 @@ void update_rolling_sound_7f850(ef_addr32 unit)
 		return;
 	}
 	g_rolling_knots = (int32_t)truncate_9d72c(
-		guest_fn_e86f7_x(g_tactical_airspeed * EF_F64(KNOTS_PER_MPS)));
+		guest_fn_e86f7_x(g_player_ground_speed * EF_F64(KNOTS_PER_MPS)));
 
 	if (g_rolling_start_played == 0 && g_landing_gear_down != 0
 	    && (EF_U8(unit + UNIT_FLAGS) & 0x10u) == 0 && g_rolling_knots > 5) {

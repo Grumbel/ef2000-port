@@ -276,7 +276,7 @@
 
 #define g_grid_node_head EF_U32(0x0019bb3cu)
 
-#define g_grid_reference_position ((double *)ef_guest_memory_ptr(0x001a3020u))
+#define g_player_position ((double *)ef_guest_memory_ptr(0x001a3020u))
 
 #define g_current_unit_index EF_S16(0x001f71c8u)
 
@@ -496,19 +496,12 @@
 
 #define g_takeover_timeout EF_S16(0x0019842eu)
 
-#define g_reset_accumulator_a ((uint32_t *)ef_guest_memory_ptr(0x00433861u))
 
-#define g_reset_accumulator_b ((uint32_t *)ef_guest_memory_ptr(0x0043328bu))
 
-#define g_reset_accumulator_c ((uint32_t *)ef_guest_memory_ptr(0x00433919u))
 
-#define g_reset_flag_a EF_U8(0x004338d9u)
 
-#define g_reset_flag_b EF_U8(0x00433281u)
 
-#define g_reset_flag_c EF_U8(0x004338dau)
 
-#define g_reset_flag_d EF_U8(0x0043328au)
 
 #define g_hit_on_mapped_object EF_U8(0x00121ec6u)
 
@@ -1041,7 +1034,7 @@
 
 #define g_air_velocity ((double *)ef_guest_memory_ptr(0x004322c8u))
 
-#define g_control_attitude_held EF_U8(0x00433983u)
+#define g_elevator_trim_held EF_U8(0x00433983u)
 
 #define g_nose_steering_active EF_U8(0x0043398au)
 
@@ -1053,7 +1046,7 @@
 
 #define g_automatic_flaps EF_U8(0x00433981u)
 
-#define g_control_previous_dynamic_mode EF_U8(0x0043397eu)
+#define g_flap_demand_held EF_U8(0x0043397eu)
 
 #define g_mach_limit_enabled EF_U8(0x0043397du)
 
@@ -1121,7 +1114,6 @@
 
 #define g_right_wheel_position ((uint32_t *)ef_guest_memory_ptr(0x004333b2u))
 
-#define g_model_mode_flags ((uint8_t *)ef_guest_memory_ptr(0x0043397du))
 
 #define g_model_motion_seed ((uint32_t *)ef_guest_memory_ptr(0x00432188u))
 
@@ -1495,7 +1487,6 @@
 #define g_tactical_feature_distance_scale (*(double *)ef_guest_memory_ptr(0x00185ff2u))
 #define g_tactical_feature_half_scale (*(double *)ef_guest_memory_ptr(0x00185ffau))
 #define g_tactical_feature_heading_scale (*(double *)ef_guest_memory_ptr(0x00185feau))
-#define g_tactical_gear_height (*(double *)ef_guest_memory_ptr(0x001a3030u))
 #define g_tactical_position_factor (*(double *)ef_guest_memory_ptr(0x00185fbau))
 #define g_tactical_position_scale (*(double *)ef_guest_memory_ptr(0x00185fb2u))
 #define g_tactical_target_alt_angle_limit (*(double *)ef_guest_memory_ptr(0x00185fcau))
@@ -1721,7 +1712,7 @@
 
 #define g_scroll_text_row (*(uint16_t *)ef_guest_memory_ptr(0x001237eeu))
 
-#define g_tactical_airspeed (*(double *)ef_guest_memory_ptr(0x001a3078u))
+#define g_player_ground_speed (*(double *)ef_guest_memory_ptr(0x001a3078u))
 
 #define g_tactical_compact_display (*(uint8_t *)ef_guest_memory_ptr(0x00122888u))
 

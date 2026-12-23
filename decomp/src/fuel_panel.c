@@ -30,7 +30,7 @@ static double estimate_fuel_needed(double distance)
 
     if (speed < 1.0)
         return 0.0;
-    return distance * F64(0x001a3068u) * 3600.0 * 0.515 / speed;
+    return distance * g_player_fuel_flow * 3600.0 * 0.515 / speed;
 }
 
 static void draw_fuel_remaining_bar(int x, int y, int width, double fraction)

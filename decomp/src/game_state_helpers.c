@@ -444,10 +444,10 @@ void update_aid_selection_1cd8(void)
     if (g_player_lost != 0 && g_network_game == 0) {
         const ef_aid_reference_record *player = ef_guest_memory_ptr(g_aid_player);
 
-        g_grid_reference_position[1] = (double)(truncate_aid_coordinate(
+        g_player_position[1] = (double)(truncate_aid_coordinate(
             player->x * g_aid_reference_scale) >> 8);
-        g_tactical_gear_height = 0.0;
-        g_grid_reference_position[0] = (double)(truncate_aid_coordinate(
+        g_player_position[2] = 0.0;
+        g_player_position[0] = (double)(truncate_aid_coordinate(
             player->y * g_aid_reference_scale) >> 8);
     }
 

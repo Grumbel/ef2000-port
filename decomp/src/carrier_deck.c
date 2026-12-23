@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Keeping a parked aircraft on its carrier's deck. */
+/* Keeping a refuelling aircraft on its tanker's drogue. */
 
 #include "ef_abi.h"
 #include "ef_mem.h"
@@ -9,48 +9,37 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define DECK_CLOCK_SCALE 0x00186a89u
-#define DECK_HEAVE_SCALE 0x00186a91u
-#define CARRIER_CLASS_SIZE 25u
-#define DECK_SPOTS 0x0012a6cdu       /* 73 bytes per class, 3 doubles per spot */
-#define DECK_SPOT_SIZE 73u
-#define MODEL_TABLE 0x001285f5u      /* 0xe5 bytes per model */
-#define MODEL_SIZE 0xe5u
+#define TICK_SECONDS 0x00186a89u
+#define FUEL_PER_SECOND 0x00186a91u
+#define LINK_RECORD_SIZE 25u
+#define DROGUES 0x0012a6cdu       /* per tanker class, 3 doubles per drogue */
+#define DROGUE_CLASS_SIZE 73u
+#define PROBE_POSITIONS 0x001285f5u      /* per aircraft type, 3 doubles */
+#define TYPE_SIZE 0xe5u
 
 #define OBJ_POSITION 0x49u
 #define OBJ_ANGLES 0x61u
-#define OBJ_ACCEL_SCALE 0x91u
+#define OBJ_SPEED 0x91u
 #define OBJ_MATRIX 0xa1u
-#define OBJ_ALTITUDE 0x177u
-#define OBJ_CARRIER 0x188u
-#define OBJ_CARRIER_SLOT 0x187u
-#define OBJ_SPOT 0x18bu
-#define OBJ_MODEL 0xe9u
+#define OBJ_FUEL 0x177u
+#define OBJ_TANKER 0x188u
+#define OBJ_LINK_RECORD 0x187u
+#define OBJ_DROGUE 0x18bu
+#define OBJ_TYPE 0xe9u
 
-/* Flight-model matrix slots for the object's matrix, in object order. */
-static const uint32_t flight_matrix[9] = {
-    0x001a2f80u, 0x001a2f78u, 0x001a2f88u,
-    0x001a2f90u, 0x001a2ec8u, 0x001a2ed0u,
-    0x001a2f50u, 0x001a2f48u, 0x001a2f70u,
-};
-
-static void copy_double_words(ef_addr32 dst, ef_addr32 src)
-{
-    EF_U32(dst) = EF_U32(src);
-    EF_U32(dst + 4u) = EF_U32(src + 4u);
-}
-
-/* 0x000725dc, 787 bytes. Put aircraft OBJECT back on its deck spot: the
- * spot offset of the carrier's class minus the aircraft model's gear
- * offset, rotated by the carrier's attitude, plus the carrier position;
- * the altitude follows the deck heave. For the player's aircraft the
- * flight model takes over the new attitude and the view is refreshed. */
+/* 0x000725dc, 787 bytes. Hold aircraft OBJECT at the drogue of its tanker:
+ * the drogue's place on the tanker's class minus the probe's place on the
+ * aircraft, turned by the tanker's attitude, plus the tanker's position.
+ * It flies with the tanker's attitude and speed and takes 50 kg of fuel a
+ * second. For the player's aircraft the attitude is taken over into the
+ * view. */
 void park_on_carrier_725dc(int16_t object)
 {
     ef_addr32 aircraft;
-    ef_addr32 carrier;
-    ef_addr32 spot;
-    ef_addr32 model;
+    ef_addr32 tanker;
+    ef_addr32 drogue;
+    ef_addr32 probe;
+    const double *attitude;
     double offset[3];
     double position[3];
     unsigned i;
@@ -58,34 +47,42 @@ void park_on_carrier_725dc(int16_t object)
     aircraft = lookup_filtered_indexed_object(object);
     if (aircraft == 0u)
         return;
-    carrier = lookup_filtered_indexed_object(EF_S16(aircraft + OBJ_CARRIER));
-    if (carrier == 0u)
+    tanker = lookup_filtered_indexed_object(EF_S16(aircraft + OBJ_TANKER));
+    if (tanker == 0u)
         return;
-    g_ai_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(DECK_CLOCK_SCALE);
-    spot = DECK_SPOTS +
+    g_ai_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(TICK_SECONDS);
+    drogue = DROGUES +
            (uint32_t)EF_U8(g_object_link_record_base +
-                           (uint32_t)EF_U8(carrier + OBJ_CARRIER_SLOT) * CARRIER_CLASS_SIZE) *
-               DECK_SPOT_SIZE +
-           (uint32_t)EF_U8(aircraft + OBJ_SPOT) * 24u;
-    model = MODEL_TABLE + (uint32_t)EF_U8(aircraft + OBJ_MODEL) * MODEL_SIZE;
+                           (uint32_t)EF_U8(tanker + OBJ_LINK_RECORD) * LINK_RECORD_SIZE) *
+               DROGUE_CLASS_SIZE +
+           (uint32_t)EF_U8(aircraft + OBJ_DROGUE) * 24u;
+    probe = PROBE_POSITIONS + (uint32_t)EF_U8(aircraft + OBJ_TYPE) * TYPE_SIZE;
     for (i = 0; i < 3u; ++i)
-        offset[i] = EF_F64(spot + i * 8u) - EF_F64(model + i * 8u);
+        offset[i] = EF_F64(drogue + i * 8u) - EF_F64(probe + i * 8u);
     mul_object_matrix_vector(ef_guest_address(position), ef_guest_address(offset),
-                             EF_S16(aircraft + OBJ_CARRIER));
+                             EF_S16(aircraft + OBJ_TANKER));
     for (i = 0; i < 3u; ++i)
-        position[i] += EF_F64(carrier + OBJ_POSITION + i * 8u);
-    place_object_6d38c(object, ef_guest_address(position), EF_F64(carrier + OBJ_ANGLES),
-                   EF_F64(carrier + OBJ_ANGLES + 8u), EF_F64(carrier + OBJ_ANGLES + 16u),
-                   EF_F64(carrier + OBJ_ACCEL_SCALE),
-                   g_ai_frame_seconds * EF_F64(DECK_HEAVE_SCALE) + EF_F64(aircraft + OBJ_ALTITUDE),
+        position[i] += EF_F64(tanker + OBJ_POSITION + i * 8u);
+    place_object_6d38c(object, ef_guest_address(position), EF_F64(tanker + OBJ_ANGLES),
+                   EF_F64(tanker + OBJ_ANGLES + 8u), EF_F64(tanker + OBJ_ANGLES + 16u),
+                   EF_F64(tanker + OBJ_SPEED),
+                   g_ai_frame_seconds * EF_F64(FUEL_PER_SECOND) + EF_F64(aircraft + OBJ_FUEL),
                    0u);
     if (object != g_watched_unit)
         return;
     unit_rotation_matrix_7215c(object);
-    for (i = 0; i < 9u; ++i)
-        copy_double_words(flight_matrix[i], aircraft + OBJ_MATRIX + i * 8u);
-    copy_double_words(0x001a2fb0u, aircraft + OBJ_ANGLES + 8u);
-    copy_double_words(0x001a2fa0u, aircraft + OBJ_ANGLES);
-    copy_double_words(0x001a2fd8u, aircraft + OBJ_ANGLES + 16u);
+    attitude = ef_guest_memory_ptr(aircraft + OBJ_MATRIX);
+    g_player_attitude_00 = attitude[0];
+    g_player_attitude_01 = attitude[1];
+    g_player_attitude_02 = attitude[2];
+    g_player_attitude_10 = attitude[3];
+    g_player_attitude_11 = attitude[4];
+    g_player_attitude_12 = attitude[5];
+    g_player_attitude_20 = attitude[6];
+    g_player_attitude_21 = attitude[7];
+    g_player_attitude_22 = attitude[8];
+    g_player_heading_angle = EF_F64(aircraft + OBJ_ANGLES);
+    g_player_pitch_angle = EF_F64(aircraft + OBJ_ANGLES + 8u);
+    g_player_roll_angle = EF_F64(aircraft + OBJ_ANGLES + 16u);
     publish_view_799d4();
 }

@@ -22,7 +22,6 @@
 #define POINT_SIZE 25u
 #define POINT_TIME 0x10u
 
-#define ROUTE_ORIGIN 0x001a3020u
 #define GRID_TO_METRES 2.4384
 
 #define FORMAT_TIME 0x00185e94u     /* "%02hd:%02hd" */
@@ -124,8 +123,8 @@ void draw_tactical_readout_59adc(void)
 	point[1] = GRID_TO_METRES * (double)EF_S32(entry + 4u);
 	point[2] = 0.0;
 	entry = EF_U32(flight + FLIGHT_ROUTE) + (uint32_t)EF_U8(flight + FLIGHT_POINT) * POINT_SIZE;
-	late = (int16_t)(int32_t)truncate_9d72c(clock_rate_difference_40870(entry + POINT_TIME, ROUTE_ORIGIN,
-	                                                                     (uint32_t)(uintptr_t)point, g_tactical_airspeed));
+	late = (int16_t)(int32_t)truncate_9d72c(clock_rate_difference_40870(entry + POINT_TIME, ef_guest_address(g_player_position),
+	                                                                     (uint32_t)(uintptr_t)point, g_player_ground_speed));
 
 	row_y = (int16_t)(row_y - LINE);
 	draw_letter(CENTRE - SCALE_HALF, row_y, TEXT_EARLY);

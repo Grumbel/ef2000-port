@@ -48,12 +48,10 @@ void refresh_weapon_state_8cb60(void)
     kindIndex = EF_S32(unit + (uint32_t)(slot * 3) + 0x198u) >> 24;
     g_cockpit_mode = (uint8_t)((EF_U8((uint32_t)(kindIndex * 145) + 0x0012bc94u) != 1) + 3);
     reset_object_limit((int16_t)(EF_S32(unit + 0x14u) >> 16));
-    EF_U32(0x001a30a0u) = EF_U32(unit + 0x177u);
-    EF_U32(0x001a30a4u) = EF_U32(unit + 0x17bu);
+    g_fuel_remaining = *(double *)ef_guest_memory_ptr(unit + 0x177u);
     g_drag_chute_open = 0;
     g_drag_chute_released = 0;
-    EF_U32(0x001a3110u) = 0;
-    EF_U32(0x001a3114u) = 0;
+    g_player_damage = 0.0;
     guest_fn_86720_w();
 }
 

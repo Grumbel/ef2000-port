@@ -25,8 +25,8 @@ ef_unit_scan_record g_active_unit_records[24];
 uint16_t g_radar_contact_cursor;
 int16_t g_round_robin_count;
 uint16_t g_round_robin_ids[32];
-uint8_t g_reset_flag_a, g_reset_flag_b, g_reset_flag_c, g_reset_flag_d;
-uint32_t g_reset_accumulator_a[2], g_reset_accumulator_b[2], g_reset_accumulator_c[2];
+ef_flight_input g_flight_input;
+ef_flight_output g_flight_output;
 
 void *ef_guest_memory_ptr(ef_addr32 address)
 {
@@ -148,18 +148,14 @@ static void test_round_robin(void)
 
 static void test_reset(void)
 {
-    unsigned i;
-    g_reset_flag_a = g_reset_flag_b = g_reset_flag_c = g_reset_flag_d = 9;
-    for (i = 0; i < 2; ++i) {
-        g_reset_accumulator_a[i] = 17;
-        g_reset_accumulator_b[i] = 23;
-        g_reset_accumulator_c[i] = 31;
-    }
+    memset(&g_flight_input, 9, sizeof(g_flight_input));
+    memset(&g_flight_output, 9, sizeof(g_flight_output));
     clear_runtime_transient_counters();
-    assert(!g_reset_flag_a && !g_reset_flag_b && !g_reset_flag_c && !g_reset_flag_d);
-    for (i = 0; i < 2; ++i) {
-        assert(!g_reset_accumulator_a[i] && !g_reset_accumulator_b[i] && !g_reset_accumulator_c[i]);
-    }
+    assert(!g_flight_input.airbrake_out && !g_flight_output.airbrake_out);
+    assert(!g_flight_input.drag_chute_open && !g_flight_output.drag_chute_open);
+    assert(g_flight_input.reheat == 0.0 && g_flight_output.reheat == 0.0);
+    assert(g_flight_input.ground_height == 0.0);
+    assert(g_flight_input.gear_down == 9 && g_flight_output.gear_down == 9);
 }
 
 int main(void)

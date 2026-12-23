@@ -7,47 +7,39 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define VIEW_MATRIX 0x001a5bc0u     /* 3x3 fixed point, 0x7fff = 1 */
 #define VIEW_ANGLES 0x00127d3cu     /* three u16 angles */
 #define VIEWED_OBJECT 0x0019bb5cu   /* high word: object index, 0xff none */
 #define OBJECT_SIZE 0xcau
+#define GROUP_POSITION 0x61u
 #define ONE_FIXED 0x7fffu
 #define CELL 2048
 #define HALF_CELL 0x400
-
-static const uint32_t unit_attitude[] = {
-    0x001a2f80u, 0x001a2ec8u, 0x001a2f70u,
-};
-static const uint32_t zero_attitude[] = {
-    0x001a2f78u, 0x001a2f88u, 0x001a2f90u, 0x001a2ed0u, 0x001a2f50u, 0x001a2f48u,
-};
-static const uint32_t zero_doubles[] = {
-    0x001a2ed8u, 0x001a2ee0u, 0x001a2ee8u, 0x001a2ef8u, 0x001a2f00u, 0x001a2f08u,
-    0x001a2eb0u, 0x001a2eb8u, 0x001a2ec0u, 0x001a30b0u, 0x001a3018u, 0x0012653cu,
-    0x00126534u, 0x001a3118u, 0x001a3120u, 0x001a3128u,
-};
-static const uint32_t cleared_flags[] = {
-    0x001a363du, 0x001a3631u, 0x001a362cu, 0x001a3632u, 0x001a362eu, 0x001a363bu,
-};
 
 static int32_t center_in_cell(int32_t value)
 {
     return value / CELL * CELL + HALF_CELL;
 }
 
-static void set_double(uint32_t address, uint32_t high)
+static void level_attitude(void)
 {
-    EF_U32(address) = 0u;
-    EF_U32(address + 4u) = high;
+    g_player_attitude_00 = 1.0;
+    g_player_attitude_11 = 1.0;
+    g_player_attitude_22 = 1.0;
+    g_player_attitude_01 = 0.0;
+    g_player_attitude_02 = 0.0;
+    g_player_attitude_10 = 0.0;
+    g_player_attitude_12 = 0.0;
+    g_player_attitude_20 = 0.0;
+    g_player_attitude_21 = 0.0;
 }
 
 /* 0x00052f38, 781 bytes. Center the viewpoint in its map cell, reset the
  * view matrix and attitude to level, apply the stored view angles,
- * publish the eye position, reset the flight model, copy the viewed
- * object's angles (or the first object's) and clear the flight
- * accumulators and flags. */
+ * publish the eye position, reset the flight model, take the position from
+ * the viewed group (or the first one) and clear the flight inputs. */
 void reset_cockpit_view_52f38(void)
 {
     ef_addr32 object;
@@ -60,10 +52,7 @@ void reset_cockpit_view_52f38(void)
     latch_tick_counter();
     for (i = 0u; i < 9u; ++i)
         EF_U32(VIEW_MATRIX + i * 4u) = (i % 4u) == 0u ? ONE_FIXED : 0u;
-    for (i = 0u; i < sizeof unit_attitude / sizeof unit_attitude[0]; ++i)
-        set_double(unit_attitude[i], 0x3ff00000u);
-    for (i = 0u; i < sizeof zero_attitude / sizeof zero_attitude[0]; ++i)
-        set_double(zero_attitude[i], 0u);
+    level_attitude();
     update_scene_angle_second(VIEW_MATRIX, (uint16_t)g_view_pitch);
     update_scene_angle_first(VIEW_MATRIX, EF_U16(VIEW_ANGLES + 2u));
     update_scene_angle_third(VIEW_MATRIX, EF_U16(VIEW_ANGLES + 4u));
@@ -79,15 +68,26 @@ void reset_cockpit_view_52f38(void)
     object = g_group_table;
     if (viewed != 0xff)
         object += (int32_t)viewed * OBJECT_SIZE;
-    EF_U32(0x001a3034u) = 0u;
-    EF_U32(0x001a3030u) = 0u;
-    for (i = 0u; i < 16u; i += 4u)
-        EF_U32(0x001a3020u + i) = EF_U32(object + 0x61u + i);
+    g_player_position[0] = EF_F64(object + GROUP_POSITION);
+    g_player_position[1] = EF_F64(object + GROUP_POSITION + 8u);
+    g_player_position[2] = 0.0;
     clear_runtime_transient_counters();
     publish_view_799d4();
     g_drag_chute_fitted = 1u;
-    for (i = 0u; i < sizeof zero_doubles / sizeof zero_doubles[0]; ++i)
-        set_double(zero_doubles[i], 0u);
-    for (i = 0u; i < sizeof cleared_flags / sizeof cleared_flags[0]; ++i)
-        EF_U8(cleared_flags[i]) = 0u;
+    for (i = 0u; i < 3u; ++i) {
+        g_player_external_force[i] = 0.0;
+        g_player_external_moment[i] = 0.0;
+        g_player_unused_inputs[i] = 0.0;
+        g_wind[i] = 0.0;
+    }
+    g_player_store_mass = 0.0;
+    g_player_store_drag = 0.0;
+    g_player_elevator_trim = 0.0;
+    g_player_flap_demand = 0.0;
+    g_drag_chute_released = 0u;
+    g_drag_chute_open = 0u;
+    g_player_probe_out = 0u;
+    g_player_airbrake_out = 0u;
+    g_brakes_forced = 0u;
+    g_autopilot_engaged = 0u;
 }

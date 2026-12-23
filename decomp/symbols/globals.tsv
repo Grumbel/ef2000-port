@@ -32,7 +32,7 @@ addr	size	type	name	evidence	notes
 0x0019bb58	4	ef_addr32	g_group_table	0x2b895/0x2b93c/0x2ba21 loads	pointer to 0xca-byte group records; unit ids from +0x50; reload after event dispatch
 0x0019bb5e	2	int16_t	g_active_group	0x2dba4 compares signed AX	group of the watched unit, row of g_group_table
 0x001a14f8	4	ef_addr32	g_ground_sites	0x2b5f2/0x2b6b8 loads	pointer to 0x45-byte ground site records
-0x001a3020	16	double[2]	g_grid_reference_position	0x2dca7 uses immediate as 2D point	used by unrecovered reference distance helper 0x2dc84
+0x001a3020	24	double[3]	g_player_position	0x2dca7 uses immediate as 2D point	world position of the player's aircraft in metres, z down
 0x001a5c2e	8 * 0x1b	struct ef_grid_external_probe[]	g_grid_external_probes	0x2dc26 probes index*27	packed index at +0 and two position doubles at +5
 0x001a3580	4	uint32_t	g_filtered_object_lookup_calls	0x7489e INC	lookup counter increases even for invalid indices; wraps modulo 2^32
 0x001a666b	1	uint8_t	g_local_player	0x2b558 compares neighbor byte 0	player number of this machine in a network game
@@ -146,13 +146,6 @@ addr	size	type	name	evidence	notes
 0x001282ac	2	uint16_t	g_radar_contact_cursor	0x631bc reads/writes	contact the radar looks at next
 0x001a81b0	2	int16_t	g_round_robin_count	0x631da reads	Signed limit
 0x001a78e0	variable	uint16_t[]	g_round_robin_ids	0x631e9 reads	Two-byte entries selected by cursor
-0x004338d9	1	uint8_t	g_reset_flag_a	0x79524 writes	One-byte reset
-0x00433281	1	uint8_t	g_reset_flag_b	0x7952e writes	One-byte reset
-0x004338da	1	uint8_t	g_reset_flag_c	0x79538 writes	One-byte reset
-0x0043328a	1	uint8_t	g_reset_flag_d	0x79542 writes	One-byte reset
-0x00433861	8	uint32_t[2]	g_reset_accumulator_a	0x7954c writes	Two dwords cleared
-0x0043328b	8	uint32_t[2]	g_reset_accumulator_b	0x7955e writes	Two dwords cleared
-0x00433919	8	uint32_t[2]	g_reset_accumulator_c	0x79570 writes	Two dwords cleared
 0x00185b50	4	float	g_short_to_float_scale	0x53311 FMUL	Signed AX converts to x87 ST0
 0x001fc96c	2	uint16_t	g_panel_sequence_cursor	0x80abf reads 0x80ad9 writes	16-bit sequence and signed modulo 16
 0x0020f148	4	ef_addr32	g_last_transform_child	0x88c8c writes 0x88c9e reads	Child pointer latch
@@ -930,10 +923,10 @@ addr	size	type	name	evidence	notes
 0x00197252	1	uint8_t	g_cockpit_mode_initialized	0x601c	Set after the first mode switch.
 0x001a3637	1	uint8_t	g_cockpit_tracking_active	0x601c	Set in cockpit mode six.
 0x001a363b	1	uint8_t	g_autopilot_engaged	0x601c	autopilot steers the aircraft
-0x001a30e0	8	double	g_cockpit_view_target_x	0x601c	View target X coordinate.
+0x001a30e0	8	double	g_cockpit_view_target_x	0x601c	position the autopilot flies to
 0x001a30e8	8	double	g_cockpit_view_target_y	0x601c	View target Y coordinate.
 0x001a30f0	8	double	g_cockpit_view_target_z	0x601c	View target Z coordinate.
-0x001a3130	8	double	g_cockpit_tracking_range	0x601c	Offset-adjusted tracking range.
+0x001a3130	8	double	g_cockpit_tracking_range	0x601c	distance to the tanker in cockpit mode 6
 0x001971a8	8	double	g_cockpit_track_delta_x	0x601c	Tracked horizontal X displacement.
 0x001971a0	8	double	g_cockpit_track_delta_z	0x601c	Tracked horizontal Z displacement.
 0x00127dc8	0x1c0	ef_warning_lamp[28]	g_warning_lamps	0x58af9 scans	Warning lamp descriptors through the slot-34 sentinel.
@@ -1331,7 +1324,6 @@ addr	size	type	name	evidence	notes
 0x001281fa	12	int16_t[3][2]	g_tactical_bearing_vertices	5dc20 updates the size-dependent vertices	tactical bearing marker template
 0x00128170	15	ef_tactical_layout[]	g_tactical_layouts	0x5c0cc	15-byte map layouts
 0x001a6d1b	1	uint8_t	g_tactical_layout_index	0x5c0cc	Active tactical layout index
-0x001a3030	8	double	g_tactical_gear_height	0x5c0cc	Height input to gear indicator
 0x00185f82	8	double	g_tactical_feet_per_meter	0x5c0cc	Height conversion factor
 0x00126528	1	uint8_t	g_landing_gear_down	0x5c0cc	Player landing gear command
 0x001281f6	2	int16_t	g_tactical_gear_level	0x5c0cc	Gear travel from 0 deployed to 100 retracted
@@ -1349,7 +1341,7 @@ addr	size	type	name	evidence	notes
 0x00185f18	8	double	g_tactical_climb_scale	0x5ba10	Climb-rate scale factor
 0x00185f20	8	double	g_tactical_climb_step	0x5ba10	Climb-rate step factor
 0x001a30a8	8	double	g_tactical_mach	0x5bd8c	Mach number for the flight readout
-0x001a3078	8	double	g_tactical_airspeed	0x5bd8c	Player airspeed
+0x001a3078	8	double	g_player_ground_speed	0x5bd8c	length of the player's velocity, metres per second
 0x00185f5a	8	double	g_tactical_airspeed_scale	0x5bd8c	Airspeed display conversion
 0x00185f62	8	double	g_tactical_bingo_limit	0x5bd8c	Fuel warning threshold
 0x0012814a	2	int16_t	g_tactical_warning_phase	0x5bd8c	Fuel warning blink counter
@@ -1911,7 +1903,6 @@ addr	size	type	name	evidence	notes
 0x00433408	64	uint32_t[16]	g_fin_box	original model 4 initializer	corners of the fin
 0x004334e0	64	uint32_t[16]	g_tailplane_box	original model 4 initializer	corners of the tailplane
 0x00433768	64	uint32_t[16]	g_wing_box	original model 4 initializer	corners of the wing
-0x0043397d	30	uint8_t[30]	g_model_mode_flags	original model 4 initializer	flight-mode and warning control bytes
 0x00432008	8	double	g_model_body_axis_bias	original model 4 initializer	initial model body-axis reference
 0x00432f28	8	double	g_empty_roll_inertia	original model 4 initializer	roll moment of inertia copied to g_roll_inertia
 0x00432cd8	8	double	g_empty_pitch_inertia	original model 4 initializer	pitch moment of inertia copied to g_pitch_inertia
@@ -2003,8 +1994,8 @@ addr	size	type	name	evidence	notes
 0x004322e0	8	double	g_elevator_trim	original control response 118b60	elevator trim from the inputs; TRIM on the debug page
 0x00432970	8	double	g_pilot_elevator	original control response 118b60	elevator position from the stick
 0x00432cc0	8	double	g_flap_zero_alpha_lift	original control response 118b60	lift coefficient at zero angle of attack with the present flaps
-0x00433983	1	uint8_t	g_control_attitude_held	original control response 118b60	control attitude held
-0x0043397e	1	uint8_t	g_control_previous_dynamic_mode	original control response 118b60	control previous dynamic mode
+0x00433983	1	uint8_t	g_elevator_trim_held	original control response 118b60	the model keeps its elevator trim instead of the input's
+0x0043397e	1	uint8_t	g_flap_demand_held	original control response 118b60	the model keeps its flap demand instead of the input's
 0x0043397d	1	uint8_t	g_mach_limit_enabled	original control response 118b60	the airbrake holds the aircraft below the Mach limit
 0x00432ad8	8	double	g_mach_number	original control response 118b60	airspeed over speed of sound
 0x00432358	8	double	g_mach_limit	original control response 118b60	highest Mach number
@@ -2270,9 +2261,9 @@ addr	size	type	name	evidence	notes
 0x0019bbe6	1	uint8_t	g_map_view_ready	2ed4e, 2f040	set after the first frame of the map page
 0x00125820	4	int32_t	g_map_view_height	2ebdc	Height of the view from above on the map page
 0x00125824	1	uint8_t	g_map_circle_ready	2e950, 2e9c8	set once g_map_circle is built
-0x001a2fa0	8	double	g_saved_flight_angle_x	2f56e, 79d18	Attitude passed to the flight restart
-0x001a2fb0	8	double	g_saved_flight_angle_y	2f562, 79d18	Attitude passed to the flight restart
-0x001a2fd8	8	double	g_saved_flight_angle_z	2f554, 79d18	Attitude passed to the flight restart
+0x001a2fa0	8	double	g_player_heading_angle	2f56e, 79d18	heading of the player's aircraft, radians
+0x001a2fb0	8	double	g_player_pitch_angle	2f562, 79d18	pitch of the player's aircraft, radians
+0x001a2fd8	8	double	g_player_roll_angle	2f554, 79d18	bank of the player's aircraft, radians
 0x00123802	2	int16_t	g_seeker_pitch	222d0	Seeker angle away from the nose
 0x00123804	2	int16_t	g_seeker_yaw	222d0	Seeker angle away from the nose
 0x0019b110	2	int16_t	g_seeker_cursor_y	222d0	Seeker cross on the page
@@ -2667,7 +2658,7 @@ addr	size	type	name	evidence	notes
 0x001a14fc	4	int32_t	g_formation_target_z	0x38284	formation target z
 0x001a1500	4	int32_t	g_formation_target_x	0x38284	formation target x
 0x001a2de0	1	uint8_t	g_tactical_page_kind	0x5951c, 0x3bf44	0 none, 1 plain, 2 with view
-0x001a2f28	8	double	g_player_ground_height	flight_snapshot.c copy_double, 0x5f698, 0x53ecc	player ground height
+0x001a2f28	8	double	g_terrain_pitch_limit	flight_snapshot.c copy_double, 0x5f698, 0x53ecc	lowest pitch angle that clears the terrain ahead
 0x001a35e6	2	int16_t	g_substep_clock	0x3dd30	substep clock
 0x001a3628	1	uint8_t	g_debug_taxi_slot	0x3f7fc, 0x175a4	debug taxi slot
 0x001a362d	1	uint8_t	g_drag_chute_fitted	0x52f38, 0x79d18, 0x1851c	jettisoning needs it and an open chute
@@ -2781,11 +2772,6 @@ addr	size	type	name	evidence	notes
 0x00426122	2	int16_t	g_cd_track_count	cd_track_table.c fill_cd_track_starts, cd_track_table.c play_next_cd_track, cd_track_table.c play_previous_cd_track	cd track count
 0x00431fd0	8	double	g_flight_time	0xe6990	flight time
 0x00432f40	8	double	g_normal_load	flight_save.c copy_dwords, 0x1098f0	normal load
-0x004331c3	8	double	g_snapshot_airspeed	0xe4340, 0x7957c, 0x53ecc	snapshot airspeed
-0x004332c8	1	uint8_t	g_flight_restore_pending	0xe70fc, 0xe740c, 0x79d18	flight restore pending
-0x004332d1	1	uint8_t	g_saved_drag_chute_fitted	0xe740c, 0x79d18	saved drag chute fitted
-0x0043330a	1	uint8_t	g_saved_on_ground	0xe740c, 0x79d18	the flight starts on the ground
-0x0043330b	1	uint8_t	g_saved_flight_model	0xe740c, 0x79d18	saved flight model
 0x0043399c	1	uint8_t	g_flight_model_frozen	0xd6090, flight_inputs.c , 0xe78b4	flight model frozen
 0x0043399d	1	uint8_t	g_flight_attitude_mode	0xd6090, 0xe740c, 0xe9c00	flight attitude mode
 0x00464370	4	uint32_t	g_line_shape_x	line_3d.c place_point, 0xe8484, 0xe8368	line shape x
@@ -3142,3 +3128,71 @@ addr	size	type	name	evidence	notes
 0x004325a8	72	double[3][3]	g_body_contact_points	0x11a6e4	three points of the airframe that touch the ground, body axes
 0x001a3632	1	uint8_t	g_player_airbrake_out	0x18480, 0x7957c, 0x791e0	airbrake switch, copied to g_model_airbrake_out
 0x001a3629	1	uint8_t	g_player_airbrake_fitted	0x18480, 0x7957c	the aircraft has an airbrake
+0x004330d9	495	ef_flight_output	g_flight_output	0xe4340 writes, 0x7957c reads	state of the flight model for the game
+0x004332c8	68	ef_flight_start	g_flight_start	0x79d18 writes, 0xe740c reads	start of a flight for the flight model
+0x00433840	309	ef_flight_input	g_flight_input	0x791e0 writes, 0xe70fc reads	controls and surroundings for the flight model
+0x001a2f30	24	double[3]	g_player_velocity	0x7957c, 0x72944	velocity in world axes, metres per second, z down
+0x001a2f58	24	double[3]	g_player_acceleration	0x7957c, 0x93170	acceleration in body axes
+0x001a30d8	8	double	g_player_equivalent_airspeed	0x7957c, 0x86e44	airspeed at sea level density with the same dynamic pressure
+0x001a3038	8	double	g_player_flap_angle	0x7957c, 0x8e1fc	flap angle shown on the aircraft, radians
+0x001a3050	8	double	g_player_elevator_angle	0x7957c, 0x8e0f0	elevator angle shown on the aircraft, radians
+0x001a3000	8	double	g_player_aileron_angle	0x7957c, 0x8e1fc	aileron angle shown on the aircraft, radians
+0x001a3060	8	double	g_player_rudder_angle	0x7957c, 0x8e374	rudder angle shown on the aircraft, radians
+0x001a362b	1	uint8_t	g_player_nose_wheel_angle	0x7957c	steering angle of the nose wheel cut to an integer, never read
+0x001a3088	8	double	g_player_nose_strut	0x7957c, 0x8e494	how far the nose wheel is pressed in
+0x001a3090	8	double	g_player_left_strut	0x7957c, 0x8e518	how far the left wheel is pressed in
+0x001a3098	8	double	g_player_right_strut	0x7957c, 0x8e584	how far the right wheel is pressed in
+0x001a3070	8	double	g_player_heading_copy_1	0x7957c	copy of the heading, never read
+0x001a3080	8	double	g_player_heading_copy_2	0x7957c	copy of the heading, never read
+0x001a3058	8	double	g_player_roll_copy	0x7957c, 0x5c4c8	bank for the flight model page
+0x001a3010	8	double	g_player_pitch_copy	0x7957c	pitch for the flight model page
+0x001a2ef0	8	double	g_player_angle_of_attack	0x7957c, 0x5c2d8	angle of attack in radians
+0x001a2f10	24	double[3]	g_player_body_rates	0x7957c, 0x72944	roll, pitch and yaw rate, radians per second
+0x001a3068	8	double	g_player_fuel_flow	0x7957c, 0x1ff0c	fuel used per second
+0x001a2fc0	8	double	g_player_airbrake_position	0x7957c, 0x72944	airbrake position 0..1
+0x001a3630	1	uint8_t	g_player_hook_down	0x7957c	arrestor hook is down in the flight model, never read
+0x001a362f	1	uint8_t	g_player_cable_present	0x791e0	an arrestor cable is in reach; nothing sets it
+0x001a3642	1	uint8_t	g_cancel_roll_command	0x791e0, 0x601c	set in cockpit mode 2, asks the flight model to cancel the roll
+0x001a2f80	8	double	g_player_attitude_00	0x7957c, 0x799d4	body to world matrix, row 0, column 0
+0x001a2f78	8	double	g_player_attitude_01	0x7957c, 0x799d4	body to world matrix, row 0, column 1
+0x001a2f88	8	double	g_player_attitude_02	0x7957c, 0x799d4	body to world matrix, row 0, column 2
+0x001a2f90	8	double	g_player_attitude_10	0x7957c, 0x799d4	body to world matrix, row 1, column 0
+0x001a2ec8	8	double	g_player_attitude_11	0x7957c, 0x799d4	body to world matrix, row 1, column 1
+0x001a2ed0	8	double	g_player_attitude_12	0x7957c, 0x799d4	body to world matrix, row 1, column 2
+0x001a2f50	8	double	g_player_attitude_20	0x7957c, 0x799d4	body to world matrix, row 2, column 0
+0x001a2f48	8	double	g_player_attitude_21	0x7957c, 0x799d4	body to world matrix, row 2, column 1
+0x001a2f70	8	double	g_player_attitude_22	0x7957c, 0x799d4	body to world matrix, row 2, column 2
+0x001a2ed8	24	double[3]	g_player_external_force	0x791e0, 0x52f38	force from hits and recoil, given to the flight model
+0x001a2ef8	24	double[3]	g_player_external_moment	0x791e0, 0x74d98	moment from hits and recoil, given to the flight model
+0x00126534	8	double	g_player_flap_demand	0x791e0, 0x52f38	flap position 0..1 for the flight model; always 0
+0x0012653c	8	double	g_player_elevator_trim	0x791e0, 0x52f38	elevator trim for the flight model; always 0
+0x001a3118	24	double[3]	g_wind	0x791e0, 0x80f4	wind in world axes, metres per second
+0x001a2eb0	24	double[3]	g_player_unused_inputs	0x791e0, 0x52f38	always 0, copied to the flight model
+0x001a30b0	8	double	g_player_store_mass	0x791e0, 0x86720	mass of the stores in kilograms
+0x001a3018	8	double	g_player_store_drag	0x791e0, 0x86720	drag coefficient of the stores
+0x001a3643	1	uint8_t	g_unused_flight_option_1	0x79d18	copied to the flight model, never read there
+0x001a3633	1	uint8_t	g_unused_flight_option_2	0x79d18	copied to the flight model, never read there
+0x001a3635	1	uint8_t	g_unused_flight_option_3	0x79d18	copied to the start record, never read
+0x001a362c	1	uint8_t	g_player_probe_out	0x176cc toggles, 0x725dc, 0x72944	the refuelling probe is out
+0x0015fa84	1	uint8_t	g_model_realism_option_6	0xe70fc	never read
+0x0015fa85	1	uint8_t	g_wet_runway	0xe70fc, 0x119f88	less wheel grip
+0x0015fa86	1	uint8_t	g_model_unused_option_1	0xe70fc	never read
+0x0015fa87	1	uint8_t	g_model_unused_option_2	0xe70fc	never read
+0x0015fa88	1	uint8_t	g_model_gear_damage	0xe70fc	never read
+0x0015fa89	1	uint8_t	g_model_realism_option_3	0xe70fc	never read
+0x00432020	8	double	g_model_unused_input_1	0xe70fc	never read
+0x00432018	8	double	g_model_unused_input_2	0xe70fc	never read
+0x00432050	8	double	g_model_unused_input_3	0xe70fc	never read
+0x004329f0	8	double	g_model_unused_control	0xe740c	cleared with the controls, never read
+0x0043397a	1	uint8_t	g_model_linked_session	0xe70fc, 0x119f88	wheels keep almost no side grip
+0x0043397b	1	uint8_t	g_model_base_contact_blocked	0xe70fc, 0x119f88	wheels keep almost no side grip
+0x00433988	1	uint8_t	g_catapult_engaged	0x11a6e4	catapult push with both engines at 0.6 throttle; nothing sets it
+0x0043398b	1	uint8_t	g_model_brakes_set	0xe70fc, 0x11a6e4	brakes set by the player
+0x0043399b	1	uint8_t	g_model_unused_flag	0xe70fc	never read
+0x00433359	8	double	g_nose_strut_travel	0x119f88 field +0x49	how far the nose wheel is pressed in
+0x004333aa	8	double	g_left_strut_travel	0x119f88 field +0x49	how far the left wheel is pressed in; always 0
+0x004333fb	8	double	g_right_strut_travel	0x119f88 field +0x49	how far the right wheel is pressed in; always 0
+0x00433982	1	uint8_t	g_model_unused_switch_1	0x10c1b0	set with the model, never read
+0x00433984	1	uint8_t	g_model_unused_switch_2	0x10c1b0	set with the model, never read
+0x00433985	1	uint8_t	g_surface_loads_enabled	0x11c20c, 0x11c350	the force comes from the five lifting surfaces instead of the coefficients
+0x00433999	1	uint8_t	g_model_unused_switch_3	0x10c1b0	set with the model, never read

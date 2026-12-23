@@ -7,20 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-
-
-/* Flight model doubles. */
-#define MASS_BASE F64(0x001a30a0u)  /* kg, plus 10000 */
-#define MASS_STORES F64(0x001a30b0u)
-#define PITCH F64(0x001a3010u)      /* radians */
-#define YAW F64(0x001a2fa0u)
-#define ROLL F64(0x001a3058u)
-#define PITCH_RATE F64(0x001a2f18u) /* radians per second */
-#define YAW_RATE F64(0x001a2f20u)
-#define ROLL_RATE F64(0x001a2f10u)
-#define ALTITUDE F64(0x001a3030u)   /* metres, down is positive */
-#define CLIMB_RATE F64(0x001a2f40u) /* metres per second, down is positive */
 
 #define TEXT_TITLE 0x00183a98u       /* "**** FLIGHT MODEL INFORMATION **** " */
 #define TEXT_PITCH 0x00183abcu       /* "PITCH:%2.1f DEG" */
@@ -76,7 +62,7 @@ void draw_flight_model_page_3efa8(void)
 	store_four_dwords_17cf9c(0u, g_video_width - 1u, 0u, g_video_height - 1u);
 	draw_shadowed_text_48c90(COLOUR_TITLE, COLUMN_1, 2, TEXT_TITLE);
 
-	mass = MASS_BASE + 10000.0 + MASS_STORES;
+	mass = g_fuel_remaining + 10000.0 + g_player_store_mass;
 	weight = mass * GRAVITY;
 	load = g_lift_force / weight;
 	load2 = load * load;
@@ -89,29 +75,28 @@ void draw_flight_model_page_3efa8(void)
 		turn_rate = 0.0;
 	}
 
-	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 8, TEXT_PITCH, deg(PITCH));
-	yaw = deg(YAW);
-	if (0.0 >= YAW)
+	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 8, TEXT_PITCH, deg(g_player_pitch_copy));
+	yaw = deg(g_player_heading_angle);
+	if (0.0 >= g_player_heading_angle)
 		yaw = yaw + 360.0;
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_2, 8, TEXT_YAW, yaw);
-	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_3, 8, TEXT_ROLL, deg(ROLL));
-	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0xe, TEXT_PITCH_RATE, deg(PITCH_RATE));
-	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_2, 0xe, TEXT_YAW_RATE, deg(YAW_RATE));
-	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_3, 0xe, TEXT_ROLL_RATE, deg(ROLL_RATE));
+	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_3, 8, TEXT_ROLL, deg(g_player_roll_copy));
+	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0xe, TEXT_PITCH_RATE, deg(g_player_body_rates[1]));
+	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_2, 0xe, TEXT_YAW_RATE, deg(g_player_body_rates[2]));
+	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_3, 0xe, TEXT_ROLL_RATE, deg(g_player_body_rates[0]));
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x1a, TEXT_ANGLES, deg(g_angle_of_attack), deg(g_sideslip_angle), g_normal_load);
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x20, TEXT_FORCES, KILO * g_thrust, KILO * g_lift_force, g_drag_force * KILO,
 	                         g_lift_force / g_drag_force);
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x4c, TEXT_SPEED, g_airspeed * KNOTS);
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x52, TEXT_MACH, g_mach_number);
-	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x58, TEXT_ALTITUDE, ALTITUDE * FEET_DOWN);
-	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x5e, TEXT_CLIMB, CLIMB_RATE * FEET_DOWN * 60.0);
+	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x58, TEXT_ALTITUDE, g_player_position[2] * FEET_DOWN);
+	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x5e, TEXT_CLIMB, g_player_velocity[2] * FEET_DOWN * 60.0);
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_1, 0x67, TEXT_MASS, mass);
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_3, 0x4c, TEXT_TURN_RATE, deg(turn_rate));
 	draw_shadowed_text_48c90(COLOUR_TEXT, COLUMN_3, 0x52, TEXT_TURN_RADIUS, turn_radius * FEET);
 }
 
 /* The inputs and aerodynamic coefficients of page 4, named by their labels. */
-#define G_PAGE F64(0x001a3040u)
 
 #define TEXT_STICKS 0x00183cc4u      /* "JX %d JY %d 2 JX %d JY %d RJY %d" */
 #define TEXT_AILERONS 0x00183ce8u    /* "AMAX %6.4f PL AIL %6.4f AIL %6.4f RR %6.4f" */
@@ -146,7 +131,7 @@ void draw_flight_coefficients_page_3f370(void)
 	draw_shadowed_text_48c90(COLOUR_FORCE, COEFF_COLUMN, 0x8e, TEXT_DRAG,
 	                         g_thrust / (g_dry_thrust + g_reheat_thrust), g_drag_force, g_model_drag_coefficient, g_alpha_rate,
 	                         g_air_density * 0.5 * g_airspeed_squared * g_wing_area, g_wing_planform[3], g_airspeed_squared);
-	draw_shadowed_text_48c90(COLOUR_FORCE, COEFF_COLUMN, 0x94, TEXT_LIMITS, G_PAGE, g_zero_lift_drag, g_thrust * KILO, g_lift_coefficient_max);
+	draw_shadowed_text_48c90(COLOUR_FORCE, COEFF_COLUMN, 0x94, TEXT_LIMITS, g_load_factor, g_zero_lift_drag, g_thrust * KILO, g_lift_coefficient_max);
 	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0x9a, TEXT_YAWING, g_yaw_moment_coefficient, g_yaw_per_sideslip, g_yaw_per_yaw_rate);
 	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0xa0, TEXT_RUDDER, g_yaw_per_rudder, g_roll_per_rudder, g_roll_per_sideslip);
 	draw_shadowed_text_48c90(COLOUR_COEFF, COEFF_COLUMN, 0xa8, TEXT_MOMENTS, g_pitch_per_elevator, g_roll_per_sideslip, g_roll_per_aileron, g_side_per_sideslip, g_side_force_coefficient);

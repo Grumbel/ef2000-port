@@ -215,8 +215,8 @@ static void draw_fuel_segments(int32_t x, int32_t y, int16_t fill, int large, in
 
 void draw_fuel_gauges_1ff0c(uint32_t large_arg, uint32_t x_arg, uint32_t y_arg)
 {
-    double fuel = EF_DOUBLE(0x001a30a0u);
-    double rate = EF_DOUBLE(0x001a3068u);
+    double fuel = g_fuel_remaining;
+    double rate = g_player_fuel_flow;
     double factor = EF_DOUBLE(0x00181b01u);
     int16_t fuel_fill = (int16_t)(int32_t)truncate_9d72c(
         fuel * factor * EF_DOUBLE(0x00181b09u));

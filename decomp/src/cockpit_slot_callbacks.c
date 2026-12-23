@@ -18,13 +18,7 @@ extern uint8_t g_runtime_slot_records[54][29];
 extern uint16_t g_current_button;
 #endif
 #ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 extern int16_t g_runtime_slot_groups[28];
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_entry_lock_mode;
@@ -39,26 +33,10 @@ extern uint8_t g_cockpit_map_panel;
 extern uint8_t g_cockpit_radar_panel;
 #endif
 #ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_entry_retains_lock;
 #endif
 #ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_radar_range_index;
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_scroll_default_text[17];
@@ -216,17 +194,7 @@ void select_cockpit_radar_panel(void)
  * button's latched state. */
 
 #ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_mfd_attitude_ball[3];
-#endif
-#ifndef EF_DECOMP_NATIVE
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern uint8_t g_mfd2_enabled;
@@ -241,8 +209,6 @@ extern uint8_t g_tiald_fov_index;
 extern uint8_t g_tiald_fov_codes[3];
 #endif
 #ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 extern uint8_t g_tactical_range_index;
 #endif
 #ifndef EF_DECOMP_NATIVE
@@ -252,19 +218,10 @@ extern uint8_t g_tactical_show_ground_contacts;
 extern uint8_t g_tactical_show_air_contacts;
 #endif
 #ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
-#endif
-#ifndef EF_DECOMP_NATIVE
 extern int16_t g_autopilot_repeat_ticks;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_autopilot_speed;
-#endif
-#ifndef EF_DECOMP_NATIVE
-extern double g_autopilot_heading;
 #endif
 #ifndef EF_DECOMP_NATIVE
 extern double g_autopilot_mode0_speed;
@@ -890,7 +847,7 @@ void cycle_autopilot_mode(void)
         return;
     }
     if (g_autopilot_speed == 0.0)
-        g_autopilot_speed = g_tactical_airspeed;
+        g_autopilot_speed = g_player_ground_speed;
     switch (g_autopilot_mode) {
     case 0:
         if (g_autopilot_mode1_altitude == 0.0)
