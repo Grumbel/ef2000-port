@@ -333,3 +333,119 @@ uint32_t find_entry_at_cursor_11014(ef_addr32 obj)
     }
     return 0u;
 }
+
+/* 0xf604, 163 bytes. Read a record header and its list of 124-byte sub-records. */
+uint32_t read_record_header_f604(ef_addr32 record)
+{
+    uint32_t count;
+    uint32_t i = 0;
+    uint32_t offset = 0;
+
+    read_parser_line();
+    read_parser_token();
+    EF_U8(record + 9u) = (uint8_t)read_parser_enum_two_families();
+    EF_U16(0x00197abau) = EF_U8(record + 9u);
+    EF_U8(record + 0xbu) = (uint8_t)read_parser_enum();
+    EF_U8(record + 0xau) = (uint8_t)read_parser_enum_30_names();
+    EF_U16(0x00197abcu) = EF_U8(record + 0xau);
+    EF_U8(record + 0xcu) = (uint8_t)read_parser_enum_10_names();
+    EF_U16(record + 0xeu) = (uint16_t)read_parser_integer();
+    EF_U16(record + 0x10u) = (uint16_t)read_parser_integer();
+    count = (uint32_t)read_parser_integer() & 0xffu;
+    EF_U8(record + 0x12u) = (uint8_t)count;
+    EF_U32(record + 0x13u) = guest_allocate_parser_text(count * 124u, count);
+    while (i < EF_U8(record + 0x12u)) {
+        i++;
+        guest_fn_f314(EF_U32(record + 0x13u) + offset, EF_U8(record + 0xau));
+        offset += 0x7cu;
+    }
+    return 1;
+}
+
+/* 0xfb10, 187 bytes. Read a list of 25-byte points and clamp the inner ones into 12..387. */
+uint32_t read_point_list_fb10(ef_addr32 list)
+{
+    int32_t count;
+    int32_t i = 0;
+    uint32_t offset = 0;
+
+    read_parser_line();
+    read_parser_token();
+    count = (int16_t)read_parser_integer();
+    EF_U16(list) = (uint16_t)count;
+    EF_U32(list + 2u) = guest_allocate_parser_text((uint32_t)(count * 25), 0);
+    if (EF_U32(list + 2u) == 0)
+        guest_report_parser_enum_error(0x001810c0u, (uint32_t)(int32_t)(int16_t)EF_U16(list), g_parser_error_context);
+    while (i < (int16_t)EF_U16(list)) {
+        ef_addr32 point = EF_U32(list + 2u) + offset;
+
+        guest_fn_ed80(point);
+        if (i > 0 && i != (int16_t)EF_U16(list) - 1) {
+            if (0x183 < EF_S32(point))
+                EF_U32(point) = 0x183;
+            else if (0xc > EF_S32(point))
+                EF_U32(point) = 0xc;
+            point = EF_U32(list + 2u) + offset;
+            if (0x183 < EF_S32(point + 4u))
+                EF_U32(point + 4u) = 0x183;
+            else if (0xc > EF_S32(point + 4u))
+                EF_U32(point + 4u) = 0xc;
+        }
+        offset += 0x19u;
+        i++;
+    }
+    return 1;
+}
+
+/* 0xfbcc, 136 bytes. Read a header and its list of point lists. */
+uint32_t read_polyline_list_fbcc(ef_addr32 record)
+{
+    int32_t i = 0;
+    uint32_t offset = 0;
+
+    read_parser_line();
+    read_parser_token();
+    read_parser_token();
+    EF_U16(record + 4u) = (uint16_t)read_parser_integer();
+    EF_U16(record) = (uint16_t)read_parser_integer();
+    EF_U16(record + 2u) = (uint16_t)read_parser_integer();
+    EF_U32(record + 6u) = guest_allocate_parser_text((uint32_t)(((int32_t)EF_U32(record + 2u) >> 16) * 6), 0);
+    if (EF_U32(record + 6u) == 0)
+        guest_fatal_arg(0x001810ecu, EF_U32(record + 2u) >> 16);
+    while (i < ((int32_t)EF_U32(record + 2u) >> 16)) {
+        ef_addr32 entry = EF_U32(record + 6u) + offset;
+
+        i++;
+        read_point_list_fb10(entry);
+        offset += 6u;
+    }
+    return 1;
+}
+
+/* 0xfc54, 159 bytes. Read a group header and its list of 10-byte polyline records. */
+uint32_t read_group_header_fc54(ef_addr32 group)
+{
+    int32_t i = 0;
+    uint32_t offset = 0;
+
+    read_parser_line();
+    read_parser_token();
+    EF_U8(group + 0x1bu) = (uint8_t)read_parser_enum_106_names();
+    EF_U16(group + 0x1cu) = (uint16_t)read_parser_integer();
+    /* ORIGINAL BUG: the byte at +0x1b is overwritten by the next number. */
+    EF_U8(group + 0x1bu) = (uint8_t)read_parser_integer();
+    EF_U16(group + 0x1eu) = (uint16_t)read_parser_integer();
+    read_parser_line();
+    read_parser_six_field_record(group + 9u);
+    EF_U32(group + 0x20u) = guest_allocate_parser_text((uint32_t)(((int32_t)EF_U32(group + 0x1cu) >> 16) * 10), 0);
+    if (EF_U32(group + 0x20u) == 0)
+        guest_report_parser_enum_error(0x0018110cu, EF_U32(group + 0x1cu) >> 16, g_parser_error_context);
+    while (i < ((int32_t)EF_U32(group + 0x1cu) >> 16)) {
+        ef_addr32 entry = EF_U32(group + 0x20u) + offset;
+
+        i++;
+        read_polyline_list_fbcc(entry);
+        offset += 0xau;
+    }
+    return 1;
+}

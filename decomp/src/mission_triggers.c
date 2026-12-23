@@ -91,3 +91,23 @@ void reset_channels_3dccc(void)
     }
     apply_palette_d663c(g_alternate_palette_active == 0 ? 0x001f74e0u : 0x00425190u);
 }
+
+/* 0x3ce70, 149 bytes. Resolve the terrain cell of every 11-byte entry that has none yet. */
+void resolve_entry_cells_3ce70(void)
+{
+    int16_t i;
+
+    for (i = 0; i < (int16_t)g_semaphore_count; i++) {
+        ef_addr32 entry = 0x001a57d1u + (uint32_t)((int32_t)i * 11);
+
+        if (EF_U8(entry + 9u) == 0) {
+            int32_t cell = (int16_t)find_cell_8b9e8(EF_U8(entry), EF_U8(entry + 1u));
+
+            if (cell == -1)
+                cell = (int16_t)read_plane_cell(0, EF_U8(entry), EF_U8(entry + 1u));
+            if (cell == -1)
+                guest_report_parser_enum_error(0x001837e8u, (uint32_t)((int32_t)i + 1), 0);
+            EF_U16(entry + 6u) = (uint16_t)cell;
+        }
+    }
+}

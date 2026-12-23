@@ -1418,7 +1418,7 @@ void init_texture_window_fc9b0(void);
 void init_renderer_c428d(void);
 void renderer_crt_init_e3e38(void);
 
-/* runtime_helpers.c */
+/* Functions in 0x103244..0x10dfe0; stack-argument functions are cdecl unless noted. */
 void trace_call_103244(uint32_t a, uint32_t b);
 void trace_call_1033c8(uint32_t a, uint32_t b);
 void trace_call_103504(uint32_t a);
@@ -1859,7 +1859,7 @@ int32_t rescale_horizon_corners(void);
 #endif
 
 
-/* runtime_helpers2.c */
+/* Sound-setup, script-parser and display-mode helpers. */
 void fill_channel_e0870(void);
 uint8_t setup_sound_e1194(void);
 uint8_t any_device_e1260(void);
@@ -1886,7 +1886,7 @@ void guest_fn_e1110(uint32_t a); /* 0xe1110 */
 void guest_fn_e115c(uint32_t a); /* 0xe115c */
 void guest_fn_eb698(uint32_t a, ef_addr32 object); /* 0xeb698 */
 
-/* runtime_helpers3.c */
+/* Heap-block, serial-port, trig-table and MIDI helpers. */
 ef_addr32 insert_heap_block_10d5c7(ef_addr32 block);
 ef_addr32 alloc_stream_buffer_10f071(ef_addr32 stream);
 uint32_t midi_data_length_111d98(uint32_t status);
@@ -2031,7 +2031,7 @@ void guest_ail_timer_setup_1110ab(uint32_t slot_offset, uint32_t callback);
 void guest_ail_irq_exit_1110b3(void);
 void guest_fn_d6df0(void); /* 0xd6df0 */
 
-/* runtime_helpers4.c */
+/* Device-open, string compare, x87 helper and list helpers. */
 uint32_t open_device_e0b88(ef_addr32 value);
 uint8_t refresh_slot_e5830(ef_addr32 object);
 void compute_rect_e5960(ef_addr32 record);
@@ -2102,7 +2102,7 @@ uint8_t disable_x87_emulator_10e7b5(uint32_t offset, uint32_t selector); /* 0x10
 #endif
 void guest_fn_cbcc5(uint32_t value, ef_addr32 buffer, uint32_t base); /* 0xcbcc5 EAX/EDX/EBX */
 
-/* runtime_helpers5.c */
+/* Display-list, reset and video-mode helpers. */
 void emit_display_list_d17d0(void);
 void reset_engine_e4264(void);
 void merge_flag_fields_f8010(void);
@@ -2314,7 +2314,7 @@ void send_object_words_55f0c(int16_t object_id, uint16_t b, uint16_t c, uint16_t
 void send_triple_56f6c(void);
 void send_player_57_570c8(void);
 
-/* runtime_helpers6.c */
+/* Small library accessors and wrappers. */
 uint32_t call_9de08_9ddfc(ef_addr32 text);
 uint32_t abs_a28f2(int32_t value);
 void set_global_ab838(uint32_t value);
@@ -2325,7 +2325,7 @@ uint32_t get_global_c3824(void);
 uint32_t get_global_c382c(void);
 int32_t random_modulo_b55a4(ef_addr32 record);
 
-/* runtime_helpers7.c */
+/* Menu-page and path-building library helpers. */
 void build_path_9c9c0(ef_addr32 buffer, ef_addr32 name);
 void set_clip_9d7d4(int32_t x, int32_t y);
 uint32_t append_base_name_9dc88(ef_addr32 scratch, ef_addr32 path, ef_addr32 name);
@@ -2337,7 +2337,7 @@ uint32_t find_page_pair_a1a90(int16_t page, int32_t key);
 void set_page_entry_a2634(int16_t index, int16_t entry, uint32_t value);
 uint32_t guest_fn_9c858(ef_addr32 text); /* 0x9c858 EAX -> EAX */
 
-/* runtime_helpers8.c */
+/* Window/widget library helpers. */
 void install_handlers_a3acc(void);
 void dispatch_entry_a33a4(uint32_t entry);
 void dispatch_all_a33f0(void);
@@ -2350,7 +2350,7 @@ void guest_fn_ac9e8(void); /* 0xac9e8 */
 void guest_fn_a739c(ef_addr32 widget, uint32_t state); /* 0xa739c EAX/EDX */
 void guest_fn_a56f8(ef_addr32 widget); /* 0xa56f8 EAX */
 
-/* runtime_helpers9.c */
+/* Functions with more than four register inputs; extra inputs are on the stack. */
 void store_params_10710(uint16_t a, uint16_t b, uint16_t c, uint16_t d, uint16_t stack_e, uint8_t stack_f);
 void set_widget_params_a5b1c(ef_addr32 widget, uint32_t a, uint16_t b, uint16_t c, uint16_t stack_d);
 uint32_t query_device_d9ba0(uint32_t code, uint32_t arg, ef_addr32 out_a, ef_addr32 out_b, ef_addr32 stack_out_c, ef_addr32 stack_out_d);
@@ -2508,7 +2508,7 @@ uint32_t return_zero_10d9e0(void);
 uint32_t block_start_10d1f4(ef_addr32 block);
 
 
-/* runtime_helpers10.c */
+/* Widget library helpers. */
 void update_widget_metrics_a63c0(ef_addr32 widget);
 ef_addr32 set_widget_bit6_a73cc(ef_addr32 root, ef_addr32 name, uint8_t flag);
 void move_widget_a74bc(ef_addr32 widget, int16_t x, int16_t y);
@@ -2518,7 +2518,7 @@ void fill_entries_a8060(void);
 uint32_t select_list_node_a9d0c(void);
 void guest_fn_a7510(ef_addr32 widget, ef_addr32 text); /* 0xa7510 EAX/EDX */
 
-/* runtime_helpers11.c */
+/* Block release and list search helpers. */
 void redraw_widget_ac9a0(ef_addr32 widget);
 uint32_t list_has_match_b0554(ef_addr32 a, ef_addr32 b, ef_addr32 list);
 void free_record_b1840(ef_addr32 record);
@@ -2529,7 +2529,7 @@ void guest_fn_ac980(int32_t a, int32_t b, int32_t c, int32_t d); /* 0xac980 EAX/
 uint16_t guest_fn_ca9fc(uint32_t a, uint32_t b); /* 0xca9fc EAX/EDX -> AX */
 void guest_fn_cc768(ef_addr32 block); /* 0xcc768 EAX */
 
-/* runtime_helpers12.c */
+/* List, clamp and release helpers. */
 uint32_t restore_list_state_a992c(void);
 void clamp_cursor_ac7f0(void);
 void update_columns_b0238(ef_addr32 list, int16_t count);
@@ -2544,7 +2544,7 @@ ef_addr32 find_target_be438(uint32_t key_a, uint32_t key_b, ef_addr32 list);
 uint16_t guest_fn_b0208(ef_addr32 list, uint32_t column, uint32_t field); /* 0xb0208 EAX/EDX/EBX -> AX */
 uint16_t guest_fn_b549c(int32_t value); /* 0xb549c EAX -> AX */
 
-/* runtime_helpers13.c */
+/* List search and counting helpers. */
 ef_addr32 find_child_b4cdc(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32_t context);
 ef_addr32 find_sibling_b4d38(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32_t context);
 uint32_t has_free_run_bd73c(ef_addr32 object, int16_t width);
@@ -2554,7 +2554,7 @@ uint32_t count_valid_entries_becc0(ef_addr32 object);
 uint16_t guest_fn_cc22c(uint32_t a, uint32_t b, uint32_t c); /* 0xcc22c EAX/EDX/EBX -> AX */
 uint16_t guest_fn_bd7cc(ef_addr32 entry, uint32_t kind); /* 0xbd7cc EAX/EDX -> AX */
 
-/* runtime_helpers14.c */
+/* Engine list and table helpers. */
 void set_record_links_ca1c8(ef_addr32 record, uint32_t link, uint16_t word_a, uint16_t word_b,
                             uint32_t stack_word_c, uint8_t stack_set_first, uint8_t stack_set_second);
 void free_kind2_nodes_ca838(ef_addr32 head, ef_addr32 other);
@@ -2562,7 +2562,7 @@ void translate_bytes_cabb0(ef_addr32 destination, ef_addr32 source);
 void copy_matching_fields_cabe8(ef_addr32 list_a, ef_addr32 list_b);
 void tick_slot_timers_cb688(ef_addr32 head);
 
-/* runtime_helpers15.c */
+/* Engine node and table helpers. */
 void lookup_tiles_cbc54(ef_addr32 grid, ef_addr32 list);
 uint32_t node_has_negative_flag_cc468(uint8_t kind, ef_addr32 list);
 uint32_t count_open_entries_cc840(ef_addr32 object);
@@ -2570,7 +2570,7 @@ void free_table_blocks_cd7a0(void);
 uint32_t forward_word_cd81c(int16_t stack_value);
 
 
-/* runtime_helpers16.c */
+/* Device slot and small arithmetic helpers. */
 uint32_t claim_device_slot_d70a0(uint8_t priority);
 uint32_t add_word_d7704(ef_addr32 record, uint16_t delta);
 int32_t scale_by_magnitude_d77dc(int16_t a, int16_t b);
@@ -2607,7 +2607,7 @@ void draw_text_e30e0(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text);
 uint32_t find_word_backwards_e3908(uint32_t value);
 
 
-/* runtime_helpers17.c */
+/* Page table, string compare and table search helpers. */
 void select_page_e3c6c(uint32_t stack_page);
 void set_settings_e6120(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t stack_e);
 void set_page_word_e7c50(int16_t page, uint16_t value, int16_t index);
@@ -2638,7 +2638,7 @@ void initialize_packed_vector_record(ef_addr32 dst, ef_addr32 src); /* 0x11c0b4,
 #pragma aux initialize_packed_vector_record parm [eax] [edx] modify exact []
 #endif
 
-/* runtime_helpers18.c */
+/* Allocation and nested list lookup helpers. */
 uint32_t find_node_position_aafe8(ef_addr32 out_index, ef_addr32 out_group, ef_addr32 target);
 uint32_t alloc_zeroed_ab840(uint32_t size);
 
@@ -2918,7 +2918,7 @@ uint16_t prompt_name_27fec(ef_addr32 key, ef_addr32 fallback, int32_t row, int32
 void EF_CDECL guest_fn_a4342_plain(ef_addr32 destination, ef_addr32 format); /* 0xa4342 cdecl */
 void EF_CDECL guest_fn_48c90(uint32_t color, uint32_t x, uint32_t y, ef_addr32 text); /* 0x48c90 cdecl, caller cleanup */
 
-/* runtime_helpers19.c */
+/* DOS interrupt wrappers, allocator calls and parser enum lookups. */
 uint32_t dos_call_350b_880(void);
 void dos_call_2505_a9c(uint32_t first, uint32_t second);
 void dos_call_3502_c74(int16_t value);
@@ -2934,7 +2934,7 @@ uint32_t read_group_list_f08c(ef_addr32 list);
 uint32_t guest_fn_9c2d3(uint32_t name, uint32_t mode); /* 0x9c2d3 cdecl */
 void guest_fn_efe8(ef_addr32 entry); /* 0xefe8 EAX */
 
-/* runtime_helpers20.c */
+/* Table allocators, record constructors and string duplication. */
 void draw_centered_entries_27544(ef_addr32 list, int16_t y, int32_t step);
 void alloc_unit_table_2aef8(int16_t count);
 void run_progress_delay_34d50(void);
@@ -2953,7 +2953,7 @@ ef_addr32 make_record_16_82024(uint32_t a, uint32_t b,
 void set_table_value_8c0c8(int16_t index, uint32_t value);
 void guest_fn_a3eac_args(uint32_t a, uint32_t b); /* 0xa3eac EAX/EDX */
 
-/* runtime_helpers21.c */
+/* Table lookups, I/O callback wrappers and checked allocation. */
 ef_addr32 find_entry_by_id_8fdf0(int16_t id);
 void init_buffer_8fee0(void);
 ef_addr32 alloc_zero_68_8ff20(uint8_t count);
@@ -2978,7 +2978,7 @@ void guest_fatal_arg(ef_addr32 format, uint32_t value); /* [0x132a74] cdecl, one
 uint32_t guest_fn_a79d4_ret(uint32_t a, uint32_t b, uint32_t c); /* 0xa79d4 stack -> EAX */
 uint32_t guest_fn_a7a1c_ret(uint32_t a, uint32_t b, uint32_t c); /* 0xa7a1c stack -> EAX */
 
-/* runtime_helpers22.c */
+/* Handle table I/O, clock delta and checked lookups. */
 void set_object_name_a75cc(ef_addr32 object, ef_addr32 name);
 ef_addr32 find_widget_checked_a78bc(ef_addr32 root, ef_addr32 name);
 void close_handle_a7990(uint32_t stack_handle);
@@ -3018,14 +3018,14 @@ char *format_float_field_11d3f0(char *out, const double *value, int32_t precisio
                                 int32_t exp_width, uint8_t exp_char, uint8_t fmt); /* 0x11d3f0 */
 void double_to_extended_effb4(uint32_t lo, uint32_t hi, ef_addr32 out); /* 0xeffb4, runtime_float.c */
 
-/* runtime_helpers23.c */
+/* Driver query, screen blit and name lookup helpers. */
 uint8_t query_driver_words_c3714(uint32_t request, ef_addr32 first, ef_addr32 second);
 void blit_screen_c3f1c(void);
 uint32_t find_name_index_ca780(ef_addr32 name);
 uint32_t alloc_checked_cc744(uint32_t size);
 void guest_fn_c3a28(void); /* 0xc3a28 */
 
-/* runtime_helpers24.c */
+/* Script text slots, mode setup and driver channel wrappers. */
 void store_offset_cd2a8(uint32_t pointer);
 void ensure_text_block_cd640(int16_t slot);
 void copy_text_to_slot_cd67c(int16_t slot, ef_addr32 text);
@@ -3049,7 +3049,7 @@ void toggle_page_dc250(void);
 void cycle_page_dc280(void);
 void guest_fn_1027a0(uint32_t a); /* 0x1027a0 cdecl */
 
-/* runtime_helpers25.c */
+/* Waits, arena allocator and resource file loading. */
 uint32_t find_table_entry_dead0(uint32_t stack_key);
 void wait_ticks_or_key_e1130(uint32_t ticks);
 void wait_ticks_or_press_e115c(uint32_t ticks);
@@ -3073,7 +3073,7 @@ void guest_fn_10dc7f(uint32_t a, uint32_t b); /* 0x10dc7f EAX/EDX */
 void guest_fn_81c(void); /* 0x81c */
 uint32_t guest_fn_9ccb8(ef_addr32 name); /* 0x9ccb8 EAX -> EAX */
 
-/* runtime_helpers26.c */
+/* Data path building, checked allocation and driver restart helpers. */
 void build_data_path_eabe8(ef_addr32 name);
 uint32_t alloc_block_checked_eb4a0(uint32_t size);
 void select_entry_kind_f1850(ef_addr32 entry);
@@ -3081,7 +3081,7 @@ void restart_driver_f2dfc(void);
 uint32_t guest_fn_c34cc_ret(uint32_t request); /* 0xc34cc EAX -> EAX */
 void guest_fn_c3f80(uint32_t block); /* 0xc3f80 EAX */
 
-/* x32_pool.c: X-32 request/timer pools; runtime_helpers27.c: other helpers */
+/* x32_pool.c: X-32 request/timer pools */
 uint32_t alloc_aligned_510(uint32_t size);
 uint32_t start_request_628(uint32_t first, uint32_t second, int32_t third);
 void finish_request_6b8(uint32_t index);
@@ -3110,7 +3110,7 @@ void guest_fn_b3c04(uint32_t a, uint32_t b); /* 0xb3c04 EAX/EDX */
 void guest_fn_f314(ef_addr32 entry, uint32_t value); /* 0xf314 EAX/EDX */
 void guest_fn_ed80(ef_addr32 point); /* 0xed80 EAX */
 
-/* runtime_helpers28.c */
+/* Setup file readers, session reset and record pool helpers. */
 uint32_t read_four_words_105a4(ef_addr32 first, ef_addr32 second, ef_addr32 third, ef_addr32 fourth,
                                ef_addr32 stack_name);
 void reroll_list_entries_1e3c4(void);
@@ -3135,7 +3135,7 @@ void guest_fn_a3e04(void); /* 0xa3e04 */
 void guest_fn_35fbc(void); /* 0x35fbc */
 void guest_fn_9ce84(uint32_t handle); /* 0x9ce84 EAX */
 
-/* runtime_helpers29.c */
+/* Entry, wait-list and list-search helpers. */
 void resolve_entry_cells_3ce70(void);
 void run_matching_handler_f478c(void);
 void store_range_fddf0(ef_addr32 center, uint32_t radius);
@@ -3246,7 +3246,7 @@ uint32_t guest_fn_cd2e8_ret(int32_t value); /* 0xcd2e8 EAX -> EAX */
 void guest_fn_10a9c(int32_t a, int32_t b); /* 0x10a9c EAX/EDX */
 void guest_fn_d9cb4(ef_addr32 a, ef_addr32 b, ef_addr32 c); /* 0xd9cb4 EAX/EDX/EBX */
 
-/* runtime_helpers30.c */
+/* Text cursor scanners and run-length image row decoder. */
 void alloc_slot_table_39db0(uint8_t count);
 ef_addr32 make_node_8204c(uint32_t value);
 uint8_t unsupported_84650(void);
@@ -3269,7 +3269,7 @@ void forward_callback_ed6c5(void);
 void guest_fn_20d(uint32_t value); /* 0x20d EAX */
 void switch_page_eb272(uint32_t page);
 
-/* runtime_helpers31.c */
+/* Small runtime wrappers. */
 void select_sound_slot_98050(uint8_t slot);
 void update_records_9a624(void);
 void count_event_9aa78(int16_t kind);
@@ -3298,7 +3298,7 @@ void activate_widget_a4cb4(uint16_t index);
 void guest_fn_a4104(void); /* 0xa4104 */
 uint8_t guest_fn_a2f70(void); /* 0xa2f70 -> AL */
 
-/* runtime_helpers32.c */
+/* Row clearing and the 15-slot sound channel table. */
 void draw_widget_text_a6c20(ef_addr32 widget);
 void draw_widget_frame_a713c(ef_addr32 widget);
 void set_record_name_a7510(ef_addr32 record, ef_addr32 name);
@@ -3332,7 +3332,7 @@ uint16_t draw_scaled_sprite_ca620(ef_addr32 bitmap, uint32_t x, uint32_t y, uint
 #endif
 void guest_fn_c92e4(int32_t a, int32_t b, int32_t c, int32_t d, int32_t e, int32_t f, int32_t g, uint32_t color); /* 0xc92e4 */
 
-/* runtime_helpers33.c */
+/* File size, timed value ramp and MIDI channel volume sender. */
 void patch_group_pointers_aa4d4(void);
 void visit_group_nodes_ab28c(ef_addr32 context);
 void select_default_video_aca14(void);
@@ -3366,7 +3366,7 @@ void guest_fn_b2a2c(ef_addr32 pointer, uint32_t handle); /* 0xb2a2c */
 void guest_fn_b2504(ef_addr32 pointer, uint32_t index, uint32_t handle); /* 0xb2504 */
 void guest_fn_b2960(ef_addr32 pointer, uint32_t handle); /* 0xb2960 */
 
-/* runtime_helpers34.c */
+/* asctime-style time formatting. */
 void print_point_b2d8c(ef_addr32 rec, uint32_t out);
 void print_object_b2e98(ef_addr32 rec, uint32_t out);
 uint32_t read_file_payload_size_b3b90(ef_addr32 name);
@@ -3380,7 +3380,7 @@ uint16_t guest_fn_bdbc8(ef_addr32 record); /* 0xbdbc8 -> AX */
 uint16_t guest_fn_bd5a8(ef_addr32 record); /* 0xbd5a8 -> AX */
 uint16_t guest_fn_bb7c0(ef_addr32 entry); /* 0xbb7c0 -> AX */
 
-/* runtime_helpers35.c */
+/* Swapped dword log write, buffer holder init and channel refresh. */
 void init_video_d1d40(uint32_t width, uint32_t height);
 uint64_t fill_dwords_deb87(ef_addr32 dst, uint32_t value, uint32_t count);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
@@ -4408,7 +4408,7 @@ int32_t half_active_entry_count_fab80(ef_addr32 object);
 void draw_rect_outline_e83d8(ef_addr32 p, ef_addr32 q);
 void draw_box_outline_e853c(ef_addr32 p, ef_addr32 q);
 
-/* runtime_helpers30.c */
+/* Text cursor scanners and run-length image row decoder. */
 uint32_t parse_decimal_1092b0(ef_addr32 cursor);
 void copy_identifier_10934c(ef_addr32 dest, ef_addr32 cursor);
 void decode_rle_rows_110894(ef_addr32 src, ef_addr32 dst, int16_t stride, int16_t rows);
@@ -4436,7 +4436,7 @@ uint32_t reactivate_records_at_cell_c10c4(int16_t x, int16_t y, uint32_t count, 
 /* Bearing between two 3-word positions. */
 void bearing_between_positions_dcaa4(ef_addr32 out, ef_addr32 a, ef_addr32 b);
 
-/* runtime_helpers31.c */
+/* Small runtime wrappers. */
 void run_pair_106e2c(uint32_t object, uint32_t u1, uint32_t second);
 void reset_table_record_and_link_112bbc(ef_addr32 rec);
 void trace_and_mark_113cf4(ef_addr32 rec);
@@ -4444,7 +4444,7 @@ void EF_CDECL clear_table_entry_1113d4(uint32_t index);
 void guest_fn_106d00_x(uint32_t a); /* 0x106d00 EAX */
 void guest_fn_106dc4_x(uint32_t a, uint32_t b); /* 0x106dc4 EAX EDX */
 
-/* runtime_helpers32.c */
+/* Row clearing and the 15-slot sound channel table. */
 void clear_rows_110b70(ef_addr32 dest, int16_t stride, int16_t len, int16_t count);
 uint32_t EF_CDECL claim_table_slot_111365(uint32_t value);
 void EF_CDECL table_slot_1_to_2_11141f(uint32_t slot);
@@ -4453,7 +4453,7 @@ void EF_CDECL set_table_slot_value_1114c7(uint32_t slot, uint32_t value);
 uint32_t read_varlen_111f20(ef_addr32 cursor);
 void guest_fn_110f6f_x(void); /* 0x110f6f */
 
-/* runtime_helpers33.c */
+/* File size, timed value ramp and MIDI channel volume sender. */
 uint32_t file_size_115989(uint32_t handle);
 void start_value_ramp_1141b0(ef_addr32 obj, int32_t target, int32_t time);
 void send_channel_volumes_112bd8(ef_addr32 player);
@@ -4560,11 +4560,11 @@ void update_loadout_maxima_a4eec(ef_addr32 rec);
 /* Record deactivation bookkeeping. */
 void deactivate_records_at_object_c07a0(ef_addr32 object, ef_addr32 list);
 
-/* runtime_helpers34.c */
+/* asctime-style time formatting. */
 void put_two_digits_f9d98(int32_t value, uint32_t pos, ef_addr32 buffer);
 ef_addr32 format_time_f9dcb(ef_addr32 tm, ef_addr32 out);
 
-/* runtime_helpers35.c */
+/* Swapped dword log write, buffer holder init and channel refresh. */
 void write_log_dword_swapped_d170c(uint32_t value);
 uint32_t attach_buffer_117ed4(ef_addr32 obj, ef_addr32 holder, uint16_t size);
 void refresh_player_channels_1142cc(ef_addr32 player, uint32_t value);
@@ -4596,7 +4596,7 @@ void deactivate_record_1068b8(ef_addr32 rec);
 void seek_record_eb698(ef_addr32 pos, ef_addr32 ctx);
 void copy_name_and_flag_a3424(uint16_t index);
 
-/* runtime_helpers36.c */
+/* Stream line reader and record array release. */
 void release_record_array_113398(ef_addr32 ctx);
 ef_addr32 stream_fgets_11580e(ef_addr32 buf, int32_t n, ef_addr32 stream);
 
@@ -4622,12 +4622,12 @@ void upload_vga_palette_feec8(ef_addr32 palette);
 void send_record_size_message_1052f0(ef_addr32 rec);
 void send_pending_count_message_111df0(ef_addr32 rec);
 
-/* runtime_helpers37.c */
+/* Serial divisor, stream putc and record destruction. */
 int32_t set_serial_rate_117e0c(ef_addr32 obj, int32_t rate);
 int32_t stream_fputc_10f43b(uint32_t c, ef_addr32 stream);
 void destroy_record_104464(ef_addr32 rec);
 
-/* runtime_helpers38.c */
+/* Stream flush. */
 int32_t stream_flush_fa8a0(ef_addr32 stream);
 uint32_t guest_fn_110393_x(uint32_t handle, ef_addr32 buf, uint32_t count); /* 0x110393 EAX/EDX/EBX, DOS write */
 
@@ -4883,12 +4883,12 @@ void dump_lists_to_file_b3168(ef_addr32 name, ef_addr32 list, uint32_t e, ef_add
                               uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4);
 uint32_t guest_alloc_fmt_cc6c0(uint32_t size, ef_addr32 fmt, ...); /* 0xcc6c0 cdecl, variadic */
 
-/* runtime_helpers39.c */
+/* Time zone rule parsing and chunk lookup. */
 ef_addr32 parse_tz_rule_10eef0(ef_addr32 text, ef_addr32 out);
 ef_addr32 find_chunk_111f84(ef_addr32 data, int32_t n);
 ef_addr32 break_down_time_10ec62(uint32_t days, uint32_t secs, int32_t offset, ef_addr32 tm);
 
-/* runtime_helpers40.c */
+/* Sound object teardown, controller reset and stream refill. */
 void EF_CDECL service_digital_audio_105648(ef_addr32 driver);
 void EF_CDECL mix_digital_sample_1177f4(ef_addr32 sample);
 void EF_CDECL cache_midi_channel_event_1121e0(ef_addr32 cache, uint32_t status,
@@ -4902,12 +4902,12 @@ void guest_fn_112808_x(ef_addr32 rec); /* 0x112808 cdecl */
 uint32_t guest_fn_11d63f_x(void); /* 0x11d63f: console getch with pushback (DOS int 21h) */
 int32_t guest_fn_10f0e8_x(uint32_t handle, ef_addr32 buf, uint32_t count); /* 0x10f0e8 EAX/EDX/EBX: DOS read */
 
-/* runtime_helpers41.c */
+/* MIDI event dispatch. */
 void dispatch_midi_event_1149e0(ef_addr32 rec, uint32_t port, uint32_t status, uint32_t data1, int32_t data2);
 uint32_t guest_callptr5_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e); /* indirect cdecl call with five stack arguments */
 void guest_fn_1123a4_x(uint32_t port, uint32_t status, uint32_t data1, uint32_t data2, uint32_t zero); /* 0x1123a4 cdecl */
 
-/* runtime_helpers42.c */
+/* Stream printf family, open wrapper and file size. */
 int32_t stream_vprintf_fa815(ef_addr32 stream, ef_addr32 fmt, ef_addr32 args);
 int32_t stream_printf_bc400(ef_addr32 stream, ef_addr32 fmt, ...);
 int32_t stdout_printf_cd12e(ef_addr32 fmt, ...);

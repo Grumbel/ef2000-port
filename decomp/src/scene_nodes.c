@@ -208,3 +208,20 @@ void update_nearest_link_90880(ef_addr32 object, ef_addr32 candidate)
     }
     EF_U32(object + 0x1cu) = candidate;
 }
+
+/* Call the original allocator stored at 0x12dd9c. */
+static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
+{
+    return guest_callptr_eax_ret_x(g_allocation_callback, bytes);
+}
+
+/* 0x8fee0, 64 bytes. Reset the 0x5dc0-byte buffer state and allocate the buffer. */
+void init_buffer_8fee0(void)
+{
+    g_scene_head = 0;
+    EF_U16(0x001a1504u) = 0;
+    g_scene_scan_cursor = 0;
+    g_scene_node_count = 0;
+    g_next_scene_node = 1;
+    g_scene_node_table = call_allocator_12dd9c(0x5dc0u, 1);
+}

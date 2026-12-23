@@ -110,3 +110,70 @@ uint32_t get_channel_value_112048(ef_addr32 player, uint32_t status, uint32_t co
     }
     return 0xffffffffu;
 }
+
+/* 0x111d98, 88 bytes. Number of data bytes of a MIDI status byte (cdecl). */
+uint32_t midi_data_length_111d98(uint32_t status)
+{
+    switch (status & 0xf0u) {
+    case 0x80u: case 0x90u: case 0xa0u: case 0xb0u: case 0xe0u:
+        return 3;
+    case 0xc0u: case 0xd0u:
+        return 2;
+    default:
+        return 0;
+    }
+}
+
+/* 0x111f20, 45 bytes. Read a MIDI variable-length quantity (up to 4 bytes) and advance the cursor stored at the argument. */
+uint32_t read_varlen_111f20(ef_addr32 cursor)
+{
+    uint32_t value = 0;
+    int32_t left = 4;
+
+    do {
+        uint32_t b = EF_U8(EF_U32(cursor));
+        EF_U32(cursor) = EF_U32(cursor) + 1u;
+        value = (value << 7) | (b & 0x7fu);
+        if ((b & 0x80u) == 0)
+            break;
+        left--;
+    } while (left != 0);
+    return value;
+}
+
+/* 0x111f50, 52 bytes. Byte-swap a dword (cdecl). */
+uint32_t byte_swap_111f50(uint32_t value)
+{
+    return ((value & 0xffu) << 24) + ((value & 0xff00u) << 8) +
+           ((value & 0xff0000u) >> 8) + (value >> 24);
+}
+
+/* 0x111f84, 196 bytes. Walk a chunk stream (4-byte tags, big-endian sizes): skip chunks until one with tag 0x1953b8 or 0x1953c0 whose sub-tag at +8 is 0x1953c8. A 0x1953b8 chunk is returned when n == 0; a 0x1953c0 container is searched for its n-th sub-chunk with the 0x1953c8 sub-tag. Returns 0 when absent (cdecl: data, n). */
+ef_addr32 find_chunk_111f84(ef_addr32 data, int32_t n)
+{
+    ef_addr32 p = data;
+    uint32_t size = 0;
+    ef_addr32 end;
+
+    for (;;) {
+        p += size;
+        if (compare_strings_e5c03(p, 0x001953b8u, 4u) != 0 && compare_strings_e5c03(p, 0x001953c0u, 4u) != 0)
+            return 0;
+        size = byte_swap_111f50(EF_U32(p + 4u)) + 8u;
+        if (compare_strings_e5c03(p + 8u, 0x001953c8u, 4u) == 0)
+            break;
+    }
+    if (compare_strings_e5c03(p, 0x001953b8u, 4u) == 0)
+        return n != 0 ? 0 : p;
+    end = p + size;
+    p += 0xcu;
+    while (p < end) {
+        if (compare_strings_e5c03(p + 8u, 0x001953c8u, 4u) == 0) {
+            n--;
+            if (n == -1)
+                return p;
+        }
+        p += byte_swap_111f50(EF_U32(p + 4u)) + 8u;
+    }
+    return 0;
+}

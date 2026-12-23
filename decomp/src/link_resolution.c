@@ -58,3 +58,18 @@ void reset_unit_links_8ccec(int16_t unit_id)
     EF_U8(unit + 0x13eu) = 8;
     EF_U16(unit + 0x13bu) = 0;
 }
+
+/* 0x38584, 71 bytes. Take the next free slot index of the 2000-slot table. */
+uint32_t take_free_slot_38584(void)
+{
+    uint32_t index = 0;
+
+    if (EF_S16(0x001a1504u) < 0x7d0) {
+        index = EF_U16(0x001a1504u);
+        EF_U32(0x0019f5b0u + (uint32_t)((int32_t)(int16_t)index * 4)) = 0;
+        EF_U16(0x001a1504u) = (uint16_t)(index + 1u);
+        return index;
+    }
+    ui_report_missing_record(0x00183434u);
+    return index;
+}

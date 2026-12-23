@@ -273,3 +273,49 @@ void plot_trail_3cc94(ef_addr32 start)
         store_plane_pixel_3c94c((int16_t)first, (int16_t)second, g_placement_page);
     } while (EF_U8(cursor) != 0);
 }
+
+/* 0x3c6c0, 97 bytes. Copy a string into a fresh buffer and register it. */
+void register_string_3c6c0(ef_addr32 text)
+{
+    ef_addr32 copy;
+
+    EF_U32(0x001a2e70u) = guest_callptr_eax_ret_x(g_resource_size_hook, text);
+    if (EF_U32(0x001a2e70u) == 0)
+        guest_report_parser_enum_error(0x00183664u, text, 0);
+    copy = arena_alloc_e2a94(EF_U32(0x001a2e70u));
+    if (copy == 0)
+        ui_report_missing_record(0x0018367cu);
+    guest_callptr_eaxedx_x(g_resource_load_hook, text, copy);
+    EF_U32(0x001a2e6cu) = copy;
+    load_table_3c5b8();
+    guest_fn_e2af4(copy);
+}
+
+/* 0x3c730, 56 bytes. Find a named entry in the scene or abort. */
+ef_addr32 find_entry_or_abort_3c730(ef_addr32 name, int16_t page)
+{
+    int32_t key = lookup_name_value_a1a40(name);
+
+    if (key != 0) {
+        ef_addr32 entry = find_page_pair_a1a90(page, key);
+
+        if (entry != 0)
+            return entry;
+    }
+    guest_report_parser_enum_error(0x0018369cu, name, g_placement_shape_name);
+    return 0;
+}
+
+/* 0x3ccec, 47 bytes. Duplicate a string into freshly allocated memory. */
+ef_addr32 duplicate_string_3ccec(ef_addr32 text)
+{
+    uint32_t length = guest_callptr_eax_ret_x(g_resource_size_hook, text);
+    ef_addr32 copy;
+
+    if (length == 0)
+        return 0;
+    copy = arena_alloc_e2a94(length + 1u);
+    guest_callptr_eaxedx_x(g_resource_load_hook, text, copy);
+    EF_U8(copy + length) = 0;
+    return copy;
+}

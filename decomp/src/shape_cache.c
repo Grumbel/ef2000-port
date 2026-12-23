@@ -109,3 +109,20 @@ uint32_t load_shape_de864(ef_addr32 name)
         guest_callptr1_x(g_gui_error_hook, 0x0019058cu); /* "Out of space for shapes" */
     return id;
 }
+
+/* 0xdead0, 72 bytes. Find a key in the 1-based id table (stack argument) or abort. */
+uint32_t find_table_entry_dead0(uint32_t stack_key)
+{
+    int16_t i = 1;
+    int16_t count = g_shape_count;
+
+    if (i < count) {
+        do {
+            if ((int16_t)stack_key == (int16_t)EF_U16(0x00428090u + (uint32_t)((int32_t)i * 2)))
+                return EF_U32(g_shape_names + (uint32_t)((int32_t)i * 4));
+            i++;
+        } while (i < count);
+    }
+    ui_report_missing_record(0x001905a4u);
+    return 0;
+}

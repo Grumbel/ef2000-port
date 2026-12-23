@@ -144,3 +144,27 @@ ef_addr32 parse_output_flags_ed4e7(ef_addr32 fmt, ef_addr32 spec)
         fmt++;
     }
 }
+
+/* 0xed4e7, 91 bytes. Parse printf flag characters into the spec at EDX (+0x14 flags, +0x16 fill); return the pointer past them. */
+ef_addr32 parse_format_flags(ef_addr32 text, ef_addr32 spec)
+{
+    EF_U8(spec + 0x14u) = 0;
+    for (;;) {
+        uint8_t c = EF_U8(text);
+        if (c == 0x2d) {
+            EF_U8(spec + 0x14u) |= 8;
+        } else if (c == 0x23) {
+            EF_U8(spec + 0x14u) |= 1;
+        } else if (c == 0x2b) {
+            EF_U8(spec + 0x14u) = (uint8_t)((EF_U8(spec + 0x14u) | 4u) & 0xfdu);
+        } else if (c == 0x20) {
+            if (!(EF_U8(spec + 0x14u) & 4u))
+                EF_U8(spec + 0x14u) |= 2;
+        } else if (c == 0x30) {
+            EF_U8(spec + 0x16u) = c;
+        } else {
+            return text;
+        }
+        ++text;
+    }
+}

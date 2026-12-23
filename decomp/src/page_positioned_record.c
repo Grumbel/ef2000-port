@@ -491,3 +491,13 @@ void unlink_record_9fe1c(int16_t id)
         EF_U16(0x00416e44u + (uint32_t)((int32_t)previous * 0x4e)) =
             EF_U16(0x00416e44u + (uint32_t)((int32_t)current * 0x4e));
 }
+
+/* 0x9d7d4, 54 bytes. Reset the clip words; the first stores are overwritten in the original. */
+void set_clip_9d7d4(int32_t x, int32_t y)
+{
+    g_page_point_work_coordinates[0] = (uint16_t)x;
+    g_page_point_work_coordinates[2] = (uint16_t)y;
+    g_page_record_rotation_bias = 0x8000u;
+    g_page_point_work_coordinates[0] = (uint16_t)(0u - (uint32_t)x);
+    g_page_point_work_coordinates[2] = (uint16_t)(0u - (uint32_t)y);
+}

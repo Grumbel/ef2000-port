@@ -295,3 +295,12 @@ uint32_t queue_pop_1f8c4(void)
     g_scroll_text_queue_count = (uint16_t)(count - 1);
     return head;
 }
+
+/* 0xd7bf0, 77 bytes. Shift four window words by ten. */
+void shift_window_d7bf0(void)
+{
+    EF_U16(0x00420e84u) = (uint16_t)(EF_U16(0x00420e84u) + 0x0au);
+    EF_U16(0x00420e88u) = (uint16_t)(EF_U16(0x00420e88u) + 0x0au);
+    EF_U16(0x00420e8cu) = (uint16_t)(EF_U16(0x00420e8cu) + 0x0au);
+    EF_U16(0x00420e90u) = (uint16_t)(EF_U16(0x00420e90u) + 0x0au);
+}

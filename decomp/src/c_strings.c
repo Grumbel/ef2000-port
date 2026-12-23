@@ -153,3 +153,78 @@ uint32_t bsearch_10d9e3(uint32_t key, uint32_t base, uint32_t n, uint32_t size, 
         return lo;
     return 0u;
 }
+
+/* 0xe5c03, 41 bytes. strncmp. */
+int32_t compare_strings_e5c03(ef_addr32 a, ef_addr32 b, uint32_t count)
+{
+    while (count != 0) {
+        uint8_t ca = EF_U8(a);
+        uint8_t cb = EF_U8(b);
+
+        if (ca != cb)
+            return (int32_t)((uint32_t)ca - (uint32_t)cb);
+        if (EF_U8(a) == 0)
+            return 0;
+        a++;
+        b++;
+        count--;
+    }
+    return 0;
+}
+
+/* 0xeb374, 87 bytes. Case-insensitive compare of up to n bytes. */
+int32_t compare_nocase_eb374(ef_addr32 a, ef_addr32 b, int32_t count)
+{
+    while (count != 0) {
+        uint8_t ca = EF_U8(a);
+        uint8_t cb = EF_U8(b);
+
+        if (ca >= 0x41 && ca <= 0x5a)
+            ca = (uint8_t)(ca + 0x20);
+        if (cb >= 0x41 && cb <= 0x5a)
+            cb = (uint8_t)(cb + 0x20);
+        if (ca != cb)
+            return (int32_t)ca - (int32_t)cb;
+        if (cb == 0)
+            return 0;
+        a++;
+        b++;
+        count--;
+    }
+    return 0;
+}
+
+/* 0x10d1b5, 37 bytes. strncpy with NUL padding; returns the destination. */
+ef_addr32 copy_padded(ef_addr32 destination, ef_addr32 source, uint32_t count)
+{
+    ef_addr32 start = destination;
+    while (count != 0) {
+        uint8_t c = EF_U8(source);
+        if (c == 0)
+            break;
+        ++source;
+        --count;
+        EF_U8(destination) = c;
+        ++destination;
+    }
+    while (count != 0) {
+        --count;
+        EF_U8(destination) = 0;
+        ++destination;
+    }
+    return start;
+}
+
+/* 0x10d1da, 26 bytes. verified: diff+capture+replays. Last byte match includes the terminator. */
+ef_addr32 find_last_char(ef_addr32 text, uint8_t ch)
+{
+    ef_addr32 found = 0;
+    uint8_t c;
+    do {
+        if (ch == EF_U8(text))
+            found = text;
+        c = EF_U8(text);
+        ++text;
+    } while (c != 0);
+    return found;
+}

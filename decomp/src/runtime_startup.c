@@ -161,3 +161,12 @@ uint32_t debugger_hook_1204b6(void)
 {
 	return 0u;
 }
+
+/* 0xea470, 42 bytes. Install the exit handler and restart; abort when called with a mode other than 1. */
+void install_exit_handler_ea470(uint32_t mode)
+{
+    if (mode != 1)
+        ui_report_missing_record(0x00191538u);
+    guest_fn_10dc7f(2, 0x0010dc40u);
+    guest_fn_81c();
+}

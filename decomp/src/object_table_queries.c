@@ -34,3 +34,11 @@ uint8_t table_contains_8c064(uint32_t value)
     }
     return 0;
 }
+
+/* 0x8c0c8, 37 bytes. Store a value in the 0x898-entry table, aborting on a bad index. */
+void set_table_value_8c0c8(int16_t index, uint32_t value)
+{
+    if (index >= 0x898)
+        ui_report_missing_record(0x0018a8a0u);
+    EF_U32(0x0020f550u + (uint32_t)((int32_t)index * 4)) = value;
+}

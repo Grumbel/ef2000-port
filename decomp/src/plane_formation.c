@@ -104,3 +104,31 @@ ef_addr32 alloc_plane_formation_fbad8(ef_addr32 group, uint32_t variant_arg,
     EF_U8(result + 3u) = (uint8_t)total;
     return result;
 }
+
+/* 0xfc050, 57 bytes. Classify a kind into 1, 2 or 3. */
+uint8_t classify_kind_fc050(uint8_t kind)
+{
+    if (kind == 0xd || kind == 0xe || kind == 0x19)
+        return 3;
+    if (kind >= 0xf && kind <= 0x11)
+        return 2;
+    return 1;
+}
+
+/* 0xfc08c, 93 bytes. Map a mode code (and a flag word) to a table index. */
+uint32_t map_mode_fc08c(uint8_t mode, uint16_t flag)
+{
+    if (mode < 0x0d)
+        return 3;
+    if (mode <= 0x0e)
+        return 9;
+    if (mode == 0x0f)
+        return flag == 0 ? 7 : 0;
+    if (mode == 0x10)
+        return flag == 0 ? 6 : 0;
+    if (mode == 0x11)
+        return flag == 0 ? 8 : 0;
+    if (mode == 0x19)
+        return 0;
+    return 3;
+}

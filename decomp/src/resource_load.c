@@ -386,3 +386,70 @@ uint32_t read_archive_ebc50(uint32_t dst, uint32_t count, uint32_t flags, uint32
     EF_U32(ctx + 0x158u) = EF_U32(ctx + 0x158u) + count;
     return read_handle_a79d4(flags, count, dst);
 }
+
+/* 0xb3b90, 114 bytes. Return a resource's payload length. JR includes its
+ * sixteen-byte wrapper; RA stores the payload length at header offset four.
+ * Other files use their actual length. The original ignores a short read. */
+uint32_t read_file_payload_size_b3b90(ef_addr32 name)
+{
+    int32_t handle = open_slot_a7900(name);
+    uint32_t size = 0;
+
+    if (handle == -1)
+        return 0;
+    EF_U16(0x0041f360u) = 0;
+    (void)read_handle_a79d4((uint32_t)handle, 8u, 0x0041f360u);
+    if (EF_U16(0x0041f360u) == 0x524au)
+        size = EF_U32(0x0041f364u) + 16u;
+    else if (EF_U16(0x0041f360u) == 0x4152u)
+        size = EF_U32(0x0041f364u);
+    else
+        size = seek_end_a7ae0((uint32_t)handle, 0);
+    close_handle_a7990((uint32_t)handle);
+    return size;
+}
+
+/* 0xb3d00, 96 bytes. Write a whole file; abort when it cannot be created or written. */
+uint8_t write_whole_file_b3d00(ef_addr32 name, uint32_t buffer, uint32_t count)
+{
+    uint32_t handle = (uint32_t)open_slot_a7948(name);
+
+    if (handle != 0xffffffffu) {
+        if (write_handle_a7a1c(handle, count, buffer) == count) {
+            close_handle_a7990(handle);
+            return 0;
+        }
+        close_handle_a7990(handle);
+        guest_fatal_arg(0x0018e734u, name);
+    }
+    guest_fatal_arg(0x0018e748u, name);
+    return 0;
+}
+
+/* 0xe3c20, 63 bytes. Take the next 36-byte record of the 1000-record pool. */
+ef_addr32 next_pool_record_e3c20(void)
+{
+    uint32_t index = EF_U32(0x0015f938u);
+    ef_addr32 record = 0x00429230u + index * 36u;
+
+    EF_U32(0x0015f938u) = index + 1u;
+    if ((int32_t)(index + 1u) >= 0x3e8)
+        ui_report_missing_record(0x00190a20u);
+    return record;
+}
+
+/* 0xe3fbc, 61 bytes. Translate a value and append the non-zero result to the 32-entry list. */
+void append_translated_e3fbc(uint32_t value)
+{
+    uint32_t input = value;
+    uint32_t result = parse_decimal_1092b0(ef_guest_address(&input));
+
+    if (result != 0) {
+        uint32_t count = EF_U32(0x0015f93cu) + 1u;
+
+        EF_U8(0x00431ecfu + count) = (uint8_t)result;
+        EF_U32(0x0015f93cu) = count;
+        if ((int32_t)count >= 0x20)
+            ui_report_missing_record(0x00190ab8u);
+    }
+}

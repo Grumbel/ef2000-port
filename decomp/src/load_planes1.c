@@ -117,3 +117,53 @@ void decode_rle_image_11092c(ef_addr32 src, ef_addr32 dst, uint32_t stride, ef_a
         }
     } while (src < end);
 }
+
+/* 0xe9574, 70 bytes. Release the buffer at 0x1600a0 once and mark it released. */
+void release_buffer_e9574(void)
+{
+    if (g_text_parser_mode == 0)
+        ui_report_missing_record(0x0019139cu);
+    if (g_text_parser_mode == 2)
+        ui_report_missing_record(0x001913d4u);
+    arena_free_e2af4(EF_U32(0x001600a0u));
+    g_text_parser_mode = 2;
+}
+
+/* 0x110894, 151 bytes. Decode run-length coded rows: each row starts with a run count, each run is a signed length (negative = literal bytes, positive = repeated byte). */
+void decode_rle_rows_110894(ef_addr32 src, ef_addr32 dst, int16_t stride, int16_t rows)
+{
+    int16_t row = 0;
+
+    while (row < rows) {
+        uint8_t runs = EF_U8(src);
+        ef_addr32 row_start = dst;
+        int32_t r = 0;
+
+        src++;
+        while ((int16_t)runs > (int16_t)r) {
+            int8_t len = (int8_t)EF_U8(src);
+            src++;
+            if (len < 0) {
+                int16_t k = 0;
+                while ((int32_t)k < -(int32_t)len) {
+                    EF_U8(dst) = EF_U8(src);
+                    dst++;
+                    src++;
+                    k++;
+                }
+            } else {
+                uint8_t v = EF_U8(src);
+                int16_t k = 0;
+                src++;
+                while (k < (int16_t)len) {
+                    EF_U8(dst) = v;
+                    dst++;
+                    k++;
+                }
+            }
+            r++;
+        }
+        dst = row_start + (uint32_t)(int32_t)stride;
+        row++;
+    }
+}

@@ -61,3 +61,64 @@ void make_temp_name_bc471(ef_addr32 name, uint32_t index)
     EF_U8(name + 0xcu) = 0;
     EF_U8(name + 7u) = (uint8_t)guest_fn_bc465_x(index & 0xfu);
 }
+
+/* 0xcac, 38 bytes. Open a file through 0x9c2d3 and abort when it fails. */
+uint32_t open_checked_cac(uint32_t name, uint32_t mode)
+{
+    uint32_t handle = guest_fn_9c2d3(name, mode);
+
+    if (handle == 0xffffffffu)
+        ui_report_missing_record(0x0017f1a4u);
+    return handle;
+}
+
+/* 0xa7990, 65 bytes. Close a handle (100..105) and clear its slot. */
+void close_handle_a7990(uint32_t stack_handle)
+{
+    uint32_t index = stack_handle;
+
+    if ((int32_t)index < 0x64 || (int32_t)index > 0x69 || EF_U32(0x00137014u + index * 4u) == 0)
+        ui_report_missing_record(0x0018d534u);
+    guest_fn_bc421(EF_U32(0x00137014u + index * 4u));
+    EF_U32(0x001371a4u + (index - 0x64u) * 4u) = 0;
+}
+
+/* 0xa79d4, 69 bytes. Read from a handle (100..105). */
+uint32_t read_handle_a79d4(uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer)
+{
+    if ((int32_t)stack_handle < 0x64 || (int32_t)stack_handle > 0x69
+        || EF_U32(0x00137014u + stack_handle * 4u) == 0)
+        ui_report_missing_record(0x0018d534u);
+    return guest_fn_f1d90(stack_buffer, 1, stack_count, EF_U32(0x001371a4u + (stack_handle - 0x64u) * 4u));
+}
+
+/* 0xa7a1c, 69 bytes. Write to a handle (100..105). */
+uint32_t write_handle_a7a1c(uint32_t stack_handle, uint32_t stack_count, uint32_t stack_buffer)
+{
+    if ((int32_t)stack_handle < 0x64 || (int32_t)stack_handle > 0x69
+        || EF_U32(0x00137014u + stack_handle * 4u) == 0)
+        ui_report_missing_record(0x0018d534u);
+    return guest_fn_f1f5a(stack_buffer, 1, stack_count, EF_U32(0x001371a4u + (stack_handle - 0x64u) * 4u));
+}
+
+/* 0xa7a64, 77 bytes. Seek a handle (100..105) and flush it. */
+void seek_handle_a7a64(uint32_t first, uint32_t second, uint32_t handle)
+{
+    if ((int32_t)handle < 0x64 || (int32_t)handle > 0x69 || EF_U32(0x00137014u + handle * 4u) == 0)
+        ui_report_missing_record(0x0018d534u);
+    guest_fn_f2183(EF_U32(0x001371a4u + (handle - 0x64u) * 4u), first, second);
+    guest_fn_f227f(EF_U32(0x001371a4u + (handle - 0x64u) * 4u));
+}
+
+/* 0xa7b3c, 42 bytes. File size: open the named file in a handle slot, seek to its end, close it and return the end position, or -1 when it cannot be opened (stack argument, callee cleans up). */
+int32_t file_size_a7b3c(ef_addr32 name)
+{
+    int32_t handle;
+    int32_t size;
+    handle = open_slot_a7900(name);
+    if (handle == -1)
+        return handle;
+    size = (int32_t)seek_end_a7ae0((uint32_t)handle, 0);
+    close_handle_a7990((uint32_t)handle);
+    return size;
+}

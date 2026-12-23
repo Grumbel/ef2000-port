@@ -46,3 +46,23 @@ void load_list_names_aa3dc(void)
         node = EF_U32(node);
     }
 }
+
+/* 0xca780, 85 bytes. Find a name in the table of 25-byte entries at 0x13727e. */
+uint32_t find_name_index_ca780(ef_addr32 name)
+{
+    ef_addr32 entry = 0x0013727eu;
+    uint32_t index = 0;
+
+    if (EF_U8(name) == 0)
+        return 0;
+    for (;;) {
+        if (guest_string_length(entry) == 0) {
+            guest_report_parser_enum_error(0x0018f2ecu, name, 0);
+            return 0;
+        }
+        if ((uint32_t)ascii_stricmp_9d524(name, entry) == 0)
+            return index;
+        entry += 0x19u;
+        index++;
+    }
+}

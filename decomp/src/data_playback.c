@@ -159,3 +159,30 @@ void release_pending_handle_eae10(void)
         g_data_playback_file_context = 0xffffffffu;
     }
 }
+
+/* 0xeaab0, 65 bytes. Open the data file and read its 0x306-byte header. */
+void open_data_file_eaab0(void)
+{
+    g_data_playback_file_context = guest_fn_9ccb8(0x004644f0u);
+    if (g_data_playback_file_context == 0xffffffffu)
+        guest_report_parser_enum_error(0x00191550u, 0x004644f0u, 0);
+    guest_fn_9cde8(0x00484160u, 0x306u, g_data_playback_file_context);
+}
+
+/* 0xeaaf4, 79 bytes. Read the data file's size-prefixed block into 0x474368. */
+void read_data_block_eaaf4(void)
+{
+    uint32_t size = 0x20000u;
+
+#ifdef EF_DECOMP_NATIVE
+    ef_addr32 cell = native_playback_size_cell;
+    EF_U32(cell) = size;
+    guest_fn_9cde8(cell, 4u, g_data_playback_file_context);
+    size = EF_U32(cell);
+#else
+    guest_fn_9cde8(ef_guest_address(&size), 4u, g_data_playback_file_context);
+#endif
+    if (size > 0xfde8u)
+        ui_report_missing_record(0x00191568u);
+    guest_fn_9cde8(0x00474368u, size, g_data_playback_file_context);
+}

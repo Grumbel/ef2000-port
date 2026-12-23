@@ -3,6 +3,8 @@
 
 #include "ef_abi.h"
 #include "ef_guest_memory.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
 
 static ef_addr32 parser_read32(ef_addr32 address)
 {
@@ -87,4 +89,63 @@ uint32_t read_parser_enum_10_names(void)
 uint32_t read_parser_enum_19_names(void)
 {
     return read_named_enum(0x00132c2c, 19, 0x00180e8c);
+}
+
+/* 0xec3c, 79 bytes. Parse a token and look it up in the 13-entry table at 0x133304. */
+uint32_t parse_enum_ec3c(void)
+{
+    uint32_t i;
+
+    read_parser_token();
+    for (i = 0; i < 13; i++) {
+        if ((uint32_t)guest_strcmp(0x00197abeu, EF_U32(0x00133304u + i * 4u)) == 0)
+            return i;
+    }
+    guest_report_parser_enum_error(0x00180ddcu, 0x00197abeu, g_parser_error_context);
+    return 0;
+}
+
+/* 0xeea0, 92 bytes. Skip three tokens and look the fourth up in the 37-entry table at 0x1335a0. */
+uint32_t parse_enum_eea0(void)
+{
+    int16_t i;
+
+    read_parser_line();
+    read_parser_token();
+    read_parser_token();
+    read_parser_token();
+    for (i = 0; i < 0x25; i++) {
+        if ((uint32_t)guest_strcmp(0x00197abeu, EF_U32(0x001335a0u + (uint32_t)((int32_t)i * 4))) == 0)
+            return (uint32_t)(int32_t)i;
+    }
+    guest_report_parser_enum_error(0x00180ec4u, 0x00197abeu, g_parser_error_context);
+    return 0;
+}
+
+/* 0xef98, 79 bytes. Parse a token and look it up in the 3-entry table at 0x132cc4. */
+uint32_t parse_enum_ef98(void)
+{
+    uint32_t i;
+
+    read_parser_token();
+    for (i = 0; i < 3; i++) {
+        if ((uint32_t)guest_strcmp(0x00197abeu, EF_U32(0x00132cc4u + i * 4u)) == 0)
+            return i;
+    }
+    guest_report_parser_enum_error(0x00180efcu, 0x00197abeu, g_parser_error_context);
+    return 0;
+}
+
+/* 0xf0ec, 79 bytes. Parse a token and look it up in the 6-entry table at 0x132d1c. */
+uint32_t parse_enum_f0ec(void)
+{
+    uint32_t i;
+
+    read_parser_token();
+    for (i = 0; i < 6; i++) {
+        if ((uint32_t)guest_strcmp(0x00197abeu, EF_U32(0x00132d1cu + i * 4u)) == 0)
+            return i;
+    }
+    guest_report_parser_enum_error(0x00180f34u, 0x00197abeu, g_parser_error_context);
+    return 0;
 }

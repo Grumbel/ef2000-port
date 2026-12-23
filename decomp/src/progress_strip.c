@@ -146,3 +146,17 @@ void init_list_391d0(void)
     g_progress_strip_x = 0xffffu;
     draw_iff_to_buffer_c36b4(0x001834f8u, 0, 0, 0x23, 0x1e, 0x0040c958u);
 }
+
+/* 0x985b0, 66 bytes. Store a range and start the transfer; abort when the range is negative. */
+void start_transfer_985b0(uint8_t mode, uint32_t target, uint32_t start, uint32_t end)
+{
+    int32_t length = (int32_t)(end - start);
+
+    EF_U32(0x0012dda0u) = target;
+    EF_U32(0x0040c120u) = start;
+    EF_U32(0x0040c118u) = (uint32_t)length;
+    if (length < 0)
+        ui_report_missing_record(0x0018ad5cu);
+    g_transfer_percent = 0;
+    draw_progress_panel_98658(mode);
+}

@@ -49,3 +49,20 @@ void heap_release_empty_10d466(void)
         }
     }
 }
+
+/* 0x10d427, 63 bytes. Unlink a node from the doubly linked list with heads at dwords 0x164650 and 0x16464c. */
+void unlink_node_10d427(ef_addr32 node)
+{
+    ef_addr32 previous;
+    ef_addr32 next;
+    if (node == g_heap_rover)
+        g_heap_rover = EF_U32(node + 8u);
+    if (node == g_heap_list_head)
+        g_heap_list_head = EF_U32(node + 8u);
+    previous = EF_U32(node + 4u);
+    next = EF_U32(node + 8u);
+    if (previous != 0)
+        EF_U32(previous + 8u) = next;
+    if (next != 0)
+        EF_U32(next + 4u) = previous;
+}

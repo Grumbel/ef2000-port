@@ -292,3 +292,12 @@ void dispatch_named_handler_84cfc(int16_t count, ef_addr32 args)
         i++;
     }
 }
+
+/* 0xda190, 36 bytes. Select the table entry matching a name, store the key and run its handler. */
+void run_named_handler_da190(ef_addr32 table, ef_addr32 name)
+{
+    EF_U32(table + 0x1c0u) = name;
+    while ((uint32_t)guest_strcmp(EF_U32(table), name) != 0)
+        table += 8u;
+    guest_callptr0_x(EF_U32(table + 4u));
+}

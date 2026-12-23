@@ -121,3 +121,13 @@ uint32_t edit_buffer_key_e6144(uint32_t key)
     }
     return 0;
 }
+
+/* 0xe6120, 35 bytes. Store five scalar settings. */
+void set_settings_e6120(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t stack_e)
+{
+    g_text_edit_state.text = a;
+    g_text_edit_state.caret = b;
+    g_text_edit_state.insert_mode = c;
+    g_text_edit_state.limit = d;
+    g_text_edit_state.options = stack_e;
+}

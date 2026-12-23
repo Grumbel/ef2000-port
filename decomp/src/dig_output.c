@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #if defined(EF_DECOMP_HOST_TEST) || defined(EF_DECOMP_NATIVE)
 #define g_dig_output_converter EF_U32(0x0017e270u)
@@ -68,4 +69,14 @@ void EF_CDECL convert_dig_output_buffer_117a0f(ef_addr32 driver, uint32_t buffer
             extra = destination + (EF_U32(driver + 0x10u) >> 1);
     }
     dispatch_converter(g_dig_output_converter, extra, samples, source, destination);
+}
+
+/* 0x117aa2, 44 bytes. Zero the buffer at +0x50 (length at +0x4c) of a record (cdecl, record on the stack). */
+void clear_buffer_117aa2(ef_addr32 rec)
+{
+    uint32_t i;
+    uint32_t length = EF_U32(rec + 0x4cu);
+    ef_addr32 buf = EF_U32(rec + 0x50u);
+    for (i = 0; i < length; i++)
+        EF_U8(buf + i) = 0;
 }

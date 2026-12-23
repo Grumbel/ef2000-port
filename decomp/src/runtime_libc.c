@@ -330,3 +330,13 @@ uint32_t set_channel_mode_10dc7f(int32_t channel, int32_t mode)
         return old;
     }
 }
+
+/* 0x10dfe0, 12 bytes. Dword +0x46c of the object pointed to by dword 0x120cc6. */
+uint32_t field_10dfe0(void)
+{
+#if defined(__WATCOMC__)
+    return *(uint32_t *)ef_guest_memory_ptr(g_runtime_segment_base + 0x46cu);
+#else
+    return EF_U32(g_runtime_segment_base + 0x46cu);
+#endif
+}

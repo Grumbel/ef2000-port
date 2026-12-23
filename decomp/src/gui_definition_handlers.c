@@ -129,3 +129,37 @@ void merge_pending_flags_f75e0(void)
     EF_U16(0x0041ec30u) = 0;
     EF_U16(g_gui_screen + 8u) = 0;
 }
+
+/* 0xf79b0, 62 bytes. OR the mask at 0x46438c into the flag words. */
+void or_flag_mask_f79b0(void)
+{
+    uint16_t mask;
+    ef_addr32 object;
+
+    if (g_gui_section != 2u)
+        guest_fn_f6124();
+    object = g_gui_screen;
+    mask = EF_U16(0x0046438cu);
+    EF_U16(0x0041ec3cu) = (uint16_t)(EF_U16(0x0041ec3cu) | mask);
+    EF_U16(object + 0x14u) = (uint16_t)(EF_U16(object + 0x14u) | mask);
+}
+
+/* 0xf8010, 132 bytes. Merge the two 2-bit fields of the mask at 0x46438c into the object flag bytes. */
+void merge_flag_fields_f8010(void)
+{
+    uint8_t low;
+    uint8_t high;
+    ef_addr32 object;
+    uint8_t value;
+
+    if (g_gui_section != 2u)
+        guest_fn_f6124();
+    object = g_gui_screen;
+    low = (uint8_t)((EF_U8(0x0046438cu) & 3u) << 4);
+    EF_U8(object + 0x1cu) = (uint8_t)((EF_U8(object + 0x1cu) & 0xcfu) | low);
+    high = (uint8_t)(((g_cfg_value & 0xcu) >> 2) & 3u);
+    high = (uint8_t)(high << 6);
+    EF_U8(object + 0x1cu) = (uint8_t)((EF_U8(object + 0x1cu) & 0x3fu) | high);
+    value = (uint8_t)((EF_U8(0x0041ec44u) & 0xcfu) | low);
+    EF_U8(0x0041ec44u) = (uint8_t)((value & 0x3fu) | high);
+}

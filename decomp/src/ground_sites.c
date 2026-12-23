@@ -337,3 +337,44 @@ uint32_t find_record_at_cell_37b44(int16_t x, int16_t y)
     }
     return found;
 }
+
+/* Call the original allocator stored at 0x12dd9c. */
+static uint32_t call_allocator_12dd9c(uint32_t bytes, uint32_t flags)
+{
+    return guest_callptr_eax_ret_x(g_allocation_callback, bytes);
+}
+
+/* 0x372d4, 53 bytes. Allocate and zero a table of count+1 records of 0x45 bytes. */
+void alloc_record_table_372d4(int16_t count)
+{
+    int32_t total = (int32_t)count + 1;
+    uint32_t bytes = (uint32_t)total * 0x45u;
+
+    EF_U32(0x001a14f4u) = (uint32_t)total;
+    g_ground_sites = call_allocator_12dd9c(bytes, 0);
+    guest_fn_b3fb0(g_ground_sites, 0, bytes);
+    g_map_row_count = 0;
+}
+
+/* 0x3730c, 141 bytes. Take the next 69-byte record of the table, linking it to the previous one. */
+uint32_t take_table_record_3730c(void)
+{
+    int32_t index = g_map_row_count;
+    ef_addr32 table;
+    ef_addr32 record;
+    uint16_t counter;
+
+    if (index >= (int32_t)EF_U32(0x001a14f4u))
+        return 0;
+    if (g_ground_sites == 0)
+        ui_report_missing_record(0x00183334u);
+    index = g_map_row_count;
+    table = g_ground_sites;
+    record = table + (uint32_t)(index * 69);
+    EF_U32(record + 0x40u) = 0;
+    if (g_map_row_count > 0)
+        EF_U32(table + (uint32_t)((index - 1) * 69) + 0x40u) = record;
+    counter = (uint16_t)g_map_row_count;
+    g_map_row_count = (uint16_t)(counter + 1u);
+    return counter;
+}

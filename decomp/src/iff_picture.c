@@ -219,3 +219,50 @@ void unpack_planes_c38cc(uint32_t src)
     }
     g_video_width = w;
 }
+
+/* 0xc32dc, 76 bytes. Allocate the work block from either pool depending on its size. */
+void alloc_work_block_c32dc(int32_t size)
+{
+    if ((int32_t)get_global_e2b54() > size) {
+        EF_U8(0x00146e3cu) = 1;
+        g_iff_buffer = arena_alloc_e2a94((uint32_t)size);
+        return;
+    }
+    EF_U8(0x00146e3cu) = 2;
+    g_iff_buffer = guest_fn_c3f70((uint32_t)size);
+    if (g_iff_buffer == 0)
+        ui_report_missing_record(0x0018ee18u);
+}
+
+/* 0xc34cc, 65 bytes. Start the driver unless it is already busy; abort when it fails. */
+uint32_t start_driver_c34cc(uint32_t request)
+{
+    if ((load_iff_file_c3430(request) & 0xffu) != 0)
+        return 0;
+    if ((guest_callptr0_ret_x(g_iff_header_check) & 0xffu) == 0)
+        guest_fatal_arg(0x0018ee4cu, request);
+    guest_callptr0_x(g_iff_close);
+    guest_callptr0_x(g_iff_decode_row);
+    release_mode_buffer_c3328();
+    return 1;
+}
+
+/* 0xc3714, 81 bytes. Query the driver and return its two 16-bit status words. */
+uint8_t query_driver_words_c3714(uint32_t request, ef_addr32 first, ef_addr32 second)
+{
+#ifdef EF_DECOMP_NATIVE
+    if (load_iff_file_c3430(request) != 0)
+        native_menu_boundary(0xc3430u);
+    if (!guest_callptr0_ret_x(g_iff_header_check))
+        native_menu_boundary(0xc3714u);
+#else
+    if ((load_iff_file_c3430(request) & 0xffu) != 0)
+        guest_report_parser_enum_error(0x0018ee70u, request, 0);
+    if ((((uint32_t (*)(void))g_iff_header_check)() & 0xffu) == 0)
+        guest_fatal_arg(0x0018ee4cu, request);
+#endif
+    EF_U16(first) = EF_U16(0x0041f3a8u);
+    EF_U16(second) = EF_U16(0x0041f3aau);
+    release_mode_buffer_c3328();
+    return 1;
+}

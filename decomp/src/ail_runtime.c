@@ -378,3 +378,55 @@ void activate_record_114170(ef_addr32 rec)
             guest_callptr1_x(callback, rec);
     }
 }
+
+/* 0x103d48, 42 bytes. If dword 0x17d2cc is set, run 0x1048b4(0x101a90, 0x103d48) and clear it. */
+void shutdown_103d48(void)
+{
+    if (EF_U32(0x0017d2ccu) != 0) {
+        guest_fn_1048b4(0x00101a90u, 0x00103d48u);
+        EF_U32(0x0017d2ccu) = 0;
+    }
+}
+
+/* 0x1041e4, 25 bytes. verified: diff+capture+replays. Exchange dword 0x4dd7cc[index]; return old value. */
+uint32_t EF_CDECL exchange_slot_1041e4(uint32_t index, uint32_t value)
+{
+    uint32_t old = EF_U32(0x004dd7ccu + index * 4u);
+    EF_U32(0x004dd7ccu + index * 4u) = value;
+    return old;
+}
+
+/* 0x104464, 158 bytes. Destroy a record: run its field 0x24 callback with field 0x28, trace-call fields 0x20 and 0x1c, send message 0x306, free the 0x2c-byte record and drop it from the 16-entry table at 0x4dd670 (cdecl, record on the stack). */
+void destroy_record_104464(ef_addr32 rec)
+{
+    uint32_t i;
+    if (EF_U32(rec + 0x24u) != 0)
+        guest_callptr1_x(EF_U32(rec + 0x24u), EF_U32(rec + 0x28u));
+    if (EF_U32(rec + 0x20u) != 0xffffffffu)
+        trace_call_102384(EF_U32(rec + 0x20u));
+    if (EF_U32(rec + 0x18u) != 0) {
+        if (EF_U32(rec + 0x1cu) != 0xffffffffu)
+            trace_call_101f44(EF_U32(rec + 0x1cu));
+        guest_fn_101f88(rec, 0x306u, 0, 0);
+    }
+    trace_call_101ed4(0x66u, EF_U32(EF_U32(rec + 0x10u) + 0x36u));
+    nop_10483c();
+    free_block_1047c4(rec, 0x2cu);
+    for (i = 0; i != 0x40u; i += 4u) {
+        if (rec == EF_U32(0x004dd670u + i))
+            EF_U32(0x004dd670u + i) = 0;
+    }
+}
+
+/* 0x104694, 45 bytes. Call 0x102488 on each non-null dword 0x4dd670[0..15], then 0x1023b0 and 0x1110c5. */
+void shutdown_104694(void)
+{
+    int32_t offset;
+    for (offset = 0x3c; offset != -4; offset -= 4) {
+        uint32_t value = EF_U32(0x004dd670u + (uint32_t)offset);
+        if (value != 0)
+            trace_call_102488(value);
+    }
+    guest_fn_1023b0();
+    guest_fn_1110c5();
+}

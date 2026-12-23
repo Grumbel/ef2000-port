@@ -97,3 +97,15 @@ void copy_screen_lines_110b30(ef_addr32 src, ef_addr32 dst, int16_t stride)
         dst += (uint32_t)(int32_t)stride;
     }
 }
+
+/* 0x110b70, 51 bytes. Zero len bytes at the start of each of count rows spaced stride bytes apart. */
+void clear_rows_110b70(ef_addr32 dest, int16_t stride, int16_t len, int16_t count)
+{
+    if (count <= 0)
+        return;
+    do {
+        fill_bytes_b3fb0(dest, 0, (uint32_t)(int32_t)len);
+        count--;
+        dest += (uint32_t)(int32_t)stride;
+    } while (count > 0);
+}

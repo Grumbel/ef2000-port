@@ -91,3 +91,11 @@ int32_t approx_distance3_ce578(int32_t a, int32_t b, int32_t c)
     if (small > mid) { t = mid; mid = small; small = t; }
     return ((mid + small) * 3) / 8 + (big * 15) / 16;
 }
+
+/* 0xa28f2, 7 bytes. Absolute value. */
+uint32_t abs_a28f2(int32_t value)
+{
+    if (value < 0)
+        return 0u - (uint32_t)value;
+    return (uint32_t)value;
+}

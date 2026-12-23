@@ -147,3 +147,10 @@ void format_and_enter_eb2c0(ef_addr32 fmt, ...)
         enter_handler_eb448((uint32_t)(uintptr_t)buf);
     }
 }
+
+/* 0xac7c8, 30 bytes. Print a diagnostic and abort with the given argument. */
+void report_fatal_ac7c8(uint32_t value)
+{
+    fade_palette_out_de648(0x004195d0u);
+    guest_fatal_arg(0x0018dc60u, value);
+}

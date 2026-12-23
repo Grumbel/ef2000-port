@@ -203,3 +203,33 @@ uint32_t add_far_offset_9bfe3(uint32_t far_ptr, int32_t delta)
     }
     return (seg << 16) | (uint32_t)off;
 }
+
+/* 0x1047a4, 32 bytes. Allocate with 0xc3f70(size) and, if successful, run 0x104908(block, size). */
+uint32_t allocate_and_init_1047a4(uint32_t size)
+{
+    uint32_t block = guest_fn_c3f70(size);
+    if (block != 0)
+        stack_range_104908(block, size);
+    return block;
+}
+
+/* 0x1047c4, 32 bytes. For a non-null block run 0x104920(block, size) then free it with 0xc3f80. */
+void free_block_1047c4(uint32_t block, uint32_t size)
+{
+    if (block == 0)
+        return;
+    stack_range_104920(block, size);
+    guest_fn_c3f80(block);
+}
+
+/* 0x104908, 21 bytes. 0x104840(base, base + length). */
+void stack_range_104908(uint32_t base, uint32_t length)
+{
+    guest_fn_104840(base, base + length);
+}
+
+/* 0x104920, 21 bytes. 0x1048b4(base, base + length). */
+void stack_range_104920(uint32_t base, uint32_t length)
+{
+    guest_fn_1048b4(base, base + length);
+}

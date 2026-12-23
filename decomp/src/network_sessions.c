@@ -300,3 +300,43 @@ void accumulate_offsets_a36b0(void)
     g_session_id_list = ids;
     g_comms_initial_clock_dx = now;
 }
+
+/* 0xa2900, 44 bytes. Check a count against the limit at 0x1357ac, aborting if above. */
+uint8_t check_count_a2900(uint16_t count)
+{
+    if (count > g_packet_size_limit)
+        guest_report_parser_enum_error(0x0018cbb8u, count, g_packet_size_limit);
+    return 1;
+}
+
+/* 0xa33a4, 74 bytes. Dispatch on the low nibble of the entry's kind byte. */
+void dispatch_entry_a33a4(uint32_t entry)
+{
+    uint32_t index = entry & 0xffffu;
+    uint8_t kind = EF_U8(EF_U32(0x00135878u + (index << 5)) + 0xdu) & 0xfu;
+
+    if (kind == 1)
+        request_status_for_a32e8(index);
+    else if (kind == 3)
+        request_entry_details_a334c(index);
+    else if (kind == 7)
+        dispatch_entry_ratio_a3824(entry & 0xffu);
+}
+
+/* 0xa33f0, 52 bytes. Dispatch every entry of the list at 0x136b84. */
+void dispatch_all_a33f0(void)
+{
+    uint16_t i = 0;
+
+    while ((uint32_t)i < EF_U8(g_device_event_count_pointer)) {
+        dispatch_entry_a33a4(EF_U8(g_device_event_ids + i));
+        i++;
+    }
+}
+
+/* 0xa39ec, 36 bytes. Abort unless the stored name matches the expected one. */
+void check_name_a39ec(void)
+{
+    if ((uint32_t)guest_strcmp(EF_U32(0x00135770u), 0x0018ca80u) != 0)
+        ui_report_missing_record(0x0018cd20u);
+}

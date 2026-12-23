@@ -323,3 +323,23 @@ int32_t update_screen_palette_76370(uint32_t xIndex, uint32_t yIndex)
     }
     return factor;
 }
+
+/* 0xe4264, 116 bytes. Reset the engine state unless already in state 0 or 2. */
+void reset_engine_e4264(void)
+{
+    uint8_t state = EF_U8(0x0015f930u);
+
+    if (state == 0 || state == 2)
+        return;
+    if (EF_U32(0x001590a4u) != 0)
+        EF_U32(0x001590a4u) = 0;
+    EF_U32(0x0015f90cu) = 0;
+    reset_parser_state_9d938();
+    reset_buffer_e2a1c();
+    update_ring_b3d74();
+    free_table_blocks_cd7a0();
+    guest_fn_b3fb0(0x00431ef0u, 0xff, 0xc8);
+    g_shape_count = 0;
+    EF_U32(0x0015f938u) = 0;
+    EF_U8(0x0015f930u) = 2;
+}

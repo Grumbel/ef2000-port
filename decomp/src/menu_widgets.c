@@ -242,3 +242,25 @@ void confirm_dialog_277d8(int16_t slot)
         EF_U8(0x0019b438u + (uint32_t)((int32_t)slot * 0x73)) = 1;
     g_key_scancode = 0x2d;
 }
+
+/* 0x27544, 96 bytes. Draw a null-terminated list of 6-byte text entries, centered at x=160. */
+void draw_centered_entries_27544(ef_addr32 list, int16_t y, int32_t step)
+{
+    int16_t i = 0;
+    int32_t row = y;
+
+    for (;;) {
+        ef_addr32 entry = list + (uint32_t)((int32_t)i * 6);
+        ef_addr32 text = EF_U32(entry);
+        int32_t width;
+        int32_t half;
+
+        if (text == 0)
+            break;
+        width = (int16_t)guest_callptr_eax_ret_x(EF_U32(0x0019b430u), (uint32_t)text);
+        half = (width - (width >> 31)) >> 1;
+        guest_callptr4_x(EF_U32(0x0019b434u), (uint32_t)(EF_U8(entry + 4u)), (uint32_t)((int16_t)(0xa0 - half)), (uint32_t)((int16_t)row), (uint32_t)text);
+        i++;
+        row += step;
+    }
+}

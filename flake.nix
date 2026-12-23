@@ -268,7 +268,7 @@
             tests/decomp_gui_options_096_test.c \
             decomp/src/gui_options_reader_096.c \
             decomp/src/gui_script_pipeline_095.c \
-            decomp/src/runtime_helpers2.c \
+            decomp/src/gui_script_text.c \
             decomp/src/misc_helpers2.c \
             -Wl,--gc-sections \
             -o objects/ef2000-decomp-gui-options-096-test
@@ -1223,6 +1223,7 @@
             -o work/parser_records_host_test
           work/parser_records_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_parser_enums_test.c \
             ${source}/decomp/src/parser_enums.c \

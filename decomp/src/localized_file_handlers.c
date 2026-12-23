@@ -56,3 +56,21 @@ uint8_t load_localized_file_9cfa4(ef_addr32 name, ef_addr32 dest)
     return (uint8_t)load_localized_file_in_frame(name, dest,
                                                ef_guest_address(frame));
 }
+
+/* 0xea4c0, 75 bytes. Rewrite a "$...:...$" template in place. */
+void rewrite_template_ea4c0(void)
+{
+    ef_addr32 start = find_char(0x001329ecu, 0x24);
+    ef_addr32 colon;
+    ef_addr32 dollar;
+    if (start == 0)
+        return;
+    colon = find_char(start, 0x3a);
+    if (colon == 0)
+        return;
+    copy_string_9d749(start, colon + 2u);
+    dollar = find_char(start, 0x24);
+    if (dollar == 0)
+        return;
+    copy_string_9d749(dollar - 1u, dollar + 1u);
+}

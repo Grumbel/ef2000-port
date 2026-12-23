@@ -233,3 +233,45 @@ void reset_list_view_3711c(void)
     guest_fn_a4030();
     g_outgoing_packet_type = 0;
 }
+
+/* 0x35748, 90 bytes. Arm the timer record unless one is already active. */
+void arm_timer_record_35748(uint8_t kind, uint16_t duration, uint8_t flag)
+{
+    if (g_incoming_transfer_state != 0)
+        ui_report_missing_record(0x00182fbcu);
+    EF_U8(0x0019f5a2u) = kind;
+    g_expected_packet_type = duration;
+    g_received_settings = 0;
+    g_incoming_transfer_kind = 2;
+    g_menu_screen_next_state = flag;
+    g_incoming_transfer_state = 1;
+    g_incoming_settings_size = 0;
+    g_transfer_last_block = 0;
+}
+
+/* 0x36054, 172 bytes. Open the named stream for playback and arm the stream state. */
+void open_stream_36054(ef_addr32 name, uint8_t volume)
+{
+    uint32_t handle;
+    uint32_t block = 0;
+
+    if (g_outgoing_transfer_state != 0)
+        ui_report_missing_record(0x00183124u);
+    guest_fn_35fbc();
+    g_outgoing_buffer = arena_alloc_e2a94(((uint32_t)g_packet_payload_limit) << 3);
+    handle = (uint32_t)open_slot_a7900(name);
+    g_session_second_handle = handle;
+    if (handle != 0xffffffffu) {
+        block = guest_fn_a7b3c(name);
+        g_outgoing_length = block;
+    }
+    if (handle == 0xffffffffu || block == 0)
+        guest_report_parser_enum_error(0x00183148u, name, 0);
+    g_session_second_handle_owned = 1;
+    EF_U32(0x0019f348u) = g_outgoing_length;
+    g_outgoing_transfer_state = 2;
+    g_outgoing_block_number = 0;
+    g_outgoing_transfer_kind = 1;
+    g_setup_screen_next_state = volume;
+    EF_U32(0x0019f358u) = 0;
+}

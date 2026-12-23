@@ -182,3 +182,21 @@ void install_input_tables_97f90(void)
     EF_U32(0x0012dd08u) = 0x00098144u;
     g_sound_slot_mode = g_ui_status_flag_c;
 }
+
+/* 0xac7f0, 97 bytes. Clamp the cursor (0x13725e, 0x137260) into the window rectangle. */
+void clamp_cursor_ac7f0(void)
+{
+    int16_t y = g_ui_cursor_y;
+    int16_t x = g_ui_cursor_x;
+
+    if (!(x >= (int16_t)EF_U16(0x00137950u)))
+        x = (int16_t)EF_U16(0x00137950u);
+    if (!(x < (int16_t)EF_U16(0x00137954u)))
+        x = (int16_t)(EF_U16(0x00137954u) - 1);
+    if (!(y >= (int16_t)EF_U16(0x00137952u)))
+        y = (int16_t)EF_U16(0x00137952u);
+    if (!(y < (int16_t)EF_U16(0x00137956u)))
+        y = (int16_t)(EF_U16(0x00137956u) - 1);
+    g_ui_cursor_x = (uint16_t)x;
+    g_ui_cursor_y = (uint16_t)y;
+}

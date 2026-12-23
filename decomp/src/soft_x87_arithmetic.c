@@ -311,3 +311,22 @@ void mantissa_div_f064b(uint32_t *r)
 {
     divide_soft_mantissa_with_remainder(r);
 }
+
+/* 0xeff7f, 53 bytes. Convert an unsigned 32-bit integer to an 80-bit extended value at dest. */
+void uint_to_extended_eff7f(uint32_t value, ef_addr32 destination)
+{
+    uint32_t mantissa = 0;
+    uint32_t exponent = 0;
+
+    if (value != 0) {
+        uint32_t n = 31;
+
+        while ((value >> n) == 0)
+            n--;
+        mantissa = value << (31u - n);
+        exponent = n + 0x3fffu;
+    }
+    EF_U32(destination) = 0;
+    EF_U32(destination + 4u) = mantissa;
+    EF_U16(destination + 8u) = (uint16_t)exponent;
+}

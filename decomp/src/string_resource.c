@@ -254,3 +254,10 @@ void release_saved_handle_e3b58(void)
         g_resource_read_handle = -1;
     }
 }
+
+/* 0xe3170, 45 bytes. Read from the resource handle and abort when the count is short. */
+void read_resource_e3170(uint32_t buffer, uint16_t count)
+{
+    if (guest_fn_a79d4_ret(g_resource_read_handle, count, buffer) != count)
+        ui_report_missing_record(0x001908e0u);
+}

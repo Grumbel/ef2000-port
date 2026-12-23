@@ -103,3 +103,18 @@ void load_record_table_8fe58(void)
         cursor += (uint32_t)(int32_t)(int16_t)size;
     }
 }
+
+/* 0x8fdf0, 64 bytes. Find the entry with the given id in the 50-entry table or abort. */
+ef_addr32 find_entry_by_id_8fdf0(int16_t id)
+{
+    int16_t i;
+
+    for (i = 0; i < 0x32; i++) {
+        ef_addr32 entry = EF_U32(0x00211a00u + (uint32_t)((int32_t)i * 4));
+
+        if (entry != 0 && (uint32_t)EF_U16(entry + 0x20u) == (uint32_t)(int32_t)id)
+            return entry;
+    }
+    ui_report_missing_record(0x0018aa70u);
+    return 0;
+}

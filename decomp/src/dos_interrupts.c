@@ -145,3 +145,34 @@ uint8_t request_returns_cf_a00(uint32_t argument)
         return 1;
     return EF_U8((result >> 12) + (result & 0xffffu) + g_runtime_segment_base) == 0xcfu;
 }
+
+/* 0x880, 53 bytes. Issue DOS service 0x350b and return the result register. */
+uint32_t dos_call_350b_880(void)
+{
+    g_x32_dos_registers[0] = 0x350b;
+    guest_fn_2b0(0x00196148u, 0x00196148u);
+    if (EF_U32(0x00196160u) != 0)
+        ui_report_missing_record(0x0017f128u);
+    return g_x32_dos_registers[0];
+}
+
+/* 0xa9c, 60 bytes. Issue DOS service 0x2505 with two register values. */
+void dos_call_2505_a9c(uint32_t first, uint32_t second)
+{
+    g_x32_dos_registers[1] = second;
+    g_x32_dos_registers[2] = first;
+    g_x32_dos_registers[0] = 0x2505;
+    guest_fn_2b0(0x00196148u, 0x00196148u);
+    if (EF_U32(0x00196160u) != 0)
+        ui_report_missing_record(0x0017f140u);
+}
+
+/* 0xc74, 55 bytes. Issue DOS service 0x3502 with a sign-extended 16-bit argument. */
+void dos_call_3502_c74(int16_t value)
+{
+    g_x32_dos_registers[0] = 0x3502;
+    g_x32_dos_registers[1] = (uint32_t)(int32_t)value;
+    guest_fn_2b0(0x00196148u, 0x00196148u);
+    if (EF_U32(0x00196160u) != 0)
+        ui_report_missing_record(0x0017f188u);
+}

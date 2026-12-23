@@ -66,3 +66,21 @@ ef_addr32 find_key_checked_a7f64(ef_addr32 name)
     /* ORIGINAL BUG: returning error callbacks still permit this access. */
     return EF_U32(0x00418708u + signed_key_index(index) * 4u);
 }
+
+/* 0xa8060, 80 bytes. Write the fill byte to every live entry of the table, clear dead ones. */
+void fill_entries_a8060(void)
+{
+    int16_t count = g_parser_variable_count;
+    uint8_t fill = EF_U8(0x0018d544u);
+    int16_t i;
+
+    for (i = 0; i < count; i++) {
+        uint32_t slot = 0x00418708u + (uint32_t)((int32_t)i * 4);
+
+        if (EF_U8(0x0041948eu + (uint32_t)(int32_t)i) == 0)
+            EF_U32(slot) = 0;
+        else
+            EF_U8(EF_U32(slot)) = fill;
+    }
+    g_parser_variable_count = (uint16_t)count;
+}

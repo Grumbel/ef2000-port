@@ -333,3 +333,33 @@ void clear_unit_flag_73d1c(int16_t unit_id)
     if ((half_word_9c960() & 0xffffu) % 5u == 0)
         EF_U8(unit + 0x13fu) = 0;
 }
+
+/* 0x39e0c, 208 bytes. Claim a free slot in the 4-byte slot table for a unit and mark its owner. */
+void claim_unit_slot_39e0c(int16_t unit_id)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
+    ef_addr32 slots;
+    uint8_t count;
+    uint8_t i;
+
+    if (unit == 0)
+        return;
+    slots = g_slot_pointer_table;
+    if (EF_U8(unit + 0xe9u) == 0x22)
+        EF_U8(EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->side + 0x001fcc66u) = 1;
+    count = g_unit_slot_count;
+    for (i = 0; i < count; i++) {
+        ef_addr32 slot = slots + (uint32_t)i * 4u;
+
+        /* ORIGINAL BUG: the free test reads the high word of the first dword, i.e. +2. */
+        if (((int32_t)EF_U32(slot) >> 16) == 0xff && EF_U8(unit + 0x187u) == 0xff) {
+            EF_U16(slot) = 0;
+            EF_U16(slot + 2u) = (uint16_t)unit_id;
+            EF_U8(unit + 0x187u) = i;
+        }
+        count = g_unit_slot_count;
+    }
+    g_slot_pointer_table = slots;
+    if (EF_U8(unit + 0x187u) == 0xff)
+        ui_report_missing_record(0x00183540u);
+}

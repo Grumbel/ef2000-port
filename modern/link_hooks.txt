@@ -8,7 +8,7 @@ render_objects process_render_object_d23d8
 video_mode setup_viewport_window_76620
 renderer_polygon_spans draw_polygon_spans_1016e0
 renderer_sort_queue renderer_finish_queue_c4167
-runtime_helpers24 cycle_page_dc280
+screen_present cycle_page_dc280
 mission_loop mission_loop_3dd30
 scene_nodes visit_all_scene_nodes
 clip_planes clip_segment_points_d299c

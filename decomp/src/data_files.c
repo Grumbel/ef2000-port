@@ -334,3 +334,37 @@ void parse_path_setting_e3f00(ef_addr32 text)
         copy_string_9d749(0x0015f920u, buf);
     }
 }
+
+/* 0x285b8, 132 bytes. Write the save file header block for the current game file. */
+void write_save_header_285b8(void)
+{
+    uint8_t name[0x98];
+    uint32_t handle;
+
+    if (g_use_data_directory == 0)
+        format_ui_status_pair(ef_guest_address(name), 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
+    else
+        format_ui_status_value(ef_guest_address(name), 0x00182374u, 0x00125208u);
+    handle = (uint32_t)open_slot_a7948(ef_guest_address(name));
+    if (handle == 0xffffffffu)
+        ui_report_missing_record(0x00182378u);
+    save_parser_state_ab324(handle, 0);
+    close_handle_a7990(handle);
+}
+
+/* 0x2863c, 130 bytes. Read the save file header block of the current game file. */
+void read_save_header_2863c(void)
+{
+    uint8_t name[0x98];
+    uint32_t handle;
+
+    if (g_use_data_directory == 0)
+        format_ui_status_pair(ef_guest_address(name), 0x0018236cu, guest_fn_9c858(0x001822d8u), 0x00125208u);
+    else
+        format_ui_status_value(ef_guest_address(name), 0x00182374u, 0x00125208u);
+    handle = (uint32_t)open_slot_a7900(ef_guest_address(name));
+    if (handle == 0xffffffffu)
+        ui_report_missing_record(0x0018239cu);
+    restore_parser_state_ab47c(handle);
+    close_handle_a7990(handle);
+}

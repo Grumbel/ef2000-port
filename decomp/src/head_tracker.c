@@ -168,3 +168,53 @@ uint8_t serial_read_packet_107070(ef_addr32 rec, uint32_t timeout)
 	EF_U32(rec + 0x20u) = o20;
 	return 0u;
 }
+
+/* 0xd9ba0, 106 bytes. Mouse-style call 0x33 (entry value ORed with 0x70); results through four pointers. */
+uint32_t query_device_d9ba0(uint32_t code, uint32_t arg, ef_addr32 out_a, ef_addr32 out_b, ef_addr32 stack_out_c, ef_addr32 stack_out_d)
+{
+    EF_U32(0x00420edcu) = code | 0x70u;
+    EF_U32(0x00420ed0u) = (arg << 8) | 1u;
+    guest_fn_8b8(0x33, 0x00420ec0u);
+    EF_U32(out_a) = EF_U32(0x00420ed0u) & 0xffffu;
+    EF_U32(out_b) = EF_U32(0x00420ed8u) & 0xffffu;
+    EF_U32(stack_out_c) = EF_U32(0x00420ed4u) & 0xffffu;
+    EF_U32(stack_out_d) = EF_U32(0x00420edcu) & 0xffu;
+    return (uint32_t)((int32_t)(EF_U32(0x00420edcu) & 0xffffu) >> 8);
+}
+
+/* 0xe0b88, 65 bytes. Open the device selected by value and report success. */
+uint32_t open_device_e0b88(ef_addr32 value)
+{
+    guest_fn_e10e0();
+    guest_fn_e10a0(value);
+    guest_fn_e10a0(0x001905f4u);
+    g_serial_command_pending = 1;
+    g_serial_command_text = value;
+    guest_fn_e1110(0x1e);
+    return (guest_fn_e0b10(0x001905f8u) & 0xffu) != 0;
+}
+
+/* 0x106e2c, 19 bytes. Run 106d00 on the object, then 106dc4 on it with the second argument. */
+void run_pair_106e2c(uint32_t object, uint32_t u1, uint32_t second)
+{
+    (void)u1;
+    guest_fn_106d00_x(object);
+    guest_fn_106dc4_x(object, second);
+}
+
+/* 0x10703c, 33 bytes. Release the object stored at *slot. */
+void release_object_10703c(ef_addr32 slot)
+{
+    uint32_t object = EF_U32(slot);
+    if (object != 0) {
+        close_serial_driver_118290(object);
+        guest_fn_fa9d2(EF_U32(slot));
+        EF_U32(slot) = 0;
+    }
+}
+
+/* 0x107060, 15 bytes. 0x118428(*EAX, 0x53). */
+void send_command_107060(ef_addr32 slot)
+{
+    guest_fn_118428(EF_U32(slot), 0x53u);
+}

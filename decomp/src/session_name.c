@@ -43,3 +43,32 @@ void set_session_text_7c4fc(ef_addr32 name, uint32_t target)
     }
     guest_fn_e1e6c_3(target, copy, 0);
 }
+
+/* 0x6b50, 163 bytes. Copy the pending name into a fresh string slot according to the mode. */
+void copy_pending_name_6b50(void)
+{
+    uint8_t mode = g_frontend_connection_mode;
+    int32_t length;
+
+    g_mission_message_text = 0;
+    if (mode < 1)
+        return;
+    if (mode <= 2) {
+        if (guest_string_length(0x001971b4u) == 0)
+            return;
+        length = (int16_t)guest_callptr_eax_ret_x(g_resource_size_hook, 0x001971b4u);
+        if ((int16_t)length == 0)
+            return;
+        g_mission_message_text = lookup_id_b3f58((int16_t)take_pool_block_b3db0((uint32_t)(length + 1)));
+        guest_callptr_eaxedx_x(g_resource_load_hook, 0x001971b4u, g_mission_message_text);
+    } else if (mode == 3) {
+        length = (int16_t)guest_fn_b3b90(0x00180380u);
+        if ((int16_t)length == 0)
+            return;
+        g_mission_message_text = lookup_id_b3f58((int16_t)take_pool_block_b3db0((uint32_t)(length + 1)));
+        guest_fn_b3c04(0x00180380u, g_mission_message_text);
+    } else {
+        return;
+    }
+    EF_U8(g_mission_message_text + (uint32_t)length) = 0;
+}

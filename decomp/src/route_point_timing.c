@@ -231,3 +231,33 @@ int32_t find_free_slot_run_b58a8(ef_addr32 obj, int16_t start, int16_t need)
         return (int32_t)EF_S16(obj + 0x48u) - 1;
     return result;
 }
+
+/* 0xb4e74, 79 bytes. Fill the 9-byte entry idx of the table at +0x4a of an object. */
+void set_table_entry_b4e74(int16_t index, uint8_t byte_b, uint8_t byte_a, uint16_t word_b, uint32_t stack_word_a, ef_addr32 stack_object)
+{
+    uint32_t entry = (uint32_t)((int32_t)index * 9);
+
+    EF_U8(EF_U32(stack_object + 0x4au) + entry + 3u) = byte_a;
+    EF_U8(EF_U32(stack_object + 0x4au) + entry + 4u) = byte_b;
+    EF_U16(EF_U32(stack_object + 0x4au) + entry + 5u) = (uint16_t)stack_word_a;
+    EF_U16(EF_U32(stack_object + 0x4au) + entry + 7u) = word_b;
+}
+
+/* 0xb55a4, 34 bytes. Random number modulo the signed high word at +0x2 of the record. */
+int32_t random_modulo_b55a4(ef_addr32 record)
+{
+    int32_t divisor = (int32_t)EF_U32(record + 2u) >> 16;
+    uint32_t value = step_generator_a45b3() & 0xffffu;
+
+    /* A zero divisor faults in the original (divide error). */
+    return (int32_t)value % divisor;
+}
+
+/* 0xb56d0, 57 bytes. Frame index scaled by the per-row count: (column * 60 + row) / divisor. */
+int32_t frame_index_b56d0(int16_t column, int16_t row, ef_addr32 object)
+{
+    int16_t divisor = (int16_t)guest_fn_b549c((int16_t)EF_U16(object + 0x48u));
+    int16_t offset = (int16_t)(column - g_campaign_hour);
+
+    return ((int32_t)offset * 60 + (int32_t)row) / (int32_t)divisor;
+}

@@ -119,3 +119,64 @@ void build_path_from_record_ea17c(ef_addr32 buffer, ef_addr32 record, ef_addr32 
     guest_fn_9ca57(buffer, extra);
     guest_fn_9ca57(buffer, EF_U32(record + 8u));
 }
+
+/* 0x9c9c0, 86 bytes. Build a search path: default directory + separator + name. */
+void build_path_9c9c0(ef_addr32 buffer, ef_addr32 name)
+{
+    ef_addr32 directory;
+
+    EF_U8(buffer) = 0;
+    if (g_temporary_directory == 0)
+        g_temporary_directory = guest_fn_9c858(0x0018b154u);
+    directory = g_temporary_directory;
+    if (directory != 0) {
+        copy_string_9d749(buffer, directory);
+        guest_fn_9ca57(buffer, 0x0018b158u);
+    }
+    guest_fn_9ca57(buffer, name);
+    guest_fn_eb478(buffer);
+}
+
+/* 0x9dc88,110 bytes. Lower-case at most eight base-name characters and
+ * build the path. EBX is an output: caller 9de22 retains its high word
+ * while replacing BH/BL in the size calculation, later narrowed to BX. */
+uint32_t append_base_name_9dc88(ef_addr32 scratch, ef_addr32 path, ef_addr32 name)
+{
+    int16_t i = 0;
+    uint32_t returned_bx = name;
+
+    for (;;) {
+        uint8_t c = EF_U8(name + (uint32_t)(int32_t)i);
+
+        if (c == 0)
+            break;
+        returned_bx = c;
+        if (c == 0x2e || (int32_t)i == 8)
+            break;
+        if (c >= 0x41 && c <= 0x5a)
+            c = (uint8_t)(c + 0x20);
+        returned_bx = (uint32_t)(int32_t)i;
+        i++;
+        EF_U8(scratch + returned_bx) = c;
+    }
+    EF_U8(scratch + (uint32_t)(int32_t)i) = 0;
+    copy_string_9d749(path, 0x0041719au);
+    guest_fn_9ca57(path, scratch);
+    guest_fn_9ca57(path, 0x0018b2a0u);
+    return returned_bx;
+}
+
+/* 0xeabe8, 93 bytes. Build the data file path from the default path, a name and a suffix. */
+void build_data_path_eabe8(ef_addr32 name)
+{
+    build_default_path_9c980(0x004644f0u);
+    guest_fn_9ca57(0x004644f0u, 0x0019157cu);
+    guest_fn_9ca57(0x004644f0u, name);
+    guest_fn_9ca57(0x004644f0u, 0x00191584u);
+#ifdef EF_DECOMP_NATIVE
+    if (!guest_callptr_eax_ret_x(g_resource_size_hook, 0x004644f0u))
+#else
+    if (guest_callptr_eax_ret_x(g_resource_size_hook, 0x004644f0u) == 0)
+#endif
+        guest_report_parser_enum_error(0x0019158cu, 0x004644f0u, 0);
+}

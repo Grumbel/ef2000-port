@@ -455,3 +455,33 @@ int32_t sscanf_core_df248(uint32_t string, uint32_t format, uint32_t arguments)
     input.reserved[2] = 0u;
     return scanf_core_1084d3(ef_guest_address(&input), format, arguments);
 }
+
+/* 0x1089d4, 67 bytes. Build a 256-bit set at EDX from the bytes of the string at EAX up to ']'. */
+ef_addr32 build_char_set(ef_addr32 text, ef_addr32 set)
+{
+    uint32_t c;
+    guest_fn_b3fb0(set, 0, 0x20);
+    c = EF_U8(text);
+    ++text;
+    if (c == 0)
+        return text;
+    do { /* a leading ']' belongs to the set */
+        EF_U8(set + (c >> 3)) |= EF_U8(0x00195c58u + (c & 7u));
+        c = EF_U8(text);
+        if (c == 0)
+            return text;
+        ++text;
+    } while (c != 0x5du);
+    return text;
+}
+
+/* 0x108fd3, 39 bytes. Hex digit value of a character, or 0x10. */
+int32_t hex_digit_value(int32_t c)
+{
+    if (c >= 0x30 && c <= 0x39)
+        return c - 0x30;
+    c = to_lower_ascii(c);
+    if (c >= 0x61 && c <= 0x66)
+        return c - 0x57;
+    return 0x10;
+}

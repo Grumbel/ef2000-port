@@ -83,3 +83,34 @@ void clump_load(ef_addr32 descriptor)
     guest_fn_dedde_x(clump->index, (uint32_t)clump->count, sizeof(*entries), 0x000ea1e8u);
     guest_release_block(list);
 }
+
+/* 0xea1a0, 70 bytes. Read a header into an object and take its chunk size when tagged 'RA'. */
+void read_chunk_header_ea1a0(ef_addr32 object, uint32_t source)
+{
+    int16_t tag;
+
+#ifdef EF_DECOMP_NATIVE
+    native_clump_read(source, EF_U32(object + 8u), EF_U32(object + 4u));
+#else
+    guest_fn_9cc28(source, EF_U32(object + 8u));
+#endif
+    tag = (int16_t)EF_U16(EF_U32(object + 8u));
+    if (tag == 0x524a)
+        guest_fatal_arg(0x00191500u, source);
+    if (tag == 0x4152)
+        EF_U32(object + 4u) = EF_U32(EF_U32(object + 8u) + 4u);
+}
+
+/* 0xea420, 70 bytes. Decode the current chunk either with the 'RA' decoder or a plain copy. */
+void decode_chunk_ea420(uint32_t destination)
+{
+    ef_addr32 table = EF_U32(0x004644d0u);
+    ef_addr32 data = EF_U32(table + 8u);
+
+    if ((int16_t)EF_U16(data) == 0x4152) {
+        if (((uint8_t)unpack_ra_10da50(data, destination) & 0xffu) == 0)
+            ui_report_missing_record(0x0019152cu);
+        return;
+    }
+    guest_fn_dc832(destination, data, EF_U32(table + 4u));
+}

@@ -306,3 +306,26 @@ void free_list_node_28a34(void)
     g_chain_free_list = node;
     EF_U32(node + 0xau) = old_free;
 }
+
+/* 0x1e3c4, 176 bytes. Re-roll the strength of every entry whose spot is occupied, per list node. */
+void reroll_list_entries_1e3c4(void)
+{
+    ef_addr32 node = g_campaign_targets.head;
+
+    while (node != 0) {
+        int16_t cell = (int16_t)read_plane_cell(0, (int32_t)EF_U32(node + 0x16u), (int32_t)EF_U32(node + 0x1au));
+        ef_addr32 entry;
+        int32_t i;
+
+        if ((uint32_t)open_entry_cd150(cell) == 0)
+            guest_report_parser_enum_error(0x00181a44u, EF_U32(node + 0x16u), EF_U32(node + 0x1au));
+        entry = EF_U32(node + 0x2cu);
+        for (i = 0; i < ((int32_t)EF_U32(node + 0x28u) >> 16); i++) {
+            if (point_in_entry_boxes_1e214(cell, (int32_t)EF_U32(entry + 5u) >> 16,
+                               (int32_t)EF_U32(entry + 9u) >> 16, (int32_t)EF_U32(entry + 7u) >> 16) != 0)
+                EF_U8(entry + 5u) = (uint8_t)(100 - (int16_t)cursor_table_word());
+            entry += 0x15u;
+        }
+        node = EF_U32(node + 4u);
+    }
+}

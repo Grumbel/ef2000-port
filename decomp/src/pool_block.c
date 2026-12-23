@@ -85,3 +85,33 @@ void release_stack_pool_b3f0c(void)
         g_state_pool_base = 0;
     }
 }
+
+/* 0xb3d60, 6 bytes. */
+uint32_t get_global_b3d60(void)
+{
+    return g_stack_pool_remaining;
+}
+
+/* 0xb3f48, 6 bytes. */
+uint32_t get_global_b3f48(void)
+{
+    return g_menu_pool_base;
+}
+
+/* 0xb3f50, 6 bytes. */
+uint32_t get_global_b3f50(void)
+{
+    return g_state_pool_base;
+}
+
+/* 0xb3f58, 74 bytes. Look up a 1-based id in the table at [0x41f370] or abort. */
+uint32_t lookup_id_b3f58(int16_t id)
+{
+    uint32_t index = ((uint32_t)(int32_t)id - 1u) & 0xffffu;
+
+    index -= EF_U32(0x00146e2cu);
+    if (index < g_stack_pool_handle_count)
+        return EF_U32(g_stack_pool_handle_table + index * 4u);
+    guest_report_parser_enum_error(0x0018e814u, (uint32_t)(int32_t)id, EF_U32(0x00146e08u));
+    return 0;
+}

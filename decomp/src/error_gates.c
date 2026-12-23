@@ -26,3 +26,14 @@ void check_error_flag_eb35c(void)
     if (g_stored_error_pending != 0u)
         guest_callptr1_x(g_gui_error_hook, 0x00160796u);
 }
+
+/* 0xeb448, 48 bytes. */
+void enter_handler_eb448(uint32_t value)
+{
+    EF_U8(0x0017d404u)++;
+    if (EF_U8(0x0017d404u) == 1u) {
+        EF_U32(0x00160a24u) = value;
+        if (EF_U32(0x0040d0b0u) != 0x20u)
+            guest_fn_eb25a(0xffffffffu);
+    }
+}

@@ -227,3 +227,22 @@ uint32_t load_campaign_variables_1001c(uint32_t *target_count, ef_addr32 areas,
         guest_callptr1_x(g_gui_error_hook, ERR_PERFORMANCE_LIMIT);
     return 1;
 }
+
+/* 0xffb4, 103 bytes. Find the node whose name matches; abort unless exactly one matches. */
+ef_addr32 find_unique_node_ffb4(ef_addr32 name, ef_addr32 head)
+{
+    ef_addr32 node;
+    int16_t matches = 0;
+
+    for (node = EF_U32(head); node != 0; node = EF_U32(node + 4u)) {
+        if ((uint32_t)guest_strcmp(name, EF_U32(node + 0xcu)) == 0)
+            matches++;
+    }
+    if (matches != 1)
+        guest_report_parser_enum_error(0x00181220u, name, (uint32_t)(int32_t)matches);
+    for (node = EF_U32(head); node != 0; node = EF_U32(node + 4u)) {
+        if ((uint32_t)guest_strcmp(name, EF_U32(node + 0xcu)) == 0)
+            return node;
+    }
+    return 0;
+}

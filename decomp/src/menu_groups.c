@@ -1,0 +1,64 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
+
+/* The groups of menus and their current node. */
+
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
+
+/* 0xa992c, 97 bytes. Rotate the saved list state into place; returns the global at 0x146e18. */
+uint32_t restore_list_state_a992c(void)
+{
+    EF_U16(0x004194bcu) = g_parser_group_count;
+    EF_U32(0x004191d8u) = g_parser_group_head;
+    EF_U32(0x004191e4u) = g_current_menu_strip;
+    EF_U32(0x004191f0u) = g_script_current_instruction;
+    g_parser_group_count = EF_U16(0x004194beu);
+    g_parser_group_head = EF_U32(0x004191f4u);
+    g_current_menu_strip = EF_U32(0x004191e0u);
+    g_script_current_instruction = EF_U32(0x004191e8u);
+    g_script_current_instruction = EF_U32(EF_U32(0x004191e8u) + 5u);
+    return get_global_b3f48();
+}
+
+/* 0xa9d0c, 60 bytes. Select the list node at position count (1-based) and return its payload. */
+uint32_t select_list_node_a9d0c(void)
+{
+    uint16_t count = g_parser_group_count;
+    ef_addr32 node = g_parser_group_head;
+    int16_t i = 1;
+
+    while ((int32_t)i < (int32_t)count) {
+        i++;
+        node = EF_U32(node);
+    }
+    g_current_menu_strip = node;
+    g_parser_group_count = count;
+    return EF_U32(node + 8u);
+}
+
+/* 0xaafe8, 120 bytes. Find a node in the nested group lists; report its index and group index. */
+uint32_t find_node_position_aafe8(ef_addr32 out_index, ef_addr32 out_group, ef_addr32 target)
+{
+    ef_addr32 group = g_parser_group_head;
+    int16_t group_index = 0;
+
+    while ((int32_t)group_index < (int32_t)g_parser_group_count) {
+        ef_addr32 node = EF_U32(group + 8u);
+        int16_t i = 0;
+
+        while ((int32_t)i < (int32_t)EF_U16(group + 0xcu)) {
+            if (target == node) {
+                EF_U16(out_index) = (uint16_t)i;
+                EF_U16(out_group) = (uint16_t)group_index;
+                return 1;
+            }
+            i++;
+            node = EF_U32(node + 1u);
+        }
+        group_index++;
+        group = EF_U32(group);
+    }
+    return 0;
+}

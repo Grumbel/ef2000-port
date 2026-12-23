@@ -189,3 +189,12 @@ void tidy_chain_a7204(ef_addr32 object)
         node = EF_U32(node + 0x21u);
     }
 }
+
+/* 0xa63c0, 60 bytes. Update a widget's position words from the colour nibble. */
+void update_widget_metrics_a63c0(ef_addr32 widget)
+{
+    uint8_t nibble = (uint8_t)(EF_U8(widget + 0x8bu) >> 4);
+
+    EF_U16(widget + 0x2fu) = (uint16_t)(text_width_e284c(EF_U32(widget + 0x27u), nibble) + 8u);
+    EF_U16(widget + 0x31u) = (uint16_t)read_table_e192c((uint8_t)(EF_U8(widget + 0x8bu) >> 4));
+}

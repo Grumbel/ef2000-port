@@ -200,3 +200,25 @@ next:
     }
     return g_dirty_rect_added;
 }
+
+/* 0xe5830, 62 bytes. Return AL from window clipping; sole caller
+ * a6d49 branches on 0/1/2 to save, skip or restore dirty rectangles. */
+uint8_t refresh_slot_e5830(ef_addr32 object)
+{
+    uint8_t flag = g_gui_direct_draw != 2u;
+
+    place_window_element_e59cc(EF_U32(0x0041edfcu + (uint32_t)EF_U8(object + 0x50u) * 4u), object);
+    return clip_against_windows_e52a4(EF_U8(object + 0x50u), flag);
+}
+
+/* 0xe5960, 58 bytes. Compute the rectangle of a record into 0x41ec08..0x41ec0e. */
+void compute_rect_e5960(ef_addr32 record)
+{
+    uint16_t x = (uint16_t)(EF_U16(record + 0x41u) + EF_U16(record + 0x71u));
+    uint32_t y = EF_U16(record + 0x43u) + (uint32_t)EF_U16(record + 0x73u);
+
+    g_element_clip_x = x;
+    g_element_clip_y = (uint16_t)y;
+    g_element_clip_w = EF_U16(record + 0x75u);
+    g_element_clip_h = EF_U16(record + 0x77u);
+}

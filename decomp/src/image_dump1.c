@@ -184,3 +184,49 @@ void log_palette_d1894(ef_addr32 source, int16_t mode)
         log_value_d175c((uint32_t)(int32_t)(int16_t)b);
     }
 }
+
+/* 0xd16d0, 41 bytes. Write to the log file and abort if the count is short. */
+void write_log_d16d0(uint32_t buffer, uint32_t count)
+{
+    if (guest_fn_a7a1c_ret(g_picture_file_handle, count, buffer) != count)
+        ui_report_missing_record(0x0018f6a4u);
+}
+
+/* 0xd170c, 80 bytes. Reverse the byte order of a dword and pass it to d16fc. */
+void write_log_dword_swapped_d170c(uint32_t value)
+{
+    uint32_t swapped = (value >> 24) | ((value >> 8) & 0xff00u) | ((value << 8) & 0xff0000u) | (value << 24);
+
+    call_d16d0_d16fc((uint32_t)(uintptr_t)&swapped);
+}
+
+/* 0xd1774, 72 bytes. Open the log file and write its header. */
+void open_log_d1774(ef_addr32 name)
+{
+    g_picture_file_handle = (uint32_t)open_slot_a7948(name);
+    if (g_picture_file_handle == 0xffffffffu)
+        guest_fatal_arg(0x0018f6c0u, name);
+    call_d16d0_d16fc(0x0018f6d4u);
+    write_log_dword_swapped_d170c(0x10370u);
+    call_d16d0_d16fc(0x0018f6dcu);
+}
+
+/* 0xd17d0, 144 bytes. Emit the fixed command sequence of the 0x18f6e4 display list. */
+void emit_display_list_d17d0(void)
+{
+    call_d16d0_d16fc(0x0018f6e4u);
+    write_log_dword_swapped_d170c(0x14);
+    write_log_word_swapped_d1860(EF_S16(0x0015b744u));
+    write_log_word_swapped_d1860(EF_S16(0x0015b748u));
+    write_log_word_swapped_d1860(0);
+    write_log_word_swapped_d1860(0);
+    log_value_d175c(8);
+    log_value_d175c(0);
+    log_value_d175c(1);
+    log_value_d175c(0);
+    write_log_word_swapped_d1860(0);
+    log_value_d175c(5);
+    log_value_d175c(6);
+    write_log_word_swapped_d1860(EF_S16(0x0015b744u));
+    write_log_word_swapped_d1860(EF_S16(0x0015b748u));
+}

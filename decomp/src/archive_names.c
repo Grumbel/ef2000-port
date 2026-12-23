@@ -100,3 +100,49 @@ uint32_t name_hash_ebfd0(ef_addr32 text)
     return (((uint32_t)len & 0xfu) << 28) | (((uint32_t)sum1 & 0xfu) << 24) | ((uint32_t)sum2 << 16)
          | ((uint32_t)mix << 8) | (uint32_t)bits;
 }
+
+/* 0xeb4dc, 65 bytes. Binary search 12-byte entries sorted by their first signed dword. */
+ef_addr32 bsearch_entries_eb4dc(ef_addr32 key_ptr, ef_addr32 table, int32_t count)
+{
+    int32_t key = EF_S32(key_ptr);
+    int32_t low = 0;
+    int32_t high = count - 1;
+
+    while (low <= high) {
+        int32_t mid = (low + high) >> 1;
+        ef_addr32 entry = table + (uint32_t)(mid * 12);
+        int32_t value = EF_S32(entry);
+
+        if (value == key)
+            return entry;
+        if (value > key) {
+            if (mid == 0)
+                return 0;
+            high = mid - 1;
+        } else {
+            low = mid + 1;
+        }
+    }
+    return 0;
+}
+
+/* 0xeb9f8, 84 bytes. */
+uint32_t resolve_entry_eb9f8(uint32_t key, ef_addr32 object)
+{
+    ef_addr32 entry;
+    uint32_t result;
+    int32_t kind;
+    if (object == 0)
+        return 0;
+    entry = lookup_name_entry_eb520(key, object);
+    if (entry == 0)
+        return 0;
+    result = EF_U32(entry + 8u);
+    guest_fn_eb698(EF_U32(entry + 4u), object);
+    kind = EF_S32(object + 0x146u) >> 16;
+    if (kind == 0x524a)
+        return EF_U32(object + 0x14cu) + 0x10u;
+    if (kind == 0x4152)
+        return EF_U32(object + 0x14cu);
+    return result;
+}

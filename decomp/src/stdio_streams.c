@@ -6,6 +6,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include <stdarg.h>
 
 /* 0xbc287, 200 bytes. fopen core: open the file NAME with the mode string MODE into the stream record FILE (ECX; flags dword +0xc, handle +0x10, buffer fields +4/+8/+0x14), SHARE (EBX) being passed on to the low-level open (0xfa4a9). The first mode character selects read (open flags from the write bit, no creation) or write/append (flags 0x21/0x22 plus 0x10 for append, 0x40 otherwise, permissions 0x180); the text/binary bit 0x40 of the stream flags adds 0x200 or 0x100. On failure (handle -1) release the record and return 0; for append seek to the end (0xf2183). Updates the stream flags (0xfa7d2) and returns FILE. */
 uint32_t fopen_core_bc287(ef_addr32 name, ef_addr32 mode, uint32_t share, ef_addr32 file)
@@ -209,4 +210,299 @@ int32_t stream_fgetc_10f107(ef_addr32 stream)
         }
     }
     return ch;
+}
+
+/* The three variadic wrappers require the Watcom stack va_list. */
+#ifndef EF_DECOMP_NATIVE
+/* 0xbc400, 33 bytes. fprintf (cdecl, variadic). */
+int32_t stream_printf_bc400(ef_addr32 stream, ef_addr32 fmt, ...)
+{
+    va_list ap;
+    uint32_t arg_cursor;
+    int32_t result;
+
+    va_start(ap, fmt);
+    arg_cursor = (uint32_t)(uintptr_t)&ap[0];
+    result = stream_vprintf_fa815(stream, fmt, (uint32_t)(uintptr_t)&arg_cursor);
+    va_end(ap);
+    return result;
+}
+
+/* 0xcd12e, 34 bytes. printf to the standard output stream at 0x16043e (cdecl, variadic). */
+int32_t stdout_printf_cd12e(ef_addr32 fmt, ...)
+{
+    va_list ap;
+    uint32_t arg_cursor;
+    int32_t result;
+
+    va_start(ap, fmt);
+    arg_cursor = (uint32_t)(uintptr_t)&ap[0];
+    result = stream_vprintf_fa815(0x0016043eu, fmt, (uint32_t)(uintptr_t)&arg_cursor);
+    va_end(ap);
+    return result;
+}
+
+/* 0xfa485, 36 bytes. open: forward name, flags and the optional permission argument to 0xfa4a9 with share mode 0 (cdecl, variadic). */
+int32_t open_file_fa485(ef_addr32 name, uint32_t flags, ...)
+{
+    va_list ap;
+    uint32_t mode;
+
+    va_start(ap, flags);
+    mode = *(uint32_t *)ap[0];
+    va_end(ap);
+    return guest_fn_fa4a9_x(name, flags, 0, mode);
+}
+
+#endif
+
+/* 0xfa77b, 57 bytes. Move the node owning object from the list at 0x485f9c to the free list. */
+void release_list_node_fa77b(ef_addr32 object)
+{
+    ef_addr32 link = 0x00485f9cu;
+    ef_addr32 node;
+
+    for (;;) {
+        node = EF_U32(link);
+        if (node == 0)
+            return;
+        if (EF_U32(node + 4u) == object)
+            break;
+        link = node;
+    }
+    EF_U8(object + 0xcu) = (uint8_t)(EF_U8(object + 0xcu) | 3u);
+    EF_U32(link) = EF_U32(node);
+    {
+        uint32_t old = EF_U32(0x004644e0u);
+
+        EF_U32(0x004644e0u) = node;
+        EF_U32(node) = old;
+    }
+}
+
+/* 0xfa815, 133 bytes. vfprintf: format into a stream through 0xed133 with the putc callback at 0xfa804, temporarily making an unbuffered-flagged stream line-buffered, flushing it afterwards; returns the character count or -1 on a stream error. */
+int32_t stream_vprintf_fa815(ef_addr32 stream, ef_addr32 fmt, ef_addr32 args)
+{
+    uint32_t saved = EF_U32(stream + 0xcu) & 0x30u;
+    int32_t count;
+    int32_t unbuffered = 0;
+
+    EF_U8(stream + 0xcu) &= 0xcf;
+    if (EF_U32(stream + 8u) == 0)
+        alloc_stream_buffer_10f071(stream);
+    if ((EF_U8(stream + 0xdu) & 4) != 0) {
+        EF_U8(stream + 0xdu) &= 0xfa;
+        EF_U8(stream + 0xdu) |= 1;
+        unbuffered = 1;
+    }
+    count = (int32_t)format_output_ed133(stream, fmt, args,
+        EF_CODE_ADDRESS(format_stream_putc_fa804, 0x000fa804u));
+    if (unbuffered != 0) {
+        EF_U8(stream + 0xdu) &= 0xfa;
+        EF_U8(stream + 0xdu) |= 4;
+        stream_flush_fa8a0(stream);
+    }
+    if ((EF_U8(stream + 0xcu) & 0x20) != 0)
+        count = -1;
+    EF_U32(stream + 0xcu) |= saved;
+    return count;
+}
+
+/* 0xfa8a0, 191 bytes. fflush: write out a dirty write buffer, or seek back over unread input; resets the buffer position and returns 0 or -1. */
+int32_t stream_flush_fa8a0(ef_addr32 stream)
+{
+    int32_t result = 0;
+
+    if ((EF_U8(stream + 0xdu) & 0x10) != 0) {
+        EF_U8(stream + 0xdu) &= 0xef;
+        if ((EF_U8(stream + 0xcu) & 2) != 0 && EF_U32(stream + 8u) != 0) {
+            int32_t written = (int32_t)guest_fn_110393_x(EF_U32(stream + 0x10u), EF_U32(stream + 8u), EF_U32(stream + 4u));
+            if (written == -1) {
+                EF_U8(stream + 0xcu) |= 0x20;
+                result = written;
+            } else if (written != (int32_t)EF_U32(stream + 4u)) {
+                guest_fn_ebe6d(0xc);
+                EF_U8(stream + 0xcu) |= 0x20;
+                result = -1;
+            }
+        }
+    } else if (EF_U32(stream + 8u) != 0) {
+        EF_U8(stream + 0xcu) &= 0xef;
+        if ((EF_U8(stream + 0xdu) & 0x20) == 0) {
+            int32_t pos = (int32_t)EF_U32(stream + 4u);
+            if (pos != 0)
+                pos = (int32_t)lseek_fa95f(EF_U32(stream + 0x10u), (uint32_t)(-pos), 1u);
+            if (pos == -1) {
+                EF_U8(stream + 0xcu) |= 0x20;
+                result = pos;
+            }
+        }
+    }
+    EF_U32(stream + 4u) = 0;
+    EF_U32(stream) = EF_U32(stream + 8u);
+    return result;
+}
+
+/* 0x10ddfc, 47 bytes. Count list entries (list at dword 0x485f9f) whose flags in +0xc match the mask; flush those with bit 0x10 in +0xd via 0xfa8a0. */
+int32_t count_matching_streams(uint32_t mask)
+{
+    int32_t count = 0;
+    ef_addr32 node = g_open_stream_list;
+    while (node != 0) {
+        ef_addr32 stream = EF_U32(node + 4u);
+        if (EF_U32(stream + 0xcu) & mask) {
+            ++count;
+            if (EF_U8(stream + 0xdu) & 0x10u)
+                guest_fn_fa8a0(stream);
+        }
+        node = EF_U32(node);
+    }
+    return count;
+}
+
+/* 0x10f071, 119 bytes. Allocate the buffer of a stream record. */
+ef_addr32 alloc_stream_buffer_10f071(ef_addr32 stream)
+{
+    uint8_t flags;
+
+    update_flags_fa7d2(stream);
+    if (EF_U32(stream + 0x14u) == 0) {
+        flags = EF_U8(stream + 0xdu);
+        if (flags & 2u)
+            EF_U32(stream + 0x14u) = 0x86;
+        else if (flags & 4u)
+            EF_U32(stream + 0x14u) = 1;
+        else
+            EF_U32(stream + 0x14u) = 0x1000;
+    }
+    EF_U32(stream + 8u) = allocate_heap_fc795(EF_U32(stream + 0x14u));
+    if (EF_U32(stream + 8u) == 0) {
+        EF_U32(stream + 0x14u) = 1;
+        EF_U32(stream + 8u) = stream + 0x18u;
+        EF_U8(stream + 0xdu) = (uint8_t)((EF_U8(stream + 0xdu) & 0xf8u) | 4u);
+    } else {
+        EF_U8(stream + 0xcu) |= 8u;
+    }
+    EF_U32(stream + 4u) = 0;
+    EF_U32(stream) = EF_U32(stream + 8u);
+    return EF_U32(stream + 8u);
+}
+
+/* 0x10f1bf, 171 bytes. Refill a stream buffer (_filbuf): allocate it if missing, flush stdout-style linked streams, then read from the handle (or take a pushed-back console character for an unbuffered console stream); sets EOF (0x10) or error (0x20) flags; returns the byte count in the stream's count field. */
+int32_t stream_refill_10f1bf(ef_addr32 stream)
+{
+    uint32_t flags;
+    int32_t count;
+
+    if (EF_U32(stream + 8u) == 0)
+        alloc_stream_buffer_10f071(stream);
+    if ((EF_U8(stream + 0xdu) & 0x20) != 0 && (EF_U8(stream + 0xdu) & 6) != 0)
+        count_matching_streams(0x2000u);
+    flags = EF_U32(stream + 0xcu);
+    EF_U32(stream) = EF_U32(stream + 8u);
+    EF_U8(stream + 0xcu) &= 0xfb;
+    if ((flags & 0x2400u) == 0x2400u && EF_U32(stream + 0x10u) == 0) {
+        int32_t ch;
+        EF_U32(stream + 4u) = 0;
+        ch = (int32_t)guest_fn_11d63f_x();
+        if (ch != -1) {
+            EF_U8(EF_U32(stream)) = (uint8_t)ch;
+            EF_U32(stream + 4u) = 1;
+        }
+    } else {
+        uint32_t want;
+        if ((EF_U8(stream + 0xdu) & 4) != 0)
+            want = 1;
+        else
+            want = EF_U32(stream + 0x14u);
+        EF_U32(stream + 4u) = guest_fn_10f0e8_x(EF_U32(stream + 0x10u), EF_U32(stream), want);
+    }
+    count = EF_S32(stream + 4u);
+    if (count <= 0) {
+        if (count == 0) {
+            EF_U8(stream + 0xcu) |= 0x10;
+        } else {
+            EF_U32(stream + 4u) = 0;
+            EF_U8(stream + 0xcu) |= 0x20;
+        }
+    }
+    return EF_S32(stream + 4u);
+}
+
+/* 0x10f43b, 164 bytes. fputc: store a character in the stream buffer (expanding newline to CR LF on text streams), flushing when full or line buffered; returns the character or -1. */
+int32_t stream_fputc_10f43b(uint32_t c, ef_addr32 stream)
+{
+    uint32_t mask = 0x400u;
+
+    if ((EF_U8(stream + 0xcu) & 2) == 0) {
+        guest_fn_ebe6d(4);
+        EF_U8(stream + 0xcu) |= 0x20;
+        return -1;
+    }
+    if (EF_U32(stream + 8u) == 0)
+        alloc_stream_buffer_10f071(stream);
+    if (c == 10u) {
+        mask = 0x600u;
+        if ((EF_U8(stream + 0xcu) & 0x40) == 0) {
+            EF_U8(stream + 0xdu) |= 0x10;
+            EF_U8(EF_U32(stream)) = 0x0d;
+            EF_U32(stream) += 1u;
+            EF_U32(stream + 4u) += 1u;
+            if (EF_U32(stream + 4u) == EF_U32(stream + 0x14u)) {
+                if (guest_tail_fa8a0(stream) != 0)
+                    return -1;
+            }
+        }
+    }
+    EF_U8(stream + 0xdu) |= 0x10;
+    EF_U8(EF_U32(stream)) = (uint8_t)c;
+    EF_U32(stream) += 1u;
+    EF_U32(stream + 4u) += 1u;
+    if ((mask & EF_U32(stream + 0xcu)) != 0 || EF_U32(stream + 4u) == EF_U32(stream + 0x14u)) {
+        if (guest_tail_fa8a0(stream) != 0)
+            return -1;
+    }
+    return (int32_t)(c & 0xffu);
+}
+
+/* 0x11580e, 99 bytes. fgets: read at most n-1 characters up to and including a newline into buf from stream; returns buf, or 0 on end of file or error before any character. */
+ef_addr32 stream_fgets_11580e(ef_addr32 buf, int32_t n, ef_addr32 stream)
+{
+    uint32_t saved = EF_U32(stream + 0xcu) & 0x30u;
+    ef_addr32 p = buf;
+    int32_t c = 0; /* ORIGINAL BUG: the original leaves this uninitialised when n <= 1 */
+    int32_t left = n;
+
+    EF_U8(stream + 0xcu) &= 0xcf;
+    for (;;) {
+        left--;
+        if (left <= 0)
+            break;
+        c = stream_fgetc_10f107(stream);
+        if (c == -1)
+            break;
+        EF_U8(p) = (uint8_t)c;
+        p++;
+        if ((uint8_t)c == 0x0a)
+            break;
+    }
+    if (c == -1 && (p == buf || (EF_U8(stream + 0xcu) & 0x20) != 0))
+        buf = 0;
+    else
+        EF_U8(p) = 0;
+    EF_U32(stream + 0xcu) |= saved;
+    return buf;
+}
+
+/* 0x115989, 61 bytes. Size of an open file: remember the position, seek to the end, seek back; -1 when the position query fails. */
+uint32_t file_size_115989(uint32_t handle)
+{
+    uint32_t pos = lseek_fa95f(handle, 0, 1);
+    uint32_t size;
+
+    if (pos == 0xffffffffu)
+        return pos;
+    size = lseek_fa95f(handle, 0, 2);
+    lseek_fa95f(handle, pos, 0);
+    return size;
 }

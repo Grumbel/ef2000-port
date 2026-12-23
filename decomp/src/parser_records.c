@@ -195,3 +195,101 @@ uint32_t fill_random_ef5c(ef_addr32 destination)
     EF_U32(destination + 0xcu) = (uint32_t)read_parser_integer() << 11;
     return 1;
 }
+
+/* 0xf038, 83 bytes. Read a count and that many 17-byte parser records. */
+uint32_t read_record_list_f038(ef_addr32 list)
+{
+    int16_t count;
+    int16_t i = 0;
+
+    read_parser_line();
+    read_parser_token();
+    count = (int16_t)read_parser_integer();
+    EF_U16(list) = (uint16_t)count;
+    EF_U32(list + 2u) = guest_allocate_parser_text((uint32_t)((int32_t)count * 17), 0);
+    if ((int16_t)EF_U16(list) > 0) {
+        do {
+            ef_addr32 entry = EF_U32(list + 2u) + (uint32_t)((int32_t)i * 0x11);
+
+            i++;
+            guest_fn_efe8(entry);
+        } while (i < (int16_t)EF_U16(list));
+    }
+    return 1;
+}
+
+/* 0xf08c, 95 bytes. Read a count and that many 6-byte groups of 17-byte parser records. */
+uint32_t read_group_list_f08c(ef_addr32 list)
+{
+    int16_t count;
+    int16_t i = 0;
+
+    read_parser_line();
+    read_parser_token();
+    read_parser_token();
+    count = (int16_t)read_parser_integer();
+    EF_U16(list + 1u) = (uint16_t)count;
+    EF_U32(list + 3u) = guest_allocate_parser_text((uint32_t)((int32_t)count * 6), 0);
+    if ((int16_t)EF_U16(list + 1u) > 0) {
+        do {
+            ef_addr32 entry = EF_U32(list + 3u) + (uint32_t)((int32_t)i * 6);
+
+            i++;
+            read_record_list_f038(entry);
+        } while (i < (int16_t)EF_U16(list + 1u));
+    }
+    return 1;
+}
+
+/* 0xf198, 199 bytes. Read a 14-byte header and its list of 44-byte records. */
+uint32_t read_header_list_f198(void)
+{
+    ef_addr32 header;
+    int16_t i = 0;
+
+    read_parser_line();
+    read_parser_token();
+    header = guest_allocate_parser_text(0xe, 0);
+    g_current_mission = header;
+    EF_U16(g_current_mission) = (uint16_t)read_parser_integer();
+    EF_U16(g_current_mission + 2u) = (uint16_t)read_parser_integer();
+    EF_U16(g_current_mission + 4u) = (uint16_t)read_parser_integer();
+    EF_U16(g_current_mission + 6u) = (uint16_t)read_parser_integer();
+    header = g_current_mission;
+    EF_U16(header + 8u) = (uint16_t)read_parser_integer();
+    if ((int16_t)EF_U16(header + 4u) > 0) {
+        int32_t count = (int32_t)EF_U32(header + 2u) >> 16;
+
+        EF_U32(g_current_mission + 0xau) = guest_allocate_parser_text((uint32_t)(count * 44), 0);
+    } else {
+        EF_U32(header + 0xau) = 0;
+    }
+    while (i < (int16_t)EF_U16(g_current_mission + 4u)) {
+        ef_addr32 entry = EF_U32(g_current_mission + 0xau) + (uint32_t)((int32_t)i * 0x2c);
+
+        i++;
+        read_record_f13c(entry);
+    }
+    return 1;
+}
+
+/* 0x105a4, 141 bytes. Read four numbers from a parser file into the given words. */
+uint32_t read_four_words_105a4(ef_addr32 first, ef_addr32 second, ef_addr32 third, ef_addr32 fourth,
+                               ef_addr32 stack_name)
+{
+    if (guest_callptr_eax_ret_x(g_resource_size_hook, stack_name) == 0)
+        guest_fatal_arg(0x00181594u, stack_name);
+    g_campaign_variable_handle = guest_fn_9ccb8(stack_name);
+    if (g_campaign_variable_handle == 0xffffffffu)
+        guest_fatal_arg(0x001815c0u, stack_name);
+    initialize_parser_records();
+    guest_fn_e810();
+    guest_fn_e810();
+    guest_fn_e89c();
+    EF_U16(first) = (uint16_t)read_parser_integer();
+    EF_U16(second) = (uint16_t)read_parser_integer();
+    EF_U16(third) = (uint16_t)read_parser_integer();
+    EF_U16(fourth) = (uint16_t)read_parser_integer();
+    guest_fn_9ce84(g_campaign_variable_handle);
+    return 1;
+}

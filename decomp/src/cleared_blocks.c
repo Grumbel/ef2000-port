@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 
 /* 0xe744, 31 bytes. Allocate-and-clear: allocate count bytes via b3db0/b3f58 and zero them. */
 ef_addr32 alloc_cleared_e744(uint32_t count)
@@ -36,5 +37,70 @@ ef_addr32 pool_alloc_zeroed_9850c(uint32_t size)
         guest_callptr1_x(g_gui_error_hook, 0x0018ad24u);
     block = 0x00214580u + g_pool_bytes_free;
     guest_fn_b3fb0(block, 0, size);
+    return block;
+}
+
+/* 0x9d060, 37 bytes. Allocate a block or abort with the requested size. */
+ef_addr32 alloc_or_abort_9d060(uint32_t size)
+{
+    ef_addr32 block = guest_fn_c3f70(size);
+
+    if (block == 0)
+        guest_fatal_arg(0x0018b1b8u, size);
+    return block;
+}
+
+/* 0xab840, 111 bytes. Bump-allocate a zeroed block from the arena; 0 when it does not fit. */
+uint32_t alloc_zeroed_ab840(uint32_t size)
+{
+    uint32_t top = g_ui_pool_cursor;
+    uint32_t base;
+
+    if (size == 0) {
+        base = top;
+    } else if (top + size > g_ui_pool_end) {
+        base = 0;
+    } else {
+        guest_fn_b3fb0(top, 0, size);
+        top = g_ui_pool_cursor + size;
+        if (top - g_ui_pool_base > EF_U32(0x00137278u))
+            EF_U32(0x00137278u) = top - g_ui_pool_base;
+        base = top - size;
+    }
+    g_ui_pool_cursor = top;
+    return base;
+}
+
+/* 0xcc744, 34 bytes. Allocate a block for a non-null request, aborting on failure. */
+uint32_t alloc_checked_cc744(uint32_t size)
+{
+    uint32_t block;
+
+    if (size == 0)
+        return size;
+    block = tail_jump_c3f78(size);
+    if (block == 0)
+        ui_report_missing_record(0x0018f41cu);
+    return block;
+}
+
+/* 0xea100, 46 bytes. Allocate and zero a block, aborting on failure. */
+uint32_t alloc_zeroed_checked_ea100(uint32_t size)
+{
+    uint32_t block = guest_fn_c3f70(size);
+
+    if (block == 0)
+        guest_fatal_arg(0x001914dcu, size);
+    guest_fn_b3fb0(block, 0, size);
+    return block;
+}
+
+/* 0xeb4a0, 30 bytes. Allocate a block or abort. */
+uint32_t alloc_block_checked_eb4a0(uint32_t size)
+{
+    uint32_t block = guest_fn_c3f70(size);
+
+    if (block == 0)
+        ui_report_missing_record(0x001915e4u);
     return block;
 }

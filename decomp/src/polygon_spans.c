@@ -247,3 +247,12 @@ void pulse_delay_101688(int32_t n)
         } while (n > 0);
     }
 }
+
+/* 0xfddf0, 46 bytes. Store the lower and upper bound of a range as 16.16 values and notify. */
+void store_range_fddf0(ef_addr32 center, uint32_t radius)
+{
+    g_polygon_left_x = (EF_U32(center) - radius) << 16;
+    g_polygon_right_x = (radius + EF_U32(center)) << 16;
+    guest_callptr0_x(EF_U32(0x0017cf90u));
+    g_texture_span_y = (uint16_t)((uint16_t)g_texture_span_y + 1u);
+}

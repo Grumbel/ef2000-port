@@ -130,3 +130,14 @@ void select_handlers_982a0(void)
         EF_U32(0x0012dd08u) = 0xde57cu;
     }
 }
+
+/* 0x980e8, 76 bytes. Reset a 13-byte slot when the sound path is on; abort on a bad slot. */
+void reset_sound_slot_980e8(uint8_t slot)
+{
+    if (g_ui_status_flag_c != 0) {
+        if (slot < 4)
+            release_block_d5ec0(g_sound_slot_records + (uint32_t)slot * 13u);
+        if (slot > 4)
+            guest_fatal_arg(0x0018ad0cu, slot);
+    }
+}

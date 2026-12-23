@@ -2962,7 +2962,7 @@ addr	size	type	name	evidence	notes
 0x00429228	4	uint32_t	g_resource_strings	0xe3ad0, 0xe3868, 0xe378c	Pointer table of the shape file's strings
 0x00433ea0	4	uint32_t	g_dirty_rect_index	0xe52a4, 0xe51c4	Entry of the dirty-rectangle list being written
 0x00433eae	1	uint8_t	g_dirty_rect_added	0xe52a4, 0xe51c4	Set when a rectangle passed the bounds
-0x00485f9c	4	uint32_t	g_open_stream_list	0xbc421, 0xfa6d3, runtime_helpers.c count_matching_streams	List of open C streams
+0x00485f9c	4	uint32_t	g_open_stream_list	0xbc421, 0xfa6d3, stdio_streams.c count_matching_streams	List of open C streams
 0x00485fb0	4	int32_t	g_arc_depth	0xfe380, 0xfe49c	Subdivision depth left while an arc is drawn
 0x004dd634	4	uint32_t	g_ail_trace_mode	0x101c54, 0x101ba8	1 writes a formatted line for each AIL call
 0x0015ffda	36	int32_t[9]	g_view_rotation_q15	0x69680, 0x83424, 0xe7f60	Rotation of the viewer in Q15, three rows of three; built from the double matrix at 0x1590c0
