@@ -62,3 +62,43 @@ uint32_t find_node_position_aafe8(ef_addr32 out_index, ef_addr32 out_group, ef_a
     }
     return 0;
 }
+
+/* 0xa9490, 82 bytes. Step a list cursor n rows forward and latch the result. */
+void step_list_cursor_a9490(ef_addr32 list, int16_t n)
+{
+    ef_addr32 node = EF_U32(list);
+    int16_t count;
+    int16_t i;
+
+    if (g_parser_state_1371ff != 0)
+        EF_U16(list + 0x12u) = (uint16_t)(n + 1);
+    count = (int16_t)(n * (int16_t)EF_U16(list + 6u));
+    if (count > 0) {
+        i = 0;
+        do {
+            i++;
+            node = EF_U32(node + 1u);
+        } while (i < count);
+    }
+    g_script_pending_branch = node;
+    if (EF_U8(list + 0xcu) != 0) {
+        g_script_branch_target = EF_U32(g_script_current_instruction + 1u);
+        g_script_branch_countdown = 2;
+    }
+}
+
+/* 0xaa2f8, 85 bytes. Return 1 when the row (+0xb) or column (+0xc) bytes of a record fall outside the list limits, else 0. */
+uint32_t position_out_of_range_aa2f8(ef_addr32 rec)
+{
+    uint32_t row = EF_U8(rec + 0xbu);
+    uint32_t col = EF_U8(rec + 0xcu);
+    uint32_t node = g_parser_group_head;
+    uint32_t i;
+    if (row >= g_parser_group_count)
+        return 1u;
+    for (i = 0; i < row; i++)
+        node = EF_U32(node);
+    if (col >= EF_U16(node + 0xcu))
+        return 1u;
+    return 0u;
+}

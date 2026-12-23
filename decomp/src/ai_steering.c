@@ -367,3 +367,21 @@ void fly_to_waypoint_6e59c(void)
 		steer_ai_aircraft_6ebe0(3.0, 1.3, 0.0, 0.0, 1000.0);
 	}
 }
+
+/* 0x6e390, 77 bytes. Apply the standard step when the request is accepted. */
+uint8_t apply_step_6e390(uint8_t a, uint8_t b)
+{
+    double k;
+
+    if (guest_fn_6e320_w(a, b) == 0)
+        return 0;
+    k = (EF_U8(g_current_object + 0x16cu) == 0xf) ? 0.05 : 0.2;
+    steer_formation_6e3e0(0.2, k);
+    return 1;
+}
+
+/* 0x6ebbc, 36 bytes. Store the wrapped difference of two angles scaled by a constant. */
+void store_scaled_angle_difference_6ebbc(void)
+{
+    EF_F64(0x001f6f60u) = wrap_angle_b42f0(g_ai_heading_target - g_ai_heading) * 0.5;
+}

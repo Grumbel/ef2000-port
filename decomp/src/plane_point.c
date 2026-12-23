@@ -1,10 +1,11 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-#include "ef_abi.h"
-#include "ef_mem.h"
+/* Projecting a point of a vertical plane onto the screen. */
 
-/* Leaf helpers from the unknown-function tranche (Stream B, tranche 1). */
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
 
 /* Operands of 0xdc5a9. The original patches them into the instructions:
  * 0xdc519 the rotation terms, 0xdc34e the shifts for the video mode and

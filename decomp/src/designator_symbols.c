@@ -417,3 +417,29 @@ void reset_unit_view_846c8(ef_addr32 unit)
     g_ui_component_latch = 0;
     g_ui_composite_offset_y = (uint16_t)(0x64u << shift);
 }
+
+/* 0x83b50, 73 bytes. Advance the page counter by 3 or 1 depending on a flag bit. */
+void advance_page_counter_83b50(void)
+{
+    uint8_t before = g_view_scale_shift;
+    uint16_t step = ((EF_U16(0x001fcbe2u) & 1) == 1) ? 3 : 1;
+
+    g_saved_view_scale_shift = before;
+    EF_U16(0x001fcbe0u) = step;
+    g_view_scale_shift = (uint8_t)(before + step);
+    set_view_shift_dc334(step, step);
+}
+
+/* 0x84678, 79 bytes. Advance the page counter, run the transition selected by bits 3..5 of the word at 0x1fcbe2 (1..4), then call the handler indexed by the word at 0x12b4a6 in the table at 0x12b4a8. */
+void run_state_handler_84678(void)
+{
+    advance_page_counter_83b50();
+    switch ((EF_U16(0x001fcbe2u) >> 3) & 7u) {
+    case 1: reset_pending_mode_844e4(); break;
+    case 2: initialize_ui_component(); break;
+    case 3: set_pending_mode_two(); break;
+    case 4: advance_state_8461c(); break;
+    default: break;
+    }
+    guest_callptr0_x(EF_U32(0x0012b4a8u + (uint32_t)g_ui_component_enabled * 4u));
+}

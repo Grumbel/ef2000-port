@@ -271,3 +271,27 @@ void finish_record_range_d710c(ef_addr32 rec)
         set_field_1067cc(rec, 0x40u);
     }
 }
+
+/* 0xd5ec0, 75 bytes. Tear down a loaded block record: trace-call 0x1031a0 with the handle at 0x420a64, release its range (+9 pointer, +5 length - 1), reset the MIDI channels and forget it if it is the current block at 0x420a68. */
+void release_block_d5ec0(ef_addr32 block)
+{
+    if (g_midi_driver_ready == 0u)
+        return;
+    trace_call_1031a0(g_midi_sequence);
+    stack_range_104920(EF_U32(block + 9u), EF_U32(block + 5u) - 1u);
+    midi_reset_channels_d6024();
+    if (block == EF_U32(0x00420a68u))
+        EF_U32(0x00420a68u) = 0u;
+}
+
+/* 0xd605c, 23 bytes. Forward three register values to the AIL trace call 0x103c28 with the global handle at 0x420a6c. */
+void forward_trace_call_d605c(uint32_t a, uint32_t b, uint32_t c)
+{
+    trace_call_103c28(g_midi_driver, 0u, a, b, c);
+}
+
+/* 0xd6f88, 8 bytes. */
+uint32_t read_byte_d6f88(void)
+{
+    return g_sfx_driver_ready;
+}

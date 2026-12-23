@@ -55,7 +55,7 @@ void adjust_route_view_4dcd8(ef_addr32 widget); /* 0x4dcd8 */
 void update_route_summary_4ec70(void); /* 0x4ec70 */
 void mpToggleIcons(void); /* 0x4eec0, route_summary.c */
 void route_fuel_4f0d4(void); /* 0x4f0d4, route_summary.c */
-void open_hiscores_a870(ef_addr32 map); /* 0xa870 EAX, float_helpers5.c */
+void open_hiscores_a870(ef_addr32 map); /* 0xa870 EAX, gpw_windows.c */
 void generate_gui_help_4595c(ef_addr32 widget); /* 0x4595c */
 void present_frame_c9fc4(void); /* 0xc9fc4 */
 uint8_t hiscore_load_41fc(void); /* 0x41fc */
@@ -930,7 +930,7 @@ void reset_world_state_410d0(void); /* 0x410d0 */
 uint32_t code_is_0b_or_0c(uint8_t code); /* 0x41df4 AL -> EAX */
 uint32_t code_is_26_or_27(uint8_t code); /* 0x41e0c AL -> EAX */
 uint32_t code_is_0_16_or_2(uint8_t code); /* 0x41e84 AL -> EAX */
-/* Guest dependencies for low_helpers.c. */
+/* Guest functions called by small helpers. */
 uint32_t guest_random_word(void); /* 0x9c960 -> EAX */
 ef_addr32 guest_lookup_object_8ffe8(int32_t index); /* 0x8ffe8 EAX -> EAX */
 uint32_t guest_forward_high_word(int32_t value); /* 0x3739c EAX tail */
@@ -978,7 +978,7 @@ uint32_t guest_fn_cc6c0_3(uint32_t size, ef_addr32 fmt, uint32_t arg); /* 0xcc6c
 #pragma aux guest_fn_cc6c0_3 parm caller [] modify [eax ebx ecx edx esi edi ebp]
 #endif
 
-/* mid_helpers.c */
+/* Small helpers of the low and middle game code. */
 uint32_t code_is_0_1_5_6_7(uint8_t code); /* 0x41ea0 AL -> EAX */
 uint32_t code_is_2_3_18_19(uint8_t code); /* 0x41f00 AL -> EAX */
 void reset_pointer_126688(void); /* 0x47ee4 */
@@ -2051,7 +2051,7 @@ uint16_t guest_fn_bd4e0(uint32_t value); /* 0xbd4e0 EAX -> AX */
 uint16_t guest_fn_f8a30(ef_addr32 object); /* 0xf8a30 EAX -> AX */
 uint16_t guest_fn_f89e0(ef_addr32 object); /* 0xf89e0 EAX -> AX */
 
-/* tiny_helpers.c */
+/* Tiny accessors, flag setters and thin wrappers. */
 uint32_t far_to_linear_9c024(uint32_t value);
 uint32_t high_word_9c1a1(uint32_t value);
 uint32_t identity_9c1b1(uint32_t value);
@@ -2447,7 +2447,7 @@ void draw_cross_3bc60(uint32_t marker, int32_t x, int32_t y);
 void draw_box_3bc90(int16_t colour, int32_t x, int32_t y);
 void blit_cursor_4d1ec(int32_t x, int32_t y, uint32_t key);
 
-/* tiny_helpers2.c */
+/* Trivial accessors, flag setters and empty stubs. */
 void nop_106a8(void);
 void nop_151c4(void);
 void nop_392fc(void);
@@ -2883,7 +2883,7 @@ void blend_palette_758c0(uint16_t factor, ef_addr32 source, ef_addr32 dest, uint
 void trigger_linked_event_77534(uint32_t id);
 
 
-/* tiny_helpers3.c */
+/* Constant-store setters. */
 void reset_handler_1d420(void);
 void set_limit_768fc(void);
 void set_timer_77c28(void);
@@ -3401,7 +3401,7 @@ void guest_fn_f3610(int32_t value); /* 0xf3610 EAX */
 void guest_fn_f35f0(void); /* 0xf35f0 */
 uint16_t guest_fn_bcbc0(uint32_t value); /* 0xbcbc0 EAX -> AX */
 
-/* float_helpers1.c */
+/* First x87 batch: vector lengths, scaled offsets and double table lookups. */
 int32_t vector_length_3c74(int32_t x, int32_t y, int32_t z);
 int32_t current_object_metric_66c4(void);
 void scaled_entry_point_7ca8(ef_addr32 out, uint8_t index, uint8_t sub);
@@ -3421,7 +3421,7 @@ void select_nearest_route_point_78c0(uint32_t unit, uint32_t roster, uint32_t fe
 #pragma aux select_nearest_route_point_78c0 parm routine [eax] [edx] [ebx] [ecx] modify exact [eax edx ebx ecx]
 #endif
 
-/* float_helpers2.c */
+/* Second x87 batch: proximity tests, angle conversions and sine tables. */
 uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit);
 double report_point_offset_37c0c(ef_addr32 position, int16_t index);
 uint8_t point_near_unit_37c64(int16_t index, uint8_t unit);
@@ -3440,7 +3440,7 @@ double guest_fn_b427c_x(double value); /* 0xb427c stack double, callee cleanup, 
 double guest_fn_e86f7_x(double value); /* 0xe86f7 floor: stack double, callee cleanup, ST0 result */
 double guest_fn_b42b0_x(double value); /* 0xb42b0 stack double, callee cleanup, ST0 result */
 
-/* float_helpers3.c */
+/* Third x87 batch: unit table distances, vector differences and state setup. */
 double entry_distance_80f4(ef_addr32 context, uint32_t index);
 void flag_sub_entry_side_8394(uint8_t index, uint8_t sub);
 int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub);
@@ -3454,7 +3454,7 @@ double waypoint_height_84f60(int16_t unit, uint8_t waypoint);
 void sum_store_weights_86720(void);
 void scale_vector_to_ints_88d90(ef_addr32 out, ef_addr32 vec);
 
-/* float_helpers4.c */
+/* Fourth x87 batch: matrix products, scaled integer conversions and scene reset. */
 void store_scaled_angles_88ddc(ef_addr32 out, double a0, double a1, double a2);
 void build_flight_direction_88fb4(ef_addr32 out, double heading, double pitch); /* 0x88fb4 */
 void write_flight_angles_88ddc(ef_addr32 out, double pitch, double heading, double speed); /* 0x88ddc */
@@ -3469,7 +3469,7 @@ void reset_scene_record_92f10(void);
 uint8_t object_faces_camera_97534(ef_addr32 object);
 void update_scene_intro_9596c(void);
 
-/* float_helpers5.c */
+/* Fifth x87 batch: the 0xb4xxx math library wrappers and a few record scalers. */
 void convert_entry_vector_9ffc8(int16_t index, int16_t value);
 void set_record_offsets_a5508(ef_addr32 record, int16_t a, int16_t b);
 void set_record_scale_a56b0(ef_addr32 record, double scale);
@@ -3495,12 +3495,12 @@ double wrap_angle_b42f0(double value);
 double vector_length_b4364(ef_addr32 vec);
 void guest_fn_a558c(ef_addr32 record); /* 0xa558c EAX */
 
-/* float_helpers6.c */
+/* Sixth x87 batch: vector algebra helpers and ratio counters. */
 void dispatch_entry_ratio_a3824(uint8_t index);
 double match_ratio_b0718(uint8_t type, uint32_t arg, ef_addr32 listp);
 double match_ratio_b07b4(uint8_t type, uint32_t arg, ef_addr32 listp);
-uint16_t first_goal_met_b0c34(uint8_t kind, ef_addr32 list, ef_addr32 head, ef_addr32 listp, uint32_t arg); /* 0xb0c34 AL/EDX/EBX/ECX + stack, float_helpers6.c */
-uint16_t second_goal_met_b0c9c(uint8_t kind, ef_addr32 list, ef_addr32 head, ef_addr32 listp); /* 0xb0c9c AL/EDX/EBX/ECX, float_helpers6.c */
+uint16_t first_goal_met_b0c34(uint8_t kind, ef_addr32 list, ef_addr32 head, ef_addr32 listp, uint32_t arg); /* 0xb0c34 AL/EDX/EBX/ECX + stack, node_search.c */
+uint16_t second_goal_met_b0c9c(uint8_t kind, ef_addr32 list, ef_addr32 head, ef_addr32 listp); /* 0xb0c9c AL/EDX/EBX/ECX, node_search.c */
 double dot_product_b43dc(ef_addr32 a, ef_addr32 b);
 uint8_t normalize_vector_b4424(ef_addr32 out, ef_addr32 in);
 void project_vector_b4468(ef_addr32 out, ef_addr32 dir, ef_addr32 vec);
@@ -3511,7 +3511,7 @@ double scale_view_x_ce0b0(float value, float factor);
 double scale_view_y_ce0cc(float value, float factor);
 uint16_t guest_fn_cc22c(uint32_t a, uint32_t b, uint32_t c); /* 0xcc22c EAX/EDX/EBX -> AX */
 
-/* leaf_helpers1.c */
+/* Tiny wrappers, tail jumps and leaf helpers (each under 25 bytes). */
 ef_addr32 log_alloc_e764(uint32_t a);
 void build_marker_rects_f918(ef_addr32 head);
 uint32_t constant_44_35218(void);
@@ -3661,7 +3661,7 @@ void update_autopilot_11fd90(void);
 void guest_fn_10e4dd_s(uint32_t a, uint32_t b, uint32_t c); /* 0x10e4dd EAX/EDX/EBX */
 ef_addr32 guest_fn_b3f58_id(uint32_t id); /* 0xb3f58 EAX */
 
-/* leaf_helpers2.c */
+/* Small DOS call wrappers, widget lookups and call sequences. */
 uint32_t dos_call_2503_324(uint32_t a);
 void dos_call_2505_3d0(uint32_t a, uint32_t b);
 void dos_call_3503_c24(int16_t a, uint32_t b);
@@ -3704,7 +3704,7 @@ void accumulate_contact_load_11c350(ef_addr32 force, ef_addr32 moment, ef_addr32
 #endif
 uint32_t guest_fn_11f4d8_w(uint32_t value); /* 0x11f4d8 EAX -> EAX */
 
-/* leaf_helpers3.c */
+/* Call sequences and small helpers. */
 uint32_t find_pending_key_a60(void);
 void reset_scroll_state_1f960(void);
 void toggle_named_widget_7bc00(void);
@@ -3753,7 +3753,7 @@ void guest_fn_d6090_w(void); /* 0xd6090 */
 void integrate_attitude_d6090(void); /* 0xd6090, attitude_rates.c */
 void guest_fn_e4340_w(void); /* 0xe4340 */
 
-/* leaf_helpers4.c */
+/* Menu setup, view refresh and widget callback helpers. */
 void reset_menu_page_5f634(void);
 uint8_t apply_step_6e390(uint8_t a, uint8_t b);
 void select_page_handler_81110(void);
@@ -3781,7 +3781,7 @@ void guest_fn_ac0e0_w(void); /* 0xac0e0 */
 void guest_fn_ac408_w(uint32_t text); /* 0xac408 EAX */
 uint32_t guest_fn_ac5f8_w(uint32_t a); /* 0xac5f8 EAX -> EAX */
 
-/* leaf_helpers5.c */
+/* File status probes, widget label refresh and camera table setup. */
 uint8_t probe_data_file_a2948(uint8_t key);
 void relabel_named_widget_abc34(void);
 void draw_named_widget_abc98(void);
@@ -3833,7 +3833,7 @@ void guest_fn_107060_w(uint32_t a); /* 0x107060 EAX */
 void guest_fn_e4c9c_w(ef_addr32 unit); /* 0xe4c9c EAX */
 void draw_window_background_e4c9c(ef_addr32 win);
 
-/* leaf_helpers6.c */
+/* Settings load, page widgets and shutdown waits. */
 void load_settings_39254(void);
 void bind_page_widgets_42f7c(void);
 void redraw_panel_5cff0(void);
@@ -3970,12 +3970,12 @@ uint32_t guest_fn_bc36a_w(uint32_t a, uint32_t b); /* 0xbc36a EAX/EDX */
 /* Record initialisers. */
 void reset_table_record_112b1c(ef_addr32 stack_rec);
 
-/* float_helpers7.c */
+/* Seventh x87 batch: integer vector length and distance helpers. */
 double divide_by_scaled_word_f8314(int16_t n, double value);
 void update_route_point_times_b52bc(ef_addr32 route, int16_t speed);
 double int_distance_2d_f83d0(int32_t x1, int32_t x2, int32_t y1, int32_t y2);
 
-/* float_helpers8.c */
+/* Eighth x87 batch: trig leaves and the oriented box hit test. */
 double cos_b45a2(double angle);
 double sin_b45ac(double angle);
 #if defined(__WATCOMC__)
@@ -3986,7 +3986,7 @@ double sin_b45ac(double angle);
 uint8_t point_in_oriented_box_7d20(ef_addr32 point, ef_addr32 box);
 ef_addr32 mark_entry_at_point_82b8(int32_t x, int32_t y);
 
-/* float_helpers9.c */
+/* Ninth x87 batch: scaled trig wrappers. */
 void update_match_ratio_c964(void);
 double pick_best_weapon_16bac(int32_t record_index, ef_addr32 kind_out, ef_addr32 id_out);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
@@ -4190,7 +4190,7 @@ uint8_t guest_fn_a3bdc_x(void); /* 0xa3bdc -> AL */
 void guest_fn_34b2c_x(void); /* 0x34b2c */
 void guest_fn_34ea4_x(void); /* 0x34ea4 */
 
-/* float_helpers10.c */
+/* Tenth x87 batch: truncation, direction vectors and 3x3 double matrix products. */
 double truncate_9d72c(double value);
 void smooth_camera_view_angles_32068(void);
 void smooth_camera_view_position_31e2c(void);
@@ -4207,12 +4207,12 @@ void matrix_transpose_mul_vector_b4508(ef_addr32 out, ef_addr32 vec, ef_addr32 m
 void matrix_mul_vector_b4550(ef_addr32 out, ef_addr32 vec, ef_addr32 mat);
 uint32_t guest_fn_7b16c_x(uint32_t a, uint32_t b, uint32_t c); /* 0x7b16c EAX/EDX/EBX -> EAX */
 
-/* float_helpers11.c */
+/* Eleventh x87 batch: global matrix transform and tick delta. */
 void body_to_world_ea038(ef_addr32 out, ef_addr32 vec);
 void update_tick_rate_e3120(void);
 uint32_t guest_fn_f8248_x(void); /* 0xf8248 -> EAX */
 
-/* leaf_helpers7.c */
+/* Request wrappers, lookup tables and small predicates. */
 void send_byte_request_8_a37c4(uint8_t value);
 void send_byte_request_9_a37e4(uint8_t value);
 void send_byte_request_10_a3804(uint8_t value);
@@ -5061,26 +5061,26 @@ uint8_t map_code_3b1c(uint32_t code);
 uint32_t map_code_74448(uint32_t code);
 uint8_t map_code_ba0e4(uint32_t code);
 
-/* small_wrappers1.c */
+/* Small forwarding wrappers. */
 void forward_trace_call_d605c(uint32_t a, uint32_t b, uint32_t c);
 
-/* small_wrappers2.c */
+/* Small file and lookup helpers. */
 void close_log_handle_a1cb4(void);
 uint32_t file_size_by_name_105024(ef_addr32 name);
 int32_t lookup_name_value_a1a40(ef_addr32 name);
 
-/* small_wrappers3.c */
+/* Small table helpers. */
 uint32_t position_out_of_range_aa2f8(ef_addr32 rec);
 void select_table_entry_10922c(ef_addr32 name);
 
-/* small_wrappers4.c */
+/* Small record and display helpers. */
 void release_matching_slots_11288c(ef_addr32 rec, uint32_t id);
 void redraw_message_line_77c34(void);
 void copy_rows_to_screen_eb0b0(uint32_t x, uint32_t y, uint32_t width, uint32_t rows, uint32_t src_stride, ef_addr32 src);
 
 
 
-/* small_wrappers5.c */
+/* Framebuffer row transfers. */
 void put_screen_rows_eb050(uint32_t x, uint32_t y, uint32_t width, uint32_t rows, ef_addr32 buf);
 #ifdef __WATCOMC__
 #pragma aux put_screen_rows_eb050 parm caller [] modify [eax ebx ecx edx]
@@ -5244,7 +5244,7 @@ void guest_fn_38be8_x(uint32_t a, int32_t b, int32_t c); /* 0x38be8 EAX/EDX/EBX 
 uint32_t draw_trail_5c8e0(ef_addr32 out);
 uint8_t guest_fn_15c0ea_x(uint32_t a0, uint32_t a1, uint32_t a2, ef_addr32 out); /* 0x15c0ea four stack arguments, callee cleanup, result in AL */
 
-/* small_wrappers6.c */
+/* Tiny guarded forwarders. */
 void redraw_if_unsaved_dd8c0(void);
 void forward_to_1111e5_101f78(uint32_t value);
 void guest_fn_1111e5_x(uint32_t a); /* 0x1111e5 cdecl, one stack argument, caller cleanup */
@@ -5261,7 +5261,7 @@ void guest_fn_65a88_x(void); /* 0x65a88 no arguments */
 void guest_fn_65d24_x(void); /* 0x65d24 no arguments */
 void guest_fn_65c1c_x(void); /* 0x65c1c no arguments */
 
-/* small_wrappers7.c */
+/* Small table and list helpers. */
 uint32_t random_step_aaec(void);
 uint32_t sum_list_9c1e0(void);
 void query_pointer_cdfe8(ef_addr32 x_out, ef_addr32 y_out, ef_addr32 buttons_out);
@@ -5409,7 +5409,7 @@ void update_distance_minima_3237c(void);
 void rotate_offset_c8d30(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1);
 void rotate_offset_shift_c8d10(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1);
 
-/* float_helpers9.c */
+/* Ninth x87 batch: scaled trig wrappers. */
 double sin_scaled_f8278(double angle);
 double cos_scaled_f8298(double angle);
 double degrees_to_radians_f8250(double degrees); /* 0xf8250 [ESP+4] double, ST0 */

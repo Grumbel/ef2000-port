@@ -55,3 +55,25 @@ void draw_label_entries_150d4(void)
     }
     leave_scroll_mode_c39ac();
 }
+
+/* 0x14d3c, 26 bytes. Byte at 0x1225d4 + 19*signed index. */
+uint8_t read_event_slot_byte(int16_t index)
+{
+    return EF_U8(0x001225d4u + (uint32_t)((int32_t)index * 19));
+}
+
+/* 0x151a0, 36 bytes. Byte 0x12289e = 1, 0x12289f = 0, 0x1228a0 = 0 and the
+ * constant byte 0x181730 copied to 0x197c50. */
+void reset_dialog_latches(void)
+{
+    g_full_screen_map_latched = 1;
+    EF_U8(0x0012289fu) = 0;
+    g_ticker_repeat = 0;
+    EF_U8(0x00197c50u) = EF_U8(0x00181730u);
+}
+
+/* 0x151c8, 8 bytes. */
+void set_flag_151c8(void)
+{
+    g_ticker_repeat = 1;
+}

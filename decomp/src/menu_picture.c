@@ -88,3 +88,35 @@ void show_menu_picture_a8a38(ef_addr32 record)
     else if (mode == 2u)
         fade_palette_out_slow_de6c4(0x00425c8cu);
 }
+
+/* 0xa8958, 149 bytes. Run the animation loop of a list record until a key press. */
+void run_animation_loop_a8958(ef_addr32 record)
+{
+    ef_addr32 owner;
+    int32_t count;
+
+    if (g_menu_presentation_disabled != 0)
+        return;
+    guest_fn_f2660_w(0x0018d698u);
+    owner = EF_U32(record + 5u);
+    guest_fn_a82f0_w(owner);
+    clear_buffer_dc2c0();
+    guest_fn_a8718_w(owner);
+    toggle_page_dc250();
+    fade_palette_in_de580(EF_U8(record + 2u) == 1 ? 0x00160e44u : 0x00464060u);
+    count = EF_S32(record + 1u) >> 16;
+    for (;;) {
+        if (EF_U8(EF_U32(record + 5u) + 0xfu) != 0) {
+            clear_buffer_dc2c0();
+            guest_fn_a8718_w(EF_U32(record + 5u));
+            toggle_page_dc250();
+        }
+        count--;
+        wait_vsync_dc2e0();
+        if (count == -1)
+            break;
+        if (guest_fn_a7be8_w(0) != 0)
+            break;
+    }
+    guest_fn_de648_w(0x00464060u);
+}

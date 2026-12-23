@@ -432,3 +432,45 @@ ef_addr32 format_number_commas_8b328(ef_addr32 dest, int32_t width, int32_t valu
     guest_string_copy(dest, p);
     return dest;
 }
+
+/* 0xcbcc5, 74 bytes. Convert an unsigned number to text in the given base (digits 0-9, a-z) at dst, returning dst. */
+ef_addr32 utoa_cbcc5(uint32_t value, ef_addr32 dst, uint32_t base)
+{
+    static const char digits[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+    uint8_t tmp[0x28];
+    uint32_t n = 1u;
+    uint32_t out = dst;
+    uint8_t c;
+    tmp[0] = 0u;
+    do {
+        uint32_t q = value / base;
+        tmp[n++] = (uint8_t)digits[value % base];
+        value = q;
+    } while (value != 0u);
+    do {
+        n--;
+        c = tmp[n];
+        EF_U8(out++) = c;
+    } while (c != 0u);
+    return dst;
+}
+
+/* 0xcbd0f, 27 bytes. Signed decimal prefix, then the digit conversion. */
+ef_addr32 signed_to_digits_cbd0f(int32_t value, ef_addr32 buffer, uint32_t base)
+{
+    ef_addr32 start = buffer;
+
+    if (base == 10 && value < 0) {
+        value = -value;
+        EF_U8(buffer) = 0x2d;
+        buffer++;
+    }
+    guest_fn_cbcc5(value, buffer, base);
+    return start;
+}
+
+/* 0x10e4d3, 10 bytes. Run 0x10e4dd with the second argument also in EBX. */
+void run_with_ebx_10e4d3(uint32_t a, uint32_t b)
+{
+    guest_fn_10e4dd_s(a, b, b);
+}

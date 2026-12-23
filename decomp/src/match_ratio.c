@@ -75,3 +75,41 @@ void update_match_ratio_c964(void)
     MATCH_U32(0x001379b0u) = (uint32_t)record_count;
     MATCH_U16(0x001a53c0u) = (uint16_t)group_count;
 }
+
+/* 0xb0718, 156 bytes. Ratio of listed entries of kind 1 or 2 to all matching entries. */
+double match_ratio_b0718(uint8_t type, uint32_t arg, ef_addr32 listp)
+{
+    double n1 = 0.0;
+    double n2 = 0.0;
+    ef_addr32 node;
+
+    for (node = EF_U32(listp); node != 0; node = EF_U32(node + 4u)) {
+        if (EF_U8(node + 0xbu) == 0 && (uint16_t)group_flag_negative_cc1ac(type, EF_U8(node + 0xeu), arg) != 0) {
+            if (EF_U8(node + 0xdu) == 1 || EF_U8(node + 0xdu) == 2)
+                n1 = 1.0 + n1;
+            n2 = 1.0 + n2;
+        }
+    }
+    if (n2 == 0.0)
+        return 0.0;
+    return n1 / n2;
+}
+
+/* 0xb07b4, 156 bytes. Same ratio using the second matching predicate. */
+double match_ratio_b07b4(uint8_t type, uint32_t arg, ef_addr32 listp)
+{
+    double n1 = 0.0;
+    double n2 = 0.0;
+    ef_addr32 node;
+
+    for (node = EF_U32(listp); node != 0; node = EF_U32(node + 4u)) {
+        if (EF_U8(node + 0xbu) == 0 && (uint16_t)guest_fn_cc22c(type, EF_U8(node + 0xeu), arg) != 0) {
+            if (EF_U8(node + 0xdu) == 1 || EF_U8(node + 0xdu) == 2)
+                n1 = 1.0 + n1;
+            n2 = 1.0 + n2;
+        }
+    }
+    if (n2 == 0.0)
+        return 0.0;
+    return n1 / n2;
+}

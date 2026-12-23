@@ -104,3 +104,9 @@ uint32_t alloc_block_checked_eb4a0(uint32_t size)
         ui_report_missing_record(0x001915e4u);
     return block;
 }
+
+/* 0x9854c, 11 bytes. Install the 0x984f0 handler. */
+void set_handler_9854c(void)
+{
+    g_allocation_callback = 0x000984f0u;
+}

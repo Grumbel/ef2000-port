@@ -126,3 +126,40 @@ void init_name_entries_80a18(void)
     g_panel_sequence_cursor = 0xffffu;
     g_renderer_object_handlers[9] = 0x0008078cu;
 }
+
+/* 0x77950, 41 bytes. 0xa1a40 looks the value NAME (EAX) up; for a found
+ * value and a nonzero, non-0xffff WORD (DX) return 0xa1a90(sign-extended
+ * WORD, value), else 0. */
+uint32_t lookup_by_word_checked(ef_addr32 name, uint16_t word)
+{
+    uint32_t base = guest_fn_a1a40_key(name);
+    if (base != 0 && word != 0 && word != 0xffffu)
+        return find_page_pair_a1a90((int32_t)(int16_t)word, base);
+    return 0;
+}
+
+/* 0x80d20, 30 bytes. As 0x77950 without the zero and 0xffff exclusions. */
+uint32_t lookup_by_word(ef_addr32 name, int16_t word)
+{
+    uint32_t base = guest_fn_a1a40_key(name);
+    if (base == 0)
+        return 0;
+    return find_page_pair_a1a90((int32_t)word, base);
+}
+
+/* 0xa1a40, 77 bytes. Look a name up in the pointer table at 0x417180 (sentinel stored at the count slot) and return the matching 16-bit value from 0x417170, or 0 if absent. */
+int32_t lookup_name_value_a1a40(ef_addr32 name)
+{
+    uint32_t count = g_page_name_count;
+    uint32_t table = g_page_name_pointers;
+    int32_t idx = -1;
+    uint32_t entry;
+    EF_U32(table + count * 4u) = name;
+    do {
+        entry = EF_U32(g_page_name_pointers + (uint32_t)(idx + 1) * 4u);
+        idx++;
+    } while ((uint32_t)guest_strcmp(name, entry) != 0u);
+    if ((uint32_t)idx == g_page_name_count)
+        return 0;
+    return EF_S16(g_page_name_identifiers + (uint32_t)idx * 2u);
+}

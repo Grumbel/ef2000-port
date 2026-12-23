@@ -223,3 +223,10 @@ void select_radio_command(void)
     if (previous != g_radio_menu)
         g_radio_menu_cursor = 0;
 }
+
+/* 0x47ee4, 22 bytes. Byte 0x126654 = 0, dword 0x126688 = 0x12665c. */
+void reset_pointer_126688(void)
+{
+    g_radio_menu_open = 0;
+    g_radio_menu = ef_guest_address(g_radio_main_menu);
+}

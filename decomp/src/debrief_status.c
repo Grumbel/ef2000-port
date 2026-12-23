@@ -83,3 +83,18 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cbcu, (int32_t)score);
     apply_to_widget_a75b4(screen, 0x00187cdcu, ef_guest_address(text)); /* "overall" */
 }
+
+/* 0x7bc00, 61 bytes. Toggle a flag word, then run 0x7bc40 on a named widget. */
+void toggle_named_widget_7bc00(void)
+{
+    g_sim_debrief_group = (uint16_t)(1 - g_sim_debrief_group);
+    guest_fn_c768_w((int16_t)g_sim_debrief_group);
+    show_debrief_status_7bc40(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187c90u), 0x00187c98u));
+}
+
+/* 0x7cc38, 35 bytes. Reset via 0xc768, then run 0x7bc40 on a named widget. */
+void run_named_widget_7cc38(void)
+{
+    guest_fn_c768_w(0);
+    show_debrief_status_7bc40(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187c90u), 0x00187c98u));
+}

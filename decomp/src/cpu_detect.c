@@ -37,3 +37,15 @@ void detect_cpu_f2819(void)
 	g_cpu_stepping = (uint8_t)(signature & 0x0fu);
 	g_cpu_model = (uint8_t)((signature & 0xf0u) >> 4);
 }
+
+/* 0x11016c, 82 bytes. Pentium FDIV bug probe: when the CPU level 0x13719d is at least 3, compute 4195835 - (4195835 / 3145727) * 3145727 and set bit 0 of 0x1631f0 (use the FPU emulation) when the residue exceeds the constant at 0x1952cc. */
+void fdiv_bug_probe_11016c(void)
+{
+    volatile double a = 4195835.0;
+    volatile double b = 3145727.0;
+    if (EF_U8(0x0013719du) >= 3u) {
+        double residue = a - (a / b) * b;
+        if (residue > 1e-08)
+            EF_U8(0x001631f0u) = (uint8_t)(EF_U8(0x001631f0u) | 1u);
+    }
+}

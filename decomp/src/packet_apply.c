@@ -374,3 +374,36 @@ void count_and_forward_577e8(ef_addr32 message)
     }
     guest_fn_57820(message);
 }
+
+/* 0x54efc, 8 bytes. */
+void set_flag_54efc(void)
+{
+    EF_U8(0x001a5d1fu) = 1;
+}
+
+/* 0x55084, 43 bytes. If the filtered object at signed word +1 exists and
+ * byte +3 equals the grid marker, set the object's word +0x18 to the marker. */
+void mark_filtered_object(ef_addr32 record)
+{
+    ef_addr32 object = lookup_filtered_indexed_object(EF_S16(record + 1u));
+    if (object != 0 && g_local_player == EF_U8(record + 3u))
+        EF_U16(object + 0x18u) = g_local_player;
+}
+
+/* 0x5511c, 38 bytes. Marshal record fields to 0x46454 (callee pops the two
+ * stack dwords): EAX signed word +1, EDX signed high word of dword +1,
+ * EBX byte +5, ECX dword +6, then dwords +0xa and +0xe on the stack. */
+void forward_record_to_46454(ef_addr32 record)
+{
+    apply_unit_event_46454(EF_S16(record + 1u), EF_S32(record + 1u) >> 16, EF_U8(record + 5u),
+                   EF_U32(record + 6u), EF_U32(record + 0xau), EF_U32(record + 0xeu));
+}
+
+/* 0x55884, 43 bytes. When byte 0x1f9012 is zero set byte 0 of the 27-byte
+ * activity record chosen by record byte +1; always call 0x544c0. */
+void set_activity_record_flag(ef_addr32 record)
+{
+    if (g_time_skip_running == 0)
+        EF_U8(0x001a5c32u + (uint32_t)EF_U8(record + 1u) * 27u) = 1;
+    guest_refresh_activity_records();
+}

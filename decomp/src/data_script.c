@@ -129,3 +129,18 @@ void note_extension_52128(void)
     if (EF_U8(0x001a5968u) == 0x2e && strlen_ds(0x001a5968u) < 5u)
         copy_string_9d749(0x001a5a1cu, 0x001a5968u);
 }
+
+/* 0x50d9c, 41 bytes. Pass each nonzero byte of the string at 0x1a5968
+ * through 0xe7835 in place until the terminating zero. */
+void transform_string_1a5968(void)
+{
+    uint16_t i = 0;
+    for (;;) {
+        int16_t index = (int16_t)i;
+        ef_addr32 address = 0x001a5968u + (uint32_t)(int32_t)index;
+        if (EF_U8(address) == 0)
+            break;
+        ++i;
+        EF_U8(address) = (uint8_t)to_lower_ascii(EF_U8(address));
+    }
+}

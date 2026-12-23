@@ -126,3 +126,9 @@ uint32_t find_table_entry_dead0(uint32_t stack_key)
     ui_report_missing_record(0x001905a4u);
     return 0;
 }
+
+/* 0xe3c60, 11 bytes. Set the 0x159134 pointer to its default. */
+void set_pointer_e3c60(void)
+{
+    g_renderer_global_shape_ids = 0x00431ef0u;
+}

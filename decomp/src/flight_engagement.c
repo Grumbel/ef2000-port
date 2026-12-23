@@ -367,3 +367,15 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
     }
     reset_handler_1d420();
 }
+
+/* 0x17388, 25 bytes. Look up an object by signed index through 0x8ffe8;
+ * if found set bits 0 and 1 of its byte +0x30 and tail-call 0x3739c with the
+ * signed high word of dword +0x36. Not found returns 0. */
+uint32_t flag_object_and_forward(int16_t index)
+{
+    ef_addr32 object = guest_lookup_object_8ffe8((int32_t)index);
+    if (object == 0)
+        return 0;
+    EF_U8(object + 0x30u) |= 3;
+    return guest_forward_high_word(EF_S32(object + 0x36u) >> 16);
+}

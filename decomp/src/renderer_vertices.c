@@ -538,3 +538,19 @@ void append_table_entry_16018a(void)
     else
         scale_entry_c565e(g_render_queue_count);
 }
+
+/* 0xc469b, 33 bytes. Copy three constant dwords from the code area into the work area. */
+void copy_constants_c469b(void)
+{
+    EF_U32(0x001590b4u) = (uint32_t)g_scene_input_triplet.x;
+    EF_U32(0x001590b8u) = (uint32_t)g_scene_input_triplet.y;
+    EF_U32(0x001590bcu) = (uint32_t)g_scene_input_triplet.z;
+}
+
+/* 0x16010e, 20 bytes. Signed word at +0x10 of the record found by id. */
+int32_t record_word_16010e(uint32_t stack_id)
+{
+    ef_addr32 record = guest_fn_b3f58_id(stack_id);
+
+    return EF_S16(record + 0x10u);
+}

@@ -180,3 +180,16 @@ void build_data_path_eabe8(ef_addr32 name)
 #endif
         guest_report_parser_enum_error(0x0019158cu, 0x004644f0u, 0);
 }
+
+/* 0xabaf0, 13 bytes. Build the default path into a buffer. */
+void build_default_path_abaf0(ef_addr32 buffer)
+{
+    build_path_9c9c0(buffer, 0x0018da80u);
+}
+
+/* 0xd7070, 20 bytes. */
+ef_addr32 build_path_d7070(ef_addr32 second)
+{
+    build_path_d7040(0x00420e11u, second);
+    return 0x00420e11u;
+}

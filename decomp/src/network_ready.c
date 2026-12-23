@@ -248,3 +248,39 @@ void wait_target_count_7eccc(void)
             break;
     }
 }
+
+/* 0x56c7c, 20 bytes. Run 0x56c90 with mode 1 and set the flag word. */
+void run_mode_one_56c7c(uint32_t a)
+{
+    guest_fn_56c90_m(a, 1);
+    g_flight_finished = 1;
+}
+
+/* 0x56c90, 42 bytes. Packet 4e plus marker as a zero-extended word, then 0xa3f30. */
+void send_marker_word_packet_4e(void)
+{
+    uint8_t bytes[3];
+    bytes[0] = 0x4e;
+    bytes[1] = g_local_player;
+    bytes[2] = 0;
+    emit_command_packet(bytes, sizeof(bytes));
+    flush_pending_bytes_a3f30();
+}
+
+/* 0x56ed0, 42 bytes. As 0x56c90 with opcode 0x33. */
+void send_marker_word_packet_33(void)
+{
+    uint8_t bytes[3];
+    bytes[0] = 0x33;
+    bytes[1] = g_local_player;
+    bytes[2] = 0;
+    emit_command_packet(bytes, sizeof(bytes));
+    flush_pending_bytes_a3f30();
+}
+
+/* 0x56fe8, 17 bytes. If the grid marker is zero set byte 0x1264e1 to 1. */
+void flag_marker_zero(void)
+{
+    if (g_local_player == 0)
+        g_external_players_gone = 1;
+}

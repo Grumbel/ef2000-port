@@ -147,3 +147,31 @@ void check_flags_4be88(ef_addr32 object)
         return;
     guest_fn_4ce4c(0x00137980u, 0x00137988u);
 }
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0x4c6a0, 119 bytes. Zoom the active map widget out by 0.2 while below 4.0
+ * and publish the resulting zoom level as a float. */
+void mp_zoom_out_map_4c6a0(void)
+{
+    ef_addr32 map = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
+
+    if (EF_F64(map + 0x9fu) < 4.0) {
+        set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + 0.2);
+        set_record_offsets_a5508(map, 0xc8, 0xc8);
+    }
+    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + (-1.0)) * 0.5 + 1.0);
+}
+
+/* 0x4c718, 115 bytes. Zoom the active map widget in by 0.2 while above 1.0
+ * and publish the resulting zoom level as a float. */
+void mp_strike_list_selected_4c718(void)
+{
+    ef_addr32 map = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
+
+    if (1.0 < EF_F64(map + 0x9fu)) {
+        set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + (-0.2));
+        set_record_offsets_a5508(map, 0xc8, 0xc8);
+    }
+    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + (-1.0)) * 0.5 + 1.0);
+}

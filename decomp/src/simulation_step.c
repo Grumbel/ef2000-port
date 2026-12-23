@@ -220,3 +220,9 @@ void reset_loop_state_1d318(void)
     g_autopilot_mode = 0;
     g_saved_autopilot_engaged = 0;
 }
+
+/* 0x1d420, 11 bytes. Reset the 0x132ae0 handler pointer. */
+void reset_handler_1d420(void)
+{
+    g_page_relation_hook = 0x0001d42cu;
+}

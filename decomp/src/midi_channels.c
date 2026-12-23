@@ -293,3 +293,16 @@ void dispatch_midi_event_1149e0(ef_addr32 rec, uint32_t port, uint32_t status, u
     send_pending_count_message_111df0(rec);
     EF_U32(rec + 0x14u) -= 1u;
 }
+
+/* 0x11288c, 88 bytes. Release every slot of a record whose id (+0x558) matches, then send the pending-count message. */
+void release_matching_slots_11288c(ef_addr32 rec, uint32_t id)
+{
+    uint32_t slot;
+    for (slot = rec; slot != rec + 0x80u; slot += 4u) {
+        if (id == EF_U32(slot + 0x558u)) {
+            guest_fn_1123a4_x(rec, EF_U32(slot + 0x558u) | 0x80u, EF_U32(slot + 0x5d8u), 0u, 0u);
+            EF_U32(slot + 0x558u) = 0xffffffffu;
+        }
+    }
+    send_pending_count_message_111df0(EF_U32(rec));
+}

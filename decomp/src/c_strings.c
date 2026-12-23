@@ -228,3 +228,10 @@ ef_addr32 find_last_char(ef_addr32 text, uint8_t ch)
     } while (c != 0);
     return found;
 }
+
+/* 0xe7cd0, 28 bytes. Append a fixed string and then second to first. */
+void append_two_e7cd0(ef_addr32 first, ef_addr32 second)
+{
+    guest_fn_9ca57(first, 0x00190c4cu);
+    guest_fn_9ca57(first, second);
+}

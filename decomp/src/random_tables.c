@@ -123,3 +123,83 @@ void shuffle_words_b0cfc(ef_addr32 array, int16_t n, uint8_t start, int16_t limi
         i++;
     }
 }
+
+/* 0xf60, 32 bytes. Zero returns 0; otherwise a 15-bit guest random value
+ * (low word, via 0x9c960) modulo the signed divisor. */
+int32_t random_modulo(int32_t divisor)
+{
+    if (divisor == 0)
+        return 0;
+    return (int32_t)(uint16_t)guest_random_word() % divisor;
+}
+
+/* 0xa9fc, 69 bytes. Pick a delay (0x28, 0x46, 0x78 or 0xc8) from a random number modulo 4. */
+uint32_t random_delay_a9fc(void)
+{
+    switch ((half_word_9c960() & 0xffffu) % 4u) {
+    case 0: return 0x28u;
+    case 1: return 0x46u;
+    case 3: return 0xc8u;
+    default: return 0x78u;
+    }
+}
+
+/* 0xaa6c, 85 bytes. Pick a code (9..14) from a random number modulo 10. */
+uint32_t random_code_aa6c(void)
+{
+    switch ((half_word_9c960() & 0xffffu) % 10u) {
+    case 0: case 1: return 0xcu;
+    case 2: case 3: return 0xbu;
+    case 4: return 0x9u;
+    case 5: return 0xdu;
+    case 8: case 9: return 0xau;
+    default: return 0xeu;
+    }
+}
+
+/* 0xaaec, 61 bytes. Pick 3, 6 or 9 from a random number modulo 10. */
+uint32_t random_step_aaec(void)
+{
+    switch ((half_word_9c960() & 0xffffu) % 10u) {
+    case 0: case 1: case 5: return 3u;
+    case 2: case 3: case 8: case 9: return 6u;
+    default: return 9u;
+    }
+}
+
+/* 0x3ce04, 37 bytes. Fill the dword table at 0x1a3150..0x1a3554 (EDX steps
+ * 4..0x408) with (0x2fdb result & 0x1ff) - 0x100. */
+void fill_random_offsets(void)
+{
+    uint32_t offset = 0;
+    do {
+        int32_t value = (int32_t)(random_lcg() & 0x1ffu);
+        offset += 4;
+        EF_S32(0x001a314cu + offset) = value - 0x100;
+    } while (offset != 0x408);
+}
+
+/* The five functions below index a dword table with the 16-bit selector word
+ * divided by a constant. */
+/* 0x77b20, 36 bytes. */
+uint32_t random_table_77b20(void) { return EF_U32(0x0012a934u + (uint32_t)(guest_read_selector_word() / 0x666u) * 4u); }
+/* 0x77b44, 36 bytes. */
+uint32_t random_table_77b44(void) { return EF_U32(0x0012a9d4u + (uint32_t)(guest_read_selector_word() / 0x333u) * 4u); }
+/* 0x77b68, 36 bytes. */
+uint32_t random_table_77b68(void) { return EF_U32(0x0012ab14u + (uint32_t)(guest_read_selector_word() / 0x1c3u) * 4u); }
+/* 0x77b8c, 36 bytes. */
+uint32_t random_table_77b8c(void) { return EF_U32(0x0012ad58u + (uint32_t)(guest_read_selector_word() / 0x1745u) * 4u); }
+/* 0x77bb0, 36 bytes. */
+uint32_t random_table_77bb0(void) { return EF_U32(0x0012ad84u + (uint32_t)(guest_read_selector_word() / 0x3fffu) * 4u); }
+
+/* 0x9c960, 19 bytes. */
+uint32_t half_word_9c960(void)
+{
+    return (step_generator_a45b3() & 0xffffu) >> 1;
+}
+
+/* 0xa45a8, 11 bytes. Reseed the generator. */
+void reseed_generator_a45a8(void)
+{
+    EF_U32(0x000a45a4u) = 0x31415926u;
+}

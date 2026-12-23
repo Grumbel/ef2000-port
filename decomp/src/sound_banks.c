@@ -141,3 +141,29 @@ void reset_sound_slot_980e8(uint8_t slot)
             guest_fatal_arg(0x0018ad0cu, slot);
     }
 }
+
+/* 0x7eebc, 8 bytes. */
+uint32_t get_flag_7eebc(void)
+{
+    return g_sound_effects_on;
+}
+
+/* 0x810ec, 8 bytes. */
+uint32_t get_flag_810ec(void)
+{
+    return g_speech_on;
+}
+
+/* 0x9ab30, 57 bytes. Run the sound bank update chain on the object from 0x9a544. */
+void update_sound_chain_9ab30(void)
+{
+    uint32_t obj = guest_fn_9a544_w();
+
+    guest_fn_9ab6c_w(obj);
+    guest_fn_9ac84_w(obj);
+    guest_fn_9ae44_w(obj);
+    guest_fn_9b04c_w(obj);
+    guest_fn_ca5c_w(obj);
+    guest_fn_9b2a4_w(obj);
+    guest_fn_bc421_w(obj);
+}

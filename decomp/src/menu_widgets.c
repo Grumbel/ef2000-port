@@ -264,3 +264,10 @@ void draw_centered_entries_27544(ef_addr32 list, int16_t y, int32_t step)
         row += step;
     }
 }
+
+/* 0x27538, 12 bytes. Dword 0x19b430 = EDX, dword 0x19b434 = EAX. */
+void store_dword_pair_19b430(uint32_t first, uint32_t second)
+{
+    EF_U32(0x0019b430u) = second;
+    EF_U32(0x0019b434u) = first;
+}

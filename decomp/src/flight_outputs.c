@@ -167,3 +167,18 @@ void receive_flight_output_7957c(void)
     g_player_attitude_22 = g_flight_output.attitude[2][2];
     publish_view_799d4();
 }
+
+/* 0xe474c, 56 bytes. Store two arguments and run the shutdown call chain. */
+void store_args_and_shutdown_e474c(uint32_t stack_a,
+                                   uint32_t stack_b)
+{
+    EF_U32(0x004330d0u) = stack_a;
+    EF_U32(0x004330d4u) = stack_b;
+    guest_fn_e6990_w();
+    guest_fn_109440_w();
+    total_forces_1098f0();
+    guest_fn_109a80_w();
+    guest_fn_109b20_w();
+    guest_fn_d6090_w();
+    guest_fn_e4340_w();
+}

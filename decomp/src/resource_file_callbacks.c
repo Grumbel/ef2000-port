@@ -117,3 +117,10 @@ uint32_t preload_supershapes_e3ef8(ef_addr32 line)
 {
     return call_9de08_9ddfc(line);
 }
+
+/* 0xe3ffc, 20 bytes. Copy a name to the scratch string and run 0x107310. */
+void set_scratch_name_e3ffc(ef_addr32 name)
+{
+    copy_string_9d749(0x0017d368u, name);
+    guest_fn_107310_s();
+}

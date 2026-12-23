@@ -346,3 +346,16 @@ uint32_t map_value_7ae0c(int32_t a, int32_t b)
     offset = (uint32_t)column * 400u + (uint32_t)row;
     return ((uint32_t)EF_U8(g_active_plane_high + offset) << 8) | EF_U8(g_active_plane_low + offset);
 }
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0x7b040, 76 bytes. Scale a 2D double point, look up the cell value and return it negated and scaled. */
+double lookup_scaled_cell_7b040(ef_addr32 point)
+{
+    double k = 0.4101049868766404;
+    int32_t iy = (int32_t)truncate_9d72c(EF_F64(point + 8u) * k);
+    int32_t ix = (int32_t)truncate_9d72c(k * EF_F64(point));
+    int32_t r = (int32_t)guest_fn_7b16c_x(0, (uint32_t)iy, (uint32_t)ix);
+
+    return (double)(-r) * 2.4384;
+}

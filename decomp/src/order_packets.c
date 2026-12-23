@@ -320,3 +320,14 @@ uint32_t record_type_size_8fdb8(uint32_t rec)
     default: return 0u;
     }
 }
+
+/* 0x56928, 44 bytes. Copy dwords +1/+5/+9 to a local triple and pass it with
+ * the signed high word of dword +0xd to 0x1d5f4. */
+void dispatch_event_triple(ef_addr32 record)
+{
+    uint32_t triple[3];
+    triple[0] = EF_U32(record + 1u);
+    triple[1] = EF_U32(record + 5u);
+    triple[2] = EF_U32(record + 9u);
+    guest_dispatch_event_triple(triple, EF_S32(record + 0xdu) >> 16);
+}

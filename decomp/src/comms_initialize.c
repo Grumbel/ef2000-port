@@ -180,3 +180,41 @@ uint8_t start_device_a41dc(void)
     }
     return 0;
 }
+
+/* 0xa2948, 131 bytes. Probe the data file; returns a status code (8, 9, 0xc or 0). */
+uint8_t probe_data_file_a2948(uint8_t key)
+{
+    uint8_t probe;
+
+    g_network_driver_mode = 0;
+    probe = (uint8_t)guest_fn_e94ec(0x0018cc18u, 0);
+    if (probe == 1) {
+        g_comms_initialize_status = 8;
+        return 8;
+    }
+    if (probe == 2) {
+        g_comms_initialize_status = 9;
+        return 9;
+    }
+    if (guest_fn_e93dc_r(0x00136fb4u, key) == 0) {
+        release_buffer_e9574();
+        return 0xc;
+    }
+    release_buffer_e9574();
+    g_network_player_fields_enabled = 1;
+    if (g_session_entry_limit > 8)
+        g_session_entry_limit = 8;
+    return 0;
+}
+
+/* 0xa29cc, 41 bytes. Latch a decoded key into the state table. */
+uint8_t latch_decoded_key_a29cc(uint8_t key)
+{
+    uint8_t decoded;
+
+    reset_input_state_a29f8();
+    decoded = probe_data_file_a2948(key);
+    g_comms_initialize_status = decoded;
+    g_comms_status_message = EF_U32(0x00135710u + (uint32_t)decoded * 4u);
+    return decoded;
+}

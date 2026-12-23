@@ -4,6 +4,8 @@
 #include "ef_abi.h"
 #include "ef_guest_memory.h"
 #include "ef_structs/clock.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
 
 /* Shared returns need no separate C boundary: restore the entry's preserved
  * registers through its ABI, then return normally.
@@ -30,4 +32,14 @@ ef_addr32 advance_clock_ticks_407c4(ef_addr32 clock, int32_t delta)
         }
     }
     return clock;
+}
+
+/* 0x40870, 77 bytes. Rate between two clock readings and a distance, minus a divided distance. */
+double clock_rate_difference_40870(uint32_t a, ef_addr32 b, uint32_t c, double divisor)
+{
+    double base = (double)clock_words_to_seconds(0x0012583cu);
+    double later = (double)clock_words_to_seconds(a);
+    double x = later - base;
+
+    return x - distance_2d_b415c(b, c) / divisor;
 }

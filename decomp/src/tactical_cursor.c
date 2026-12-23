@@ -95,3 +95,16 @@ void update_tactical_cursor_59fa4(void)
     }
     draw_range_marker_5df08();
 }
+
+/* 0x5cff0, 141 bytes. Redraw the panel frame, then the selection or the help text. */
+void redraw_panel_5cff0(void)
+{
+    guest_fn_ce328_w(g_tactical_min_x, g_tactical_max_x, g_tactical_min_y,
+                     g_tactical_max_y);
+    store_four_dwords_17cf9c(g_tactical_min_x, g_tactical_max_x, g_tactical_min_y,
+                   g_tactical_max_y);
+    if (g_tactical_cursor_visible != 0)
+        guest_fn_5d48c_w(g_tactical_target_cursor_x, g_tactical_target_cursor_y);
+    else if (g_tactical_cursor_offscreen != 0)
+        guest_fn_5d080_w(0x001a6b0cu);
+}

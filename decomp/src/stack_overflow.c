@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 
 /* 0x11d695, 15 bytes. Run-time stack overflow path, reached by the
  * stack probe 0x11d677 (when SS still equals the segment saved at 0x17e604)
@@ -19,4 +20,12 @@ void stack_overflow_11d695(void)
 {
 	report_error_11d258(ef_guest_address(g_stack_overflow_message), 1u);
 	fatal_exit_1e9(ef_guest_address(g_stack_overflow_message), 1u);
+}
+
+/* 0xdcb74, 9 bytes. Stack bytes in use relative to the recorded stack base. */
+uint32_t stack_used_dcb74(void)
+{
+    uint32_t marker;
+
+    return (uint32_t)(uintptr_t)&marker - EF_U32(0x00132a40u);
 }

@@ -249,3 +249,21 @@ void hook_interrupt_120c06(void)
 {
 	md_swap_int_vector(EF_U8(0x0017f05eu), g_x87_delivery_mode == 0x20u ? 0x00120815u : 0x00120822u);
 }
+
+/* 0x324, 35 bytes. DOS call 0x2503 with one argument; returns the result word. */
+uint32_t dos_call_2503_324(uint32_t a)
+{
+    g_x32_dos_registers[0] = 0x2503;
+    g_x32_dos_registers[2] = a;
+    guest_fn_2b0(0x00196148u, 0x00196148u);
+    return g_x32_dos_registers[1];
+}
+
+/* 0x3d0, 37 bytes. DOS call 0x2505 with two arguments. */
+void dos_call_2505_3d0(uint32_t a, uint32_t b)
+{
+    g_x32_dos_registers[1] = b;
+    g_x32_dos_registers[2] = a;
+    g_x32_dos_registers[0] = 0x2505;
+    guest_fn_2b0(0x00196148u, 0x00196148u);
+}

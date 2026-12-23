@@ -106,3 +106,26 @@ uint32_t call_9de08_9ddfc(ef_addr32 text)
 {
     return load_page_9de08(text, 0);
 }
+
+/* 0x39300, 12 bytes. Store the result of 0x9ddfc as a word. */
+uint32_t store_word_39300(ef_addr32 name)
+{
+    uint32_t model = guest_lookup_value(name);
+    EF_U16(0x001a17b2u) = (uint16_t)model;
+    return model;
+}
+
+/* 0x39310, 7 bytes. */
+void set_global_39310(int16_t value)
+{
+    EF_U32(0x00126308u) = (uint32_t)(int32_t)value;
+}
+
+/* 0x9dde0, 27 bytes. Store the converted table entry index into the 16-bit slot at destination. */
+uint16_t store_table_entry_9dde0(ef_addr32 destination, uint32_t index)
+{
+    uint16_t value = (uint16_t)load_shape_de864(EF_U32(g_quoted_string_table + (index & 0xffffu) * 4u));
+
+    EF_U16(destination) = value;
+    return value;
+}

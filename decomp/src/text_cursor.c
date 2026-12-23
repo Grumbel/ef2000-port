@@ -82,3 +82,42 @@ void copy_identifier_10934c(ef_addr32 dest, ef_addr32 cursor)
     EF_U8(dest) = 0;
     EF_U32(cursor) = cur;
 }
+
+/* 0x109070, 19 bytes. Set editor operands and dispatch the saved key. */
+uint32_t reset_with_saved_byte_109070(ef_addr32 text, ef_addr32 caret,
+                                      ef_addr32 insert_mode, uint32_t limit)
+{
+    set_settings_e6120(text, caret, insert_mode, limit, 0);
+    return edit_buffer_key_e6144(g_key_scancode);
+}
+
+/* 0x10922c, 85 bytes. Lowercase a name, plant it as a sentinel entry of the 8-byte table at 0x4dd898 and store the value of the first matching entry at 0x4dd890. */
+void select_table_entry_10922c(ef_addr32 name)
+{
+    uint32_t idx = EF_U32(0x004dd894u);
+    uint32_t tbl = EF_U32(0x004dd898u);
+    int32_t off = -8;
+    lowercase_string(name);
+    EF_U32(tbl + idx * 8u - 4u) = 0x0010922cu;
+    EF_U32(tbl + idx * 8u - 8u) = name;
+    do {
+        off += 8;
+    } while ((uint32_t)guest_strcmp(EF_U32(EF_U32(0x004dd898u) + (uint32_t)off), name) != 0u);
+    EF_U32(0x004dd890u) = EF_U32(EF_U32(0x004dd898u) + (uint32_t)off + 4u);
+}
+
+/* 0x109328, 36 bytes. Check that the byte at *cursor equals expected (printing a message through 0x132a74 if not) and advance the cursor. */
+void expect_byte_109328(ef_addr32 cursor, uint32_t expected)
+{
+    uint32_t p = EF_U32(cursor);
+    if ((uint8_t)expected != EF_U8(p))
+        guest_callptr2_x(g_gui_error_hook, 0x00194ffcu, expected & 0xffu);
+    EF_U32(cursor) = p + 1u;
+}
+
+/* 0x109440, 10 bytes. Run 0x10944c then 0x118b60. */
+void run_pair_109440(void)
+{
+    guest_fn_10944c_s();
+    update_flight_control_response_118b60();
+}

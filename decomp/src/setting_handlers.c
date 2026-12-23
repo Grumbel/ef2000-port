@@ -301,3 +301,63 @@ void run_named_handler_da190(ef_addr32 table, ef_addr32 name)
         table += 8u;
     guest_callptr0_x(EF_U32(table + 4u));
 }
+
+/* 0x39254, 168 bytes. Load the numeric settings from their key names. */
+void load_settings_39254(void)
+{
+    EF_U32(lookup_key_a7ec4(0x00183510u)) = 0;
+    EF_U16(0x001a3600u) = (uint16_t)guest_fn_9ddfc_n(EF_U32(0x001a58f8u));
+    if (g_start_landed != 0)
+        g_player_height = 0xfffffffdu;
+    EF_U8(0x0012afbdu) = 0;
+    EF_U8(0x0012afbcu) = 0;
+    EF_U16(0x001a35f8u) = (uint16_t)guest_fn_9ddfc_n(0x00183518u);
+    EF_U16(0x001a17aeu) = (uint16_t)guest_fn_9ddfc_n(0x0018351cu);
+    EF_U16(0x001a17acu) = (uint16_t)guest_fn_9ddfc_n(0x00183524u);
+    EF_U16(0x001a17b6u) = (uint16_t)guest_fn_9ddfc_n(0x0018352cu);
+    EF_U16(0x0019f30au) = (uint16_t)guest_fn_9ddfc_n(0x00183534u);
+    guest_fn_68a28_w();
+    if (g_mission_ended == 0)
+        guest_fn_39204_w();
+}
+
+/* 0x81110, 74 bytes. Select the page handler or fall back to the default screens. */
+void select_page_handler_81110(void)
+{
+    EF_U32(0x0015bac8u) = 0x001327d8u;
+    if (guest_fn_d6e58_w() != 0) {
+        g_mode_input_enabled_a = 0;
+        g_mode_input_enabled_b = 0;
+        guest_fn_82e40_w();
+        return;
+    }
+    guest_fn_7fe8c_w();
+    if (g_speech_on == 0) {
+        guest_fn_810d0_w(1);
+        guest_fn_810f4_w(0);
+    }
+}
+
+/* 0x82cec, 183 bytes. Apply the saved options and refresh the display flags. */
+void apply_options_82cec(void)
+{
+    guest_fn_9cfdc_w(EF_U32(0x0012ddb0u));
+    EF_U8(0x001371efu) = EF_U8(0x0012ddb4u);
+    guest_fn_d6694();
+    g_stick_centre_x = g_gameport_cursor_calibration.x_center;
+    g_stick_centre_y = g_gameport_cursor_calibration.y_center;
+    if ((uint8_t)guest_fn_e94ec(g_settings_file_name, 0) == 0) {
+        guest_fn_e93dc_r(0x0012b370u, 0);
+        release_buffer_e9574();
+    }
+    g_gameport_control = 0x3000;
+    if (g_joystick_flags & 2)
+        g_gameport_control = 0xb000;
+    if (g_joystick_flags & 0x10)
+        EF_U8(0x0015bab1u) |= 0x80;
+    if (g_joystick_flags & 4)
+        EF_U8(0x0015bab1u) |= 0x40;
+    guest_fn_30214_w();
+    guest_fn_2ff44_w();
+    guest_fn_f80_w();
+}

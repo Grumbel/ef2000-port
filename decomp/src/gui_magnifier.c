@@ -83,3 +83,59 @@ void compute_view_window_abb00(ef_addr32 p)
 	g_gui_cursor_y = (uint16_t)(int32_t)truncate_9d72c(inv * (double)i2);
 	EF_U16(0x0041eeeeu) = (uint16_t)cx;
 }
+
+/* 0xab908, 54 bytes. gnInitSettingsWindow: format the dword at 0x137278 with "%d" (0x18da74) into a 0x18-byte stack buffer and apply it to the "number" widget (0x18da78) under the root in EAX. */
+void gnInitSettingsWindow(ef_addr32 root)
+{
+	char buf[0x18];
+
+	guest_sprintf_a4342(ef_guest_address(buf), 0x0018da74u, EF_U32(0x00137278u));
+	apply_to_widget_a75b4(root, 0x0018da78u, (uint32_t)(uintptr_t)buf);
+}
+
+/* 0xabc34, 98 bytes. Re-label the named widget when its owner record changed. */
+void relabel_named_widget_abc34(void)
+{
+    ef_addr32 owner = 0x0041f284u;
+    ef_addr32 widget;
+
+    if (EF_U16(0x0041f290u) != 0 && EF_U32(EF_U32(0x0041f294u) + 0x95u) != 0) {
+        owner = EF_U32(EF_U32(0x0041f294u) + 0x95u);
+    } else if (EF_U16(owner) != 0) {
+        owner = EF_U32(EF_U32(owner + 4u) + 0xccu);
+    } else {
+        owner = 0;
+    }
+    if (owner == EF_U32(0x0041ed7cu))
+        return;
+    EF_U32(0x0041ed7cu) = owner;
+    widget = find_named_or_abort_a46cc(0x0018da8cu);
+    if (widget != 0)
+        guest_fn_e1e6c_3(widget, owner, 4);
+}
+
+/* 0xabc98, 78 bytes. Draw the named widget's label and activate its page. */
+void draw_named_widget_abc98(void)
+{
+    ef_addr32 widget = find_named_or_abort_a46cc(0x0018da8cu);
+
+    if (widget == 0) {
+        g_title_selection_flag = 0;
+        return;
+    }
+    g_title_selection_flag = 1;
+    guest_fn_e1e6c_3(widget, 0, (uint32_t)((uint8_t)(EF_U8(widget + 0xcbu) << 3) >> 4));
+    activate_widget_a4cb4(EF_U8(widget + 0x10u));
+}
+
+/* 0xabce8, 66 bytes. Refresh the named widget's page and draw its label. */
+void refresh_named_widget_abce8(void)
+{
+    ef_addr32 widget = find_named_or_abort_a46cc(0x0018da8cu);
+
+    if (widget == 0)
+        return;
+    g_title_selection_flag = 0;
+    close_widget_a4b80(EF_U8(widget + 0x10u));
+    guest_fn_e1e6c_3(widget, 0, (uint32_t)((uint8_t)(EF_U8(widget + 0xcbu) << 3) >> 4));
+}

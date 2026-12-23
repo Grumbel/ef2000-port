@@ -106,3 +106,12 @@ uint32_t gui_alter_size_ca40(uint32_t eax)
     g_war_minute = result.word[0];
     return result.eax;
 }
+
+/* 0xbf70, 91 bytes. onleaveOptions: dump the pending record (0xb3084 with text 0x18086c and the records at 0x137988, 0x137970, 0x137980) followed by text 0x134d8a and six signed high words. */
+void onleaveOptions(void)
+{
+	guest_fn_b3084_x(0x0018086cu, 0x00137988u, 0x00137970u, 0x00137980u, 0x00134d8au,
+	                 (uint32_t)g_campaign_day, (uint32_t)g_campaign_hour,
+	                 (uint32_t)g_campaign_minute, (uint32_t)g_campaign_orientation_kind,
+	                 (uint32_t)g_campaign_orientation_spread, (uint32_t)g_campaign_orientation_heading);
+}

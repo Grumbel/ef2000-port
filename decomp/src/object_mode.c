@@ -143,3 +143,13 @@ void update_object_mode_239ac(void)
     if (x87_equals(g_pursuit_flight_state, 5.0) && EF_F64(g_current_object + OBJECT_DAMAGE) > 0.6)
         dispatch_event(0x10u);
 }
+
+/* 0xcbfa0, 79 bytes. Default range of an object: 400 for kinds 1 and 3, else 300. */
+int32_t default_range_cbfa0(ef_addr32 object)
+{
+    uint8_t kind = EF_U8(object + 0xbu);
+
+    if (kind == 1 || kind == 3)
+        return 400;
+    return 300;
+}

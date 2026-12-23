@@ -5,6 +5,7 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 #include "ef_mem.h"
+#include <math.h>
 
 /* 0x88d30, 0x19 bytes, nine caller functions. Stores are interleaved with
  * loads, preserving the original order when output aliases either input. */
@@ -70,4 +71,162 @@ void store_scaled_vector_831a4(ef_addr32 out, int32_t x, int32_t y, int32_t z)
     EF_U32(out) = (uint32_t)x;
     EF_U32(out + 4u) = (uint32_t)y;
     EF_U32(out + 8u) = (uint32_t)z;
+}
+
+/* 0x53330, 32 bytes. Length of a vector of three floats. */
+double float_vector_length_53330(float x, float y, float z)
+{
+    return guest_fn_a4470((double)x * (double)x + (double)y * (double)y + (double)z * (double)z);
+}
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0x88d90, 74 bytes. Scale a three-double vector in place and store its truncated components. */
+void scale_vector_to_ints_88d90(ef_addr32 out, ef_addr32 vec)
+{
+    double k1 = 256.0;
+    double k2 = 0.4101049868766404;
+
+    EF_F64(vec) = EF_F64(vec) * k1 * k2;
+    EF_F64(vec + 8u) = EF_F64(vec + 8u) * k1 * k2;
+    EF_F64(vec + 0x10u) = EF_F64(vec + 0x10u) * k1 * k2;
+    EF_S32(out) = (int32_t)EF_F64(vec + 8u);
+    EF_S32(out + 4u) = (int32_t)EF_F64(vec + 0x10u);
+    EF_S32(out + 8u) = (int32_t)EF_F64(vec);
+}
+
+/* 0x88e50, 71 bytes. Multiply a vector of three doubles by a 3x3 double matrix (column form). */
+void matrix_vector_88e50(ef_addr32 out, ef_addr32 vec, ef_addr32 m)
+{
+    EF_F64(out) = EF_F64(m + 0x18u) * EF_F64(vec + 8u) + EF_F64(m) * EF_F64(vec) + EF_F64(m + 0x30u) * EF_F64(vec + 0x10u);
+    EF_F64(out + 8u) = EF_F64(m + 0x20u) * EF_F64(vec + 8u) + EF_F64(m + 8u) * EF_F64(vec) + EF_F64(m + 0x38u) * EF_F64(vec + 0x10u);
+    EF_F64(out + 0x10u) = EF_F64(m + 0x28u) * EF_F64(vec + 8u) + EF_F64(m + 0x10u) * EF_F64(vec) + EF_F64(m + 0x40u) * EF_F64(vec + 0x10u);
+}
+
+/* 0x88f6c, 71 bytes. Multiply a vector of three doubles by a 3x3 double matrix (row form). */
+void matrix_vector_88f6c(ef_addr32 out, ef_addr32 vec, ef_addr32 m)
+{
+    EF_F64(out) = EF_F64(m + 8u) * EF_F64(vec + 8u) + EF_F64(m) * EF_F64(vec) + EF_F64(m + 0x10u) * EF_F64(vec + 0x10u);
+    EF_F64(out + 8u) = EF_F64(m + 0x20u) * EF_F64(vec + 8u) + EF_F64(m + 0x18u) * EF_F64(vec) + EF_F64(m + 0x28u) * EF_F64(vec + 0x10u);
+    EF_F64(out + 0x10u) = EF_F64(m + 0x38u) * EF_F64(vec + 8u) + EF_F64(m + 0x30u) * EF_F64(vec) + EF_F64(m + 0x40u) * EF_F64(vec + 0x10u);
+}
+
+/* 0x88fb4, 67 bytes. Unit direction vector from a heading (a) and pitch (b): (cos a cos b, sin a cos b, -sin b). */
+void direction_vector_88fb4(ef_addr32 out, double a, double b)
+{
+    EF_F64(out) = cos(a) * cos(b);
+    EF_F64(out + 8u) = cos(b) * sin(a);
+    EF_F64(out + 16u) = -sin(b);
+}
+
+/* 0xb415c, 93 bytes. Distance between two 2D double points, 0.0 when degenerate. */
+double distance_2d_b415c(ef_addr32 a, ef_addr32 b)
+{
+    double sum = square_double_b3fd0(EF_F64(a) - EF_F64(b));
+
+    sum = square_double_b3fd0(EF_F64(a + 8u) - EF_F64(b + 8u)) + sum;
+    if (0.0 >= sum)
+        return 0.0;
+    return guest_fn_a4470(sum);
+}
+
+/* 0xb41bc, 116 bytes. Distance between two 3D double points, 0.0 when degenerate. */
+double distance_3d_b41bc(ef_addr32 a, ef_addr32 b)
+{
+    double sum = square_double_b3fd0(EF_F64(a) - EF_F64(b));
+
+    sum = square_double_b3fd0(EF_F64(a + 8u) - EF_F64(b + 8u)) + sum;
+    sum = square_double_b3fd0(EF_F64(a + 0x10u) - EF_F64(b + 0x10u)) + sum;
+    if (0.0 >= sum)
+        return 0.0;
+    return guest_fn_a4470(sum);
+}
+
+/* 0xb4364, 118 bytes. Length of a 3D vector of doubles, 0.0 when degenerate. */
+double vector_length_b4364(ef_addr32 vec)
+{
+    double sum = square_double_b3fd0(EF_F64(vec));
+
+    sum = square_double_b3fd0(EF_F64(vec + 8u)) + sum;
+    sum = square_double_b3fd0(EF_F64(vec + 0x10u)) + sum;
+    if (0.0 >= sum)
+        return 0.0;
+    return guest_fn_a4470(sum);
+}
+
+/* 0xb43dc, 21 bytes. Dot product of two 3D double vectors. */
+double dot_product_b43dc(ef_addr32 a, ef_addr32 b)
+{
+    return EF_F64(a + 8u) * EF_F64(b + 8u) + EF_F64(a) * EF_F64(b) + EF_F64(a + 0x10u) * EF_F64(b + 0x10u);
+}
+
+/* 0xb4424, 68 bytes. Normalise a 3D vector into out; false when it is too short. */
+uint8_t normalize_vector_b4424(ef_addr32 out, ef_addr32 in)
+{
+    double len = vector_length_b4364(in);
+    double inv;
+
+    if (!(len >= 1e-06))
+        return 0;
+    inv = 1.0 / len;
+    EF_F64(out) = EF_F64(in) * inv;
+    EF_F64(out + 8u) = EF_F64(in + 8u) * inv;
+    EF_F64(out + 0x10u) = inv * EF_F64(in + 0x10u);
+    return 1;
+}
+
+/* 0xb4468, 50 bytes. Projection of a vector onto the unit direction of another. */
+void project_vector_b4468(ef_addr32 out, ef_addr32 dir, ef_addr32 vec)
+{
+    double unit[3];
+    double d;
+
+    normalize_vector_b4424(ef_guest_address(unit), dir);
+    d = dot_product_b43dc(ef_guest_address(unit), vec);
+    EF_F64(out) = unit[0] * d;
+    EF_F64(out + 8u) = unit[1] * d;
+    EF_F64(out + 0x10u) = d * unit[2];
+}
+
+/* 0xb449c, 49 bytes. Component of a vector perpendicular to a direction. */
+void reject_vector_b449c(ef_addr32 out, ef_addr32 dir, ef_addr32 vec)
+{
+    double proj[3];
+
+    project_vector_b4468(ef_guest_address(proj), dir, vec);
+    EF_F64(out) = EF_F64(vec) - proj[0];
+    EF_F64(out + 8u) = EF_F64(vec + 8u) - proj[1];
+    EF_F64(out + 0x10u) = EF_F64(vec + 0x10u) - proj[2];
+}
+
+/* 0xb4508, 71 bytes. out = transpose(mat) * vec for a 3x3 double matrix stored by rows. */
+void matrix_transpose_mul_vector_b4508(ef_addr32 out, ef_addr32 vec, ef_addr32 mat)
+{
+    uint32_t i;
+
+    for (i = 0; i < 3; i++) {
+        EF_F64(out + i * 8u) = EF_F64(mat + (3u + i) * 8u) * EF_F64(vec + 8u) + EF_F64(mat + i * 8u) * EF_F64(vec) +
+                               EF_F64(mat + (6u + i) * 8u) * EF_F64(vec + 16u);
+    }
+}
+
+/* 0xb4550, 71 bytes. out = mat * vec for a 3x3 double matrix stored by rows. */
+void matrix_mul_vector_b4550(ef_addr32 out, ef_addr32 vec, ef_addr32 mat)
+{
+    uint32_t i;
+
+    for (i = 0; i < 3; i++) {
+        EF_F64(out + i * 8u) = EF_F64(mat + (3u * i + 1u) * 8u) * EF_F64(vec + 8u) + EF_F64(mat + 3u * i * 8u) * EF_F64(vec) +
+                               EF_F64(mat + (3u * i + 2u) * 8u) * EF_F64(vec + 16u);
+    }
+}
+
+/* 0x11c484, 101 bytes. Project the record at EDX into the coordinate triple at EAX: v = (s[0x50] - s[0x48] * tan(s[0x58])) / (1 + tan^2) - k80; dst[+0x10] = v, dst[+8] = -v * tan(s[0x58]) - k78, dst[+0] = s[0x40] - k70 (constants at 0x433080, 0x433078, 0x433070). */
+void project_triple_11c484(uint32_t dst, uint32_t src)
+{
+    double t = tan_b45fa(EF_F64(src + 0x58u));
+    double v = (EF_F64(src + 0x50u) - EF_F64(src + 0x48u) * t) / (1.0 + square_double_b3fd0(t)) - g_center_of_gravity[2];
+    EF_F64(dst + 0x10u) = v;
+    EF_F64(dst + 8u) = (-v) * tan_b45fa(EF_F64(src + 0x58u)) - g_center_of_gravity[1];
+    EF_F64(dst) = EF_F64(src + 0x40u) - g_center_of_gravity[0];
 }

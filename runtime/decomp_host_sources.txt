@@ -6,6 +6,7 @@
 # host probe provides guarded replacements and must not invoke DOS code.
 # indirect-call table (tools/gen_native_callbacks.py). They clash with
 # no runtime adapter; unreferenced code is dropped by --gc-sections.
+decomp/src/aero_curves.c
 decomp/src/aero_forces.c
 decomp/src/aero_geometry.c
 decomp/src/aero_scales.c
@@ -55,6 +56,7 @@ decomp/src/break_stage.c
 decomp/src/buffer_cursor.c
 decomp/src/button_toggle.c
 decomp/src/byte_mask.c
+decomp/src/c_errors.c
 decomp/src/c_strings.c
 decomp/src/c_time.c
 decomp/src/camera_chain.c
@@ -171,6 +173,7 @@ decomp/src/effect_entries.c
 decomp/src/effect_trails.c
 decomp/src/effect_triggers.c
 decomp/src/element_rect.c
+decomp/src/empty_stubs.c
 decomp/src/enemy_select.c
 decomp/src/engine_gauge.c
 decomp/src/engine_helpers.c
@@ -230,17 +233,6 @@ decomp/src/flight_strike.c
 decomp/src/flight_track.c
 decomp/src/flight_types.c
 decomp/src/float_format.c
-decomp/src/float_helpers1.c
-decomp/src/float_helpers10.c
-decomp/src/float_helpers11.c
-decomp/src/float_helpers2.c
-decomp/src/float_helpers3.c
-decomp/src/float_helpers4.c
-decomp/src/float_helpers5.c
-decomp/src/float_helpers6.c
-decomp/src/float_helpers7.c
-decomp/src/float_helpers8.c
-decomp/src/float_helpers9.c
 decomp/src/float_text_hooks.c
 decomp/src/flow_stream_load.c
 decomp/src/flyby_camera.c
@@ -272,6 +264,7 @@ decomp/src/grid_cell_step.c
 decomp/src/grid_node_pool.c
 decomp/src/grid_point_distances.c
 decomp/src/ground_forces.c
+decomp/src/ground_height.c
 decomp/src/ground_pick.c
 decomp/src/ground_sites.c
 decomp/src/group_flights.c
@@ -311,6 +304,7 @@ decomp/src/gui_script_text.c
 decomp/src/head_tracker.c
 decomp/src/heap_allocate.c
 decomp/src/heap_block.c
+decomp/src/heap_forwards.c
 decomp/src/heap_grow.c
 decomp/src/heap_grow_alternate.c
 decomp/src/heap_insert.c
@@ -339,6 +333,7 @@ decomp/src/indexed_objects.c
 decomp/src/init_tables1.c
 decomp/src/input_devices.c
 decomp/src/input_page.c
+decomp/src/integer_math.c
 decomp/src/joystick_button_actions.c
 decomp/src/key_bindings.c
 decomp/src/key_blends.c
@@ -351,13 +346,6 @@ decomp/src/key_view_update.c
 decomp/src/keyboard_irq.c
 decomp/src/kots_campaign.c
 decomp/src/language_text.c
-decomp/src/leaf_helpers1.c
-decomp/src/leaf_helpers2.c
-decomp/src/leaf_helpers3.c
-decomp/src/leaf_helpers4.c
-decomp/src/leaf_helpers5.c
-decomp/src/leaf_helpers6.c
-decomp/src/leaf_helpers7.c
 decomp/src/level_setup.c
 decomp/src/level_text.c
 decomp/src/lift_coefficient.c
@@ -374,7 +362,6 @@ decomp/src/list_ops1.c
 decomp/src/load_planes1.c
 decomp/src/loadout_page.c
 decomp/src/localized_file_handlers.c
-decomp/src/low_helpers.c
 decomp/src/main_control.c
 decomp/src/make_group.c
 decomp/src/map_air_icons.c
@@ -393,6 +380,7 @@ decomp/src/map_unit_marker.c
 decomp/src/marked_objects.c
 decomp/src/marker_packets.c
 decomp/src/match_ratio.c
+decomp/src/math_library.c
 decomp/src/math_string.c
 decomp/src/matrix_fixed.c
 decomp/src/memory_arena.c
@@ -415,7 +403,6 @@ decomp/src/menu_state_load.c
 decomp/src/menu_stream_load.c
 decomp/src/menu_widgets.c
 decomp/src/mfd_camera_pages.c
-decomp/src/mid_helpers.c
 decomp/src/midi_channels.c
 decomp/src/midi_dispatch.c
 decomp/src/midi_messages.c
@@ -542,6 +529,7 @@ decomp/src/pilot_ejection.c
 decomp/src/placed_pages.c
 decomp/src/placement_script.c
 decomp/src/plane_formation.c
+decomp/src/plane_point.c
 decomp/src/plane_priority.c
 decomp/src/plane_sources.c
 decomp/src/planner_dialogs.c
@@ -616,6 +604,7 @@ decomp/src/resource_file_callbacks.c
 decomp/src/resource_load.c
 decomp/src/resource_read.c
 decomp/src/rolling_sound.c
+decomp/src/roster_points.c
 decomp/src/roster_slots.c
 decomp/src/rotation_dispatch.c
 decomp/src/round_damage.c
@@ -658,6 +647,7 @@ decomp/src/scene_ui_flag.c
 decomp/src/scene_view_dispatch.c
 decomp/src/scene_weapon_scan.c
 decomp/src/scenery_load.c
+decomp/src/screen_blocks.c
 decomp/src/screen_clip1.c
 decomp/src/screen_collapse.c
 decomp/src/screen_present.c
@@ -697,13 +687,6 @@ decomp/src/site_record.c
 decomp/src/slot_fitting.c
 decomp/src/slot_node_fold.c
 decomp/src/small_glyph.c
-decomp/src/small_wrappers1.c
-decomp/src/small_wrappers2.c
-decomp/src/small_wrappers3.c
-decomp/src/small_wrappers4.c
-decomp/src/small_wrappers5.c
-decomp/src/small_wrappers6.c
-decomp/src/small_wrappers7.c
 decomp/src/soft_x87_arithmetic.c
 decomp/src/soft_x87_decode.c
 decomp/src/sound_banks.c
@@ -726,6 +709,7 @@ decomp/src/store_records.c
 decomp/src/stores_page.c
 decomp/src/stream_block_io.c
 decomp/src/stream_buffer_config.c
+decomp/src/stream_release.c
 decomp/src/string_copy.c
 decomp/src/string_resource.c
 decomp/src/string_table_load.c
@@ -776,9 +760,6 @@ decomp/src/time_skip.c
 decomp/src/time_zones.c
 decomp/src/timer_service.c
 decomp/src/timer_slots.c
-decomp/src/tiny_helpers.c
-decomp/src/tiny_helpers2.c
-decomp/src/tiny_helpers3.c
 decomp/src/title_bitmaps.c
 decomp/src/title_sequence.c
 decomp/src/trace_loaders1.c
@@ -802,6 +783,7 @@ decomp/src/unit_alloc.c
 decomp/src/unit_attack.c
 decomp/src/unit_candidates.c
 decomp/src/unit_contact.c
+decomp/src/unit_conversions.c
 decomp/src/unit_create.c
 decomp/src/unit_damage.c
 decomp/src/unit_damage_display.c
@@ -819,6 +801,7 @@ decomp/src/unit_motion.c
 decomp/src/unit_packet.c
 decomp/src/unit_pass_update.c
 decomp/src/unit_predicates.c
+decomp/src/unit_ranges.c
 decomp/src/unit_record_init.c
 decomp/src/unit_roster.c
 decomp/src/unit_spawn.c
@@ -826,7 +809,6 @@ decomp/src/unit_state_packet.c
 decomp/src/unit_tally.c
 decomp/src/unit_target_choice.c
 decomp/src/unit_tick.c
-decomp/src/unk_leaves1.c
 decomp/src/unpack_streams.c
 decomp/src/unsupported_errors.c
 decomp/src/unusable_slot.c

@@ -90,3 +90,29 @@ void spawn_zone_burst_2a4c8(void)
         }
     }
 }
+
+/* 0x2a4a0, 40 bytes. Signed rectangle test: EAX <= limit_x, EBX >= limit_x,
+ * EDX <= limit_y, ECX >= limit_y with limits at 0x1a5bec and 0x1a5be8. */
+uint8_t point_range_contains_limits(int32_t low_x, int32_t low_y, int32_t high_x, int32_t high_y)
+{
+    int32_t limit_x = g_player_x;
+    int32_t limit_y;
+    if (low_x > limit_x)
+        return 0;
+    if (high_x < limit_x)
+        return 0;
+    limit_y = g_player_y;
+    if (low_y > limit_y)
+        return 0;
+    if (high_y < limit_y)
+        return 0;
+    return 1;
+}
+
+/* 0x2a794, 23 bytes. Clear three dwords at 0x19bb38..40. */
+void clear_dwords_19bb38(void)
+{
+    g_grid_node_free = 0;
+    g_grid_node_head = 0;
+    g_grid_node_tail = 0;
+}

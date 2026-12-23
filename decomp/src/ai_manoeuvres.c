@@ -389,3 +389,33 @@ void lift_off_711f0(void)
     demand_roll_rate_6eaf4(1.3);
     guest_fn_6e8d8_x(0u, 0u, 0u, 0u, 2.5);
 }
+
+/* 0x6bd88, 157 bytes. Copy the camera position and recompute the closing-speed state. */
+void prepare_ai_limits_6bd88(void)
+{
+    ef_addr32 unit = g_current_object;
+
+    EF_U32(0x001f7130u) = EF_U32(unit + 0x61u);
+    EF_U32(0x001f7134u) = EF_U32(unit + 0x65u);
+    if (1.0 < g_ai_speed) {
+        g_ai_pitch_rate_limit = (g_pursuit_prediction_divisor + g_pursuit_skill_weight) * 9.81 / g_ai_speed;
+    } else {
+        EF_U32(0x001f7138u) = 0;
+        EF_U32(0x001f713cu) = 0;
+    }
+    EF_U32(0x001f7050u) = 0;
+    EF_U32(0x001f7054u) = 0x3ff00000u;
+    g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * 0.3333333333333333;
+    update_drag_terms_6c2a4();
+    if (EF_U8(g_current_object + 0x18du) == 0)
+        update_ai_target_6bee8();
+    follow_target_6be28();
+}
+
+/* 0x70418, 31 bytes. Pass (byte +0x18c of the object at 0x1f71bc, plus 2,
+ * low byte) and 3 to 0x6e390 and return its EAX. */
+uint32_t forward_object_level(void)
+{
+    uint8_t level = (uint8_t)(EF_U8(g_current_object + 0x18cu) + 2u);
+    return (uint32_t)apply_step_6e390(level, 3);
+}

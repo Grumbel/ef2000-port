@@ -163,3 +163,14 @@ void serial_set_rts_1186cc(ef_addr32 record, uint32_t enable)
     value = enable != 0 ? (value | 2u) & 0xffu : (value & 0xfdu);
     outp_117b0c(EF_U32(record + 0x1cu) + 4u, value);
 }
+
+/* 0x118520, 29 bytes. True when the record has no entry or its entry holds zero. */
+uint32_t entry_empty_118520(ef_addr32 record)
+{
+    ef_addr32 entry;
+
+    if (EF_U32(record + 0x1cu) == 0)
+        return 1;
+    entry = EF_U32(record + 0xau);
+    return EF_U16(entry + 4u) == 0;
+}

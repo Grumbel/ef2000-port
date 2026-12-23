@@ -176,3 +176,22 @@ void dos_call_3502_c74(int16_t value)
     if (EF_U32(0x00196160u) != 0)
         ui_report_missing_record(0x0017f188u);
 }
+
+/* 0xc24, 38 bytes. DOS call 0x3503 with a signed word and a second argument. */
+void dos_call_3503_c24(int16_t a, uint32_t b)
+{
+    g_x32_dos_registers[2] = b;
+    g_x32_dos_registers[1] = (uint32_t)(int32_t)a;
+    g_x32_dos_registers[0] = 0x3503;
+    guest_fn_2b0(0x00196148u, 0x00196148u);
+}
+
+/* 0x11f2d3, 2 bytes. Disable interrupts (no-op on the host). */
+void disable_interrupts_11f2d3(void)
+{
+}
+
+/* 0x11f2d5, 2 bytes. Enable interrupts (no-op on the host). */
+void enable_interrupts_11f2d5(void)
+{
+}

@@ -278,3 +278,23 @@ void push_body_point_11a5c0(ef_addr32 obj)
 	acc[2] += t * g_attitude_matrix[2][2];
 	add_ground_force_119f10(obj, (uint32_t)(uintptr_t)acc);
 }
+
+/* 0x1196a0, 40 bytes. Run the seven table initialisers, then 0x11c20c. */
+void compute_aero_forces_1196a0(void)
+{
+    update_lift_coefficient_1196c8();
+    compute_drag_119844();
+    compute_side_force_1198ec();
+    compute_pitch_moment_119938();
+    compute_roll_moment_1199c8();
+    compute_yaw_moment_119a54();
+    combine_aero_forces_119acc();
+    update_contact_points_11c20c();
+}
+
+/* 0x1198ec, 75 bytes. The aerodynamic side force from rudder and sideslip. */
+void compute_side_force_1198ec(void)
+{
+    g_side_force_coefficient = g_side_per_rudder * g_rudder * g_full_rudder_angle + g_sideslip_angle * g_side_per_sideslip;
+    g_side_force = g_air_density * 0.5 * g_airspeed_squared * g_wing_area * g_side_force_coefficient;
+}

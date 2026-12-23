@@ -175,3 +175,73 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
     owner->waypoint = 0;
     owner->waypoint_count = count;
 }
+
+/* 0x1d7a4, 159 bytes. Initialise an autopilot context from its waypoint table. */
+void init_autopilot_context_1d7a4(ef_addr32 context)
+{
+    ef_addr32 table = EF_U32(context + 0xa1u);
+    double scale = 2.4384;
+
+    EF_F64(context + 0x51u) = (double)EF_S32(table + 4u) * scale;
+    table = EF_U32(context + 0xa1u);
+    EF_U32(context + 0x61u) = 0;
+    EF_U32(context + 0x65u) = 0xbff00000u;
+    EF_U32(context + 0x91u) = 0;
+    EF_U32(context + 0x95u) = 0x40490000u;
+    EF_U32(context + 0x79u) = 0;
+    EF_U32(context + 0x7du) = 0x4075e000u;
+    EF_U32(context + 0x69u) = 0x47ae147bu;
+    EF_U32(context + 0x6du) = 0x3fb47ae1u;
+    EF_F64(context + 0x59u) = (double)EF_S32(table) * scale;
+    EF_U32(context + 0x99u) = 0;
+    EF_U32(context + 0x9du) = 0x3ff00000u;
+    EF_F64(context + 0x81u) = report_waypoint_offset_1d844(context);
+    EF_U32(context + 0x89u) = 0;
+    g_selected_reference_record = context;
+    EF_U32(context + 0x8du) = 0;
+}
+
+/* 0x1d844, 100 bytes. Return the helper result for the scaled offset of the current waypoint (ST0). */
+double report_waypoint_offset_1d844(ef_addr32 context)
+{
+    ef_addr32 entry = EF_U32(context + 0xa1u) + (uint32_t)EF_U8(context + 0xa5u) * 25u;
+    double scale = 2.4384;
+    double a = (double)EF_S32(entry + 4u) * scale - EF_F64(context + 0x51u);
+    double b = (double)EF_S32(entry) * scale - EF_F64(context + 0x59u);
+
+    return atan2_b4620(b, a);
+}
+
+/* 0x1d8e8, 106 bytes. True when the current waypoint is within the limit on either axis. */
+uint8_t waypoint_near_1d8e8(ef_addr32 context)
+{
+    ef_addr32 entry = EF_U32(context + 0xa1u) + (uint32_t)EF_U8(context + 0xa5u) * 25u;
+    double scale = 2.4384;
+    double x = (double)EF_S32(entry + 4u) * scale - EF_F64(context + 0x51u);
+    double y = (double)EF_S32(entry) * scale - EF_F64(context + 0x59u);
+    double limit = 200.0;
+
+    if (x < 0)
+        x = -x;
+    if (x < limit)
+        return 1;
+    if (y < 0)
+        y = -y;
+    return !(y >= limit);
+}
+
+/* 0x84f60, 144 bytes. The height of a waypoint of the unit's flight: metres,
+ * up is negative, 0.0 when it has none or the unit is missing. */
+double waypoint_height_84f60(int16_t unit, uint8_t waypoint)
+{
+    ef_addr32 object = lookup_filtered_indexed_object(unit);
+    const ef_waypoint *waypoints;
+
+    if (object == 0)
+        return 0.0;
+    if (EF_FLIGHT_GROUP(EF_S16(object + 0x28u))->waypoints == 0)
+        guest_report_parser_enum_error(0x00189c1cu, (uint32_t)(int32_t)unit,
+                                       (uint32_t)(int32_t)EF_S16(object + 0x28u));
+    waypoints = ef_guest_memory_ptr(EF_FLIGHT_GROUP(EF_S16(object + 0x28u))->waypoints);
+    return waypoints[waypoint].height;
+}

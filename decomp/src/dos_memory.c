@@ -233,3 +233,47 @@ void stack_range_104920(uint32_t base, uint32_t length)
 {
     guest_fn_1048b4(base, base + length);
 }
+
+/* 0x9c024, 23 bytes. Real-mode segment:offset style conversion of a dword (cdecl). */
+uint32_t far_to_linear_9c024(uint32_t value)
+{
+    return ((value & 0xffff0000u) >> 12) + (value & 0xffffu);
+}
+
+/* 0x9c1a1, 16 bytes. High word of a dword (cdecl). */
+uint32_t high_word_9c1a1(uint32_t value)
+{
+    return value >> 16;
+}
+
+/* 0x9c1b1, 10 bytes. Identity (cdecl). */
+uint32_t identity_9c1b1(uint32_t value)
+{
+    return value;
+}
+
+/* 0x9c1bb, 37 bytes. Convert a real-mode segment:offset dword to a linear address. */
+uint32_t real_mode_to_linear_9c1bb(uint32_t seg_off)
+{
+    return (seg_off >> 16) * 16u + g_runtime_segment_base + (seg_off & 0xffffu);
+}
+
+/* 0x9c1e0, 63 bytes. Sum 16 times the value of 0xeb2a8 and the +4 field of every node on the list headed at 0x132a70 (node pointers go through 0x9c1bb). */
+uint32_t sum_list_9c1e0(void)
+{
+    uint32_t total = guest_fn_eb2a8_x() << 4;
+    uint32_t seg = g_conventional_free_list;
+    while (seg != 0u) {
+        uint32_t node = real_mode_to_linear_9c1bb(seg);
+        total += EF_U32(node + 4u);
+        node = real_mode_to_linear_9c1bb(seg);
+        seg = EF_U32(node);
+    }
+    return total;
+}
+
+/* 0x9c23d, tail jump. Forward to 0x9c224. */
+uint32_t tail_jump_9c23d(void)
+{
+    return guest_tail_9c224(0x601u);
+}

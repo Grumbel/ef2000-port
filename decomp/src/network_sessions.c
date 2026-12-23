@@ -340,3 +340,79 @@ void check_name_a39ec(void)
     if ((uint32_t)guest_strcmp(EF_U32(0x00135770u), 0x0018ca80u) != 0)
         ui_report_missing_record(0x0018cd20u);
 }
+
+/* 0xa3280, 72 bytes. Request a status string for an index and restore the frame delta. */
+void request_status_string_a3280(uint16_t index)
+{
+    uint16_t saved;
+
+    EF_U16(0x00137160u) = index;
+    saved = g_comms_initial_clock_dx;
+    copy_string_9d749(0x00137162u, EF_U32(0x001368bcu + (uint32_t)index * 4u));
+    update_frame_delta_a4138();
+    g_comms_initial_clock_dx = saved;
+    issue_request_a3e50(0x00137158u, 0x1b, 2);
+}
+
+/* 0xa32c8, 30 bytes. Issue a request for one byte of state. */
+void issue_state_request_a32c8(uint8_t value)
+{
+    EF_U8(0x0013719au) = value;
+    issue_request_a3e50(0x0013719au, 1, 0xb);
+}
+
+/* 0xa334c, 86 bytes. Request the details of an entry when its table flag is set. */
+void request_entry_details_a334c(uint16_t index)
+{
+    uint16_t id = EF_U16(EF_U32(0x0013587cu + ((uint32_t)index << 5)));
+
+    if ((EF_U8(EF_U32(0x001368bcu + (uint32_t)id * 4u) + 0x1cu) & 1) == 1) {
+        EF_U16(0x00137174u) = id;
+        copy_blocks_e9a24(0x21, EF_U32(0x001368bcu + (uint32_t)id * 4u), 0x00137176u);
+        issue_request_a3e50(0x00137174u, 0x23, 4);
+    }
+}
+
+/* 0xa37c4, 31 bytes. Send a one-byte request with code 8. */
+void send_byte_request_8_a37c4(uint8_t value)
+{
+    uint8_t buf = value;
+
+    issue_request_a3e50((uint32_t)(uintptr_t)&buf, 1, 8);
+}
+
+/* 0xa37e4, 31 bytes. Send a one-byte request with code 9. */
+void send_byte_request_9_a37e4(uint8_t value)
+{
+    uint8_t buf = value;
+
+    issue_request_a3e50((uint32_t)(uintptr_t)&buf, 1, 9);
+}
+
+/* 0xa3804, 31 bytes. Send a one-byte request with code 10. */
+void send_byte_request_10_a3804(uint8_t value)
+{
+    uint8_t buf = value;
+
+    issue_request_a3e50((uint32_t)(uintptr_t)&buf, 1, 10);
+}
+
+/* 0xa3824, 164 bytes. Dispatch on the balance ratio of a table entry. */
+void dispatch_entry_ratio_a3824(uint8_t index)
+{
+    ef_addr32 entry = EF_U32(0x0013587cu + ((uint32_t)index << 5));
+    double r = (double)EF_S32(entry + 3u) / (double)EF_U16(entry + 1u)
+               - (double)EF_S32(entry + 9u) / (double)EF_U16(entry + 7u);
+    uint8_t kind = EF_U8(entry);
+
+    if (r > 100.0 || !(r >= -100.0)) {
+        send_byte_request_10_a3804(kind);
+        return;
+    }
+    if (r > 2.0) {
+        send_byte_request_8_a37c4(kind);
+        return;
+    }
+    if (-r > 2.0)
+        send_byte_request_9_a37e4(kind);
+}

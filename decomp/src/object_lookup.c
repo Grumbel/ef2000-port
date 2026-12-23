@@ -71,3 +71,22 @@ uint32_t next_free_object_9075c(uint32_t start)
     }
     return 0xffu;
 }
+
+/* 0x28a70, 25 bytes. Filtered lookup of signed index; true when the object
+ * exists and its dword +0x1c is nonzero. */
+uint8_t filtered_object_has_link(int16_t index)
+{
+    ef_addr32 object = lookup_filtered_indexed_object(index);
+    if (object == 0)
+        return 0;
+    return (uint8_t)(EF_U32(object + 0x1cu) != 0);
+}
+
+/* 0x28a8c, 25 bytes. As 0x28a70 through the 0x8ffe8 lookup. */
+uint8_t object_has_link(int16_t index)
+{
+    ef_addr32 object = guest_lookup_object_8ffe8((int32_t)index);
+    if (object == 0)
+        return 0;
+    return (uint8_t)(EF_U32(object + 0x1cu) != 0);
+}

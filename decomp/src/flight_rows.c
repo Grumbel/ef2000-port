@@ -385,3 +385,14 @@ void tick_cycle_list_54274(void)
     }
     g_map_row_refresh_index = pos;
 }
+
+/* 0x54110, 58 bytes. Store the scaled frame step and refresh the dependent tables. */
+void refresh_frame_tables_54110(void)
+{
+    g_control_elapsed = (double)g_simulation_tick_step * 0.02;
+    tick_cycle_list_5414c();
+    cycle_frame_54210();
+    tick_cycle_list_54274();
+    step_sequence_54328();
+    update_records_5437c();
+}

@@ -115,3 +115,9 @@ uint32_t lookup_id_b3f58(int16_t id)
     guest_report_parser_enum_error(0x0018e814u, (uint32_t)(int32_t)id, EF_U32(0x00146e08u));
     return 0;
 }
+
+/* 0xb3d68, 9 bytes. */
+uint32_t read_counter_b3d68(void)
+{
+    return g_stack_pool_handle_count;
+}

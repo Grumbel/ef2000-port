@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 
 /* All eight wrappers pass EAX=pointer to their temporary stack bytes and
  * EDX=byte length into the original game helper at 0xa3f74. The host
@@ -83,4 +84,38 @@ void send_grid_marker_short_packet(int16_t index)
     bytes[2] = (uint8_t)(word >> 8);
     bytes[3] = g_local_player;
     emit_command_packet(bytes, sizeof(bytes));
+}
+
+/* 0x56d68, 42 bytes. When byte 0x1357c8 is set, clear bit (record byte +1)
+ * of word 0x1a662e. The shift count is masked to five bits as by SHL. */
+void clear_flag_bit_1a662e(ef_addr32 record)
+{
+    if (g_network_host != 0) {
+        uint32_t bit = 1u << (EF_U8(record + 1u) & 31u);
+        g_player_slot_mask = (uint16_t)(g_player_slot_mask & ~bit);
+    }
+}
+
+/* 0x56fa8, 35 bytes. Copy words +1, +3, +5 to 0x12583c, 0x12583e, 0x125840. */
+void copy_record_words_12583c(ef_addr32 record)
+{
+    g_mission_hour = EF_U16(record + 1u);
+    g_mission_minute = EF_U16(record + 3u);
+    g_mission_second = EF_U16(record + 5u);
+}
+
+/* 0x57134, 9 bytes. Copy the byte at +1 of the record to 0x1a3649. */
+void copy_byte_57134(ef_addr32 record)
+{
+    g_time_acceleration_on = EF_U8(record + 1u);
+}
+
+/* 0x57670, 18 bytes. Filtered lookup of signed word +1; if found, tail-call
+ * 0x741f0 with the object, else return 0. */
+uint32_t forward_filtered_object(ef_addr32 record)
+{
+    ef_addr32 object = lookup_filtered_indexed_object(EF_S16(record + 1u));
+    if (object == 0)
+        return 0;
+    return guest_fn_741f0(object);
 }

@@ -220,3 +220,11 @@ void advance_countdown_x_658cc(void)
     EF_U8(0x001a81dbu) = frame;
     EF_U16(0x001a81a6u) = value;
 }
+
+/* 0x65498, 14 bytes. Dword +0x16 of the record, or dword 0x1a7c54 when null. */
+uint32_t record_field_16_or_default(ef_addr32 record)
+{
+    if (record == 0)
+        return g_notice_list;
+    return EF_U32(record + 0x16u);
+}

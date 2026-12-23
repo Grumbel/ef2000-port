@@ -69,3 +69,9 @@ void arena_free_e2af4(uint32_t block)
         g_arena_cursor = g_arena_cursor - used;
     }
 }
+
+/* 0xe2b54, 6 bytes. */
+uint32_t get_global_e2b54(void)
+{
+    return g_arena_free_bytes;
+}

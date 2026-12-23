@@ -445,3 +445,31 @@ void draw_widget_rect_49144(int16_t idx)
 
     fill_rect_ceccc(mode, x - half_w, y - half_h, x + half_w, y + half_h);
 }
+
+/* 0x11d20, 35 bytes. Slot flag byte (29-byte rows at 0x121fb4) = DL, refresh. */
+void set_runtime_slot_flag(int16_t index, uint8_t value)
+{
+    EF_U8(0x00121fb4u + (uint32_t)((int32_t)index * 29)) = value;
+    guest_refresh_runtime_slot(index);
+}
+
+/* 0x12140, 29 bytes. Refresh all 54 runtime slots in order. */
+void refresh_all_runtime_slots(void)
+{
+    int16_t i = 0;
+    while (i < 54) {
+        guest_refresh_runtime_slot(i);
+        ++i;
+    }
+}
+
+/* 0x1f960, 50 bytes. Reset the scroll state. */
+void reset_scroll_state_1f960(void)
+{
+    highlight_widget_22e98(2);
+    g_scroll_text_cursor = 0;
+    g_scroll_last_text = 0;
+    g_scroll_text_row = 0;
+    g_scroll_text_column = 0;
+    g_scroll_text_queue_count = 0;
+}

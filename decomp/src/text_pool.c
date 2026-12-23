@@ -76,3 +76,9 @@ void register_status_description_7aa2c(void)
 {
     register_string_3c6c0(build_status_description(0x00187c00u));
 }
+
+/* 0x7a510, 10 bytes. Tail-call 0xe2af4 with dword 0x1f8e90. */
+uint32_t forward_value_1f8e90(void)
+{
+    return guest_fn_e2af4(g_buffer_start);
+}

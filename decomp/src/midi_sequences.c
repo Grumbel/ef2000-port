@@ -92,3 +92,11 @@ void start_value_ramp_1141b0(ef_addr32 obj, int32_t target, int32_t time)
     }
     EF_U32(EF_U32(obj) + 0x14u) -= 1u;
 }
+
+/* 0x1141a0, 16 bytes. Store a value at +0x2c of a record when the record exists. */
+void set_record_field_1141a0(ef_addr32 stack_record,
+                             uint32_t stack_value)
+{
+    if (stack_record != 0)
+        EF_U32(stack_record + 0x2cu) = stack_value;
+}

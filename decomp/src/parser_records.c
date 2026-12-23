@@ -293,3 +293,10 @@ uint32_t read_four_words_105a4(ef_addr32 first, ef_addr32 second, ef_addr32 thir
     guest_fn_9ce84(g_campaign_variable_handle);
     return 1;
 }
+
+/* 0xe764, 15 bytes. Allocate a zeroed block, using cfg_read as its failure
+ * diagnostic. The allocator takes two caller-cleaned stack arguments. */
+ef_addr32 log_alloc_e764(uint32_t a)
+{
+    return guest_fn_cc6c0_x(a, 0x00180bfcu);
+}

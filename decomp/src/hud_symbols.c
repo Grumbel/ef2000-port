@@ -219,3 +219,32 @@ void draw_hud_frame_9bba4(void)
     guest_fn_c95ac_x(8, 0xaa, 0x19, 0xaa, 0x73);
     guest_fn_c95ac_x(8, 0xaa, 0x73, 0x19, 0x73);
 }
+
+/* 0x5f634, 98 bytes. Reset the page state and rebuild the menu. */
+void reset_menu_page_5f634(void)
+{
+    uint32_t index;
+
+    guest_fn_5e658_w();
+    index = (uint32_t)EF_S16(0x00128140u);
+    g_tactical_target = 0;
+    g_hud_colour = EF_U8(index * 2u + 0x00128142u);
+    g_tactical_tracked = 0;
+    layout_menu_ring_5e4c4(0, 0, 0x1e, 0x41, 0u, 3);
+    g_cockpit_mode = 3;
+    g_info_cockpit_mode = 0;
+    g_level_attitude_command = 0;
+    guest_fn_5ea64_w();
+    guest_fn_86920_w();
+}
+
+/* 0x5f8a8, 44 bytes. Signed high word of dword 0x1f71c8 selects a filtered
+ * object; if found call 0x9e508(high word of its dword +0x1e, 0x24). Clear
+ * byte 0x1a6d18 on all paths. */
+void notify_selected_object(void)
+{
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)g_watched_unit);
+    if (object != 0)
+        run_page_text_9e508(EF_S32(object + 0x1eu) >> 16, 0x24);
+    EF_U8(0x001a6d18u) = 0;
+}

@@ -198,3 +198,30 @@ void update_widget_metrics_a63c0(ef_addr32 widget)
     EF_U16(widget + 0x2fu) = (uint16_t)(text_width_e284c(EF_U32(widget + 0x27u), nibble) + 8u);
     EF_U16(widget + 0x31u) = (uint16_t)read_table_e192c((uint8_t)(EF_U8(widget + 0x8bu) >> 4));
 }
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0xa5508, 132 bytes. Set a record's offsets from two scaled values and refresh it. */
+void set_record_offsets_a5508(ef_addr32 record, int16_t a, int16_t b)
+{
+    int32_t half;
+    double v;
+
+    half = (EF_S32(record + 0x73u) >> 16) / 2;
+    v = (double)a * EF_F64(record + 0x9fu) - (double)half;
+    EF_U16(record + 0x69u) = (uint16_t)(int32_t)v;
+    half = (EF_S32(record + 0x75u) >> 16) / 2;
+    v = (double)b * EF_F64(record + 0x9fu) - (double)half;
+    EF_U16(record + 0x6bu) = (uint16_t)(int32_t)v;
+    guest_fn_a558c(record);
+    redraw_item_a5ef8(EF_U8(record + 0x10u));
+}
+
+/* 0xa56b0, 69 bytes. Store a positive scale factor in a record and redraw it. */
+void set_record_scale_a56b0(ef_addr32 record, double scale)
+{
+    if (scale > 0.1) {
+        EF_F64(record + 0x9fu) = scale;
+        guest_fn_a520c(record, EF_S32(record + 0x43u) >> 16, EF_S32(record + 0x45u) >> 16, 0);
+    }
+}

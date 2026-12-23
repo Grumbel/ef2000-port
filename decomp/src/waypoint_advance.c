@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
+#include "ef_mem.h"
 
 enum {
     NO_FLIGHT = 0xff,
@@ -79,4 +80,11 @@ void advance_waypoint_8516c(int16_t index)
         uint8_t has_time = waypoint_has_time(ef_guest_address(waypoints[previous].time));
         EF_FLIGHT_GROUP(index)->keep_schedule = has_time != 0;
     }
+}
+
+/* 0x173a4, 30 bytes. As 0x85400 but with a full 32-bit row index. */
+void go_to_last_waypoint_wide(int32_t cell)
+{
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    row->waypoint = (uint8_t)(row->waypoint_count - 1u);
 }

@@ -218,3 +218,61 @@ void send_command_107060(ef_addr32 slot)
 {
     guest_fn_118428(EF_U32(slot), 0x53u);
 }
+
+/* 0xd9c30, 129 bytes. Open the stream in either format; 0 on success, 1 on failure. */
+uint32_t open_stream_formats_d9c30(void)
+{
+    uint32_t h;
+
+    EF_U32(0x00420f00u) = 0;
+    h = times_100(1);
+    g_head_tracker_error = guest_fn_107004_w(0x00420f00u, 0x00420f55u, 0x4b00, h);
+    if (g_head_tracker_error != 0) {
+        guest_fn_10703c_w(0x00420f00u);
+        return 0;
+    }
+    h = times_100(2);
+    g_head_tracker_error = guest_fn_106e2c_w(0x00420f00u, 0x0018fad4u, h);
+    if (g_head_tracker_error != 0) {
+        guest_fn_10703c_w(0x00420f00u);
+        return 0;
+    }
+    return 1;
+}
+
+/* 0xd9dc0, 139 bytes. Read the stream header and latch the heading and position values. */
+void read_stream_header_d9dc0(void)
+{
+    int32_t delta;
+    int32_t rem;
+
+    g_head_tracker_error = guest_fn_107070_w(0x00420f00u, times_100(1));
+    if (g_head_tracker_error != 0)
+        g_head_tracker_error = guest_fn_106d34_w(0x00420f00u, guest_fn_106bfc_w(1));
+    guest_fn_107060_w(0x00420f00u);
+    EF_U32(0x0015bb4cu) = EF_U32(0x00420f18u);
+    delta = (int32_t)EF_U32(0x00420f18u) - 0x1554;
+    rem = delta % 0xffff;
+    if (rem < 0)
+        rem = -rem;
+    EF_U32(0x0015bb4cu) = (uint32_t)rem;
+    EF_U32(0x0015bb50u) = EF_U32(0x00420f1cu);
+    EF_U32(0x0015bb54u) = EF_U32(0x00420f20u);
+}
+
+/* 0x106cb0, 78 bytes. Read count bytes from a ring record into buf, waiting up to timeout; returns 0 when done or 3 on timeout. */
+uint32_t read_ring_bytes_106cb0(ef_addr32 rec, ef_addr32 buf, uint32_t count, uint32_t timeout)
+{
+    uint32_t start = tail_jump_106be0(rec);
+    uint32_t n = 0u;
+    for (;;) {
+        if (entry_empty_118520(EF_U32(rec)) == 0u) {
+            EF_U8(buf++) = (uint8_t)ring_pop_1184c4(EF_U32(rec));
+            n++;
+            if (n == count)
+                return 0u;
+        } else if (elapsed_at_least((int32_t)start, (int32_t)timeout) != 0u) {
+            return 3u;
+        }
+    }
+}

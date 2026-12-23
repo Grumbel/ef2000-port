@@ -73,3 +73,13 @@ void build_marker_rects_f918(ef_addr32 head)
         ++index;
     }
 }
+
+/* 0x7e89c, 33 bytes. AL = 1 when the signed high word of dword 0x19bb5c is
+ * not 0xff and 0x2c358 on it returns a nonzero low byte. */
+uint8_t scene_slot_valid(void)
+{
+    int32_t slot = g_active_group;
+    if (slot != 0xff && (guest_fn_2c358(slot) & 0xffu) != 0)
+        return 1;
+    return 0;
+}

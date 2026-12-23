@@ -200,3 +200,37 @@ void clamp_cursor_ac7f0(void)
     g_ui_cursor_x = (uint16_t)x;
     g_ui_cursor_y = (uint16_t)y;
 }
+
+/* 0xcd554, 146 bytes. Drain the pending key table, release the buffers and restore the page. */
+void restore_page_cd554(void)
+{
+    uint32_t spin;
+    uint32_t i;
+    uint32_t pending;
+
+    if (g_input_service_state == 0 || g_input_service_state == 2)
+        return;
+    for (spin = 0; spin < 100000u; spin++) {
+        pending = 0;
+        for (i = 1; i < 0x80; i++)
+            if (EF_U8(0x0041f790u + i) != 0)
+                pending++;
+        if (pending == 0)
+            break;
+    }
+    guest_fn_6b8_w(EF_U32(0x0041f828u));
+    guest_fn_6b8_w(EF_U32(0x0041f82cu));
+    guest_fn_7b4_w(EF_U32(0x0041f824u));
+    guest_fn_cd414_w((EF_U8(g_runtime_segment_base + 0x417u) >> 4) & 7);
+    g_input_service_state = 2;
+}
+
+/* 0xcdfe8, 68 bytes. Query service 0x33 sub-function 3 through 0x8b8 and return the low three bits of the status, half the x value and the y value. */
+void query_pointer_cdfe8(ef_addr32 x_out, ef_addr32 y_out, ef_addr32 buttons_out)
+{
+    g_mouse_int_eax = 3u;
+    guest_fn_8b8(0x33u, 0x004201b0u);
+    EF_U16(buttons_out) = (uint16_t)(EF_U8(0x004201c0u) & 7u);
+    EF_U16(x_out) = (uint16_t)((int32_t)EF_S32(0x004201c8u) >> 1);
+    EF_U16(y_out) = EF_U16(0x004201c4u);
+}

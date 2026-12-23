@@ -115,3 +115,16 @@ void fire_object_slot_2a1fc(int16_t id, uint8_t slot, uint32_t arg)
 	if (g_network_game != 0u)
 		send_object_state_packet(id, slot);
 }
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0x29adc, 55 bytes. Two scaled components from a record's rotation words. */
+void scaled_rotation_29adc(ef_addr32 record, ef_addr32 out1, ef_addr32 out2)
+{
+    double k1 = 3.1415926536;
+    double k2 = (1.0 / 32768.0);
+    int32_t v = -(EF_S32(record + 0xau) >> 16);
+
+    EF_F64(out1) = (double)v * k1 * k2;
+    EF_F64(out2) = (double)EF_S16(record + 0xeu) * k1 * k2;
+}

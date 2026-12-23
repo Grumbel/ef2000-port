@@ -322,3 +322,54 @@ void reset_slots_77be0(void)
     g_radio_previous_sequence = 0xffffffffu;
     g_navigation_record.marker = 0;
 }
+
+/* 0x47f9c, 29 bytes. Run 0x46070; clear byte 0x126655 when the signed
+ * high word of dword 0x12668e equals 0xff. */
+void sync_scene_marker(void)
+{
+    shift_history_46070();
+    if (EF_S16(0x00126690u) == 0xff)
+        g_message_visible = 0;
+}
+
+/* 0x77c18, 15 bytes. Copy dword 0x126694 to 0x12adf8, then tail into 0x47f9c. */
+void copy_and_sync_scene_marker(void)
+{
+    g_radio_previous_sequence = EF_U32(0x00126694u);
+    sync_scene_marker();
+}
+
+/* 0x77c28, 10 bytes. Set the 0x118 timer word. */
+void set_timer_77c28(void)
+{
+    g_hint_message_ticks = 0x0118;
+}
+
+/* 0x77c34, 89 bytes. Shrink the pending line count at 0x1f8d52 to the limit at 0x127d92 and redraw the uppercased message line. */
+void redraw_message_line_77c34(void)
+{
+    int32_t limit, count;
+    if (g_hint_message_ticks <= 0)
+        return;
+    limit = (int32_t)g_simulation_tick_step;
+    count = g_hint_message_ticks;
+    if (limit >= count)
+        limit = count;
+    g_hint_message_ticks = (int16_t)(count - limit);
+    uppercase_string(0x0012ad94u);
+    g_tactical_text_shadow = 1u;
+    guest_fn_48c90(0xfu, 0xau, 0xau, 0x0012ad94u);
+}
+
+/* 0x912b8, 79 bytes. While the pending-message count at 0x2144b2 is positive, shrink it by the limit at 0x127d92 and draw the message at row 5 near the right edge. */
+void draw_pending_message_912b8(ef_addr32 text)
+{
+    int32_t count = g_view_message_ticks;
+    int32_t width;
+    if (count <= 0)
+        return;
+    g_view_message_ticks = (int16_t)(count - (int32_t)g_simulation_tick_step);
+    g_tactical_text_shadow = 1u;
+    width = (int16_t)guest_fn_48d5c_x(text);
+    guest_fn_48c90(0xfu, (uint32_t)(int32_t)(int16_t)(0x136 - width), 5u, text);
+}

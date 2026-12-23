@@ -91,3 +91,19 @@ void draw_mission_clock_78e1c(void)
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(15u, 10, 0xbe, b);
 }
+
+/* 0x4fdf4, 89 bytes. Add a float of minutes to a minutes/seconds pair, carrying seconds. */
+void add_float_time_4fdf4(ef_addr32 minutes, ef_addr32 seconds, float amount)
+{
+    int32_t whole = (int32_t)amount;
+    double frac = (double)amount - (double)(int16_t)whole;
+    int32_t add = (int32_t)(frac * (double)60.0f);
+    int16_t s = (int16_t)(EF_U16(seconds) + add);
+
+    EF_U16(seconds) = (uint16_t)s;
+    if (s > 0x3b) {
+        EF_U16(minutes) = (uint16_t)(EF_U16(minutes) + 1);
+        EF_U16(seconds) = (uint16_t)(EF_U16(seconds) - 0x3c);
+    }
+    EF_U16(minutes) = (uint16_t)(EF_U16(minutes) + (uint16_t)whole);
+}

@@ -409,3 +409,26 @@ uint32_t dos_read_115871(uint32_t handle, uint32_t buffer, uint32_t count)
 			return total;
 	}
 }
+
+/* 0xcbc9b, tail jump. Forward to 0xfe541. */
+uint32_t tail_jump_cbc9b(uint32_t a)
+{
+    return guest_tail_fe541(a);
+}
+
+/* 0x105024, 76 bytes. Open a file and return its size; the error code is left at 0x17d2d8 (3 open failed, 5 size failed). */
+uint32_t file_size_by_name_105024(ef_addr32 name)
+{
+    uint32_t handle, size;
+    g_ail_file_error = 0u;
+    handle = (uint32_t)open_file_fa485(name, 0x200u);
+    if (handle == 0xffffffffu) {
+        g_ail_file_error = 3u;
+        return handle;
+    }
+    size = file_size_115989(handle);
+    if (size == 0xffffffffu)
+        g_ail_file_error = 5u;
+    tail_jump_115984(handle);
+    return size;
+}

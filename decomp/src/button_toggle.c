@@ -88,3 +88,20 @@ void run_12d90_pair_13950(void)
     toggle_page_button(4, 1);
     g_tactical_entry_retains_lock = saved;
 }
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0x18118, 154 bytes. Raise or lower the landing gear in flight, unless it is damaged; it is not lowered above 150 m/s. */
+void toggle_landing_gear_18118(void)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
+
+    if (unit == 0 || g_campaign_ended != 0 || g_flight_frozen != 0 || g_flight_input_blocked != 0
+        || g_player_lost != 0 || g_scene_selection_inhibited != 0 || g_player_on_ground != 0)
+        return;
+    if (EF_U8(unit + 0x197u) > 0x32 || EF_U8(unit + 0x195u) >= 0x64)
+        return;
+    if (EF_F64(unit + 0x91u) > 150.0 && g_landing_gear_down == 0)
+        return;
+    g_landing_gear_down = (uint8_t)(1 - g_landing_gear_down);
+}

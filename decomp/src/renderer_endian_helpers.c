@@ -103,3 +103,67 @@ void dispatch_swapped_c4e3b(ef_addr32 record)
     tail_swapped_record(record);
 }
 #endif
+
+/* 0xc5390, 12 bytes. Return the swapped AX and advance EBX by two. */
+uint16_t swap_word_c5390(ef_addr32 cursor)
+{
+    uint16_t v = EF_U16(cursor);
+
+    EF_U16(cursor) = (uint16_t)((v << 8) | (v >> 8));
+    v = EF_U16(cursor);
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+    __asm {
+        mov ebx, cursor
+        add ebx, 2
+    }
+#endif
+    return v;
+}
+
+/* 0xc539c, 12 bytes. Return the swapped AX and advance EBX by two. */
+uint16_t swap_word_c539c(ef_addr32 cursor)
+{
+    uint16_t v = EF_U16(cursor);
+
+    EF_U16(cursor) = (uint16_t)((v << 8) | (v >> 8));
+    v = EF_U16(cursor);
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+    __asm {
+        mov ebx, cursor
+        add ebx, 2
+    }
+#endif
+    return v;
+}
+
+/* 0xc53a8, 12 bytes. Return the swapped AX and advance EBX by two. */
+uint16_t swap_word_c53a8(ef_addr32 cursor)
+{
+    uint16_t v = EF_U16(cursor);
+
+    EF_U16(cursor) = (uint16_t)((v << 8) | (v >> 8));
+    v = EF_U16(cursor);
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+    __asm {
+        mov ebx, cursor
+        add ebx, 2
+    }
+#endif
+    return v;
+}
+
+/* 0xc53df, 15 bytes. Return the swapped EAX and advance EBX by four. */
+uint32_t swap_dword_c53df(ef_addr32 cursor)
+{
+    uint32_t v = EF_U32(cursor);
+
+    EF_U32(cursor) = (v << 24) | ((v & 0xff00u) << 8) | ((v >> 8) & 0xff00u) | (v >> 24);
+    v = EF_U32(cursor);
+#if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
+    __asm {
+        mov ebx, cursor
+        add ebx, 4
+    }
+#endif
+    return v;
+}

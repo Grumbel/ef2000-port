@@ -244,3 +244,25 @@ void reset_slot_entries_8cae8(ef_addr32 object)
     EF_U16(object + 0x1dau) = 0x96;
     set_pylon_shapes_8f07c(object);
 }
+
+/* 0x8557c, 73 bytes. Return 0 when the owner has no weight of the class implied by its type byte (+0x1b: filter 1 for types 0-2, 9, 13; filter 2 for 6, 7, 10, 11), else 1. */
+uint32_t owner_has_weight_8557c(uint32_t owner)
+{
+    int16_t o = (int16_t)owner;
+    uint32_t type = EF_FLIGHT_GROUP(o)->mission;
+    uint8_t filter;
+    switch (type) {
+    case EF_FLIGHT_MISSION_PATROL: case EF_FLIGHT_MISSION_STRIKE: case EF_FLIGHT_MISSION_ESCORT: case EF_FLIGHT_MISSION_HUNT_SUPPORT: case EF_FLIGHT_MISSION_SCRAMBLE: filter = 1u; break;
+    case EF_FLIGHT_MISSION_CLOSE_SUPPORT: case EF_FLIGHT_MISSION_BATTLEFIELD: case EF_FLIGHT_MISSION_SEARCH_AND_DESTROY: case EF_FLIGHT_MISSION_WILD_WEASEL: filter = 2u; break;
+    default: return 1u;
+    }
+    if ((uint16_t)sum_owner_weights_2af78(o, filter) == 0u)
+        return 0u;
+    return 1u;
+}
+
+/* 0x85cf8, 8 bytes. */
+void set_mode_85cf8(void)
+{
+    EF_U8(0x001a3646u) = 3;
+}

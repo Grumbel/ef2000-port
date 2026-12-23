@@ -67,3 +67,10 @@ int32_t trig_full_circle_11f4d8(int32_t angle)
         return -trig_lookup_11f460(r - 0xc90f);
     return -trig_lookup_11f460(0x1921f - r);
 }
+
+/* 0x11f538, 28 bytes. Store two derived values for a number. */
+void store_derived_pair_11f538(ef_addr32 out, uint32_t value)
+{
+    EF_U32(out) = guest_fn_11f4d8_w(value);
+    EF_U32(out + 4u) = guest_fn_11f4d8_w(value + 0x6487u);
+}

@@ -86,3 +86,21 @@ void submit_page_point_a1590(uint32_t point_index, uint32_t channel_index,
     if ((uint8_t)call_page_point_request(g_page_point_request_hook, request) != 0u)
         EF_U8(record + 4u) = (uint8_t)(EF_U8(record + 4u) + 1u);
 }
+
+/* 0x9d780, 20 bytes. Copy the first and third dword of a record and clear the second. */
+void copy_head_9d780(ef_addr32 destination, ef_addr32 source)
+{
+    uint32_t first = EF_U32(source);
+
+    EF_U32(destination + 4u) = 0;
+    EF_U32(destination) = first;
+    EF_U32(destination + 8u) = EF_U32(source + 8u);
+}
+
+/* 0x9d794, 23 bytes. */
+void set_axis_9d794(uint32_t a, uint32_t b)
+{
+    g_page_point_work_coordinates[2] = (uint16_t)b;
+    g_page_point_work_coordinates[0] = (uint16_t)a;
+    g_page_record_rotation_bias = 0;
+}

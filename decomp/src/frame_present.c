@@ -66,3 +66,15 @@ void present_frame_c9fc4(void)
 	if (cursor_shown())
 		put_screen_rows_eb050((uint16_t)g_pointer_x, (uint16_t)g_pointer_y, width, height, get_global_c382c());
 }
+
+/* 0xab954, tail jump. Forward to 0xc9fc4. */
+uint32_t tail_jump_ab954(uint32_t a)
+{
+    return guest_tail_c9fc4(a);
+}
+
+/* 0xc9ec4, tail jump. Forward to 0xdc2c0. */
+void tail_jump_c9ec4(void)
+{
+    guest_tail_dc2c0();
+}

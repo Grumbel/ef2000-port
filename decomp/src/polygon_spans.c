@@ -256,3 +256,9 @@ void store_range_fddf0(ef_addr32 center, uint32_t radius)
     guest_callptr0_x(EF_U32(0x0017cf90u));
     g_texture_span_y = (uint16_t)((uint16_t)g_texture_span_y + 1u);
 }
+
+/* 0xfd371, 11 bytes. Set the 0x17bfea pointer to its default. */
+void set_pointer_fd371(void)
+{
+    EF_U32(0x0017bfeau) = 0x0017cf8eu;
+}

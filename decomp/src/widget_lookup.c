@@ -56,3 +56,11 @@ ef_addr32 find_widget_checked_a78bc(ef_addr32 root, ef_addr32 name)
         guest_report_parser_enum_error(0x0018d4f8u, name, root);
     return widget;
 }
+
+/* 0xa75fc, 8 bytes. */
+uint32_t first_link_a75fc(ef_addr32 object)
+{
+    if (object == 0)
+        return object;
+    return EF_U32(object + 0x27u);
+}

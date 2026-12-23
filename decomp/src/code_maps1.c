@@ -264,3 +264,40 @@ uint32_t record_class_code_bb7c0(ef_addr32 rec)
         return 0;
     return code[kind][cls - 1u];
 }
+
+/* 0xbbae4, 26 bytes. Map a code 0..26 to 9 or 10 (0 when out of range). */
+uint8_t map_code_9_10_bbae4(uint8_t code)
+{
+    static const uint8_t table[27] = { 10, 10, 9, 9, 9, 10, 10, 10, 9, 9, 9, 10, 9, 9, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 9, 9, 9 };
+
+    return code > 0x1a ? 0 : table[code];
+}
+
+/* 0xbbb34, 26 bytes. Map a code 0..12 to 5 or 6 (0 when out of range). */
+uint8_t map_code_5_6_bbb34(uint8_t code)
+{
+    return code > 0xc ? 0 : (code >= 11 ? 6 : 5);
+}
+
+/* 0xbbbe4, 23 bytes. Map a code 0..36 to a flag. */
+uint8_t map_code_flag_bbbe4(uint8_t code)
+{
+    static const uint8_t table[37] = { 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0 };
+
+    return code > 0x24 ? 0 : table[code];
+}
+
+/* 0xbbd8c, 37 bytes. Map a code 1..100 to a class 0..8 (0 when out of range). */
+uint8_t map_code_class_bbd8c(uint8_t code)
+{
+    static const uint8_t table[100] = {
+        7, 7, 7, 2, 0, 2, 3, 4, 2, 7, 0, 8, 4, 2, 2, 2, 2, 2, 0, 2,
+        2, 2, 2, 2, 3, 2, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 2,
+        2, 2, 0, 2, 2, 2, 2, 2, 0, 4, 2, 2, 2, 8, 8, 2, 0, 7, 7, 7,
+        7, 7, 7, 7, 3, 3, 3, 0, 0, 0, 0, 3, 0, 2, 2, 2, 3, 2, 0, 2,
+        2, 2, 2, 2, 2, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3
+    };
+    uint8_t idx = (uint8_t)(code - 1);
+
+    return idx > 0x63 ? 0 : table[idx];
+}

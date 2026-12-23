@@ -88,3 +88,14 @@ void select_page_layout_9dfc0(int16_t page, uint16_t b, uint16_t c, uint16_t d)
             step_page_value_script_a0c04((int32_t)(int16_t)column, 0);
     }
 }
+
+/* 0x9e094, 45 bytes. Run 0x9e0c4 with the hook at 0x132b14 pointing to 0x9e08c and the stack argument saved at 0x41714c, then restore the default hook 0x16010e. */
+uint8_t run_with_hook_9e094(uint32_t value, uint32_t x, uint32_t y, uint32_t z, uint32_t arg)
+{
+    uint8_t accepted;
+    EF_U32(0x0041714cu) = arg;
+    g_script_record_lookup_hook = 0x0009e08cu;
+    accepted = render_page_9e0c4((uint32_t)(int32_t)(int16_t)value, x, y, z);
+    g_script_record_lookup_hook = 0x0016010eu;
+    return accepted;
+}

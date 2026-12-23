@@ -133,3 +133,12 @@ void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact)
                 neighbor->units[0], kind, arg, distance, height);
     }
 }
+
+/* 0x73d4, 23 bytes. EDX points at a record; AL = !(double at +0x71 > double
+ * constant 0x1803c4). Unordered compares also yield 1 (JBE after SAHF). */
+uint8_t record_value_not_above_limit(ef_addr32 record)
+{
+    double value = *(const double *)ef_guest_memory_ptr(record + 0x71u);
+    double limit = -200.0;
+    return (uint8_t)!(value > limit);
+}

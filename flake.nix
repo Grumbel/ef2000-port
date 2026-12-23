@@ -1100,6 +1100,7 @@
             -o work/environment_params_host_test
           work/environment_params_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_environment_gui_088_test.c \
             ${source}/decomp/src/environment_normal.c \
@@ -1141,6 +1142,7 @@
             -o work/buffer_plane_host_test
           work/buffer_plane_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_scene_controls_vectors_test.c \
             ${source}/decomp/src/scene_controls.c \
@@ -1156,6 +1158,7 @@
             -o work/runtime_link_controls_host_test
           work/runtime_link_controls_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_command_packets_test.c \
             ${source}/decomp/src/command_packets.c \
@@ -1186,6 +1189,7 @@
             -o work/record_callers_host_test
           work/record_callers_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
+            -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
             ${source}/tests/decomp_ui_dispatch_test.c \
             ${source}/decomp/src/ui_dispatch.c \

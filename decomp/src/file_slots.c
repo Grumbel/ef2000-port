@@ -122,3 +122,28 @@ int32_t file_size_a7b3c(ef_addr32 name)
     close_handle_a7990((uint32_t)handle);
     return size;
 }
+
+/* 0xa7ab4, 18 bytes. Seek a handle to its start. */
+uint32_t seek_start_a7ab4(uint32_t stack_a, uint32_t stack_b)
+{
+    return guest_fn_a7a64_r(stack_b, 0, stack_a);
+}
+
+/* 0xa7ac8, 21 bytes. Seek a handle relative to the current position. */
+uint32_t seek_current_a7ac8(uint32_t stack_a, uint32_t stack_b)
+{
+    return guest_fn_a7a64_r(stack_b, 1, stack_a);
+}
+
+/* 0xa7ae0, 21 bytes. Seek a handle to its end (returns the size). */
+uint32_t seek_end_a7ae0(uint32_t stack_a, uint32_t stack_b)
+{
+    return guest_fn_a7a64_r(stack_b, 2, stack_a);
+}
+
+/* 0xa7b70, 16 bytes. */
+ef_addr32 default_path_a7b70(void)
+{
+    build_default_path_9c980(0x00419560u);
+    return 0x00419560u;
+}

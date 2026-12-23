@@ -174,3 +174,13 @@ uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry)
         return 0;
     return 1;
 }
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0x45b60, 50 bytes. Double value of an object, reporting an error when its check fails. */
+double object_double_value_45b60(ef_addr32 object)
+{
+    if (guest_callptr_eax_ret_x(EF_U32(0x00126650u), (uint32_t)object) == 0)
+        guest_report_parser_enum_error(0x00184654u, EF_U32(0x00126634u + EF_U32(object) * 4u), EF_U32(object + 4u));
+    return EF_F64(object + 0x18u);
+}

@@ -98,3 +98,33 @@ void clear_slots_41f24(void)
     g_tactical_ring_cursor = 0;
     guest_fn_413b0();
 }
+
+/* 0x41df4, 24 bytes. AL is 0x0b or 0x0c. */
+uint32_t code_is_0b_or_0c(uint8_t code)
+{
+    return code == 0x0b || code == 0x0c;
+}
+
+/* 0x41e0c, 24 bytes. AL is 0x26 or 0x27. */
+uint32_t code_is_26_or_27(uint8_t code)
+{
+    return code == 0x26 || code == 0x27;
+}
+
+/* 0x41e84, 28 bytes. AL is 0, 0x16 or 2. */
+uint32_t code_is_0_16_or_2(uint8_t code)
+{
+    return code == 0 || code == 0x16 || code == 2;
+}
+
+/* 0x41ea0, 38 bytes. AL is 0, 1, 5, 6 or 7. */
+uint32_t code_is_0_1_5_6_7(uint8_t code)
+{
+    return code == 0 || code == 1 || code == 5 || code == 6 || code == 7;
+}
+
+/* 0x41f00, 34 bytes. AL is 2, 3, 0x18 or 0x19. */
+uint32_t code_is_2_3_18_19(uint8_t code)
+{
+    return code == 3 || code == 0x18 || code == 2 || code == 0x19;
+}

@@ -144,3 +144,9 @@ void set_owner_name_789d0(uint8_t owner, ef_addr32 name)
     copy_string_9d749(0x001f8930u + offset, name);
     EF_U16(offset + 0x001f89a8u) = 0x118;
 }
+
+/* 0x56a44, tail jump. Forward to 0x8fbc8. */
+uint32_t tail_jump_56a44(uint32_t a)
+{
+    return guest_tail_8fbc8(a + 1u);
+}

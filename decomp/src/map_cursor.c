@@ -337,3 +337,13 @@ void blit_cursor_4d1ec(int32_t x, int32_t y, uint32_t key)
         guest_fn_ca620((int32_t)source, (int16_t)(x - 0x16), (int16_t)(y - 0x15), 0x2c, 0x2a, 0x280);
     }
 }
+
+/* 0x5ca60, 38 bytes. Read the 9th stream value into a local and apply it when valid. */
+void apply_stream_value_5ca60(void)
+{
+    uint32_t local;
+    int32_t r = query_projected_object_position(9, ef_guest_address(&local), 9);
+
+    if (r >= 0)
+        guest_fn_5c9d4_x(ef_guest_address(&local), (uint32_t)r);
+}

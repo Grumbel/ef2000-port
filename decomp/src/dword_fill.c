@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define FILL_WORD(a) (*(volatile uint32_t *)ef_guest_memory_ptr(a))
 #define FILL_BYTE(a) (*(volatile uint8_t *)ef_guest_memory_ptr(a))
@@ -88,4 +89,33 @@ uint64_t fill_dwords_deb87(ef_addr32 dst, uint32_t value, uint32_t count)
         }
     }
     return fill_result(dst, tail, value);
+}
+
+/* 0xdeb50, 49 bytes. Fill a block with a repeating four-byte pattern. */
+void fill_pattern_deb50(ef_addr32 dst, uint32_t pattern, uint32_t count)
+{
+    uint32_t dword_count;
+
+    if (count == 0)
+        return;
+
+    while ((dst & 3u) != 0) {
+        EF_U8(dst) = (uint8_t)pattern;
+        ++dst;
+        pattern = (pattern >> 8) | (pattern << 24);
+        if (--count == 0)
+            return;
+    }
+
+    dword_count = count >> 2;
+    guest_fn_deb87(dst, pattern, dword_count);
+    dst += dword_count << 2;
+    count &= 3u;
+
+    if (count > 0)
+        EF_U8(dst) = (uint8_t)pattern;
+    if (count > 1)
+        EF_U8(dst + 1u) = (uint8_t)(pattern >> 8);
+    if (count > 2)
+        EF_U8(dst + 2u) = (uint8_t)pattern;
 }

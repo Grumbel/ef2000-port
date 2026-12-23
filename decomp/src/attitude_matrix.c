@@ -123,3 +123,19 @@ void guest_fn_e9cd8_x(ef_addr32 obj, uint32_t s0, uint32_t s1, uint32_t s2, uint
     build_rotation_matrix_e9cd8(obj, angle[0], angle[1], angle[2]);
 }
 #endif
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+#define EF_F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0xea038, 99 bytes. out = M * vec with the attitude matrix. */
+void body_to_world_ea038(ef_addr32 out, ef_addr32 vec)
+{
+    uint32_t i;
+
+    for (i = 0; i < 3; i++) {
+        ef_addr32 row = ef_guest_address(g_attitude_matrix[i]);
+
+        EF_F64(out + i * 8u) = EF_F64(row + 8u) * EF_F64(vec + 8u) + EF_F64(row) * EF_F64(vec) +
+                               EF_F64(row + 16u) * EF_F64(vec + 16u);
+    }
+}

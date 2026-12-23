@@ -230,3 +230,15 @@ void emit_display_list_d17d0(void)
     write_log_word_swapped_d1860(EF_S16(0x0015b744u));
     write_log_word_swapped_d1860(EF_S16(0x0015b748u));
 }
+
+/* 0xd16fc, 13 bytes. */
+void call_d16d0_d16fc(uint32_t value)
+{
+    write_log_d16d0(value, 4);
+}
+
+/* 0xd175c, 24 bytes. Log a single value through the 0xd16d0 helper. */
+void log_value_d175c(uint32_t value)
+{
+    write_log_d16d0((uint32_t)(uintptr_t)&value, 1);
+}

@@ -127,3 +127,12 @@ uint32_t guest_fn_48d5c_x(ef_addr32 text)
     return formatted_width_48d5c(text);
 }
 #endif
+
+/* 0xe3022, 21 bytes. Format into a buffer through 0xed133 and terminate the result. */
+uint32_t format_to_buffer_e3022(ef_addr32 buffer, ef_addr32 format, ef_addr32 args)
+{
+    uint32_t length = guest_fn_ed133_f(buffer, format, args, 0x000e300fu);
+
+    EF_U8(buffer + length) = 0;
+    return length;
+}

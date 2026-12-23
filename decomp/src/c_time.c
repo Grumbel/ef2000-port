@@ -223,3 +223,10 @@ uint32_t dos_time_hundredths_11004b(void)
     guest_fn_11f287_x((uint32_t)(uintptr_t)regs, (uint32_t)(uintptr_t)regs);
     return ((((uint32_t)regs[9] * 60u + regs[8]) * 60u + regs[0xd]) * 100u) + regs[0xc];
 }
+
+/* 0xf9ecd, 5 bytes. ctime: localtime, then fall through into asctime
+ * (0xf9ed2) with the record in EAX. */
+ef_addr32 ctime_f9ecd(ef_addr32 time)
+{
+    return asctime_f9ed2(localtime_110123(time));
+}

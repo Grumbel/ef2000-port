@@ -111,3 +111,9 @@ uint32_t forward_word_cd81c(int16_t stack_value)
 {
     return get_text_slot_cd7f0((int32_t)stack_value);
 }
+
+/* 0xcd29c, 9 bytes. */
+ef_addr32 script_cursor_data_cd29c(void)
+{
+    return g_step_script_cursor + 0xeu;
+}

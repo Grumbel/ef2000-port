@@ -127,3 +127,9 @@ void free_kind2_nodes_ca838(ef_addr32 head, ef_addr32 other)
         node = next;
     }
 }
+
+/* 0x7ccd0, 10 bytes. Tail-call 0xb1a10 with EAX = 0x1379bc. */
+uint32_t call_b1a10_1379bc(void)
+{
+    return guest_fn_b1a10(0x001379bcu);
+}

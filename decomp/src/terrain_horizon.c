@@ -417,3 +417,22 @@ void draw_horizon_d86e0(uint32_t pitch_bits, uint32_t heading_bits)
     if (pitch <= 0x1aa0)
         draw_near_bands(depth);
 }
+
+/* 0xd7b6c, 129 bytes. Initialise the camera table from the mode handle, or copy the default. */
+void init_camera_table_d7b6c(void)
+{
+    if (EF_U16(0x0015bb3eu) == 0xffff) {
+        g_horizon_draw_quad = g_horizon_draw_last_quad;
+        return;
+    }
+    g_renderer_texture_source = get_text_slot_cd7f0(EF_S16(0x0015bb3eu));
+    EF_U16(0x00420e80u) = 4;
+    EF_U16(0x00420e8eu) = 0;
+    EF_U16(0x00420e90u) = 0;
+    EF_U16(0x00420e8au) = 0xff;
+    EF_U16(0x00420e8cu) = 0;
+    EF_U16(0x00420e86u) = 0xff;
+    EF_U16(0x00420e82u) = 0;
+    EF_U16(0x00420e88u) = 9;
+    EF_U16(0x00420e84u) = 9;
+}

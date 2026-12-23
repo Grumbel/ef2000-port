@@ -501,3 +501,88 @@ void gpwUpdateMap(ef_addr32 widget)
     guest_fn_4c120_x(0x00137980u, 0x00137960u);
     draw_map_nodes_4c3bc(0x00137980u, 0x00137988u);
 }
+
+/* 0xa5bc, 28 bytes. Find a named widget and hand it to 0xc868. */
+void run_named_widget_a5bc(void)
+{
+    guest_fn_c868_w(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00180728u), 0x00180580u));
+}
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0xa870, 237 bytes. Zoom the map widget one 0.2 step around the cursor:
+ * in while widget flag 0x10 at +0xa7 is set and the scale is below 4.0, out
+ * while flag 0x10 at +0xa8 is set and the scale is above 1.0. The zoom level
+ * (scale - 1) / 2 + 1 is published as a word, or as a float in the mission
+ * planner. */
+void open_hiscores_a870(ef_addr32 map)
+{
+    int16_t x = g_gui_cursor_x;
+    int16_t y = g_gui_cursor_y;
+    double level;
+
+    if ((EF_U8(map + 0xa7u) & 0x10u) != 0) {
+        if (EF_F64(map + 0x9fu) < 4.0) {
+            set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + 0.2);
+            set_record_offsets_a5508(map, x, y);
+        }
+    } else if ((EF_U8(map + 0xa8u) & 0x10u) != 0) {
+        if (1.0 < EF_F64(map + 0x9fu)) {
+            set_record_scale_a56b0(map, EF_F64(map + 0x9fu) - 0.2);
+            set_record_offsets_a5508(map, x, y);
+        }
+    }
+
+    level = (EF_F64(map + 0x9fu) - 1.0) * 0.5 + 1.0;
+    if (g_planner_mode == 0)
+        EF_U16(0x0019769eu) = (uint16_t)(int32_t)truncate_9d72c(level);
+    else
+        *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)level;
+}
+
+/* 0x42a98, 108 bytes. Find the checked widget "root/0x184510", format the
+ * map-mode text (position high words, 0) into a stack buffer and show it
+ * unless the formatted buffer starts with a non-zero byte at the widget's
+ * index (0x3d). */
+void gpw_map_mode_selected_42a98(ef_addr32 root)
+{
+    char buf[0x34];
+    ef_addr32 widget = find_widget_checked_a78bc(root, 0x00184510u);
+
+    if (widget != 0u) {
+        buf[EF_U16(widget + 0x3du)] = 0;
+        guest_sprintf_a4342(ef_guest_address(buf), 0x0018451cu,
+                            (int32_t)g_campaign_day + 1,
+                            g_campaign_hour,
+                            g_campaign_minute, 0);
+        if (buf[EF_U16(widget + 0x3du)] == 0) {
+            show_widget_a7588(widget, ef_guest_address(buf));
+        }
+    }
+}
+
+/* 0x42f7c, 163 bytes. Point the page widgets at the current selection. */
+void bind_page_widgets_42f7c(void)
+{
+    ef_addr32 widget = find_named_or_abort_a46cc(0x00184558u);
+    ef_addr32 child;
+    uint32_t childName = 0;
+
+    EF_U32(widget + 0x95u) = g_ui_reset_state;
+    child = find_widget_checked_a78bc(widget, 0x00184560u);
+    EF_U32(child + 0x9au) = g_ui_reset_state;
+    redraw_item_a5ef8(EF_U8(widget + 0x10u));
+    if (g_campaign_goal_one != 0) {
+        widget = find_named_or_abort_a46cc(0x00184540u);
+        childName = 0x00184568u;
+    } else if (g_campaign_goal_two != 0) {
+        widget = find_named_or_abort_a46cc(0x00184548u);
+        childName = 0x00184570u;
+    }
+    if (childName != 0) {
+        EF_U32(widget + 0x95u) = g_ui_reset_state;
+        child = find_widget_checked_a78bc(widget, childName);
+        EF_U32(child + 0x9au) = g_ui_reset_state;
+        redraw_item_a5ef8(EF_U8(widget + 0x10u));
+    }
+}

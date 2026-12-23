@@ -161,3 +161,14 @@ void build_ring_table_64498(void)
     }
     g_radar_altitude_filter = 0;
 }
+
+/* 0x5f944, 88 bytes. Fill a 90-entry scaled sine table. */
+void fill_sine_table_5f944(void)
+{
+    int16_t i;
+
+    for (i = 0; i < 0x5a; i++) {
+        double angle = (double)i * 3.1415927 * 0.005555555555555555;
+        EF_U16(0x001a7c5cu + (uint32_t)(int32_t)i * 2u) = (uint16_t)(int32_t)(tan_b45fa(angle) * 564.0);
+    }
+}

@@ -65,3 +65,9 @@ void initialize_x87_runtime_120746(void)
     restore_extra_segment(saved_es);
 #endif
 }
+
+/* 0x11d24e, tail jump. Forward to 0x120485. */
+uint32_t tail_jump_11d24e(uint32_t a)
+{
+    return guest_tail_120485(a);
+}

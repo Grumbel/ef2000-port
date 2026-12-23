@@ -64,3 +64,16 @@ void write_checked_a1b28(uint32_t buffer, uint32_t count)
     if (guest_fn_a7a1c_ret(g_state_file_handle, count, buffer) != count)
         ui_report_missing_record(0x0018b35cu);
 }
+
+/* 0xa1cb4, 76 bytes. Close the log handle at 0x132b18 (writing a -1 marker first when 0x132b1c is 1) and mark it closed. */
+void close_log_handle_a1cb4(void)
+{
+    if (g_state_file_handle == 0xffffffffu)
+        return;
+    if (g_state_file_mode == 1u) {
+        g_page_load_remaining = 0xffffffffu;
+        write_checked_a1b28(0x00417160u, 4u);
+    }
+    close_handle_a7990(g_state_file_handle);
+    g_state_file_handle = 0xffffffffu;
+}

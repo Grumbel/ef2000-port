@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
+#include "ef_mem.h"
 
 #ifdef __WATCOMC__
 static void call_c4654_stack3(uint32_t first, uint32_t second, uint32_t third);
@@ -120,4 +121,37 @@ void record_scene_event(int32_t packed_event)
         g_scene_event_counters.count = (int16_t)(uint16_t)(slot + 1);
     }
     scene_event_callback();
+}
+
+/* 0x8bde0, 6 bytes. */
+void set_global_8bde0(uint32_t value)
+{
+    g_current_scene_node = value;
+}
+
+/* 0x92f10, 135 bytes. Reset the scene record from the current object and the scene angle record. */
+void reset_scene_record_92f10(void)
+{
+    ef_addr32 object;
+
+    if (g_scene_scan_cursor == 0)
+        scan_nodes_near_unit_18a68();
+    object = guest_lookup_object_8ffe8((int16_t)g_scene_scan_cursor);
+    g_player_height = (int32_t)g_player_eye_z;
+    init_bounds_d0b68(0x00214404u);
+    if (object != 0) {
+        g_scene_camera_position[0] = EF_U32(object);
+        g_scene_camera_position[1] = EF_U32(object + 4u);
+        g_scene_camera_position[2] = EF_U32(object + 8u);
+        if (scene_lookup_named_word(EF_S32(object + 0x1eu) >> 16) != 0)
+            g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(object + 0x1eu) >> 16);
+    }
+    init_bounds_d0b68(0x00214378u);
+    update_chase_camera_9357c();
+}
+
+/* 0x940e0, 8 bytes. Whether the scene record pointer is unset. */
+uint8_t scene_record_unset_940e0(void)
+{
+    return g_scene_subject == 0;
 }

@@ -165,3 +165,41 @@ uint16_t get_page_word_e7c90(int16_t page, int16_t index)
         return 0;
     return EF_U16(select_page_slot_a0de0(page, (int16_t)EF_U16(pair)) + (uint32_t)((int32_t)index * 2));
 }
+
+/* 0x9ffc8, 80 bytes. Convert a table entry's vector and scale a word into a float. */
+void convert_entry_vector_9ffc8(int16_t index, int16_t value)
+{
+    ef_addr32 entry = g_active_page_point_data + (uint32_t)(int32_t)index * 6u;
+
+    set_vector3_from_words(0x00132b28u, EF_S16(entry + 0xau), EF_S32(entry + 0xau) >> 16, EF_S32(entry + 0xcu) >> 16);
+    *(float *)ef_guest_memory_ptr(0x00132b34u) = (float)((double)value * -0.01);
+}
+
+/* 0xa0060, 65 bytes. Reset the time scale at 0x132b20 and, if 0x137a00 is set, run 0xa0174 on every entry of the 0x4e-byte chain starting at 0x132b26, then 0xa00e8. */
+void run_entry_chain_a0060(void)
+{
+    int32_t idx;
+    EF_U32(0x00132b20u) = 0x3e000000u;
+    if (g_animation_step_due == 0u)
+        return;
+    idx = (int32_t)g_page_record_chain_head;
+    while (idx != -1) {
+        guest_fn_a0174_x(0x00416e40u + (uint32_t)(idx * 0x4e));
+        idx = (int32_t)EF_S16(0x00416e44u + (uint32_t)(idx * 0x4e));
+    }
+    guest_fn_a00e8_x();
+}
+
+/* 0xa1770, 106 bytes. Return the address of slot idx (16-bit entries after the 29-byte sub-records) in a page object, checking that its type bits (0x7c00) are 0x2c00 (reporting otherwise) and bumping its use count (+5). */
+ef_addr32 claim_page_slot_a1770(uint32_t page, uint32_t idx)
+{
+    ef_addr32 obj = (uint32_t)lookup_id_b3f58((int32_t)(int16_t)page);
+    uint32_t type = EF_U32(0x0040d200u + (uint32_t)EF_U16(obj) * 4u);
+    uint32_t count = EF_U8(type + 1u);
+    int32_t i = (int16_t)idx;
+    ef_addr32 slot = obj + 0xbu + count * 29u + (uint32_t)(i * 2);
+    if ((int16_t)(EF_U16(slot) & 0x7c00u) != 0x2c00)
+        guest_callptr2_x(g_gui_error_hook, 0x0018b334u, (uint32_t)i);
+    EF_U8(slot + 5u) = (uint8_t)(EF_U8(slot + 5u) + 1u);
+    return slot;
+}

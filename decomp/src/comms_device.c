@@ -123,3 +123,55 @@ void run_idle_callback_a41a0(void)
     if (EF_U32(0x00136bb0u) != 0u)
         guest_callptr0_x(EF_U32(0x00136bb0u));
 }
+
+/* 0x33750, 14 bytes. Tail-call 0xa41c8 when byte 0x1357c8 is nonzero. */
+void forward_if_flag_1357c8(void)
+{
+    if (g_network_host != 0)
+        guest_fn_a41c8();
+}
+
+/* 0x58094, tail jump. Forward to 0xa3f30. */
+uint32_t tail_jump_58094(uint32_t a)
+{
+    return guest_tail_a3f30(a);
+}
+
+/* 0xa3f0c, 33 bytes. Send a zero byte request with code 5. */
+void send_zero_request_5_a3f0c(void)
+{
+    uint8_t buf = 0;
+
+    issue_request_a3e50((uint32_t)(uintptr_t)&buf, 1, 5);
+}
+
+/* 0xa3f30, 67 bytes. Flush the pending byte buffer through 0xa3eac. */
+void flush_pending_bytes_a3f30(void)
+{
+    uint16_t count = g_pending_packet_length;
+
+    if (count == 0)
+        return;
+    EF_U8(EF_U32(0x00136dccu) + count) = EF_U8(0x00135799u);
+    issue_request_ready_a3eac(EF_U32(0x00136dccu), (uint16_t)(count + 1));
+    g_pending_packet_length = 0;
+    EF_U8(0x00136bd2u) = 0;
+}
+
+/* 0xa4104, 8 bytes. Poll the device. */
+void poll_device_a4104(void)
+{
+    guest_fn_a3fe0_p();
+}
+
+/* 0xa41c8, 8 bytes. */
+void set_flag_a41c8(void)
+{
+    EF_U8(0x00136dd0u) = 1;
+}
+
+/* 0xa41d0, 9 bytes. */
+void clear_flag_a41d0(void)
+{
+    EF_U8(0x00136dd0u) = 0;
+}

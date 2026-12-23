@@ -319,3 +319,42 @@ ef_addr32 duplicate_string_3ccec(ef_addr32 text)
     EF_U8(copy + length) = 0;
     return copy;
 }
+
+/* 0x3c434, 10 bytes. Tail-call 0xe2af4 with dword 0x1a2e78. */
+uint32_t forward_value_1a2e78(void)
+{
+    return guest_fn_e2af4(g_scenery_name_table);
+}
+
+/* 0x3c768, 37 bytes. Copy byte +0 and word +2 of the table entry returned
+ * by 0x3c730(0x1836c4, signed index) into the record at dword 0x1264c8,
+ * at +0x0b and +0x2a. */
+void copy_table_entry_to_record(int16_t index)
+{
+    ef_addr32 entry = guest_table_entry_3c730(0x001836c4u, (int32_t)index);
+    ef_addr32 target = g_placement_record;
+    EF_U8(target + 0x0bu) = EF_U8(entry);
+    EF_U16(target + 0x2au) = EF_U16(entry + 2u);
+}
+
+/* 0x3cd24, 26 bytes. When 0x3ccec returns a nonzero object run 0x3cc94 and
+ * 0xe2af4(object); returns that result, else 0. */
+uint32_t activate_object_3cc94(ef_addr32 name)
+{
+    uint32_t object = duplicate_string_3ccec(name);
+    if (object == 0)
+        return 0;
+    plot_trail_3cc94(object);
+    return guest_fn_e2af4(object);
+}
+
+/* 0x3cd40, 31 bytes. As 0x3cd24 with 0x3cb2c, returning dword 0x1a2e98. */
+uint32_t activate_object_3cb2c(ef_addr32 name)
+{
+    uint32_t object = duplicate_string_3ccec(name);
+    if (object == 0)
+        return 0;
+    load_placement_script_3cb2c(object);
+    guest_fn_e2af4(object);
+    return EF_U32(0x001a2e98u);
+}

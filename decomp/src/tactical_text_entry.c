@@ -86,3 +86,9 @@ uint8_t update_tactical_text_entry_48e7c(void)
 
     return g_tactical_text_entry.active;
 }
+
+/* 0x4904c, 6 bytes. */
+uint8_t get_byte_4904c(void)
+{
+    return g_tactical_text_entry.active;
+}

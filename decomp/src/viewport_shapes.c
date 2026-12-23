@@ -209,3 +209,21 @@ void set_view_rect_c9f28(uint32_t obj)
     if (EF_U8(obj + 0x3cu) & 1u)
         update_view_scale_dc314();
 }
+
+/* 0xce08c, 6 bytes. */
+uint32_t get_global_ce08c(void)
+{
+    return EF_U32(0x0015b764u);
+}
+
+/* 0xce0b0, 25 bytes. Scale a value relative to the horizontal viewport origin and size. */
+double scale_view_x_ce0b0(float value, float factor)
+{
+    return ((double)value - (double)(int32_t)g_view_origin_x) * (double)factor / (double)g_view_scale_x;
+}
+
+/* 0xce0cc, 25 bytes. Scale a value relative to the vertical viewport origin and size. */
+double scale_view_y_ce0cc(float value, float factor)
+{
+    return ((double)value - (double)(int32_t)g_view_origin_y) * (double)factor / (double)g_view_scale_y;
+}

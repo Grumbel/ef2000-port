@@ -139,3 +139,69 @@ int32_t scale_by_magnitude_d77dc(int16_t a, int16_t b)
     numerator <<= 6;
     return numerator / (magnitude + 1) + 0x40;
 }
+
+/* 0xd76f4, 5 bytes. */
+void set_word_d76f4(ef_addr32 record, uint16_t value)
+{
+    EF_U16(record + 0xfu) = value;
+}
+
+/* 0xd76fc, 5 bytes. */
+uint16_t get_word_d76fc(ef_addr32 record)
+{
+    return EF_U16(record + 0xfu);
+}
+
+/* 0xd7714, 5 bytes. */
+void set_word_d7714(ef_addr32 record, uint16_t value)
+{
+    EF_U16(record + 0x11u) = value;
+}
+
+/* 0xd771c, 7 bytes. High word of the dword at +0xf, sign-extended. */
+int32_t get_high_word_d771c(ef_addr32 record)
+{
+    return (int32_t)EF_U32(record + 0xfu) >> 16;
+}
+
+/* 0xd7730, 4 bytes. */
+uint32_t get_dword_d7730(ef_addr32 record)
+{
+    return EF_U32(record + 0x13u);
+}
+
+/* 0xd7738, 9 bytes. */
+uint32_t read_field_d7738(ef_addr32 record)
+{
+    return EF_U8(record + 0xeu);
+}
+
+/* 0xd7748, 9 bytes. */
+uint32_t read_field_d7748(ef_addr32 record)
+{
+    return EF_U8(record + 0x17u);
+}
+
+/* 0xd7754, 4 bytes. */
+uint32_t get_dword_d7754(ef_addr32 record)
+{
+    return EF_U32(record + 0x18u);
+}
+
+/* 0xd7758, 4 bytes. */
+void set_dword_d7758(ef_addr32 record, uint32_t value)
+{
+    EF_U32(record + 0x18u) = value;
+}
+
+/* 0xd775c, 4 bytes. */
+uint32_t get_dword_d775c(ef_addr32 record)
+{
+    return EF_U32(record + 0x1cu);
+}
+
+/* 0xd7800, 4 bytes. */
+void set_dword_d7800(ef_addr32 record, uint32_t value)
+{
+    EF_U32(record + 0x20u) = value;
+}

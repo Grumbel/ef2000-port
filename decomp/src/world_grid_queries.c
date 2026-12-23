@@ -6,6 +6,7 @@
 #include "ef_guest_memory.h"
 
 #include <math.h>
+#include "ef_mem.h"
 
 /* 0x0002beb0  size 0x55  drafted. Never short-circuit the seven lookup
  * attempts: each visit increments the original diagnostic lookup counter. */
@@ -153,4 +154,19 @@ void select_scene_child_target_270d0(int16_t scene_index, uint8_t child_index)
             return;
         }
     }
+}
+
+/* 0x17474, 9 bytes. */
+uint32_t call_2dba4_17474(int16_t index)
+{
+    return (uint32_t)grid_is_current_or_external((int32_t)index) & 0xffff00ffu;
+}
+
+/* 0x3bd28, 34 bytes. Grid row byte +0x1a in 0x0a..0x0c returns 0, else 1. */
+uint8_t grid_row_state_allowed(int16_t cell)
+{
+    uint8_t state = EF_FLIGHT_GROUP(cell)->mode;
+    if (state >= EF_MODE_WAIT_FOR_RUNWAY && state <= EF_MODE_IN_HANGAR)
+        return 0;
+    return 1;
 }

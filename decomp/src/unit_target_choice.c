@@ -355,3 +355,16 @@ void reset_target_state_65960(void)
     g_seeker_target = 0;
     g_shown_target_unit = 0xff;
 }
+
+/* 0x65a50, 56 bytes. Dispatch on the mode byte at 0x1282c5 (0..8) to the matching refresh routine, then flag the display dirty. */
+void refresh_for_mode_65a50(void)
+{
+    switch (g_tactical_panel_mode) {
+    case 0: case 1: case 6: guest_fn_65a88_x(); break;
+    case 2: store_631bc_65d18(); break;
+    case 7: guest_fn_65d24_x(); break;
+    case 8: guest_fn_65c1c_x(); break;
+    default: break;
+    }
+    g_target_changed_by_key = 1u;
+}

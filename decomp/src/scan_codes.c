@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 
 /* 0xbeb20, 353 bytes. Map a keyboard scan code to the 1..23 index of the matching function key, 0 for none. */
 uint32_t scan_code_to_function_key_beb20(uint8_t code)
@@ -95,4 +96,24 @@ uint8_t scan_code_weight_cbd30(uint8_t code)
             return ranges[i][2];
     }
     return 0;
+}
+
+/* 0xa60, 57 bytes. First key code with a pending request, else the default 0x3f. */
+uint32_t find_pending_key_a60(void)
+{
+    uint32_t code;
+
+    for (code = 0x80; code < 0xd0; code++)
+        if (request_returns_cf_a00(code) != 0)
+            return code;
+    for (code = 0x60; code < 0x67; code++)
+        if (request_returns_cf_a00(code) != 0)
+            return code;
+    return 0x3f;
+}
+
+/* 0xcc8e0, 3 bytes. Returns the ESC scan code. */
+uint8_t return_esc_cc8e0(void)
+{
+    return 0x1b;
 }

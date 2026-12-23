@@ -2314,8 +2314,8 @@ addr	size	type	name	evidence	notes
 0x0015b7e5	1	int8_t	g_effects_detail	82814	1 with effects, -1 without
 0x00198432	2	int16_t	g_stick_saved_position	828f8	last field of the JOYSTICK setting
 0x0015ba78	4	int32_t	g_stick_position_y	1c548, flight_input_dispatch.c	polled axis compared with the saved position
-0x001fcba8	4	int32_t	g_stick_centre_x	828f8, leaf_helpers6.c	JOYSTICK setting
-0x001fcba4	4	int32_t	g_stick_centre_y	828f8, leaf_helpers6.c	JOYSTICK setting
+0x001fcba8	4	int32_t	g_stick_centre_x	828f8, setting_handlers.c	JOYSTICK setting
+0x001fcba4	4	int32_t	g_stick_centre_y	828f8, setting_handlers.c	JOYSTICK setting
 0x001fcba0	4	int32_t	g_rudder_setting_centre	828f8	JOYSTICK setting
 0x00420d90	2	int16_t	g_stick_dead_zone_x	828f8	2 % of the span
 0x00420d94	2	int16_t	g_stick_dead_zone_y	828f8	2 % of the span
@@ -2482,7 +2482,7 @@ addr	size	type	name	evidence	notes
 0x0012288e	2	uint16_t	g_cursor_display	display_zoom.c move_cursor	cursor display
 0x0012289c	2	int16_t	g_ticker_position	0x151f4	first shown character
 0x0012289e	1	uint8_t	g_full_screen_map_latched	0x151f4, 0x58f50, 0x58fa4	full screen map latched
-0x001228a0	1	uint8_t	g_ticker_repeat	0x151f4, low_helpers.c reset_dialog_latches, 0x151c8	restart when the text ran out
+0x001228a0	1	uint8_t	g_ticker_repeat	0x151f4, cockpit_labels.c reset_dialog_latches, 0x151c8	restart when the text ran out
 0x001228a8	2	int16_t	g_ticker_remainder	0x151f4	ticks not yet scrolled
 0x00122dc8	4	uint32_t	g_hat_repeat_count	flight_input_dispatch.c update_joystick_hat	hat repeat count
 0x00123021	1	uint8_t	g_stores_glyph_height	0x1e7c0	stores glyph height
@@ -2813,8 +2813,8 @@ addr	size	type	name	evidence	notes
 0x0012583e	2	uint16_t	g_mission_minute	0x4fe50, 0x10750, 0x110ec	Mission clock, minutes
 0x00125840	2	uint16_t	g_mission_second	0x4fe50, 0x56f6c, 0x2e494	Mission clock, seconds
 0x00125900	2	int16_t	g_packet_payload_limit	0x369fc, 0x3617c, 0x35c08	Payload bytes per transfer packet, g_packet_size_limit - 3
-0x001264c8	4	uint32_t	g_placement_record	low_helpers.c copy_table_entry_to_record, 0x3c790, 0x3cb2c	Placement record being filled
-0x001264e1	1	uint8_t	g_external_players_gone	0x3cfc0, mid_helpers.c flag_marker_zero, 0x3dd30	Set when no external player is left; the mission loop then announces ready
+0x001264c8	4	uint32_t	g_placement_record	placement_script.c copy_table_entry_to_record, 0x3c790, 0x3cb2c	Placement record being filled
+0x001264e1	1	uint8_t	g_external_players_gone	0x3cfc0, network_ready.c flag_marker_zero, 0x3dd30	Set when no external player is left; the mission loop then announces ready
 0x0012651c	2	int16_t	g_proximity_flash_level	0x76948, 0x39874	Highest nearby-explosion level, 0..100; fades the palette
 0x00127d42	1	uint8_t	g_flight_input_blocked	0x1c780, 0x18118, 0x86110	Flight keys, weapon and trigger do nothing while set
 0x00127db8	4	int32_t	g_broadcast_ring_index	0x56318	Entry of the broadcast ring being counted down

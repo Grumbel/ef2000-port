@@ -343,3 +343,11 @@ void reset_engine_e4264(void)
     EF_U32(0x0015f938u) = 0;
     EF_U8(0x0015f930u) = 2;
 }
+
+/* 0xcdc64, 40 bytes. Re-apply the stored video mode if it differs from the current one. */
+void restore_video_mode_cdc64(void)
+{
+    guest_fn_cdc38_w();
+    if ((uint16_t)guest_fn_fe700_w() != EF_U16(0x0015b75cu))
+        guest_fn_fe710_s(EF_S16(0x0015b75cu));
+}

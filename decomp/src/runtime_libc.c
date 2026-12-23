@@ -340,3 +340,21 @@ uint32_t field_10dfe0(void)
     return EF_U32(g_runtime_segment_base + 0x46cu);
 #endif
 }
+
+/* 0x101e70, tail jump. Forward to 0x110dcc. */
+uint32_t tail_jump_101e70(uint32_t a)
+{
+    return guest_tail_110dcc(a);
+}
+
+/* 0x101e78, tail jump. Forward to 0x110dd9. */
+uint32_t tail_jump_101e78(uint32_t a)
+{
+    return guest_tail_110dd9(a);
+}
+
+/* 0x102020, tail jump. Forward to 0x111359. */
+uint32_t tail_jump_102020(uint32_t a)
+{
+    return guest_tail_111359(a);
+}

@@ -160,3 +160,77 @@ void select_entry_kind_f1850(ef_addr32 entry)
     }
     g_status_text_pending = (uint16_t)(EF_U8(entry + 0x8bu) & 0xfu);
 }
+
+/* 0xa4d90, 29 bytes. */
+ef_addr32 apply_a4cb4_a4d90(ef_addr32 key)
+{
+    ef_addr32 object = find_named_or_abort_a46cc(key);
+
+    if (object != 0)
+        activate_widget_a4cb4(EF_U8(object + 0x10u));
+    return object;
+}
+
+/* 0xa4db0, 29 bytes. */
+ef_addr32 apply_a4b80_a4db0(ef_addr32 key)
+{
+    ef_addr32 object = find_named_or_abort_a46cc(key);
+
+    if (object != 0)
+        close_widget_a4b80(EF_U8(object + 0x10u));
+    return object;
+}
+
+/* 0xa5abc, 95 bytes. Run and clear the pending callbacks of every registered widget. */
+void run_pending_callbacks_a5abc(void)
+{
+    uint32_t i;
+
+    for (i = 1; i <= g_gui_windows_counted; i++) {
+        ef_addr32 widget = EF_U32(0x0041edfcu + i * 4u);
+
+        if (EF_U8(widget + 0x3bu) & 0x80) {
+            if ((EF_U8(widget + 0x3bu) & 4) && EF_U32(widget + 0xb9u) != 0)
+                guest_callptr_eax_x(EF_U32(widget + 0xb9u), widget);
+            widget = EF_U32(0x0041edfcu + i * 4u);
+            EF_U8(widget + 0x3bu) = (uint8_t)(EF_U8(widget + 0x3bu) & 0x7f);
+        }
+    }
+}
+
+/* 0xa6018, 29 bytes. */
+ef_addr32 apply_a5ef8_a6018(ef_addr32 key)
+{
+    ef_addr32 object = find_named_or_abort_a46cc(key);
+
+    if (object != 0)
+        redraw_item_a5ef8(EF_U8(object + 0x10u));
+    return object;
+}
+
+/* 0xa7318, 15 bytes. Find the widget NAME of ROOT and enable it. */
+ef_addr32 enable_found_widget_a7318(ef_addr32 root, ef_addr32 name)
+{
+    ef_addr32 widget = find_widget_checked_a78bc(root, name);
+
+    enable_widget_a72d8(widget);
+    return widget;
+}
+
+/* 0xa75b4, 23 bytes. Look up a widget and, when found, apply a value to it. */
+ef_addr32 apply_to_widget_a75b4(ef_addr32 root, ef_addr32 name, uint32_t value)
+{
+    ef_addr32 widget = find_widget_checked_a78bc(root, name);
+
+    if (widget != 0)
+        guest_fn_a7588_v(widget, value);
+    return widget;
+}
+
+/* 0xf13ac, 27 bytes. */
+void refresh_object_f13ac(ef_addr32 object)
+{
+    layout_window_scrollbars_a5764(object);
+    walk_children_a66a0(object);
+    redraw_item_a5ef8(EF_U8(object + 0x10u));
+}

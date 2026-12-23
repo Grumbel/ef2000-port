@@ -72,3 +72,13 @@ void copy_pending_name_6b50(void)
     }
     EF_U8(g_mission_message_text + (uint32_t)length) = 0;
 }
+
+/* 0x6bf4, 40 bytes. Clear three words and two bytes of command state. */
+void clear_command_state_6bf4(void)
+{
+    EF_U16(0x00197244u) = 0;
+    EF_U16(0x00197246u) = 0;
+    EF_U16(0x00197248u) = 0;
+    EF_U8(0x00197254u) = 0;
+    EF_U8(0x00121e4fu) = 0;
+}

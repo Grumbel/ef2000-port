@@ -159,3 +159,19 @@ void dump_buffer_b3580(ef_addr32 buffer, uint32_t handle, uint32_t title)
         i++;
     }
 }
+
+/* 0xb1bf8, 57 bytes. Print the two status lines (0x1264e2; 0x1a364c and 0x1a364b) to a handle. */
+void print_status_lines_b1bf8(uint32_t handle)
+{
+    print_to_handle_b1bb0(handle, 0x0018de34u, (uint32_t)g_combat_skill_level);
+    print_to_handle_b1bb0(handle, 0x0018de44u, (uint32_t)g_performance_display, (uint32_t)g_performance_value);
+}
+
+/* 0xb3374, 56 bytes. Format a message from the global at 0x197674, the argument and the latch value, and pass it to 0xcc744. */
+uint32_t report_message_b3374(uint32_t value)
+{
+    uint8_t buf[0xc8];
+    uint32_t latched = latch_and_forward_b33ac();
+    guest_sprintf_a4342((uint32_t)(uintptr_t)buf, 0x0018e5d0u, g_campaign_session_time, value, latched);
+    return alloc_checked_cc744((uint32_t)(uintptr_t)buf);
+}

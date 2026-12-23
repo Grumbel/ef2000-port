@@ -160,3 +160,10 @@ void start_transfer_985b0(uint8_t mode, uint32_t target, uint32_t start, uint32_
     g_transfer_percent = 0;
     draw_progress_panel_98658(mode);
 }
+
+/* 0x3918c, 22 bytes. Dword 0x1a1780 = 0x53ecc, byte 0x1a363a = 0. */
+void install_callback_53ecc(void)
+{
+    EF_U32(0x001a1780u) = 0x00053eccu;
+    g_flight_frozen = 0;
+}

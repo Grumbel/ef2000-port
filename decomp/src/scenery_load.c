@@ -121,3 +121,14 @@ uint32_t load_scenery_stream_7ab00(ef_addr32 filename)
     g_scenery_initialized = 1;
     return slot;
 }
+
+/* 0x7a454, 44 bytes. Call 0x7a9bc if dword 0x12afd0 is set; clear
+ * 0x1f8ea0 and 0x12afd0 and set 0x12afc0 to 0xffffffff. */
+void reset_sound_state_7a454(void)
+{
+    if (g_scenery_initialized != 0)
+        replay_plane_grid_7a9bc();
+    g_scenery_stream_slot = 0;
+    g_scenery_initialized = 0;
+    g_plane_selected_mode = 0xffffffffu;
+}

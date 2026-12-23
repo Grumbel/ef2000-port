@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
+#include "ef_mem.h"
 
 static uint16_t read16(ef_addr32 address)
 {
@@ -116,4 +117,30 @@ void prepare_navigation_component(ef_addr32 object, ef_addr32 predicate)
     guest_prepare_navigation_component(0x002143e4, predicate, object);
     write16(0x002143e4, (uint16_t)(~read16(0x002143e4) - 0x400u));
     write16(0x002143e6, (uint16_t)~read16(0x002143e6));
+}
+
+/* 0x844b0, 51 bytes. Refresh the view when a cursor offset is set, else reset it. */
+uint8_t refresh_view_844b0(void)
+{
+    if ((uint16_t)g_cursor_screen_shift_x != 0 || (uint16_t)g_cursor_screen_shift_y != 0) {
+        g_ui_component_enabled = 0;
+        return guest_fn_843b0_w();
+    }
+    center_view_842b4();
+    guest_fn_84370_w();
+    return 0;
+}
+
+/* 0x84544, 93 bytes. Refresh the view, re-centre if the cursor left it, and redraw the panel. */
+uint8_t refresh_panel_84544(void)
+{
+    center_view_842b4();
+    update_ui_composite();
+    if (((uint16_t)g_cursor_screen_shift_x != 0 || (uint16_t)g_cursor_screen_shift_y != 0)
+        && shift_cursor_ray_834e8(g_designator_point_x, g_designator_point_y) != 0) {
+        center_view_842b4();
+        update_ui_composite();
+    }
+    guest_fn_dc832_w(0x001fcbb0u, 0x001fcc2cu, 0xc);
+    return 0;
 }

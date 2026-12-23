@@ -103,3 +103,9 @@ void fade_palette_76948(void)
     g_vision_tint_changed = 1;
     g_cloud_marker_ticks = 2;
 }
+
+/* 0x768fc, 10 bytes. Set the 4000 limit word. */
+void set_limit_768fc(void)
+{
+    EF_U16(0x00128554u) = 0x0fa0;
+}

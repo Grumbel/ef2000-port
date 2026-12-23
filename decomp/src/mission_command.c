@@ -241,3 +241,9 @@ void handle_mission_command(int32_t count, ef_addr32 args)
         launch_mission();
     }
 }
+
+/* 0x3efa0, 6 bytes. */
+uint8_t get_byte_3efa0(void)
+{
+    return EF_U8(0x0015b7d4u);
+}

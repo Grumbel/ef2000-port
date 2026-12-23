@@ -104,3 +104,14 @@ void initialize_ail_irq_tables_110fd4(void)
 #endif
 }
 
+/* 0x101f70, tail jump. Forward to 0x1111e1. */
+uint32_t tail_jump_101f70(uint32_t a)
+{
+    return guest_tail_1111e1(a);
+}
+
+/* 0x101f78, 14 bytes. Forward a stack argument to 0x1111e5. */
+void forward_to_1111e5_101f78(uint32_t value)
+{
+    guest_fn_1111e5_x(value);
+}

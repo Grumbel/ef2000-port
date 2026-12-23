@@ -251,3 +251,26 @@ void set_pylon_shapes_8f07c(ef_addr32 unit)
 		set_page_word_e7c50(EF_S16(unit + 0x20u), shape, i);
 	}
 }
+
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
+/* 0x86720, 146 bytes. Sum the mass and the drag of the stores on the player's aircraft. */
+void sum_store_weights_86720(void)
+{
+    ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
+    uint8_t i;
+
+    if (unit == 0)
+        return;
+    g_player_store_mass = 0.0;
+    g_player_store_drag = 0.0;
+    for (i = 0; i < 0x14; i++) {
+        ef_addr32 slot = unit + (uint32_t)i * 3u;
+        uint32_t row = (uint32_t)(EF_S32(slot + 0x198u) >> 24) * 0x91u;
+        double w = (double)EF_S16(slot + 0x19cu);
+
+        g_player_store_mass = w * EF_F64(row + 0x0012bc99u) + g_player_store_mass;
+        g_player_store_drag = (double)(w * (double)*(float *)ef_guest_memory_ptr(row + 0x0012bca8u))
+                              + g_player_store_drag;
+    }
+}

@@ -291,3 +291,12 @@ void shift_view_forward_919b8(void)
     if (g_view_mode == 0x36)
         set_view_shift_dc334(1, 1);
 }
+
+/* 0x9202c, 65 bytes. Recompute the two scene extents. */
+void recompute_scene_extents_9202c(void)
+{
+    transpose_matrix3_d099c(0x0021439cu, 0x0012dbecu);
+    EF_U16(0x0012db98u) = (uint16_t)guest_fn_d13ac_w(0x0021439cu);
+    EF_U16(0x0012db9au) = (uint16_t)forward_pair_d13dc(0x0021439cu);
+    transpose_matrix3_d099c(0x0012dbecu, 0x0021439cu);
+}

@@ -48,3 +48,10 @@ void fill_colour_record_baad4(ef_addr32 rec, uint8_t key)
 {
     fill_colour_record_common(rec, key);
 }
+
+/* 0xbaf24, 8 bytes. */
+void clear_pair_baf24(ef_addr32 pair)
+{
+    EF_U8(pair) = 0;
+    EF_U8(pair + 1u) = 0;
+}

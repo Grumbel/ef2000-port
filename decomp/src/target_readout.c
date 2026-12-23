@@ -115,3 +115,14 @@ void draw_target_readout_5acf0(void)
 	esi -= 6;
 	draw_tactical_coordinates((int16_t)(di - (uint16_t)draw_tactical_item_metric(bufp)), (int16_t)esi, bufp);
 }
+
+/* 0x66c4, 56 bytes. Integer result of a table lookup for the current object, or 0. */
+int32_t current_object_metric_66c4(void)
+{
+    int32_t result = 0;
+    ef_addr32 object = g_tactical_selected_object;
+
+    if (object != 0)
+        result = (int32_t)axis_offset_6a760(g_watched_unit, EF_S32(object + 0x14u) >> 16);
+    return result;
+}

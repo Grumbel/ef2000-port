@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 
 extern uint8_t g_x87_emulation_installed;
 extern ef_addr32 g_x87_dpmi_host;
@@ -48,4 +49,14 @@ void uninstall_x87_emulation_edd49(uint32_t incoming)
         }
     }
     g_x87_emulation_installed = 0;
+}
+
+/* 0xa455b, 25 bytes. Run edd49 with the byte at 0x132a60 cleared, then restore the dword. */
+void call_edd49_a455b(uint32_t incoming)
+{
+    uint32_t saved = EF_U32(0x00132a60u);
+
+    g_x87_extender_restore_enabled = 0;
+    uninstall_x87_emulation_edd49(incoming);
+    EF_U32(0x00132a60u) = saved;
 }

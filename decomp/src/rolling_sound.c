@@ -428,3 +428,14 @@ void show_menu_item_80314(void)
         return;
     ui_dispatch_indexed_control(0xd, 0xf, 0, (int32_t)g_view_sound_volume);
 }
+
+/* 0x7f6ac, 43 bytes. True when the signed high word of dword +0x16 is at
+ * most 7 and word +0x18 differs from the grid marker. */
+uint32_t record_mismatches_marker(ef_addr32 record)
+{
+    if ((EF_S32(record + 0x16u) >> 16) > 7)
+        return 0;
+    if ((uint16_t)g_local_player == EF_U16(record + 0x18u))
+        return 0;
+    return 1;
+}
