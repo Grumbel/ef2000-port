@@ -155,20 +155,20 @@ int main(void)
     g_group_table = 0x5000;
     child->grid_index_packed = 2 << 16;
     ef_flight_group *cell = (ef_flight_group *)(guest + 0x5000 + 2 * 0xca);
-    cell->detail_mode = 11;
+    cell->mission = 11;
     special_return = 0x100;
     assert(indexed_object_has_grid_link(6) == 1);
     assert(special_calls == 1 && special_index == 6);
     special_return = 0;
     assert(indexed_object_has_grid_link(6) == 0);
     assert(indexed_object_has_grid_link(11) == 0);
-    cell->detail_mode = 4;
-    cell->row_link_packed = 255 << 16;
+    cell->mission = 4;
+    cell->target = 255;
     assert(indexed_object_has_grid_link(6) == 0 && dispatch_calls == 0);
-    cell->row_link_packed = -7 * 65536;
+    cell->target = -7;
     dispatch_return = 0x42;
     assert(indexed_object_has_grid_link(6) == 0x42);
-    assert(cell->link_pending_marker == 1);
+    assert(cell->target_kind == 1);
     assert(dispatch_calls == 1 && dispatch_index == 6 && dispatch_target == -7);
 
     for (unsigned i = 0; i < 20; ++i) {

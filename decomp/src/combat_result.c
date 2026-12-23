@@ -83,13 +83,6 @@
 #define OBJECT_ID       0x47u
 
 /* Flight records of 0xca bytes. */
-#define FLIGHTS         EF_U32(0x0019bb58u)
-#define FLIGHT(index)   (FLIGHTS + (uint32_t)((int32_t)(index) * 0xca))
-#define FLIGHT_GROUP    0x15u
-#define FLIGHT_SIDE     0x19u /* byte */
-#define FLIGHT_MISSION  0x1cu
-#define FLIGHT_SIZE     0x4eu /* byte, aircraft in the flight */
-#define FLIGHT_ZONE     0xb5u /* pointer to the target zone points */
 
 /* Mission objectives: CURRENT_MISSION +4 count, +0xa pointer to 0x2c-byte
  * objectives (byte kind, word mission, word slot, byte +0x2b percent done). */
@@ -120,7 +113,7 @@ static void credit_goals(ef_addr32 target)
 {
 	int16_t i;
 	ef_addr32 goal;
-	ef_addr32 flight;
+	ef_flight_group *flight;
 	uint16_t mission;
 	int16_t slot;
 	int32_t share;
@@ -131,13 +124,13 @@ static void credit_goals(ef_addr32 target)
 			continue;
 		mission = EF_U16(goal + GOAL_MISSION);
 		slot = EF_S16(goal + GOAL_SLOT);
-		flight = FLIGHT(EF_S16(target + OBJECT_FLIGHT));
-		if (mission != EF_U16(flight + FLIGHT_MISSION))
+		flight = EF_FLIGHT_GROUP(EF_S16(target + OBJECT_FLIGHT));
+		if (mission != (uint16_t)flight->mission_group)
 			continue;
 		if (EF_U16(g_group_routes + (uint32_t)((int16_t)mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
 		    EF_U16(target + OBJECT_FLIGHT))
 			continue;
-		share = 100 / (int32_t)EF_U8(flight + FLIGHT_SIZE);
+		share = 100 / (int32_t)flight->start_count;
 		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + share);
 		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if ((int32_t)EF_U8(goal + GOAL_DONE) > DONE_NEARLY)
@@ -161,7 +154,7 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 	ef_addr32 shooter;
 	ef_addr32 target;
 	ef_addr32 result;
-	ef_addr32 flight;
+	ef_flight_group *flight;
 	int32_t index;
 
 	x = g_hit_x;
@@ -188,11 +181,11 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 	EF_U16(result + RESULT_TARGET_CATEGORY) = 0;
 	EF_U16(result + RESULT_OUTCOME) = (uint16_t)outcome;
 	EF_U16(result + RESULT_DAMAGE) = (uint16_t)damage;
-	flight = FLIGHT(EF_S16(target + OBJECT_FLIGHT));
-	EF_U16(result + RESULT_TARGET_MISSION) = EF_U16(flight + FLIGHT_MISSION);
+	flight = EF_FLIGHT_GROUP(EF_S16(target + OBJECT_FLIGHT));
+	EF_U16(result + RESULT_TARGET_MISSION) = (uint16_t)flight->mission_group;
 	EF_U16(result + RESULT_TARGET_GROUP) = EF_U16(target + OBJECT_FLIGHT);
 	EF_U16(result + RESULT_TARGET) = EF_U16(target + OBJECT_ID);
-	EF_U16(result + RESULT_TARGET_SLOT) = EF_U16(flight + FLIGHT_GROUP);
+	EF_U16(result + RESULT_TARGET_SLOT) = (uint16_t)flight->side;
 	EF_U16(result + RESULT_X) = (uint16_t)x;
 	EF_U16(result + RESULT_Z) = (uint16_t)z;
 	EF_U16(result + RESULT_HOUR) = g_mission_hour;
@@ -204,15 +197,15 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 
 	if (shooter != 0u) {
 		result = result_at((int32_t)g_combat_result_count);
-		EF_U16(result + RESULT_SHOOTER_MISSION) = EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_MISSION);
+		EF_U16(result + RESULT_SHOOTER_MISSION) = (uint16_t)EF_FLIGHT_GROUP(EF_S16(shooter + OBJECT_FLIGHT))->mission_group;
 		EF_U16(result + RESULT_SHOOTER_GROUP) = EF_U16(shooter + OBJECT_FLIGHT);
 		EF_U16(result + RESULT_SHOOTER) = EF_U16(shooter + OBJECT_ID);
 		if (g_frontend_connection_mode == MODE_SINGLE && outcome == OUTCOME_HIT && EF_U16(result + RESULT_SHOOTER_MISSION) == 0u &&
 		    EF_U16(result + RESULT_SHOOTER_GROUP) == 0u && EF_U8(shooter + OBJECT_COMPUTER) == 0u &&
 		    g_linked_session == 0u) {
-			flight = FLIGHT(EF_S16(target + OBJECT_FLIGHT));
-			apply_total_adjustment_4430(0u, EF_U8(flight + FLIGHT_SIDE), g_hit_was_unguided,
-			                            (uint32_t)(int32_t)EF_S16(flight + FLIGHT_GROUP));
+			flight = EF_FLIGHT_GROUP(EF_S16(target + OBJECT_FLIGHT));
+			apply_total_adjustment_4430(0u, flight->aircraft, g_hit_was_unguided,
+			                            (uint32_t)(int32_t)flight->side);
 		}
 	} else {
 		EF_U16(result_at((int32_t)g_combat_result_count) + RESULT_SHOOTER_MISSION) = NO_SHOOTER_MISSION;
@@ -226,7 +219,7 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 /* Whether the hit at X, Z lies in the target zone of OBJECT's flight. */
 static int hit_in_zone(ef_addr32 object, int32_t x, int32_t z)
 {
-	ef_addr32 zone = EF_U32(FLIGHT(EF_S16(object + OBJECT_FLIGHT)) + FLIGHT_ZONE);
+	ef_addr32 zone = EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->target_points;
 
 	return zone != 0u && EF_S16(zone) == z && EF_S16(zone + 2u) == x &&
 	       point_in_window_10f70(zone, EF_U8(object + OBJECT_COMPUTER)) != 0u;
@@ -335,7 +328,7 @@ void record_ground_result_110ec(int16_t outcome, int16_t damage)
 		if (g_flight_world_active != 0u && hit_in_zone(shooter, x, z))
 			EF_U16(result_at((int32_t)g_combat_result_count) + RESULT_IN_ZONE) = 1;
 		result = result_at((int32_t)g_combat_result_count);
-		EF_U16(result + RESULT_SHOOTER_MISSION) = EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_MISSION);
+		EF_U16(result + RESULT_SHOOTER_MISSION) = (uint16_t)EF_FLIGHT_GROUP(EF_S16(shooter + OBJECT_FLIGHT))->mission_group;
 		EF_U16(result + RESULT_SHOOTER_GROUP) = EF_U16(shooter + OBJECT_FLIGHT);
 		if (g_frontend_connection_mode == MODE_CAMPAIGN)
 			EF_U16(result + RESULT_SHOOTER) = EF_U16(shooter + OBJECT_ID);
@@ -438,7 +431,7 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 	EF_U8(result + RESULT_WEAPON) = g_hit_weapon;
 
 	if (outcome == OUTCOME_HIT && g_linked_session != 0u && g_kots_mode == SCORE_LOSSES && shooter != 0u) {
-		if (EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_GROUP) != EF_U16(node + NODE_OWNER)) {
+		if ((uint16_t)EF_FLIGHT_GROUP(EF_S16(shooter + OBJECT_FLIGHT))->side != EF_U16(node + NODE_OWNER)) {
 			SCORE(EF_S16(shooter + OBJECT_SIDE)) = (uint16_t)(SCORE(EF_S16(shooter + OBJECT_SIDE)) + NODE_SCORE);
 			send_packet_2c(EF_U8(shooter + OBJECT_SIDE), 0, 0, 1, 0);
 		} else {
@@ -450,7 +443,7 @@ void record_node_result_10a9c(int16_t node_index, int16_t outcome, int16_t damag
 
 	if (shooter != 0u) {
 		result = result_at((int32_t)g_combat_result_count);
-		EF_U16(result + RESULT_SHOOTER_MISSION) = EF_U16(FLIGHT(EF_S16(shooter + OBJECT_FLIGHT)) + FLIGHT_MISSION);
+		EF_U16(result + RESULT_SHOOTER_MISSION) = (uint16_t)EF_FLIGHT_GROUP(EF_S16(shooter + OBJECT_FLIGHT))->mission_group;
 		EF_U16(result + RESULT_SHOOTER_GROUP) = EF_U16(shooter + OBJECT_FLIGHT);
 		if (g_frontend_connection_mode == MODE_CAMPAIGN)
 			EF_U16(result + RESULT_SHOOTER) = EF_U16(shooter + OBJECT_ID);

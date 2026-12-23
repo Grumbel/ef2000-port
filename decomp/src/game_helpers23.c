@@ -27,8 +27,8 @@ uint32_t sum_owner_weights_2af78(int16_t owner, uint8_t filter)
     int16_t i;
 
     for (i = 0; i < 6; i++) {
-        ef_addr32 record = g_group_table + (uint32_t)((int32_t)owner * 0xca);
-        int16_t id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
+        ef_flight_group *record = EF_FLIGHT_GROUP(owner);
+        int16_t id = record->units[i];
 
         total += sum_slot_weights_755c8(id, filter);
     }

@@ -36,7 +36,7 @@ static unsigned state_calls;
 
 void *ef_guest_memory_ptr(ef_addr32 address)
 {
-    if (address == GRID_ADDR) return grid;
+    if (address >= GRID_ADDR && address < GRID_ADDR + sizeof(grid)) return (uint8_t *)grid + (address - GRID_ADDR);
     if (address == EXTERNAL_ADDR) return external;
     if (address == OBJECT1_ADDR) return object1;
     if (address == OBJECT2_ADDR) return object2;
@@ -47,8 +47,8 @@ void *ef_guest_memory_ptr(ef_addr32 address)
 void set_grid_link_state(int16_t cell, int16_t mode)
 {
     assert(cell == 1 && mode == 3);
-    assert(grid[1].link_state == 1);
-    assert(grid[1].forward_link == 2);
+    assert(grid[1].intercept_kind == 1);
+    assert(grid[1].intercept_target == 2);
     ++state_calls;
 }
 
@@ -78,60 +78,60 @@ static void reset_fixture(void)
 static void test_grid_unlink(void)
 {
     reset_fixture();
-    grid[1].current_mode = 3;
-    grid[1].link_state = 0;
-    grid[1].forward_link = 2;
-    grid[2].reverse_link = 1;
+    grid[1].mode = 3;
+    grid[1].intercept_kind = 0;
+    grid[1].intercept_target = 2;
+    grid[2].intercepted_by = 1;
     detach_grid_link_on_mode_change(1, 4);
-    assert(grid[2].reverse_link == 0xff);
-    assert(grid[1].forward_link == 0xff);
-    assert(grid[1].link_state == 0xff);
+    assert(grid[2].intercepted_by == 0xff);
+    assert(grid[1].intercept_target == 0xff);
+    assert(grid[1].intercept_kind == 0xff);
 
     reset_fixture();
-    grid[1].current_mode = 3;
-    grid[1].forward_link = 2;
-    grid[2].reverse_link = 1;
+    grid[1].mode = 3;
+    grid[1].intercept_target = 2;
+    grid[2].intercepted_by = 1;
     detach_grid_link_on_mode_change(1, 3);
-    assert(grid[1].forward_link == 2 && grid[2].reverse_link == 1);
+    assert(grid[1].intercept_target == 2 && grid[2].intercepted_by == 1);
 
     reset_fixture();
-    grid[1].current_mode = 3;
-    grid[1].forward_link = 0xff;
+    grid[1].mode = 3;
+    grid[1].intercept_target = 0xff;
     detach_grid_link_on_mode_change(1, 4);
-    assert(grid[1].forward_link == 0xff && grid[1].link_state == 0);
+    assert(grid[1].intercept_target == 0xff && grid[1].intercept_kind == 0);
 
     reset_fixture();
-    grid[1].current_mode = 3;
-    grid[1].link_state = 1;
-    grid[1].forward_link = 2;
-    grid[2].reverse_link = 1;
+    grid[1].mode = 3;
+    grid[1].intercept_kind = 1;
+    grid[1].intercept_target = 2;
+    grid[2].intercepted_by = 1;
     detach_grid_link_on_mode_change(1, 4);
-    assert(grid[1].forward_link == 2 && grid[2].reverse_link == 1);
+    assert(grid[1].intercept_target == 2 && grid[2].intercepted_by == 1);
 
     reset_fixture();
-    grid[1].current_mode = 6;
-    grid[1].detail_mode = 7;
+    grid[1].mode = 6;
+    grid[1].mission = 7;
     detach_grid_link_on_mode_change(1, 4);
-    assert(grid[1].link_pending_marker == 0xff);
+    assert(grid[1].target_kind == 0xff);
     reset_fixture();
-    grid[1].current_mode = 6;
-    grid[1].detail_mode = 6;
+    grid[1].mode = 6;
+    grid[1].mission = 6;
     g_active_group = 1;
     detach_grid_link_on_mode_change(1, 4);
-    assert(grid[1].link_pending_marker == 0);
+    assert(grid[1].target_kind == 0);
 }
 
 static void test_linked_grid_position(void)
 {
     reset_fixture();
-    grid[1].forward_link = 2;
-    grid[2].position_a = -9.75;
-    grid[2].position_b = 0.125;
-    grid[2].position_c = 65536.5;
+    grid[1].intercept_target = 2;
+    grid[2].position[0] = -9.75;
+    grid[2].position[1] = 0.125;
+    grid[2].position[2] = 65536.5;
     copy_grid_link_position(1);
-    assert(grid[1].inherited_position_a == -9.75);
-    assert(grid[1].inherited_position_b == 0.125);
-    assert(grid[1].inherited_position_c == 65536.5);
+    assert(grid[1].intercept_position[0] == -9.75);
+    assert(grid[1].intercept_position[1] == 0.125);
+    assert(grid[1].intercept_position[2] == 65536.5);
 }
 
 static void test_external_link(void)
@@ -141,12 +141,12 @@ static void test_external_link(void)
     external[2].component_b = -20;
     external[2].component_c = 50;
     link_external_grid_cell(1, 2);
-    assert(grid[1].link_state == 1 && grid[1].forward_link == 2);
+    assert(grid[1].intercept_kind == 1 && grid[1].intercept_target == 2);
     assert(external[2].back_reference == 1);
     assert(state_calls == 1);
-    assert(grid[1].inherited_position_a == 62.5);
-    assert(grid[1].inherited_position_b == 12.5);
-    assert(grid[1].inherited_position_c == -25);
+    assert(grid[1].intercept_position[0] == 62.5);
+    assert(grid[1].intercept_position[1] == 12.5);
+    assert(grid[1].intercept_position[2] == -25);
 
     reset_fixture();
     g_network_game = 1;
@@ -176,14 +176,14 @@ static void set_object_limit(uint8_t *object, double limit)
 static double read_pending_limit(const ef_flight_group *row)
 {
     double value;
-    memcpy(&value, &row->pending_a, sizeof(value));
+    memcpy(&value, &row->fuel, sizeof(value));
     return value;
 }
 
 static void test_limit_recalculation(void)
 {
     reset_fixture();
-    grid[1].object_type = 2;
+    grid[1].aircraft = 2;
     g_grid_type_records[2].limit_a = 100;
     g_grid_type_records[2].limit_b = 40;
     g_grid_type_records[2].limit_multiplier = 2;
@@ -197,7 +197,7 @@ static void test_limit_recalculation(void)
     assert(g_filtered_object_lookup_calls == 7);
 
     reset_fixture();
-    grid[1].object_type = 2;
+    grid[1].aircraft = 2;
     g_grid_type_records[2].limit_a = 10;
     g_grid_type_records[2].limit_b = 40;
     g_grid_type_records[2].limit_multiplier = 2;
@@ -208,7 +208,7 @@ static void test_limit_recalculation(void)
     assert(g_filtered_object_lookup_calls == 7);
 
     reset_fixture();
-    grid[1].object_type = 2;
+    grid[1].aircraft = 2;
     g_grid_type_records[2].limit_a = 100;
     set_index(1, 0, 1);
     set_index(1, 1, 2);

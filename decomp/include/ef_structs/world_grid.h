@@ -6,92 +6,147 @@
 
 #include "ef_types.h"
 
-/* A flight: up to four aircraft that fly a list of waypoints together; ground
- * units use the same records. The table is at g_group_table. */
+/* What a flight or a single aircraft is doing. The meanings are the texts of
+ * the flight information window. */
+enum {
+    EF_MODE_NONE = 0,
+    EF_MODE_CRUISE = 1,
+    EF_MODE_DOGFIGHT = 2,
+    EF_MODE_INTERCEPT = 3,
+    EF_MODE_SEARCH = 4,
+    EF_MODE_STRIKE = 5,
+    EF_MODE_ATTACK_SITE = 6,
+    EF_MODE_TAKE_OFF = 7,
+    EF_MODE_WAIT_TO_LAND = 8,
+    EF_MODE_LAND = 9,
+    EF_MODE_WAIT_FOR_RUNWAY = 10,
+    EF_MODE_TAXI = 11,
+    EF_MODE_IN_HANGAR = 12,
+    EF_MODE_AVOID_COLLISION = 13,
+    EF_MODE_REFUEL = 14,
+    EF_MODE_WAIT_TO_REFUEL = 15,
+    EF_MODE_DOCK = 16,
+    EF_MODE_EVADE = 17
+};
+
+enum {
+    EF_FLIGHT_MISSION_PATROL = 0,             /* combat air patrol */
+    EF_FLIGHT_MISSION_STRIKE = 1,
+    EF_FLIGHT_MISSION_ESCORT = 2,
+    EF_FLIGHT_MISSION_TRANSPORT = 3,
+    EF_FLIGHT_MISSION_AWACS = 4,
+    EF_FLIGHT_MISSION_TANKER = 5,
+    EF_FLIGHT_MISSION_CLOSE_SUPPORT = 6,
+    EF_FLIGHT_MISSION_BATTLEFIELD = 7,        /* battlefield air interdiction */
+    EF_FLIGHT_MISSION_JSTARS = 8,
+    EF_FLIGHT_MISSION_HUNT_SUPPORT = 9,       /* kill AWACS, JSTARS or tankers */
+    EF_FLIGHT_MISSION_SEARCH_AND_DESTROY = 10,
+    EF_FLIGHT_MISSION_WILD_WEASEL = 11,
+    EF_FLIGHT_MISSION_ECM_ESCORT = 12,
+    EF_FLIGHT_MISSION_SCRAMBLE = 13
+};
+
+enum {
+    EF_TARGET_FLIGHT = 0,
+    EF_TARGET_SITE = 1,
+    EF_TARGET_NONE = 0xff
+};
+
+/* A flight: up to four aircraft that fly a list of waypoints together. The
+ * table is at g_group_table. */
 typedef struct EF_PACKED ef_flight_group {
-    uint8_t unknown_00[0x13];
-    int32_t locator_packed;          /* +0x13, signed high word */
-    uint8_t unknown_17[2];
-    uint8_t object_type;              /* +0x19 */
-    uint8_t current_mode;             /* +0x1a */
-    uint8_t detail_mode;              /* +0x1b */
-    int16_t adjacency_group;          /* +0x1c, selects 17-byte neighbor list */
-    int16_t companion_mark;           /* +0x1e */
-    uint8_t reset_state;              /* +0x20 */
-    uint8_t unknown_21;
-    int16_t reverse_link;             /* +0x22 */
-    int16_t forward_link;             /* +0x24 */
-    uint8_t link_state;               /* +0x26 */
-    double inherited_position_a;     /* +0x27, copied from linked row +0x61 */
-    double inherited_position_b;     /* +0x2f, copied from linked row +0x69 */
-    double inherited_position_c;     /* +0x37, copied from linked row +0x71 */
-    uint8_t unknown_3f[0x0a];
-    uint8_t state_enabled;            /* +0x49 */
-    uint8_t activation_active;        /* +0x4a */
-    uint8_t unknown_4b;
-    uint8_t activation_requested;     /* +0x4c */
-    uint8_t unknown_4d[3];
-    int16_t units[4];                 /* +0x50, unit ids, the leader first */
-    uint8_t unknown_58[6];
-    uint8_t step_mode;                /* +0x5e */
-    uint8_t heading_entry;             /* +0x5f */
-    uint8_t heading_subentry;          /* +0x60 */
-    double position_a;               /* +0x61 */
-    double position_b;               /* +0x69 */
-    double position_c;               /* +0x71 */
-    uint8_t unknown_79[0x10];
+    uint8_t owner;                    /* +0x00, player whose machine runs a network flight */
+    uint8_t name[20];                 /* +0x01, callsign and number */
+    int16_t side;                     /* +0x15, 0, 1 or 2 */
+    int16_t allegiance;               /* +0x17, the mission file's allegiance */
+    uint8_t aircraft;                 /* +0x19, type, as in g_grid_type_records */
+    uint8_t mode;                     /* +0x1a, EF_MODE_... */
+    uint8_t mission;                  /* +0x1b, EF_FLIGHT_MISSION_... */
+    int16_t mission_group;            /* +0x1c, index in g_group_routes */
+    int16_t mission_flight;           /* +0x1e, number within the mission group */
+    uint8_t active;                   /* +0x20, its units are simulated one by one, else it moves as a whole */
+    uint8_t detected;                  /* +0x21, by the player's side; shown on the tactical display */
+    int16_t intercepted_by;           /* +0x22, flight or 0xff */
+    int16_t intercept_target;         /* +0x24, flight or ground site, or 0xff */
+    uint8_t intercept_kind;           /* +0x26, EF_TARGET_... */
+    double intercept_position[3];     /* +0x27, x, y and height of the target */
+    uint8_t under_attack;             /* +0x3f, counts down */
+    uint8_t unknown_40[8];            /* +0x40 */
+    uint8_t search_timer;             /* +0x48 */
+    uint8_t radar_on;                 /* +0x49 */
+    uint8_t ecm_on;                   /* +0x4a */
+    uint8_t unknown_4b;               /* +0x4b */
+    uint8_t ecm_power;                /* +0x4c */
+    uint8_t unknown_4d;               /* +0x4d */
+    uint8_t start_count;              /* +0x4e, aircraft at the start */
+    uint8_t count;                    /* +0x4f, aircraft left */
+    int16_t units[7];                 /* +0x50, unit ids or 0xff, the leader first */
+    uint8_t formation;                /* +0x5e, arrow, combat spread, echelon, line astern */
+    uint8_t base;                     /* +0x5f, index in g_route_roster */
+    uint8_t runway;                   /* +0x60 */
+    double position[3];               /* +0x61, x, y and height in metres; up is negative */
+    double speed;                     /* +0x79 */
+    double heading;                   /* +0x81, radians */
     uint8_t keep_schedule;            /* +0x89, fly at the speed that arrives on time */
     ef_addr32 waypoints;              /* +0x8a, array of ef_waypoint */
     uint8_t waypoint;                 /* +0x8e, index of the current waypoint */
     uint8_t waypoint_count;           /* +0x8f */
-    uint8_t event_value;              /* +0x90 */
-    uint32_t retained_a;              /* +0x91 */
-    uint32_t retained_b;              /* +0x95 */
-    uint32_t pending_a;               /* +0x99 */
-    uint32_t pending_b;               /* +0x9d */
-    uint8_t unknown_a1[0x16];
-    int32_t row_link_packed;          /* +0xb7, high signed word */
-    uint8_t link_pending_marker;      /* +0xbb, mode-dependent sentinel */
-    uint8_t category_code;            /* +0xbc, selected object feature */
-    uint8_t unknown_bd[0x0d];
+    uint8_t departure;                /* +0x90, 0 taxiing, 1 taking off, 2 away from the base, 0xff parked */
+    double last_fuel;                 /* +0x91, when last filled */
+    double fuel;                      /* +0x99 */
+    uint8_t loadout[20];              /* +0xa1, store class per station */
+    ef_addr32 target_points;          /* +0xb5, where each aircraft attacks, or 0 */
+    int16_t target;                   /* +0xb9, flight or ground site, or 0xff */
+    uint8_t target_kind;              /* +0xbb, EF_TARGET_... */
+    uint8_t attack_weapon;            /* +0xbc, store class */
+    ef_addr32 attack_route;           /* +0xbd, or 0 */
+    double attack_heading;            /* +0xc1 */
+    uint8_t unknown_c9;               /* +0xc9 */
 } ef_flight_group;
 
-EF_STATIC_ASSERT(ef_grid_cell_size, sizeof(ef_flight_group) == 0xca);
-EF_STATIC_ASSERT(ef_grid_type_off, offsetof(ef_flight_group, object_type) == 0x19);
-EF_STATIC_ASSERT(ef_grid_mode_off, offsetof(ef_flight_group, current_mode) == 0x1a);
-EF_STATIC_ASSERT(ef_grid_detail_off, offsetof(ef_flight_group, detail_mode) == 0x1b);
-EF_STATIC_ASSERT(ef_grid_adjacency_off, offsetof(ef_flight_group, adjacency_group) == 0x1c);
-EF_STATIC_ASSERT(ef_grid_companion_off, offsetof(ef_flight_group, companion_mark) == 0x1e);
-EF_STATIC_ASSERT(ef_grid_locator_off, offsetof(ef_flight_group, locator_packed) == 0x13);
-EF_STATIC_ASSERT(ef_grid_reset_off, offsetof(ef_flight_group, reset_state) == 0x20);
-EF_STATIC_ASSERT(ef_grid_reverse_off, offsetof(ef_flight_group, reverse_link) == 0x22);
-EF_STATIC_ASSERT(ef_grid_forward_off, offsetof(ef_flight_group, forward_link) == 0x24);
-EF_STATIC_ASSERT(ef_grid_linkstate_off, offsetof(ef_flight_group, link_state) == 0x26);
-EF_STATIC_ASSERT(ef_grid_inherited_a_off, offsetof(ef_flight_group, inherited_position_a) == 0x27);
-EF_STATIC_ASSERT(ef_grid_inherited_b_off, offsetof(ef_flight_group, inherited_position_b) == 0x2f);
-EF_STATIC_ASSERT(ef_grid_inherited_c_off, offsetof(ef_flight_group, inherited_position_c) == 0x37);
-EF_STATIC_ASSERT(ef_grid_state_off, offsetof(ef_flight_group, state_enabled) == 0x49);
-EF_STATIC_ASSERT(ef_grid_active_off, offsetof(ef_flight_group, activation_active) == 0x4a);
-EF_STATIC_ASSERT(ef_grid_request_off, offsetof(ef_flight_group, activation_requested) == 0x4c);
-EF_STATIC_ASSERT(ef_grid_units_off, offsetof(ef_flight_group, units) == 0x50);
-EF_STATIC_ASSERT(ef_grid_step_mode_off, offsetof(ef_flight_group, step_mode) == 0x5e);
-EF_STATIC_ASSERT(ef_grid_wait_off, offsetof(ef_flight_group, keep_schedule) == 0x89);
-EF_STATIC_ASSERT(ef_grid_heading_entry_off, offsetof(ef_flight_group, heading_entry) == 0x5f);
-EF_STATIC_ASSERT(ef_grid_heading_subentry_off, offsetof(ef_flight_group, heading_subentry) == 0x60);
-EF_STATIC_ASSERT(ef_grid_position_a_off, offsetof(ef_flight_group, position_a) == 0x61);
-EF_STATIC_ASSERT(ef_grid_position_b_off, offsetof(ef_flight_group, position_b) == 0x69);
-EF_STATIC_ASSERT(ef_grid_position_c_off, offsetof(ef_flight_group, position_c) == 0x71);
-EF_STATIC_ASSERT(ef_grid_event_off, offsetof(ef_flight_group, event_value) == 0x90);
-EF_STATIC_ASSERT(ef_grid_waypoint_off, offsetof(ef_flight_group, waypoint) == 0x8e);
-EF_STATIC_ASSERT(ef_grid_waypoint_count_off, offsetof(ef_flight_group, waypoint_count) == 0x8f);
-EF_STATIC_ASSERT(ef_grid_waypoints_off, offsetof(ef_flight_group, waypoints) == 0x8a);
-EF_STATIC_ASSERT(ef_grid_retained_a_off, offsetof(ef_flight_group, retained_a) == 0x91);
-EF_STATIC_ASSERT(ef_grid_retained_b_off, offsetof(ef_flight_group, retained_b) == 0x95);
-EF_STATIC_ASSERT(ef_grid_pending_a_off, offsetof(ef_flight_group, pending_a) == 0x99);
-EF_STATIC_ASSERT(ef_grid_pending_b_off, offsetof(ef_flight_group, pending_b) == 0x9d);
-EF_STATIC_ASSERT(ef_grid_row_link_off, offsetof(ef_flight_group, row_link_packed) == 0xb7);
-EF_STATIC_ASSERT(ef_grid_link_pending_off, offsetof(ef_flight_group, link_pending_marker) == 0xbb);
-EF_STATIC_ASSERT(ef_grid_category_off, offsetof(ef_flight_group, category_code) == 0xbc);
+EF_STATIC_ASSERT(ef_flight_size, sizeof(ef_flight_group) == 0xca);
+EF_STATIC_ASSERT(ef_flight_owner_off, offsetof(ef_flight_group, owner) == 0x00);
+EF_STATIC_ASSERT(ef_flight_name_off, offsetof(ef_flight_group, name) == 0x01);
+EF_STATIC_ASSERT(ef_flight_side_off, offsetof(ef_flight_group, side) == 0x15);
+EF_STATIC_ASSERT(ef_flight_allegiance_off, offsetof(ef_flight_group, allegiance) == 0x17);
+EF_STATIC_ASSERT(ef_flight_aircraft_off, offsetof(ef_flight_group, aircraft) == 0x19);
+EF_STATIC_ASSERT(ef_flight_mode_off, offsetof(ef_flight_group, mode) == 0x1a);
+EF_STATIC_ASSERT(ef_flight_mission_off, offsetof(ef_flight_group, mission) == 0x1b);
+EF_STATIC_ASSERT(ef_flight_mission_group_off, offsetof(ef_flight_group, mission_group) == 0x1c);
+EF_STATIC_ASSERT(ef_flight_mission_flight_off, offsetof(ef_flight_group, mission_flight) == 0x1e);
+EF_STATIC_ASSERT(ef_flight_active_off, offsetof(ef_flight_group, active) == 0x20);
+EF_STATIC_ASSERT(ef_flight_intercepted_by_off, offsetof(ef_flight_group, intercepted_by) == 0x22);
+EF_STATIC_ASSERT(ef_flight_intercept_target_off, offsetof(ef_flight_group, intercept_target) == 0x24);
+EF_STATIC_ASSERT(ef_flight_intercept_kind_off, offsetof(ef_flight_group, intercept_kind) == 0x26);
+EF_STATIC_ASSERT(ef_flight_intercept_position_off, offsetof(ef_flight_group, intercept_position) == 0x27);
+EF_STATIC_ASSERT(ef_flight_under_attack_off, offsetof(ef_flight_group, under_attack) == 0x3f);
+EF_STATIC_ASSERT(ef_flight_search_timer_off, offsetof(ef_flight_group, search_timer) == 0x48);
+EF_STATIC_ASSERT(ef_flight_radar_on_off, offsetof(ef_flight_group, radar_on) == 0x49);
+EF_STATIC_ASSERT(ef_flight_ecm_on_off, offsetof(ef_flight_group, ecm_on) == 0x4a);
+EF_STATIC_ASSERT(ef_flight_ecm_power_off, offsetof(ef_flight_group, ecm_power) == 0x4c);
+EF_STATIC_ASSERT(ef_flight_start_count_off, offsetof(ef_flight_group, start_count) == 0x4e);
+EF_STATIC_ASSERT(ef_flight_count_off, offsetof(ef_flight_group, count) == 0x4f);
+EF_STATIC_ASSERT(ef_flight_units_off, offsetof(ef_flight_group, units) == 0x50);
+EF_STATIC_ASSERT(ef_flight_formation_off, offsetof(ef_flight_group, formation) == 0x5e);
+EF_STATIC_ASSERT(ef_flight_base_off, offsetof(ef_flight_group, base) == 0x5f);
+EF_STATIC_ASSERT(ef_flight_runway_off, offsetof(ef_flight_group, runway) == 0x60);
+EF_STATIC_ASSERT(ef_flight_position_off, offsetof(ef_flight_group, position) == 0x61);
+EF_STATIC_ASSERT(ef_flight_speed_off, offsetof(ef_flight_group, speed) == 0x79);
+EF_STATIC_ASSERT(ef_flight_heading_off, offsetof(ef_flight_group, heading) == 0x81);
+EF_STATIC_ASSERT(ef_flight_keep_schedule_off, offsetof(ef_flight_group, keep_schedule) == 0x89);
+EF_STATIC_ASSERT(ef_flight_waypoints_off, offsetof(ef_flight_group, waypoints) == 0x8a);
+EF_STATIC_ASSERT(ef_flight_waypoint_off, offsetof(ef_flight_group, waypoint) == 0x8e);
+EF_STATIC_ASSERT(ef_flight_waypoint_count_off, offsetof(ef_flight_group, waypoint_count) == 0x8f);
+EF_STATIC_ASSERT(ef_flight_departure_off, offsetof(ef_flight_group, departure) == 0x90);
+EF_STATIC_ASSERT(ef_flight_last_fuel_off, offsetof(ef_flight_group, last_fuel) == 0x91);
+EF_STATIC_ASSERT(ef_flight_fuel_off, offsetof(ef_flight_group, fuel) == 0x99);
+EF_STATIC_ASSERT(ef_flight_loadout_off, offsetof(ef_flight_group, loadout) == 0xa1);
+EF_STATIC_ASSERT(ef_flight_target_points_off, offsetof(ef_flight_group, target_points) == 0xb5);
+EF_STATIC_ASSERT(ef_flight_target_off, offsetof(ef_flight_group, target) == 0xb9);
+EF_STATIC_ASSERT(ef_flight_target_kind_off, offsetof(ef_flight_group, target_kind) == 0xbb);
+EF_STATIC_ASSERT(ef_flight_attack_weapon_off, offsetof(ef_flight_group, attack_weapon) == 0xbc);
+EF_STATIC_ASSERT(ef_flight_attack_route_off, offsetof(ef_flight_group, attack_route) == 0xbd);
+EF_STATIC_ASSERT(ef_flight_attack_heading_off, offsetof(ef_flight_group, attack_heading) == 0xc1);
 
 /* The flight with this (signed) index. */
 #define EF_FLIGHT_GROUP(index) ((ef_flight_group *)ef_guest_memory_ptr( \

@@ -53,17 +53,17 @@ uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
             if ((EF_U8(unit + 0x24u) & 8u) != 0) {
                 unit = 0;
             } else {
-                ef_addr32 owner = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+                ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
 
-                if (EF_U8(owner + 0x20u) == 0) {
+                if (owner->active == 0) {
                     unit = 0;
                 } else if (mode == 1) {
-                    if (g_watched_side == EF_U16(owner + 0x15u))
+                    if (g_watched_side == (uint16_t)owner->side)
                         ; /* kept */
                     else
                         unit = 0;
                 } else if (mode == 2) {
-                    if (g_watched_side == EF_U16(owner + 0x15u))
+                    if (g_watched_side == (uint16_t)owner->side)
                         unit = 0;
                 }
             }

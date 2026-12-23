@@ -10,12 +10,10 @@
 #define WAYPOINT_SIZE 17u
 #define SEGMENT_SIZE 6u
 #define FLIGHT_SIZE 0x7cu
-#define ROUTE_SLOT_SIZE 0xcau
 #define NO_WAYPOINTS_TEXT 0x00184968u
 #define MAP_SCALE 0x00184990u
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-
 
 /* Map coordinates are stored with a 7500-unit bias away from zero and
  * three times the node resolution. */
@@ -87,7 +85,7 @@ void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index)
     }
     slot = EF_S16(g_group_routes + (int32_t)group_id * 17 + (uint32_t)index * 2u + 1u);
     head = make_node_8204c(list);
-    EF_U32(g_group_table + (int32_t)slot * (int32_t)ROUTE_SLOT_SIZE + 0xbdu) = head;
+    EF_FLIGHT_GROUP(slot)->attack_route = head;
     EF_U32(head + 4u) = ((uint32_t *)&distance)[0];
     EF_U32(head + 8u) = ((uint32_t *)&distance)[1];
 }

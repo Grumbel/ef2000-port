@@ -76,39 +76,33 @@ void run_12d90_pair_13950(void)
     g_tactical_entry_retains_lock = saved;
 }
 
-/* Address of unit record index (0xca bytes each). */
-static ef_addr32 unit_record(uint32_t index)
-{
-    return g_group_table + index * 0xcau;
-}
-
 /* 0x16984, 45 bytes. Is the unit alive and not of kind 0xc? */
 uint32_t unit_active_16984(uint32_t index)
 {
-    ef_addr32 unit = unit_record(index);
+    ef_flight_group *unit = EF_FLIGHT_GROUP(index);
 
-    return EF_U8(unit + 0x4fu) != 0 && EF_U8(unit + 0x1au) != 0xc;
+    return unit->count != 0 && unit->mode != EF_MODE_IN_HANGAR;
 }
 
 /* 0x16a04, 56 bytes. */
 uint32_t unit_kind1_with_target_16a04(uint32_t index)
 {
-    ef_addr32 unit;
+    ef_flight_group *unit;
 
     if ((unit_active_16984(index) & 0xffffu) == 0)
         return 0;
-    unit = unit_record(index);
-    return EF_U8(unit + 0x1bu) == 1u && EF_U32(unit + 0xb5u) != 0;
+    unit = EF_FLIGHT_GROUP(index);
+    return unit->mission == EF_FLIGHT_MISSION_STRIKE && unit->target_points != 0;
 }
 
 /* 0x16a3c, 55 bytes. */
 uint32_t unit_kind_6_or_7_16a3c(uint32_t index)
 {
-    uint8_t kind = EF_U8(unit_record(index) + 0x1bu);
+    uint8_t kind = EF_FLIGHT_GROUP(index)->mission;
 
     if ((unit_active_16984(index) & 0xffffu) == 0)
         return 0;
-    return kind == 6 || kind == 7;
+    return kind == EF_FLIGHT_MISSION_CLOSE_SUPPORT || kind == EF_FLIGHT_MISSION_BATTLEFIELD;
 }
 
 /* 0x16a74, 64 bytes. */
@@ -116,7 +110,7 @@ uint32_t unit_kind_b_or_flag_16a74(uint32_t index)
 {
     if ((unit_active_16984(index) & 0xffffu) == 0)
         return 0;
-    if (EF_U8(unit_record(index) + 0x1bu) == 0xb)
+    if (EF_FLIGHT_GROUP(index)->mission == EF_FLIGHT_MISSION_WILD_WEASEL)
         return 1;
     return ((uint16_t)find_special_slot_173c4(index) & 0xffffu) != 0;
 }
@@ -145,7 +139,7 @@ uint32_t find_slot_kind_17434(int16_t unit_id)
 /* 0x174c8, 47 bytes. Does the unit's target differ from value and the unit's kind allow it? */
 uint32_t unit_target_differs_174c8(uint32_t index, int32_t value)
 {
-    if ((int32_t)(EF_U32(unit_record(index) + 0x13u) >> 16) == value)
+    if ((uint16_t)EF_FLIGHT_GROUP(index)->side == value)
         return 0;
     return unit_kind_allows_174f8(index) != 0;
 }
@@ -153,9 +147,9 @@ uint32_t unit_target_differs_174c8(uint32_t index, int32_t value)
 /* 0x174f8, 62 bytes. Is the unit's kind not one of 0, 7, 9, 0xa, 0xb, 0xc? */
 uint32_t unit_kind_allows_174f8(uint32_t index)
 {
-    uint8_t kind = EF_U8(unit_record(index) + 0x1au);
+    uint8_t kind = EF_FLIGHT_GROUP(index)->mode;
 
-    return !(kind == 0xc || kind == 0xa || kind == 0xb || kind == 7 || kind == 9 || kind == 0);
+    return !(kind == EF_MODE_IN_HANGAR || kind == EF_MODE_WAIT_FOR_RUNWAY || kind == EF_MODE_TAXI || kind == EF_MODE_TAKE_OFF || kind == EF_MODE_LAND || kind == EF_MODE_NONE);
 }
 
 /* 0x1b52c, 42 bytes. */

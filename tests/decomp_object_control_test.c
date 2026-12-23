@@ -128,25 +128,25 @@ static void test_grid_event(void)
     reset_fixture();
     set_grid_slot_event(2, 0xf7);
     assert_event(1, 0x14f);
-    assert(grid[2].event_value == 0xf7);
+    assert(grid[2].departure == 0xf7);
 
     reset_fixture();
     move_grid_on_dispatch = 1;
     set_grid_slot_event(2, 3);
     assert_event(1, 0x5b);
-    assert(grid[2].event_value == 0);
-    assert(alternate_grid[2].event_value == 3);
+    assert(grid[2].departure == 0);
+    assert(alternate_grid[2].departure == 3);
 }
 
 static void test_state_enable(void)
 {
     reset_fixture();
-    grid[2].object_type = 4;
+    grid[2].aircraft = 4;
     object[0xe9] = 4;
     g_object_type_flags[4 * 0xe5] = 1;
-    grid[2].state_enabled = 0;
+    grid[2].radar_on = 0;
     enable_grid_slot_state(2);
-    assert(grid[2].state_enabled == 1);
+    assert(grid[2].radar_on == 1);
     assert(object[0x12a] == 1);
     assert(object[0x13d] == 3 && object[0x13e] == 8);
     assert_event(1, 7);
@@ -155,20 +155,20 @@ static void test_state_enable(void)
     assert(event_count == 1);
 
     reset_fixture();
-    grid[2].object_type = 4;
+    grid[2].aircraft = 4;
     enable_grid_slot_state(2);
     assert(event_count == 0);
     assert(g_filtered_object_lookup_calls == 0);
-    assert(grid[2].state_enabled == 0);
+    assert(grid[2].radar_on == 0);
 }
 
 static void test_activation_enable(void)
 {
     reset_fixture();
     object[0x140] = 1;
-    grid[2].activation_requested = 1;
+    grid[2].ecm_power = 1;
     enable_grid_slot_activation(2);
-    assert(grid[2].activation_active == 1);
+    assert(grid[2].ecm_on == 1);
     assert(object[0x141] == 1 && object[0x142] == 0);
     assert_event(1, 8);
     assert(g_filtered_object_lookup_calls == 1);
@@ -176,10 +176,10 @@ static void test_activation_enable(void)
     assert(event_count == 1);
 
     reset_fixture();
-    grid[2].activation_requested = 0;
+    grid[2].ecm_power = 0;
     enable_grid_slot_activation(2);
     assert(event_count == 0 && g_filtered_object_lookup_calls == 0);
-    assert(grid[2].activation_active == 0);
+    assert(grid[2].ecm_on == 0);
 }
 
 static void test_object_mode(void)

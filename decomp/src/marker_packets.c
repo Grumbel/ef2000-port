@@ -77,8 +77,8 @@ void apply_marker_to_grid_row(ef_addr32 record)
     const uint8_t *source = (const uint8_t *)ef_guest_memory_ptr(record);
     if (g_local_player == source[3]) {
         int32_t index = (int16_t)(source[1] | (uint16_t)(source[2] << 8));
-        ef_addr32 row = g_group_table + (ef_addr32)(index * 0xca);
-        *(uint8_t *)ef_guest_memory_ptr(row) = g_local_player;
+        ef_flight_group *row = EF_FLIGHT_GROUP(index);
+        *(uint8_t *)&row->owner = g_local_player;
     }
 }
 

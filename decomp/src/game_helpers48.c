@@ -77,12 +77,12 @@ void set_unit_speed_8cc40(int16_t unit_id)
     speed = EF_U8(0x00128647u + (uint32_t)EF_U8(unit + 0xe9u) * 0xe5u);
     EF_U8(unit + 0x140u) = speed;
     if (EF_U8(unit + 0x2au) == 0)
-        EF_U8(g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) = speed;
+        EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power = speed;
     if (((uint32_t)query_indexed_object_feature((int32_t)unit_id, 0x23u) & 0xffu) != 0xffu) {
         EF_U8(unit + 0x140u) = (uint8_t)(EF_U8(unit + 0x140u) + 2u);
         if (EF_U8(unit + 0x2au) == 0)
-            EF_U8(g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) =
-                (uint8_t)(EF_U8(g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x4cu) + 2u);
+            EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power =
+                (uint8_t)(EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power + 2u);
     }
 }
 

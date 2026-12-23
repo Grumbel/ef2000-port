@@ -132,11 +132,11 @@ uint8_t claim_players_7e5a0(void)
         pending = 0;
         if (count > 0) {
             do {
-                ef_addr32 player = g_group_table + (uint32_t)((int32_t)i * 0xca);
+                ef_flight_group *player = EF_FLIGHT_GROUP(i);
 
-                if (EF_U8(player) == 0xfe)
-                    EF_U8(player) = g_local_player;
-                if (EF_U8(g_group_table + (uint32_t)((int32_t)i * 0xca)) != g_local_player) {
+                if (player->owner == 0xfe)
+                    player->owner = g_local_player;
+                if (EF_FLIGHT_GROUP(i)->owner != g_local_player) {
                     send_grid_marker_short_packet(i);
                     pending++;
                 }

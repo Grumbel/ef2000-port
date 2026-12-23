@@ -11,16 +11,16 @@
 void handle_owner_message_57218(ef_addr32 message)
 {
     ef_addr32 unit;
-    ef_addr32 record;
+    ef_flight_group *record;
 
     if (EF_U8(message + 1u) != g_local_player || EF_S16(message + 2u) == 0xff)
         return;
     unit = lookup_filtered_indexed_object(EF_S16(message + 2u));
     if (unit == 0)
         return;
-    record = g_group_table + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
-    EF_U8(record + 0xc9u) = EF_U8(message + 4u);
-    draw_object_entries_46168(EF_S16(unit + 0x16u), 0x23, EF_U8(record + 0xc9u), 0, 0);
+    record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    record->unknown_c9 = EF_U8(message + 4u);
+    draw_object_entries_46168(EF_S16(unit + 0x16u), 0x23, record->unknown_c9, 0, 0);
 }
 
 /* 0x5736c, 100 bytes. Clear slot message[3] of the owner's table. */
@@ -135,9 +135,9 @@ uint32_t next_unit_6a148(uint32_t start)
             cursor = 0;
         unit = lookup_filtered_indexed_object((int16_t)cursor);
         if (unit != 0) {
-            ef_addr32 record = g_group_table + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca);
+            ef_flight_group *record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
 
-            if (EF_U8(record + 0x20u) != 1u)
+            if (record->active != 1u)
                 unit = 0;
         }
     } while (unit == 0 && (uint16_t)cursor != (uint16_t)start);
@@ -157,7 +157,7 @@ void load_waypoint_752d0(int16_t unit_id)
 
     if (unit == 0)
         return;
-    list = EF_U32(g_group_table + (uint32_t)((int32_t)EF_S16(unit + 0x28u) * 0xca) + 0xbdu);
+    list = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->attack_route;
     if (list == 0)
         return;
     node = EF_U32(list);

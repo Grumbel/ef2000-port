@@ -18,10 +18,6 @@
 #define CONTROL_SKIP 3000u
 
 #define NO_FLIGHT 0xff
-#define FLIGHT_SIZE 0xcau
-#define FLIGHT_OWNER 0x00u  /* byte, player of a network flight */
-#define FLIGHT_VIEW 0x61u   /* six dwords */
-#define FLIGHT_CLOCK 0x8au  /* dword, record with the start clock at +0x10 */
 
 #define PAIR_SIZE 5u
 
@@ -30,11 +26,6 @@
 #define MSG_SKIP_TO_START 0x0013293eu   /* "SPRUNG ZUM STARTZEITPUNKT" */
 #define SKIP_PICTURE 0x001886bcu        /* "eficon2.lbm" */
 #define SKIP_PICTURE_DEST 0x0040c958u
-
-static ef_addr32 flight(int32_t i)
-{
-	return g_group_table + (uint32_t)(i * (int32_t)FLIGHT_SIZE);
-}
 
 static int skips_to_start(void)
 {
@@ -63,14 +54,13 @@ uint8_t skip_time_7e8c0(int32_t limit)
 	int32_t elapsed;
 	uint8_t stop;
 	int16_t i;
-	ef_addr32 view;
 
 	g_time_skip_running = 1;
 	start = 0;
 	target = 0;
 	if (skips_to_start()) {
 		start = clock_words_to_seconds(MISSION_CLOCK);
-		target = clock_words_to_seconds(EF_U32(flight(g_watched_group) + FLIGHT_CLOCK) + 0x10u);
+		target = clock_words_to_seconds(EF_FLIGHT_GROUP(g_watched_group)->waypoints + 0x10u);
 	}
 	if (g_local_player != 0u)
 		return refuse(MSG_CANNOT_SKIP);
@@ -101,9 +91,8 @@ uint8_t skip_time_7e8c0(int32_t limit)
 		if (skips_to_start() && start != target)
 			update_progress_985f4(g_tactical_display_mode, elapsed + start);
 		if (g_active_group != NO_FLIGHT) {
-			view = flight(g_active_group) + FLIGHT_VIEW;
 			for (i = 0; i < 3; i++)
-				g_player_position[i] = *(double *)ef_guest_memory_ptr(view + (uint32_t)i * 8u);
+				g_player_position[i] = EF_FLIGHT_GROUP(g_active_group)->position[i];
 		}
 		stop = scene_slot_valid();
 		if (g_time_skip_blocked == 1u)
@@ -127,7 +116,7 @@ uint8_t skip_time_7e8c0(int32_t limit)
 	for (i = 0; i < g_unit_count; i++) {
 		if (grid_is_visible_from_reference(i) != 0u)
 			place_group_members_2e184(i);
-		else if (g_network_game != 0u && g_local_player == EF_U8(flight(i) + FLIGHT_OWNER))
+		else if (g_network_game != 0u && g_local_player == EF_FLIGHT_GROUP(i)->owner)
 			send_unit_state_packet_54c10((uint32_t)(int32_t)i);
 		else
 			continue;

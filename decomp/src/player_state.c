@@ -6,7 +6,6 @@
 #include "ef_mem.h"
 
 #define PLAYER_SLOT          ((int16_t)EF_U16(0x001f71c8u))
-#define UNIT_TYPE_SIZE       0xcau
 
 #define UNIT_TYPE            0x28u   /* int16, index into the type table */
 #define UNIT_KIND            0xe9u   /* byte, index into g_object_kind_modes */
@@ -17,18 +16,10 @@
 #define KIND_MODE_SIZE       0xe5u
 #define KIND_MODE_FLAG_39    0x39u   /* byte flag: states 7 and 9 use the first handler */
 
-#define TYPE_CLASS           0x1bu   /* byte */
-#define TYPE_TARGET_TYPE     0xb9u   /* word */
-#define TYPE_NO_TARGET_TYPE  0xbbu   /* byte */
 
 enum {
     CLASS_RANDOM_0 = 0, CLASS_RANDOM_2 = 2, CLASS_RUN_770D4 = 5, CLASS_TARGET_TYPE = 9, CLASS_RANDOM_13 = 13
 };
-
-static ef_addr32 unit_type_6c488(ef_addr32 unit)
-{
-    return g_group_table + (uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TYPE) * UNIT_TYPE_SIZE;
-}
 
 static int kind_flag_39_6c488(ef_addr32 unit)
 {
@@ -70,7 +61,7 @@ static int state_may_hand_over(void)
 void run_ai_state_6c488(void)
 {
     ef_addr32 unit = g_current_object;
-    ef_addr32 type;
+    ef_flight_group *type;
 
     if (EF_U8(unit + UNIT_ON_GROUND) != 0u) {
         switch (EF_U8(unit + UNIT_STATE)) {
@@ -125,7 +116,7 @@ void run_ai_state_6c488(void)
         break;
     }
 
-    switch (EF_U8(unit_type_6c488(g_current_object) + TYPE_CLASS)) {
+    switch (EF_FLIGHT_GROUP(EF_S16(g_current_object + UNIT_TYPE))->mission) {
     case CLASS_RANDOM_0:
     case CLASS_RANDOM_2:
     case CLASS_RANDOM_13:
@@ -139,9 +130,9 @@ void run_ai_state_6c488(void)
         if (state_may_hand_over() && choose_fighter_target_6aeb4(PLAYER_SLOT)) {
             ef_addr32 target = lookup_filtered_indexed_object((int16_t)EF_U16(g_current_object + UNIT_TARGET));
 
-            type = unit_type_6c488(g_current_object);
-            if (EF_U8(type + TYPE_NO_TARGET_TYPE) == 0u
-                && EF_U16(target + UNIT_TYPE) == EF_U16(type + TYPE_TARGET_TYPE))
+            type = EF_FLIGHT_GROUP(EF_S16(g_current_object + UNIT_TYPE));
+            if (type->target_kind == EF_TARGET_FLIGHT
+                && EF_U16(target + UNIT_TYPE) == (uint16_t)type->target)
                 unit_owner_update_6b344((uint32_t)(int32_t)PLAYER_SLOT);
         }
         break;
@@ -163,9 +154,8 @@ void take_off_712e8(void)
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
 
     if (object->on_ground != 0) {
-        const ef_flight_group *cell = ef_guest_memory_ptr(g_group_table +
-            (int32_t)object->world_grid_row * (int32_t)sizeof(ef_flight_group));
-        volatile double heading = sub_entry_value_81ec(cell->heading_entry, cell->heading_subentry);
+        const ef_flight_group *cell = EF_FLIGHT_GROUP(object->world_grid_row);
+        volatile double heading = sub_entry_value_81ec(cell->base, cell->runway);
 
         g_speed_demand = g_ai_minimum_speed * g_ai_takeoff_roll_speed_scale;
         g_ai_bank_target = 0.0;
@@ -249,9 +239,8 @@ void update_linked_unit_slots_770d4(int16_t unit_index)
             continue;
         }
         linked = ef_guest_memory_ptr(linked_address);
-        cell = ef_guest_memory_ptr(g_group_table +
-            (linked->grid_index_packed >> 16) * (int32_t)sizeof(ef_flight_group));
-        if (cell->reset_state != 1) {
+        cell = EF_FLIGHT_GROUP(linked->grid_index_packed >> 16);
+        if (cell->active != 1) {
             assign_slot_77088(unit_address, slot);
             continue;
         }

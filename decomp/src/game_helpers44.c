@@ -62,7 +62,7 @@ uint16_t grid_cell_word_49f28(int16_t a, int16_t b, int16_t c)
         guest_fatal_arg3(0x00184844u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
     if (unit == 0xff || unit >= g_unit_count)
         guest_fatal_arg3(0x00184884u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
-    return EF_U16(g_group_table + (uint32_t)((int32_t)unit * 0xca) + (uint32_t)((int32_t)c * 2) + 0x50u);
+    return (uint16_t)EF_FLIGHT_GROUP(unit)->units[c];
 }
 
 /* 0x4b0d0, 183 bytes. Find the segment holding the budget in 0x1357ae and publish its cell word. */

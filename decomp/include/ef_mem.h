@@ -13,4 +13,7 @@
 #define EF_S16(a) (*(int16_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_S32(a) (*(int32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
+/* The two halves of a double, for callees that take them as separate words. */
+#define EF_DOUBLE_WORDS(d) ((const uint32_t *)&(d))[0], ((const uint32_t *)&(d))[1]
+
 #endif

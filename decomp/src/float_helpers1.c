@@ -132,14 +132,14 @@ void unpack_pair_2aa08(ef_addr32 out, ef_addr32 in)
 uint8_t record_close_and_active_2dc84(int16_t index)
 {
     uint8_t result = 0;
-    ef_addr32 base;
+    ef_flight_group *base;
 
     if (index == 0xff)
         return 0;
-    base = g_group_table + (uint32_t)(int32_t)index * 0xcau;
-    if (distance_2d_b415c(ef_guest_address(g_player_position), base + 0x61u) < g_grid_visibility_distance)
+    base = EF_FLIGHT_GROUP(index);
+    if (distance_2d_b415c(ef_guest_address(g_player_position), ef_guest_address(base->position)) < g_grid_visibility_distance)
         result = 1;
-    if (EF_U8(g_group_table + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
+    if (EF_FLIGHT_GROUP(index)->mode == EF_MODE_NONE)
         result = 0;
     return result;
 }

@@ -7,14 +7,7 @@
 #include "ef_structs/world_grid.h"
 
 #define GRID_CELL_NONE      0xff
-#define CELL_OWNER(cell)    EF_U8(cell)            /* +0x00, owner marker, 0xff = none */
-#define CELL_OBJECT_BYTE(c) EF_U8((c) + 0x4fu)     /* byte 1 of the packed object field */
 #define CONNECTION_MODE_RECORDING 3u
-
-static ef_addr32 grid_cell(int16_t index)
-{
-    return g_group_table + (uint32_t)((int32_t)index * (int32_t)sizeof(ef_flight_group));
-}
 
 /* 0x2e740, 461 bytes, EAX cell plus a stack double RATE and dword
  * IMMEDIATE, ret 0xc. Step one active grid cell. The rate is stored at
@@ -28,40 +21,40 @@ static ef_addr32 grid_cell(int16_t index)
 void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
 {
     int16_t index = (int16_t)cell_index;
-    ef_addr32 cell;
+    ef_flight_group *cell;
     ef_addr32 obj;
 
     if (g_frontend_connection_mode == CONNECTION_MODE_RECORDING)
         record_track_sample_2e494();
     if (index == GRID_CELL_NONE)
         return;
-    cell = grid_cell(index);
-    if (CELL_OBJECT_BYTE(cell) == 0u)
-        EF_U8(cell + offsetof(ef_flight_group, current_mode)) = 0u;
-    if (EF_U8(cell + offsetof(ef_flight_group, current_mode)) == 0u)
+    cell = EF_FLIGHT_GROUP(index);
+    if (cell->count == 0u)
+        cell->mode = EF_MODE_NONE;
+    if (cell->mode == EF_MODE_NONE)
         return;
     g_grid_cell_step_rate = rate;
 
     if ((uint8_t)immediate == 1u) {
-        EF_U8(cell + offsetof(ef_flight_group, reset_state)) = 0u;
+        cell->active = 0u;
         move_flight_2ced4(index, rate);
         update_unit_2d488(index, rate);
         return;
     }
 
-    if (g_network_game != 0u && CELL_OWNER(cell) != g_local_player) {
+    if (g_network_game != 0u && cell->owner != g_local_player) {
         obj = lookup_filtered_indexed_object(
-            EF_S16(cell + offsetof(ef_flight_group, units)));
+            cell->units[0]);
         if (obj != 0u && EF_U16(obj + 0x18u) == (uint16_t)g_local_player)
             send_grid_marker_short_packet(index);
         return;
     }
 
     if (index == g_active_group) {
-        if (EF_U8(grid_cell(g_active_group) + offsetof(ef_flight_group, reset_state)) == 0u)
+        if (EF_FLIGHT_GROUP(g_active_group)->active == 0u)
             place_group_members_2e184(index);
         track_flight_2c778(index);
-    } else if (EF_U8(cell + offsetof(ef_flight_group, reset_state)) == 1u) {
+    } else if (cell->active == 1u) {
         if ((uint8_t)position_clear_2dee4((uint32_t)(int32_t)index) != 0u)
             reset_grid_cell_state(index);
         else
@@ -75,7 +68,7 @@ void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate)
 
     if (g_network_game == 0u || (uint8_t)immediate != 0u)
         return;
-    cell = grid_cell(index);
-    if (CELL_OWNER(cell) == g_local_player || CELL_OWNER(cell) == GRID_CELL_NONE)
+    cell = EF_FLIGHT_GROUP(index);
+    if (cell->owner == g_local_player || cell->owner == GRID_CELL_NONE)
         send_unit_state_packet_54c10(index);
 }

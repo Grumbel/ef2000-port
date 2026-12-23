@@ -27,7 +27,6 @@ enum {
     WATCHED_COLOUR = 2,
     OTHER_COLOUR = 12,
     SITE_ROUTE_TAG = 6,
-    WORLD_ROW_SIZE = 0xca,
     NO_GROUP = 0xff,
 
     SITE_ROW_SIZE = 0x45,
@@ -185,12 +184,12 @@ void draw_map_groups(void)
 
         if (i == NO_GROUP)
             continue;
-        group = ef_guest_memory_ptr(g_group_table + (uint32_t)(i * WORLD_ROW_SIZE));
-        x = (int16_t)(int32_t)truncate_9d72c(group->position_b * UNITS_PER_METRE * CELLS_PER_UNIT);
+        group = EF_FLIGHT_GROUP(i);
+        x = (int16_t)(int32_t)truncate_9d72c(group->position[1] * UNITS_PER_METRE * CELLS_PER_UNIT);
         x = (int16_t)(x + MAP_LEFT);
         y = (int16_t)(int32_t)truncate_9d72c(
-            399.0 - group->position_a * UNITS_PER_METRE * CELLS_PER_UNIT);
-        fill_rect_clipped_cec00(map_marker_colour((uint16_t)(group->locator_packed >> 16)),
+            399.0 - group->position[0] * UNITS_PER_METRE * CELLS_PER_UNIT);
+        fill_rect_clipped_cec00(map_marker_colour((uint16_t)group->side),
                                 x - 1, y - 1, x + 1, y + 1);
     }
 }
@@ -249,8 +248,7 @@ static void collect_watched_route(ef_addr32 object)
     if (object == 0)
         return;
     for (i = 0; ; i++) {
-        const ef_flight_group *group = ef_guest_memory_ptr(
-            g_group_table + (uint32_t)(EF_S16(object + 0x28u) * WORLD_ROW_SIZE));
+        const ef_flight_group *group = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
         const ef_flight_group *active;
         int32_t point[2];
         int16_t x;
@@ -262,8 +260,7 @@ static void collect_watched_route(ef_addr32 object)
                                (uint8_t)i);
         x = (int16_t)((point[0] >> MAP_CELL_SHIFT) + MAP_LEFT);
         y = (int16_t)(MAP_CELLS - 1 - (point[1] >> MAP_CELL_SHIFT));
-        active = ef_guest_memory_ptr(
-            g_group_table + (uint32_t)(g_active_group * WORLD_ROW_SIZE));
+        active = EF_FLIGHT_GROUP(g_active_group);
         append_spatial_slot(x, y, EF_U8(active->waypoints + (uint32_t)(i * 25) + 0x18u));
     }
 }

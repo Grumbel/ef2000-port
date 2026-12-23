@@ -13,8 +13,6 @@
 #define SQUADRON_EVENT 0x1du
 #define SQUADRON_MEMBERS 0x28u
 #define SQUADRON_MEMBER_COUNT 10
-#define GROUP_STRIDE 0xcau
-#define GROUP_EVENT 0x15u
 #define OBJECT_GROUP 0x28u
 #define OBJECT_POINT 0x49u
 #define NODE_FLAGS 0x30u
@@ -78,8 +76,7 @@ void pick_ground_target_65e10(void)
         if (id == NO_SQUADRON)
             continue;
         if (grid_event_matches(
-                EF_U8(g_group_table + (int32_t)EF_S16(object + OBJECT_GROUP) * GROUP_STRIDE +
-                      GROUP_EVENT),
+                (uint8_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GROUP))->side,
                 EF_U8(g_ground_sites + id * SQUADRON_STRIDE + SQUADRON_EVENT)) == 0u)
             continue;
         if (scaled_pair_distance_37bc8(object + OBJECT_POINT, (int16_t)id) > EF_F64(PICK_RANGE))

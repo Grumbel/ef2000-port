@@ -25,9 +25,6 @@
 #define OBJ_ROW            0x28                /* int16 world grid row */
 #define OBJ_PITCH      0x69                /* double */
 
-#define GRID_ROW_SIZE      0xca
-#define GRID_ROW_SECONDARY 0x50                /* uint16 */
-
 #define PITCH_MAX      0.7853981634000001  /* about pi/4, 0x3fe921fb544486e1 */
 
 enum { MODE_REFUEL = 0x10 };
@@ -123,8 +120,7 @@ void steer_ai_aircraft_6ebe0(double damp_rate, double turn_rate,
 			g_ai_heading_error = 0.0;
 		} else {
 			int16_t row = EF_U16(obj + OBJ_ROW);
-			uint16_t secondary = EF_U16(g_group_table
-				+ (int32_t)row * GRID_ROW_SIZE + GRID_ROW_SECONDARY);
+			uint16_t secondary = (uint16_t)EF_FLIGHT_GROUP(row)->units[0];
 			limit = terrain_pitch_limit_82478(unit,
 				(int32_t)unit == (int32_t)secondary ? -200.0 : -50.0);
 		}
@@ -293,8 +289,7 @@ void demand_pitch_rate_6e8d8(double damp_rate)
 
 static const ef_flight_group *waypoint_grid_cell(const ef_motion_object *object)
 {
-	return ef_guest_memory_ptr(g_group_table + (int32_t)object->world_grid_row *
-	                           (int32_t)sizeof(ef_flight_group));
+	return EF_FLIGHT_GROUP(object->world_grid_row);
 }
 
 static const ef_waypoint *waypoint_position(const ef_flight_group *cell)
@@ -336,8 +331,8 @@ void fly_to_waypoint_6e59c(void)
 	object = ef_guest_memory_ptr(g_current_object);
 	cell = waypoint_grid_cell(object);
 	row = object->world_grid_row;
-	if (cell->detail_mode == 2 || cell->detail_mode == 11) {
-		threshold = cell->detail_mode == 2 ? 7000.0 : 14000.0;
+	if (cell->mission == EF_FLIGHT_MISSION_ESCORT || cell->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
+		threshold = cell->mission == EF_FLIGHT_MISSION_ESCORT ? 7000.0 : 14000.0;
 		if (grid_neighbor_distance(row) > threshold) {
 			object = ef_guest_memory_ptr(g_current_object);
 			if (row_wins_over_neighbour_2bcb8(object->world_grid_row) != 0)
@@ -360,7 +355,7 @@ void fly_to_waypoint_6e59c(void)
 		g_speed_demand = 0.0;
 
 	cell = waypoint_grid_cell(object);
-	if (apply_step_6e390(object->step_level, cell->step_mode) == 0) {
+	if (apply_step_6e390(object->step_level, cell->formation) == 0) {
 		object = ef_guest_memory_ptr(g_current_object);
 		g_ai_heading_target = atan2_b4620(target[1] - object->position[1],
 		                             target[0] - object->position[0]);

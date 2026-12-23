@@ -23,10 +23,6 @@
 #define LINK_AZIMUTH 0.5235987756
 #define LINK_ELEVATION 1.0471975512
 
-#define FLIGHT_SIZE 0xcau
-#define FLIGHT_KIND 0x19u   /* byte */
-#define FLIGHT_TASK 0x1bu   /* byte */
-#define FLIGHT_MISSION 0x1cu /* word */
 #define TASK_NONE 0u
 #define TASK_STRIKE 9u
 #define TASK_ATTACK 0xdu
@@ -90,7 +86,7 @@ void fire_unit_weapons_294ec(int16_t index)
 {
 	ef_addr32 unit;
 	ef_addr32 target;
-	ef_addr32 flight;
+	ef_flight_group *flight;
 	uint8_t slot;
 	uint8_t task;
 	int8_t kind;
@@ -122,9 +118,9 @@ void fire_unit_weapons_294ec(int16_t index)
 				draw_object_entries_46168((uint32_t)(int32_t)index, EVENT_GUIDED, 0u, 0u, 0u);
 			if (store_kind(unit, slot) == STORE_RETARDED)
 				draw_object_entries_46168((uint32_t)(int32_t)index, EVENT_RETARDED, 0u, 0u, 0u);
-			flight = g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE);
-			if ((uint16_t)g_player_mission_group == EF_U16(flight + FLIGHT_MISSION) && g_frontend_connection_mode == GAME_MODE_CAMPAIGN_MISSION) {
-				task = EF_U8(flight + FLIGHT_TASK);
+			flight = EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT));
+			if ((uint16_t)g_player_mission_group == (uint16_t)flight->mission_group && g_frontend_connection_mode == GAME_MODE_CAMPAIGN_MISSION) {
+				task = flight->mission;
 				kind = store_kind(unit, slot);
 				if ((task == TASK_STRIKE || task == TASK_NONE || task == TASK_ATTACK) &&
 				    (kind == STORE_BOMB || kind == STORE_RETARDED || kind == STORE_GUIDED || kind == STORE_ROCKETS)) {
@@ -132,7 +128,7 @@ void fire_unit_weapons_294ec(int16_t index)
 					if (reports_releases())
 						send_object_code_4b(EF_S16(unit + UNIT_GROUP));
 				}
-				if (EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_TASK) ==
+				if (EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->mission ==
 				        TASK_SEAD &&
 				    store_kind(unit, slot) == STORE_ANTI_RADAR) {
 					count_releases(unit, 0x0019b966u);
@@ -149,7 +145,7 @@ void fire_unit_weapons_294ec(int16_t index)
 	if (abs_double_b427c(TARGET_BEARING) >= cone)
 		return;
 	if (object_kind_is_eligible(
-		    EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_KIND)) == 0u)
+		    EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->aircraft) == 0u)
 		return;
 	if (!((double)g_gun_range * 2.4384 >= TARGET_RANGE))
 		return;

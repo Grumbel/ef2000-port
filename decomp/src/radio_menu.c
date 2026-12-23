@@ -12,12 +12,6 @@ enum {
     RADIO_TIMEOUT = 220
 };
 
-static const ef_flight_group *radio_group(int16_t index)
-{
-    return ef_guest_memory_ptr(g_group_table +
-                               (int32_t)index * (int32_t)sizeof(ef_flight_group));
-}
-
 static int16_t group_leader(const ef_flight_group *group)
 {
     return group->units[0];
@@ -27,19 +21,19 @@ static int can_start_attack_run(const ef_flight_group *group)
 {
     const ef_waypoint *points;
 
-    if (group->current_mode == 6)
+    if (group->mode == EF_MODE_ATTACK_SITE)
         return 0;
-    switch (group->detail_mode) {
-    case 1:
-        if (group->current_mode == 5)
+    switch (group->mission) {
+    case EF_FLIGHT_MISSION_STRIKE:
+        if (group->mode == EF_MODE_STRIKE)
             return 0;
         points = ef_guest_memory_ptr(group->waypoints);
         return points[group->waypoint].kind == 5;
-    case 6:
-    case 7:
+    case EF_FLIGHT_MISSION_CLOSE_SUPPORT:
+    case EF_FLIGHT_MISSION_BATTLEFIELD:
         return 1;
-    case 11:
-        return (group->row_link_packed >> 16) != 0xff && group->link_pending_marker == 1;
+    case EF_FLIGHT_MISSION_WILD_WEASEL:
+        return group->target != 0xff && group->target_kind == EF_TARGET_SITE;
     default:
         return 0;
     }
@@ -49,7 +43,7 @@ static int can_start_attack_run(const ef_flight_group *group)
  * role checks treat group 255 as absent. The command tests still index it. */
 uint8_t radio_command_available(int16_t code)
 {
-    const ef_flight_group *group = radio_group(g_active_group);
+    const ef_flight_group *group = EF_FLIGHT_GROUP(g_active_group);
     int leader = g_active_group != 0xff &&
                  (uint16_t)group_leader(group) == g_watched_unit;
     uint8_t role = g_radio_phrases[code].required_role;
@@ -61,8 +55,8 @@ uint8_t radio_command_available(int16_t code)
         return 0;
 
     switch (code) {
-    case 4:    return group->current_mode == 2;
-    case 0x0e: return group->current_mode != 2;
+    case 4:    return group->mode == EF_MODE_DOGFIGHT;
+    case 0x0e: return group->mode != EF_MODE_DOGFIGHT;
     case 0x1b: return (uint16_t)group_leader(group) != g_watched_unit;
     case 0x60: return can_start_attack_run(group);
     default:   return 1;
@@ -145,12 +139,12 @@ static void report_attack(const ef_object_relation_fields *object)
 
 static void request_fuel(ef_addr32 unit)
 {
-    int16_t locator = (int16_t)(radio_group(g_active_group)->locator_packed >> 16);
+    int16_t locator = (int16_t)EF_FLIGHT_GROUP(g_active_group)->side;
     int16_t tanker = (int16_t)find_nearest_object_2c454(
         unit + offsetof(ef_object_relation_fields, position), locator, 5, 1);
 
     if (tanker != 0xff)
-        dispatch_unit_event_46254(g_watched_unit, group_leader(radio_group(tanker)),
+        dispatch_unit_event_46254(g_watched_unit, group_leader(EF_FLIGHT_GROUP(tanker)),
                                   0x41, 0, 0, 0);
 }
 
@@ -180,7 +174,7 @@ void select_radio_command(void)
     case 4:
         if (g_active_group == 0xff)
             return;
-        if (radio_group(g_active_group)->current_mode == 2)
+        if (EF_FLIGHT_GROUP(g_active_group)->mode == EF_MODE_DOGFIGHT)
             change_radio_menu(g_radio_attack_menu);
         break;
     case 5: change_radio_menu(g_radio_report_menu); break;
@@ -191,18 +185,18 @@ void select_radio_command(void)
     case 0x0e: /* Attack */
         if (g_active_group == 0xff)
             return;
-        set_grid_link_state(g_active_group, 2);
+        set_grid_link_state(g_active_group, EF_MODE_DOGFIGHT);
         g_radio_menu = ef_guest_address(g_radio_main_menu);
         break;
     case 0x0f: /* Retreat */
-        set_grid_link_state(g_active_group, 1);
+        set_grid_link_state(g_active_group, EF_MODE_CRUISE);
         break;
     case 0x10: case 0x12: case 0x13: case 0x15: case 0x16: case 0x17: case 0x18:
     case 0x2c:
         dispatch_unit_event_46254(g_watched_unit, object->wingman, code, 0, 0, 0);
         break;
     case 0x1b: /* Request permission to attack */
-        dispatch_unit_event_46254(g_watched_unit, group_leader(radio_group(g_active_group)),
+        dispatch_unit_event_46254(g_watched_unit, group_leader(EF_FLIGHT_GROUP(g_active_group)),
                                   code, 0, 0, 0);
         break;
     case 0x3e:
@@ -210,7 +204,7 @@ void select_radio_command(void)
         break;
     case 0x60:
         set_grid_link_state(g_active_group,
-                            radio_group(g_active_group)->detail_mode == 1 ? 5 : 6);
+                            EF_FLIGHT_GROUP(g_active_group)->mission == EF_FLIGHT_MISSION_STRIKE ? 5 : 6);
         break;
     case 0x75:
         order_wingman_break(g_watched_unit, object->wingman);

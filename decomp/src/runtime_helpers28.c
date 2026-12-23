@@ -225,8 +225,7 @@ void claim_unit_slot_39e0c(int16_t unit_id)
         return;
     slots = g_slot_pointer_table;
     if (EF_U8(unit + 0xe9u) == 0x22)
-        EF_U8(((int32_t)EF_U32(g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca) + 0x13u) >> 16)
-              + 0x001fcc66u) = 1;
+        EF_U8(EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->side + 0x001fcc66u) = 1;
     count = g_unit_slot_count;
     for (i = 0; i < count; i++) {
         ef_addr32 slot = slots + (uint32_t)i * 4u;

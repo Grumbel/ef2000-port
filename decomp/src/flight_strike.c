@@ -10,23 +10,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-/* Flight records of 0xca bytes at *0x19bb58. */
-#define FLIGHT(index) (EF_U32(0x0019bb58u) + (uint32_t)(index) * 0xcau)
-#define FLIGHT_STATE 0x1au   /* byte */
-#define FLIGHT_SIDE 0x1cu    /* word */
-#define FLIGHT_TYPE 0x1bu    /* byte */
-#define FLIGHT_COUNT 0x4fu   /* byte, aircraft in the flight */
-#define FLIGHT_MEMBERS 0x50u /* s16 object indices */
-#define FLIGHT_Y 0x61u       /* doubles */
-#define FLIGHT_X 0x69u
-#define FLIGHT_ALTITUDE 0x71u
-#define FLIGHT_WAYPOINTS 0x8au /* pointer to 25-byte waypoints */
-#define FLIGHT_WAYPOINT 0x8eu  /* byte, current waypoint */
-#define FLIGHT_POINT 0xb5u     /* pointer to the target point */
-#define FLIGHT_TARGET 0xb9u  /* s16 target group, 0xff none */
-#define FLIGHT_MISSION 0xbbu /* byte */
-#define FLIGHT_STORES 0xbcu  /* byte, weapon load */
-
 #define STATE_ATTACK 6u
 #define STATE_INBOUND 5u
 #define MISSION_STRIKE 1u
@@ -59,7 +42,6 @@
 #define TALLY_HITS 0x0019b966u
 #define TALLY_LOSSES 0x0019b960u
 
-
 static void tally_hit(ef_addr32 object, ef_addr32 counters)
 {
 	int16_t list;
@@ -81,7 +63,7 @@ static void tally_hit(ef_addr32 object, ef_addr32 counters)
  * skips it. */
 void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 {
-	ef_addr32 record;
+	ef_flight_group *record;
 	ef_addr32 object;
 	ef_addr32 node;
 	int16_t target;
@@ -99,13 +81,13 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 	uint8_t stores;
 	ef_addr32 page;
 
-	record = FLIGHT(flight);
-	target = EF_S16(record + FLIGHT_TARGET);
+	record = EF_FLIGHT_GROUP(flight);
+	target = record->target;
 	if (target == NO_TARGET)
 		return;
-	if (EF_U8(record + FLIGHT_MISSION) != MISSION_STRIKE)
+	if (record->target_kind != MISSION_STRIKE)
 		return;
-	if (EF_U8(record + FLIGHT_STATE) != STATE_ATTACK)
+	if (record->mode != STATE_ATTACK)
 		return;
 	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
 		g_time_skip_blocked = 1u;
@@ -114,7 +96,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 	if (quiet != 0u)
 		return;
 
-	set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, 1u);
+	set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
 	count = 0;
 	for (k = 0; k < GROUP_SIZE; k++) {
 		element = EF_S16(GROUP_ELEMENTS(target) + (uint32_t)(k * 2));
@@ -130,7 +112,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 	if (count == 0)
 		return;
 
-	aircraft = EF_U8(record + FLIGHT_COUNT);
+	aircraft = record->count;
 	share = (int32_t)aircraft / count;
 	if (share == 0)
 		share = 1;
@@ -146,35 +128,35 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 		if (element == 0)
 			continue;
 
-		object = lookup_filtered_indexed_object(EF_S16(FLIGHT(flight) + FLIGHT_MEMBERS + (uint32_t)(i * 2)));
-		record = FLIGHT(flight);
-		x = (int32_t)truncate_9d72c(EF_F64(record + FLIGHT_X) * TO_GAME_UNITS);
-		z = (int32_t)truncate_9d72c(TO_GAME_UNITS * EF_F64(record + FLIGHT_Y));
+		object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(flight)->units[i]);
+		record = EF_FLIGHT_GROUP(flight);
+		x = (int32_t)truncate_9d72c(record->position[1] * TO_GAME_UNITS);
+		z = (int32_t)truncate_9d72c(TO_GAME_UNITS * record->position[0]);
 		refresh_grid_category((int16_t)flight);
-		stores = EF_U8(FLIGHT(flight) + FLIGHT_STORES);
+		stores = EF_FLIGHT_GROUP(flight)->attack_weapon;
 		if (stores == STORES_NONE)
 			continue;
 
-		pack_runtime_position(EF_S16(FLIGHT(flight) + FLIGHT_MEMBERS + (uint32_t)(i * 2)), x, z,
+		pack_runtime_position(EF_FLIGHT_GROUP(flight)->units[i], x, z,
 		                      tfx2_weapon_type_8ac64(stores));
 		apply_slot_result_90124(element, STRIKE_DAMAGE,
-		                        tfx2_weapon_type_8ac64(EF_U8(FLIGHT(flight) + FLIGHT_STORES)));
+		                        tfx2_weapon_type_8ac64(EF_FLIGHT_GROUP(flight)->attack_weapon));
 		flag_object_and_forward(element);
 		if (object == 0u)
 			continue;
 
-		if (EF_U8(FLIGHT(EF_S16(object + OBJECT_FLIGHT)) + FLIGHT_TYPE) == TYPE_SPECIAL) {
+		if (EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->mission == TYPE_SPECIAL) {
 			page = object + (uint32_t)((EF_S32(object + OBJECT_PAGE) >> 24) * 3);
 			if ((EF_S32(page + OBJECT_WEAPONS) >> 24) == WEAPON_SPECIAL)
 				tally_hit(object, TALLY_HITS);
 		}
-		stores = EF_U8(FLIGHT(flight) + FLIGHT_STORES);
+		stores = EF_FLIGHT_GROUP(flight)->attack_weapon;
 		count_down_slots_16d60(object, stores, stores == STORES_CLUSTER ? 6 : 1);
 	}
 }
 
 /* Waypoints: x, y as int32 in units of 8 ft and the kind at +0x18. */
-#define WAYPOINT(record, index) (EF_U32((record) + FLIGHT_WAYPOINTS) + (uint32_t)((int32_t)(index) * 25))
+#define WAYPOINT(flight, index) ((flight)->waypoints + (uint32_t)((int32_t)(index) * 25))
 #define WAYPOINT_KIND 0x18u
 #define WAYPOINT_TARGET 5u
 #define FEET_8 EF_F64(0x001817dbu) /* 2.4384 */
@@ -234,7 +216,7 @@ static int32_t impact_level(int16_t strength)
  * waypoint an inbound flight just leaves the inbound state. */
 void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 {
-	ef_addr32 record;
+	ef_flight_group *record;
 	ef_addr32 aim;
 	ef_addr32 object;
 	double point[3];
@@ -249,13 +231,13 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 	int32_t i;
 	uint8_t waypoint;
 
-	record = FLIGHT(flight);
-	cell_x = EF_S16(EF_U32(record + FLIGHT_POINT) + POINT_CELL_X);
-	cell_z = EF_S16(EF_U32(record + FLIGHT_POINT) + POINT_CELL_Z);
-	waypoint = EF_U8(record + FLIGHT_WAYPOINT);
+	record = EF_FLIGHT_GROUP(flight);
+	cell_x = EF_S16(record->target_points + POINT_CELL_X);
+	cell_z = EF_S16(record->target_points + POINT_CELL_Z);
+	waypoint = record->waypoint;
 	if (EF_U8(WAYPOINT(record, waypoint) + WAYPOINT_KIND) != WAYPOINT_TARGET) {
-		if (EF_U8(record + FLIGHT_STATE) == STATE_INBOUND)
-			set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, 1u);
+		if (record->mode == STATE_INBOUND)
+			set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
 		return;
 	}
 	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
@@ -265,29 +247,29 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 	if (quiet != 0u)
 		return;
 
-	record = FLIGHT(flight);
+	record = EF_FLIGHT_GROUP(flight);
 	point[0] = (double)EF_S32(WAYPOINT(record, waypoint)) * FEET_8;
 	point[1] = FEET_8 * (double)EF_S32(WAYPOINT(record, waypoint) + 4u);
 	point[2] = 0.0;
-	if (distance_2d_b415c(record + FLIGHT_Y, ef_guest_address(point)) >= STRIKE_RANGE)
+	if (distance_2d_b415c(ef_guest_address(record->position), ef_guest_address(point)) >= STRIKE_RANGE)
 		return;
 
-	if (EF_U8(FLIGHT(flight) + FLIGHT_STATE) == STATE_INBOUND)
-		set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, 1u);
-	if (EF_U8(WAYPOINT(FLIGHT(flight), waypoint) + WAYPOINT_KIND) == WAYPOINT_TARGET)
+	if (EF_FLIGHT_GROUP(flight)->mode == STATE_INBOUND)
+		set_record_state_2b0b4((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
+	if (EF_U8(WAYPOINT(EF_FLIGHT_GROUP(flight), waypoint) + WAYPOINT_KIND) == WAYPOINT_TARGET)
 		advance_waypoint_8516c((int16_t)flight);
 
 	base_x = CELL_CENTRE(cell_x);
 	base_z = CELL_CENTRE(cell_z);
-	count = EF_U8(FLIGHT(flight) + FLIGHT_COUNT);
+	count = EF_FLIGHT_GROUP(flight)->count;
 	if ((uint16_t)roll_code_chance_bbf1c(STRIKE_CHANCE) != 0u) {
 		for (i = 0; i < count; i++) {
 			strength = (int16_t)((int32_t)(uint16_t)half_word_9c960() % 50 + 51);
 			object = lookup_filtered_indexed_object(
-				EF_S16(FLIGHT(flight) + FLIGHT_MEMBERS + (uint32_t)(i * 2)));
+				EF_FLIGHT_GROUP(flight)->units[i]);
 			if (object == 0u)
 				continue;
-			aim = EF_U32(FLIGHT(flight) + FLIGHT_POINT) + (uint32_t)(i * 6);
+			aim = EF_FLIGHT_GROUP(flight)->target_points + (uint32_t)(i * 6);
 			x = EF_S16(aim + POINT_AIM + 2u) + base_x;
 			z = EF_S16(aim + POINT_AIM) + base_z;
 			if (g_flight_world_active != 0u) {
@@ -298,8 +280,8 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 				}
 			}
 			refresh_grid_category((int16_t)flight);
-			pack_runtime_position(EF_S16(FLIGHT(flight) + FLIGHT_MEMBERS + (uint32_t)(i * 2)), x, z,
-			                      tfx2_weapon_type_8ac64(EF_U8(FLIGHT(flight) + FLIGHT_STORES)));
+			pack_runtime_position(EF_FLIGHT_GROUP(flight)->units[i], x, z,
+			                      tfx2_weapon_type_8ac64(EF_FLIGHT_GROUP(flight)->attack_weapon));
 			record_ground_result_110ec((uint32_t)impact_level(strength), (uint32_t)(int32_t)strength);
 		}
 	}
@@ -387,7 +369,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 {
 	ef_addr32 group;
 	ef_addr32 object;
-	ef_addr32 wing;
+	ef_flight_group *wing;
 	int32_t altitude;
 	int32_t x;
 	int32_t z;
@@ -409,11 +391,11 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 	uint8_t site_weapon;
 	uint8_t type;
 
-	altitude = (int32_t)truncate_9d72c(EF_F64(FLIGHT(flight) + FLIGHT_ALTITUDE) * TO_UNITS);
+	altitude = (int32_t)truncate_9d72c(EF_FLIGHT_GROUP(flight)->position[2] * TO_UNITS);
 	if (altitude < LOWEST_ALTITUDE)
 		return;
-	x = (int32_t)truncate_9d72c(EF_F64(FLIGHT(flight) + FLIGHT_X) * TO_UNITS);
-	z = (int32_t)truncate_9d72c(TO_UNITS * EF_F64(FLIGHT(flight) + FLIGHT_Y));
+	x = (int32_t)truncate_9d72c(EF_FLIGHT_GROUP(flight)->position[1] * TO_UNITS);
+	z = (int32_t)truncate_9d72c(TO_UNITS * EF_FLIGHT_GROUP(flight)->position[0]);
 	index = -1;
 	attacking = (int16_t)unit_kind_b_or_flag_16a74(flight);
 
@@ -452,7 +434,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 		if (attacking != 0) {
 			shots = count_live_38674((int16_t)index);
 			for (k = 0; k < FLIGHT_SLOTS && shots != 0; k++) {
-				member = EF_U16(FLIGHT(flight) + FLIGHT_MEMBERS + (uint32_t)(k * 2));
+				member = (uint16_t)EF_FLIGHT_GROUP(flight)->units[k];
 				if (member == NO_MEMBER)
 					continue;
 				kind = (uint16_t)find_slot_kind_17434((int16_t)member);
@@ -469,9 +451,9 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 				if (object == 0u)
 					continue;
 				count_down_slots_16d60(object, (uint8_t)kind, 1);
-				wing = FLIGHT(EF_S16(object + OBJECT_FLIGHT));
-				if ((uint16_t)g_player_mission_group == EF_U16(wing + FLIGHT_SIDE) && g_frontend_connection_mode == CAMPAIGN_MODE &&
-				    EF_U8(wing + FLIGHT_TYPE) == TYPE_RECON)
+				wing = EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT));
+				if ((uint16_t)g_player_mission_group == (uint16_t)wing->mission_group && g_frontend_connection_mode == CAMPAIGN_MODE &&
+				    wing->mission == TYPE_RECON)
 					tally_hit(object, TALLY_LOSSES);
 			}
 		}
@@ -483,7 +465,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 			continue;
 		lost = (uint16_t)release_pending_item_172b4(flight);
 		if (lost == NO_AIRCRAFT)
-			EF_U8(FLIGHT(flight) + FLIGHT_COUNT) = 0u;
+			EF_FLIGHT_GROUP(flight)->count = 0u;
 		pack_runtime_position(-1, x, z, type);
 		record_combat_result_10750((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
 		if (g_network_game != 0u)

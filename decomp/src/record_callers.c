@@ -41,7 +41,7 @@ double convert_signed_short_scale(int16_t value)
 uint8_t waypoint_time_reached(int32_t index)
 {
     const ef_flight_group *flight = (const ef_flight_group *)
-        ef_guest_memory_ptr(g_group_table + (uint32_t)index * 0xcau);
+        &EF_FLIGHT_GROUP(index)->owner;
     return reference_clock_reaches(flight->waypoints +
         (uint32_t)flight->waypoint * 25u + (uint32_t)offsetof(ef_waypoint, time));
 }

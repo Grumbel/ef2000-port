@@ -21,7 +21,6 @@ static int32_t store_integer(double x)
 }
 #endif
 
-#define GROUP_SIZE 0xcau
 #define NO_GROUP 0xff
 #define MATRIX_SCALE 0x00187b5cu
 #define POSITION_SCALE 0x00187b64u
@@ -45,15 +44,15 @@ void publish_view_799d4(void)
     double scale;
     double position_scale;
     double angle_scale;
-    ef_addr32 group;
+    ef_flight_group *group;
     uint8_t model;
     unsigned i;
 
     offset[0] = 0.0;
     offset[1] = 0.0;
     if (g_active_group != NO_GROUP) {
-        group = g_group_table + (uint32_t)((int32_t)g_active_group * GROUP_SIZE);
-        model = EF_U8(group + 0x19u);
+        group = EF_FLIGHT_GROUP(g_active_group);
+        model = group->aircraft;
         if (model == 0u) {
             offset[0] = 3.483428571428572;
             offset[1] = -1.068251428571429;

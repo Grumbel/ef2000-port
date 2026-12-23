@@ -21,14 +21,14 @@ static void copy_flag_bit(ef_addr32 record, uint32_t offset, uint32_t from, uint
 void follow_group_state_6c3d0(void)
 {
     ef_addr32 player = g_current_object;
-    uint32_t type = EF_U8(g_group_table + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x1au);
+    uint32_t type = EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->mode;
     uint8_t kind;
-    if (type != 2)
+    if (type != EF_MODE_DOGFIGHT)
         return;
     kind = EF_U8(player + 0x16cu);
     if (kind == 1 || kind == 3) {
         player = g_current_object;
-        type = EF_U8(g_group_table + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x1au);
+        type = EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->mode;
         transition_indexed_object_state(g_current_unit_index, type);
     }
 }
@@ -50,7 +50,7 @@ void advance_state_7104c(void)
     ef_addr32 player = g_current_object;
     uint8_t state = EF_U8(player + 0x16eu);
     if (state == 1) {
-        uint32_t value = EF_U8(g_group_table + (uint32_t)(EF_S32(player + 0x26u) >> 16) * 0xcau + 0x5fu);
+        uint32_t value = EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->base;
         guest_fn_7bc0(g_current_unit_index, value);
         EF_U8(g_current_object + 0x16eu) = 2;
     } else if (state == 2 || state == 3) {
@@ -134,7 +134,6 @@ extern int16_t g_speech_sample_queue[MAX_QUEUED_SPEECH];
 #ifndef EF_DECOMP_NATIVE
 extern ef_addr32 g_speech_sample_table;
 #endif
-
 
 static ef_addr32 queued_speech_sample(unsigned index)
 {

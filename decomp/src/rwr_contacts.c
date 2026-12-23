@@ -7,11 +7,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-
 #define RWR_MAX_CONTACTS     100
 #define NO_SIDE              4
-#define UNIT_TYPE_SIZE       0xca
-#define TYPE_SIDE            0x15u   /* word */
 
 /* Contact record (0x653d8 finds one by kind and id). */
 #define CONTACT_POSITION     0x00u   /* three dwords */
@@ -101,8 +98,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter)
 		source = lookup_filtered_indexed_object(id);
 		if (source == 0u)
 			return;
-		friendly = (int16_t)g_watched_side == (int16_t)EF_U16(g_group_table + (uint32_t)((int32_t)EF_S16(source + UNIT_TYPE) *
-		                                                              UNIT_TYPE_SIZE) + TYPE_SIDE) &&
+		friendly = (int16_t)g_watched_side == EF_FLIGHT_GROUP(EF_S16(source + UNIT_TYPE))->side &&
 		           (int16_t)g_watched_side != NO_SIDE;
 		add_contact(source, kind, id, friendly, emitter);
 		break;

@@ -43,7 +43,6 @@
 #define TARGET_ENTRY_SIZE 6u
 #define TARGET_ENTRIES 0x18u         /* in the allocated target block */
 
-#define UNIT_TYPE_SIZE 0xcau
 #define TARGET_BLOCK_SIZE 0xbdu
 #define NO_UNIT 0xff
 
@@ -253,7 +252,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 		if (EF_U16(group + GROUP_MISSION) == (uint16_t)g_player_mission_group && index == g_player_mission_flight)
 			name_formation_units_8fcec(unit);
 		claim_slot_82168(unit, EF_S16(group + GROUP_MISSION), 0);
-		EF_U8(g_group_table + (int32_t)unit * UNIT_TYPE_SIZE + 0x89u) = 0;
+		EF_FLIGHT_GROUP(unit)->keep_schedule = 0;
 		if (unit != NO_UNIT) {
 			for (i = 0; (int16_t)i < EF_S16(flight + FLIGHT_WAYPOINT_COUNT); ++i) {
 				flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
@@ -275,7 +274,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 				flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
 			}
 		}
-		EF_U8(g_group_table + (int32_t)unit * UNIT_TYPE_SIZE + 0x8eu) = 0;
+		EF_FLIGHT_GROUP(unit)->waypoint = 0;
 		flight = EF_U32(group + GROUP_FLIGHTS) + (uint32_t)index * FLIGHT_SIZE;
 		if (EF_U32(flight + FLIGHT_PARTNER) != 0)
 			build_flight_route_4ae5c(group, return_false_4b188(), index);

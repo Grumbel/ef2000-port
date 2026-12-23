@@ -99,11 +99,6 @@ static int32_t truncate_contact_double(double value);
     parm [8087] value [eax] modify exact [eax]
 #endif
 
-static ef_flight_group *contact_cell(int16_t index)
-{
-    return &((ef_flight_group *)ef_guest_memory_ptr(g_group_table))[index];
-}
-
 static ef_external_grid_node *contact_external_cell(int16_t index)
 {
     return &((ef_external_grid_node *)ef_guest_memory_ptr(g_ground_sites))[index];
@@ -149,7 +144,7 @@ static void draw_contact_route(const tactical_projection *view, ef_addr32 player
         return;
 
     reset_spatial_slot_count();
-    for (i = 0; i < contact_cell(EF_S16(player + 0x28u))->waypoint_count; ++i) {
+    for (i = 0; i < EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->waypoint_count; ++i) {
         int32_t position[2];
         tactical_screen_position screen;
         uint8_t kind;
@@ -157,7 +152,7 @@ static void draw_contact_route(const tactical_projection *view, ef_addr32 player
         waypoint_position_84e3c(ef_guest_address(position),
                               (int16_t)g_watched_unit,
                               (uint8_t)i);
-        route = ef_guest_memory_ptr(contact_cell(g_active_group)->waypoints);
+        route = ef_guest_memory_ptr(EF_FLIGHT_GROUP(g_active_group)->waypoints);
         kind = route[i].kind;
         contact_screen_position(view, position[0], position[1], 1, &screen);
         append_spatial_slot((int16_t)screen.x, (int16_t)screen.y, kind);
@@ -243,28 +238,28 @@ static void draw_ground_contacts(const tactical_projection *view, ef_addr32 play
 static uint16_t tactical_contact_color(uint16_t side, const tactical_projection *view,
                                        const ef_flight_group *row)
 {
-    uint8_t mode = row->detail_mode;
+    uint8_t mode = row->mission;
     if (side == 0 && view->side != 0) {
         switch (mode) {
-        case 0: case 2: case 13: return 13;
-        case 4: case 8: return 14;
-        case 5: return 15;
+        case EF_FLIGHT_MISSION_PATROL: case EF_FLIGHT_MISSION_ESCORT: case EF_FLIGHT_MISSION_SCRAMBLE: return 13;
+        case EF_FLIGHT_MISSION_AWACS: case EF_FLIGHT_MISSION_JSTARS: return 14;
+        case EF_FLIGHT_MISSION_TANKER: return 15;
         default: return 12;
         }
     }
     if (side == 1 && view->side == 1) {
         if (g_active_group != 0xff &&
-            row->adjacency_group == contact_cell(g_active_group)->adjacency_group) {
+            row->mission_group == EF_FLIGHT_GROUP(g_active_group)->mission_group) {
             switch (mode) {
-            case 1: return 6;
-            case 2: return 13;
-            case 11: return 12;
+            case EF_FLIGHT_MISSION_STRIKE: return 6;
+            case EF_FLIGHT_MISSION_ESCORT: return 13;
+            case EF_FLIGHT_MISSION_WILD_WEASEL: return 12;
             default: return 2;
             }
         }
-        if (mode == 4 || mode == 8)
+        if (mode == EF_FLIGHT_MISSION_AWACS || mode == EF_FLIGHT_MISSION_JSTARS)
             return 14;
-        if (mode == 5)
+        if (mode == EF_FLIGHT_MISSION_TANKER)
             return 15;
         return 2;
     }
@@ -294,23 +289,23 @@ static void draw_air_contact(const tactical_projection *view, tactical_contact_p
     if (object == 0 || (EF_U8(object + 0x24u) & 12) != 0)
         return;
     index = EF_S16(object + 0x28u);
-    cell = contact_cell(index);
-    side = (uint16_t)(cell->locator_packed >> 16);
-    if (side != (uint16_t)view->side && cell->unknown_21 == 0 &&
+    cell = EF_FLIGHT_GROUP(index);
+    side = (uint16_t)cell->side;
+    if (side != (uint16_t)view->side && cell->detected == 0 &&
         g_tactical_full_picture == 0)
         return;
-    if (cell->reset_state == 1) {
+    if (cell->active == 1) {
         east = EF_S32(object) >> 8;
         north = EF_S32(object + 8u) >> 8;
         heading = EF_U16(object + 0xeu);
     } else {
-        east = truncate_contact_double(cell->position_b * g_tactical_world_to_grid);
-        north = truncate_contact_double(cell->position_a * g_tactical_world_to_grid);
+        east = truncate_contact_double(cell->position[1] * g_tactical_world_to_grid);
+        north = truncate_contact_double(cell->position[0] * g_tactical_world_to_grid);
         heading = (uint16_t)((uint32_t)truncate_contact_double(
             *(double *)((uint8_t *)cell + 0x81u) * g_tactical_contact_heading_scale) * 182u);
     }
     contact_screen_position(view, east, north, 0, &screen);
-    if (g_debug_page == 1 && contact_cell(index)->reset_state != 1)
+    if (g_debug_page == 1 && EF_FLIGHT_GROUP(index)->active != 1)
         fill_clipped_diamond_e2c40(13, (int16_t)screen.x, (int16_t)screen.y, 2);
     load_sincos_dc7bc((uint16_t)(heading - g_view_heading));
     rotate_point_dc7e4(ef_guest_address(&heading_tip), 0, 6);
@@ -321,7 +316,7 @@ static void draw_air_contact(const tactical_projection *view, tactical_contact_p
         append_contact_pixel(pixels->neutral, &pixels->neutral_count, screen, 7);
     } else if (side == 0 || side == 1 || side == 4) {
         int friendly = side != 4 && side == (uint16_t)view->side;
-        uint16_t color = side == 4 ? 12 : tactical_contact_color(side, view, contact_cell(source_row));
+        uint16_t color = side == 4 ? 12 : tactical_contact_color(side, view, EF_FLIGHT_GROUP(source_row));
         draw_marked_box_3bcc0(screen.x, screen.y, ef_guest_address(&heading_tip),
                              friendly ? 1 : 9, box_mode);
         if (friendly)
@@ -329,7 +324,7 @@ static void draw_air_contact(const tactical_projection *view, tactical_contact_p
         else
             append_contact_pixel(pixels->other, &pixels->other_count, screen, color);
     }
-    if (g_tactical_full_picture != 0 && contact_cell(index)->detail_mode == 5) {
+    if (g_tactical_full_picture != 0 && EF_FLIGHT_GROUP(index)->mission == EF_FLIGHT_MISSION_TANKER) {
         ef_route_point *point = &pixels->highlighted[pixels->highlighted_count++];
         point->x = (int16_t)screen.x;
         point->y = (int16_t)screen.y;
@@ -345,18 +340,18 @@ static void collect_air_contacts(const tactical_projection *view,
         uint32_t i;
         if (row == 0xff)
             continue;
-        cell = contact_cell(row);
+        cell = EF_FLIGHT_GROUP(row);
         {
             volatile double range = view->range * g_tactical_range_to_world;
             int32_t dx = truncate_contact_double(
-                *(double *)ef_guest_memory_ptr(player + 0x49u) - cell->position_a);
+                *(double *)ef_guest_memory_ptr(player + 0x49u) - cell->position[0]);
             if ((int32_t)abs_a28f2(dx) >= range ||
                 (int32_t)abs_a28f2(truncate_contact_double(
-                    *(double *)ef_guest_memory_ptr(player + 0x51u) - cell->position_b)) >= range)
+                    *(double *)ef_guest_memory_ptr(player + 0x51u) - cell->position[1])) >= range)
                 continue;
         }
         for (i = 0; i < 6; ++i) {
-            uint16_t slot = EF_U16(ef_guest_address(contact_cell(row)) + 0x50u + i * 2u);
+            uint16_t slot = (uint16_t)EF_FLIGHT_GROUP(row)->units[i];
             if (slot != 0xffu && (int32_t)slot != g_watched_unit)
                 draw_air_contact(view, pixels, row, lookup_filtered_indexed_object((int16_t)slot));
         }
@@ -456,7 +451,7 @@ void draw_tactical_contact_display_3a3a8(int16_t widget)
     draw_tactical_range_rings(g_contact_range_ring, view.x, view.y,
         g_tactical_contact_style == 3 ? 7 : 12, g_tactical_contact_style == 3, 0);
 
-    view.side = (int16_t)(contact_cell(g_active_group)->locator_packed >> 16);
+    view.side = (int16_t)EF_FLIGHT_GROUP(g_active_group)->side;
     awacs = g_tactical_awacs_by_side[view.side];
     jstars = g_tactical_jstars_by_side[view.side];
     load_sincos_dc7bc(contact_rotation());

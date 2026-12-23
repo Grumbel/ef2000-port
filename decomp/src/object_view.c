@@ -17,8 +17,6 @@
 #define ROLE_LAST            15
 
 #define NO_FLIGHT            0xff
-#define FLIGHT_SIZE          0xca
-#define FLIGHT_PATH          0xb5u    /* pointer: two int16 origin words, then 6-byte waypoints */
 #define WAYPOINTS            0x18u    /* three int16 per waypoint: z, x, height */
 #define REPLAY_FLAG          EF_U16(0x00122c4cu)
 
@@ -52,7 +50,7 @@ static int place_camera_on_flight(ef_addr32 unit)
 
 	if (g_active_group == NO_FLIGHT)
 		return 0;
-	path = EF_U32(g_group_table + (uint32_t)((int32_t)g_active_group * FLIGHT_SIZE) + FLIGHT_PATH);
+	path = EF_FLIGHT_GROUP(g_active_group)->target_points;
 	if (path == 0u || REPLAY_FLAG == 0u) {
 		begin_mode_35();
 		return 0;

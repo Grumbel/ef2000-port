@@ -7,17 +7,7 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define UNIT_RECORD_SIZE    0xcau
-#define UNIT_SIDE           0x15u       /* signed word: side compared outside mode 3 */
-#define UNIT_GROUP          0x17u       /* signed word: row/column in the relation grid */
-#define UNIT_POSITION_X     0x61u       /* double */
-#define UNIT_POSITION_Y     0x69u       /* double */
 #define ENGAGE_RANGE        0x001817d3u /* double */
-
-static int32_t unit_word(ef_addr32 record, uint32_t field)
-{
-    return (int16_t)EF_U16(record + field);
-}
 
 static int out_of_range(double a, double b)
 {
@@ -40,9 +30,9 @@ static int out_of_range(double a, double b)
  * checked against a separate counter that steps over INDEX and 0xff. */
 void scan_engagements_16034(uint32_t index, uint32_t skip)
 {
-    uint32_t offset = index * UNIT_RECORD_SIZE;
-    int32_t my_side = unit_word(g_group_table + offset, UNIT_SIDE);
-    ef_addr32 me, position, them;
+    int32_t my_side = EF_FLIGHT_GROUP(index)->side;
+    const ef_flight_group *me, *them;
+    const double *position;
     int32_t row, their_group, column;
     int32_t counter;
     uint32_t j;
@@ -52,23 +42,23 @@ void scan_engagements_16034(uint32_t index, uint32_t skip)
         return;
     if ((uint8_t)unit_kind_allows_174f8(index) == 0u)
         return;
-    me = g_group_table + offset;
-    row = unit_word(me, UNIT_GROUP) * (int16_t)g_side_relation_count;
-    position = me + UNIT_POSITION_X;
+    me = EF_FLIGHT_GROUP(index);
+    row = me->allegiance * (int16_t)g_side_relation_count;
+    position = me->position;
     j = 0;
     for (counter = 0; counter < (int16_t)(uint16_t)g_unit_count;
          counter += 1 + (counter == (int32_t)index) + (counter == 0xff), j++) {
-        them = g_group_table + j * UNIT_RECORD_SIZE;
-        their_group = unit_word(them, UNIT_GROUP);
+        them = EF_FLIGHT_GROUP(j);
+        their_group = them->allegiance;
         column = their_group * (int16_t)g_side_relation_count;
-        if (out_of_range(EF_F64(them + UNIT_POSITION_X), EF_F64(position)))
+        if (out_of_range(them->position[0], position[0]))
             continue;
-        if (out_of_range(EF_F64(them + UNIT_POSITION_Y), EF_F64(position + 8u)))
+        if (out_of_range(them->position[1], position[1]))
             continue;
         if (g_frontend_connection_mode == 3u) {
-            me = g_group_table + offset;
+            me = EF_FLIGHT_GROUP(index);
             mine_to_theirs = (int8_t)EF_U8(g_side_relations + row + their_group);
-            theirs_to_mine = (int8_t)EF_U8(g_side_relations + column + unit_word(me, UNIT_GROUP));
+            theirs_to_mine = (int8_t)EF_U8(g_side_relations + column + me->allegiance);
             if ((uint8_t)unit_kind_allows_174f8(j) == 0u)
                 continue;
             if (mine_to_theirs >= 0 && theirs_to_mine >= 0)
@@ -76,7 +66,7 @@ void scan_engagements_16034(uint32_t index, uint32_t skip)
         } else {
             if ((uint8_t)unit_kind_allows_174f8(j) == 0u)
                 continue;
-            if (unit_word(g_group_table + j * UNIT_RECORD_SIZE, UNIT_SIDE) == my_side)
+            if (EF_FLIGHT_GROUP(j)->side == my_side)
                 continue;
         }
         try_engagement_168d8(index, j, skip & 0xffu);

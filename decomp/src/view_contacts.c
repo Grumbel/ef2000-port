@@ -27,7 +27,6 @@
 #define FOV_SCALE            0x001a7c5cu  /* int16 per half field of view */
 #define FOV_DEPTH            0x234
 
-
 #define CONTACT_COUNT        EF_S16(0x001a81c2u)
 #define MAX_CONTACTS         0x31
 #define CONTACT_VIEW         0x001a79a8u  /* three int32 per contact */
@@ -290,12 +289,6 @@ void rank_air_contacts_633ac(void)
     }
 }
 
-#define FLIGHT_SIZE          0xcau
-#define FLIGHT_SIDE          0x15u  /* word */
-#define FLIGHT_ACTIVE        0x20u  /* byte */
-#define FLIGHT_SLOTS         0x50u  /* six unit index words */
-#define FLIGHT_X             0x61u  /* double */
-#define FLIGHT_Z             0x69u  /* double */
 #define SLOTS_PER_FLIGHT     6
 #define NO_FLIGHT            0xff
 #define FLIGHT_NEAR          0x5a870
@@ -328,15 +321,9 @@ void rank_air_contacts_633ac(void)
 #define CONTACT_ATTACKING    0x02u
 #define CONTACT_LOCKED       0x04u
 
-static ef_addr32 flight_record(int16_t flight)
+static int32_t flight_offset(const ef_flight_group *a, const ef_flight_group *b, uint32_t axis)
 {
-    return g_group_table + (uint32_t)((int32_t)flight * (int32_t)FLIGHT_SIZE);
-}
-
-static int32_t flight_offset(ef_addr32 a, ef_addr32 b, uint32_t field)
-{
-    return (int32_t)abs_a28f2((int32_t)truncate_9d72c(*(double *)ef_guest_memory_ptr(a + field) -
-                                                      *(double *)ef_guest_memory_ptr(b + field)));
+    return (int32_t)abs_a28f2((int32_t)truncate_9d72c(a->position[axis] - b->position[axis]));
 }
 
 static int in_radar_scan(ef_addr32 player, int16_t index)
@@ -377,7 +364,7 @@ static void add_unit_contact(ef_addr32 unit, const int32_t *view)
         EF_U8(record + CONTACT_FLAGS) = (uint8_t)((unit == g_tactical_selected_object) | CONTACT_ATTACKING);
     if (unit == g_tactical_selected_object && g_tactical_selected_object == g_tactical_cursor_lock)
         EF_U8(record + CONTACT_FLAGS) |= CONTACT_LOCKED;
-    if (g_watched_side == EF_U16(flight_record(EF_S16(unit + UNIT_FLIGHT)) + FLIGHT_SIDE))
+    if (g_watched_side == (uint16_t)EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->side)
         EF_U8(record + CONTACT_FRIENDLY) = (int16_t)g_watched_side != SIDE_NEUTRAL;
     else
         EF_U8(record + CONTACT_FRIENDLY) = 0;
@@ -416,7 +403,7 @@ static void add_unit_contact(ef_addr32 unit, const int32_t *view)
 void collect_radar_contacts_625d8(void)
 {
     ef_addr32 player;
-    ef_addr32 flight;
+    const ef_flight_group *flight;
     ef_addr32 unit;
     int32_t rel[3], view[3];
     int16_t turned[2];
@@ -427,13 +414,13 @@ void collect_radar_contacts_625d8(void)
     for (i = 0; i < g_unit_count; i++) {
         if (i == NO_FLIGHT)
             continue;
-        flight = flight_record(i);
-        if (flight_offset(flight_record(EF_S16(player + UNIT_FLIGHT)), flight, FLIGHT_X) >= FLIGHT_NEAR)
+        flight = EF_FLIGHT_GROUP(i);
+        if (flight_offset(EF_FLIGHT_GROUP(EF_S16(player + UNIT_FLIGHT)), flight, 0) >= FLIGHT_NEAR)
             continue;
-        if (flight_offset(flight_record(EF_S16(player + UNIT_FLIGHT)), flight, FLIGHT_Z) >= FLIGHT_NEAR)
+        if (flight_offset(EF_FLIGHT_GROUP(EF_S16(player + UNIT_FLIGHT)), flight, 1) >= FLIGHT_NEAR)
             continue;
         for (j = 0; j < SLOTS_PER_FLIGHT; j++) {
-            member = EF_U16(flight_record(i) + FLIGHT_SLOTS + (uint32_t)((int32_t)j * 2));
+            member = (uint16_t)EF_FLIGHT_GROUP(i)->units[j];
             if (member == (uint16_t)g_excluded_object_index || member == (uint16_t)g_watched_unit)
                 continue;
             unit = lookup_filtered_indexed_object((int16_t)member);
@@ -441,7 +428,7 @@ void collect_radar_contacts_625d8(void)
                 continue;
             if ((EF_U8(unit + UNIT_FLAGS) & UNIT_DEAD) != 0u || (EF_U8(unit + UNIT_FLAGS) & UNIT_DYING) != 0u)
                 continue;
-            if (EF_U8(flight_record(EF_S16(unit + UNIT_FLIGHT)) + FLIGHT_ACTIVE) != 1u)
+            if (EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->active != 1u)
                 continue;
             if (!in_radar_scan(player, (int16_t)member))
                 continue;

@@ -5,9 +5,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define GRID_RECORD_SIZE   0xcau
-#define GRID_RECORD_KEY    0x15u
-
 /* Object record fields. */
 #define OBJECT_FLAGS       0x24u
 #define OBJECT_GRID_CELL   0x28u
@@ -20,8 +17,7 @@
 
 static uint16_t grid_cell_key(ef_addr32 object)
 {
-    return EF_U16(g_group_table + GRID_RECORD_SIZE * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL)
-                  + GRID_RECORD_KEY);
+    return (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GRID_CELL))->side;
 }
 
 /* 0x23800, 160 bytes. True when the current object's target is a live

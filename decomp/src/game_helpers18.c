@@ -5,6 +5,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
 /* Command-line tokeniser, message handlers and packet builders, 0x50d04..0x56444. */
 
 static void put16(uint8_t *bytes, uint32_t offset, uint16_t value)
@@ -62,14 +64,11 @@ void refresh_owner_entries_544f8(void)
         ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(entry + 2u));
 
         if (unit != 0) {
-            ef_addr32 owner = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
+            ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
 
-            EF_U32(entry + 5u) = EF_U32(owner + 0x61u);
-            EF_U32(entry + 9u) = EF_U32(owner + 0x65u);
-            EF_U32(entry + 0xdu) = EF_U32(owner + 0x69u);
-            EF_U32(entry + 0x11u) = EF_U32(owner + 0x6du);
-            EF_U32(entry + 0x15u) = EF_U32(owner + 0x71u);
-            EF_U32(entry + 0x19u) = EF_U32(owner + 0x75u);
+            EF_F64(entry + 5u) = owner->position[0];
+            EF_F64(entry + 0xdu) = owner->position[1];
+            EF_F64(entry + 0x15u) = owner->position[2];
         }
     }
 }

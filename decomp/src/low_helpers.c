@@ -107,8 +107,8 @@ uint32_t flag_object_and_forward(int16_t index)
 /* 0x173a4, 30 bytes. As 0x85400 but with a full 32-bit row index. */
 void go_to_last_waypoint_wide(int32_t cell)
 {
-    ef_addr32 row = g_group_table + (ef_addr32)(cell * 0xca);
-    EF_U8(row + 0x8e) = (uint8_t)(EF_U8(row + 0x8f) - 1u);
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    row->waypoint = (uint8_t)(row->waypoint_count - 1u);
 }
 
 /* 0x27538, 12 bytes. Dword 0x19b430 = EDX, dword 0x19b434 = EAX. */
@@ -196,8 +196,8 @@ void install_callback_53ecc(void)
 /* 0x3bd28, 34 bytes. Grid row byte +0x1a in 0x0a..0x0c returns 0, else 1. */
 uint8_t grid_row_state_allowed(int16_t cell)
 {
-    uint8_t state = EF_U8(g_group_table + (ef_addr32)((int32_t)cell * 0xca) + 0x1au);
-    if (state >= 0x0a && state <= 0x0c)
+    uint8_t state = EF_FLIGHT_GROUP(cell)->mode;
+    if (state >= EF_MODE_WAIT_FOR_RUNWAY && state <= EF_MODE_IN_HANGAR)
         return 0;
     return 1;
 }

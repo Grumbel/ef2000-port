@@ -48,9 +48,8 @@ static int object_is_viewable(ef_addr32 object)
 
     if (object == 0 || (EF_U8(object + OBJECT_FLAGS) & OBJECT_GONE) != 0)
         return 0;
-    group = ef_guest_memory_ptr(g_group_table + (uint32_t)(EF_S16(object + OBJECT_GROUP) *
-                                                    (int32_t)sizeof(ef_flight_group)));
-    return group->reset_state != 0;
+    group = EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GROUP));
+    return group->active != 0;
 }
 
 /* 0x66af0, 129 bytes. Point the unit view at the previous living object

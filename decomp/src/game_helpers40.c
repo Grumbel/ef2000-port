@@ -63,7 +63,7 @@ void reset_target_state_65960(void)
     EF_U16(0x001a8230u) = 0xffffu;
     EF_U16(0x001a822cu) = 0xffffu;
     if (owner != 0xff)
-        g_view_target_unit = EF_U16(g_group_table + (uint32_t)(owner * 0xca) + 0x50u);
+        g_view_target_unit = (uint16_t)EF_FLIGHT_GROUP(owner)->units[0];
     else
         g_view_target_unit = 1;
     EF_U8(0x001282c4u) = 0;
@@ -81,7 +81,6 @@ uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
 {
     ef_addr32 attacker;
     ef_addr32 target;
-    ef_addr32 base;
     uint8_t attacker_team;
     uint8_t target_team;
 
@@ -97,13 +96,11 @@ uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
         return 0;
     if ((EF_U8(target + 0x24u) & 2u) != 0 && ((uint32_t)object_uses_secondary_grid((int32_t)second) & 0xffu) == 0)
         return 0;
-    base = g_group_table;
-    attacker_team = EF_U8(base + (uint32_t)(((int32_t)EF_U32(attacker + 0x26u) >> 16) * 0xca) + 0x15u);
-    target_team = EF_U8(base + (uint32_t)(((int32_t)EF_U32(target + 0x26u) >> 16) * 0xca) + 0x15u);
+    attacker_team = (uint8_t)EF_FLIGHT_GROUP(EF_S16(attacker + 0x28u))->side;
+    target_team = (uint8_t)EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->side;
     if (grid_event_matches(target_team, attacker_team) == 0)
         return 0;
-    base = g_group_table;
-    return EF_U8(base + (uint32_t)(((int32_t)EF_U32(target + 0x26u) >> 16) * 0xca) + 0x20u) == 1;
+    return EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->active == 1;
 }
 
 /* 0x76948, 213 bytes. Fade the 256-entry palette towards white by the fade counter. */
@@ -146,9 +143,9 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
         uint32_t value = 0xffu;
 
         if (unit != 0) {
-            ef_addr32 owner = g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
+            ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
 
-            if (EF_U8(owner + 0x20u) == 1)
+            if (owner->active == 1)
                 value = (uint32_t)((int32_t)EF_U32(unit + 0x14u) >> 16);
         }
         attach_object_link_child(roster, (int16_t)value, i);
@@ -156,11 +153,11 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
     attach_object_link_child(roster, 0xff, 7);
     leader = lookup_filtered_indexed_object((int32_t)EF_U32(formation + 0xdu) >> 16);
     if (leader != 0) {
-        ef_addr32 owner = g_group_table + (uint32_t)(((int32_t)EF_U32(leader + 0x26u) >> 16) * 0xca);
-        uint32_t current = EF_U16(owner + (uint32_t)EF_U8(owner + 0x4fu) * 2u + 0x4eu);
+        const ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(leader + 0x28u));
+        int16_t leader_index = EF_S16(leader + 0x16u);
 
-        if ((uint32_t)((int32_t)EF_U32(leader + 0x14u) >> 16) != current) {
-            uint16_t word = EF_U16(owner + (uint32_t)EF_U8(leader + 0x2au) * 2u + 0x52u);
+        if (!EF_FLIGHT_MEMBER_IS(owner, owner->count - 1, leader_index)) {
+            uint16_t word = (uint16_t)owner->units[EF_U8(leader + 0x2au) + 1];
 
             attach_object_link_child(roster, (int16_t)word, 7);
         }

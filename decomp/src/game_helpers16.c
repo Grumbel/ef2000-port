@@ -37,8 +37,8 @@ void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
     int16_t i;
 
     for (i = 0; i < 7; i++) {
-        ef_addr32 record = g_group_table + (uint32_t)((int32_t)owner * 0xca);
-        int16_t id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
+        ef_flight_group *record = EF_FLIGHT_GROUP(owner);
+        int16_t id = record->units[i];
         ef_addr32 unit = lookup_filtered_indexed_object((int32_t)id);
 
         if (unit == 0)
@@ -62,29 +62,29 @@ void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
 void set_grid_link_state(int16_t cell, int16_t mode_word)
 {
     uint8_t mode = (uint8_t)mode_word;
-    ef_addr32 row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
     int16_t peer;
     int32_t link;
     union { double value; uint32_t word[2]; } bits;
     uint8_t unpacked[0x18];
 
     detach_grid_link_on_mode_change(cell, mode);
-    row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
+    row = EF_FLIGHT_GROUP(cell);
     if (mode > 14u) {
-        peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
+        peer = row->units[0];
         command_unit_and_peers_2b444(peer, mode);
     } else if (mode == 1u || mode == 2u || mode == 3u || mode == 4u || mode == 14u) {
-        peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
+        peer = row->units[0];
         command_unit_and_peers_2b444(peer, strike_kind_by_mode[mode]);
         if (mode == 4u) {
-            row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
-            EF_U8(row + 0x48u) = 3;
+            row = EF_FLIGHT_GROUP(cell);
+            row->search_timer = 3;
         }
     } else if (mode == 5u) {
-        peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
+        peer = row->units[0];
         command_unit_and_peers_2b444(peer, 5);
-        row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
-        link = EF_S32(row + 0xb5u);
+        row = EF_FLIGHT_GROUP(cell);
+        link = (int32_t)row->target_points;
         if (link == 0) {
             guest_fatal_arg(0x001824e4u, (uint32_t)(int32_t)cell);
         } else {
@@ -94,23 +94,23 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
             set_owner_pair_2d894(cell, bits.word[0], bits.word[1]);
         }
     } else if (mode == 6u) {
-        link = EF_S32(row + 0xb7u);
-        if ((link >> 16) == 0xff)
+        link = row->target;
+        if (link == 0xff)
             return;
-        EF_U8(row + 0xbbu) = 1;
-        peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
+        row->target_kind = EF_TARGET_SITE;
+        peer = row->units[0];
         command_unit_and_peers_2b444(peer, 6);
-        row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
-        link = EF_S32(row + 0xb7u);
-        bits.value = wrap_angle_b42f0(report_point_offset_37c0c(row + 0x61u,
-                                                                (int16_t)(link >> 16)));
+        row = EF_FLIGHT_GROUP(cell);
+        link = row->target;
+        bits.value = wrap_angle_b42f0(report_point_offset_37c0c(ef_guest_address(row->position),
+                                                                (int16_t)link));
         set_owner_pair_2d894(cell, bits.word[0], bits.word[1]);
     } else if (mode != 0u && mode != 10u && mode != 12u) {
-        peer = (int16_t)(EF_S32(row + 0x4eu) >> 16);
+        peer = row->units[0];
         command_unit_and_peers_2b444(peer, mode);
     }
-    row = g_group_table + (ef_addr32)((int32_t)cell * 0xca);
-    EF_U8(row + 0x1au) = mode;
+    row = EF_FLIGHT_GROUP(cell);
+    row->mode = mode;
 }
 
 /* 0x2b444, 194 bytes. Send a command to a unit, then pair it with each accepting unit of its owner. */
@@ -123,8 +123,8 @@ void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
         return;
     transition_indexed_object_state((int32_t)unit_id, kind);
     for (i = 0; i < 7; i++) {
-        ef_addr32 record = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
-        int16_t peer_id = (int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u);
+        ef_flight_group *record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+        int16_t peer_id = record->units[i];
         ef_addr32 peer = lookup_filtered_indexed_object((int32_t)peer_id);
 
         if (peer == 0 || peer == unit)
@@ -137,19 +137,19 @@ void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
 /* 0x2c6dc, 127 bytes. Nonzero (1) when the owner fails the check selected by its record type. */
 uint8_t owner_check_fails_2c6dc(int16_t owner)
 {
-    uint8_t type = EF_U8(g_group_table + (uint32_t)((int32_t)owner * 0xca) + 0x1bu);
+    uint8_t type = EF_FLIGHT_GROUP(owner)->mission;
 
-    if (type == 0 || type == 0xd) {
+    if (type == EF_FLIGHT_MISSION_PATROL || type == EF_FLIGHT_MISSION_SCRAMBLE) {
         if (grid_has_cross_object_relation((int32_t)owner) & 0xffu)
             return 0;
-    } else if (type == 2) {
+    } else if (type == EF_FLIGHT_MISSION_ESCORT) {
         int16_t mapped = (int16_t)find_grid_neighbor_with_detail((int32_t)owner);
 
         if (row_has_active_unit_2bfcc((int32_t)mapped) & 0xffu)
             return 0;
         if (row_has_active_unit_2bfcc((int32_t)owner) & 0xffu)
             return 0;
-    } else if (type == 9) {
+    } else if (type == EF_FLIGHT_MISSION_HUNT_SUPPORT) {
         if (has_enemy_link_2c17c((int32_t)owner) & 0xffu)
             return 0;
     } else {

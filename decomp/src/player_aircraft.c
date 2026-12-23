@@ -11,7 +11,6 @@
 #define EF_S8(a) (*(int8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define NO_OBJECT 0xff
-#define GROUP_SIZE 0xcau
 #define SLOT_TABLE 0x001a5c30u
 #define SLOT_SIZE 27u
 #define WEAPON_KINDS 0x0012bc94u
@@ -31,16 +30,16 @@
 #define OBJ_DEAD 0x08u
 #define OBJ_GEAR_DOWN 0x40u
 
-static ef_addr32 group_record(ef_addr32 aircraft)
+static const ef_flight_group *flight_of(ef_addr32 aircraft)
 {
-    return g_group_table + (uint32_t)((int32_t)EF_S16(aircraft + OBJ_GROUP) * GROUP_SIZE);
+    return EF_FLIGHT_GROUP(EF_S16(aircraft + OBJ_GROUP));
 }
 
-/* The group's leader is OBJECT and it belongs to another player. */
-static int led_by_other_player(ef_addr32 group, int16_t object)
+/* The flight's leader is OBJECT and it belongs to another player. */
+static int led_by_other_player(const ef_flight_group *flight, int16_t object)
 {
-    return object >= 0 && EF_U16(group + 0x50u) == (uint16_t)object &&
-           EF_U8(group) != g_local_player;
+    return object >= 0 && (uint16_t)flight->units[0] == (uint16_t)object &&
+           flight->owner != g_local_player;
 }
 
 /* 0x0008f644, 747 bytes. Give the player control of OBJECT, or release
@@ -77,9 +76,9 @@ void take_control_8f644(int16_t object)
     if (g_takeover_pending == 1) {
         if ((EF_S16(aircraft + OBJ_OWNER) != NO_OBJECT &&
              EF_U16(aircraft + OBJ_OWNER) != (uint16_t)g_local_player) ||
-            led_by_other_player(group_record(aircraft), object)) {
+            led_by_other_player(flight_of(aircraft), object)) {
             send_grid_marker_packet(object, 1u);
-            if (led_by_other_player(group_record(aircraft), object))
+            if (led_by_other_player(flight_of(aircraft), object))
                 send_grid_marker_short_packet(EF_S16(aircraft + OBJ_GROUP));
             return;
         }

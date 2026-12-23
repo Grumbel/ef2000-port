@@ -39,12 +39,10 @@ void update_unit_engagement_29f54(int16_t index)
     divisor = distance > 16 ? 38 * q + 1 : 6 * q + 1;
     if (g_combat_skill_level < 6) {
         int16_t grid = (int16_t)(unit->grid_packed >> 16);
-        ef_flight_group *cell = (ef_flight_group *)ef_guest_memory_ptr(
-            g_group_table + (uint32_t)(grid * 0xca));
-        ef_flight_group *active = (ef_flight_group *)ef_guest_memory_ptr(
-            g_group_table + (uint32_t)(g_active_group * 0xca));
-        if ((int16_t)(cell->locator_packed >> 16) ==
-            (int16_t)(active->locator_packed >> 16))
+        ef_flight_group *cell = (ef_flight_group *)EF_FLIGHT_GROUP(grid);
+        ef_flight_group *active = (ef_flight_group *)EF_FLIGHT_GROUP(g_active_group);
+        if ((int16_t)cell->side ==
+            (int16_t)active->side)
             divisor = (int16_t)divisor / (g_combat_skill_level < 3 ? 4 : 2);
         else
             divisor *= g_combat_skill_level < 3 ? 4 : 2;

@@ -11,12 +11,6 @@ static const ef_object_relation_fields *current_engagement_object(void)
     return ef_guest_memory_ptr(g_current_object);
 }
 
-static const ef_flight_group *engagement_grid_row(int16_t index)
-{
-    return ef_guest_memory_ptr(g_group_table +
-        (uint32_t)((int32_t)index * (int32_t)sizeof(ef_flight_group)));
-}
-
 static int engagement_can_transition(uint8_t state)
 {
     return state == 1 || state == 3;
@@ -58,9 +52,9 @@ void update_current_object_engagement_6c710(void)
                              0x2e, object->pending_slot, 0, 0);
     object = current_engagement_object();
     if (engagement_can_transition(object->state) &&
-        object_kind_is_eligible(engagement_grid_row(object->grid_index)->object_type)) {
-        uint8_t detail = engagement_grid_row(current_engagement_object()->grid_index)->detail_mode;
-        if (detail != 0 && detail != 2 && detail != 13 &&
+        object_kind_is_eligible(EF_FLIGHT_GROUP(object->grid_index)->aircraft)) {
+        uint8_t detail = EF_FLIGHT_GROUP(current_engagement_object()->grid_index)->mission;
+        if (detail != EF_FLIGHT_MISSION_PATROL && detail != EF_FLIGHT_MISSION_ESCORT && detail != EF_FLIGHT_MISSION_SCRAMBLE &&
             !(current_engagement_object()->target_score > g_engagement_eligible_grid_threshold))
             return;
     } else {

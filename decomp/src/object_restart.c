@@ -5,8 +5,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define GRID_RECORD_SIZE     0xca
-
 #define OBJ_X                0x00u /* 24.8 fixed point */
 #define OBJ_Y                0x04u
 #define OBJ_Z                0x08u
@@ -28,7 +26,7 @@
 void restart_object_8d11c(int16_t index)
 {
     ef_addr32 obj = lookup_filtered_indexed_object(index);
-    ef_addr32 cell;
+    ef_flight_group *cell;
     int16_t i;
 
     if (obj == 0)
@@ -65,14 +63,14 @@ void restart_object_8d11c(int16_t index)
         EF_U32(obj + OBJ_TARGET) = 0;
         g_missile_warning = 0;
         reset_menu_7eec4();
-        cell = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
-        place_unit_in_formation_7ee8(index, EF_U8(cell + 0x5fu));
-        cell = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(obj + OBJ_CELL) * GRID_RECORD_SIZE);
+        cell = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
+        place_unit_in_formation_7ee8(index, cell->base);
+        cell = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
         /* The original compares the sign-extended side with the zero-extended owner word,
          * so a negative side never matches. Watcom folds the mixed-sign compare into a
          * 16-bit one, hence the explicit sign test. */
-        if ((int16_t)EF_U16(obj + OBJ_SIDE) >= 0 && EF_U16(obj + OBJ_SIDE) == EF_U16(cell + 0x50u))
-            EF_U8(cell + 0x8eu) = 0;
+        if ((int16_t)EF_U16(obj + OBJ_SIDE) >= 0 && EF_U16(obj + OBJ_SIDE) == (uint16_t)cell->units[0])
+            cell->waypoint = 0;
         reset_object_link_controls();
     }
 

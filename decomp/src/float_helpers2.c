@@ -18,11 +18,11 @@ uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit)
     if (index == 0xff)
         return 0;
     if (lookup_filtered_indexed_object(EF_S32(0x001a5c2eu + off) >> 16) != 0) {
-        if (distance_2d_b415c(g_group_table + (uint32_t)(int32_t)index * 0xcau + 0x61u,
+        if (distance_2d_b415c(ef_guest_address(EF_FLIGHT_GROUP(index)->position),
                            0x001a5c30u + off + 3u) < g_grid_visibility_distance)
             result = 1;
     }
-    if (EF_U8(g_group_table + (uint32_t)(int32_t)index * 0xcau + 0x1au) == 0)
+    if (EF_FLIGHT_GROUP(index)->mode == EF_MODE_NONE)
         result = 0;
     return result;
 }

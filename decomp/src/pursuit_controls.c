@@ -18,9 +18,8 @@ static ef_object_relation_fields *pursuit_relation(void)
 
 static uint8_t pursuit_object_type(void)
 {
-    const ef_flight_group *cell = ef_guest_memory_ptr(g_group_table +
-        (int32_t)pursuit_object()->world_grid_row * (int32_t)sizeof(ef_flight_group));
-    return cell->object_type;
+    const ef_flight_group *cell = EF_FLIGHT_GROUP(pursuit_object()->world_grid_row);
+    return cell->aircraft;
 }
 
 static int in_maneuver_state(void)

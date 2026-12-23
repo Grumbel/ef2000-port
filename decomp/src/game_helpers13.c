@@ -55,11 +55,11 @@ uint8_t refresh_selection_3d74(void)
 {
     uint8_t changed = 0; /* ORIGINAL BUG: the unchanged path returns an uninitialised DL. */
     uint32_t owner = (uint32_t)g_aid_group_index;
-    ef_addr32 record = g_group_table + owner * 0xcau;
-    uint8_t state = (uint8_t)map_code_3aa8(EF_U8(record + 0x1au));
+    ef_flight_group *record = EF_FLIGHT_GROUP(owner);
+    uint8_t state = (uint8_t)map_code_3aa8(record->mode);
 
-    record = g_group_table + (uint32_t)g_aid_group_index * 0xcau;
-    if (EF_U8(record + 0x1au) == 2)
+    record = EF_FLIGHT_GROUP(g_aid_group_index);
+    if (record->mode == EF_MODE_DOGFIGHT)
         state = (uint8_t)map_code_3b1c(EF_U8(g_aid_player + 0x16du));
     if (state != g_aid_situation) {
         g_aid_priority = EF_U8(0x00196fcau + state);

@@ -52,7 +52,7 @@ void send_owner_pending_546e8(int16_t owner, uint8_t value)
 {
     uint8_t bytes[4] = {0};
 
-    EF_U8(g_group_table + (uint32_t)((int32_t)owner * 0xca)) = 0xfe;
+    EF_FLIGHT_GROUP(owner)->owner = 0xfe;
     bytes[0] = 0x17;
     put16(bytes, 1, (uint16_t)owner);
     bytes[3] = value;

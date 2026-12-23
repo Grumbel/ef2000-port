@@ -31,8 +31,7 @@ enum {
 
 static ef_flight_group *watched_group(void)
 {
-    return ef_guest_memory_ptr(g_group_table +
-                               (uint32_t)(g_active_group * (int32_t)sizeof(ef_flight_group)));
+    return EF_FLIGHT_GROUP(g_active_group);
 }
 
 static void reply(int16_t event)
@@ -69,7 +68,7 @@ void accept_radio_message(void)
             reply(EVENT_RETURNING);
             break;
         case 0x1b:
-            set_grid_link_state(g_active_group, 2);
+            set_grid_link_state(g_active_group, EF_MODE_DOGFIGHT);
             break;
         case 0x3a: case 0x3b:
             reply(EVENT_ACCEPT);
@@ -79,9 +78,8 @@ void accept_radio_message(void)
             reply(EVENT_ACCEPT);
             link_external_grid_cell(g_active_group, (int16_t)g_radio_message.first);
             group = watched_group();
-            group->link_pending_marker = 1;
-            group->row_link_packed = (int32_t)(((uint32_t)group->row_link_packed & 0xffffu) |
-                                               ((uint32_t)g_radio_message.first << 16));
+            group->target_kind = EF_TARGET_SITE;
+            group->target = (int16_t)g_radio_message.first;
             break;
         }
     }

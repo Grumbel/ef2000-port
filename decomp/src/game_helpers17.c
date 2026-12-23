@@ -158,7 +158,7 @@ uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry)
 {
     uint8_t kind = EF_U8(0x00126a62u + (uint32_t)((int32_t)entry * 7));
     ef_addr32 unit;
-    ef_addr32 record;
+    ef_flight_group *record;
 
     if (kind == 2)
         return 2;
@@ -169,8 +169,8 @@ uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry)
     unit = lookup_filtered_indexed_object((int32_t)unit_id);
     if (unit == 0)
         return 0;
-    record = g_group_table + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
-    if (EF_U16(record + 0x50u) == (uint32_t)(int32_t)unit_id)
+    record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    if (EF_FLIGHT_MEMBER_IS(record, 0, unit_id))
         return 0;
     return 1;
 }

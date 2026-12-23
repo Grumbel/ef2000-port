@@ -67,12 +67,12 @@ void update_viewpoint_92f98(void)
 void step_list_92ffc(void)
 {
     uint8_t index = g_view_member_index;
-    ef_addr32 record = g_group_table + (uint32_t)g_active_group * 0xcau;
+    ef_flight_group *record = EF_FLIGHT_GROUP(g_active_group);
     ++index;
-    if (index >= EF_U8(record + 0x4fu))
+    if (index >= record->count)
         index = 0;
-    record = g_group_table + (uint32_t)g_active_group * 0xcau;
-    if ((int32_t)EF_U16(record + (uint32_t)index * 2u + 0x50u) == g_watched_unit)
+    record = EF_FLIGHT_GROUP(g_active_group);
+    if (EF_FLIGHT_MEMBER_IS(record, index, g_watched_unit))
         ++index;
     g_view_member_index = index;
 }

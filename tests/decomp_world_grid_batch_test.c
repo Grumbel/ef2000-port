@@ -53,8 +53,8 @@ void set_grid_link_state(int16_t cell, int16_t mode)
     ++link_set_calls;
     last_link_cell = cell;
     last_link_mode = mode;
-    assert(grid[cell].forward_link == 2);
-    assert(grid[cell].link_state == 0);
+    assert(grid[cell].intercept_target == 2);
+    assert(grid[cell].intercept_kind == 0);
 }
 
 void copy_grid_link_position(int16_t cell)
@@ -75,7 +75,7 @@ uint8_t external_grid_link_matches(int16_t cell, uint8_t external_index)
 void reset_grid_cell_derived(int16_t cell)
 {
     assert(cell == 1);
-    assert(grid[1].reset_state == 0);
+    assert(grid[1].active == 0);
     ++reset_calls;
     if (move_grid_on_reset) g_group_table = GRID2_ADDR;
 }
@@ -84,8 +84,8 @@ void update_grid_visual_state(int16_t cell)
 {
     assert(cell == 1);
     ++visual_calls;
-    assert((g_group_table == GRID2_ADDR ? alternate_grid : grid)[1].retained_a ==
-           (g_group_table == GRID2_ADDR ? alternate_grid : grid)[1].pending_a);
+    assert((g_group_table == GRID2_ADDR ? alternate_grid : grid)[1].last_fuel ==
+           (g_group_table == GRID2_ADDR ? alternate_grid : grid)[1].fuel);
 }
 
 static void reset_fixture(void)
@@ -157,13 +157,13 @@ static void test_mode_scan(void)
 static void test_grid_link(void)
 {
     reset_fixture();
-    grid[1].link_state = 9;
-    grid[1].reverse_link = 44;
+    grid[1].intercept_kind = 9;
+    grid[1].intercepted_by = 44;
     link_grid_cell(1, 2);
-    assert(grid[1].link_state == 0);
-    assert(grid[1].forward_link == 2);
-    assert(grid[1].reverse_link == 44);
-    assert(grid[2].reverse_link == 1);
+    assert(grid[1].intercept_kind == 0);
+    assert(grid[1].intercept_target == 2);
+    assert(grid[1].intercepted_by == 44);
+    assert(grid[2].intercepted_by == 1);
     assert(link_set_calls == 1 && link_position_calls == 1);
     assert(last_link_cell == 1 && last_link_mode == 3);
 
@@ -171,13 +171,13 @@ static void test_grid_link(void)
     g_network_game = 1;
     grid[2].unknown_00[0] = 0;
     link_grid_cell(1, 2);
-    assert(grid[2].reverse_link == 0);
+    assert(grid[2].intercepted_by == 0);
 
     reset_fixture();
     g_network_game = 1;
     grid[2].unknown_00[0] = g_local_player;
     link_grid_cell(1, 2);
-    assert(grid[2].reverse_link == 1);
+    assert(grid[2].intercepted_by == 1);
 }
 
 static void test_current_or_external(void)
@@ -204,27 +204,25 @@ static void test_current_or_external(void)
 static void test_reset_grid_state(void)
 {
     reset_fixture();
-    grid[1].reset_state = 5;
-    grid[1].pending_a = 0x12345678u;
-    grid[1].pending_b = 0xaabbccddu;
+    grid[1].active = 5;
+    grid[1].fuel = 1234.5;
     reset_grid_cell_state(1);
-    assert(grid[1].reset_state == 0);
-    assert(grid[1].retained_a == 0x12345678u);
+    assert(grid[1].active == 0);
+    assert(grid[1].last_fuel == 0x12345678u);
     assert(grid[1].retained_b == 0xaabbccddu);
     assert(reset_calls == 1 && visual_calls == 0);
     reset_grid_cell_state(0xff);
     assert(reset_calls == 1);
 
     reset_fixture();
-    grid[1].reset_state = 6;
-    alternate_grid[1].pending_a = 0x87654321u;
-    alternate_grid[1].pending_b = 0x1234abcdu;
+    grid[1].active = 6;
+    alternate_grid[1].fuel = 987.25;
     g_network_game = 1;
     move_grid_on_reset = 1;
     reset_grid_cell_state(1);
-    assert(grid[1].reset_state == 0);
-    assert(grid[1].retained_a == 0);
-    assert(alternate_grid[1].retained_a == 0x87654321u);
+    assert(grid[1].active == 0);
+    assert(grid[1].last_fuel == 0);
+    assert(alternate_grid[1].last_fuel == 0x87654321u);
     assert(alternate_grid[1].retained_b == 0x1234abcdu);
     assert(reset_calls == 1 && visual_calls == 1);
 }

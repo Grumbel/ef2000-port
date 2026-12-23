@@ -22,11 +22,6 @@ enum {
     RADIO_TOWER_CALLSIGN = 0x899,
 };
 
-static ef_addr32 radio_grid_cell(int32_t index)
-{
-    return g_group_table + (uint32_t)index * sizeof(ef_flight_group);
-}
-
 static int16_t radio_unit_row(ef_addr32 unit)
 {
     return EF_S16(unit + offsetof(ef_object_relation_fields, grid_index));
@@ -60,7 +55,7 @@ static void append_phrase(ef_addr32 text)
 
 static ef_addr32 append_grid_name(int32_t row, ef_addr32 voices, ef_addr32 queue)
 {
-    append_phrase(radio_grid_cell(row) + 1);
+    append_phrase(ef_guest_address(EF_FLIGHT_GROUP(row)->name));
     return queue_phrase(voices + (uint32_t)(row % 8) * 8, queue);
 }
 
@@ -72,12 +67,10 @@ static ef_addr32 append_radio_prefix(int16_t code, int16_t sender, ef_addr32 uni
     } else {
         ef_addr32 callsign;
         if (sender == RADIO_TOWER_CALLSIGN) {
-            uint8_t index = EF_U8(radio_grid_cell(g_active_group) +
-                                  offsetof(ef_flight_group, heading_entry));
+            uint8_t index = EF_FLIGHT_GROUP(g_active_group)->base;
             copy_string_9d749(MESSAGE_TEXT, radio_roster(index)->callsign);
             uppercase_string(MESSAGE_TEXT);
-            index = EF_U8(radio_grid_cell(g_active_group) +
-                          offsetof(ef_flight_group, heading_entry));
+            index = EF_FLIGHT_GROUP(g_active_group)->base;
             callsign = radio_roster(index)->callsign_speech;
         } else {
             build_unit_name_7548c(MESSAGE_TEXT, (uint32_t)(int32_t)sender);
@@ -202,7 +195,7 @@ static void append_radio_details(int16_t code, int16_t sender, ef_addr32 queue)
     case 0x3b:
     case 0x3f:
         strcat_9ca57(MESSAGE_TEXT, ADDRESS(g_radio_group_at));
-        strcat_9ca57(MESSAGE_TEXT, radio_grid_cell(g_radio_message.first) + 1);
+        strcat_9ca57(MESSAGE_TEXT, ef_guest_address(EF_FLIGHT_GROUP(g_radio_message.first)->name));
         queue_phrase(ADDRESS(g_radio_active_row_speech) +
                      (uint32_t)(g_radio_message.first % 8) * 8, queue);
         break;
@@ -268,8 +261,7 @@ void update_radio_message(void)
             return;
         }
         watched = lookup_filtered_indexed_object(g_watched_unit);
-        if (!watched || !EF_S16(radio_grid_cell(radio_unit_row(unit)) +
-                               offsetof(ef_flight_group, locator_packed) + 2) ||
+        if (!watched || !EF_FLIGHT_GROUP(radio_unit_row(unit))->side ||
             (EF_U8(unit + offsetof(ef_object_relation_fields, flags)) & 0x0c) ||
             (EF_U8(watched + offsetof(ef_object_relation_fields, flags)) & 0x04)) {
             copy_and_sync_scene_marker();

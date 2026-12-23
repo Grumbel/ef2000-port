@@ -129,7 +129,7 @@ void claim_slot_82168(int16_t owner, int16_t row, uint8_t kind)
             EF_U16(entry + 1u) = (uint16_t)owner;
             EF_U8(base) = kind;
             if (kind == 0)
-                EF_U16(g_group_table + (uint32_t)((int32_t)owner * 0xca) + 0x1cu) = (uint16_t)row;
+                EF_FLIGHT_GROUP(owner)->mission_group = (uint16_t)row;
             else
                 EF_U16(g_ground_sites + (uint32_t)((int32_t)owner * 0x45) + 0x21u) = (uint16_t)row;
             claimed = 1;

@@ -40,12 +40,12 @@ void finish_waypoint_857bc(int16_t index)
     const ef_waypoint *waypoint;
 
     /* The original converts the position and drops the results. */
-    (void)double_to_scaled_b4250(flight->position_a);
-    (void)double_to_scaled_b4250(flight->position_b);
+    (void)double_to_scaled_b4250(flight->position[0]);
+    (void)double_to_scaled_b4250(flight->position[1]);
     waypoint = current_waypoint(index);
     switch (waypoint->kind) {
     case KIND_INGRESS:
-        set_grid_link_state((int16_t)index, 5);
+        set_grid_link_state((int16_t)index, EF_MODE_STRIKE);
         advance_waypoint_8516c(index);
         return;
     case KIND_TARGET:
@@ -64,7 +64,7 @@ void finish_waypoint_857bc(int16_t index)
 
     if (index == g_active_group) {
         flight = EF_FLIGHT_GROUP(g_active_group);
-        if (EF_FLIGHT_MEMBER_IS(flight, 0, g_watched_unit) && flight->reset_state == 1) {
+        if (EF_FLIGHT_MEMBER_IS(flight, 0, g_watched_unit) && flight->active == 1) {
             advance_waypoint_8516c(g_active_group);
             return;
         }
@@ -73,7 +73,7 @@ void finish_waypoint_857bc(int16_t index)
     flight = EF_FLIGHT_GROUP(index);
     switch (current_waypoint(index)->kind) {
     case KIND_MOVE:
-        if (flight->step_mode != 1)
+        if (flight->formation != 1)
             set_unit_mode_488f8(index, 1);
         break;
     case KIND_PATROL:
@@ -88,7 +88,7 @@ void finish_waypoint_857bc(int16_t index)
         }
         return;
     case KIND_HOLD:
-        if (!state_is_busy(flight->current_mode) && flight->forward_link == NO_FLIGHT)
+        if (!state_is_busy(flight->mode) && flight->intercept_target == NO_FLIGHT)
             set_record_state_2b0b4((uint32_t)(int32_t)index, 8);
         return;
     case KIND_ASSIGN:

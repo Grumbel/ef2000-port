@@ -97,9 +97,9 @@ int main(void)
     assert(object->fuel == 10);
     reset_object_limit(31); /* rejected lookup */
 
-    row->position_a = 3;
-    row->position_b = 4;
-    row->position_c = 5000;
+    row->position[0] = 3;
+    row->position[1] = 4;
+    row->position[2] = 5000;
     point[0] = 0;
     point[1] = 0;
     point[2] = -100;

@@ -50,12 +50,12 @@ uint32_t code_in_set_41e24(uint32_t code)
 /* 0x488f8, 99 bytes. Store a mode byte in unit AX and send the matching request. */
 void set_unit_mode_488f8(int16_t unit, uint8_t mode)
 {
-    ef_addr32 record;
+    ef_flight_group *record;
     uint32_t code;
     if (g_active_group == 0xff)
         return;
-    record = g_group_table + (uint32_t)(int32_t)unit * 0xcau;
-    EF_U8(record + 0x5eu) = mode;
+    record = EF_FLIGHT_GROUP(unit);
+    record->formation = mode;
     if (mode == 0)
         code = 0x0b;
     else if (mode == 1)
@@ -64,7 +64,7 @@ void set_unit_mode_488f8(int16_t unit, uint8_t mode)
         code = 0x0d;
     else
         return;
-    draw_object_entries_46168(EF_S32(record + 0x4eu) >> 16, code, 0, 0, 0);
+    draw_object_entries_46168(record->units[0], code, 0, 0, 0);
 }
 
 /* 0x4bc80, 82 bytes. */
@@ -154,7 +154,7 @@ void handle_message_54ff4(ef_addr32 message)
     if (g_time_skip_running != 0)
         return;
     unit = (int16_t)EF_U16(message + 1u);
-    owner = EF_U8(g_group_table + (uint32_t)(int32_t)unit * 0xcau);
+    owner = EF_FLIGHT_GROUP(unit)->owner;
     if (owner == g_local_player || owner == 0xffu || owner == 0xfeu) {
         send_unit_state_packet_54c10((int32_t)unit);
         send_owner_pending_546e8((int32_t)unit, EF_U8(message + 3u));

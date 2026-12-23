@@ -32,7 +32,7 @@ void run_owner_action_15af0(uint32_t slot, uint8_t arg)
     if (g_local_player != 0)
         return;
     resolve_ground_engagement_15b7c(slot, (uint8_t)extra);
-    if (EF_U8(g_group_table + slot * 0xcau + 0x4fu) != 0) {
+    if (EF_FLIGHT_GROUP(slot)->count != 0) {
         if (((uint16_t)unit_in_state_169b4(slot) & 0xffffu) != 0)
             scan_engagements_16034(slot, extra);
         else if (((uint16_t)unit_kind1_with_target_16a04(slot) & 0xffffu) != 0)

@@ -23,8 +23,7 @@ static double scale_weapon_rating(const int32_t *rating)
 double pick_best_weapon_16bac(int32_t record_index, ef_addr32 kind_out,
                              ef_addr32 id_out)
 {
-    uint32_t record_offset = (uint32_t)record_index * 202u;
-    uint32_t slot_offset;
+    uint32_t member;
     uint32_t index;
     ef_addr32 unit;
     ef_addr32 entry;
@@ -33,8 +32,8 @@ double pick_best_weapon_16bac(int32_t record_index, ef_addr32 kind_out,
     int32_t rating;
     int32_t best = -1;
 
-    for (slot_offset = 0u; slot_offset != 14u; slot_offset += 2u) {
-        id = EF_U16(g_group_table + record_offset + slot_offset + 80u);
+    for (member = 0u; member < 7u; member++) {
+        id = (uint16_t)EF_FLIGHT_GROUP(record_index)->units[member];
         if (id == 255u || id == 0u)
             continue;
         unit = lookup_filtered_indexed_object((int32_t)(int16_t)id);

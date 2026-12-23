@@ -154,17 +154,17 @@ void reset_slots_6e18(void)
 /* 0x90c0, 83 bytes. */
 void update_unit_90c0(int16_t index)
 {
-    ef_addr32 record;
+    ef_flight_group *record;
     uint32_t type;
     if ((uint8_t)grid_is_current_or_external(index) != 0)
         g_time_skip_blocked = 1;
-    record = g_group_table + (uint32_t)(int32_t)index * 0xcau;
-    type = (uint32_t)EF_U8(record + 0x19u) * 0xe5u;
+    record = EF_FLIGHT_GROUP(index);
+    type = (uint32_t)record->aircraft * 0xe5u;
     if (EF_U8(0x001285a1u + type) != 0) {
         run_unit_slots_8f9c((int32_t)index);
         return;
     }
-    assign_table_slot_8fe4((int32_t)index, EF_U8(record + 0x5fu));
+    assign_table_slot_8fe4((int32_t)index, record->base);
 }
 
 /* 0xe774, 104 bytes. Read one character from the 0x100-byte buffer at
@@ -311,12 +311,12 @@ void sync_flag_12ec8(void)
 /* 0x169b4, 79 bytes. */
 uint32_t unit_in_state_169b4(int32_t index)
 {
-    uint8_t state = EF_U8(g_group_table + (uint32_t)index * 0xcau + 0x1bu);
+    uint8_t state = EF_FLIGHT_GROUP(index)->mission;
     if ((uint16_t)unit_active_16984(index) == 0)
         return 0;
-    if (state == 0)
+    if (state == EF_FLIGHT_MISSION_PATROL)
         return 1;
-    return state == 0x0d || state == 2 || state == 0x0a || state == 0x0b || state == 0x0c || state == 9;
+    return state == EF_FLIGHT_MISSION_SCRAMBLE || state == EF_FLIGHT_MISSION_ESCORT || state == EF_FLIGHT_MISSION_SEARCH_AND_DESTROY || state == EF_FLIGHT_MISSION_WILD_WEASEL || state == EF_FLIGHT_MISSION_ECM_ESCORT || state == EF_FLIGHT_MISSION_HUNT_SUPPORT;
 }
 
 /* 0x16ab4, 87 bytes. Active record whose kind byte +0x1c is one of a fixed set. */
@@ -335,7 +335,7 @@ uint32_t record_kind_matches_16ab4(uint32_t index)
 /* 0x17480, 71 bytes. */
 uint32_t cell_blocked_17480(uint32_t index, int32_t x)
 {
-    int32_t row = EF_S32(g_group_table + index * 0xcau + 0x15u) >> 16;
+    int32_t row = EF_FLIGHT_GROUP(index)->allegiance;
     int32_t column = (int16_t)g_side_relation_count;
     int8_t cell = (int8_t)EF_U8(g_side_relations + (uint32_t)(column * row + x));
     if (cell > 0)

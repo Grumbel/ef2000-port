@@ -70,13 +70,11 @@ void update_timers_48064(void)
 /* Shared tail of the two link-copy helpers: copy a unit's target link when the teams differ. */
 static void copy_link_if_enemy(ef_addr32 source, ef_addr32 dest, ef_addr32 linked)
 {
-    ef_addr32 base;
 
     if (linked == 0)
         return;
-    base = g_group_table;
-    if (EF_U16(base + (uint32_t)((int32_t)(int16_t)EF_U16(linked + 0x28u) * 0xca) + 0x15u) ==
-        EF_U16(base + (uint32_t)((int32_t)(int16_t)EF_U16(source + 0x28u) * 0xca) + 0x15u))
+    if ((uint16_t)EF_FLIGHT_GROUP(EF_S16(linked + 0x28u))->side ==
+        (uint16_t)EF_FLIGHT_GROUP(EF_S16(source + 0x28u))->side)
         return;
     EF_U16(dest + 0x146u) = EF_U16(source + 0x146u);
 }
@@ -169,7 +167,7 @@ void reset_unit_teams_54410(void)
         int16_t j = 0;
 
         do {
-            EF_U8(g_group_table + (uint32_t)((int32_t)j * 0xca)) = 0;
+            EF_FLIGHT_GROUP(j)->owner = 0;
             j++;
         } while (j < g_unit_count);
     }

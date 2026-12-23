@@ -11,10 +11,10 @@
 void draw_record_entries_461e8(uint32_t x, uint32_t index, uint32_t y, uint32_t c, uint32_t s0, uint32_t s1)
 {
     uint32_t i;
-    uint32_t rec = g_group_table + (uint32_t)((int32_t)(int16_t)index * 0xca);
+    ef_flight_group *rec = EF_FLIGHT_GROUP((int16_t)index);
     for (i = 0; i < 7u; i++) {
         dispatch_unit_event_46254((uint32_t)(int32_t)(int16_t)x,
-                       (int32_t)EF_S16(rec + 0x50u + i * 2u),
+                       (int32_t)rec->units[i],
                        (uint32_t)(int32_t)(int16_t)y, c, s0, s1);
     }
 }
@@ -27,10 +27,10 @@ void draw_object_entries_46168(uint32_t key, uint32_t b, uint32_t c, uint32_t d,
     if (obj == 0u)
         return;
     for (i = 0; i < 7u; i++) {
-        uint32_t rec = g_group_table + (uint32_t)(EF_S16(obj + 0x28u) * 0xca) + i * 2u;
-        if (EF_U16(rec + 0x50u) != (uint32_t)(int32_t)(int16_t)key) {
+        ef_flight_group *rec = EF_FLIGHT_GROUP(EF_S16(obj + 0x28u));
+        if (!EF_FLIGHT_MEMBER_IS(rec, i, (int16_t)key)) {
             dispatch_unit_event_46254((uint32_t)(int32_t)(int16_t)key,
-                           (int32_t)EF_S16(rec + 0x50u),
+                           (int32_t)rec->units[i],
                            (uint32_t)(int32_t)(int16_t)b, c, d, s0);
         }
     }
@@ -42,19 +42,19 @@ void draw_linked_pages_2c600(uint32_t page, uint32_t arg)
     int16_t p = (int16_t)page;
     int16_t a = (int16_t)arg;
     uint8_t found = 0u;
-    uint32_t rec = g_group_table + (uint32_t)((int32_t)p * 0xca);
+    ef_flight_group *rec = EF_FLIGHT_GROUP(p);
     int16_t i;
     for (i = 0; i < 8; i++) {
-        uint32_t list = g_group_routes + (uint32_t)(EF_S16(rec + 0x1cu) * 0x11);
+        uint32_t list = g_group_routes + (uint32_t)(rec->mission_group * 0x11);
         uint16_t other = EF_U16(list + (uint32_t)i * 2u + 1u);
         if ((int16_t)other != 0xff && other != (uint16_t)p) {
-            dispatch_unit_event_46254((uint32_t)(int32_t)EF_S16(rec + 0x50u), (int32_t)EF_S16(g_group_table + (uint32_t)((int32_t)(int16_t)other * 0xca) + 0x50u),
+            dispatch_unit_event_46254((uint32_t)(int32_t)rec->units[0], (int32_t)EF_FLIGHT_GROUP((int16_t)other)->units[0],
                            0x3eu, (uint32_t)(int32_t)a, 0u, 0u);
             found = 1u;
         }
     }
-    if (!found && EF_U16(rec + 0x15u) != 0u && EF_U16(rec + 0x50u) == (uint32_t)g_watched_unit) {
-        guest_fn_47764_x((int32_t)EF_S16(rec + 0x50u), 0x3eu, (int32_t)a, 0u, 0u);
+    if (!found && (uint16_t)rec->side != 0u && EF_FLIGHT_MEMBER_IS(rec, 0, g_watched_unit)) {
+        guest_fn_47764_x((int32_t)rec->units[0], 0x3eu, (int32_t)a, 0u, 0u);
     }
 }
 
@@ -65,16 +65,17 @@ static void transfer_link_common(uint32_t a, uint32_t b, uint32_t link_off, uint
     ef_addr32 u1 = lookup_filtered_indexed_object((int32_t)sa);
     ef_addr32 u2 = lookup_filtered_indexed_object((int32_t)sb);
     ef_addr32 u3 = lookup_filtered_indexed_object((int32_t)EF_S16(u1 + link_off + 2u));
-    uint32_t base, p1, p2, p3;
+    ef_flight_group *p2;
+    ef_flight_group *p1;
+    ef_flight_group *p3;
     if (u2 == 0u || u3 == 0u || u1 == u2 || u1 == u3 || u2 == u3)
         return;
-    base = g_group_table;
-    p3 = base + (uint32_t)(EF_S16(u3 + 0x28u) * 0xca);
-    p1 = base + (uint32_t)(EF_S16(u1 + 0x28u) * 0xca);
-    p2 = base + (uint32_t)(EF_S16(u2 + 0x28u) * 0xca);
-    if (EF_U16(p3 + 0x15u) == EF_U16(p1 + 0x15u))
+    p3 = EF_FLIGHT_GROUP(EF_S16(u3 + 0x28u));
+    p1 = EF_FLIGHT_GROUP(EF_S16(u1 + 0x28u));
+    p2 = EF_FLIGHT_GROUP(EF_S16(u2 + 0x28u));
+    if ((uint16_t)p3->side == (uint16_t)p1->side)
         return;
-    if (EF_U16(p2 + 0x15u) != EF_U16(p1 + 0x15u))
+    if ((uint16_t)p2->side != (uint16_t)p1->side)
         return;
     if (EF_U8(u3 + 0x24u) & 4u)
         return;

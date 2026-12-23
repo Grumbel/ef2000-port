@@ -7,7 +7,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define ZONE_SIZE 0xcau
 #define ZONE_OBJECTS 6
 #define ZONE_REACH 0x300000
 
@@ -39,25 +38,22 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
     qy = y >> 8;
     qz = z >> 8;
     do {
-        uint32_t record = (uint32_t)((int32_t)zone * ZONE_SIZE);
+        const ef_flight_group *flight = EF_FLIGHT_GROUP(zone);
 
-        if (EF_U8(g_group_table + record + 0x20u) == 1) {
+        if (flight->active == 1) {
             for (slot = 0; slot < ZONE_OBJECTS; slot++) {
-                ef_addr32 entry = g_group_table + record + (uint32_t)((int32_t)slot * 2);
-                ef_addr32 obj = lookup_filtered_indexed_object((int16_t)EF_U16(entry + 0x50u));
+                ef_addr32 obj = lookup_filtered_indexed_object(flight->units[slot]);
                 int16_t player;
 
                 if (obj == 0 || (EF_U8(obj + 0x24u) & 8u) != 0)
                     continue;
-                advance_projectile_8de9c((int16_t)EF_U16(g_group_table + record +
-                                                          (uint32_t)((int32_t)slot * 2) + 0x50u));
+                advance_projectile_8de9c(flight->units[slot]);
                 if ((int32_t)abs_cf94a((int32_t)EF_U32(obj) - x) > ZONE_REACH)
                     continue;
                 if ((int32_t)abs_cf94a((int32_t)EF_U32(obj + 8u) - z) > ZONE_REACH)
                     continue;
-                entry = g_group_table + record + (uint32_t)((int32_t)slot * 2);
                 player = g_watched_unit;
-                if (player >= 0 && EF_U16(entry + 0x50u) == (uint16_t)player) {
+                if (player >= 0 && (uint16_t)flight->units[slot] == (uint16_t)player) {
                     EF_U32(0x001a3588u) = EF_U32(obj) << 8;
                     EF_U32(0x001a358cu) = EF_U32(obj + 4u) << 8;
                     EF_U32(0x001a3590u) = EF_U32(obj + 8u) << 8;
@@ -65,9 +61,8 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
                     EF_U32(0x001a3574u) = (uint32_t)(int32_t)(int16_t)EF_U16(obj + 0xeu);
                     EF_U32(0x001a3578u) = (uint32_t)(int32_t)(int16_t)EF_U16(obj + 0x10u);
                 }
-                entry = g_group_table + record + (uint32_t)((int32_t)slot * 2);
                 player = g_watched_unit;
-                if (player >= 0 && EF_U16(entry + 0x50u) == (uint16_t)player &&
+                if (player >= 0 && (uint16_t)flight->units[slot] == (uint16_t)player &&
                     (g_view_mode == 0x0c || g_view_mode == 0x32))
                     continue;
                 if (scene_gate_allows((int32_t)EF_U32(obj + 4u)) == 0)

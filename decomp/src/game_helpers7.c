@@ -118,9 +118,6 @@ uint8_t find_free_slot_825c(uint8_t table)
 #define TSLOT_MEMBER  0x22u /* byte, member index 0..6 */
 #define TSLOT_MODE    0x25u
 #define TSLOT_PHASE   0x26u
-#define UNIT_KIND     0x1au
-#define UNIT_ACTIVE   0x20u
-#define UNIT_MEMBERS  0x50u /* seven int16 object ids */
 
 static ef_addr32 table_slot(uint8_t table, uint8_t index)
 {
@@ -136,7 +133,7 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
 {
     ef_addr32 slot = table_slot(table, index);
     int32_t unit_id = EF_S16(slot + TSLOT_UNIT);
-    ef_addr32 unit;
+    ef_flight_group *unit;
     int32_t member;
     ef_addr32 object;
 
@@ -146,13 +143,13 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
         step_activity_slot_8654(table, index);
         return;
     }
-    unit = g_group_table + (uint32_t)(unit_id * 0xca);
-    if (EF_U8(unit + UNIT_ACTIVE) == 0) {
-        if (EF_U8(unit + UNIT_KIND) != 0xb && EF_U8(unit + UNIT_KIND) != 7)
+    unit = EF_FLIGHT_GROUP(unit_id);
+    if (unit->active == 0) {
+        if (unit->mode != EF_MODE_TAXI && unit->mode != EF_MODE_TAKE_OFF)
             EF_U16(slot + TSLOT_UNIT) = 0xff;
         return;
     }
-    member = EF_S16(unit + UNIT_MEMBERS + 2u * EF_U8(slot + TSLOT_MEMBER));
+    member = unit->units[EF_U8(slot + TSLOT_MEMBER)];
     object = lookup_filtered_indexed_object((int16_t)member);
     slot = table_slot(table, index);
 
@@ -210,13 +207,10 @@ void update_table_slots_8f4c(uint8_t table)
 /* 0x8f9c, 69 bytes. Run 46254 for each of the seven word slots of a unit. */
 void run_unit_slots_8f9c(int16_t unit_id)
 {
-    uint32_t offset;
+    uint32_t i;
 
-    for (offset = 0; offset != 0xe; offset += 2u) {
-        ef_addr32 unit = g_group_table + (uint32_t)((int32_t)unit_id * 0xca);
-
-        dispatch_unit_event_46254(0x899, EF_S16(unit + offset + 0x50u), 0x4f, 0, 0, 0);
-    }
+    for (i = 0; i < 7; i++)
+        dispatch_unit_event_46254(0x899, EF_FLIGHT_GROUP(unit_id)->units[i], 0x4f, 0, 0, 0);
 }
 
 /* 0xab2c, 72 bytes. Random value in [a - b, a + b], clamped to 10..0x186. */
@@ -364,8 +358,8 @@ uint32_t max_magnitude_2888c(uint32_t a, uint32_t b, uint32_t c)
 /* 0x2b508, 79 bytes. */
 uint8_t try_assign_2b508(int16_t unit_id)
 {
-    ef_addr32 unit = g_group_table + (uint32_t)((int32_t)unit_id * 0xca);
-    int16_t result = (int16_t)find_nearest_object_2c454(unit + 0x61u, EF_S16(unit + 0x15u), 5, 1);
+    ef_flight_group *unit = EF_FLIGHT_GROUP(unit_id);
+    int16_t result = (int16_t)find_nearest_object_2c454(ef_guest_address(unit->position), unit->side, 5, 1);
 
     if (result == 0xff)
         return 0;
@@ -376,18 +370,17 @@ uint8_t try_assign_2b508(int16_t unit_id)
 /* 0x2bb64, 108 bytes. Find the unit linked to unit_id whose kind is 0xb, or 0xff. */
 uint32_t find_linked_unit_2bb64(int16_t unit_id)
 {
-    ef_addr32 units = g_group_table;
     ef_addr32 table = g_group_routes;
     int16_t i;
 
     for (i = 0; i < 8; i++) {
         int16_t other = (int16_t)EF_U16(table +
-            (uint32_t)((int32_t)EF_S16(units + (uint32_t)((int32_t)unit_id * 0xca) + 0x1cu) * 0x11) +
+            (uint32_t)((int32_t)EF_FLIGHT_GROUP(unit_id)->mission_group * 0x11) +
             (uint32_t)((int32_t)i * 2) + 1u);
 
         if (other == 0xff || other == unit_id)
             continue;
-        if (EF_U8(units + (uint32_t)((int32_t)other * 0xca) + 0x1bu) == 0xb)
+        if (EF_FLIGHT_GROUP(other)->mission == EF_FLIGHT_MISSION_WILD_WEASEL)
             return (uint16_t)other;
     }
     return 0xff;

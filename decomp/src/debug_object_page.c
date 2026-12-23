@@ -13,12 +13,11 @@
 
 #define INDICATOR        0x001a3148u           /* double */
 
-#define FLIGHT_SIZE      0xca
 #define BASE_SIZE        0x22
 #define REFUEL_SIZE      0x19
-#define SQUADRONS        0x001252acu           /* 0x117-byte records */
-#define SQUADRON_SIZE    0x117
-#define SQUADRON_NAME    0x108
+#define FORMATIONS        0x001252acu           /* 0x117-byte records */
+#define FORMATION_SIZE    0x117
+#define FORMATION_NAME    0x108
 
 #define TEXT_SPACE       0x00183f88u           /* "" */
 #define TEXT_THREAT      0x00183f8cu           /* "THREAT " */
@@ -35,11 +34,6 @@
 #define INT_AT(base, offset)   EF_S16((base) + (offset) + 2u)
 #define F64_AT(base, offset)   (*(double *)ef_guest_memory_ptr((ef_addr32)((base) + (offset))))
 #define FLAG_AT(base, bit)     ((uint32_t)((U16_AT(base, 0x24) >> (bit)) & 1u))
-
-static ef_addr32 flight_record(ef_addr32 unit)
-{
-	return g_group_table + (uint32_t)((int32_t)INT_AT(unit, 0x26) * FLIGHT_SIZE);
-}
 
 static ef_addr32 base_record(uint8_t base)
 {
@@ -70,8 +64,7 @@ static ef_addr32 viewed_unit(void)
 		unit = lookup_filtered_indexed_object(g_shown_target_unit);
 	flight = g_active_group;
 	if (flight != 0xff && g_view_mode == 0x2b)
-		unit = lookup_filtered_indexed_object(INT_AT(g_group_table + (uint32_t)(flight * FLIGHT_SIZE),
-				0x4eu + (uint32_t)g_view_member_index * 2u));
+		unit = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(flight)->units[g_view_member_index]);
 	return unit;
 }
 
@@ -83,7 +76,7 @@ void draw_unit_debug_page_3f7fc(void)
 	ef_addr32 part = ef_guest_address(part_text);
 	ef_addr32 unit;
 	ef_addr32 other;
-	ef_addr32 flight;
+	ef_flight_group *flight;
 	ef_addr32 waypoint;
 	ef_addr32 base;
 	ef_addr32 aprons;
@@ -164,24 +157,24 @@ void draw_unit_debug_page_3f7fc(void)
 		draw_prop_text_15a14(0, 0xa, 0x50, text);
 	}
 
-	/* "FLIGHT ... WP x y T n RUN n <squadron> a b c d" */
-	flight = flight_record(unit);
-	waypoint = U32_AT(flight, 0x8a) + (uint32_t)U8_AT(flight, 0x8e) * 0x19u;
+	/* "FLIGHT ... WP x y T n RUN n <formation> a b c d" */
+	flight = EF_FLIGHT_GROUP(INT_AT(unit, 0x26));
+	waypoint = flight->waypoints + (uint32_t)flight->waypoint * 0x19u;
 	guest_sprintf_a4342(text, 0x00183fecu, (int32_t)INT_AT(unit, 0x26),
-			(uint32_t)U8_AT(flight, 0x3f), (uint32_t)U8_AT(flight, 0x4f),
-			(uint32_t)U8_AT(flight, 0x1a), (uint32_t)U8_AT(flight, 0x5f),
+			(uint32_t)flight->under_attack, (uint32_t)flight->count,
+			(uint32_t)flight->mode, (uint32_t)flight->base,
 			((int32_t)U32_AT(waypoint, 0) - 0x400) / 0x800,
 			((int32_t)U32_AT(waypoint, 4) - 0x400) / 0x800,
-			(uint32_t)U8_AT(waypoint, 0x18), (uint32_t)U8_AT(flight, 0x60));
-	strcat_9ca57(text, SQUADRONS + (uint32_t)U8_AT(flight_record(unit), 0x5e) * SQUADRON_SIZE + SQUADRON_NAME);
-	flight = flight_record(unit);
+			(uint32_t)U8_AT(waypoint, 0x18), (uint32_t)flight->runway);
+	strcat_9ca57(text, FORMATIONS + (uint32_t)EF_FLIGHT_GROUP(INT_AT(unit, 0x26))->formation * FORMATION_SIZE + FORMATION_NAME);
+	flight = EF_FLIGHT_GROUP(INT_AT(unit, 0x26));
 	guest_sprintf_a4342(part, 0x0018402cu,
-			(uint32_t)U16_AT(flight, 0x50), (uint32_t)U16_AT(flight, 0x52),
-			(uint32_t)U16_AT(flight, 0x54), (uint32_t)U16_AT(flight, 0x56));
+			(uint32_t)(uint16_t)flight->units[0], (uint32_t)(uint16_t)flight->units[1],
+			(uint32_t)(uint16_t)flight->units[2], (uint32_t)(uint16_t)flight->units[3]);
 	strcat_9ca57(text, part);
 	draw_prop_text_15a14(0, 0xa, 0x5a, text);
 
-	index = U8_AT(flight_record(unit), 0x5f);
+	index = EF_FLIGHT_GROUP(INT_AT(unit, 0x26))->base;
 	base = base_record(index);
 	aprons = U32_AT(base, 0x1e);
 	guest_sprintf_a4342(text, 0x0018403cu, (uint32_t)index,
@@ -234,10 +227,10 @@ void draw_unit_debug_page_3f7fc(void)
 	if (U8_AT(unit, 0x16c) != AI_MODE_TAXI)
 		return;
 	if (U8_AT(unit, 0x209) != 0xff)
-		draw_outline_segments_3d7b0(U8_AT(flight_record(unit), 0x5f), U8_AT(unit, 0x209), 6);
-	if (g_debug_taxi_slot >= U8_AT(base_record(U8_AT(flight_record(unit), 0x5f)), 0x14))
+		draw_outline_segments_3d7b0(EF_FLIGHT_GROUP(INT_AT(unit, 0x26))->base, U8_AT(unit, 0x209), 6);
+	if (g_debug_taxi_slot >= U8_AT(base_record(EF_FLIGHT_GROUP(INT_AT(unit, 0x26))->base), 0x14))
 		g_debug_taxi_slot = 0;
-	draw_outline_segments_3d7b0(U8_AT(flight_record(unit), 0x5f), g_debug_taxi_slot, 0xf);
+	draw_outline_segments_3d7b0(EF_FLIGHT_GROUP(INT_AT(unit, 0x26))->base, g_debug_taxi_slot, 0xf);
 	guest_sprintf_a4342(text, 0x001841c4u, (uint32_t)g_debug_taxi_slot);
 	draw_prop_text_15a14(0xc, 0x96, 0xbe, text);
 }

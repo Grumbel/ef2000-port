@@ -93,11 +93,11 @@ ef_addr32 utoa_cbcc5(uint32_t value, ef_addr32 dst, uint32_t base)
 uint32_t owner_has_weight_8557c(uint32_t owner)
 {
     int16_t o = (int16_t)owner;
-    uint32_t type = EF_U8(g_group_table + (uint32_t)((int32_t)o * 0xca) + 0x1bu);
+    uint32_t type = EF_FLIGHT_GROUP(o)->mission;
     uint8_t filter;
     switch (type) {
-    case 0: case 1: case 2: case 9: case 13: filter = 1u; break;
-    case 6: case 7: case 10: case 11: filter = 2u; break;
+    case EF_FLIGHT_MISSION_PATROL: case EF_FLIGHT_MISSION_STRIKE: case EF_FLIGHT_MISSION_ESCORT: case EF_FLIGHT_MISSION_HUNT_SUPPORT: case EF_FLIGHT_MISSION_SCRAMBLE: filter = 1u; break;
+    case EF_FLIGHT_MISSION_CLOSE_SUPPORT: case EF_FLIGHT_MISSION_BATTLEFIELD: case EF_FLIGHT_MISSION_SEARCH_AND_DESTROY: case EF_FLIGHT_MISSION_WILD_WEASEL: filter = 2u; break;
     default: return 1u;
     }
     if ((uint16_t)sum_owner_weights_2af78(o, filter) == 0u)

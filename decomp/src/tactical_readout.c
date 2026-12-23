@@ -11,14 +11,9 @@
 
 #define VIEW_Y(row) EF_S16(0x00128176u + (row)) /* word +6 of the 15-byte view entry */
 
-
 #define MISSION_TIME 0x0019721cu        /* dword, seconds; shown when positive */
 #define COCKPIT_ATTACK 6u
 
-#define FLIGHT_SIZE 0xcau
-#define FLIGHT_HAS_ROUTE 0x89u /* byte */
-#define FLIGHT_ROUTE 0x8au     /* dword, 25-byte route points */
-#define FLIGHT_POINT 0x8eu     /* byte, current route point */
 #define POINT_SIZE 25u
 #define POINT_TIME 0x10u
 
@@ -73,7 +68,7 @@ void draw_tactical_readout_59adc(void)
 	char text[20];
 	double point[3];
 	ef_addr32 buf = ef_guest_address(text);
-	ef_addr32 flight;
+	ef_flight_group *flight;
 	ef_addr32 entry;
 	int32_t y;
 	int16_t row_y;
@@ -108,21 +103,21 @@ void draw_tactical_readout_59adc(void)
 	}
 	draw_centred(buf, row_y);
 
-	flight = g_group_table + (uint32_t)(g_active_group * (int32_t)FLIGHT_SIZE);
-	if (EF_U8(flight + FLIGHT_HAS_ROUTE) == 0u)
+	flight = EF_FLIGHT_GROUP(g_active_group);
+	if (flight->keep_schedule == 0u)
 		return;
 	half = SCALE_HALF << g_tactical_display_mode;
 	store_four_dwords_17cf9c((uint32_t)(CENTRE - half), (uint32_t)(half + CENTRE), 0u, (uint32_t)((int32_t)g_video_height - 1));
 	half = SCALE_HALF << g_tactical_display_mode;
 	latch_values_ce328((uint32_t)(CENTRE - half), (uint32_t)(CENTRE + half), 0u, (uint32_t)((int32_t)g_video_height - 1));
 
-	flight = g_group_table + (uint32_t)(g_active_group * (int32_t)FLIGHT_SIZE);
-	entry = EF_U32(flight + FLIGHT_ROUTE) + (uint32_t)EF_U8(flight + FLIGHT_POINT) * POINT_SIZE;
+	flight = EF_FLIGHT_GROUP(g_active_group);
+	entry = flight->waypoints + (uint32_t)flight->waypoint * POINT_SIZE;
 	point[0] = (double)EF_S32(entry) * GRID_TO_METRES;
-	entry = EF_U32(flight + FLIGHT_ROUTE) + (uint32_t)EF_U8(flight + FLIGHT_POINT) * POINT_SIZE;
+	entry = flight->waypoints + (uint32_t)flight->waypoint * POINT_SIZE;
 	point[1] = GRID_TO_METRES * (double)EF_S32(entry + 4u);
 	point[2] = 0.0;
-	entry = EF_U32(flight + FLIGHT_ROUTE) + (uint32_t)EF_U8(flight + FLIGHT_POINT) * POINT_SIZE;
+	entry = flight->waypoints + (uint32_t)flight->waypoint * POINT_SIZE;
 	late = (int16_t)(int32_t)truncate_9d72c(clock_rate_difference_40870(entry + POINT_TIME, ef_guest_address(g_player_position),
 	                                                                     (uint32_t)(uintptr_t)point, g_player_ground_speed));
 

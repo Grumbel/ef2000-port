@@ -7,7 +7,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define UNIT_RECORD_SIZE    0xcau
 #define WORLD_SCALE         0x00185bc4u /* double: position/velocity scale */
 #define HEADING_SCALE_A     0x00185bccu /* double */
 #define HEADING_SCALE_B     0x00185bd4u /* double */
@@ -44,10 +43,10 @@ static int32_t scaled(double value, double scale)
 void send_unit_state_packet_54c10(uint32_t index)
 {
     uint8_t bytes[UNIT_STATE_SIZE] = { 0 };
-    ef_addr32 unit = g_group_table + (int32_t)(int16_t)index * UNIT_RECORD_SIZE;
+    ef_flight_group *unit = EF_FLIGHT_GROUP((int16_t)index);
     double k;
     uint32_t i;
-    uint8_t owner = EF_U8(unit);
+    uint8_t owner = unit->owner;
 
     if (owner != 0xffu && owner != g_local_player)
         return;
@@ -55,29 +54,29 @@ void send_unit_state_packet_54c10(uint32_t index)
     k = EF_F64(WORLD_SCALE);
     bytes[0x00] = UNIT_STATE_PACKET;
     put_word(bytes + 0x01, (uint16_t)index);
-    put_dword(bytes + 0x03, (uint32_t)scaled(EF_F64(unit + 0x69u), k));
-    put_dword(bytes + 0x07, (uint32_t)scaled(EF_F64(unit + 0x71u), k));
-    put_dword(bytes + 0x0b, (uint32_t)scaled(EF_F64(unit + 0x61u), k));
-    bytes[0x0f] = EF_U8(unit + 0x1au);
+    put_dword(bytes + 0x03, (uint32_t)scaled(unit->position[1], k));
+    put_dword(bytes + 0x07, (uint32_t)scaled(unit->position[2], k));
+    put_dword(bytes + 0x0b, (uint32_t)scaled(unit->position[0], k));
+    bytes[0x0f] = unit->mode;
     for (i = 0; i < 6u; i++)
-        put_word(bytes + 0x10 + 2u * i, EF_U16(unit + 0x50u + 2u * i));
-    bytes[0x1e] = EF_U8(unit + 0x5fu);
-    bytes[0x1f] = EF_U8(unit + 0x60u);
-    put_word(bytes + 0x20, EF_U16(unit + 0x24u));
-    bytes[0x22] = EF_U8(unit + 0x26u);
-    put_word(bytes + 0x23, EF_U16(unit + 0xb9u));
-    bytes[0x25] = EF_U8(unit + 0xbbu);
-    bytes[0x26] = EF_U8(unit + 0x20u);
-    bytes[0x27] = EF_U8(unit + 0x8eu);
-    bytes[0x28] = EF_U8(unit + 0x5eu);
-    put_dword(bytes + 0x29, (uint32_t)scaled(EF_F64(unit + 0x27u), k));
-    put_dword(bytes + 0x2d, (uint32_t)scaled(EF_F64(unit + 0x2fu), k));
-    put_dword(bytes + 0x31, (uint32_t)scaled(EF_F64(unit + 0x37u), k));
+        put_word(bytes + 0x10 + 2u * i, (uint16_t)unit->units[i]);
+    bytes[0x1e] = unit->base;
+    bytes[0x1f] = unit->runway;
+    put_word(bytes + 0x20, (uint16_t)unit->intercept_target);
+    bytes[0x22] = unit->intercept_kind;
+    put_word(bytes + 0x23, (uint16_t)unit->target);
+    bytes[0x25] = unit->target_kind;
+    bytes[0x26] = unit->active;
+    bytes[0x27] = unit->waypoint;
+    bytes[0x28] = unit->formation;
+    put_dword(bytes + 0x29, (uint32_t)scaled(unit->intercept_position[0], k));
+    put_dword(bytes + 0x2d, (uint32_t)scaled(unit->intercept_position[1], k));
+    put_dword(bytes + 0x31, (uint32_t)scaled(unit->intercept_position[2], k));
     put_word(bytes + 0x35, (uint16_t)(int32_t)truncate_9d72c(
-        EF_F64(unit + 0xc1u) * EF_F64(HEADING_SCALE_A) * EF_F64(HEADING_SCALE_B)));
-    bytes[0x37] = EF_U8(unit + 0xbcu);
+        unit->attack_heading * EF_F64(HEADING_SCALE_A) * EF_F64(HEADING_SCALE_B)));
+    bytes[0x37] = unit->attack_weapon;
     bytes[0x38] = (uint8_t)(int32_t)truncate_9d72c(
-        (EF_F64(unit + 0x81u) + EF_F64(THROTTLE_BIAS))
+        (unit->heading + EF_F64(THROTTLE_BIAS))
         * EF_F64(THROTTLE_SCALE_A) * EF_F64(THROTTLE_SCALE_B));
     emit_command_packet(bytes, UNIT_STATE_SIZE);
 }

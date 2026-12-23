@@ -18,8 +18,6 @@
 #define OBJECT_FLAGS          0x24u
 #define OBJECT_FLAG_GONE      0x08u
 #define OBJECT_OWNER          0x18u    /* int16: player slot, or 0xff when unowned */
-#define GRID_CELL_SIZE        0xcau
-#define GRID_CELL_PLAYER      0x20u    /* byte: 1 when the cell is the player's own */
 
 static int kind_notifies_player(int32_t kind)
 {
@@ -75,7 +73,7 @@ void dispatch_unit_event_46254(uint32_t source_in, int32_t target_in, uint32_t k
         kind_notifies_player(kind) && message_allowed(kind))
         g_time_skip_blocked = 1;
     if (source == g_watched_unit &&
-        (EF_U8(g_group_table + (uint32_t)((int32_t)g_active_group * (int32_t)GRID_CELL_SIZE) + GRID_CELL_PLAYER) == 1 ||
+        (EF_FLIGHT_GROUP(g_active_group)->active == 1 ||
          kind_notifies_player(kind)) &&
         message_allowed(kind))
         queue_message_47764((uint32_t)(int32_t)source, (uint32_t)(int32_t)kind, arg, stack_a, stack_b);
@@ -131,18 +129,11 @@ static int16_t object_grid_index(ef_addr32 object)
     return EF_S16(object + 0x28u);
 }
 
-static ef_flight_group *unit_event_cell(int16_t index)
-{
-    return &((ef_flight_group *)ef_guest_memory_ptr(g_group_table))[index];
-}
-
-/* row_link_packed's high word holds the destination cell. */
 static void set_pending_event_link(int16_t index, uint16_t destination)
 {
-    ef_flight_group *cell = unit_event_cell(index);
-    cell->row_link_packed = (int32_t)(((uint32_t)cell->row_link_packed & 0xffffu) |
-                                    ((uint32_t)destination << 16));
-    cell->link_pending_marker = 1;
+    ef_flight_group *cell = EF_FLIGHT_GROUP(index);
+    cell->target = (int16_t)destination;
+    cell->target_kind = EF_TARGET_SITE;
 }
 
 static void mark_event_alert(ef_addr32 obj, uint16_t kind)
@@ -169,7 +160,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         transition_indexed_object_state(target, 2);
         break;
     case 0x0f:
-        cell = unit_event_cell(object_grid_index(dst));
+        cell = EF_FLIGHT_GROUP(object_grid_index(dst));
         transition_indexed_object_state(target,
             EF_U8(cell->waypoints + 25u * cell->waypoint + 0x18u) == 5 ? 5 : 1);
         send_changed_event(target, source, 0x29);
@@ -180,7 +171,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         break;
     case 0x3c:
         index = object_grid_index(dst);
-        if (unit_event_cell(index)->link_state == 0)
+        if (EF_FLIGHT_GROUP(index)->intercept_kind == EF_TARGET_FLIGHT)
             copy_grid_link_position(index);
         else
             refresh_external_grid_position(index);
@@ -203,29 +194,29 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         trigger_linked_event_77534(target);
         break;
     case 0x4d:
-        cell = unit_event_cell(object_grid_index(dst));
-        select_nearest_route_point_78c0(target, cell->heading_entry,
+        cell = EF_FLIGHT_GROUP(object_grid_index(dst));
+        select_nearest_route_point_78c0(target, cell->base,
                                        (uint8_t)feature, 1, 0, EF_U8(dst + 0x20bu));
         send_unit_command_7ae4(target, EF_U8(dst + 0x209u), EF_U8(dst + 0x20au), 10);
         break;
     case 0x4e:
-        unit_event_cell(object_grid_index(dst))->heading_subentry = (uint8_t)arg;
+        EF_FLIGHT_GROUP(object_grid_index(dst))->runway = (uint8_t)arg;
         set_record_state_2b0b4(object_grid_index(dst), 11);
         break;
     case 0x4f:
-        if (target == (uint16_t)unit_event_cell(object_grid_index(dst))->units[0])
+        if (target == (uint16_t)EF_FLIGHT_GROUP(object_grid_index(dst))->units[0])
             set_record_state_2b0b4(object_grid_index(dst), 7);
         break;
     case 0x54:
-        unit_event_cell(object_grid_index(dst))->heading_subentry = (uint8_t)feature;
+        EF_FLIGHT_GROUP(object_grid_index(dst))->runway = (uint8_t)feature;
         set_record_state_2b0b4(object_grid_index(dst), 9);
         break;
     case 0x55:
-        set_grid_link_state(object_grid_index(dst), 9);
+        set_grid_link_state(object_grid_index(dst), EF_MODE_LAND);
         break;
     case 0x60:
         transition_indexed_object_state(target,
-            unit_event_cell(object_grid_index(dst))->detail_mode == 1 ? 5 : 6);
+            EF_FLIGHT_GROUP(object_grid_index(dst))->mission == EF_FLIGHT_MISSION_STRIKE ? 5 : 6);
         send_changed_event(target, source, 0x34);
         break;
     case 0x62:
@@ -270,7 +261,7 @@ static void apply_player_unit_event(int16_t source, int16_t target, uint16_t kin
 {
     int16_t parameter = (int16_t)arg;
     if (kind == 0x30 && grid_slot_matches_object(target) &&
-        unit_event_cell(object_grid_index(dst))->detail_mode == 11) {
+        EF_FLIGHT_GROUP(object_grid_index(dst))->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
         ef_addr32 node = lookup_scene_node(parameter);
         if (node != 0)
             set_pending_event_link(object_grid_index(dst), EF_U16(node + 0x38u));
@@ -289,25 +280,25 @@ static void apply_external_grid_request(int16_t target, uint16_t kind, int16_t p
                                         ef_addr32 dst)
 {
     int16_t index = object_grid_index(dst);
-    ef_flight_group *cell = unit_event_cell(index);
+    ef_flight_group *cell = EF_FLIGHT_GROUP(index);
     ef_addr32 other;
     if (!grid_slot_matches_object(target))
         return;
 
-    if (kind == 0x2a && (cell->detail_mode == 0 || cell->detail_mode == 13)) {
+    if (kind == 0x2a && (cell->mission == EF_FLIGHT_MISSION_PATROL || cell->mission == EF_FLIGHT_MISSION_SCRAMBLE)) {
         ef_flight_group *other_cell;
         other = lookup_filtered_indexed_object(parameter);
         if (other == 0)
             return;
-        other_cell = unit_event_cell(object_grid_index(other));
-        if ((cell->locator_packed >> 16) != (other_cell->locator_packed >> 16) && other_cell->unknown_21 == 0) {
+        other_cell = EF_FLIGHT_GROUP(object_grid_index(other));
+        if (cell->side != other_cell->side && other_cell->detected == 0) {
             /* The destination retains the previous link bearing in +0x40. */
             *(double *)((uint8_t *)cell + 0x40u) =
-                grid_distance_to_point(ef_guest_address(&cell->position_a),
+                grid_distance_to_point(ef_guest_address(&cell->position[0]),
                                        object_grid_index(other));
-            set_grid_link_state(object_grid_index(dst), 4);
+            set_grid_link_state(object_grid_index(dst), EF_MODE_SEARCH);
         }
-    } else if (kind != 0x2e || cell->detail_mode != 2) {
+    } else if (kind != 0x2e || cell->mission != EF_FLIGHT_MISSION_ESCORT) {
         other = lookup_filtered_indexed_object(parameter);
         if (other != 0 && *(double *)ef_guest_memory_ptr(other + 0x15au) > g_unit_event_minimum_height)
             draw_linked_pages_2c600(object_grid_index(dst), object_grid_index(other));
@@ -370,7 +361,7 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
             set_indexed_object_mode(g_current_unit_index, EF_U32(dst + 0x1cu) != 0 ? 8 : 2);
         break;
     case 0x1b:
-        set_grid_link_state(object_grid_index(dst), 2);
+        set_grid_link_state(object_grid_index(dst), EF_MODE_DOGFIGHT);
         enable_grid_slot_state(object_grid_index(dst));
         enable_grid_slot_activation(object_grid_index(dst));
         break;
@@ -379,18 +370,18 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
         break;
     case 0x30:
         if (!grid_slot_matches_object(target) ||
-            unit_event_cell(object_grid_index(dst))->detail_mode != 11)
+            EF_FLIGHT_GROUP(object_grid_index(dst))->mission != EF_FLIGHT_MISSION_WILD_WEASEL)
             break;
         node = lookup_scene_node(parameter);
         if (node == 0 || scaled_pair_distance_37bc8(dst + 0x49u, EF_S16(node + 0x38u)) >=
                          g_unit_event_node_distance)
             break;
         index = object_grid_index(dst);
-        cell = unit_event_cell(index);
-        if (cell->current_mode != 6 || (cell->row_link_packed >> 16) == UNIT_NONE ||
-            cell->link_pending_marker != 1) {
+        cell = EF_FLIGHT_GROUP(index);
+        if (cell->mode != EF_MODE_ATTACK_SITE || cell->target == UNIT_NONE ||
+            cell->target_kind != EF_TARGET_SITE) {
             set_pending_event_link(index, EF_U16(node + 0x38u));
-            set_grid_link_state(object_grid_index(dst), 6);
+            set_grid_link_state(object_grid_index(dst), EF_MODE_ATTACK_SITE);
         }
         break;
     case 0x3a: case 0x3b:
@@ -400,9 +391,9 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
     case 0x3e:
         if (!grid_slot_matches_object(target))
             break;
-        cell = unit_event_cell(object_grid_index(dst));
-        if (cell->detail_mode == 2) {
-            if (cell->current_mode != 2) {
+        cell = EF_FLIGHT_GROUP(object_grid_index(dst));
+        if (cell->mission == EF_FLIGHT_MISSION_ESCORT) {
+            if (cell->mode != EF_MODE_DOGFIGHT) {
                 int16_t link = object_grid_index(src);
                 if (arg != UNIT_NONE && !(grid_cell_distance(link, parameter) >=
                                           g_unit_event_grid_link_distance))
@@ -410,7 +401,7 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
                 link_grid_cell(object_grid_index(dst), link);
             }
             send_changed_event(target, source, 0x34);
-        } else if (cell->detail_mode == 12) {
+        } else if (cell->mission == EF_FLIGHT_MISSION_ECM_ESCORT) {
             enable_grid_slot_activation(object_grid_index(dst));
         }
         break;
@@ -430,9 +421,9 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
         assign_object_sub_entry_84b8(object_grid_index(src), dst);
         break;
     case 0x5f:
-        cell = unit_event_cell(object_grid_index(src));
-        node = EF_U32(g_route_roster + 34u * cell->heading_entry + 0x16u);
-        EF_U16(node + 56u * cell->heading_subentry + 0x20u) = UNIT_NONE;
+        cell = EF_FLIGHT_GROUP(object_grid_index(src));
+        node = EF_U32(g_route_roster + 34u * cell->base + 0x16u);
+        EF_U16(node + 56u * cell->runway + 0x20u) = UNIT_NONE;
         break;
     case 0x64:
         if (grid_slot_matches_object(target))
@@ -473,7 +464,7 @@ void apply_unit_event_46454(uint32_t source_arg, int32_t target_arg, uint32_t ki
     apply_common_unit_event(source, target, kind, arg, extra_a, src, dst);
     mark_event_alert(dst, kind);
     if (target == g_watched_unit &&
-        (unit_event_cell(g_active_group)->reset_state == 1 ||
+        (EF_FLIGHT_GROUP(g_active_group)->active == 1 ||
          kind_notifies_player((int16_t)kind)) && message_allowed((int16_t)kind)) {
         apply_player_unit_event(source, target, kind, arg, extra_a, extra_b, dst);
     } else {

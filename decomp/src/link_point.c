@@ -224,8 +224,7 @@ static ef_motion_object *taxi_object(void)
 
 static const ef_flight_group *taxi_grid_cell(void)
 {
-    return ef_guest_memory_ptr(g_group_table +
-        (uint32_t)(int32_t)taxi_object()->world_grid_row * sizeof(ef_flight_group));
+    return EF_FLIGHT_GROUP(taxi_object()->world_grid_row);
 }
 
 static ef_addr32 taxi_point_address(const double point[2])
@@ -383,7 +382,7 @@ void steer_taxi_route_70a58(void)
 {
     const ef_flight_group *cell = taxi_grid_cell();
     const ef_motion_object *object = taxi_object();
-    uint8_t roster = cell->heading_entry;
+    uint8_t roster = cell->base;
     const ef_route_roster_entry *entry = route_roster_entry(roster);
     uint8_t feature = current_route_path(entry)->feature_index;
     double point[2];
@@ -583,8 +582,8 @@ void fly_runway_approach_7156c(void)
         return;
 
     cell = taxi_grid_cell();
-    roster = cell->heading_entry;
-    feature_index = cell->heading_subentry;
+    roster = cell->base;
+    feature_index = cell->runway;
     heading = sub_entry_value_81ec(roster, feature_index);
     object = ef_guest_memory_ptr(g_current_object);
     if (phase != 1 && object->on_ground != 0) {

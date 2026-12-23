@@ -27,7 +27,6 @@ uint8_t can_support_238c0(int32_t unit)
 {
     ef_addr32 first = lookup_filtered_indexed_object((int32_t)(int16_t)unit);
     ef_addr32 second;
-    ef_addr32 base;
     uint8_t flags;
     if (first == 0)
         return 0;
@@ -36,9 +35,8 @@ uint8_t can_support_238c0(int32_t unit)
         return 0;
     if ((uint32_t)EF_U16(second + 0x146u) != (uint32_t)unit)
         return 0;
-    base = g_group_table;
-    if (EF_U16(base + (uint32_t)(EF_S32(second + 0x26u) >> 16) * 0xcau + 0x15u) ==
-        EF_U16(base + (uint32_t)(EF_S32(first + 0x26u) >> 16) * 0xcau + 0x15u))
+    if ((uint16_t)EF_FLIGHT_GROUP(EF_S16(second + 0x28u))->side ==
+        (uint16_t)EF_FLIGHT_GROUP(EF_S16(first + 0x28u))->side)
         return 0;
     flags = EF_U8(second + 0x24u);
     if ((flags & 4u) || (flags & 8u))

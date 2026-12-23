@@ -46,7 +46,7 @@ void publish_entry_position_8f930(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
     ef_addr32 block;
-    ef_addr32 owner;
+    ef_flight_group *owner;
     uint32_t offset;
 
     if (unit == 0) {
@@ -55,13 +55,13 @@ void publish_entry_position_8f930(void)
     }
     block = g_active_entry_block;
     EF_U8(block + 0x23u) = (uint8_t)(EF_U8(block + 0x23u) | 0x10u);
-    owner = g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
-    offset = (uint32_t)EF_U8(owner + 0x8eu) * 25u;
+    owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    offset = (uint32_t)owner->waypoint * 25u;
     EF_U32(block + 4u) = 0;
-    EF_U32(block) = EF_U32(EF_U32(owner + 0x8au) + offset + 4u) << 8;
-    owner = g_group_table + (uint32_t)(((int32_t)EF_U32(unit + 0x26u) >> 16) * 0xca);
-    offset = (uint32_t)EF_U8(owner + 0x8eu) * 25u;
-    EF_U32(block + 8u) = EF_U32(EF_U32(owner + 0x8au) + offset) << 8;
+    EF_U32(block) = EF_U32(owner->waypoints + offset + 4u) << 8;
+    owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    offset = (uint32_t)owner->waypoint * 25u;
+    EF_U32(block + 8u) = EF_U32(owner->waypoints + offset) << 8;
 }
 
 /* 0x8fc24, 180 bytes. Fade the ten 24-byte effect slots and relink their records. */
@@ -87,23 +87,18 @@ void fade_effect_slots_8fc24(void)
 /* 0x8fcec, 130 bytes. Name the units of a player's formation from the name table. */
 void name_formation_units_8fcec(int16_t player)
 {
-    ef_addr32 owner;
+    ef_flight_group *owner;
     uint32_t i;
-    ef_addr32 slot;
     uint32_t table_offset = 0;
 
     if (player == 0xff)
         return;
-    owner = g_group_table + (uint32_t)((int32_t)player * 0xca);
-    if (owner == 0)
-        return;
-    slot = owner;
-    for (i = 0; (int32_t)i < (int32_t)EF_U8(owner + 0x4fu); i++) {
-        ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_U32(slot + 0x4eu) >> 16);
+    owner = EF_FLIGHT_GROUP(player);
+    for (i = 0; (int32_t)i < (int32_t)owner->count; i++) {
+        ef_addr32 unit = lookup_filtered_indexed_object(owner->units[i]);
 
         if (unit == 0)
             ui_report_missing_record(0x0018aa48u);
-        slot += 2u;
         copy_string_9d749(unit + 0x2bu, EF_U32(0x0012b1a8u + table_offset));
         table_offset += 8u;
         EF_U32(unit + 0x3fu) = find_named_entry_81354(unit + 0x2bu);

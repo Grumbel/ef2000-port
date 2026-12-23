@@ -521,9 +521,8 @@ void key_release_cell_stores_1872c(void)
     selected_slot = (int8_t)EF_U8(owner + 0x1d7u);
     for (slot = 0; slot < STORE_SLOTS; ++slot) {
         for (member = 0; member < 7; ++member) {
-            ef_addr32 cell = g_group_table +
-                (ef_addr32)((int32_t)EF_S16(g_player_object + 0x28u) * 0xca);
-            int16_t unit = EF_S16(cell + (ef_addr32)(member * 2) + 0x50u);
+            ef_flight_group *cell = EF_FLIGHT_GROUP(EF_S16(g_player_object + 0x28u));
+            int16_t unit = cell->units[member];
             ef_addr32 object;
 
             if (unit == 0xff)
@@ -1401,7 +1400,7 @@ void key_wingman_view_1b088(void)
     if (flight_keys_blocked() || object == 0u)
         return;
     unit = g_active_group;
-    if (unit == 0xff || EF_U8(g_group_table + (ef_addr32)(unit * 0xca) + 0x4fu) < 2u)
+    if (unit == 0xff || EF_FLIGHT_GROUP(unit)->count < 2u)
         return;
     g_scene_transition_flags = 0u;
     choice = EF_U16(VIEW_WINGMAN_CHOICE);
@@ -1663,7 +1662,8 @@ void key_external_view_1bb8c(void)
 void key_flight_view_1bbf8(void)
 {
     int16_t selected = selected_object_index();
-    ef_addr32 unit_record, member, member_target, other;
+    ef_addr32 member, member_target, other;
+    ef_flight_group *unit_record;
     int16_t unit;
     uint16_t choice;
 
@@ -1672,14 +1672,14 @@ void key_flight_view_1bbf8(void)
     unit = g_active_group;
     if (unit == 0xff)
         return;
-    unit_record = g_group_table + (ef_addr32)(unit * 0xca);
-    if (g_view_member_index >= EF_U8(unit_record + 0x4fu))
+    unit_record = EF_FLIGHT_GROUP(unit);
+    if (g_view_member_index >= unit_record->count)
         step_list_92ffc();
-    unit_record = g_group_table + (ef_addr32)(g_active_group * 0xca);
-    if ((int32_t)EF_U16(unit_record + 0x50u + 2u * g_view_member_index) == (int32_t)selected_object_index())
+    unit_record = EF_FLIGHT_GROUP(g_active_group);
+    if (EF_FLIGHT_MEMBER_IS(unit_record, g_view_member_index, selected_object_index()))
         step_list_92ffc();
-    unit_record = g_group_table + (ef_addr32)(g_active_group * 0xca);
-    member = lookup_filtered_indexed_object(EF_S16(unit_record + 0x50u + 2u * g_view_member_index));
+    unit_record = EF_FLIGHT_GROUP(g_active_group);
+    member = lookup_filtered_indexed_object(unit_record->units[g_view_member_index]);
     if (member == 0u || (EF_U8(member + 0x24u) & 8u) != 0u)
         return;
     member_target = lookup_filtered_indexed_object(EF_S16(member + 0x158u));

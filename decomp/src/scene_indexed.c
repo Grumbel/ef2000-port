@@ -90,15 +90,15 @@ uint8_t indexed_object_has_grid_link(int16_t index)
 
     const ef_linked_object *object = (const ef_linked_object *)ef_guest_memory_ptr(object_address);
     int16_t grid_index = (int16_t)(object->grid_index_packed >> 16);
-    ef_addr32 grid_address = g_group_table + (ef_addr32)(int32_t)grid_index * 0xcau;
-    ef_flight_group *grid = (ef_flight_group *)ef_guest_memory_ptr(grid_address);
+    ef_flight_group *grid_address = EF_FLIGHT_GROUP(grid_index);
+    ef_flight_group *grid = (ef_flight_group *)&grid_address->owner;
 
-    if (grid->detail_mode == 11) {
+    if (grid->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
         return (uint8_t)(check_special_object_grid_link(index) != 0);
     }
-    int32_t linked_index = grid->row_link_packed >> 16;
+    int32_t linked_index = grid->target;
     if (linked_index == 255) { return 0; }
-    grid->link_pending_marker = 1;
+    grid->target_kind = EF_TARGET_SITE;
     return dispatch_object_grid_link(index, (int16_t)linked_index);
 }
 

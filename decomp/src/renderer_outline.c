@@ -433,9 +433,8 @@ static void draw_tactical_dashes(int32_t y0, int32_t x0, int32_t y1, int32_t x1)
 
 static uint16_t tactical_marker_locator(const ef_motion_object *object)
 {
-    const ef_flight_group *cell = ef_guest_memory_ptr(
-        g_group_table + (int32_t)object->world_grid_row * sizeof(*cell));
-    return (uint32_t)cell->locator_packed >> 16;
+    const ef_flight_group *cell = EF_FLIGHT_GROUP(object->world_grid_row);
+    return (uint16_t)cell->side;
 }
 
 static void draw_centered_tactical_label(ef_addr32 label, uint32_t color,

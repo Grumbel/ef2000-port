@@ -69,18 +69,18 @@ void refresh_selection_frame_8bb50(void)
 void aim_scene_at_station_93060(void)
 {
     int32_t idx;
-    ef_addr32 rec;
+    ef_flight_group *rec;
     ef_addr32 obj;
 
     initialize_scene_angle_record(0x00214404u);
     idx = g_active_group;
     if (idx == 0xff)
         return;
-    rec = g_group_table + (uint32_t)idx * 0xcau;
-    if (g_view_member_index >= EF_U8(rec + 0x4fu))
+    rec = EF_FLIGHT_GROUP(idx);
+    if (g_view_member_index >= rec->count)
         guest_fn_92ffc_w();
-    rec = g_group_table + (uint32_t)g_active_group * 0xcau;
-    obj = lookup_filtered_indexed_object(EF_S32(rec + (uint32_t)g_view_member_index * 2u + 0x4eu) >> 16);
+    rec = EF_FLIGHT_GROUP(g_active_group);
+    obj = lookup_filtered_indexed_object(rec->units[g_view_member_index]);
     if (obj == 0) {
         g_scene_change_pending = 1;
         g_view_mode = g_previous_view_mode;

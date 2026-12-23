@@ -8,9 +8,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define UNIT_TYPE_SIZE       0xca
 #define UNIT_TYPE            0x28u   /* int16 */
-#define TYPE_SIDE            0x15u   /* byte (word in the mode 1 test) */
 #define UNIT_SLOT            0x16u   /* word */
 #define UNIT_FLAGS           0x24u   /* byte */
 #define UNIT_HIDDEN          0x08u
@@ -30,11 +28,6 @@ enum {
 	MODE_RADAR_A = 0, MODE_RADAR_B = 1, MODE_NODES = 2, MODE_NONE = 3, MODE_AIR = 4,
 	MODE_ENTRY = 5, MODE_RADAR_C = 6, MODE_GROUND = 7, MODE_WAYPOINT = 8, MODE_CLEAR = 9
 };
-
-static ef_addr32 type_record(ef_addr32 unit)
-{
-	return g_group_table + (uint32_t)((int32_t)EF_S16(unit + UNIT_TYPE) * UNIT_TYPE_SIZE);
-}
 
 /* Refresh the display for the panel mode without the audible cue. */
 static void refresh_quietly(void)
@@ -66,7 +59,7 @@ static void select_radar_contact(ef_addr32 player)
 		if (object != 0u) {
 			g_tactical_selected_object = object;
 			if (within_unit_radius_66b74(object) &&
-			    (g_tactical_panel_mode != MODE_RADAR_B || g_watched_side != EF_U16(type_record(object) + TYPE_SIDE)))
+			    (g_tactical_panel_mode != MODE_RADAR_B || g_watched_side != (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + UNIT_TYPE))->side))
 				g_tactical_cursor_lock = g_tactical_selected_object;
 		}
 	}
@@ -123,7 +116,7 @@ static void select_scene_node(uint8_t side)
 void select_panel_target_66548(void)
 {
 	ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
-	uint8_t side = EF_U8(type_record(player) + TYPE_SIDE);
+	uint8_t side = (uint8_t)EF_FLIGHT_GROUP(EF_S16(player + UNIT_TYPE))->side;
 
 	if (g_tactical_selected_object == 0u && g_target_unit_mirror == NO_ID && g_target_unit == NO_ID && g_view_mode != 0x14u &&
 	    g_view_mode != 0x36u)

@@ -5,27 +5,21 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_flight_group *grid_cell(int16_t cell)
-{
-    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
-                                  + (int32_t)cell * 0xca);
-}
-
 /* 0x0002b558  size 0x65  drafted. The first row's link_state/forward_link
  * fields are updated before a possible back-link. The original updates
  * the back-link when mode is zero or the neighbor's tag matches a global. */
 void link_grid_cell(int16_t cell, int16_t neighbor)
 {
-    ef_flight_group *row = grid_cell(cell);
-    row->link_state = 0;
-    row->forward_link = neighbor;
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    row->intercept_kind = EF_TARGET_FLIGHT;
+    row->intercept_target = neighbor;
 
     if (g_network_game == 0 ||
-        ((const uint8_t *)grid_cell(neighbor))[0] == g_local_player) {
-        grid_cell(neighbor)->reverse_link = cell;
+        EF_FLIGHT_GROUP(neighbor)->owner == g_local_player) {
+        EF_FLIGHT_GROUP(neighbor)->intercepted_by = cell;
     }
 
-    set_grid_link_state(cell, 3);
+    set_grid_link_state(cell, EF_MODE_INTERCEPT);
     copy_grid_link_position(cell);
 }
 
@@ -35,12 +29,11 @@ void link_grid_cell(int16_t cell, int16_t neighbor)
 void reset_grid_cell_state(int16_t cell)
 {
     if (cell != 0xff) {
-        ef_flight_group *row = grid_cell(cell);
-        row->reset_state = 0;
+        ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+        row->active = 0;
         reset_grid_cell_derived(cell);
-        row = grid_cell(cell);
-        row->retained_a = row->pending_a;
-        row->retained_b = row->pending_b;
+        row = EF_FLIGHT_GROUP(cell);
+        row->last_fuel = row->fuel;
         if (g_network_game != 0) {
             update_grid_visual_state(cell);
         }

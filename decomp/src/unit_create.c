@@ -8,17 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define UNIT_TYPE_SIZE       0xca
-#define TYPE_CLASS           0x19u  /* byte */
-#define TYPE_PLACEMENT       0x1au  /* byte */
-#define TYPE_ROLE            0x1bu  /* byte */
-#define TYPE_UNIT_COUNT      0x4fu  /* byte */
-#define TYPE_MEMBERS         0x50u  /* 6 slot words, 0xff free */
-#define TYPE_FORMATION       0x5fu  /* byte */
-#define TYPE_POSITION        0x61u
-#define TYPE_HEADING         0x81u  /* double */
-#define TYPE_PLACE_B         0x79u  /* double */
-#define TYPE_PLACE_C         0x99u  /* double */
 #define MAX_MEMBERS          6
 
 #define PLACE_FORMATION_A    7u
@@ -45,28 +34,18 @@
 #define UNIT_ORDER           0x47u  /* word */
 #define UNIT_CLASS           0xe9u  /* byte */
 
-static ef_addr32 unit_type(int16_t type)
-{
-    return g_group_table + (uint32_t)((int32_t)type * UNIT_TYPE_SIZE);
-}
-
-static ef_addr32 type_member(int16_t type, uint32_t index)
-{
-    return unit_type(type) + TYPE_MEMBERS + 2u * index;
-}
-
 /* Add SLOT to the first free member word of TYPE; returns its index. */
 static uint8_t add_member(int16_t type, int16_t slot)
 {
     uint8_t index;
 
-    if (EF_U16(type_member(type, 0)) == NO_SLOT) {
-        EF_U16(type_member(type, 0)) = (uint16_t)slot;
+    if ((uint16_t)EF_FLIGHT_GROUP(type)->units[0] == NO_SLOT) {
+        EF_FLIGHT_GROUP(type)->units[0] = slot;
         return 0;
     }
-    for (index = 1; index < MAX_MEMBERS && EF_U16(type_member(type, index)) != NO_SLOT; index++)
+    for (index = 1; index < MAX_MEMBERS && (uint16_t)EF_FLIGHT_GROUP(type)->units[index] != NO_SLOT; index++)
         ;
-    EF_U16(type_member(type, index)) = (uint16_t)slot; /* a full type overruns into +0x5c */
+    EF_FLIGHT_GROUP(type)->units[index] = slot; /* a full type overruns into +0x5c */
     return index;
 }
 
@@ -78,7 +57,7 @@ static void pair_with_member(ef_addr32 unit, int16_t type)
 
     EF_U16(unit + UNIT_PARTNER) = NO_SLOT;
     for (index = 0; index < MAX_MEMBERS; index++) {
-        other = lookup_filtered_indexed_object(EF_S16(type_member(type, index)));
+        other = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(type)->units[index]);
         if (partner == NO_SLOT && other != 0u && other != unit && EF_S16(other + UNIT_PARTNER) == NO_SLOT) {
             EF_U16(unit + UNIT_PARTNER) = EF_U16(other + UNIT_SLOT);
             partner = index;
@@ -89,21 +68,21 @@ static void pair_with_member(ef_addr32 unit, int16_t type)
 
 static void place_unit(ef_addr32 unit, int16_t type)
 {
-    ef_addr32 entry = unit_type(type);
+    ef_flight_group *entry = EF_FLIGHT_GROUP(type);
     int16_t slot = EF_S16(unit + UNIT_SLOT);
 
-    switch (EF_U8(entry + TYPE_PLACEMENT)) {
+    switch (entry->mode) {
     case PLACE_FORMATION_A:
     case PLACE_FORMATION_B:
-        place_unit_in_formation_7ee8(slot, EF_U8(entry + TYPE_FORMATION));
+        place_unit_in_formation_7ee8(slot, entry->base);
         break;
     case PLACE_AT_SLOT:
-        place_unit_at_slot_7e44(slot, EF_U8(entry + TYPE_FORMATION));
+        place_unit_at_slot_7e44(slot, entry->base);
         break;
     default:
-        guest_fn_6d38c_w((int32_t)slot, entry + TYPE_POSITION, EF_U32(entry + TYPE_HEADING), EF_U32(entry + TYPE_HEADING + 4u),
-                         0, 0, 0, 0, EF_U32(entry + TYPE_PLACE_B), EF_U32(entry + TYPE_PLACE_B + 4u),
-                         EF_U32(entry + TYPE_PLACE_C), EF_U32(entry + TYPE_PLACE_C + 4u), EF_U8(entry + TYPE_PLACEMENT));
+        guest_fn_6d38c_w((int32_t)slot, ef_guest_address(entry->position), EF_DOUBLE_WORDS(entry->heading),
+                         0, 0, 0, 0, EF_DOUBLE_WORDS(entry->speed),
+                         EF_DOUBLE_WORDS(entry->fuel), entry->mode);
         break;
     }
 }
@@ -140,7 +119,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
         key = DEFAULT_NAME;
     }
     EF_U32(unit + UNIT_NAME_ENTRY) = find_named_entry_81354(key);
-    EF_U8(unit + UNIT_CLASS) = EF_U8(unit_type(type) + TYPE_CLASS);
+    EF_U8(unit + UNIT_CLASS) = EF_FLIGHT_GROUP(type)->aircraft;
     EF_U16(unit + UNIT_FLAG) = flag;
     if (g_flight_world_active != 0u) {
         EF_U16(unit + UNIT_PAGE) = (uint16_t)lookup_record_value(EF_U8(unit + UNIT_CLASS));
@@ -160,7 +139,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     EF_U32(unit + 0x6du) = 0;
     EF_U32(unit + 0x71u) = 0;
     EF_U32(unit + 0x75u) = 0;
-    EF_U8(unit + 0x16cu) = EF_U8(unit_type(type) + TYPE_PLACEMENT);
+    EF_U8(unit + 0x16cu) = EF_FLIGHT_GROUP(type)->mode;
     place_unit(unit, type);
     init_weapon_slots_8ca24(unit, (uint32_t)(int32_t)type);
     if (g_flight_world_active != 0u)
@@ -179,13 +158,13 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     reset_unit_links_8ccec(slot);
     set_unit_speed_8cc40(slot);
 
-    EF_U8(unit_type(type) + TYPE_UNIT_COUNT)++;
-    role = EF_U8(unit_type(type) + TYPE_ROLE);
+    EF_FLIGHT_GROUP(type)->count++;
+    role = EF_FLIGHT_GROUP(type)->mission;
     if (role == ROLE_ENTRY)
         bind_unit_entry_76b80((uint32_t)(int32_t)slot);
-    if (EF_U8(unit_type(type) + TYPE_ROLE) == ROLE_CLAIM)
+    if (EF_FLIGHT_GROUP(type)->mission == ROLE_CLAIM)
         claim_unit_slot_39e0c(slot);
-    if (EF_U8(unit_type(type) + TYPE_ROLE) == ROLE_BIND)
+    if (EF_FLIGHT_GROUP(type)->mission == ROLE_BIND)
         bind_object_slot_6e74((uint32_t)(int32_t)slot);
     reset_object_limit(slot);
     EF_U8(unit + 0x1d7u) = (uint8_t)first_nonignored_activity_slot(slot);

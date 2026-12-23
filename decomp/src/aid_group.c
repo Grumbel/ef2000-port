@@ -17,26 +17,14 @@
 #define AID_STEP          0x00196ff2u /* 0 scan, 2 next group, other values previous group */
 
 /* Group record fields. */
-#define GROUP_KIND        0x15u /* int16 */
-#define GROUP_TYPE        0x1au
-#define GROUP_SIDE        0x1cu /* int16 */
-#define GROUP_ACTIVE      0x20u
-#define GROUP_MEMBERS     0x4fu
-#define GROUP_LEADER      0x50u /* int16 object id of the first member */
-#define GROUP_REFERENCE   0xb5u /* pointer to a grid reference block, or 0 */
 
 #define SITUATION_NONE    0xffu
 #define NEAR_TARGET       3200000u
 #define NEAR_REFERENCE    0x271000u
 
-static ef_addr32 group_record(int16_t group)
-{
-    return g_group_table + (uint32_t)((int32_t)group * 0xca);
-}
-
 static ef_addr32 group_leader(int16_t group)
 {
-    return lookup_filtered_indexed_object((int16_t)EF_U16(group_record(group) + GROUP_LEADER));
+    return lookup_filtered_indexed_object(EF_FLIGHT_GROUP(group)->units[0]);
 }
 
 /* Largest absolute axis delta between two objects, z first like the original. */
@@ -90,7 +78,7 @@ void select_aid_group_2e04(void)
     uint8_t step;
 
     g_aid_group_ticks = 0;
-    watched_side = (int16_t)EF_U16(group_record((int16_t)(uint16_t)g_watched_group) + GROUP_SIDE);
+    watched_side = EF_FLIGHT_GROUP((int16_t)(uint16_t)g_watched_group)->mission_group;
     step = EF_U8(AID_STEP);
     if (step != 0u) {
         int16_t delta = step == 2u ? 1 : -1;
@@ -100,7 +88,7 @@ void select_aid_group_2e04(void)
 
         EF_U8(AID_STEP) = 0;
         for (;;) {
-            ef_addr32 rec;
+            const ef_flight_group *rec;
 
             group = (uint16_t)(group + delta);
             if ((int16_t)group < 0)
@@ -109,24 +97,24 @@ void select_aid_group_2e04(void)
                 group = 0;
             if (group == start)
                 break;
-            rec = group_record((int16_t)group);
-            if (EF_U8(rec + GROUP_ACTIVE) != 0u && EF_U8(rec + GROUP_MEMBERS) != 0u)
+            rec = EF_FLIGHT_GROUP((int16_t)group);
+            if (rec->active != 0u && rec->count != 0u)
                 break;
         }
         best_group = (int16_t)group;
-        best = map_code_3aa8(EF_U8(group_record(best_group) + GROUP_TYPE));
+        best = map_code_3aa8(EF_FLIGHT_GROUP(best_group)->mode);
     } else {
         int16_t i;
 
         for (i = 0; i < g_unit_count; i++) {
-            ef_addr32 rec = group_record(i);
+            ef_flight_group *rec = EF_FLIGHT_GROUP(i);
             ef_addr32 obj;
             uint8_t situation;
             uint32_t distance = 0;
             int has_distance = 0;
 
-            if (EF_U8(rec + GROUP_ACTIVE) == 0u || EF_U8(rec + GROUP_TYPE) == 0u ||
-                EF_U8(rec + GROUP_MEMBERS) == 0u)
+            if (rec->active == 0u || rec->mode == EF_MODE_NONE ||
+                rec->count == 0u)
                 continue;
             switch (g_aid_filter) {
             case 0:
@@ -134,23 +122,23 @@ void select_aid_group_2e04(void)
                     continue;
                 break;
             case 1:
-                if ((int16_t)EF_U16(rec + GROUP_SIDE) != watched_side)
+                if (rec->mission_group != watched_side)
                     continue;
                 break;
             case 2:
-                if ((int16_t)EF_U16(rec + GROUP_KIND) != 1)
+                if (rec->side != 1)
                     continue;
                 break;
             case 3:
-                if (EF_U16(rec + GROUP_KIND) != 0u)
+                if ((uint16_t)rec->side != 0u)
                     continue;
                 break;
             case 4:
-                if ((int16_t)EF_U16(rec + GROUP_KIND) != 2)
+                if (rec->side != 2)
                     continue;
                 break;
             }
-            situation = map_code_3aa8(EF_U8(rec + GROUP_TYPE));
+            situation = map_code_3aa8(rec->mode);
             if (EF_U8(AID_PRIORITIES + situation) < best_priority)
                 continue;
             if (situation == 1u) {
@@ -178,22 +166,22 @@ void select_aid_group_2e04(void)
                 distance = object_distance(obj, lookup_scene_node((int16_t)EF_U16(obj + 0x16au)));
                 has_distance = 1;
             } else if (situation == 3u) {
-                if (EF_U32(group_record(i) + GROUP_REFERENCE) != 0u) {
+                if (EF_FLIGHT_GROUP(i)->target_points != 0u) {
                     obj = group_leader(i);
                     if (obj == 0u)
                         continue;
-                    distance = reference_distance(obj, EF_U32(group_record(i) + GROUP_REFERENCE));
+                    distance = reference_distance(obj, EF_FLIGHT_GROUP(i)->target_points);
                     if (distance <= NEAR_REFERENCE)
                         has_distance = 1;
                     else
                         situation = 0;
                 }
             } else {
-                if (EF_U32(group_record(i) + GROUP_REFERENCE) != 0u) {
+                if (EF_FLIGHT_GROUP(i)->target_points != 0u) {
                     obj = group_leader(i);
                     if (obj == 0u)
                         continue;
-                    distance = reference_distance(obj, EF_U32(group_record(i) + GROUP_REFERENCE));
+                    distance = reference_distance(obj, EF_FLIGHT_GROUP(i)->target_points);
                     if (distance < NEAR_REFERENCE) {
                         situation = 3;
                         has_distance = 1;
@@ -230,17 +218,6 @@ void select_aid_group_2e04(void)
         g_aid_group_interval = (uint32_t)((int32_t)(half_word_9c960() & 0xffffu) % 30 * 50 + 1500);
 }
 
-typedef struct EF_PACKED ef_aid_group_record {
-    uint8_t reserved_00[0x20];
-    uint8_t active;
-    uint8_t reserved_21[0x2e];
-    uint8_t member_count;
-    uint16_t leader;
-    int16_t second_member;
-    uint8_t reserved_54[0x61];
-    ef_addr32 reference;
-} ef_aid_group_record;
-
 typedef struct EF_PACKED ef_aid_scene_entry {
     uint8_t reserved_00[0x18];
     uint8_t kind;
@@ -264,11 +241,6 @@ typedef struct EF_PACKED ef_aid_reference_block {
     } waypoints[1];
 } ef_aid_reference_block;
 
-EF_STATIC_ASSERT(aid_group_member_count_off, offsetof(ef_aid_group_record, member_count) == 0x4f);
-EF_STATIC_ASSERT(aid_group_leader_off, offsetof(ef_aid_group_record, leader) == 0x50);
-EF_STATIC_ASSERT(aid_group_second_member_off, offsetof(ef_aid_group_record, second_member) == 0x52);
-EF_STATIC_ASSERT(aid_group_active_off, offsetof(ef_aid_group_record, active) == 0x20);
-EF_STATIC_ASSERT(aid_group_reference_off, offsetof(ef_aid_group_record, reference) == 0xb5);
 EF_STATIC_ASSERT(aid_scene_kind_off, offsetof(ef_aid_scene_entry, kind) == 0x18);
 EF_STATIC_ASSERT(aid_scene_reference_off, offsetof(ef_aid_scene_entry, reference) == 0x30);
 EF_STATIC_ASSERT(aid_scene_next_off, offsetof(ef_aid_scene_entry, next) == 0x34);
@@ -281,9 +253,9 @@ EF_STATIC_ASSERT(aid_waypoint_stride, sizeof(((ef_aid_reference_block *)0)->wayp
 extern ef_map_entry g_aid_map_entries[EF_MAP_ENTRY_COUNT];
 #endif
 
-static const ef_aid_group_record *current_aid_group(void)
+static const ef_flight_group *current_aid_group(void)
 {
-    return ef_guest_memory_ptr(group_record(g_aid_group_index));
+    return EF_FLIGHT_GROUP(g_aid_group_index);
 }
 
 static ef_addr32 find_aid_map_contact(void)
@@ -326,7 +298,7 @@ uint8_t update_aid_situation_3668(void)
     const ef_aid_scene_entry *head = ef_guest_memory_ptr(g_object_list_head);
     ef_addr32 scene_address = head->next;
     const ef_object_relation_fields *player = ef_guest_memory_ptr(g_aid_player);
-    const ef_aid_group_record *group = current_aid_group();
+    const ef_flight_group *group = current_aid_group();
     ef_addr32 target = 0;
     ef_addr32 reference = 0;
     ef_addr32 threat = 0;
@@ -336,7 +308,7 @@ uint8_t update_aid_situation_3668(void)
     ef_addr32 map_contact;
     uint8_t changed;
 
-    if (player->active_slot != group->leader) {
+    if (player->active_slot != (uint16_t)group->units[0]) {
         target = lookup_filtered_indexed_object((int16_t)player->active_slot);
         drop_target_if_far_3df8(g_aid_player, ef_guest_address(&target), 80000u);
     }
@@ -378,8 +350,8 @@ uint8_t update_aid_situation_3668(void)
             drop_target_if_far_3df8(g_aid_player, ef_guest_address(&reference), 50000u);
         }
         group = current_aid_group();
-        if (group->reference != 0)
-            reference = build_aid_grid_reference(group->reference);
+        if (group->target_points != 0)
+            reference = build_aid_grid_reference(group->target_points);
     }
 
     player = ef_guest_memory_ptr(g_aid_player);
@@ -389,9 +361,9 @@ uint8_t update_aid_situation_3668(void)
     }
 
     group = current_aid_group();
-    if (group->member_count > 1) {
-        int16_t other = g_aid_player_index == (int32_t)group->leader ?
-            group->second_member : (int16_t)group->leader;
+    if (group->count > 1) {
+        int16_t other = EF_FLIGHT_MEMBER_IS(group, 0, g_aid_player_index) ?
+            group->units[1] : group->units[0];
         companion = lookup_filtered_indexed_object(other);
     }
     changed = target != g_aid_target || reference != g_aid_reference_target ||

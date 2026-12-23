@@ -13,22 +13,21 @@ uint8_t has_enemy_link_2c17c(int16_t owner)
     int16_t i = 0;
 
     for (;;) {
-        ef_addr32 base = g_group_table;
-        ef_addr32 record = base + (uint32_t)((int32_t)owner * 0xca);
+        ef_flight_group *record = EF_FLIGHT_GROUP(owner);
         ef_addr32 unit;
         ef_addr32 target;
 
-        if (!((int32_t)i < (int32_t)EF_U8(record + 0x4fu)))
+        if (!((int32_t)i < (int32_t)record->count))
             return 0;
-        unit = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(record + (uint32_t)((int32_t)i * 2) + 0x50u));
+        unit = lookup_filtered_indexed_object((int32_t)record->units[i]);
         if (unit != 0) {
             target = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(unit + 0x146u));
             if (target != 0) {
-                ef_addr32 unit_owner = base + (uint32_t)((int32_t)(int16_t)EF_U16(unit + 0x28u) * 0xca);
-                ef_addr32 target_owner = base + (uint32_t)((int32_t)(int16_t)EF_U16(target + 0x28u) * 0xca);
+                ef_flight_group *unit_owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+                ef_flight_group *target_owner = EF_FLIGHT_GROUP(EF_S16(target + 0x28u));
 
-                if (EF_U16(unit_owner + 0x15u) != EF_U16(target_owner + 0x15u) &&
-                    EF_U16(record + 0xb9u) == EF_U16(target + 0x28u))
+                if ((uint16_t)unit_owner->side != (uint16_t)target_owner->side &&
+                    (uint16_t)record->target == EF_U16(target + 0x28u))
                     return 1;
             }
         }

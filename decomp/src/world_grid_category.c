@@ -5,12 +5,6 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_flight_group *grid_row(int16_t cell)
-{
-    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
-                                  + (int32_t)cell * 0xca);
-}
-
 static uint8_t category_priority(uint8_t type)
 {
     if (type == 6 || type == 7 || type == 8 || type == 14 || type == 28)
@@ -36,7 +30,7 @@ void refresh_grid_category(int16_t cell)
     uint16_t i;
 
     if (cell == 0xff) return;
-    row = grid_row(cell);
+    row = EF_FLIGHT_GROUP(cell);
     {
         const uint8_t *p = (const uint8_t *)row;
         uint16_t index_at_50 = (uint16_t)p[0x50] | ((uint16_t)p[0x51] << 8);
@@ -66,7 +60,7 @@ void refresh_grid_category(int16_t cell)
         }
     }
     /* Reload the base after the lookup and scan; C original does so. */
-    grid_row(cell)->category_code = selected_type;
+    EF_FLIGHT_GROUP(cell)->attack_weapon = selected_type;
 }
 
 /* 0x0002dce0  size 0x78  drafted. Callers 0x2e740 and 0x7e8c0.
@@ -84,6 +78,6 @@ uint8_t grid_is_visible_from_reference(int16_t cell)
             if (grid_external_distance_matches(cell, (uint8_t)i) != 0) result = 1;
         }
     }
-    if (grid_row(cell)->current_mode == 0) result = 0;
+    if (EF_FLIGHT_GROUP(cell)->mode == EF_MODE_NONE) result = 0;
     return result;
 }

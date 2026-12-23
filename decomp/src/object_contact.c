@@ -7,14 +7,13 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define UNIT_STRIDE 0xca
 #define CONTACT_RANGE_SCALE 0x186b24u /* 0.000539: world units to nautical miles */
 #define CONTACT_ENTRY 0x2c
 #define CONTACT_CHANCE 80
 
 static uint16_t unit_side(ef_addr32 object)
 {
-	return EF_U16(g_group_table + (int32_t)EF_S16(object + 0x28) * UNIT_STRIDE + 0x15);
+	return (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + 0x28))->side;
 }
 
 /* Occasionally (one step in 80) report a contact between object

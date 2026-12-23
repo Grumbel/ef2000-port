@@ -10,11 +10,6 @@
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define FLIGHT(index) (EF_U32(0x0019bb58u) + (uint32_t)((int32_t)(index) * 0xca))
-#define FLIGHT_SIDE 0x15u    /* byte */
-#define FLIGHT_CLASS 0x19u   /* byte, aircraft type */
-#define FLIGHT_ACTIVE 0x20u  /* byte, 1 when airborne */
-#define FLIGHT_MEMBERS 0x50u /* s16 object indices */
 #define FLIGHT_SLOTS 7
 
 #define TYPE_SENSOR_RANGE(type) EF_U8(0x00128635u + (uint32_t)(type) * 0xe5u) /* km */
@@ -89,7 +84,7 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 	ef_addr32 object;
 	ef_addr32 leader;
 	ef_addr32 target;
-	ef_addr32 flight;
+	ef_flight_group *flight;
 	ef_addr32 member;
 	double best;
 	double distance;
@@ -125,13 +120,13 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 
 	if (found == 0) {
 		for (i = 0; i < g_unit_count; i++) {
-			flight = FLIGHT(i);
-			if (EF_U8(flight + FLIGHT_ACTIVE) != 1u ||
-			    grid_event_matches(EF_U8(flight + FLIGHT_SIDE),
-			                       EF_U8(FLIGHT(EF_S16(object + OBJECT_FLIGHT)) + FLIGHT_SIDE)) == 0u)
+			flight = EF_FLIGHT_GROUP(i);
+			if (flight->active != 1u ||
+			    grid_event_matches((uint8_t)flight->side,
+			                       (uint8_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->side) == 0u)
 				continue;
 			for (k = 0; k < FLIGHT_SLOTS; k++) {
-				id = EF_S16(FLIGHT(i) + FLIGHT_MEMBERS + (uint32_t)((int32_t)k * 2));
+				id = EF_FLIGHT_GROUP(i)->units[k];
 				member = lookup_filtered_indexed_object(id);
 				if (is_valid_target_6a82c(index, id) == 0u)
 					continue;
@@ -141,11 +136,11 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 				    !closer(object, member, 16u, best))
 					continue;
 				if (test_indexed_spatial_overlap(EF_S16(object + OBJECT_ID), member + OBJECT_POSITION,
-				                                 (double)TYPE_SENSOR_RANGE(EF_U8(FLIGHT(i) + FLIGHT_CLASS)) * KM) == 0u &&
+				                                 (double)TYPE_SENSOR_RANGE(EF_FLIGHT_GROUP(i)->aircraft) * KM) == 0u &&
 				    (int32_t)EF_U16(member + OBJECT_TARGET) != (int32_t)EF_S16(object + OBJECT_ID))
 					continue;
 				distance = indexed_object_distance(EF_S16(object + OBJECT_ID),
-				                                   EF_S16(FLIGHT(i) + FLIGHT_MEMBERS + (uint32_t)((int32_t)k * 2)));
+				                                   EF_FLIGHT_GROUP(i)->units[k]);
 				if (distance < best) {
 					EF_U16(object + OBJECT_TARGET) = (uint16_t)id;
 					best = distance;

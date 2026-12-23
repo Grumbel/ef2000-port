@@ -9,30 +9,12 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define GROUP_STRIDE 0xcau
 #define NO_GROUP 0xff
-#define GROUP_PLACED 0x20u
-#define GROUP_KIND 0x1au
-#define GROUP_MEMBERS 0x50u /* 7 x int16 object ids, leader first */
-#define GROUP_FORMATION 0x5eu
-#define GROUP_SLOT_TABLE 0x5fu
-#define GROUP_POSITION 0x61u /* x, y, z doubles */
-#define GROUP_SPEED 0x79u
-#define GROUP_HEADING 0x81u
-#define GROUP_ROUTE 0x8au
-#define GROUP_WAYPOINT 0x8eu
-#define GROUP_BASE_HEIGHT 0x91u
-#define GROUP_TOP_HEIGHT 0x99u
 #define WAYPOINT_SIZE 25u
 #define GROUP_MEMBER_COUNT 7
 #define WAYPOINT_SCALE 0x0018260du
 #define GROUND_CLEARANCE 0x00182615u
 #define OBJECT_ALTITUDE 0x177u
-
-static ef_addr32 group_record(int16_t group)
-{
-    return g_group_table + (int32_t)group * GROUP_STRIDE;
-}
 
 /* 0x0002e184, 783 bytes. Place the up to seven members of GROUP (0xff:
  * none): mark the group placed, point it at its current waypoint (except
@@ -48,7 +30,7 @@ void place_group_members_2e184(int16_t group)
     double position[3];
     double height_span;
     double ground;
-    ef_addr32 record;
+    ef_flight_group *record;
     ef_addr32 route;
     ef_addr32 object;
     int16_t slot;
@@ -57,59 +39,59 @@ void place_group_members_2e184(int16_t group)
 
     if ((int32_t)group == NO_GROUP)
         return;
-    record = group_record(group);
-    route = EF_U32(record + GROUP_ROUTE) + (uint32_t)EF_U8(record + GROUP_WAYPOINT) * WAYPOINT_SIZE;
+    record = EF_FLIGHT_GROUP(group);
+    route = record->waypoints + (uint32_t)record->waypoint * WAYPOINT_SIZE;
     waypoint[0] = (double)EF_S32(route) * EF_F64(WAYPOINT_SCALE);
     waypoint[1] = (double)EF_S32(route + 4u) * EF_F64(WAYPOINT_SCALE);
-    EF_U8(record + GROUP_PLACED) = 1u;
-    kind = EF_U8(record + GROUP_KIND);
+    record->active = 1u;
+    kind = record->mode;
     ((uint32_t *)&waypoint[2])[0] = 0u;
     ((uint32_t *)&waypoint[2])[1] = 0u;
-    height_span = EF_F64(record + GROUP_TOP_HEIGHT) - EF_F64(record + GROUP_BASE_HEIGHT);
-    if (kind != 0u && kind != 3u && (kind < 10u || kind > 12u))
-        EF_F64(group_record(group) + GROUP_HEADING) =
-            atan2_b4620(waypoint[1] - EF_F64(group_record(group) + GROUP_POSITION + 8u),
-                        waypoint[0] - EF_F64(group_record(group) + GROUP_POSITION));
+    height_span = record->fuel - record->last_fuel;
+    if (kind != EF_MODE_NONE && kind != EF_MODE_INTERCEPT && (kind < EF_MODE_WAIT_FOR_RUNWAY || kind > EF_MODE_IN_HANGAR))
+        EF_FLIGHT_GROUP(group)->heading =
+            atan2_b4620(waypoint[1] - EF_FLIGHT_GROUP(group)->position[1],
+                        waypoint[0] - EF_FLIGHT_GROUP(group)->position[0]);
     if (g_flight_world_active != 0u) {
-        ground = lookup_scaled_cell_7b040(group_record(group) + GROUP_POSITION) +
+        ground = lookup_scaled_cell_7b040(ef_guest_address(EF_FLIGHT_GROUP(group)->position)) +
                  EF_F64(GROUND_CLEARANCE);
-        if (EF_F64(group_record(group) + GROUP_POSITION + 16u) > ground)
-            EF_F64(group_record(group) + GROUP_POSITION + 16u) = ground;
+        if (EF_FLIGHT_GROUP(group)->position[2] > ground)
+            EF_FLIGHT_GROUP(group)->position[2] = ground;
     }
     for (slot = 0; slot < GROUP_MEMBER_COUNT; slot++) {
-        record = group_record(group);
+        record = EF_FLIGHT_GROUP(group);
         if (slot == 0) {
-            position[0] = EF_F64(record + GROUP_POSITION);
-            position[1] = EF_F64(record + GROUP_POSITION + 8u);
-            position[2] = EF_F64(record + GROUP_POSITION + 16u);
+            position[0] = record->position[0];
+            position[1] = record->position[1];
+            position[2] = record->position[2];
         } else {
             offset_in_unit_frame_6e0b0(ef_guest_address(position),
-                                       EF_S16(record + GROUP_MEMBERS + (uint32_t)slot * 2u),
-                                       EF_S16(record + GROUP_MEMBERS),
-                                       EF_U8(record + GROUP_FORMATION), (uint8_t)slot);
+                                       record->units[slot],
+                                       record->units[0],
+                                       record->formation, (uint8_t)slot);
         }
-        record = group_record(group);
+        record = EF_FLIGHT_GROUP(group);
         object = lookup_filtered_indexed_object(
-            EF_S16(record + GROUP_MEMBERS + (uint32_t)slot * 2u));
+            record->units[slot]);
         if (object == 0u)
             continue;
-        kind = EF_U8(record + GROUP_KIND);
+        kind = record->mode;
         switch (kind) {
-        case 7:
-        case 10:
-            place_unit_in_formation_7ee8(EF_S16(record + GROUP_MEMBERS + (uint32_t)slot * 2u),
-                                         EF_U8(record + GROUP_SLOT_TABLE));
+        case EF_MODE_TAKE_OFF:
+        case EF_MODE_WAIT_FOR_RUNWAY:
+            place_unit_in_formation_7ee8(record->units[slot],
+                                         record->base);
             continue;
-        case 11:
-        case 12:
-            place_unit_at_slot_7e44(EF_S16(record + GROUP_MEMBERS + (uint32_t)slot * 2u),
-                                    EF_U8(record + GROUP_SLOT_TABLE));
+        case EF_MODE_TAXI:
+        case EF_MODE_IN_HANGAR:
+            place_unit_at_slot_7e44(record->units[slot],
+                                    record->base);
             continue;
-        case 8:
-        case 17:
+        case EF_MODE_WAIT_TO_LAND:
+        case EF_MODE_EVADE:
             mode = 1u;
             break;
-        case 14:
+        case EF_MODE_REFUEL:
             mode = 15u;
             break;
         default:
@@ -119,12 +101,12 @@ void place_group_members_2e184(int16_t group)
         {
             double altitude = EF_F64(object + OBJECT_ALTITUDE) + height_span;
 
-            record = group_record(group);
-            guest_fn_6d38c_w((int32_t)EF_S16(record + GROUP_MEMBERS + (uint32_t)slot * 2u),
+            record = EF_FLIGHT_GROUP(group);
+            guest_fn_6d38c_w((int32_t)record->units[slot],
                              ef_guest_address(position),
-                             EF_U32(record + GROUP_HEADING), EF_U32(record + GROUP_HEADING + 4u),
+                             EF_DOUBLE_WORDS(record->heading),
                              0u, 0u, 0u, 0u,
-                             EF_U32(record + GROUP_SPEED), EF_U32(record + GROUP_SPEED + 4u),
+                             EF_DOUBLE_WORDS(record->speed),
                              ((uint32_t *)&altitude)[0], ((uint32_t *)&altitude)[1], mode);
         }
     }

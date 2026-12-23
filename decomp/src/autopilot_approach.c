@@ -8,7 +8,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define CURRENT_UNIT_INDEX ((int16_t)EF_S16(0x001f71c8u))
-#define GRID_RECORD_SIZE 0xca
 
 /* Current object fields. */
 #define OBJ_FLAGS 0x24
@@ -21,8 +20,6 @@
 #define OBJ_PHASE 0x16e
 #define OBJ_TOUCHDOWN 0x18d
 #define OBJ_ENTRY_POINT 0x20b
-
-#define CELL_ENTRY_INDEX 0x5f
 
 #define TARGET_Z 0x1868b9u        /* -60.0 */
 #define CLIMB_GAIN 0x1868c1u      /* 0.15 */
@@ -41,8 +38,7 @@
 void update_approach_710a4(void)
 {
 	ef_addr32 self = g_current_object;
-	uint8_t entry = EF_U8(g_group_table + (uint32_t)(EF_S32(self + OBJ_CELL) >> 16) * GRID_RECORD_SIZE +
-	                      CELL_ENTRY_INDEX);
+	uint8_t entry = EF_FLIGHT_GROUP(EF_S32(self + OBJ_CELL) >> 16)->base;
 	double point[3];
 	double heading;
 

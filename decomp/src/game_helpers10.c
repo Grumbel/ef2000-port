@@ -18,13 +18,15 @@ void load_resource_1f0c8(void)
 /* 0x2d894, 54 bytes. Store two words in the owner record and refresh it. */
 void set_owner_pair_2d894(int16_t owner, uint32_t stack_first, uint32_t stack_second)
 {
-    ef_addr32 record;
+    ef_flight_group *record;
+    union { double value; uint32_t word[2]; } heading;
 
     if ((int32_t)owner == 0xff)
         return;
-    record = g_group_table + (uint32_t)((int32_t)owner * 0xca);
-    EF_U32(record + 0xc1u) = stack_first;
-    EF_U32(record + 0xc5u) = stack_second;
+    record = EF_FLIGHT_GROUP(owner);
+    heading.word[0] = stack_first;
+    heading.word[1] = stack_second;
+    record->attack_heading = heading.value;
     refresh_grid_category((int32_t)owner);
 }
 

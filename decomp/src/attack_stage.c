@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-
 /* Object record fields. */
 #define OBJECT_FLAGS 0x24u
 #define OBJECT_GRID_CELL 0x28u
@@ -24,7 +23,7 @@
 
 static uint16_t grid_key(ef_addr32 object)
 {
-    return EF_U16(g_group_table + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + 0x15u);
+    return (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GRID_CELL))->side;
 }
 
 static void dispatch_event(uint32_t kind)

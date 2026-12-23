@@ -5,12 +5,6 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_flight_group *grid_row(int16_t cell)
-{
-    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
-                                  + (int32_t)cell * 0xca);
-}
-
 static ef_external_grid_node *external_node(int16_t index)
 {
     return (ef_external_grid_node *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites)
@@ -21,23 +15,23 @@ static ef_external_grid_node *external_node(int16_t index)
  * The original uses literal 0xff as the absent-link sentinel, not -1. */
 void detach_grid_link_on_mode_change(int16_t cell, uint8_t next_mode)
 {
-    ef_flight_group *row = grid_row(cell);
-    if (row->current_mode == 3) {
-        if (row->link_state == 0) {
-            int16_t next_cell = row->forward_link;
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    if (row->mode == EF_MODE_INTERCEPT) {
+        if (row->intercept_kind == EF_TARGET_FLIGHT) {
+            int16_t next_cell = row->intercept_target;
             if (next_cell != 0xff) {
-                ef_flight_group *other = grid_row(next_cell);
-                if (other->reverse_link == cell && next_mode != 3) {
-                    other->reverse_link = 0xff;
-                    row->forward_link = 0xff;
-                    row->link_state = 0xff;
+                ef_flight_group *other = EF_FLIGHT_GROUP(next_cell);
+                if (other->intercepted_by == cell && next_mode != 3) {
+                    other->intercepted_by = 0xff;
+                    row->intercept_target = 0xff;
+                    row->intercept_kind = EF_TARGET_NONE;
                 }
             }
         }
-    } else if (row->current_mode == 6) {
-        if ((row->detail_mode == 6 || row->detail_mode == 7) &&
+    } else if (row->mode == EF_MODE_ATTACK_SITE) {
+        if ((row->mission == EF_FLIGHT_MISSION_CLOSE_SUPPORT || row->mission == EF_FLIGHT_MISSION_BATTLEFIELD) &&
             cell != g_active_group) {
-            grid_row(cell)->link_pending_marker = 0xff;
+            EF_FLIGHT_GROUP(cell)->target_kind = EF_TARGET_NONE;
         }
     }
 }
@@ -46,14 +40,14 @@ void detach_grid_link_on_mode_change(int16_t cell, uint8_t next_mode)
  * The external record stores only the low byte of the source cell index. */
 void link_external_grid_cell(int16_t cell, int16_t node)
 {
-    ef_flight_group *row = grid_row(cell);
-    row->link_state = 1;
-    row->forward_link = node;
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    row->intercept_kind = EF_TARGET_SITE;
+    row->intercept_target = node;
     if (g_network_game == 0 ||
         external_node(node)->marker == g_local_player) {
         external_node(node)->back_reference = (uint8_t)cell;
     }
-    set_grid_link_state(cell, 3);
+    set_grid_link_state(cell, EF_MODE_INTERCEPT);
     refresh_external_grid_position(cell);
 }
 
@@ -61,11 +55,11 @@ void link_external_grid_cell(int16_t cell, int16_t node)
  * into this row's inherited position. Caller checks: 0x72fd/0x2b5b5. */
 void copy_grid_link_position(int16_t cell)
 {
-    ef_flight_group *row = grid_row(cell);
-    ef_flight_group *source = grid_row(row->forward_link);
-    row->inherited_position_a = source->position_a;
-    row->inherited_position_b = source->position_b;
-    row->inherited_position_c = source->position_c;
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    ef_flight_group *source = EF_FLIGHT_GROUP(row->intercept_target);
+    row->intercept_position[0] = source->position[0];
+    row->intercept_position[1] = source->position[1];
+    row->intercept_position[2] = source->position[2];
 }
 
 /* 0x0002b690  size 0x76  drafted. 0x2b5c0 and 0x46454 call it.
@@ -73,12 +67,12 @@ void copy_grid_link_position(int16_t cell)
  * respectively as scaled 64-bit doubles in the world-grid row. */
 void refresh_external_grid_position(int16_t cell)
 {
-    ef_flight_group *row = grid_row(cell);
-    ef_external_grid_node *source = external_node(row->forward_link);
-    row->inherited_position_a = (double)((long double)source->component_c *
+    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    ef_external_grid_node *source = external_node(row->intercept_target);
+    row->intercept_position[0] = (double)((long double)source->component_c *
                                           (long double)g_external_grid_scale);
-    row->inherited_position_b = (double)((long double)source->component_a *
+    row->intercept_position[1] = (double)((long double)source->component_a *
                                           (long double)g_external_grid_scale);
-    row->inherited_position_c = (double)((long double)source->component_b *
+    row->intercept_position[2] = (double)((long double)source->component_b *
                                           (long double)g_external_grid_scale);
 }

@@ -8,10 +8,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define FLIGHT_SIZE 0xcau
-#define FLIGHT_ACTIVE 0x20u /* byte */
-#define FLIGHT_COUNT 0x4fu  /* byte, members in the slots */
-#define FLIGHT_SLOTS 0x50u  /* words, unit index or 0xff */
 #define NO_UNIT 0xffu
 
 /* The mission end sequence. */
@@ -52,7 +48,6 @@
 #define WEAPON_GUN 0x0cu
 #define ALERT_FRAMES 10u
 #define FIRE_ALERT 0x13u
-
 
 static int is_local_or_neutral(ef_addr32 unit)
 {
@@ -121,18 +116,16 @@ static void end_player_mission(void)
 /* A dying unit whose timer ran out becomes dead and leaves its flight. */
 static void finish_dying(int16_t index, ef_addr32 unit)
 {
-	ef_addr32 slot;
-	int16_t flight;
+	int16_t *slot;
 
 	retire_entries_46128(unit);
 	EF_U8(unit + UNIT_FLAGS) = (uint8_t)((EF_U8(unit + UNIT_FLAGS) | FLAG_DEAD) & ~FLAG_DYING);
 	transition_indexed_object_state(index, 0u);
 	if (is_local_or_neutral(unit) || g_network_game == 0u) {
-		flight = EF_S16(unit + UNIT_FLIGHT);
-		slot = g_group_table + (uint32_t)(flight * (int32_t)FLIGHT_SIZE) + (uint32_t)EF_U8(unit + UNIT_SLOT) * 2u;
-		if ((int32_t)EF_U16(slot + FLIGHT_SLOTS) == (int32_t)index) {
-			EF_U16(slot + FLIGHT_SLOTS) = NO_UNIT;
-			EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_COUNT)--;
+		slot = &EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->units[EF_U8(unit + UNIT_SLOT)];
+		if (index >= 0 && *slot == index) {
+			*slot = NO_UNIT;
+			EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->count--;
 			compact_slot_list_2b708((uint32_t)(int32_t)EF_S16(unit + UNIT_FLIGHT));
 			if (g_network_game != 0u)
 				send_two_word_packet_4f((uint16_t)EF_S16(unit + UNIT_FLIGHT), EF_U16(unit + UNIT_ID));
@@ -183,7 +176,7 @@ void update_unit_frame_8d59c(int16_t index)
 
 	if ((EF_U8(unit + UNIT_FLAGS) & FLAG_DEAD) != 0u)
 		return;
-	if (EF_U8(g_group_table + (uint32_t)(EF_S16(unit + UNIT_FLIGHT) * (int32_t)FLIGHT_SIZE) + FLIGHT_ACTIVE) == 0u)
+	if (EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->active == 0u)
 		return;
 	weapon = EF_U8(unit + UNIT_WEAPON);
 	if (weapon != 0u && weapon != WEAPON_GUN && index != g_watched_unit &&

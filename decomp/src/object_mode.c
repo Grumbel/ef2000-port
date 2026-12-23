@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-
 /* Object record fields. */
 #define OBJECT_ROLE 0x2au      /* byte, 0 or 2 may engage */
 #define OBJECT_GRID_CELL 0x28u /* int16 at the high half of +0x26 */
@@ -31,7 +30,7 @@ static int x87_equals(double value, double constant)
 
 static uint8_t grid_byte(ef_addr32 object, uint32_t field)
 {
-    return EF_U8(g_group_table + 0xcau * (uint32_t)(int32_t)EF_S16(object + OBJECT_GRID_CELL) + field);
+    return EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GRID_CELL))->name[field - 1];
 }
 
 static void dispatch_event(uint32_t kind)

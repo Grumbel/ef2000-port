@@ -7,22 +7,6 @@
 
 #include <math.h>
 
-static uint8_t *row_bytes(int16_t cell)
-{
-    return (uint8_t *)ef_guest_memory_ptr(g_group_table) + (int32_t)cell * 0xca;
-}
-
-/* A row's attached-object count is the byte at +0x4f; each signed index
- * starts at +0x50, two bytes per entry. The first index is also the high
- * half of the 32-bit field at +0x4e used by other original routines. */
-static int16_t attached_index(const uint8_t *row, uint16_t entry)
-{
-    uint32_t offset = 0x50U + (uint32_t)entry * 2U;
-    uint16_t bits = (uint16_t)row[offset] |
-                    (uint16_t)((uint16_t)row[offset + 1U] << 8);
-    return (int16_t)bits;
-}
-
 /* 0x0002beb0  size 0x55  drafted. Never short-circuit the seven lookup
  * attempts: each visit increments the original diagnostic lookup counter. */
 uint8_t grid_has_active_link(int16_t cell)
@@ -30,8 +14,7 @@ uint8_t grid_has_active_link(int16_t cell)
     uint16_t entry;
     uint8_t found = 0;
     for (entry = 0; entry < 7; ++entry) {
-        const uint8_t *row = row_bytes(cell);
-        int16_t index = attached_index(row, entry);
+        int16_t index = EF_FLIGHT_GROUP(cell)->units[entry];
         ef_addr32 ptr = lookup_filtered_indexed_object(index);
         if (ptr != 0) {
             const uint8_t *object = (const uint8_t *)ef_guest_memory_ptr(ptr);
@@ -50,13 +33,12 @@ uint8_t grid_has_object_mode(int16_t cell, uint8_t mode)
     uint16_t entry = 0;
     uint8_t found = 0;
     for (;;) {
-        const uint8_t *row = row_bytes(cell);
-        uint8_t count = row[0x4f];
-        if (entry >= count) {
+        const ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+        if (entry >= row->count) {
             break;
         }
         {
-            int16_t index = attached_index(row, entry);
+            int16_t index = row->units[entry];
             ef_addr32 ptr = lookup_filtered_indexed_object(index);
             if (ptr != 0) {
                 const uint8_t *object = (const uint8_t *)ef_guest_memory_ptr(ptr);
@@ -136,22 +118,21 @@ void select_scene_child_target_270d0(int16_t scene_index, uint8_t child_index)
 
     child->target_index = 0xff;
     for (cell_index = 0; cell_index < g_unit_count; ++cell_index) {
-        const uint8_t *row = row_bytes(cell_index);
-        const ef_flight_group *cell = (const ef_flight_group *)row;
+        const ef_flight_group *cell = EF_FLIGHT_GROUP(cell_index);
         const ef_external_grid_node *group;
         uint16_t slot;
 
-        if (cell->reset_state != 1 ||
-            fabs(cell->position_a - x) > extent ||
-            fabs(cell->position_b - y) > extent)
+        if (cell->active != 1 ||
+            fabs(cell->position[0] - x) > extent ||
+            fabs(cell->position[1] - y) > extent)
             continue;
         group = ef_guest_memory_ptr(g_ground_sites +
             (node->owner_packed >> 16) * (int32_t)sizeof(ef_external_grid_node));
-        if (grid_event_matches((uint8_t)(cell->locator_packed >> 16), group->event_mode) == 0)
+        if (grid_event_matches((uint8_t)cell->side, group->event_mode) == 0)
             continue;
 
         for (slot = 0; slot < 6; ++slot) {
-            int16_t index = attached_index(row, slot);
+            int16_t index = cell->units[slot];
             ef_addr32 unit_address = lookup_filtered_indexed_object(index);
             const ef_motion_object *unit;
 
@@ -165,7 +146,7 @@ void select_scene_child_target_270d0(int16_t scene_index, uint8_t child_index)
                 scene_child_trace_blocked(node, unit) != 0)
                 continue;
 
-            index = attached_index(row, slot);
+            index = cell->units[slot];
             child = scene_target_child(node, child_index);
             child->target_index = index;
             dispatch_unit_event_46254(0x089au, index, 0x82u, (uint32_t)(int32_t)scene_index, 0u, 0u);

@@ -11,7 +11,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define TICK_SECONDS         EF_F64(0x00186a99u)  /* 0.02 */
-#define UNIT_TYPE_SIZE       0xcau
 
 #define PLAYER_VECTORS      0x001f7170u
 #define PLAYER_VALUE_84C4      EF_F64(0x001284c4u)
@@ -41,11 +40,6 @@
 #define UNIT_ON_GROUND        0x18du
 #define UNIT_TAKEOFF         0x20au
 
-#define TYPE_KIND            0x1au
-#define TYPE_TARGET_SLOT     0xb9u   /* int16 */
-#define TYPE_HAS_TARGET      0xbbu
-#define TYPE_TARGET_KIND     0x1bu
-
 #define SOUND_GEAR           0x5e
 #define SOUND_AIRBRAKE           0x5d
 #define SOUND_LOW            0x5b
@@ -74,7 +68,7 @@ static void set_flag(ef_addr32 at, uint8_t bit, int on)
 
 static uint8_t type_kind(int16_t type)
 {
-	return EF_U8(g_group_table + (uint32_t)((int32_t)type * (int32_t)UNIT_TYPE_SIZE) + TYPE_KIND);
+	return EF_FLIGHT_GROUP(type)->mode;
 }
 
 /* On the ground: move between the stopped (10), rolling (11) and take-off (7)
@@ -121,15 +115,15 @@ static void update_ground_state(ef_addr32 pu)
 /* Is the unit's type target out of reach (or missing)? */
 static int target_lost(ef_addr32 pu)
 {
-	ef_addr32 type = g_group_table + (uint32_t)((int32_t)EF_S16(pu + UNIT_TYPE) * (int32_t)UNIT_TYPE_SIZE);
+	ef_flight_group *type = EF_FLIGHT_GROUP(EF_S16(pu + UNIT_TYPE));
 	int16_t target;
 
-	if (EF_U8(type + TYPE_HAS_TARGET) != 1u)
+	if (type->target_kind != EF_TARGET_SITE)
 		return 1;
-	target = EF_S16(type + TYPE_TARGET_SLOT);
+	target = type->target;
 	if (target == 0xff)
 		return 1;
-	if (EF_U8(type + TYPE_TARGET_KIND) != 0x0bu)
+	if (type->mission != EF_FLIGHT_MISSION_WILD_WEASEL)
 		return 0;
 	return scaled_pair_distance_37bc8(pu + UNIT_TARGET_POS, target) > 30000.0;
 }

@@ -247,9 +247,9 @@ static void position_bin_view(void)
 		ef_addr32 object = lookup_filtered_indexed_object(unit);
 
 		if (object != 0u) {
-			int32_t cell = (int32_t)subject_field_id(object, 0x26u) * 0xca;
+			const ef_flight_group *flight = EF_FLIGHT_GROUP(subject_field_id(object, 0x26u));
 
-			if (EF_U8(g_group_table + (uint32_t)cell + 0x20u) == 0u ||
+			if (flight->active == 0u ||
 			    (EF_U8(object + 0x24u) & 0x08u) != 0u)
 				update_position_bin();
 		}
@@ -272,9 +272,9 @@ static void position_bin_navigation_view(void)
 		ef_addr32 object = lookup_filtered_indexed_object(unit);
 
 		if (object != 0u) {
-			int32_t cell = (int32_t)subject_field_id(object, 0x26u) * 0xca;
+			const ef_flight_group *flight = EF_FLIGHT_GROUP(subject_field_id(object, 0x26u));
 
-			navigate = EF_U8(g_group_table + (uint32_t)cell + 0x20u) != 0u &&
+			navigate = flight->active != 0u &&
 			           (EF_U8(object + 0x24u) & 0x08u) == 0u &&
 			           EF_U16(object + 0x146u) != NO_UNIT;
 		}

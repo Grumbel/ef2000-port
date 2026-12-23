@@ -37,7 +37,7 @@ static void mission_build_side_cells(void)
 	g_match_group_count = (uint16_t)((EF_S16(g_group_routes + 3u) != 0xff) + 1);
 	for (side = 0; side < g_match_group_count; ++side) {
 		EF_U16(SIDE_CELL_COUNT + (uint32_t)side * 2u) =
-			EF_U8(g_group_table + (uint32_t)side * 0xcau + 0x4eu);
+			EF_FLIGHT_GROUP(side)->start_count;
 		EF_U16(SIDE_ID + (uint32_t)side * 2u) = (uint16_t)side;
 		for (cell = 0; cell < EF_S16(SIDE_CELL_COUNT + (uint32_t)side * 2u); ++cell)
 			EF_U16(SIDE_CELLS + (uint32_t)side * 16u + (uint32_t)cell * 2u) =
@@ -301,7 +301,7 @@ void setup_mission_world_49228(void)
 		reset_unit_teams_54410();
 	}
 	value = waypoint_height_84f60((int16_t)g_player_unit,
-		EF_U8(g_group_table + (int32_t)g_watched_group * 0xca + 0x8eu));
+		EF_FLIGHT_GROUP(g_watched_group)->waypoint);
 	g_autopilot_waypoint_height = value == 0.0 ? -304.8 : value;
 	reset_working_state_e76c8();
 }

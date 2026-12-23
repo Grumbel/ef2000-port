@@ -36,19 +36,17 @@ void reset_input_state_a29f8(void)
 void reset_page_record_2ce18(uint32_t page)
 {
     int16_t p = (int16_t)page;
-    uint32_t rec;
+    ef_flight_group *rec;
     int16_t i;
     if ((int32_t)p == 0xff)
         return;
     for (i = 0; i < 6; i++) {
-        uint32_t base = g_group_table + (uint32_t)((int32_t)p * 0xca) + (uint32_t)i * 2u;
-        if (EF_U16(base + 0x50u) != 0xffu)
-            reset_object_limit((int16_t)EF_S16(base + 0x50u));
+        if ((uint16_t)EF_FLIGHT_GROUP(p)->units[i] != 0xffu)
+            reset_object_limit(EF_FLIGHT_GROUP(p)->units[i]);
     }
     recompute_grid_limit(p);
-    rec = g_group_table + (uint32_t)((int32_t)p * 0xca);
-    EF_U32(rec + 0x91u) = EF_U32(rec + 0x99u);
-    EF_U32(rec + 0x95u) = EF_U32(rec + 0x9du);
+    rec = EF_FLIGHT_GROUP(p);
+    rec->last_fuel = rec->fuel;
 }
 
 /* 0x103d80, 138 bytes. One-time setup of the runtime's locked ranges: register the code range 0x103d80..0x1046c4 and the six data ranges below, then mark it done at 0x17d2d4. */

@@ -10,15 +10,6 @@
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define F32(a) (*(float *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define FLIGHT(index) (EF_U32(0x0019bb58u) + (uint32_t)(index) * 0xcau)
-#define FLIGHT_CLASS 0x19u  /* byte, aircraft class */
-#define FLIGHT_STATE 0x1au  /* byte, 0 when inactive */
-#define FLIGHT_TYPE 0x1bu   /* byte */
-#define FLIGHT_COUNT 0x4fu  /* byte, aircraft in the flight */
-#define FLIGHT_Y 0x61u      /* doubles */
-#define FLIGHT_X 0x69u
-#define FLIGHT_ALTITUDE 0x71u
-
 #define TYPE_NONE 0u
 #define TYPE_FIGHTER 9u
 #define TYPE_INTERCEPTOR 0xdu
@@ -69,7 +60,7 @@ static int fire(uint32_t kind, uint16_t id, uint16_t response, uint8_t *weapon)
 	kill = (uint16_t)roll_code_chance_bbf1c(*weapon) != 0u;
 	count_down_slots_16d60(object, (uint8_t)kind,
 	                       kind == KIND_MISSILE ? (int16_t)(response * MISSILE_SHOTS) : (int16_t)response);
-	type = EF_U8(FLIGHT(EF_S16(object + OBJECT_FLIGHT)) + FLIGHT_TYPE);
+	type = EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->mission;
 	if (type != TYPE_FIGHTER && type != TYPE_NONE && type != TYPE_INTERCEPTOR)
 		return kill;
 	page = object + (uint32_t)((EF_S32(object + OBJECT_PAGE) >> 24) * 3);
@@ -92,9 +83,9 @@ static void kill(uint32_t victim, uint16_t id, uint8_t weapon)
 	int32_t z;
 	int16_t lost;
 
-	x = game_units(F64(FLIGHT(victim) + FLIGHT_X));
-	(void)game_units(F64(FLIGHT(victim) + FLIGHT_ALTITUDE));
-	z = game_units(F64(FLIGHT(victim) + FLIGHT_Y));
+	x = game_units(EF_FLIGHT_GROUP(victim)->position[1]);
+	(void)game_units(EF_FLIGHT_GROUP(victim)->position[2]);
+	z = game_units(EF_FLIGHT_GROUP(victim)->position[0]);
 	lost = (int16_t)release_pending_item_172b4(victim);
 	pack_runtime_position((int16_t)id, x, z, weapon);
 	record_combat_result_10750(lost, KILL_OUTCOME, KILL_DAMAGE);
@@ -120,13 +111,13 @@ void resolve_flight_duel_16e60(uint32_t a, uint32_t b)
 
 	kill_b = 0;
 	kill_a = 0;
-	if (EF_U8(FLIGHT(a) + FLIGHT_STATE) == 0u)
-		EF_U8(FLIGHT(a) + FLIGHT_COUNT) = 0;
-	if (EF_U8(FLIGHT(b) + FLIGHT_STATE) == 0u)
-		EF_U8(FLIGHT(b) + FLIGHT_COUNT) = 0;
-	if (EF_U8(FLIGHT(a) + FLIGHT_COUNT) == 0u || EF_U8(FLIGHT(b) + FLIGHT_COUNT) == 0u)
+	if (EF_FLIGHT_GROUP(a)->mode == EF_MODE_NONE)
+		EF_FLIGHT_GROUP(a)->count = 0;
+	if (EF_FLIGHT_GROUP(b)->mode == EF_MODE_NONE)
+		EF_FLIGHT_GROUP(b)->count = 0;
+	if (EF_FLIGHT_GROUP(a)->count == 0u || EF_FLIGHT_GROUP(b)->count == 0u)
 		return;
-	response = (uint16_t)pick_response_bc0dc(EF_U8(FLIGHT(a) + FLIGHT_CLASS), EF_U8(FLIGHT(b) + FLIGHT_CLASS));
+	response = (uint16_t)pick_response_bc0dc(EF_FLIGHT_GROUP(a)->aircraft, EF_FLIGHT_GROUP(b)->aircraft);
 	if (response == 0u)
 		return;
 

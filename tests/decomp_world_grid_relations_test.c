@@ -45,8 +45,9 @@ static uint8_t external_near[8];
 
 void *ef_guest_memory_ptr(ef_addr32 address)
 {
+    if (address >= GRID_ADDRESS && address < GRID_ADDRESS + sizeof(grid))
+        return (uint8_t *)grid + (address - GRID_ADDRESS);
     switch (address) {
-    case GRID_ADDRESS: return grid;
     case ADJACENCY_ADDRESS: return adjacency;
     case OBJECT_A_ADDRESS: return objects[0];
     case OBJECT_B_ADDRESS: return objects[1];
@@ -139,37 +140,37 @@ static void test_pool(void)
 static void test_neighbor_and_distance(void)
 {
     reset_fixture();
-    grid[1].adjacency_group = 2;
-    grid[0].adjacency_group = 2;
+    grid[1].mission_group = 2;
+    grid[0].mission_group = 2;
     adjacency[2].neighbors[0] = 1; /* Ignore self. */
     adjacency[2].neighbors[1] = 3;
     adjacency[2].neighbors[2] = 4;
-    grid[3].detail_mode = 2;
-    grid[4].detail_mode = 1;
-    grid[4].current_mode = 2;
+    grid[3].mission = 2;
+    grid[4].mission = 1;
+    grid[4].mode = 2;
     assert(find_grid_neighbor_with_detail(1) == 4);
     g_active_group = 0;
-    grid[1].position_a = 3.0;
-    grid[1].position_b = 4.0;
-    grid[4].position_a = 0.0;
-    grid[4].position_b = 0.0;
+    grid[1].position[0] = 3.0;
+    grid[1].position[1] = 4.0;
+    grid[4].position[0] = 0.0;
+    grid[4].position[1] = 0.0;
     assert(grid_cell_distance(1, 4) == 5.0);
     assert(grid_neighbor_distance(1) == 5.0);
-    grid[4].current_mode = 0;
+    grid[4].mode = 0;
     assert(grid_neighbor_distance(1) == 0.0);
-    grid[4].current_mode = 2;
-    grid[0].adjacency_group = 1;
+    grid[4].mode = 2;
+    grid[0].mission_group = 1;
     assert(grid_neighbor_distance(1) == 0.0);
-    grid[0].adjacency_group = 2;
+    grid[0].mission_group = 2;
     g_active_group = 0xff;
     assert(grid_neighbor_distance(1) == 0.0);
     g_active_group = 0;
     adjacency[2].neighbors[2] = 0xff;
     assert(find_grid_neighbor_with_detail(1) == 0xff);
     assert(grid_neighbor_distance(1) == 0.0);
-    grid[1].position_a = 13.0;
+    grid[1].position[0] = 13.0;
     assert(grid_cell_distance(1, 4) == sqrt(185.0));
-    grid[1].position_a = NAN;
+    grid[1].position[0] = NAN;
     assert(isnan(grid_cell_distance(1, 4)));
 }
 
@@ -180,12 +181,12 @@ static void test_cross_object_relation(void)
     write_word(objects[0], 0x146, 2); /* 0x144 high word */
     write_word(objects[0], 0x28, 3);  /* 0x26 high word */
     write_word(objects[1], 0x28, 4);
-    grid[3].locator_packed = 7 << 16;
-    grid[4].locator_packed = 8 << 16;
+    grid[3].side = 7;
+    grid[4].side = 8;
     assert(grid_has_cross_object_relation(1) == 1);
     assert(lookup_calls == 2);
     lookup_calls = 0;
-    grid[4].locator_packed = grid[3].locator_packed;
+    grid[4].side = grid[3].side;
     assert(grid_has_cross_object_relation(1) == 0);
     assert(lookup_calls == 8);
     lookup_calls = 0;
@@ -214,30 +215,30 @@ static void test_category_selection(void)
     set_feature(2, 6, 1);
     set_feature(3, 7, 1);
     refresh_grid_category(1);
-    assert(grid[1].category_code == 6 && lookup_calls == 1);
+    assert(grid[1].attack_weapon == 6 && lookup_calls == 1);
 
     lookup_calls = 0;
     set_feature(2, 6, 0);
     refresh_grid_category(1);
-    assert(grid[1].category_code == 7 && lookup_calls == 1);
+    assert(grid[1].attack_weapon == 7 && lookup_calls == 1);
 
     lookup_calls = 0;
     g_grid_category_types[7].allowed_kind = 1;
     refresh_grid_category(1);
-    assert(grid[1].category_code == 12 && lookup_calls == 1);
+    assert(grid[1].attack_weapon == 12 && lookup_calls == 1);
 
     lookup_calls = 0;
     g_watched_unit = 1;
     set_attached(1, 1, 3); /* Switch to +0x52 if unsigned +0x50 equals 1. */
     refresh_grid_category(1);
-    assert(grid[1].category_code == 12 && lookup_calls == 1);
+    assert(grid[1].attack_weapon == 12 && lookup_calls == 1);
 
     lookup_calls = 0;
     g_watched_unit = 0;
     objects_by_index[1] = 0;
-    grid[1].category_code = 0xaa;
+    grid[1].attack_weapon = 0xaa;
     refresh_grid_category(1);
-    assert(grid[1].category_code == 0xaa && lookup_calls == 1);
+    assert(grid[1].attack_weapon == 0xaa && lookup_calls == 1);
 
     /* The left-hand unsigned 16-bit index 0xffff must NOT equal a
      * sign-extended -1 in the high word of the selector. */
@@ -245,9 +246,9 @@ static void test_category_selection(void)
     set_attached(1, 0, -1);
     set_attached(1, 1, 2);
     g_watched_unit = -1;
-    grid[1].category_code = 0xaa;
+    grid[1].attack_weapon = 0xaa;
     refresh_grid_category(1);
-    assert(grid[1].category_code == 0xaa && lookup_calls == 1);
+    assert(grid[1].attack_weapon == 0xaa && lookup_calls == 1);
 
     lookup_calls = 0;
     refresh_grid_category(0xff);
@@ -259,7 +260,7 @@ static void test_visibility(void)
     reset_fixture();
     assert(grid_is_visible_from_reference(0xff) == 0);
     assert(reference_calls == 0);
-    grid[1].current_mode = 3;
+    grid[1].mode = 3;
     reference_near = 1;
     assert(grid_is_visible_from_reference(1) == 1);
     assert(reference_calls == 1 && external_calls == 0);
@@ -271,10 +272,10 @@ static void test_visibility(void)
     external_near[2] = 1;
     assert(grid_is_visible_from_reference(1) == 1);
     assert(reference_calls == 2 && external_calls == 3);
-    grid[1].current_mode = 0;
+    grid[1].mode = 0;
     assert(grid_is_visible_from_reference(1) == 0);
     assert(reference_calls == 3 && external_calls == 6);
-    grid[1].current_mode = 3;
+    grid[1].mode = 3;
     external_near[0] = external_near[2] = 0;
     assert(grid_is_visible_from_reference(1) == 0);
     assert(external_calls == 9);

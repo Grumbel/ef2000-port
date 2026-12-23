@@ -7,13 +7,9 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-
 #define VIEW_MATRIX 0x001a5bc0u     /* 3x3 fixed point, 0x7fff = 1 */
 #define VIEW_ANGLES 0x00127d3cu     /* three u16 angles */
 #define VIEWED_OBJECT 0x0019bb5cu   /* high word: object index, 0xff none */
-#define OBJECT_SIZE 0xcau
-#define GROUP_POSITION 0x61u
 #define ONE_FIXED 0x7fffu
 #define CELL 2048
 #define HALF_CELL 0x400
@@ -42,7 +38,7 @@ static void level_attitude(void)
  * the viewed group (or the first one) and clear the flight inputs. */
 void reset_cockpit_view_52f38(void)
 {
-    ef_addr32 object;
+    const ef_flight_group *flight;
     int16_t viewed;
     uint32_t i;
 
@@ -65,11 +61,9 @@ void reset_cockpit_view_52f38(void)
     g_player_eye_x = (float)g_player_y;
     reset_flight_model_e78b4();
     viewed = (int16_t)(EF_S32(VIEWED_OBJECT) >> 16);
-    object = g_group_table;
-    if (viewed != 0xff)
-        object += (int32_t)viewed * OBJECT_SIZE;
-    g_player_position[0] = EF_F64(object + GROUP_POSITION);
-    g_player_position[1] = EF_F64(object + GROUP_POSITION + 8u);
+    flight = EF_FLIGHT_GROUP(viewed != 0xff ? viewed : 0);
+    g_player_position[0] = flight->position[0];
+    g_player_position[1] = flight->position[1];
     g_player_position[2] = 0.0;
     clear_flight_switches();
     publish_view_799d4();

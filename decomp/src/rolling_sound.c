@@ -159,9 +159,7 @@ void update_view_sound_7ef14(void)
 	switch (g_view_mode) {
 	case 0x2b:
 	case 0x3c:
-		unit = view_unit_source(lookup_filtered_indexed_object(EF_S16(
-			g_group_table + (int32_t)g_active_group * 0xca
-			+ (uint32_t)g_view_member_index * 2u + 0x50u)), &sample);
+		unit = view_unit_source(lookup_filtered_indexed_object(EF_FLIGHT_GROUP(g_active_group)->units[g_view_member_index]), &sample);
 		view_set_audible_outside();
 		break;
 	case 0x3b:

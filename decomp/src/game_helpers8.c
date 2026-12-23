@@ -154,19 +154,19 @@ int32_t max_difference_50770(void)
 void release_slot_55784(ef_addr32 message)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(EF_S16(message + 3u));
-    ef_addr32 units;
-    ef_addr32 record;
+    ef_flight_group *flight;
+    uint8_t member;
     int32_t target;
 
     if (unit == 0)
         return;
-    units = g_group_table;
-    record = units + (uint32_t)((int32_t)EF_S16(message + 1u) * 0xca) + (uint32_t)EF_U8(unit + 0x2au) * 2u;
+    flight = EF_FLIGHT_GROUP(EF_S16(message + 1u));
+    member = EF_U8(unit + 0x2au);
     target = EF_S16(unit + 0x16u);
-    if ((int32_t)EF_U16(record + 0x50u) != target)
+    if (!EF_FLIGHT_MEMBER_IS(flight, member, target))
         return;
-    EF_U16(record + 0x50u) = 0xff;
-    EF_U8(units + (uint32_t)((int32_t)EF_S16(message + 1u) * 0xca) + 0x4fu) -= 1u;
+    flight->units[member] = 0xff;
+    EF_FLIGHT_GROUP(EF_S16(message + 1u))->count -= 1u;
     compact_slot_list_2b708(EF_S16(message + 1u));
 }
 

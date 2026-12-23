@@ -7,31 +7,19 @@
 
 #include <math.h>
 
-static ef_flight_group *grid_row(int16_t cell)
-{
-    return (ef_flight_group *)((uint8_t *)ef_guest_memory_ptr(g_group_table)
-                                  + (int32_t)cell * 0xca);
-}
-
-static int16_t attached_object(const uint8_t *row, uint16_t entry)
-{
-    uint16_t pos = (uint16_t)(0x50 + entry * 2);
-    return (int16_t)((uint16_t)row[pos] | ((uint16_t)row[pos + 1] << 8));
-}
-
 /* 0x0002bbd0  size 0x6c  drafted. Original caller functions 0x2bc3c,
  * 0x2bcb8 and 0x2c6dc. Eight neighbors, including the +0xff sentinel,
  * are examined in order; own-row matches are excluded. */
 int16_t find_grid_neighbor_with_detail(int16_t cell)
 {
-    const ef_flight_group *row = grid_row(cell);
+    const ef_flight_group *row = EF_FLIGHT_GROUP(cell);
     const ef_grid_adjacency *tables =
         (const ef_grid_adjacency *)ef_guest_memory_ptr(g_group_routes);
-    int16_t group = row->adjacency_group;
+    int16_t group = row->mission_group;
     uint16_t slot;
     for (slot = 0; slot < 8; ++slot) {
         int16_t other = tables[group].neighbors[slot];
-        if (other != 0xff && other != cell && grid_row(other)->detail_mode == 1) {
+        if (other != 0xff && other != cell && EF_FLIGHT_GROUP(other)->mission == EF_FLIGHT_MISSION_STRIKE) {
             return other;
         }
     }
@@ -45,10 +33,10 @@ int16_t find_grid_neighbor_with_detail(int16_t cell)
  * Host sqrt rounding is not yet validated against the original x87 ST0. */
 double grid_cell_distance(int16_t first, int16_t second)
 {
-    const ef_flight_group *a = grid_row(first);
-    const ef_flight_group *b = grid_row(second);
-    double dx = (double)((long double)a->position_a - (long double)b->position_a);
-    double dy = (double)((long double)a->position_b - (long double)b->position_b);
+    const ef_flight_group *a = EF_FLIGHT_GROUP(first);
+    const ef_flight_group *b = EF_FLIGHT_GROUP(second);
+    double dx = (double)((long double)a->position[0] - (long double)b->position[0]);
+    double dy = (double)((long double)a->position[1] - (long double)b->position[1]);
     long double sum = (long double)dx * dx + (long double)dy * dy;
     /* 0xb415c uses x87 FCOMP/JAE: an unordered (NaN) comparison takes
      * the sqrt path, not the nonpositive-result path. */
@@ -61,11 +49,11 @@ double grid_cell_distance(int16_t first, int16_t second)
 double grid_neighbor_distance(int16_t cell)
 {
     if (g_active_group != 0xff) {
-        const ef_flight_group *selected = grid_row(g_active_group);
-        const ef_flight_group *row = grid_row(cell);
-        if (selected->adjacency_group == row->adjacency_group) {
+        const ef_flight_group *selected = EF_FLIGHT_GROUP(g_active_group);
+        const ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+        if (selected->mission_group == row->mission_group) {
             int16_t neighbor = find_grid_neighbor_with_detail(cell);
-            if (neighbor != 0xff && grid_row(neighbor)->current_mode != 0) {
+            if (neighbor != 0xff && EF_FLIGHT_GROUP(neighbor)->mode != EF_MODE_NONE) {
                 return grid_cell_distance(neighbor, cell);
             }
         }
@@ -81,8 +69,7 @@ uint8_t grid_has_cross_object_relation(int16_t cell)
 {
     uint16_t slot;
     for (slot = 0; slot < 7; ++slot) {
-        const uint8_t *row = (const uint8_t *)grid_row(cell);
-        ef_addr32 object = lookup_filtered_indexed_object(attached_object(row, slot));
+        ef_addr32 object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(cell)->units[slot]);
         if (object != 0) {
             const uint8_t *obj = (const uint8_t *)ef_guest_memory_ptr(object);
             int16_t neighbor_object = (int16_t)((uint16_t)obj[0x146] |
@@ -94,9 +81,8 @@ uint8_t grid_has_cross_object_relation(int16_t cell)
                                                ((uint16_t)obj[0x29] << 8));
                 int16_t second_cell = (int16_t)((uint16_t)other[0x28] |
                                                 ((uint16_t)other[0x29] << 8));
-                /* +0x15 is the high signed word of locator_packed. */
-                if ((uint16_t)((uint32_t)grid_row(first_cell)->locator_packed >> 16) !=
-                    (uint16_t)((uint32_t)grid_row(second_cell)->locator_packed >> 16)) {
+                if ((uint16_t)EF_FLIGHT_GROUP(first_cell)->side !=
+                    (uint16_t)EF_FLIGHT_GROUP(second_cell)->side) {
                     return 1;
                 }
             }

@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define GROUP_STRIDE 0xcau
 #define SITE_STRIDE 0x45u
 #define RANGE_SCALE_TRACK 0x00184716u
 #define RANGE_SCALE_SITE 0x0018470eu
@@ -26,11 +25,6 @@ static int32_t store_integer(double x)
 }
 #endif
 
-static ef_addr32 object_group(ef_addr32 object)
-{
-    return g_group_table + (int32_t)EF_S16(object + 0x28) * GROUP_STRIDE;
-}
-
 static void report(int16_t unit, int16_t other, uint32_t event)
 {
     dispatch_unit_event_46254((uint32_t)(int32_t)unit, other, event, 0u, 0u, 0u);
@@ -45,7 +39,7 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
 {
     ef_addr32 object = lookup_filtered_indexed_object(unit);
     ef_addr32 target = lookup_filtered_indexed_object(other);
-    ef_addr32 group;
+    ef_flight_group *group;
     ef_addr32 position;
     int16_t index;
     uint8_t height;
@@ -60,24 +54,23 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
         report(unit, other, 0x0eu);
         return;
     case 2:
-        group = object_group(object);
+        group = EF_FLIGHT_GROUP(EF_S16(object + 0x28));
         position = target + 0x49u;
-        index = EF_S16(group + 0x24u);
-        if (EF_U8(group + 0x26u) == 0u) {
-            height = scale_to_byte_4600c(EF_F64(g_group_table +
-                                                (int32_t)index * GROUP_STRIDE + 0x71u));
+        index = group->intercept_target;
+        if (group->intercept_kind == EF_TARGET_FLIGHT) {
+            height = scale_to_byte_4600c(EF_FLIGHT_GROUP(index)->position[2]);
             range = store_integer(truncate_9d72c(
-                scaled_grid_distance_to_point(position, EF_S16(object_group(object) + 0x24u)) *
+                scaled_grid_distance_to_point(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *
                 EF_F64(RANGE_SCALE_TRACK)));
-            bearing = grid_distance_to_point(position, EF_S16(object_group(object) + 0x24u));
+            bearing = grid_distance_to_point(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
         } else {
             height = scale_to_byte_4600c(
                 (double)EF_S32(g_ground_sites + (int32_t)index * SITE_STRIDE + 0x0bu) *
                 EF_F64(HEIGHT_SCALE_SITE));
             range = store_integer(truncate_9d72c(
-                scaled_pair_distance_37bc8(position, EF_S16(object_group(object) + 0x24u)) *
+                scaled_pair_distance_37bc8(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *
                 EF_F64(RANGE_SCALE_SITE)));
-            bearing = report_point_offset_37c0c(position, EF_S16(object_group(object) + 0x24u));
+            bearing = report_point_offset_37c0c(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
         }
         dispatch_unit_event_46254((uint32_t)(int32_t)unit, other, 0x63u,
                                   (uint32_t)(int32_t)(int16_t)scale_to_angle_45fc4(bearing),
@@ -87,8 +80,8 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
         report(unit, other, 0x70u);
         return;
     case 4:
-        group = object_group(object);
-        if (EF_U8(EF_U32(group + 0x8au) + (uint32_t)EF_U8(group + 0x8eu) * 25u + 0x18u) == 4u)
+        group = EF_FLIGHT_GROUP(EF_S16(object + 0x28));
+        if (EF_U8(group->waypoints + (uint32_t)group->waypoint * 25u + 0x18u) == 4u)
             report(unit, other, 0x62u);
         report(unit, other, 0x60u);
         return;

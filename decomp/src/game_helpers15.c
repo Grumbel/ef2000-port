@@ -10,11 +10,10 @@
 /* 0x173c4, 112 bytes. Scan the owner's linked units for a slot code of 6 or 0x15. */
 uint32_t find_special_slot_173c4(int16_t owner)
 {
-    int32_t offset;
+    int32_t member;
 
-    for (offset = 0; offset < 0xe; offset += 2) {
-        ef_addr32 record = g_group_table + (uint32_t)((int32_t)owner * 0xca) + (uint32_t)offset;
-        uint32_t linked = EF_U16(record + 0x50u);
+    for (member = 0; member < 7; member++) {
+        uint32_t linked = (uint16_t)EF_FLIGHT_GROUP(owner)->units[member];
         ef_addr32 unit;
         int32_t slot;
 

@@ -34,7 +34,7 @@ ef_addr32 next_seeker_object(ef_addr32 object)
         return next_scene_node(object);
     while (index < g_indexed_object_count) {
         ef_addr32 unit;
-        ef_addr32 group;
+        ef_flight_group *group;
 
         index++;
         if (index >= g_indexed_object_count)
@@ -42,10 +42,9 @@ ef_addr32 next_seeker_object(ef_addr32 object)
         unit = lookup_filtered_indexed_object(index);
         if (unit == 0 || (EF_U8(unit + OBJECT_STATE) & OBJECT_STATE_IGNORED) != 0)
             continue;
-        group = g_group_table +
-                (uint32_t)(EF_S16(unit + OBJECT_GROUP) * (int32_t)sizeof(ef_flight_group));
-        if (EF_U8(group + offsetof(ef_flight_group, reset_state)) != 0 &&
-            EF_U16(group + GROUP_SIDE) != g_watched_side)
+        group = EF_FLIGHT_GROUP(EF_S16(unit + OBJECT_GROUP));
+        if (group->active != 0 &&
+            (uint16_t)group->side != g_watched_side)
             return unit;
     }
     return next_scene_node(0);
