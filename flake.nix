@@ -877,11 +877,11 @@
           grep -qi 'clear_indexed_object_state' work/object_state.asm
           ! grep -qi '__CHK' work/object_state.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/world_grid.c --output "$PWD/work/world_grid.obj"
-          ${watcom}/bin/wdis work/world_grid.obj -l=work/world_grid.asm
-          grep -qi 'unit_leads_flight' work/world_grid.asm
-          grep -qi 'switch_on_flight_ecm' work/world_grid.asm
-          ! grep -qi '__CHK' work/world_grid.asm
+            ${source}/decomp/src/flight_state.c --output "$PWD/work/flight_state.obj"
+          ${watcom}/bin/wdis work/flight_state.obj -l=work/flight_state.asm
+          grep -qi 'unit_leads_flight' work/flight_state.asm
+          grep -qi 'switch_on_flight_ecm' work/flight_state.asm
+          ! grep -qi '__CHK' work/flight_state.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
             ${source}/decomp/src/object_control.c --output "$PWD/work/object_control.obj"
           ${watcom}/bin/wdis work/object_control.obj -l=work/object_control.asm
@@ -889,51 +889,51 @@
           grep -qi 'sync_current_object_slot' work/object_control.asm
           ! grep -qi '__CHK' work/object_control.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/world_grid_queries.c --output "$PWD/work/world_grid_queries.obj"
-          ${watcom}/bin/wdis work/world_grid_queries.obj -l=work/world_grid_queries.asm
-          grep -qi 'flight_has_unit_on_ground' work/world_grid_queries.asm
-          grep -qi 'flight_has_unit_in_mode' work/world_grid_queries.asm
-          grep -qi 'is_player_flight' work/world_grid_queries.asm
-          grep -qi 'sides_are_enemies' work/world_grid_queries.asm
-          ! grep -qi '__CHK' work/world_grid_queries.asm
+            ${source}/decomp/src/flight_queries.c --output "$PWD/work/flight_queries.obj"
+          ${watcom}/bin/wdis work/flight_queries.obj -l=work/flight_queries.asm
+          grep -qi 'flight_has_unit_on_ground' work/flight_queries.asm
+          grep -qi 'flight_has_unit_in_mode' work/flight_queries.asm
+          grep -qi 'is_player_flight' work/flight_queries.asm
+          grep -qi 'sides_are_enemies' work/flight_queries.asm
+          ! grep -qi '__CHK' work/flight_queries.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/world_grid_control.c --output "$PWD/work/world_grid_control.obj"
-          ${watcom}/bin/wdis work/world_grid_control.obj -l=work/world_grid_control.asm
-          grep -qi 'intercept_flight' work/world_grid_control.asm
-          grep -qi 'deactivate_flight' work/world_grid_control.asm
-          ! grep -qi '__CHK' work/world_grid_control.asm
+            ${source}/decomp/src/flight_activation.c --output "$PWD/work/flight_activation.obj"
+          ${watcom}/bin/wdis work/flight_activation.obj -l=work/flight_activation.asm
+          grep -qi 'intercept_flight' work/flight_activation.asm
+          grep -qi 'deactivate_flight' work/flight_activation.asm
+          ! grep -qi '__CHK' work/flight_activation.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/world_grid_links.c --output "$PWD/work/world_grid_links.obj"
-          ${watcom}/bin/wdis work/world_grid_links.obj -l=work/world_grid_links.asm
-          grep -qi 'end_intercept_on_mode_change' work/world_grid_links.asm
-          grep -qi 'intercept_site' work/world_grid_links.asm
-          grep -qi 'copy_intercepted_flight_position' work/world_grid_links.asm
-          grep -qi 'copy_intercepted_site_position' work/world_grid_links.asm
-          ! grep -qi '__CHK' work/world_grid_links.asm
+            ${source}/decomp/src/flight_intercept.c --output "$PWD/work/flight_intercept.obj"
+          ${watcom}/bin/wdis work/flight_intercept.obj -l=work/flight_intercept.asm
+          grep -qi 'end_intercept_on_mode_change' work/flight_intercept.asm
+          grep -qi 'intercept_site' work/flight_intercept.asm
+          grep -qi 'copy_intercepted_flight_position' work/flight_intercept.asm
+          grep -qi 'copy_intercepted_site_position' work/flight_intercept.asm
+          ! grep -qi '__CHK' work/flight_intercept.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/world_grid_limits.c --output "$PWD/work/world_grid_limits.obj"
-          ${watcom}/bin/wdis work/world_grid_limits.obj -l=work/world_grid_limits.asm
-          grep -qi 'update_flight_fuel' work/world_grid_limits.asm
-          ! grep -qi '__CHK' work/world_grid_limits.asm
+            ${source}/decomp/src/flight_fuel.c --output "$PWD/work/flight_fuel.obj"
+          ${watcom}/bin/wdis work/flight_fuel.obj -l=work/flight_fuel.asm
+          grep -qi 'update_flight_fuel' work/flight_fuel.asm
+          ! grep -qi '__CHK' work/flight_fuel.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/grid_node_pool.c --output "$PWD/work/grid_node_pool.obj"
-          ${watcom}/bin/wdis work/grid_node_pool.obj -l=work/grid_node_pool.asm
-          grep -qi 'remove_oldest_flak_burst' work/grid_node_pool.asm
-          ! grep -qi '__CHK' work/grid_node_pool.asm
+            ${source}/decomp/src/flak_bursts.c --output "$PWD/work/flak_bursts.obj"
+          ${watcom}/bin/wdis work/flak_bursts.obj -l=work/flak_bursts.asm
+          grep -qi 'remove_oldest_flak_burst' work/flak_bursts.asm
+          ! grep -qi '__CHK' work/flak_bursts.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/world_grid_neighbors.c --output "$PWD/work/world_grid_neighbors.obj"
-          ${watcom}/bin/wdis work/world_grid_neighbors.obj -l=work/world_grid_neighbors.asm
-          grep -qi 'find_strike_flight' work/world_grid_neighbors.asm
-          grep -qi 'distance_between_flights' work/world_grid_neighbors.asm
-          grep -qi 'distance_to_strike_flight' work/world_grid_neighbors.asm
-          grep -qi 'flight_targets_enemy' work/world_grid_neighbors.asm
-          ! grep -qi '__CHK' work/world_grid_neighbors.asm
+            ${source}/decomp/src/mission_group_flights.c --output "$PWD/work/mission_group_flights.obj"
+          ${watcom}/bin/wdis work/mission_group_flights.obj -l=work/mission_group_flights.asm
+          grep -qi 'find_strike_flight' work/mission_group_flights.asm
+          grep -qi 'distance_between_flights' work/mission_group_flights.asm
+          grep -qi 'distance_to_strike_flight' work/mission_group_flights.asm
+          grep -qi 'flight_targets_enemy' work/mission_group_flights.asm
+          ! grep -qi '__CHK' work/mission_group_flights.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/world_grid_category.c --output "$PWD/work/world_grid_category.obj"
-          ${watcom}/bin/wdis work/world_grid_category.obj -l=work/world_grid_category.asm
-          grep -qi 'choose_attack_weapon' work/world_grid_category.asm
-          grep -qi 'flight_near_any_player' work/world_grid_category.asm
-          ! grep -qi '__CHK' work/world_grid_category.asm
+            ${source}/decomp/src/flight_weapon_choice.c --output "$PWD/work/flight_weapon_choice.obj"
+          ${watcom}/bin/wdis work/flight_weapon_choice.obj -l=work/flight_weapon_choice.asm
+          grep -qi 'choose_attack_weapon' work/flight_weapon_choice.asm
+          grep -qi 'flight_near_any_player' work/flight_weapon_choice.asm
+          ! grep -qi '__CHK' work/flight_weapon_choice.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
             ${source}/decomp/src/object_geometry.c --output "$PWD/work/object_geometry.obj"
           ${watcom}/bin/wdis work/object_geometry.obj -l=work/object_geometry.asm
@@ -941,11 +941,11 @@
           grep -qi 'object_speed_from_clock' work/object_geometry.asm
           ! grep -qi '__CHK' work/object_geometry.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
-            ${source}/decomp/src/grid_point_distances.c --output "$PWD/work/grid_point_distances.obj"
-          ${watcom}/bin/wdis work/grid_point_distances.obj -l=work/grid_point_distances.asm
-          grep -qi 'bearing_to_flight' work/grid_point_distances.asm
-          grep -qi 'distance_to_flight_km' work/grid_point_distances.asm
-          ! grep -qi '__CHK' work/grid_point_distances.asm
+            ${source}/decomp/src/flight_bearing.c --output "$PWD/work/flight_bearing.obj"
+          ${watcom}/bin/wdis work/flight_bearing.obj -l=work/flight_bearing.asm
+          grep -qi 'bearing_to_flight' work/flight_bearing.asm
+          grep -qi 'distance_to_flight_km' work/flight_bearing.asm
+          ! grep -qi '__CHK' work/flight_bearing.asm
           ${watcomWorkflow}/bin/ef2000-wcc \
             ${source}/decomp/src/scene_nodes.c --output "$PWD/work/scene_nodes.obj"
           ${watcom}/bin/wdis work/scene_nodes.obj -l=work/scene_nodes.asm
@@ -979,40 +979,40 @@
             ${source}/tests/decomp_object_control_test.c \
             ${source}/decomp/src/object_lookup.c \
             ${source}/decomp/src/object_state.c \
-            ${source}/decomp/src/world_grid.c \
+            ${source}/decomp/src/flight_state.c \
             ${source}/decomp/src/object_control.c \
             -o work/object_control_host_test
           work/object_control_host_test
           $CC -std=c11 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
             -I${source}/decomp/include \
-            ${source}/tests/decomp_world_grid_batch_test.c \
+            ${source}/tests/decomp_flight_queries_test.c \
             ${source}/decomp/src/object_lookup.c \
-            ${source}/decomp/src/world_grid_queries.c \
-            ${source}/decomp/src/world_grid_control.c \
-            -o work/world_grid_batch_host_test
-          work/world_grid_batch_host_test
+            ${source}/decomp/src/flight_queries.c \
+            ${source}/decomp/src/flight_activation.c \
+            -o work/flight_queries_host_test
+          work/flight_queries_host_test
           $CC -std=c11 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
             -ffunction-sections -Wl,--gc-sections \
             -I${source}/decomp/include \
-            ${source}/tests/decomp_grid_helpers_test.c \
+            ${source}/tests/decomp_flight_intercept_test.c \
             ${source}/decomp/src/object_lookup.c \
-            ${source}/decomp/src/world_grid_links.c \
-            ${source}/decomp/src/world_grid_limits.c \
-            -o work/grid_helpers_host_test
-          work/grid_helpers_host_test
+            ${source}/decomp/src/flight_intercept.c \
+            ${source}/decomp/src/flight_fuel.c \
+            -o work/flight_intercept_host_test
+          work/flight_intercept_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
             -I${source}/decomp/include \
-            ${source}/tests/decomp_world_grid_relations_test.c \
-            ${source}/decomp/src/grid_node_pool.c \
-            ${source}/decomp/src/world_grid_neighbors.c \
-            ${source}/decomp/src/world_grid_category.c \
-            -lm -o work/world_grid_relations_host_test
-          work/world_grid_relations_host_test
+            ${source}/tests/decomp_mission_group_flights_test.c \
+            ${source}/decomp/src/flak_bursts.c \
+            ${source}/decomp/src/mission_group_flights.c \
+            ${source}/decomp/src/flight_weapon_choice.c \
+            -lm -o work/mission_group_flights_host_test
+          work/mission_group_flights_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
             -I${source}/decomp/include \
             ${source}/tests/decomp_object_geometry_test.c \
             ${source}/decomp/src/object_geometry.c \
-            ${source}/decomp/src/grid_point_distances.c \
+            ${source}/decomp/src/flight_bearing.c \
             -lm -o work/object_geometry_host_test
           work/object_geometry_host_test
           $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \

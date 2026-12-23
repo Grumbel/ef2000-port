@@ -7,7 +7,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 #include "ef_structs/radio_message.h"
-#include "ef_structs/world_grid.h"
+#include "ef_structs/flights.h"
 
 #ifndef EF_DECOMP_NATIVE
 extern radio_message g_radio_message;

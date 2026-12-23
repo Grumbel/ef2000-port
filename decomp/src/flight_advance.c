@@ -4,7 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/world_grid.h"
+#include "ef_structs/flights.h"
 
 #define FLIGHT_NONE      0xff
 #define CONNECTION_MODE_RECORDING 3u

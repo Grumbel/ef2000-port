@@ -4,7 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/world_grid.h"
+#include "ef_structs/flights.h"
 
 #define UNIT_SLOTS 6
 

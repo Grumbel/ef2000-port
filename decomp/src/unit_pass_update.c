@@ -4,7 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/world_grid.h"
+#include "ef_structs/flights.h"
 
 #define OBJECT_FLAGS        0x24u  /* bit 3: inactive */
 #define OBJECT_STATE_BITS   0x26u

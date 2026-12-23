@@ -1,8 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-#ifndef EF_STRUCTS_WORLD_GRID_H
-#define EF_STRUCTS_WORLD_GRID_H
+#ifndef EF_STRUCTS_FLIGHTS_H
+#define EF_STRUCTS_FLIGHTS_H
 
 #include "ef_types.h"
 

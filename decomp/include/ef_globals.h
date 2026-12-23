@@ -51,7 +51,7 @@ extern char g_network_session_title[]; /* 0x19f566, only minimum extent known */
 #include "ef_structs/flight_records.h"
 #include "ef_structs/hiscore.h"
 #include "ef_structs/spatial.h"
-#include "ef_structs/world_grid.h"
+#include "ef_structs/flights.h"
 #include "ef_structs/object_helpers.h"
 #include "ef_structs/scene_state.h"
 #include "ef_structs/object_links.h"

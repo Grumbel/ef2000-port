@@ -5,7 +5,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 #include "ef_structs/object_relation.h"
-#include "ef_structs/world_grid.h"
+#include "ef_structs/flights.h"
 
 typedef struct EF_PACKED map_quad {
     uint16_t count;

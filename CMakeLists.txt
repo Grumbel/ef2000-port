@@ -68,7 +68,7 @@ target_include_directories(ef2000-decomp-object-state-test PRIVATE decomp/includ
 add_test(NAME decomp-object-state-host-model COMMAND ef2000-decomp-object-state-test)
 add_executable(ef2000-decomp-object-control-test
   tests/decomp_object_control_test.c decomp/src/object_lookup.c
-  decomp/src/object_state.c decomp/src/world_grid.c
+  decomp/src/object_state.c decomp/src/flight_state.c
   decomp/src/object_control.c)
 target_compile_features(ef2000-decomp-object-control-test PRIVATE c_std_11)
 target_compile_options(ef2000-decomp-object-control-test PRIVATE -Wall -Wextra -Werror)
@@ -76,25 +76,25 @@ target_compile_definitions(ef2000-decomp-object-control-test PRIVATE EF_DECOMP_H
 target_include_directories(ef2000-decomp-object-control-test PRIVATE decomp/include)
 add_test(NAME decomp-object-control-host-model COMMAND ef2000-decomp-object-control-test)
 add_executable(ef2000-decomp-world-grid-batch-test
-  tests/decomp_world_grid_batch_test.c decomp/src/object_lookup.c
-  decomp/src/world_grid_queries.c decomp/src/world_grid_control.c)
+  tests/decomp_flight_queries_test.c decomp/src/object_lookup.c
+  decomp/src/flight_queries.c decomp/src/flight_activation.c)
 target_compile_features(ef2000-decomp-world-grid-batch-test PRIVATE c_std_11)
 target_compile_options(ef2000-decomp-world-grid-batch-test PRIVATE -Wall -Wextra -Werror)
 target_compile_definitions(ef2000-decomp-world-grid-batch-test PRIVATE EF_DECOMP_HOST_TEST=1)
 target_include_directories(ef2000-decomp-world-grid-batch-test PRIVATE decomp/include)
 add_test(NAME decomp-world-grid-batch-host-model COMMAND ef2000-decomp-world-grid-batch-test)
 add_executable(ef2000-decomp-grid-helpers-test
-  tests/decomp_grid_helpers_test.c decomp/src/object_lookup.c
-  decomp/src/world_grid_links.c decomp/src/world_grid_limits.c)
+  tests/decomp_flight_intercept_test.c decomp/src/object_lookup.c
+  decomp/src/flight_intercept.c decomp/src/flight_fuel.c)
 target_compile_features(ef2000-decomp-grid-helpers-test PRIVATE c_std_11)
 target_compile_options(ef2000-decomp-grid-helpers-test PRIVATE -Wall -Wextra -Werror)
 target_compile_definitions(ef2000-decomp-grid-helpers-test PRIVATE EF_DECOMP_HOST_TEST=1)
 target_include_directories(ef2000-decomp-grid-helpers-test PRIVATE decomp/include)
 add_test(NAME decomp-grid-helpers-host-model COMMAND ef2000-decomp-grid-helpers-test)
 add_executable(ef2000-decomp-world-grid-relations-test
-  tests/decomp_world_grid_relations_test.c
-  decomp/src/grid_node_pool.c decomp/src/world_grid_neighbors.c
-  decomp/src/world_grid_category.c)
+  tests/decomp_mission_group_flights_test.c
+  decomp/src/flak_bursts.c decomp/src/mission_group_flights.c
+  decomp/src/flight_weapon_choice.c)
 target_compile_features(ef2000-decomp-world-grid-relations-test PRIVATE c_std_11)
 target_compile_options(ef2000-decomp-world-grid-relations-test PRIVATE -Wall -Wextra -Werror)
 target_compile_definitions(ef2000-decomp-world-grid-relations-test PRIVATE EF_DECOMP_HOST_TEST=1)
@@ -103,7 +103,7 @@ target_link_libraries(ef2000-decomp-world-grid-relations-test PRIVATE m)
 add_test(NAME decomp-world-grid-relations-host-model COMMAND ef2000-decomp-world-grid-relations-test)
 add_executable(ef2000-decomp-object-geometry-test
   tests/decomp_object_geometry_test.c decomp/src/object_geometry.c
-  decomp/src/grid_point_distances.c)
+  decomp/src/flight_bearing.c)
 target_compile_features(ef2000-decomp-object-geometry-test PRIVATE c_std_11)
 target_compile_options(ef2000-decomp-object-geometry-test PRIVATE -Wall -Wextra -Werror)
 target_compile_definitions(ef2000-decomp-object-geometry-test PRIVATE EF_DECOMP_HOST_TEST=1)

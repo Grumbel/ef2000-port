@@ -7,7 +7,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 #include "ef_structs/tactical_text_entry.h"
-#include "ef_structs/world_grid.h"
+#include "ef_structs/flights.h"
 
 enum {
     REFERENCE_RECORD_SIZE = 171,
