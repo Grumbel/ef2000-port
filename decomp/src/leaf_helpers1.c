@@ -33,7 +33,7 @@ uint32_t store_word_39300(ef_addr32 name)
 /* 0x52eb0, 13 bytes. Scale a float to double. */
 double scale_float_52eb0(float value)
 {
-    return (double)value * EF_F64(0x00185b24u);
+    return (double)value * 0.4101049868766404;
 }
 
 /* 0x56c7c, 20 bytes. Run 0x56c90 with mode 1 and set the flag word. */
@@ -320,7 +320,7 @@ double box_width_11af88(ef_addr32 box)
 double box_extent_sum_11af9c(ef_addr32 box)
 {
     return (EF_F64(box + 0x18u) - EF_F64(box + 0x10u) + (EF_F64(box + 0x38u) - EF_F64(box + 0x30u)))
-           * EF_F64(0x0019580cu);
+           * 0.5;
 }
 
 /* 0x11afe4, 15 bytes. Ratio of two extents. */
@@ -332,7 +332,7 @@ double box_extent_ratio_11afe4(ef_addr32 box)
 /* 0x11b3c0, 7 bytes. Constant double at 0x195864. */
 double constant_double_11b3c0(void)
 {
-    return EF_F64(0x00195864u);
+    return 0.024;
 }
 
 /* 0x11b694, 19 bytes. Scaled distance below the reference level. */

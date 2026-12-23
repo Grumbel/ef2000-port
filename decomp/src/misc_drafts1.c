@@ -6939,7 +6939,7 @@ void unpack_settings_3519c(ef_addr32 src)
     g_realism_option_3 = EF_U8(src + 0x3bu);
     g_gear_damage_enabled = EF_U8(src + 0x3cu);
     f = (float)d;
-    *(float *)ef_guest_memory_ptr(0x00128550u) = f;
+    g_g_stress = f;
     g_detail_level = EF_U8(src + 0x3du);
     for (i = 0u; i < 0x10u; i += 4u)
         EF_U32(0x0019bbf0u + i) = EF_U32(src + 0x3eu + i);
@@ -7354,7 +7354,7 @@ uint32_t fopen_core_bc287(ef_addr32 name, ef_addr32 mode, uint32_t share, ef_add
 int32_t find_icon_at_4dee0(uint32_t x, uint32_t y)
 {
     int16_t i;
-    float half = *(float *)ef_guest_memory_ptr(0x00184d3fu) / *(float *)ef_guest_memory_ptr(0x001a53dfu);
+    float half = 8.0f / *(float *)ef_guest_memory_ptr(0x001a53dfu);
     float px = (float)(int16_t)x;
     float py = (float)(int16_t)y;
     for (i = 1; i < 0x19; i++) {
@@ -7761,12 +7761,12 @@ void normalise_angles_6bca8(void)
     double *x = (double *)ef_guest_memory_ptr(o + 0x69u);
     double *y = (double *)ef_guest_memory_ptr(o + 0x71u);
     double *z = (double *)ef_guest_memory_ptr(o + 0x61u);
-    double k = *(double *)ef_guest_memory_ptr(0x001863d4u);
-    double lim_hi = *(double *)ef_guest_memory_ptr(0x001863ccu);
-    double lim_lo = *(double *)ef_guest_memory_ptr(0x001863dcu);
-    double d = *(double *)ef_guest_memory_ptr(0x001863e4u);
-    double wrap_dn = *(double *)ef_guest_memory_ptr(0x001863ecu);
-    double wrap_up = *(double *)ef_guest_memory_ptr(0x001863f4u);
+    double k = 3.1415926536;
+    double lim_hi = 1.5707963268;
+    double lim_lo = -1.5707963268;
+    double d = -3.1415926536;
+    double wrap_dn = -6.2831853072;
+    double wrap_up = 6.2831853072;
     if (*x > lim_hi) {
         *x = k - *x;
         *y = *y + k;
@@ -7824,7 +7824,7 @@ void build_unit_name_7548c(uint32_t dest, uint32_t index)
 /* 0x7b08c, 221 bytes. Scale two 3-double vectors (A = EAX, B = EDX; components used in the order +8, +0x10, +0) by the double at 0x187c60, truncate each to an integer and store them as the dwords 0x420910/0x420904/0x420918 and 0x420914/0x420908/0x42091c (the +0x10 and second-vector +0x10 values minus 10) and as the words 0x420930..0x42093a, then call 0x7b7d8 and return its result. */
 uint32_t store_scaled_vectors_7b08c(uint32_t a, uint32_t b)
 {
-    double s = *(double *)ef_guest_memory_ptr(0x00187c60u);
+    double s = 0.4101049868766404;
     int32_t i0 = (int32_t)truncate_9d72c(*(double *)ef_guest_memory_ptr(a + 8u) * s);
     int32_t i1 = (int32_t)truncate_9d72c(*(double *)ef_guest_memory_ptr(a + 0x10u) * s);
     int32_t i2 = (int32_t)truncate_9d72c(*(double *)ef_guest_memory_ptr(a) * s);
@@ -7917,11 +7917,11 @@ void scan_nodes_near_unit_18a68(void)
         } else {
             uint32_t base = g_ground_sites;
             uint32_t rec = base + (uint32_t)((int32_t)(int16_t)EF_U16(node + 0x38u) * 0x45);
-            double k = *(double *)ef_guest_memory_ptr(0x00181830u);
+            double k = 2.4384;
             pos[0] = (double)(int32_t)EF_U32(rec + 0xfu) * k;
             pos[1] = (double)(int32_t)EF_U32(rec + 0x7u) * k;
             pos[2] = (double)(int32_t)EF_U32(rec + 0xbu) * k;
-            if (distance_2d_b415c((uint32_t)(uintptr_t)pos, unit) < *(double *)ef_guest_memory_ptr(0x00181838u))
+            if (distance_2d_b415c((uint32_t)(uintptr_t)pos, unit) < 140000.0)
                 found = 1u;
             else
                 g_scene_scan_cursor = (uint16_t)(g_scene_scan_cursor + 1u);
@@ -8340,7 +8340,7 @@ uint32_t build_ramp_table_e7ea4(int32_t lo, int32_t hi)
     int32_t i, k;
     if (lo < 0 || hi >= 0x100)
         return 0u;
-    step = (float)((double)(hi - lo) * *(double *)ef_guest_memory_ptr(0x00190c54u));
+    step = (float)((double)(hi - lo) * 0.015625);
     for (i = 1; lo > 0 && i <= lo; i++)
         EF_U8(0x00463f5fu + (uint32_t)i) = 0u;
     for (i = hi + 1; i <= 0x100; i++)
@@ -11632,14 +11632,14 @@ void update_target_2631c(uint32_t flag)
     } else {
         a = g_current_unit_index;
         b = g_excluded_object_index;
-        memcpy(&c1, ef_guest_memory_ptr(0x00181e88u), sizeof c1);
+        c1 = 6000.0;
         if (guest_fn_6a5f0_x(a, b) > c1) {
             guest_fn_2541c_x(g_current_unit_index, 2u);
             return;
         }
-        memcpy(&num, ef_guest_memory_ptr(0x001f7000u), sizeof num);
-        memcpy(&den, ef_guest_memory_ptr(0x0019b2c8u), sizeof den);
-        memcpy(&c2, ef_guest_memory_ptr(0x00181e90u), sizeof c2);
+        num = g_target_route_range;
+        den = g_target_axis_offset;
+        c2 = 35.0;
         if (num / den < c2)
             steer_beside_unit_2611c(g_excluded_object_index);
         else
@@ -11724,7 +11724,7 @@ void pack_settings_record_35c08(void)
     EF_U16(0x0019f39eu) = (uint16_t)g_vision_fade[1];
     EF_U16(0x0019f3a0u) = (uint16_t)g_vision_fade[0];
     EF_U8(0x0019f3a2u) = g_vision_fade_mode;
-    d = (double)*(float *)ef_guest_memory_ptr(0x00128550u);
+    d = (double)g_g_stress;
     memcpy(ef_guest_memory_ptr(0x0019f3a3u), &d, sizeof d);
     EF_U8(0x0019f3abu) = g_realism_option_3;
     EF_U8(0x0019f3acu) = g_gear_damage_enabled;
@@ -11761,8 +11761,8 @@ void follow_target_6be28(void)
     }
     if (obj == 0u)
         return;
-    memcpy(&c1, ef_guest_memory_ptr(0x0018640cu), sizeof c1);
-    memcpy(&c2, ef_guest_memory_ptr(0x00186414u), sizeof c2);
+    c1 = 2.4384;
+    c2 = 1.0 / 256.0;
     vec[0] = (double)(int32_t)EF_U32(obj + 8u) * c1 * c2;
     vec[1] = (double)(int32_t)EF_U32(obj) * c1 * c2;
     vec[2] = (double)(int32_t)EF_U32(obj + 4u) * c1 * c2;
@@ -11778,7 +11778,7 @@ void tick_cycle_list_5414c(void)
     int32_t j;
     uint8_t sum;
     int16_t count = g_unit_count;
-    memcpy(&c, ef_guest_memory_ptr(0x00185bacu), sizeof c);
+    c = 0.1;
     scale = (double)count * c;
     if (count == 0)
         return;
@@ -11810,7 +11810,7 @@ void tick_cycle_list_54274(void)
     uint8_t sum;
     uint16_t pos = EF_U16(0x001a5c1cu);
     int16_t count = g_map_row_count;
-    memcpy(&c, ef_guest_memory_ptr(0x00185bb4u), sizeof c);
+    c = 0.1;
     scale = (double)count * c;
     if (count == 0)
         return;
@@ -11998,9 +11998,9 @@ void jitter_offset_322ac(void)
     obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj == 0u || EF_U8(obj + 0x18du) == 0u)
         return;
-    memcpy(&a, ef_guest_memory_ptr(0x001a3078u), sizeof a);
-    memcpy(&b, ef_guest_memory_ptr(0x00182a31u), sizeof b);
-    memcpy(&c, ef_guest_memory_ptr(0x00182a39u), sizeof c);
+    a = g_tactical_airspeed;
+    b = 0.005555555555555555;
+    c = 50.0;
     amp = (int32_t)truncate_9d72c(a * b * c);
     w = (uint16_t)amp;
     if (g_brakes_forced != 0u)
@@ -12023,10 +12023,10 @@ void mirror_record_floats_1debc(ef_addr32 r)
     uint32_t old9 = EF_U32(r + 9u);
     uint32_t oldd = EF_U32(r + 0xdu);
     uint32_t old11 = EF_U32(r + 0x11u);
-    memcpy(&c1, ef_guest_memory_ptr(0x001819f8u), sizeof c1);
-    memcpy(&c2, ef_guest_memory_ptr(0x00181a00u), sizeof c2);
-    memcpy(&c3, ef_guest_memory_ptr(0x00181a08u), sizeof c3);
-    memcpy(&c4, ef_guest_memory_ptr(0x00181a10u), sizeof c4);
+    c1 = 256.0;
+    c2 = 0.4101049868766404;
+    c3 = 32768.0;
+    c4 = 0.3183098861827565;
     memcpy(&a51, ef_guest_memory_ptr(r + 0x51u), sizeof a51);
     memcpy(&a59, ef_guest_memory_ptr(r + 0x59u), sizeof a59);
     memcpy(&a61, ef_guest_memory_ptr(r + 0x61u), sizeof a61);
@@ -12102,16 +12102,16 @@ void update_mode_e9c00(void)
         guest_fn_e9e7c_x(0x00464480u, g_model_motion_seed[26], g_model_motion_seed[27], g_model_motion_seed[64],
                          g_model_motion_seed[65], g_model_motion_seed[38], g_model_motion_seed[39]);
         derive_view_angles_e9f84();
-        memcpy(&d, ef_guest_memory_ptr(0x00432298u), sizeof d);
-        memcpy(&limit, ef_guest_memory_ptr(0x00191494u), sizeof limit);
+        d = g_control_pitch_angle;
+        limit = 0.5235987756;
         if (abs_double_b427c(d) < limit)
             g_flight_attitude_mode = 0u;
     } else {
         guest_fn_e9cd8_x(0x00464480u, g_model_motion_seed[42], g_model_motion_seed[43], g_model_motion_seed[68],
                          g_model_motion_seed[69], g_model_motion_seed[28], g_model_motion_seed[29]);
         derive_view_angles_e9dcc();
-        memcpy(&d, ef_guest_memory_ptr(0x00432298u), sizeof d);
-        memcpy(&limit, ef_guest_memory_ptr(0x0019148cu), sizeof limit);
+        d = g_control_pitch_angle;
+        limit = 1.0471975512;
         if (abs_double_b427c(d) > limit)
             g_flight_attitude_mode = 1u;
     }
@@ -12175,7 +12175,7 @@ void fill_slots_from_nearest_b686c(ef_addr32 rec, ef_addr32 obj, ef_addr32 listh
 void load_camera_92e30(uint32_t unit)
 {
     ef_addr32 obj;
-    double v = (double)*(float *)ef_guest_memory_ptr(0x001a5bb8u);
+    double v = (double)g_player_eye_z;
     g_player_height = (uint32_t)(int32_t)truncate_9d72c(v);
     init_bounds_d0b68(0x00214404u);
     init_bounds_d0b68(0x00214378u);
@@ -12259,8 +12259,8 @@ uint8_t can_reach_target_89060(ef_addr32 rec, uint32_t target)
         return 0u;
     cls = EF_U8(rec + 0x18u);
     memcpy(&limit, ef_guest_memory_ptr(cls * 0x91u + 0x0012bcd5u), sizeof limit);
-    memcpy(&c1, ef_guest_memory_ptr(0x0018a4d0u), sizeof c1);
-    memcpy(&c2, ef_guest_memory_ptr(0x0018a4d8u), sizeof c2);
+    c1 = 3.1415926536;
+    c2 = 0.005555555555555555;
     limit = limit * c1 * c2;
     return angle_between_88ff8(ef_guest_address(v30), ef_guest_address(v00)) < limit ? 1u : 0u;
 }
@@ -12312,15 +12312,15 @@ void pursue_object_24e58(uint32_t id)
         dx = ox - cx;
         dy = oy - cy;
         bearing = atan2_b4620(dy, dx);
-        memcpy(ef_guest_memory_ptr(0x001f70f8u), &bearing, sizeof bearing);
+        g_ai_heading_target = bearing;
         EF_U32(0x001f7088u) = EF_U32(obj + 0x59u);
         EF_U32(0x001f708cu) = EF_U32(obj + 0x5du);
-        memcpy(&t, ef_guest_memory_ptr(0x001284d4u), sizeof t);
-        memcpy(&limit, ef_guest_memory_ptr(0x00181d30u), sizeof limit);
+        t = g_ai_ground_ahead;
+        limit = -80.0;
         limit += t;
-        memcpy(&v, ef_guest_memory_ptr(0x001f7088u), sizeof v);
+        v = g_ai_height_target;
         if (v > limit)
-            memcpy(ef_guest_memory_ptr(0x001f7088u), &limit, sizeof limit);
+            g_ai_height_target = limit;
         guest_fn_24f24_x();
     }
     update_pursuit_controls();
@@ -12429,8 +12429,8 @@ void maybe_fire_message_7308(ef_addr32 a, ef_addr32 b)
     rec = g_group_table + (uint32_t)id * 0xcau;
     if (rec == 0u || EF_U8(rec + 0x1au) == 0u)
         return;
-    memcpy(&scale, ef_guest_memory_ptr(0x001803b4u), sizeof scale);
-    memcpy(&limit, ef_guest_memory_ptr(0x001803bcu), sizeof limit);
+    scale = 0.0005393743257820927;
+    limit = 300.0;
     d = grid_cell_distance((int16_t)id, (int16_t)target) * scale;
     if (d > limit)
         return;
@@ -12552,8 +12552,8 @@ void lock_on_target_899d8(ef_addr32 rec)
     if (normalize_vector_b4424(ef_guest_address(v18), ef_guest_address(v30)) == 0u)
         return;
     memcpy(&limit, ef_guest_memory_ptr((uint32_t)EF_U8(rec + 0x18u) * 0x91u + 0x0012bcd5u), sizeof limit);
-    memcpy(&c1, ef_guest_memory_ptr(0x0018a5b0u), sizeof c1);
-    memcpy(&c2, ef_guest_memory_ptr(0x0018a5b8u), sizeof c2);
+    c1 = 3.1415926536;
+    c2 = 0.005555555555555555;
     limit = limit * c1 * c2;
     if (angle_between_88ff8(0x001fcfd8u, ef_guest_address(v18)) < limit)
         return;
@@ -12629,12 +12629,12 @@ uint32_t pick_weapon_slot_293b0(uint32_t unit)
     double a;
     double b;
     double c;
-    memcpy(&factor, ef_guest_memory_ptr(0x0018246cu), sizeof factor);
+    factor = 2.4384;
     for (i = 0u; i < 0x13u; i++) {
         ef_addr32 slot = obj + i * 3u;
         uint32_t k = (uint32_t)((int32_t)EF_U32(slot + 0x198u) >> 24) * 0x91u;
         int32_t maxr;
-        memcpy(&range, ef_guest_memory_ptr(0x001f7000u), sizeof range);
+        range = g_target_route_range;
         if (EF_U8(k + 0x0012bc94u) != 1u || EF_U16(slot + 0x19cu) == 0u)
             continue;
         maxr = (int32_t)EF_U32(k + 0x0012bca3u);
@@ -12649,12 +12649,12 @@ uint32_t pick_weapon_slot_293b0(uint32_t unit)
     }
     if (best != 0xffu)
         return best;
-    memcpy(&range, ef_guest_memory_ptr(0x001f7000u), sizeof range);
-    memcpy(&a, ef_guest_memory_ptr(0x001f70a0u), sizeof a);
-    memcpy(&b, ef_guest_memory_ptr(0x00182464u), sizeof b);
+    range = g_target_route_range;
+    a = g_ai_target_range;
+    b = 3000.0;
     if (!(0.0 < range) || !(a < b))
         return 0x14u;
-    memcpy(&c, ef_guest_memory_ptr(0x001f7018u), sizeof c);
+    c = g_tactical_target_angle;
     return square_double_b3fd0(20.0) > square_double_b3fd0(c) ? 0x13u : 0x14u;
 }
 
@@ -12672,8 +12672,8 @@ uint32_t position_clear_2dee4(uint32_t id)
     rec = g_group_table + (uint32_t)sid * 0xcau;
     if (EF_U8(rec + 0x1au) == 2u)
         return 0u;
-    memcpy(&limit, ef_guest_memory_ptr(0x001252a4u), sizeof limit);
-    memcpy(&k, ef_guest_memory_ptr(0x001825fdu), sizeof k);
+    limit = g_grid_visibility_distance;
+    k = 1.2;
     limit *= k;
     if (limit > distance_2d_b415c(0x001a3020u, rec + 0x61u))
         ok = 0u;
@@ -12748,7 +12748,7 @@ void refresh_weapon_readout_597d8(void)
     cls = (int32_t)EF_U32(obj + (uint32_t)slot * 3u + 0x198u) >> 24;
     EF_U32(0x00197240u) = (uint32_t)((int32_t)EF_U32((uint32_t)cls * 0x91u + 0x0012bc9fu) >> 16);
     v = guest_fn_8a6d4_x();
-    memcpy(&k, ef_guest_memory_ptr(0x00185e80u), sizeof k);
+    k = 0.4101049868766404;
     g_weapon_reach = (uint32_t)(int32_t)truncate_9d72c(v * k);
     if (g_cockpit_mode == 6u) {
         set_mode_limits_4_5();
@@ -12815,7 +12815,7 @@ void maybe_radio_call_6f48(ef_addr32 a, ef_addr32 b)
     hw = g_contact_player_cell;
     pos = owner + 0x61u;
     angle = (int16_t)scale_to_angle_45fc4(guest_fn_2bab0_x(pos, hw));
-    memcpy(&k, ef_guest_memory_ptr(0x0018039cu), sizeof k);
+    k = 0.5393743257820928;
     v = guest_fn_2bae0_x(pos, g_contact_player_cell) * k;
     rounded = (int32_t)truncate_9d72c(v);
     memcpy(&b71, ef_guest_memory_ptr(b + 0x71u), sizeof b71);
@@ -13000,26 +13000,26 @@ void lift_off_711f0(void)
     double c;
     int32_t id = g_current_unit_index;
     memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
-    memcpy(&lim, ef_guest_memory_ptr(0x001868d1u), sizeof lim);
+    lim = -30.0;
     if (alt < lim) {
         assign_roster_slot_740e4(id, 0xffu, 0xffu, 0u, 0xffu);
         transition_indexed_object_state(g_current_unit_index, 1u);
     }
     cur = g_current_object;
-    memcpy(&a, ef_guest_memory_ptr(0x001868d9u), sizeof a);
-    memcpy(&b, ef_guest_memory_ptr(0x001868e1u), sizeof b);
+    a = -50.0;
+    b = 0.1;
     memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
     c = (a - alt) * b;
-    memcpy(ef_guest_memory_ptr(0x001f6f68u), &c, sizeof c);
-    memcpy(&lim, ef_guest_memory_ptr(0x001284fcu), sizeof lim);
+    g_ai_climb_rate_demand = c;
+    lim = g_ai_gear_height;
     memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
     if (alt < lim)
         EF_U8(cur + 0x18du) = 0u;
     cur = g_current_object;
     if ((EF_U8(cur + 0x24u) & 0x40u) != 0u) {
         double l2;
-        memcpy(&lim, ef_guest_memory_ptr(0x001284fcu), sizeof lim);
-        memcpy(&l2, ef_guest_memory_ptr(0x0012847cu), sizeof l2);
+        lim = g_ai_gear_height;
+        l2 = g_ai_takeoff_clearance;
         memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
         if (lim - l2 > alt) {
             draw_object_entries_46168((uint32_t)g_current_unit_index, 0x5bu, 0u, 0u, 0u);
@@ -13171,7 +13171,7 @@ void integrate_drift_5375c(void)
     float *p0 = (float *)ef_guest_memory_ptr(0x001a5c00u);
     float *p1 = (float *)ef_guest_memory_ptr(0x001a5bb8u);
     float *p2 = (float *)ef_guest_memory_ptr(0x001a5bbcu);
-    float c = *(float *)ef_guest_memory_ptr(0x00185b68u);
+    float c = 0.02f;
     int32_t ticks = (int32_t)g_drift_ticks + (int32_t)g_simulation_tick_step;
     double dt;
     float thrust;
@@ -13207,8 +13207,8 @@ void integrate_drift_538e4(void)
     float *p0 = (float *)ef_guest_memory_ptr(0x001a5c00u);
     float *p1 = (float *)ef_guest_memory_ptr(0x001a5bb8u);
     float *p2 = (float *)ef_guest_memory_ptr(0x001a5bbcu);
-    float k = *(float *)ef_guest_memory_ptr(0x00185b6cu);
-    float k2 = *(float *)ef_guest_memory_ptr(0x00185b70u);
+    float k = 0.005f;
+    float k2 = 0.02f;
     double dt = (double)g_simulation_tick_step;
     double r;
     *p0 = (float)((double)*v0 * dt + (double)*p0);
@@ -13251,21 +13251,21 @@ void project_aim_vector_89f50(void)
     double cb;
     double sb;
     double r;
-    memcpy(&a, ef_guest_memory_ptr(0x001fd020u), sizeof a);
+    a = g_flight_pitch;
     ca = cos_b45a2(a);
     sa = sin_b45ac(a);
-    memcpy(&b, ef_guest_memory_ptr(0x001fcfd0u), sizeof b);
+    b = g_flight_heading;
     cb = cos_b45a2(b);
     sb = sin_b45ac(b);
-    memcpy(&d, ef_guest_memory_ptr(0x001fcf48u), sizeof d);
+    d = g_flight_speed;
     r = (cb * d) * ca;
-    memcpy(ef_guest_memory_ptr(0x001fcff0u), &r, sizeof r);
+    g_flight_world_velocity[0] = r;
     r = ca * (sb * d);
-    memcpy(ef_guest_memory_ptr(0x001fcff8u), &r, sizeof r);
-    memcpy(&e, ef_guest_memory_ptr(0x001fcf10u), sizeof e);
-    memcpy(&f, ef_guest_memory_ptr(0x001fcca0u), sizeof f);
+    g_flight_world_velocity[1] = r;
+    e = g_flight_gravity;
+    f = g_flight_frame_time;
     r = d * (-sa) + e * f;
-    memcpy(ef_guest_memory_ptr(0x001fd000u), &r, sizeof r);
+    g_flight_world_velocity[2] = r;
 }
 
 /* 0x8bde8, 83 bytes. Sum of two scores for the same arguments A (EAX), B (EDX), C (EBX), D (ECX) and the signed word S (stack, ret 4): the byte result of 0x8ecdc(A, B, C, D, S) plus the result of 0x90438(A, B, C, D, S). */
@@ -13316,8 +13316,8 @@ void integrate_drift_539e0(void)
     float *p0 = (float *)ef_guest_memory_ptr(0x001a5c00u);
     float *p1 = (float *)ef_guest_memory_ptr(0x001a5bb8u);
     float *p2 = (float *)ef_guest_memory_ptr(0x001a5bbcu);
-    float k = *(float *)ef_guest_memory_ptr(0x00185b74u);
-    float k2 = *(float *)ef_guest_memory_ptr(0x00185b78u);
+    float k = 0.005f;
+    float k2 = 0.02f;
     uint32_t counter = g_drift_ticks + g_simulation_tick_step;
     double dt = (double)g_simulation_tick_step;
     double r;
@@ -13352,7 +13352,7 @@ void assign_task_71fc(ef_addr32 a, ef_addr32 b)
         return;
     {
         double lim;
-        memcpy(&lim, ef_guest_memory_ptr(0x001803acu), sizeof lim);
+        lim = 83430.0;
         if (grid_cell_distance((int16_t)g_contact_player_cell, (int16_t)id) > lim)
             return;
     }
@@ -13649,8 +13649,8 @@ uint8_t read_axis_d6b80(ef_addr32 out)
     else
         b = pos - (int32_t)EF_U32(0x00420dc0u);
     ratio = (float)((double)a / (double)b);
-    memcpy(&k, ef_guest_memory_ptr(0x0018f914u), sizeof k);
-    memcpy(&thr, ef_guest_memory_ptr(0x0018f91cu), sizeof thr);
+    k = 1.1;
+    thr = -1.0f;
     shaped = (float)((-(double)ratio * abs_double_b427c((double)ratio)) * k);
     if (shaped > thr)
         v = (double)shaped;
@@ -13673,39 +13673,39 @@ void step_approach_897c4(ef_addr32 u)
 {
     double a, b, c, d, e, f, g, h;
     if (g_preview_approach_phase == 1u) {
-        memcpy(&a, ef_guest_memory_ptr(0x001fcf68u), sizeof a);
-        memcpy(&b, ef_guest_memory_ptr(0x0018a580u), sizeof b);
+        a = g_flight_world_position[2];
+        b = -12000.0;
         if (a > b) {
             double t;
-            memcpy(&c, ef_guest_memory_ptr(0x0018a588u), sizeof c);
-            memcpy(&d, ef_guest_memory_ptr(0x001fd020u), sizeof d);
-            memcpy(&e, ef_guest_memory_ptr(0x001fcf48u), sizeof e);
+            c = 1.5707963268;
+            d = g_flight_pitch;
+            e = g_flight_speed;
             t = (c - d) * e;
             if (t == 0.0)
                 t = 1.0;
-            memcpy(&f, ef_guest_memory_ptr(0x001fcf08u), sizeof f);
-            memcpy(&g, ef_guest_memory_ptr(0x001fcf10u), sizeof g);
-            memcpy(&h, ef_guest_memory_ptr(0x0018a590u), sizeof h);
+            f = g_flight_load_limit;
+            g = g_flight_gravity;
+            h = 0.3183098861827565;
             f = ((f * g) / t) * h;
-            memcpy(ef_guest_memory_ptr(0x001fcef0u), &f, sizeof f);
-            memcpy(&g, ef_guest_memory_ptr(0x001fcca0u), sizeof g);
+            g_flight_turn_rate = f;
+            g = g_flight_frame_time;
             d = f * g + d;
-            memcpy(ef_guest_memory_ptr(0x001fd020u), &d, sizeof d);
+            g_flight_pitch = d;
         } else {
             refresh_record_selection(u);
         }
     }
     if (g_preview_approach_phase == 2u) {
         double e2, lim, inc, z, zl;
-        memcpy(&e2, ef_guest_memory_ptr(0x001fcf48u), sizeof e2);
-        memcpy(&lim, ef_guest_memory_ptr(0x0018a598u), sizeof lim);
+        e2 = g_flight_speed;
+        lim = 10.1;
         if (e2 > lim) {
-            memcpy(&inc, ef_guest_memory_ptr(0x0018a5a0u), sizeof inc);
+            inc = -10.0;
             e2 = e2 + inc;
-            memcpy(ef_guest_memory_ptr(0x001fcf48u), &e2, sizeof e2);
+            g_flight_speed = e2;
         }
-        memcpy(&z, ef_guest_memory_ptr(0x001fd020u), sizeof z);
-        memcpy(&zl, ef_guest_memory_ptr(0x0018a5a8u), sizeof zl);
+        z = g_flight_pitch;
+        zl = -1.4835298642;
         if (z < zl && find_nearest_target_89698(u) != 0u) {
             ef_addr32 alt = EF_U32(u + 0x5bu);
             if (alt != 0u) {
@@ -13727,10 +13727,10 @@ uint32_t in_kind_range_b04e8(ef_addr32 a, ef_addr32 b)
     double lim;
     switch (EF_U8(a + 0xbu)) {
     case 0: case 2: case 5:
-        memcpy(&lim, ef_guest_memory_ptr(0x0018dddfu), sizeof lim);
+        lim = 300.0;
         return d < lim ? 1u : 0u;
     case 1: case 3: case 4:
-        memcpy(&lim, ef_guest_memory_ptr(0x0018ddd7u), sizeof lim);
+        lim = 400.0;
         return d < lim ? 1u : 0u;
     default:
         return 0u;
@@ -13746,8 +13746,8 @@ void show_scaled_value_5c2d8(void)
     uint16_t id;
     uint32_t idx = g_tactical_layout_index;
     memcpy(&a, ef_guest_memory_ptr(0x001a2ef0u), sizeof a);
-    memcpy(&b, ef_guest_memory_ptr(0x00185f9au), sizeof b);
-    memcpy(&c, ef_guest_memory_ptr(0x00185fa2u), sizeof c);
+    b = 180.0;
+    c = 0.3183098861827565;
     f = (float)(a * b * c);
     id = EF_U16(0x00128170u + idx * 15u);
     z = 0.0;
@@ -13768,8 +13768,8 @@ void label_box_5fc80(uint32_t entry)
     int32_t hh = (int32_t)(int16_t)EF_U16(e + 6u) >> 1;
     int32_t y = (int16_t)(uint16_t)(sy - hh + 2);
     double a, b;
-    memcpy(&a, ef_guest_memory_ptr(0x001a3078u), sizeof a);
-    memcpy(&b, ef_guest_memory_ptr(0x00186072u), sizeof b);
+    a = g_tactical_airspeed;
+    b = 1.941747572815534;
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(sx - hw + 5), y, 0x0018604cu, a * b);
     draw_formatted_text_mode_48bb0(0xfu, 1u, (int16_t)(uint16_t)(hw + sx - 0x1e), y, 0x00186064u, (uint32_t)g_info_altitude);
     run_with_temp_state_5b288(0xfu, (uint16_t)sx, (uint16_t)y, 0u);
@@ -13813,8 +13813,8 @@ uint8_t still_aligned_89b58(ef_addr32 u)
     if (normalize_vector_b4424(ef_guest_address(v1), ef_guest_address(v2)) == 0u)
         return 1u;
     memcpy(&lim, ef_guest_memory_ptr(0x0012bcd5u + (uint32_t)EF_U8(u + 0x18u) * 145u), sizeof lim);
-    memcpy(&k1, ef_guest_memory_ptr(0x0018a5c0u), sizeof k1);
-    memcpy(&k2, ef_guest_memory_ptr(0x0018a5c8u), sizeof k2);
+    k1 = 3.1415926536;
+    k2 = 0.005555555555555555;
     lim = lim * k1 * k2;
     if (angle_between_88ff8(0x001fcfd8u, ef_guest_address(v1)) < lim)
         return 1u;
@@ -13830,21 +13830,21 @@ void update_drag_terms_6c2a4(void)
     double ca, cb, cc, lift, h, r, num;
     ef_addr32 p = g_current_object;
     memcpy(&v, ef_guest_memory_ptr(p + 0x59u), sizeof v);
-    memcpy(&k1, ef_guest_memory_ptr(0x0018644cu), sizeof k1);
+    k1 = 0.001;
     g = (-v) * k1;
     memcpy(ef_guest_memory_ptr(0x001f6fc8u), &g, sizeof g);
-    memcpy(&k2, ef_guest_memory_ptr(0x00186454u), sizeof k2);
+    k2 = 20.0;
     memcpy(&a, ef_guest_memory_ptr(0x001284a4u), sizeof a);
     ratio = ((k2 - g) / (g + k2)) * a;
-    memcpy(ef_guest_memory_ptr(0x0012849cu), &ratio, sizeof ratio);
-    memcpy(&b, ef_guest_memory_ptr(0x0018645cu), sizeof b);
+    g_ai_air_density = ratio;
+    b = 10.0;
     if (g > b) {
-        memcpy(&t, ef_guest_memory_ptr(0x00186464u), sizeof t);
+        t = -10.0;
         t = g + t;
-        memcpy(&c, ef_guest_memory_ptr(0x0018646cu), sizeof c);
-        memcpy(&kq, ef_guest_memory_ptr(0x00186474u), sizeof kq);
+        c = 0.088;
+        kq = 0.01;
         s = ((t * c) * t) * kq + ratio;
-        memcpy(ef_guest_memory_ptr(0x0012849cu), &s, sizeof s);
+        g_ai_air_density = s;
         if (!(s >= c)) {
             EF_U32(0x0012849cu) = 0x020c49bau;
             EF_U32(0x001284a0u) = 0x3fb6872bu;
@@ -13861,14 +13861,14 @@ void update_drag_terms_6c2a4(void)
         lift = ca * v + cc;
         memcpy(ef_guest_memory_ptr(0x001f6f90u), &lift, sizeof lift);
     }
-    memcpy(&h, ef_guest_memory_ptr(0x0018647cu), sizeof h);
+    h = 401.8;
     memcpy(&lift, ef_guest_memory_ptr(0x001f6f90u), sizeof lift);
     h = lift * h;
     if (0.0 > h)
         h = 0.0;
     r = guest_fn_a4470(h);
     memcpy(ef_guest_memory_ptr(0x001f6fc0u), &r, sizeof r);
-    memcpy(&num, ef_guest_memory_ptr(0x001f71b0u), sizeof num);
+    num = g_ai_speed;
     num = num / r;
     memcpy(ef_guest_memory_ptr(0x001f6fb0u), &num, sizeof num);
 }
@@ -13919,10 +13919,10 @@ void move_unit_72390(uint32_t id)
         return;
     {
         int32_t ticks = (int32_t)g_simulation_tick_step;
-        memcpy(&k, ef_guest_memory_ptr(0x00186a69u), sizeof k);
+        k = 0.02;
         dt = (double)ticks * k;
     }
-    memcpy(ef_guest_memory_ptr(0x001f7188u), &dt, sizeof dt);
+    g_ai_frame_seconds = dt;
     type = (uint32_t)EF_U8(u + 0xe9u) * 0xe5u;
     memcpy(&m, ef_guest_memory_ptr(u + 0x91u), sizeof m);
     memcpy(&vx, ef_guest_memory_ptr(u + 0xa1u), sizeof vx);
@@ -14828,22 +14828,22 @@ void derive_view_angles_e9dcc(void)
     memcpy(&b, ef_guest_memory_ptr(0x004644a8u), sizeof b);
     r = atan2_b4620(a, -b);
     memcpy(&c, ef_guest_memory_ptr(0x004644b0u), sizeof c);
-    memcpy(&d, ef_guest_memory_ptr(0x004644b8u), sizeof d);
+    d = g_control_sample_angle;
     memcpy(ef_guest_memory_ptr(0x00432220u), &r, sizeof r);
     r = atan2_b4620(c, d);
     memcpy(ef_guest_memory_ptr(0x004321f0u), &r, sizeof r);
-    memcpy(&v, ef_guest_memory_ptr(0x004644c0u), sizeof v);
+    v = g_control_measured_command;
     if (!(1.0 >= v)) {
         v = 1.0;
-        memcpy(ef_guest_memory_ptr(0x004644c0u), &v, sizeof v);
+        g_control_measured_command = v;
     }
-    memcpy(&v, ef_guest_memory_ptr(0x004644c0u), sizeof v);
-    memcpy(&lo, ef_guest_memory_ptr(0x0019149cu), sizeof lo);
+    v = g_control_measured_command;
+    lo = -1.0;
     if (!(v >= lo)) {
         EF_U32(0x004644c0u) = 0u;
         EF_U32(0x004644c4u) = 0xbff00000u;
     }
-    memcpy(&v, ef_guest_memory_ptr(0x004644c0u), sizeof v);
+    v = g_control_measured_command;
     r = acos_neg_e7df4(v);
     memcpy(ef_guest_memory_ptr(0x00432288u), &r, sizeof r);
 }
@@ -14852,10 +14852,10 @@ void derive_view_angles_e9dcc(void)
 void derive_view_angles_e9f84(void)
 {
     double a, b, c, d, v, lo, r;
-    memcpy(&a, ef_guest_memory_ptr(0x004644b8u), sizeof a);
-    memcpy(&b, ef_guest_memory_ptr(0x004644c0u), sizeof b);
+    a = g_control_sample_angle;
+    b = g_control_measured_command;
     r = atan2_b4620(a, b);
-    memcpy(ef_guest_memory_ptr(0x004321f8u), &r, sizeof r);
+    g_control_roll_angle = r;
     memcpy(&c, ef_guest_memory_ptr(0x00464498u), sizeof c);
     memcpy(&d, ef_guest_memory_ptr(0x00464480u), sizeof d);
     r = atan2_b4620(c, d);
@@ -14866,14 +14866,14 @@ void derive_view_angles_e9f84(void)
         EF_U32(0x004644b4u) = 0x3ff00000u;
     }
     memcpy(&v, ef_guest_memory_ptr(0x004644b0u), sizeof v);
-    memcpy(&lo, ef_guest_memory_ptr(0x001914a4u), sizeof lo);
+    lo = -1.0;
     if (!(v >= lo)) {
         EF_U32(0x004644b0u) = 0u;
         EF_U32(0x004644b4u) = 0xbff00000u;
     }
     memcpy(&v, ef_guest_memory_ptr(0x004644b0u), sizeof v);
     r = asin_deb1a(-v);
-    memcpy(ef_guest_memory_ptr(0x00432298u), &r, sizeof r);
+    g_control_pitch_angle = r;
 }
 
 /* 0x59334, 234 bytes. Status overlay: unless word 0x126516 is set, latch the full screen (0xcdf48 with 0..width-1, 0..height-1), print the dword 0x197238 with format 0x185e48 (0x185e54 when byte 0x197255 is set) at (0, 0xaa), then, with byte 0x127b1a set, either the scaled double (0x1a3078 * 0x185e78, format 0x185e60) when the double 0x1a30a8 is below 1.0, or 0x1a30a8 itself (format 0x185e6c), together with the string 0x12f43e at (0, 0xb4). */
@@ -14890,10 +14890,10 @@ void draw_status_overlay_59334(void)
         guest_sprintf_a4342(ef_guest_address(buf), 0x00185e54u, (uint32_t)g_info_altitude);
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(0xfu, 0, 0xaa, ef_guest_address(buf));
-    memcpy(&lim, ef_guest_memory_ptr(0x001a30a8u), sizeof lim);
+    lim = g_tactical_mach;
     if (1.0 > lim) {
-        memcpy(&a, ef_guest_memory_ptr(0x001a3078u), sizeof a);
-        memcpy(&b, ef_guest_memory_ptr(0x00185e78u), sizeof b);
+        a = g_tactical_airspeed;
+        b = 1.941747572815534;
         v = a * b;
         guest_sprintf_a4342(ef_guest_address(buf), 0x00185e60u, 0x0012f43eu, v);
     } else {
@@ -14932,7 +14932,7 @@ void track_closest_link_88574(ef_addr32 rec)
     convert_scene_vector(rec, ef_guest_address(buf));
     memcpy(buf + 0x18, ef_guest_memory_ptr(player + 0x49u), 16u);
     memcpy(&z, ef_guest_memory_ptr(player + 0x59u), sizeof z);
-    memcpy(&add, ef_guest_memory_ptr(0x0018a456u), sizeof add);
+    add = -3.0;
     z = z + add;
     memcpy(buf + 0x28, &z, sizeof z);
     if ((uint8_t)store_scaled_vectors_7b08c((uint32_t)(uintptr_t)(buf + 0x18), (uint32_t)(uintptr_t)buf) == 0u)
@@ -14957,7 +14957,7 @@ uint32_t land_object_9775c(ef_addr32 u)
     store_triple_ea864(u + 0x24u, 0u, 0u, 0u);
     claim_ui_slot_801e4(0x44u, 1u, 1u);
     speed = guest_fn_ea884_x(u + 0x18u);
-    memcpy(&lim, ef_guest_memory_ptr(0x0018ac6au), sizeof lim);
+    lim = 16384.0f;
     if (speed < (double)lim) {
         run_page_text_9e508(g_view_data_page, 4u);
     } else {
@@ -14984,7 +14984,7 @@ void click_panel_slot_4e0d0(uint32_t x, uint32_t y)
     EF_U8(0x001a5672u + g_route_selected_slot) = 0x12u;
     if (g_tactical_status_changed == 1u)
         return;
-    memcpy(&hw, ef_guest_memory_ptr(0x00184d47u), sizeof hw);
+    hw = 6.0f;
     memcpy(&den, ef_guest_memory_ptr(0x001a53dfu), sizeof den);
     hw = hw / den;
     cx = (double)g_picked_x;
@@ -15035,7 +15035,7 @@ void integrate_drift_53aec(void)
     *q0 = (float)((double)*p0 * dt + (double)*q0);
     *q1 = (float)((double)*p1 * dt + (double)*q1);
     *q2 = (float)((double)*p2 * dt + (double)*q2);
-    memcpy(&damp, ef_guest_memory_ptr(0x00185b7cu), sizeof damp);
+    damp = 0.02f;
     *p0 = (float)((double)*p0 - ((double)*p0 * (double)damp) * dt);
     *p1 = (float)((double)*p1 - ((double)*p1 * (double)damp) * dt);
     *p2 = (float)((double)*p2 - ((double)*p2 * (double)damp) * dt);
@@ -15082,7 +15082,7 @@ void measure_view_range_67d4(void)
     ang = (uint16_t)((uint16_t)g_info_heading - (uint16_t)g_view_heading);
     g_waypoint_distance = (uint32_t)(int32_t)truncate_9d72c(range);
     row = (double)(int16_t)EF_U16(0x00142e08u + (uint32_t)(ang >> 3) * 2u);
-    memcpy(&k, ef_guest_memory_ptr(0x001a3048u), sizeof k);
+    k = g_player_horizontal_speed;
     row = row * k * 3.0517578125e-05;
     f = (float)row;
     memcpy(ef_guest_memory_ptr(0x001a357cu), &f, sizeof f);
@@ -16673,7 +16673,7 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 				cls = EF_U8(rec + 0x15u);
 				if ((guest_fn_2e910_x(cls, kind) & 0xffu) != 0u) {
 					d = scaled_pair_distance_37bc8(unit + 0x49u, (int16_t)((int32_t)EF_U32(obj + 0x36u) >> 16));
-					memcpy(&limit, ef_guest_memory_ptr(0x0018638cu), sizeof limit);
+					limit = 36000.0;
 					if (d < limit)
 						found = 1u;
 				}
@@ -16996,7 +16996,7 @@ void propagate_target_record_242b8(uint32_t ax, uint32_t dx)
 	if (EF_U8(a + 0x16du) == 3u)
 		return;
 	memcpy(&d1, ef_guest_memory_ptr(b + 0x15au), 8);
-	memcpy(&c, ef_guest_memory_ptr(0x00181c90u), 8);
+	c = 0.2;
 	memcpy(&d2, ef_guest_memory_ptr(a + 0x150u), 8);
 	if (!(d1 + c < d2) && can_support_238c0(ub) != 0u)
 		return;
@@ -17061,12 +17061,12 @@ uint8_t row_needs_attention_2c224(uint32_t ax)
 	k = EF_U8(r + 0x8eu);
 	tab = EF_U32(r + 0x8au);
 	if (EF_U8(tab + k * 25u + 0x18u) == 5u) {
-		memcpy(&scale, ef_guest_memory_ptr(0x0018255au), 8);
+		scale = 2.4384;
 		pt[0] = (double)EF_S32(tab + k * 25u) * scale;
 		tab = EF_U32(r + 0x8au);
 		pt[1] = (double)EF_S32(tab + k * 25u + 4u) * scale;
 		pt[2] = 0.0;
-		memcpy(&scale, ef_guest_memory_ptr(0x00182562u), 8);
+		scale = 64890.0;
 		d = distance_2d_b415c(r + 0x61u, ef_guest_address(pt));
 		if (d < scale)
 			bl = 1u;
@@ -17078,7 +17078,7 @@ uint8_t row_needs_attention_2c224(uint32_t ax)
 		r2 = (uint32_t)((int32_t)other * 0xca) + rows;
 		if (EF_U16(r + 0x15u) != EF_U16(r2 + 0x15u)) {
 			d = grid_cell_distance((int16_t)cx, (int16_t)other);
-			memcpy(&scale, ef_guest_memory_ptr(0x0018256au), 8);
+			scale = 74160.0;
 			if (d < scale)
 				bl = 1u;
 		}
@@ -17106,15 +17106,15 @@ uint8_t row_has_active_unit_2bfcc(uint32_t ax)
 			continue;
 		t = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(u + 0x146u));
 		memcpy(&v, ef_guest_memory_ptr(u + 0x15au), 8);
-		memcpy(&c, ef_guest_memory_ptr(0x0018253au), 8);
+		c = 0.03;
 		if (v > c && EF_U8(g_group_table + (uint32_t)(row * 0xca) + 0x1bu) == 2u) {
 			bl = 1u;
 		} else {
-			memcpy(&c, ef_guest_memory_ptr(0x00182542u), 8);
+			c = 0.045;
 			if (v > c) {
 				bl = 1u;
 			} else {
-				memcpy(&c, ef_guest_memory_ptr(0x0018254au), 8);
+				c = 0.02;
 				if (v > c && grid_is_current_or_external((int16_t)row) != 0u)
 					bl = 1u;
 			}
@@ -17124,7 +17124,7 @@ uint8_t row_has_active_unit_2bfcc(uint32_t ax)
 		if (t == 0u)
 			continue;
 		memcpy(&v, ef_guest_memory_ptr(u + 0x150u), 8);
-		memcpy(&c, ef_guest_memory_ptr(0x00182552u), 8);
+		c = 0.06;
 		if (v <= c)
 			continue;
 		r2 = g_group_table;
@@ -17164,7 +17164,7 @@ void update_threat_value_24074(uint32_t ax, uint32_t dx)
 			return;
 		}
 	}
-	memcpy(&g, ef_guest_memory_ptr(0x001f7018u), 8);
+	g = g_tactical_target_angle;
 	{
 		double p, q, r, s, u2, w;
 		memcpy(&p, ef_guest_memory_ptr(ub + 0xa1u), 8);
@@ -17175,33 +17175,33 @@ void update_threat_value_24074(uint32_t ax, uint32_t dx)
 		memcpy(&w, ef_guest_memory_ptr(ua + 0xd1u), 8);
 		dot = p * q + r * s + u2 * w;
 	}
-	memcpy(&c, ef_guest_memory_ptr(0x00181c58u), 8);
+	c = 2.0943951024;
 	if (g > c) {
 		sel = (dot < 0.0) ? 3.0 : 5.0;
 	} else {
-		memcpy(&c, ef_guest_memory_ptr(0x00181c60u), 8);
+		c = 0.7853981634000001;
 		if (g < c)
 			sel = (dot < 0.0) ? 2.0 : 4.0;
 		else
 			sel = 1.0;
 	}
-	memcpy(ef_guest_memory_ptr(0x001f6fe8u), &sel, 8);
+	g_pursuit_flight_state = sel;
 	memcpy(&t, ef_guest_memory_ptr(0x001f7058u), 8);
-	memcpy(&x, ef_guest_memory_ptr(0x001f6ff8u), 8);
+	x = g_pursuit_relative_turn;
 	t = t * 2.0 + x + 1.0;
-	memcpy(ef_guest_memory_ptr(0x001f7050u), &t, 8);
+	g_ai_turn_gain = t;
 	if (0.0 > t) {
 		t = 3.0;
-		memcpy(ef_guest_memory_ptr(0x001f7050u), &t, 8);
+		g_ai_turn_gain = t;
 	}
 	x = indexed_object_distance((int16_t)a, (int16_t)b) * 0.0005 + 1.0;
-	memcpy(&g, ef_guest_memory_ptr(0x001f7018u), 8);
+	g = g_tactical_target_angle;
 	v = cos_b45a2(g) * 0.1;
 	v = v / x;
 	memcpy(&t, ef_guest_memory_ptr(ua + 0x150u), 8);
 	v = v + t * 0.9;
 	memcpy(ef_guest_memory_ptr(ua + 0x150u), &v, 8);
-	memcpy(&sel, ef_guest_memory_ptr(0x001f6fe8u), 8);
+	sel = g_pursuit_flight_state;
 	if (sel == 3.0) {
 		EF_U32(ua + 0x150u) = 0u;
 		EF_U32(ua + 0x154u) = 0u;
@@ -17941,7 +17941,7 @@ void update_frame_time_53270(void)
 	v = (d * 3.0 + n) * 0.25;
 	memcpy(ef_guest_memory_ptr(0x00127d94u), &v, 8);
 	v = n * 0.02;
-	memcpy(ef_guest_memory_ptr(0x001a5b30u), &v, 8);
+	g_frame_seconds = v;
 	if (g_time_accelerated != 0u)
 		step *= 5;
 	g_simulation_tick_step = (uint16_t)step;
@@ -17956,7 +17956,7 @@ int32_t find_slot_at_point_4dfb4(uint32_t x, uint32_t y)
 	float num, den, r, cxf, cyf, xf, yf;
 	double v;
 
-	memcpy(&num, ef_guest_memory_ptr(0x00184d43u), 4);
+	num = 4.0f;
 	for (slot = 1; (int16_t)slot < 0x18; slot++) {
 		x0 = (int16_t)EF_U16(0x001a55a0u + (uint32_t)slot * 2u);
 		wa = (int16_t)EF_U16(0x001a55a2u + (uint32_t)slot * 2u);
@@ -18042,15 +18042,15 @@ void damp_heading_89478(void)
 	uint8_t mode = EF_U8(0x0012d7b2u);
 	double x, y;
 
-	memcpy(&x, ef_guest_memory_ptr(0x001fd020u), 8);
+	x = g_flight_pitch;
 	if (mode == 1u) {
 		if (x > -0.7453981634000001 || x < -0.8253981634)
 			x = x - (x + 0.7853981634) * 0.16 * 0.3183098861827565;
 	}
 	if (mode == 2u) {
-		memcpy(&y, ef_guest_memory_ptr(0x001fcf98u), 8);
+		y = g_flight_target_position[2];
 		y = y + -2200.0;
-		memcpy(ef_guest_memory_ptr(0x001fcf98u), &y, 8);
+		g_flight_target_position[2] = y;
 		if (x < -0.1745329252)
 			x = x - x * 0.135 * 0.3183098861827565;
 	}
@@ -18059,13 +18059,13 @@ void damp_heading_89478(void)
 			x = x - (x + 0.2855993321454546) * 0.16 * 0.3183098861827565;
 	}
 	if (mode == 4u) {
-		memcpy(&y, ef_guest_memory_ptr(0x001fcf98u), 8);
+		y = g_flight_target_position[2];
 		y = y + -10.0;
-		memcpy(ef_guest_memory_ptr(0x001fcf98u), &y, 8);
+		g_flight_target_position[2] = y;
 		if (x < -0.1745329252)
 			x = x - x * 0.225 * 0.3183098861827565;
 	}
-	memcpy(ef_guest_memory_ptr(0x001fd020u), &x, 8);
+	g_flight_pitch = x;
 	EF_U8(0x0012d7b2u) = mode;
 }
 
@@ -18154,17 +18154,17 @@ void update_atmosphere_e6c54(void)
 	memcpy(&m, ef_guest_memory_ptr(0x00432da8u), 8);
 	q = (20.0 - p) / (20.0 + p);
 	q = q * m;
-	memcpy(ef_guest_memory_ptr(0x00432da0u), &q, 8);
+	g_air_density = q;
 	if (p > 10.0) {
 		memcpy(&p, ef_guest_memory_ptr(0x00432270u), 8);
 		t = p + -10.0;
 		w = t * (t * 0.088) * 0.01;
-		memcpy(&q, ef_guest_memory_ptr(0x00432da0u), 8);
+		q = g_air_density;
 		w = w + q;
-		memcpy(ef_guest_memory_ptr(0x00432da0u), &w, 8);
+		g_air_density = w;
 		if (w < 0.088) {
 			w = 0.088;
-			memcpy(ef_guest_memory_ptr(0x00432da0u), &w, 8);
+			g_air_density = w;
 		}
 	}
 	memcpy(&r, ef_guest_memory_ptr(0x00432dd0u), 8);
@@ -18173,7 +18173,7 @@ void update_atmosphere_e6c54(void)
 	memcpy(ef_guest_memory_ptr(0x00432dd8u), &t, 8);
 	v = 288.15 - s * r;
 	memcpy(ef_guest_memory_ptr(0x00432dc0u), &v, 8);
-	memcpy(&z, ef_guest_memory_ptr(0x00432330u), 8);
+	z = g_approach_aircraft_position[2];
 	if (!(-z >= r)) {
 		memcpy(&s, ef_guest_memory_ptr(0x00432dc8u), 8);
 		v = s * z + 288.15;
@@ -18181,8 +18181,8 @@ void update_atmosphere_e6c54(void)
 	}
 	memcpy(&v, ef_guest_memory_ptr(0x00432dc0u), 8);
 	f = guest_fn_a4470(v * 401.8);
-	memcpy(ef_guest_memory_ptr(0x00432d98u), &f, 8);
-	memcpy(&q, ef_guest_memory_ptr(0x00432da0u), 8);
+	g_speed_of_sound = f;
+	q = g_air_density;
 	w = q * 0.287 * v;
 	memcpy(ef_guest_memory_ptr(0x00432db0u), &w, 8);
 	memcpy(&m, ef_guest_memory_ptr(0x00432da8u), 8);
@@ -18202,7 +18202,7 @@ void fly_to_group_point_6f2bc(void)
 	memcpy(&p[0], ef_guest_memory_ptr(row + 0x27u), 8);
 	memcpy(&p[1], ef_guest_memory_ptr(row + 0x2fu), 8);
 	memcpy(&p[2], ef_guest_memory_ptr(row + 0x37u), 8);
-	memcpy(&lim, ef_guest_memory_ptr(0x001f71b0u), 8);
+	lim = g_ai_speed;
 	if (1.0 > lim)
 		return;
 	if (EF_U8(unit + 0x2au) == 1u || EF_U8(unit + 0x2au) == 3u) {
@@ -18213,11 +18213,11 @@ void fly_to_group_point_6f2bc(void)
 	memcpy(&v, ef_guest_memory_ptr(unit + 0x49u), 8);
 	memcpy(&w, ef_guest_memory_ptr(unit + 0x51u), 8);
 	h = atan2_b4620(p[1] - w, p[0] - v);
-	memcpy(ef_guest_memory_ptr(0x001f70f8u), &h, 8);
+	g_ai_heading_target = h;
 	v = p[2] + -304.8;
-	memcpy(ef_guest_memory_ptr(0x001f7088u), &v, 8);
+	g_ai_height_target = v;
 	h = distance_2d_b415c(unit + 0x49u, ef_guest_address(p));
-	memcpy(ef_guest_memory_ptr(0x001f70a0u), &h, 8);
+	g_ai_target_range = h;
 	EF_U32(0x001f7104u) = 0x40f86a00u;
 	EF_U32(0x001f7100u) = 0u;
 	guest_fn_6ebe0_x(0u, 0x40080000u, 0xcccccccdu, 0x3ff4ccccu, 0u, 0u, 0u, 0u, 0u, 0x408f4000u);
@@ -18230,7 +18230,7 @@ void fly_high_to_group_point_6f3e0(void)
 	uint32_t unit, row;
 	double p[3], lim, v, w, h;
 
-	memcpy(&lim, ef_guest_memory_ptr(0x001f71b0u), 8);
+	lim = g_ai_speed;
 	if (1.0 > lim)
 		return;
 	unit = g_current_object;
@@ -18248,9 +18248,9 @@ void fly_high_to_group_point_6f3e0(void)
 	memcpy(&w, ef_guest_memory_ptr(unit + 0x51u), 8);
 	h = atan2_b4620(p[1] - w, p[0] - v);
 	memcpy(ef_guest_memory_ptr(0x001f7088u), &p[2], 8);
-	memcpy(ef_guest_memory_ptr(0x001f70f8u), &h, 8);
+	g_ai_heading_target = h;
 	h = distance_2d_b415c(unit + 0x49u, ef_guest_address(p));
-	memcpy(ef_guest_memory_ptr(0x001f70a0u), &h, 8);
+	g_ai_target_range = h;
 	guest_fn_6ebe0_x(0u, 0x40080000u, 0xcccccccdu, 0x3ff4ccccu, 0u, 0u, 0u, 0u, 0u, 0x408f4000u);
 }
 
@@ -18315,7 +18315,7 @@ void load_flight_model_89c64(ef_addr32 rec)
 	double d, x;
 
 	d = (double)(uint32_t)g_simulation_tick_step * 0.02;
-	memcpy(ef_guest_memory_ptr(0x001fcca0u), &d, 8);
+	g_flight_frame_time = d;
 	memcpy(ef_guest_memory_ptr(0x001fcf50u), ef_guest_memory_ptr(row + 0x0012bc99u), 8);
 	EF_U32(0x001fcef8u) = EF_U32(row + 0x0012bccdu);
 	EF_U32(0x001fcefcu) = EF_U32(row + 0x0012bcd1u);
@@ -18336,9 +18336,9 @@ void load_flight_model_89c64(ef_addr32 rec)
 	transform_child_coordinates(rec, 0x001fcf88u);
 	transform_signed_angle_pair(rec, 0x001fd020u, 0x001fcfd0u);
 	convert_scene_scalar(rec, 0x001fcf48u);
-	memcpy(&x, ef_guest_memory_ptr(0x001fcf68u), 8);
+	x = g_flight_world_position[2];
 	d = estimate_coefficient_6c1f0(x);
-	memcpy(ef_guest_memory_ptr(0x001fcc90u), &d, 8);
+	g_flight_density = d;
 	EF_U32(0x001fcc98u) = 0x211975d4u;
 	EF_U32(0x001fcf14u) = 0x40239eb8u;
 	EF_U32(0x001fcc9cu) = 0x3ee24d15u;
@@ -18362,7 +18362,7 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head)
 	while (node != 0u) {
 		if (EF_U8(node + 0xbu) == 0x31u && EF_U16(node + 0x36u) != 0u &&
 		    (uint16_t)group_flag_positive_cc22c(0u, EF_U8(node + 9u), a) != 0u) {
-			memcpy(&num, ef_guest_memory_ptr(0x00184cf2u), 4);
+			num = 6.0f;
 			memcpy(&den, ef_guest_memory_ptr(0x001a53dfu), 4);
 			r = (float)((double)num / (double)den);
 			xw = EF_U16(node + 0x16u);
@@ -18412,7 +18412,7 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 		if ((uint16_t)EF_U8(node + 0xbu) == (uint16_t)g_target_type &&
 		    ((uint16_t)group_flag_negative_cc1ac(0u, EF_U8(node + 9u), a) != 0u ||
 		     (uint16_t)group_flag_zero_cc1ec(0u, EF_U8(node + 9u), a) != 0u)) {
-			memcpy(&num, ef_guest_memory_ptr(0x00184c74u), 4);
+			num = 6.0f;
 			memcpy(&den, ef_guest_memory_ptr(0x001a53dfu), 4);
 			r = (float)((double)num / (double)den);
 			xw = EF_U16(node + 0x16u);
@@ -18547,7 +18547,7 @@ void apply_impulse_74d98(uint32_t ax, ef_addr32 va, ef_addr32 vb)
 
 	if (unit == 0u)
 		return;
-	memcpy(&g, ef_guest_memory_ptr(0x001a5b30u), 8);
+	g = g_frame_seconds;
 	if (0.0 >= g)
 		return;
 	if (va == 0u || vb == 0u)
@@ -18599,11 +18599,11 @@ void steer_to_unit_24c40(uint32_t ax)
 	uint32_t player, row, v;
 	double lim, h, base, c, dx, dy;
 
-	memcpy(&base, ef_guest_memory_ptr(0x001284d4u), 8);
+	base = g_ai_ground_ahead;
 	lim = base + -200.0;
-	memcpy(&h, ef_guest_memory_ptr(0x001f7088u), 8);
+	h = g_ai_height_target;
 	if (h > lim)
-		memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
+		g_ai_height_target = lim;
 	if (u == 0u)
 		return;
 	guest_fn_2479c_x(g_current_unit_index, id, 0u);
@@ -18615,37 +18615,37 @@ void steer_to_unit_24c40(uint32_t ax)
 	memcpy(&c, ef_guest_memory_ptr(player + 0x51u), 8);
 	dy = dy - c;
 	h = wrap_angle_b42f0(atan2_b4620(dy, dx));
-	memcpy(ef_guest_memory_ptr(0x001f70f8u), &h, 8);
+	g_ai_heading_target = h;
 	EF_U32(0x001f7088u) = EF_U32(u + 0x59u);
 	EF_U32(0x001f708cu) = EF_U32(u + 0x5du);
-	memcpy(&base, ef_guest_memory_ptr(0x001284d4u), 8);
+	base = g_ai_ground_ahead;
 	lim = base + -200.0;
-	memcpy(&h, ef_guest_memory_ptr(0x001f7088u), 8);
+	h = g_ai_height_target;
 	if (h > lim)
-		memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
+		g_ai_height_target = lim;
 	row = g_group_table + (uint32_t)(((int32_t)EF_U32(g_current_object + 0x26u) >> 16) * 0xca);
 	if ((int32_t)EF_U16(row + 0x50u) != g_current_unit_index) {
 		v = lookup_filtered_indexed_object((int32_t)EF_U32(row + 0x4eu) >> 16);
 		if (v != 0u && (EF_U8(v + 0x24u) & 2u) == 0u && (EF_U8(v + 0x24u) & 4u) == 0u) {
 			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
 			EF_U32(0x001f708cu) = EF_U32(v + 0x5du);
-			memcpy(&base, ef_guest_memory_ptr(0x001284d4u), 8);
+			base = g_ai_ground_ahead;
 			lim = base + -200.0;
-			memcpy(&h, ef_guest_memory_ptr(0x001f7088u), 8);
+			h = g_ai_height_target;
 			if (h > lim)
-				memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
+				g_ai_height_target = lim;
 			EF_U32(0x001f7100u) = EF_U32(v + 0x91u);
 			EF_U32(0x001f7104u) = EF_U32(v + 0x95u);
-			memcpy(&h, ef_guest_memory_ptr(0x001f7100u), 8);
-			memcpy(&c, ef_guest_memory_ptr(0x001f7010u), 8);
+			h = g_speed_demand;
+			c = g_ai_minimum_speed;
 			if (h < c)
-				memcpy(ef_guest_memory_ptr(0x001f7100u), &c, 8);
+				g_speed_demand = c;
 		}
 	}
 	memcpy(&h, ef_guest_memory_ptr(0x001f7058u), 8);
-	memcpy(&c, ef_guest_memory_ptr(0x001f6ff8u), 8);
+	c = g_pursuit_relative_turn;
 	h = h * 3.0 + c + 1.0;
-	memcpy(ef_guest_memory_ptr(0x001f7050u), &h, 8);
+	g_ai_turn_gain = h;
 	if (0.0 > h) {
 		EF_U32(0x001f7050u) = 0u;
 		EF_U32(0x001f7054u) = 0x40080000u;
@@ -18674,14 +18674,14 @@ void steer_beside_unit_2611c(uint32_t ax)
 	memcpy(&c, ef_guest_memory_ptr(player + 0x51u), 8);
 	dy = dy - c;
 	h = wrap_angle_b42f0(atan2_b4620(dy, dx) + -1.5707963268);
-	memcpy(ef_guest_memory_ptr(0x001f70f8u), &h, 8);
+	g_ai_heading_target = h;
 	EF_U32(0x001f7088u) = EF_U32(u + 0x59u);
 	EF_U32(0x001f708cu) = EF_U32(u + 0x5du);
-	memcpy(&base, ef_guest_memory_ptr(0x001284d4u), 8);
+	base = g_ai_ground_ahead;
 	lim = base + -200.0;
-	memcpy(&h, ef_guest_memory_ptr(0x001f7088u), 8);
+	h = g_ai_height_target;
 	if (h > lim)
-		memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
+		g_ai_height_target = lim;
 	row = g_group_table + (uint32_t)(((int32_t)EF_U32(g_current_object + 0x26u) >> 16) * 0xca);
 	if ((int32_t)EF_U16(row + 0x50u) != g_current_unit_index) {
 		v = lookup_filtered_indexed_object((int32_t)EF_U32(row + 0x4eu) >> 16);
@@ -18689,23 +18689,23 @@ void steer_beside_unit_2611c(uint32_t ax)
 		    ((EF_U8(v + 0x24u) & 2u) == 0u || (uint8_t)object_uses_secondary_grid((int32_t)EF_U32(v + 0x14u) >> 16) != 0u)) {
 			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
 			EF_U32(0x001f708cu) = EF_U32(v + 0x5du);
-			memcpy(&base, ef_guest_memory_ptr(0x001284d4u), 8);
+			base = g_ai_ground_ahead;
 			lim = base + -200.0;
-			memcpy(&h, ef_guest_memory_ptr(0x001f7088u), 8);
+			h = g_ai_height_target;
 			if (h > lim)
-				memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
+				g_ai_height_target = lim;
 			EF_U32(0x001f7100u) = EF_U32(v + 0x91u);
 			EF_U32(0x001f7104u) = EF_U32(v + 0x95u);
-			memcpy(&h, ef_guest_memory_ptr(0x001f7100u), 8);
-			memcpy(&c, ef_guest_memory_ptr(0x001f7010u), 8);
+			h = g_speed_demand;
+			c = g_ai_minimum_speed;
 			if (h < c)
-				memcpy(ef_guest_memory_ptr(0x001f7100u), &c, 8);
+				g_speed_demand = c;
 		}
 	}
 	memcpy(&h, ef_guest_memory_ptr(0x001f7058u), 8);
-	memcpy(&c, ef_guest_memory_ptr(0x001f6ff8u), 8);
+	c = g_pursuit_relative_turn;
 	h = 3.0 * (h * 3.0 + c + 1.0);
-	memcpy(ef_guest_memory_ptr(0x001f7050u), &h, 8);
+	g_ai_turn_gain = h;
 	if (0.0 > h) {
 		EF_U32(0x001f7050u) = 0u;
 		EF_U32(0x001f7054u) = 0x40080000u;
@@ -18793,7 +18793,7 @@ void evade_target_255f0(void)
 	guest_fn_2479c_x(g_current_unit_index, (int32_t)EF_U32(p + 0x144u) >> 16, 0u);
 	dist = distance_2d_b415c(p + 0x49u, t + 0x49u);
 	wgt = guest_fn_dcb96_x(-dist * 0.0025);
-	memcpy(ef_guest_memory_ptr(0x001f7068u), &wgt, 8);
+	g_pursuit_skill_weight = wgt;
 	p = g_current_object;
 	memcpy(&dx, ef_guest_memory_ptr(t + 0x49u), 8);
 	memcpy(&c, ef_guest_memory_ptr(p + 0x49u), 8);
@@ -18802,7 +18802,7 @@ void evade_target_255f0(void)
 	memcpy(&c, ef_guest_memory_ptr(p + 0x51u), 8);
 	dy = dy - c;
 	h = wrap_angle_b42f0(atan2_b4620(dy, dx) + wgt * 3.1415926536);
-	memcpy(ef_guest_memory_ptr(0x001f70f8u), &h, 8);
+	g_ai_heading_target = h;
 	u = lookup_filtered_indexed_object((int32_t)EF_U32(g_current_object + 0x41u) >> 16);
 	if (u == 0u) {
 		update_current_mode_2546c();
@@ -18817,11 +18817,11 @@ void evade_target_255f0(void)
 	}
 	EF_U32(0x001f7088u) = EF_U32(u + 0x59u);
 	EF_U32(0x001f708cu) = EF_U32(u + 0x5du);
-	memcpy(&base, ef_guest_memory_ptr(0x001284d4u), 8);
+	base = g_ai_ground_ahead;
 	lim = base + -200.0;
-	memcpy(&h, ef_guest_memory_ptr(0x001f7088u), 8);
+	h = g_ai_height_target;
 	if (h > lim)
-		memcpy(ef_guest_memory_ptr(0x001f7088u), &lim, 8);
+		g_ai_height_target = lim;
 	p = g_current_object;
 	k = EF_U8(p + 0xe9u);
 	memcpy(ef_guest_memory_ptr(0x001f7100u), ef_guest_memory_ptr(0x00128591u + k * 0xe5u), 8);
@@ -19288,7 +19288,7 @@ void slew_aim_angles_1db08(ef_addr32 ctx)
 	memcpy(&a89, ef_guest_memory_ptr(ctx + 0x89u), 8);
 	memcpy(&rate, ef_guest_memory_ptr(ctx + 0x69u), 8);
 	memcpy(&v71, ef_guest_memory_ptr(ctx + 0x71u), 8);
-	memcpy(&dt, ef_guest_memory_ptr(0x0019af70u), 8);
+	dt = g_object_frame_seconds;
 	d1 = d1 - a81;
 	a1 = abs_double_b427c(d1);
 	if (a1 > 5e-05) {
@@ -19427,10 +19427,10 @@ void classify_scene_object_8935c(ef_addr32 obj)
 	convert_scene_vector(obj, 0x001fcf58u);
 	transform_child_coordinates(obj, 0x001fcf88u);
 	subtract_scene_vectors(0x001fcfa0u, 0x001fcf58u, 0x001fcf88u);
-	memcpy(&dx, ef_guest_memory_ptr(0x001fcfa0u), 8);
-	memcpy(&dy, ef_guest_memory_ptr(0x001fcfa8u), 8);
+	dx = g_flight_target_delta[0];
+	dy = g_flight_target_delta[1];
 	dist = guest_fn_a4470(square_double_b3fd0(dy) + square_double_b3fd0(dx));
-	memcpy(&z, ef_guest_memory_ptr(0x001fcf68u), 8);
+	z = g_flight_world_position[2];
 	if (dist >= 9000.0) {
 		if (z < -2700.0) {
 			EF_U8(0x0012d7b2u) = 1u;
@@ -20164,7 +20164,7 @@ uint32_t alloc_object_entry_d36c4(uint32_t s0)
 		EF_U32(e + 0x84u + i * 4u) = EF_U32(s0 + i * 4u);
 	EF_U32(e + 0x6d0u) = e;
 	v = (int32_t)EF_U32(e + 0x8cu);
-	memcpy(&k, ef_guest_memory_ptr(0x0018f840u), sizeof k);
+	k = 1.0 / 65536.0;
 	d = (double)v * k;
 	memcpy(&bits, &d, sizeof bits);
 	EF_U32(e + 0x6d8u) = (uint32_t)bits;
@@ -20774,9 +20774,9 @@ double ratio_formula_11b134(uint32_t obj, double arg, double unused)
 	t = guest_fn_11af14_x(arg);
 	q = tan_b45fa(md_rd_f64(obj + 0x30u)) / t;
 	a = square_double_b3fd0(q) + 1.0;
-	r = square_double_b3fd0(md_rd_f64(obj + 0x18u) * t) * a + md_rd_f64(0x00195834u);
+	r = square_double_b3fd0(md_rd_f64(obj + 0x18u) * t) * a + 4.0;
 	x = guest_fn_a4470(r);
-	return (md_rd_f64(0x0019583cu) * md_rd_f64(obj + 0x18u) * md_rd_f64(0x00195844u)) / (x + md_rd_f64(0x0019583cu));
+	return (2.0 * md_rd_f64(obj + 0x18u) * 3.1415926536) / (x + 2.0);
 }
 
 /* 0x11b9ec, 95 bytes. EAX = pointer to a reference double (divisor), EDX = object pointer. Computes t = (C3 - exp(-(obj[0x20] + C1) * C2)) * C4 * obj[8], result = t / pow(obj[0x10], K) * (obj[8] / *EAX) with K = 0x3fe55810624dd2f2; also stores the result at 0x432ac8 and returns it in ST0. */
@@ -20789,10 +20789,10 @@ double scaled_pow_formula_11b9ec(uint32_t ref, uint32_t obj)
 	uint32_t kb[2] = { 0x624dd2f2u, 0x3fe55810u };
 
 	memcpy(&k, kb, 8);
-	t = -(md_rd_f64(obj + 0x20u) + md_rd_f64(0x00195904u)) * md_rd_f64(0x0019590cu);
+	t = -(md_rd_f64(obj + 0x20u) + 1.9) * 0.2702702702702703;
 	t = guest_fn_dcb96_x(t);
-	t = md_rd_f64(0x00195914u) - t;
-	t = t * md_rd_f64(0x0019591cu);
+	t = 0.98 - t;
+	t = t * 2.0;
 	y = md_rd_f64(obj + 0x10u);
 	t = t * md_rd_f64(obj + 8u);
 	res = (t / pow_b3fec(y, k)) * (md_rd_f64(obj + 8u) / md_rd_f64(ref));
@@ -20825,13 +20825,13 @@ void fill_free_slots_fd3ce(void)
 double ratio_scaled_11ba4c(uint32_t ref, uint32_t obj, double arg, double unused)
 {
 	(void)unused;
-	return ratio_formula_11b134(obj, arg, 6.0) * md_rd_f64(0x00195924u) * md_rd_f64(obj) / md_rd_f64(ref);
+	return ratio_formula_11b134(obj, arg, 6.0) * -1.0 * md_rd_f64(obj) / md_rd_f64(ref);
 }
 
 /* 0x11bab4, 65 bytes. EAX = reference pointer, EDX = object pointer; stack: two doubles (a, b), callee cleanup. Result = ratio_scaled_11ba4c(ref, obj, a, b) * (obj[0x40] - c(0x433070)) / ref[8]. */
 double ratio_offset_11bab4(uint32_t ref, uint32_t obj, double a, double b)
 {
-	double local = md_rd_f64(obj + 0x40u) - md_rd_f64(0x00433070u);
+	double local = md_rd_f64(obj + 0x40u) - g_contact_body_origin[0];
 
 	return ratio_scaled_11ba4c(ref, obj, a, b) * local / md_rd_f64(ref + 8u);
 }
@@ -21000,7 +21000,7 @@ double clamped_sin_acos_11b4e0(double arg)
 	double t = 1.0 - arg;
 	if (1.0 < t)
 		t = 1.0;
-	if (t < md_rd_f64(0x00195894u))
+	if (t < -1.0)
 		t = -1.0;
 	return -sin_b45ac(acos_neg_e7df4(t));
 }
@@ -21012,7 +21012,7 @@ double profile_term_11b5a8(uint32_t a, uint32_t d, uint32_t b, uint32_t c, doubl
 	double r2 = one_minus_pow_11b4bc(md_rd_f64(b) / md_rd_f64(a + 0x20u));
 	double diff = r1 - r2;
 	double cv = md_rd_f64(c);
-	double prod = md_rd_f64(d + 0x18u) * md_rd_f64(0x001958c4u);
+	double prod = md_rd_f64(d + 0x18u) * 0.15;
 	double s = clamped_sin_acos_11b4e0(cv);
 	double u = 1.0 - prod / s;
 	double w = scaled_call_11b588(cv);
@@ -21062,7 +21062,7 @@ void plane_from_points_ce0e8(uint32_t dst, float x1, float y1, float z1, float x
 	float nz = (float)((double)ax * by - (double)bx * ay);
 	uint32_t flag = 0u;
 	double inv = 1.0 / sqrt_checked_value((double)ny * ny + (double)nx * nx + (double)nz * nz, 3u, &flag);
-	double k = (double)*(float *)ef_guest_memory_ptr(0x18f664u);
+	double k = (double)65536.0f;
 	long double d;
 	nx = (float)(nx * inv);
 	ny = (float)(ny * inv);
@@ -21100,7 +21100,7 @@ void view_plane_ce268(uint32_t dst, float p1, float p2, float p3, float p4)
 /* 0xce354, 323 bytes. Rebuild the four view clip planes from the 16.16 view bounds at 0x15bdc0..0x15bdcc (each shifted left 16, +/-0x4000, scaled by the double at 0x18f668 and stored in 0x4208bc / 0x4208b8 / 0x4208c0 / 0x4208b4), writing them to 0x420808, 0x420888, 0x420848 and 0x420828 with 0xce268, then the plane through the nine floats at 0x15b774..0x15b794 to 0x420868. */
 void rebuild_clip_planes_ce354(void)
 {
-	double k = md_rd_f64(0x18f668u);
+	double k = (1.0 / 65536.0);
 	float v0, v1, v2, v3;
 	g_render_clip_min_x = (int32_t)((g_view_clip_left << 16) + 0x4000u);
 	v0 = (float)((double)g_render_clip_min_x * k);
@@ -21178,7 +21178,7 @@ double profile_ratio_11bf78(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint
 {
 	double r = md_rd_f64(b) / md_rd_f64(a);
 	double t = profile_term_11b5a8(d, b, s, c, p, q);
-	return (t * r * (md_rd_f64(b + 0x40u) - md_rd_f64(0x433070u))) / md_rd_f64(a + 8u);
+	return (t * r * (md_rd_f64(b + 0x40u) - g_contact_body_origin[0])) / md_rd_f64(a + 8u);
 }
 
 /* 0x11b644, 79 bytes. (as 0x11bf78 but passes C and S to the term in swapped positions and divides by A[0x10]) */
@@ -21186,7 +21186,7 @@ double profile_ratio_11b644(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint
 {
 	double r = md_rd_f64(b) / md_rd_f64(a);
 	double t = profile_term_11b5a8(d, b, c, s, p, q);
-	return (t * r * (md_rd_f64(b + 0x40u) - md_rd_f64(0x433070u))) / md_rd_f64(a + 0x10u);
+	return (t * r * (md_rd_f64(b + 0x40u) - g_contact_body_origin[0])) / md_rd_f64(a + 0x10u);
 }
 
 /* 0x11b73c, 411 bytes. Profile term of object a (doubles at +0x10, +0x18,
@@ -21194,7 +21194,7 @@ double profile_ratio_11b644(uint32_t a, uint32_t d, uint32_t b, uint32_t c, uint
  * 1 - (cos(a[+0x38]) * p1)^2 is not positive. */
 double profile_term_11b73c(uint32_t a, double p1, double p2)
 {
-	double d1 = md_rd_f64(a + 0x40u) - md_rd_f64(0x433070u);
+	double d1 = md_rd_f64(a + 0x40u) - g_contact_body_origin[0];
 	double ang = md_rd_f64(a + 0x38u);
 	double g = md_rd_f64(a + 0x18u);
 	double t = 1.0 - square_double_b3fd0(cos_b45a2(ang) * p1);
@@ -21206,27 +21206,27 @@ double profile_term_11b73c(uint32_t a, double p1, double p2)
 	}
 	t = sqrt_checked_value(t, a, &flag);
 	inv = 1.0 / md_rd_f64(a + 0x10u);
-	m = d1 * md_rd_f64(0x1958ccu) * inv;
+	m = d1 * 0.5 * inv;
 	s = square_double_b3fd0(d1 * inv);
-	q1 = ((s * md_rd_f64(0x1958d4u) + m) * g) / (cos_b45a2(ang) * md_rd_f64(0x1958d4u) + g);
+	q1 = ((s * 2.0 + m) * g) / (cos_b45a2(ang) * 2.0 + g);
 	(void)cube_double_b3fdc(g);
 	tn2 = square_double_b3fd0(tan_b45fa(ang));
 	(void)tn2;
-	r1 = p2 * md_rd_f64(0x1958dcu) * cos_b45a2(ang) * q1;
-	u = g * t + cos_b45a2(ang) * md_rd_f64(0x1958e4u);
+	r1 = p2 * -0.7 * cos_b45a2(ang) * q1;
+	u = g * t + cos_b45a2(ang) * 6.0;
 	/* NOTE: the original recomputes cos() here; value identical. */
 	v = (square_double_b3fd0(tan_b45fa(ang)) * cube_double_b3fdc(g)) / u
-	    + md_rd_f64(0x1958ecu) / t;
-	w = cos_b45a2(ang) * md_rd_f64(0x1958e4u) + g;
+	    + 3.0 / t;
+	w = cos_b45a2(ang) * 6.0 + g;
 	return (v / ((square_double_b3fd0(tan_b45fa(ang)) * cube_double_b3fdc(g)) / w
-	             + md_rd_f64(0x1958ecu))) * r1;
+	             + 3.0)) * r1;
 }
 
 /* 0x11b8d8, 119 bytes. */
 double profile_diff_11b8d8(uint32_t a, uint32_t d, double x, double y)
 {
-	double local0 = md_rd_f64(d) / md_rd_f64(a) * md_rd_f64(0x1958f4u);
-	double p1 = square_double_b3fd0((md_rd_f64(0x433070u) - md_rd_f64(d + 0x40u))
+	double local0 = md_rd_f64(d) / md_rd_f64(a) * 2.0;
+	double p1 = square_double_b3fd0((g_contact_body_origin[0] - md_rd_f64(d + 0x40u))
 	                                / md_rd_f64(a + 0x10u)) * local0;
 	double p2 = ratio_formula_11b134(d, x, 6.0) * p1;
 
@@ -21236,7 +21236,7 @@ double profile_diff_11b8d8(uint32_t a, uint32_t d, double x, double y)
 /* 0x11b950, 91 bytes. */
 double profile_diff_clamped_11b950(uint32_t a, uint32_t d, double x, double y)
 {
-	if (x < md_rd_f64(0x1958fcu)) {
+	if (x < 0.9) {
 		return profile_diff_11b8d8(a, d, x, y);
 	}
 	return profile_diff_11b8d8(a, d, 0.9, y);
@@ -21245,7 +21245,7 @@ double profile_diff_clamped_11b950(uint32_t a, uint32_t d, double x, double y)
 /* 0x11b6bc, 126 bytes. */
 double profile_sum_11b6bc(uint32_t a, uint32_t d)
 {
-	double z = md_rd_f64(0x432ad8u);
+	double z = g_mach_number;
 	double r = md_rd_f64(d) / md_rd_f64(a) * md_rd_f64(d + 0x10u) / md_rd_f64(a + 0x10u);
 	double g1 = level_above_11b6a8(d, ratio_formula_11b134(d, z, 6.0));
 	double g2;
@@ -21259,12 +21259,12 @@ double profile_mix_11b3c8(uint32_t a, uint32_t d, double x, double y)
 {
 	double h = sqrt_branch_11af14(x);
 	double ga = md_rd_f64(a + 0x18u);
-	double p = h * ga * md_rd_f64(0x19586cu) * (ga * md_rd_f64(0x195874u) * md_rd_f64(0x19587cu));
+	double p = h * ga * 0.035 * (ga * 3.1415926536 * 0.5);
 	double q = p / -square_double_b3fd0(h);
-	double r = (md_rd_f64(a + 0x40u) * md_rd_f64(0x195884u))
+	double r = (md_rd_f64(a + 0x40u) * 1.5)
 	           / (md_rd_f64(d + 0x18u) - md_rd_f64(d + 0x10u));
 
-	return ratio_formula_11b134(a, x, y) * r + q * md_rd_f64(0x19588cu);
+	return ratio_formula_11b134(a, x, y) * r + q * 3.0;
 }
 
 /* 0x11bb80, 92 bytes. EAX = A; stack: doubles X and Y, callee cleanup. */
@@ -21272,9 +21272,9 @@ double ratio_inverse_11bb80(uint32_t a, double x, double y)
 {
 	double g = md_rd_f64(a + 0x18u);
 	double f1 = ratio_formula_11b134(a, x, y) / g;
-	double f2 = ratio_formula_11b134(a, x, y) / g * md_rd_f64(0x19592cu) / f1;
+	double f2 = ratio_formula_11b134(a, x, y) / g * 1.1 / f1;
 
-	return 1.0 / (f2 * (g * md_rd_f64(0x195934u)));
+	return 1.0 / (f2 * (g * 3.1415926536));
 }
 
 /* 0x11baf8, 135 bytes. EAX = reference A, EDX = object D, EBX = box B; stack: doubles P, Q and R, callee cleanup. */
@@ -21290,7 +21290,7 @@ double ratio_rotated_11baf8(uint32_t a, uint32_t d, uint32_t b, double p, double
 	t = t + md_rd_f64(b) * u;
 	w = t - (md_rd_f64(b + 0x18u) - md_rd_f64(b + 0x10u)) * md_rd_f64(b + 0x20u);
 	x = w * (1.0 / (u - md_rd_f64(b + 0x18u) + md_rd_f64(b + 0x10u)));
-	y = md_rd_f64(d + 0x40u) - md_rd_f64(0x433070u);
+	y = md_rd_f64(d + 0x40u) - g_contact_body_origin[0];
 	s = sin_b45ac(r);
 	s = y * s + x * cos_b45a2(r);
 	return ratio_scaled_11ba4c(a, d, p, q) * s / md_rd_f64(a + 8u);
@@ -21301,11 +21301,11 @@ double falloff_scaled_11bc40(uint32_t a, uint32_t d, double x)
 {
 	double h = sqrt_branch_11af14(x);
 	double f = falloff_11bbdc(x, 6.0);
-	double m = md_rd_f64(d + 8u) * md_rd_f64(0x195954u) * (1.0 / md_rd_f64(a + 8u));
-	double n = md_rd_f64(0x195954u) * m;
+	double m = md_rd_f64(d + 8u) * 2.0 * (1.0 / md_rd_f64(a + 8u));
+	double n = 2.0 * m;
 	double s = sin_b45ac(md_rd_f64(a + 0x48u));
 	double q = 1.0 - n * s;
-	double r = square_double_b3fd0(m * s) * md_rd_f64(0x19595cu) + q;
+	double r = square_double_b3fd0(m * s) * 3.0 + q;
 
 	return r * (1.0 / h * f);
 }
@@ -21318,15 +21318,15 @@ double ratio_combo_11be48(uint32_t a, uint32_t d, uint32_t b, double p, double q
 	double w;
 	double x;
 	double y;
-	double ang = md_rd_f64(0x432c28u);
+	double ang = g_angle_of_attack;
 	double z;
 	double v;
 
 	t = t + md_rd_f64(b) * u;
 	w = t - (md_rd_f64(b + 0x18u) - md_rd_f64(b + 0x10u)) * md_rd_f64(b + 0x20u);
 	x = w * (1.0 / (u - md_rd_f64(b + 0x18u) + md_rd_f64(b + 0x10u)));
-	z = md_rd_f64(0x19599cu) / square_double_b3fd0(md_rd_f64(a + 8u));
-	y = md_rd_f64(d + 0x40u) - md_rd_f64(0x433070u);
+	z = 2.0 / square_double_b3fd0(md_rd_f64(a + 8u));
+	y = md_rd_f64(d + 0x40u) - g_contact_body_origin[0];
 	v = y * cos_b45a2(ang) + (-sin_b45ac(ang)) * (-x);
 	return ratio_scaled_11ba4c(a, d, p, q) * (square_double_b3fd0(v) * z);
 }
@@ -22604,7 +22604,7 @@ void interp_blend_10a164(uint32_t eax, uint32_t edx, uint32_t ebx)
     Z = P * (md_rd_f64(ebx + 0x20u) - md_rd_f64(edx + 0x10u)) * iR;
     Z2 = Z + iR * ((md_rd_f64(ebx + 0x38u) - md_rd_f64(ebx + 0x30u)) * (md_rd_f64(edx + 0x10u) - md_rd_f64(ebx)));
     *(double *)ef_guest_memory_ptr((ef_addr32)eax) =
-        (md_rd_f64(edx + 8u) / X + md_rd_f64(edx + 0x18u) / Z2) * md_rd_f64(0x001950c8u);
+        (md_rd_f64(edx + 8u) / X + md_rd_f64(edx + 0x18u) / Z2) * 0.5;
 }
 
 /* 0x110f6f, 101 bytes. Under the 0x101e70/0x101e78 lock find the smallest reload value among the active timer slots (0x17d664[i] != 0, value 0x17d6e4[i], 16 slots); when it differs from the cached 0x17d7b2, store it, reprogram the timer with 0x110f3c and clear the 16 dwords at 0x17d6a4. */
@@ -22634,17 +22634,17 @@ void timer_reprogram_110f6f(void)
 /* 0x119a54, 117 bytes. Combine globals: M = a*b*c*d + e*f*g + i*j*k*g is stored at 0x432a48 and c*d*n*g*p*M at 0x432920. */
 void combine_globals_119a54(void)
 {
-    double a = md_rd_f64(0x00432ac0u) * md_rd_f64(0x00432348u);
-    double c = md_rd_f64(0x00433040u);
-    double d = md_rd_f64(0x001956ccu);
-    double g = md_rd_f64(0x00432200u);
+    double a = g_control_lateral_trim * g_control_yaw_rate;
+    double c = g_control_yaw_arm;
+    double d = 0.5;
+    double g = g_airspeed;
     double m;
 
     m = a * c * d;
-    m = m + md_rd_f64(0x00432a40u) * md_rd_f64(0x00432c48u) * g;
-    m = m + md_rd_f64(0x00432b28u) * md_rd_f64(0x00432948u) * md_rd_f64(0x00432908u) * g;
+    m = m + g_control_lateral_reference * g_sideslip_angle * g;
+    m = m + g_control_lateral_gain * g_control_lateral_demand * g_control_lateral_response * g;
     *(double *)ef_guest_memory_ptr((ef_addr32)0x00432a48u) = m;
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432920u) = c * d * md_rd_f64(0x00432da0u) * g * md_rd_f64(0x00433058u) * m;
+    *(double *)ef_guest_memory_ptr((ef_addr32)0x00432920u) = c * d * g_air_density * g * g_control_reference_area * m;
 }
 
 /* 0x113af0, 117 bytes. Resolve a lookup; returns 1 if the first lookup fails (error text copied to 0x4dd6b0), 2 if the second yields 0, else 0; the second result is stored through a0. */
@@ -22717,7 +22717,7 @@ void accum_cross_119f10(uint32_t eax, uint32_t edx)
     *(double *)ef_guest_memory_ptr((ef_addr32)0x00432a30u) = by + md_rd_f64(0x00432a30u);
     *(double *)ef_guest_memory_ptr((ef_addr32)0x00432a38u) = bz + md_rd_f64(0x00432a38u);
     *(double *)ef_guest_memory_ptr((ef_addr32)0x004329c0u) = (ay * bz - az * by) + md_rd_f64(0x004329c0u);
-    *(double *)ef_guest_memory_ptr((ef_addr32)0x004329c8u) = (az * bx - ax * bz) + md_rd_f64(0x004329c8u);
+    *(double *)ef_guest_memory_ptr((ef_addr32)0x004329c8u) = (az * bx - ax * bz) + g_control_pitch_coupling;
     *(double *)ef_guest_memory_ptr((ef_addr32)0x004329d0u) = (ax * by - ay * bx) + md_rd_f64(0x004329d0u);
 }
 
@@ -22738,16 +22738,16 @@ uint32_t lookup_pair_106514(ef_addr32 a0)
 /* 0x1199c8, 139 bytes. Sibling of 0x119a54: X = (A+B+C)*g + D*h*k is stored at 0x432b58 and k*m*g*h*p*X at 0x432b00. */
 void combine_globals_1199c8(void)
 {
-    double g = md_rd_f64(0x00432200u);
-    double h = md_rd_f64(0x00433040u);
-    double k = md_rd_f64(0x001956c4u);
-    double t = md_rd_f64(0x00432ae8u) * md_rd_f64(0x00432948u) * md_rd_f64(0x00432908u)
-             + md_rd_f64(0x00432be0u) * md_rd_f64(0x00432c48u)
-             + md_rd_f64(0x00432ab0u) * md_rd_f64(0x00432998u) * md_rd_f64(0x004328e0u);
-    double x = t * g + md_rd_f64(0x00432af0u) * md_rd_f64(0x00432338u) * h * k;
+    double g = g_airspeed;
+    double h = g_control_yaw_arm;
+    double k = 0.5;
+    double t = g_control_cross_gain * g_control_lateral_demand * g_control_lateral_response
+             + g_control_cross_feedback * g_sideslip_angle
+             + g_control_directional_gain * g_control_directional_demand * g_control_directional_response;
+    double x = t * g + g_control_directional_trim * g_control_roll_rate * h * k;
     *(double *)ef_guest_memory_ptr((ef_addr32)0x00432b58u) = x;
     *(double *)ef_guest_memory_ptr((ef_addr32)0x00432b00u) =
-        k * md_rd_f64(0x00432da0u) * (g * h * md_rd_f64(0x00433058u)) * x;
+        k * g_air_density * (g * h * g_control_reference_area) * x;
 }
 
 /* 0xa00e8, 137 bytes. Advance the float at 0x132b38 by the float at 0x132b20; once it reaches 1.0 add the double at 0x18b310 and age the chain of 0x4e-byte records starting at the index word 0x132b26, unlinking each record whose countdown expired. */
@@ -22760,7 +22760,7 @@ void age_record_chain_a00e8(void)
 	*acc = *(float *)ef_guest_memory_ptr((ef_addr32)0x132b20) + *acc;
 	if (1.0 >= (double)*acc)
 		return;
-	*acc = (float)((double)*acc + md_rd_f64(0x18b310));
+	*acc = (float)((double)*acc + (-1.0));
 	idx = g_page_record_chain_head;
 	for (;;) {
 		uint32_t off;
@@ -22815,21 +22815,21 @@ void rotate_matrix_c5cd3(ef_addr32 a0)
 /* 0x119938, 141 bytes. Combine globals: Z = A*B*C-chain terms stored at 0x432b50, then 0x432af8 = J*C*K*M*N*Z. */
 void combine_globals_119938(void)
 {
-	double c = md_rd_f64(0x432200);
-	double k = md_rd_f64(0x1956bc);
-	double j = md_rd_f64(0x433068);
+	double c = g_airspeed;
+	double k = 0.5;
+	double j = g_control_pitch_arm;
 	double q, t, u, v, w, z;
 
-	q = md_rd_f64(0x432c28) * md_rd_f64(0x432ba8) * c;
-	t = md_rd_f64(0x432c08) * md_rd_f64(0x432990) * md_rd_f64(0x432968) * c;
-	u = md_rd_f64(0x432c00) * c;
+	q = g_angle_of_attack * g_control_trim_feedback * c;
+	t = g_control_trim_gain * g_control_pitch_demand * g_control_trim_response * c;
+	u = g_control_pitch_bias * c;
 	v = t + u;
-	w = md_rd_f64(0x432b80) * md_rd_f64(0x432340);
+	w = g_control_pitch_derivative * g_control_pitch_rate;
 	v += w * j * k;
 	z = v + q;
 	*(double *)ef_guest_memory_ptr((ef_addr32)0x432b50) = z;
 	*(double *)ef_guest_memory_ptr((ef_addr32)0x432af8) =
-		j * (c * (k * md_rd_f64(0x432da0)) * md_rd_f64(0x433058)) * z;
+		j * (c * (k * g_air_density) * g_control_reference_area) * z;
 }
 
 /* 0x106d34, 143 bytes. Send the string at 0x194a6c to the device record OBJ and poll its ring buffer: returns 0 when the byte 0x4f arrives, or 3 once DURATION (EDX) has elapsed overall; a shorter inner timeout re-sends the string. */
@@ -22893,11 +22893,11 @@ void combine_globals_119844(void)
 	t = t + (double)(int16_t)g_sink_warning_active * md_rd_f64(0x432b68);
 	t = t + (double)(int16_t)g_model_mode_flags[15] * md_rd_f64(0x432bf8);
 	*(double *)ef_guest_memory_ptr(0x432cc8) = t;
-	t = md_rd_f64(0x432898) * md_rd_f64(0x1956a4) / md_rd_f64(0x433058)
+	t = md_rd_f64(0x432898) * 1.2 / g_control_reference_area
 	    * (double)(int16_t)g_model_mode_flags[24] + t;
 	*(double *)ef_guest_memory_ptr(0x432cc8) = t;
 	*(double *)ef_guest_memory_ptr(0x432ab8) =
-	    md_rd_f64(0x433058) * (md_rd_f64(0x432da0) * md_rd_f64(0x1956ac) * md_rd_f64(0x432278)) * t;
+	    g_control_reference_area * (g_air_density * 0.5 * g_airspeed_squared) * t;
 }
 
 /* 0xc5c24, 175 bytes. Rotates a 3-word vector by the matrix at 0x159108 and adds the result to the patched immediates at 0xc8c3f, 0xc8c4b and 0xc8c56. */
@@ -22928,11 +22928,11 @@ double box_measure_11b040(ef_addr32 obj, double limit)
 	double b = md_rd_f64(obj + 0x38) - md_rd_f64(obj + 0x30);
 	double p = m * md_rd_f64(obj + 0x18) + k * md_rd_f64(obj + 0x10);
 	double q = m * md_rd_f64(obj + 0x38) + k * md_rd_f64(obj + 0x30);
-	double v = (a * p + b * q) * md_rd_f64(0x19581c) + p * b + a * q;
+	double v = (a * p + b * q) * 2.0 + p * b + a * q;
 	double w1 = box_width_11af88(obj);
 	double w2 = abs_area_11af60(obj);
 
-	return w1 / w2 * md_rd_f64(0x195824) * v;
+	return w1 / w2 * 0.1666666666666666 * v;
 }
 
 /* 0xc4565, 183 bytes. Implicit-register fragment (ESI is an in/out pointer): save ESP at 0x159064, copy the camera state words and the 3x3 matrix 0x1590c0 to its shadow at 0x159108, rotate the zero vector with 0xc4755 storing the results into the code immediates 0xc8c3f/0xc8c4b/0xc8c56 (high word of the third also to 0x15912c), then dispatch the word at ESI like 0xc5e56 and return the handler address. */
@@ -23135,7 +23135,7 @@ void box_record_fill_10a0d4(ef_addr32 dst, ef_addr32 src)
 	*(double *)ef_guest_memory_ptr(dst + 0x28) = blend_angle_11aff4(src, 0.0);
 	*(double *)ef_guest_memory_ptr(dst + 0x30) = blend_angle_11aff4(src, 0.5);
 	*(double *)ef_guest_memory_ptr(dst + 0x38) = blend_angle_11aff4(src, 0.25);
-	*(double *)ef_guest_memory_ptr(dst + 0x40) = box_measure_11b040(src, md_rd_f64(0x432ad8));
+	*(double *)ef_guest_memory_ptr(dst + 0x40) = box_measure_11b040(src, g_mach_number);
 	EF_U32(dst + 0x48) = 0;
 	EF_U32(dst + 0x4c) = 0;
 	*(double *)ef_guest_memory_ptr(dst + 0x20) = box_extent_ratio_11afe4(src);
@@ -23177,8 +23177,8 @@ static float d6340_bits_f32(uint32_t bits)
 /* 0xd6340, 196 bytes. Fill three 64-entry byte tables (0x15b96c, 0x15b9ac, 0x15b9ec) with a rational response curve x / (1 + (1/k + c) * (1 - x)) scaled by the double at 0x18f900, where x = i * float 0x18f8fc and k is each of the three single precision arguments. */
 void build_curve_tables_d6340(uint32_t k0_bits, uint32_t k1_bits, uint32_t k2_bits)
 {
-	double c = *(double *)ef_guest_memory_ptr(0x0018f908u);
-	double scale = *(double *)ef_guest_memory_ptr(0x0018f900u);
+	double c = -2.0;
+	double scale = 63.0;
 	float step = d6340_bits_f32(EF_U32(0x0018f8fcu));
 	double k[3];
 	int32_t i, j;
@@ -23306,7 +23306,7 @@ static void md_wr_f64(uint32_t addr, double v)
 /* 0x119acc, 265 bytes. Rotate the double pair at 0x432ab8 / 0x432ad0 by the angle at 0x432c28 into 0x432950 (-(X*cos - Y*sin)) and 0x432960 (-Y*cos - X*sin), copy the qword 0x432b38 to 0x432958 and the qwords 0x432af8 / 0x432b00 to 0x432918 / 0x432910; when byte 0x43397c is set and the double 0x432218 is below the double 0x1956d4, clear 0x432950..0x432964 and 0x432910..0x432924. */
 void rotate_view_pair_119acc(void)
 {
-	double a = md_rd_f64(0x432c28u);
+	double a = g_angle_of_attack;
 	double c = cos_b45a2(a);
 	double s = sin_b45ac(a);
 	double x = md_rd_f64(0x432ab8u);
@@ -23321,7 +23321,7 @@ void rotate_view_pair_119acc(void)
 	g_model_power_seed[109] = g_model_aero_seed[37];
 	g_model_power_seed[110] = g_model_aero_seed[34];
 	g_model_power_seed[111] = g_model_aero_seed[35];
-	if (g_control_height_limit_enabled != 0u && md_rd_f64(0x432218u) < md_rd_f64(0x1956d4u)) {
+	if (g_control_height_limit_enabled != 0u && md_rd_f64(0x432218u) < 15.0) {
 		for (i = 0; i < 6u; i++)
 			EF_U32(0x432950u + i * 4u) = 0u;
 		for (i = 0; i < 6u; i++)
@@ -23702,9 +23702,9 @@ void accum_depth_force_11a5c0(ef_addr32 obj)
 	double d, t;
 	acc[0] = 0.0; acc[1] = 0.0; acc[2] = 0.0;
 	transform_by_global_matrix_ea038(ef_guest_address(c), obj);
-	c[0] += md_rd_f64(0x00432320u);
-	c[1] += md_rd_f64(0x00432328u);
-	c[2] += md_rd_f64(0x00432330u);
+	c[0] += g_approach_aircraft_position[0];
+	c[1] += g_approach_aircraft_position[1];
+	c[2] += g_approach_aircraft_position[2];
 	cross_product_doubles(ef_guest_address(b), 0x00432338u, obj);
 	b[0] += md_rd_f64(0x004322e8u);
 	b[1] += md_rd_f64(0x004322f0u);
@@ -23712,14 +23712,14 @@ void accum_depth_force_11a5c0(ef_addr32 obj)
 	transform_by_global_matrix_ea038(ef_guest_address(a), ef_guest_address(b));
 	if (c[2] < md_rd_f64(0x00432240u))
 		return;
-	if (md_rd_f64(0x004644c0u) < md_rd_f64(0x001957b4u))
+	if (g_control_measured_command < 0.1)
 		return;
 	d = c[2] - md_rd_f64(0x00432240u);
 	md_wr_f64(0x00432748u, d);
-	t = (-d) * md_rd_f64(0x001957bcu) - a[2] * md_rd_f64(0x001957c4u);
+	t = (-d) * 180000.0 - a[2] * 24000.0;
 	acc[0] += t * md_rd_f64(0x004644b0u);
-	acc[1] += t * md_rd_f64(0x004644b8u);
-	acc[2] += t * md_rd_f64(0x004644c0u);
+	acc[1] += t * g_control_sample_angle;
+	acc[2] += t * g_control_measured_command;
 	accum_cross_119f10(obj, (uint32_t)(uintptr_t)acc);
 }
 
@@ -23747,12 +23747,12 @@ double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b)
 	if (1.0 >= b) {
 		acc = 0.0;
 	} else {
-		t = r * md_rd_f64(0x0018257au);
+		t = r * 0.5;
 		acc = square_double_b3fd0(b) * t * md_rd_f64(rec + 0x00128571u) * md_rd_f64(rec + 0x001285adu);
 		v2 = square_double_b3fd0(b) * t * md_rd_f64(rec + 0x00128571u);
 		acc += (square_double_b3fd0(d) * md_rd_f64(rec + 0x001285b5u)) / v2;
 	}
-	return acc * md_rd_f64(0x00182582u);
+	return acc * 1e-05;
 }
 
 /* 0x105c94, 266 bytes. Fill negative fields of a 24-byte block from defaults, store it, send message 0x304 and return its result. */
@@ -23944,7 +23944,7 @@ static float md_rd_f32_86e44(uint32_t addr)
  * rotated by sin/cos of a heading) and passes it to rotate_project_15c0ea. */
 void offset_project_86e44(ef_addr32 outp)
 {
-	double k = md_rd_f64(0x18a3feu);
+	double k = 256.0;
 	int32_t bx, by, bz, x, y, z;
 
 	bx = (int32_t)truncate_9d72c((double)md_rd_f32_86e44(0x1a5c00u) * k);
@@ -23954,8 +23954,8 @@ void offset_project_86e44(ef_addr32 outp)
 	g_preview_initializing = 1;
 	bz = (int32_t)truncate_9d72c(k * (double)md_rd_f32_86e44(0x1a5bbcu));
 	g_tactical_view_origin[2] = bz;
-	if (md_rd_f64(0x1a30d8u) > md_rd_f64(0x18a406u)) {
-		double k2 = md_rd_f64(0x18a416u);
+	if (md_rd_f64(0x1a30d8u) > 10.0) {
+		double k2 = 800.0;
 		int32_t tx = (int32_t)truncate_9d72c(md_rd_f64(0x1a2f38u) * k2);
 		int32_t ty = (int32_t)truncate_9d72c(md_rd_f64(0x1a2f40u) * k2);
 		int32_t tz = (int32_t)truncate_9d72c(k2 * md_rd_f64(0x1a2f30u));
@@ -23963,10 +23963,10 @@ void offset_project_86e44(ef_addr32 outp)
 		y = by + ty;
 		z = bz + tz;
 	} else {
-		double a = md_rd_f64(0x1a2fa0u);
+		double a = g_saved_flight_angle_x;
 		double s = sin_b45ac(a);
 		double c = cos_b45a2(a);
-		double k3 = md_rd_f64(0x18a40eu);
+		double k3 = 10000.0;
 		int32_t tx = (int32_t)truncate_9d72c(s * k3);
 		int32_t tz = (int32_t)truncate_9d72c(k3 * c);
 		x = bx + tx;
@@ -24031,12 +24031,12 @@ void update_best_direction_8a1dc(ef_addr32 obj)
 	memcpy(&limit, &bits, sizeof limit);
 	copy_detail_fields_88cd0(obj, ef_guest_address(&d50), ef_guest_address(&d58), ef_guest_address(&d60));
 	c50 = cos_b45a2(d50);
-	len = vector_length_b4364(0x1fcfa0u) / md_rd_f64(0x1fcf48u);
-	v30[0] = len * d60 * cos_b45a2(d58) * c50 + md_rd_f64(0x1fcf88u);
-	len = vector_length_b4364(0x1fcfa0u) / md_rd_f64(0x1fcf48u);
-	v30[1] = len * d60 * sin_b45ac(d58) * c50 + md_rd_f64(0x1fcf90u);
-	len = vector_length_b4364(0x1fcfa0u) / md_rd_f64(0x1fcf48u);
-	v30[2] = len * d60 * (-sin_b45ac(d50)) + md_rd_f64(0x1fcf98u);
+	len = vector_length_b4364(0x1fcfa0u) / g_flight_speed;
+	v30[0] = len * d60 * cos_b45a2(d58) * c50 + g_flight_target_position[0];
+	len = vector_length_b4364(0x1fcfa0u) / g_flight_speed;
+	v30[1] = len * d60 * sin_b45ac(d58) * c50 + g_flight_target_position[1];
+	len = vector_length_b4364(0x1fcfa0u) / g_flight_speed;
+	v30[2] = len * d60 * (-sin_b45ac(d50)) + g_flight_target_position[2];
 	subtract_scene_vectors(ef_guest_address(v0), 0x1fcf58u, ef_guest_address(v30));
 	if (normalize_vector_b4424(ef_guest_address(v18), ef_guest_address(v0)) != 0)
 		limit = angle_between_88ff8(0x1fcfd8u, ef_guest_address(v18));
@@ -24124,43 +24124,43 @@ void reset_unit_slot_775f0(uint32_t eax, uint32_t edx)
 /* 0x10944c, 317 bytes. Scales the control input doubles into the two control-response sets selected by a mode flag. */
 void update_control_scaling_10944c(void)
 {
-	double in_a = md_rd_f64(0x4328f0);
-	double in_b = md_rd_f64(0x4328e8);
+	double in_a = g_control_saved_pitch_demand;
+	double in_b = g_control_saved_directional_demand;
 	double t;
 	double u;
 
 	if (g_control_dynamic_mode != 0) {
 		if (0.0 < in_a) {
-			t = md_rd_f64(0x4328c0) * in_a;
+			t = g_control_upper_position_error * in_a;
 		} else {
-			t = -in_a * md_rd_f64(0x432848);
+			t = -in_a * g_control_lower_position_error;
 		}
 		md_wr_f64(0x432940, t);
-		md_wr_f64(0x432890, md_rd_f64(0x432878) * in_b);
+		md_wr_f64(0x432890, g_control_roll_reference * in_b);
 	} else {
 		if (0.0 < in_a) {
-			t = md_rd_f64(0x432888) * in_a;
+			t = g_control_upper_pitch_limit * in_a;
 		} else {
-			t = -in_a * md_rd_f64(0x432838);
+			t = -in_a * g_control_lower_pitch_limit;
 		}
 		md_wr_f64(0x432990, t);
-		md_wr_f64(0x432998, md_rd_f64(0x432830) * in_b);
+		md_wr_f64(0x432998, g_control_roll_response * in_b);
 		g_model_power_seed[132] = g_model_power_seed[140];
 		g_model_power_seed[133] = g_model_power_seed[141];
 		g_model_power_seed[114] = g_model_power_seed[142];
 		g_model_power_seed[115] = g_model_power_seed[143];
 	}
-	u = md_rd_f64(0x4328f8) * md_rd_f64(0x432820);
+	u = g_control_saved_lateral_demand * g_control_yaw_response;
 	md_wr_f64(0x432900, u);
 	md_wr_f64(0x432948, u);
 	if (g_control_below_height_limit != 0) {
 		double k;
-		if (md_rd_f64(0x432218) > md_rd_f64(0x195010)) {
-			k = md_rd_f64(0x4323d0) * md_rd_f64(0x195010) / md_rd_f64(0x432218);
+		if (g_ground_speed > 2.0) {
+			k = md_rd_f64(0x4323d0) * 2.0 / g_ground_speed;
 		} else {
 			k = md_rd_f64(0x4323d0);
 		}
-		md_wr_f64(0x432460, -md_rd_f64(0x4328f8) * k);
+		md_wr_f64(0x432460, -g_control_saved_lateral_demand * k);
 	} else {
 		g_model_control_seed[12] = 0;
 		g_model_control_seed[13] = 0;
@@ -24189,7 +24189,7 @@ void advance_object_89e08(ef_addr32 obj)
 		return;
 	}
 	EF_U16(obj + 0x8d) = (uint16_t)sum;
-	d38 = (double)dt * md_rd_f64(0x18a5e8u);
+	d38 = (double)dt * 0.02;
 	convert_scene_vector(obj, t);
 	convert_scene_scalar(obj, t + 0x30);
 	transform_signed_angle_pair(obj, t + 0x20, t + 0x28);
@@ -24278,12 +24278,12 @@ void update_unit_vector_75344(int16_t unit)
 			d10 = 0.0;
 			rec2 = EF_U32(g_group_table + (uint32_t)(EF_S32(obj + 0x26) >> 16) * 0xcau + 0xb5u);
 			el = (uint32_t)EF_U8(obj + 0x2a) * 3u;
-			d0 = (double)EF_S16(rec2 + 0x18u + el * 2u) * md_rd_f64(0x186bf6u) + d0;
-			d8 = (double)EF_S16(rec2 + 0x1au + el * 2u) * md_rd_f64(0x186bf6u) + d8;
+			d0 = (double)EF_S16(rec2 + 0x18u + el * 2u) * 2.4384 + d0;
+			d8 = (double)EF_S16(rec2 + 0x1au + el * 2u) * 2.4384 + d8;
 		}
 	}
-	k1 = md_rd_f64(0x186bfeu);
-	k2 = md_rd_f64(0x186c06u);
+	k1 = 0.4101049868766404;
+	k2 = 256.0;
 	EF_S32(obj + 0x1e8) = (int32_t)truncate_9d72c(d8 * k1 * k2);
 	EF_U32(obj + 0x1f4) = 0;
 	EF_S32(obj + 0x1ec) = (int32_t)truncate_9d72c(d10 * k1 * k2);

@@ -377,7 +377,7 @@ static void draw_target_data_5f99c(ef_addr32 object, int16_t page)
         text(0xcu, cx - half_w + 5, cy + half_h - 20, object + 0x2bu);
     y = (int16_t)(cy + half_h - 10);
     draw_formatted_text_mode_48bb0(0xcu, 1u, (int16_t)(cx - half_w + 5), y, 0x0018604cu,
-                                   EF_F64(object + 0x91u) * EF_F64(0x0018606au));
+                                   EF_F64(object + 0x91u) * 1.941747572815534);
     draw_formatted_text_mode_48bb0(0xcu, 1u, (int16_t)(cx - 15), y, 0x00186054u, bearing);
     draw_formatted_text_mode_48bb0(0xcu, 1u, (int16_t)(cx + 15), y, 0x0018605cu,
                                    (int32_t)(int16_t)range);

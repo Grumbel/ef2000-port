@@ -31,9 +31,9 @@ void build_sine_tables_fcca0(void)
 	uint32_t i;
 
 	for (i = 0; i < SINE_TABLE_ENTRIES; ++i) {
-		double s = sin_b45ac((double)(int32_t)i * EF_F64(0x00193698u) * EF_F64(0x001936a0u));
-		int32_t wide = (int32_t)truncate_9d72c(s * EF_F64(0x001936a8u));
-		int32_t narrow = (int32_t)truncate_9d72c(s * EF_F64(0x001936b0u));
+		double s = sin_b45ac((double)(int32_t)i * 6.283185307179586 * (1.0 / 8192.0));
+		int32_t wide = (int32_t)truncate_9d72c(s * 16777215.0);
+		int32_t narrow = (int32_t)truncate_9d72c(s * 32767.0);
 
 		EF_U32(SINE_TABLE_LONG + 4u * i) = (uint32_t)wide;
 		EF_U16(SINE_TABLE_WORD + 2u * i) = (uint16_t)narrow;

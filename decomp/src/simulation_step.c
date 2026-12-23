@@ -101,8 +101,8 @@ void step_replay_drift(void)
 	else
 		kind = record_type_value_a17e8((int16_t)cell);
 
-	altitude = *(float *)ef_guest_memory_ptr(0x001a5bb8u);
-	limit = *(float *)ef_guest_memory_ptr(0x00185b80u);
+	altitude = g_player_eye_z;
+	limit = -20.0f;
 	direct = (int16_t)g_flight_finished == 0 && g_flight_frozen != 0;
 	if (direct || (altitude > limit && ((int16_t)kind == 1 ||
 	                                    (EF_U8(0x00425bc4u) & 0x40u) != 0))) {
@@ -116,9 +116,9 @@ void step_replay_drift(void)
 		EF_U32(0x00433f08u + (ef_addr32)i * 4u) = EF_U32(0x001a5bc0u + (ef_addr32)i * 4u);
 	EF_U8(REPLAY_ACTIVE) = 10;
 	g_drift_ticks = 0;
-	EF_S32(POSITION + 4) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5c00u));
-	EF_S32(POSITION + 8) = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bb8u));
-	g_player_y = (int32_t)truncate_9d72c((double)*(float *)ef_guest_memory_ptr(0x001a5bbcu));
+	EF_S32(POSITION + 4) = (int32_t)truncate_9d72c((double)g_player_eye_y);
+	EF_S32(POSITION + 8) = (int32_t)truncate_9d72c((double)g_player_eye_z);
+	g_player_y = (int32_t)truncate_9d72c((double)g_player_eye_x);
 	g_view_pitch = (uint16_t)angle_d13ac(0x001a5bc0u);
 	g_view_heading = (uint16_t)forward_pair_d13dc(0x001a5bc0u);
 	g_view_roll = (uint16_t)angle_d13ec(0x001a5bc0u);

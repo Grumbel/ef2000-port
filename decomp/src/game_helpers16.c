@@ -90,7 +90,7 @@ void set_grid_link_state(int16_t cell, int16_t mode_word)
         } else {
             unpack_pair_2aa08(ef_guest_address(unpacked), ef_guest_address(link));
             bits.value = wrap_angle_b42f0(grid_distance_to_point(ef_guest_address(unpacked), cell)
-                                          + *(double *)ef_guest_memory_ptr(0x0018250au));
+                                          + 3.1415926536);
             set_owner_pair_2d894(cell, bits.word[0], bits.word[1]);
         }
     } else if (mode == 6u) {

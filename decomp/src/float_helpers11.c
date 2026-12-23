@@ -30,5 +30,5 @@ void update_tick_rate_e3120(void)
     float delta = (float)((double)now - (double)EF_F32(0x0015f8f0u));
 
     EF_F32(0x0015f8f0u) = now;
-    EF_F32(0x0015f8f4u) = (float)((double)delta * (double)EF_F32(0x001908dcu));
+    EF_F32(0x0015f8f4u) = (float)((double)delta * (double)0.01f);
 }

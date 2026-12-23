@@ -42,7 +42,7 @@ void scaled_entry_point_7ca8(ef_addr32 out, uint8_t index, uint8_t sub)
     EF_F64(out) = word_to_scaled_b4230(EF_S32(entry + 0xau) >> 16);
     EF_F64(out + 8u) = word_to_scaled_b4230(EF_S32(entry + 6u) >> 16);
     data = EF_U32(entry + 0x1eu) + (uint32_t)sub * 25u;
-    scale = EF_F64(0x001803f0u);
+    scale = 2.4384;
     EF_F64(out) = (double)EF_S16(data) * scale + EF_F64(out);
     EF_F64(out + 8u) = (double)EF_S16(data + 2u) * scale + EF_F64(out + 8u);
 }
@@ -76,14 +76,14 @@ double sub_entry_value_81ec(uint8_t index, uint8_t sub)
 
     if ((EF_S32(rec + 0x21u) >> 24) == 1)
         return EF_F64(rec + 0x18u);
-    return wrap_angle_b42f0(EF_F64(rec + 0x18u) + EF_F64(0x00180408u));
+    return wrap_angle_b42f0(EF_F64(rec + 0x18u) + 3.1415926536);
 }
 
 /* 0x1d844, 100 bytes. Return the helper result for the scaled offset of the current waypoint (ST0). */
 double report_waypoint_offset_1d844(ef_addr32 context)
 {
     ef_addr32 entry = EF_U32(context + 0xa1u) + (uint32_t)EF_U8(context + 0xa5u) * 25u;
-    double scale = EF_F64(0x00181960u);
+    double scale = 2.4384;
     double a = (double)EF_S32(entry + 4u) * scale - EF_F64(context + 0x51u);
     double b = (double)EF_S32(entry) * scale - EF_F64(context + 0x59u);
 
@@ -94,10 +94,10 @@ double report_waypoint_offset_1d844(ef_addr32 context)
 uint8_t waypoint_near_1d8e8(ef_addr32 context)
 {
     ef_addr32 entry = EF_U32(context + 0xa1u) + (uint32_t)EF_U8(context + 0xa5u) * 25u;
-    double scale = EF_F64(0x00181968u);
+    double scale = 2.4384;
     double x = (double)EF_S32(entry + 4u) * scale - EF_F64(context + 0x51u);
     double y = (double)EF_S32(entry) * scale - EF_F64(context + 0x59u);
-    double limit = EF_F64(0x00181970u);
+    double limit = 200.0;
 
     if (x < 0)
         x = -x;
@@ -111,8 +111,8 @@ uint8_t waypoint_near_1d8e8(ef_addr32 context)
 /* 0x29adc, 55 bytes. Two scaled components from a record's rotation words. */
 void scaled_rotation_29adc(ef_addr32 record, ef_addr32 out1, ef_addr32 out2)
 {
-    double k1 = EF_F64(0x00182494u);
-    double k2 = EF_F64(0x0018249cu);
+    double k1 = 3.1415926536;
+    double k2 = (1.0 / 32768.0);
     int32_t v = -(EF_S32(record + 0xau) >> 16);
 
     EF_F64(out1) = (double)v * k1 * k2;
@@ -149,7 +149,7 @@ double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index)
 {
     double pair[2];
     ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
-    double scale = EF_F64(0x001833a8u);
+    double scale = 2.4384;
 
     pair[0] = (double)EF_S32(entry + 0xfu) * scale;
     pair[1] = (double)EF_S32(entry + 7u) * scale;

@@ -58,8 +58,8 @@ ef_addr32 mark_entry_at_point_82b8(int32_t x, int32_t y)
 
         if (cell_y != EF_S32(rec + 0xcu) || cell_x != EF_S32(rec + 8u))
             continue;
-        pair[0] = (double)y * EF_F64(0x00180410u) * EF_F64(0x00180418u);
-        pair[1] = (double)x * EF_F64(0x00180410u) * EF_F64(0x00180418u);
+        pair[0] = (double)y * 2.4384 * (1.0 / 256.0);
+        pair[1] = (double)x * 2.4384 * (1.0 / 256.0);
         for (j = 0; j < EF_U8(rec + 0x13u); j++) {
             ef_addr32 entry = EF_U32(rec + 0x16u) + j * 0x38u;
 

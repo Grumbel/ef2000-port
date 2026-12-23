@@ -25,7 +25,7 @@ void clear_input_state_block(void)
  * toward zero through the 0x9d72c rounding helper, stored back; then 0x89924. */
 void adjust_record_scalar(ef_addr32 record)
 {
-    double value = (double)EF_S32(record + 0x26u) + *(const double *)ef_guest_memory_ptr(0x0018a4e0u);
+    double value = (double)EF_S32(record + 0x26u) + 2152.230971128609;
     EF_S32(record + 0x26u) = (int32_t)value;
     guest_after_scalar_adjust(record);
 }

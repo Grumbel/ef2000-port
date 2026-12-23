@@ -35,14 +35,14 @@ static void autopilot_panel_height(int left, int top, ef_addr32 value)
     autopilot_panel_text(colour, left + 15, top + 65, HEIGHT_TITLE);
     draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),
                                  (int16_t)(top + 65), 0x00181b2cu,
-                                 -F64(value) * F64(0x00181b52u));
+                                 -F64(value) * 3.280839895013123);
 }
 
 static void autopilot_panel_speed(int left, int row, uint32_t colour, ef_addr32 value)
 {
     autopilot_panel_text(colour, left + 15, row, AIRSPEED_TITLE);
     draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50), (int16_t)row,
-                                 0x00181b2cu, F64(value) * F64(0x00181b32u));
+                                 0x00181b2cu, F64(value) * 1.941747572815534);
 }
 
 void draw_autopilot_panel_20b10(uint32_t panel_arg)
@@ -121,9 +121,9 @@ void draw_autopilot_panel_20b10(uint32_t panel_arg)
         fill_rect_ceccc(2u, heading_column + 3, top + 31, centre_x - 1, top + 39);
         if (labels)
             autopilot_panel_text(3u, heading_column + 7, top + 33, HEADING_TITLE);
-        degrees = F64(0x001237b4u) * F64(0x00181b3au) * F64(0x00181b42u);
+        degrees = g_autopilot_mode1_heading * 180.0 * 0.3183098861827565;
         if (degrees < 0.0)
-            degrees += F64(0x00181b4au);
+            degrees += 360.0;
         colour = g_autopilot_adjust_axis == 2u ? 2u : 1u;
         autopilot_panel_text(colour, left + 15, top + 52, HEADING_TITLE);
         draw_formatted_text_mode_48bb0(colour, 1u, (int16_t)(left + 50),

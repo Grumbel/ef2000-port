@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 #define MATCH_U16(a) (*(volatile uint16_t *)ef_guest_memory_ptr(a))
 #define MATCH_U32(a) (*(volatile uint32_t *)ef_guest_memory_ptr(a))
@@ -28,7 +29,7 @@ static void store_match_ratio(const uint32_t *counts)
     long double ratio = (long double)(int16_t)counts[0]
         / (long double)(int16_t)counts[1];
     long double scale = *(double *)ef_guest_memory_ptr(0x001809b3u);
-    *(float *)ef_guest_memory_ptr(0x00197670u) = (float)(scale - ratio * scale);
+    g_match_ratio = (float)(scale - ratio * scale);
 }
 #endif
 

@@ -75,7 +75,7 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
     pos[0] = word_to_scaled_b4230(EF_S32(entry + 0xau) >> 16);
     pos[1] = word_to_scaled_b4230(EF_S32(entry + 6u) >> 16);
     cells = EF_U32(entry + 0x16u) + (uint32_t)slot * 0x38u;
-    scale = *(double *)ef_guest_memory_ptr(0x001803f8u);
+    scale = 2.4384;
     pos[0] = (double)EF_S32(cells + 0xcu) * scale + pos[0];
     pos[1] = (double)EF_S32(cells + 8u) * scale + pos[1];
 

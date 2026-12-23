@@ -15,7 +15,7 @@ void convert_entry_vector_9ffc8(int16_t index, int16_t value)
     ef_addr32 entry = g_active_page_point_data + (uint32_t)(int32_t)index * 6u;
 
     set_vector3_from_words(0x00132b28u, EF_S16(entry + 0xau), EF_S32(entry + 0xau) >> 16, EF_S32(entry + 0xcu) >> 16);
-    *(float *)ef_guest_memory_ptr(0x00132b34u) = (float)((double)value * EF_F64(0x0018b308u));
+    *(float *)ef_guest_memory_ptr(0x00132b34u) = (float)((double)value * -0.01);
 }
 
 /* 0xa5508, 132 bytes. Set a record's offsets from two scaled values and refresh it. */
@@ -37,7 +37,7 @@ void set_record_offsets_a5508(ef_addr32 record, int16_t a, int16_t b)
 /* 0xa56b0, 69 bytes. Store a positive scale factor in a record and redraw it. */
 void set_record_scale_a56b0(ef_addr32 record, double scale)
 {
-    if (scale > EF_F64(0x0018cffeu)) {
+    if (scale > 0.1) {
         EF_F64(record + 0x9fu) = scale;
         guest_fn_a520c(record, EF_S32(record + 0x43u) >> 16, EF_S32(record + 0x45u) >> 16, 0);
     }
@@ -69,13 +69,13 @@ double distance_3d_b41bc(ef_addr32 a, ef_addr32 b)
 /* 0xb4230, 31 bytes. Convert a signed word to a scaled double. */
 double word_to_scaled_b4230(int16_t value)
 {
-    return ((double)value * EF_F64(0x0018e865u) + EF_F64(0x0018e86du)) * EF_F64(0x0018e875u);
+    return ((double)value * 2048.0 + 1024.0) * 2.4384;
 }
 
 /* 0xb4250, 42 bytes. Convert a double to a scaled integer. */
 int32_t double_to_scaled_b4250(double value)
 {
-    return (int32_t)((value * EF_F64(0x0018e87du) + EF_F64(0x0018e885u)) * EF_F64(0x0018e88du));
+    return (int32_t)((value * 0.4101049868766404 + (-1024.0)) * (1.0 / 2048.0));
 }
 
 /* 0xb427c, 51 bytes. Absolute value of a double. */
@@ -97,12 +97,12 @@ double sign_double_b42b0(double value)
 /* 0xb42f0, 113 bytes. Wrap an angle in degrees into its canonical range. */
 double wrap_angle_b42f0(double value)
 {
-    if (value > EF_F64(0x0018e895u) || value < EF_F64(0x0018e89du))
+    if (value > 31.415926536 || value < -31.415926536)
         value = 0.0;
-    while (value > EF_F64(0x0018e8a5u))
-        value = value + EF_F64(0x0018e8adu);
-    while (!(value > EF_F64(0x0018e8b5u)))
-        value = value + EF_F64(0x0018e8bdu);
+    while (value > 3.1415926536)
+        value = value + (-6.2831853072);
+    while (!(value > -3.1415926536))
+        value = value + 6.2831853072;
     return value;
 }
 
@@ -124,11 +124,11 @@ void mp_zoom_out_map_4c6a0(void)
 {
     ef_addr32 map = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
-    if (EF_F64(map + 0x9fu) < EF_F64(0x00184c3cu)) {
-        set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + EF_F64(0x00184c44u));
+    if (EF_F64(map + 0x9fu) < 4.0) {
+        set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + 0.2);
         set_record_offsets_a5508(map, 0xc8, 0xc8);
     }
-    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + EF_F64(0x00184c4cu)) * EF_F64(0x00184c54u) + 1.0);
+    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + (-1.0)) * 0.5 + 1.0);
 }
 
 /* 0x4c718, 115 bytes. Zoom the active map widget in by 0.2 while above 1.0
@@ -138,10 +138,10 @@ void mp_strike_list_selected_4c718(void)
     ef_addr32 map = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
     if (1.0 < EF_F64(map + 0x9fu)) {
-        set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + EF_F64(0x00184c5cu));
+        set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + (-0.2));
         set_record_offsets_a5508(map, 0xc8, 0xc8);
     }
-    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + EF_F64(0x00184c64u)) * EF_F64(0x00184c6cu) + 1.0);
+    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + (-1.0)) * 0.5 + 1.0);
 }
 
 /* 0x51d4, 86 bytes. Cycle the toggle byte selected by the number parsed from

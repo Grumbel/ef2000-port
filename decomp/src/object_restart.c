@@ -172,8 +172,8 @@ void draw_part_8e0f0(int16_t page)
     uint16_t angles[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        angles[0] = slew_angle(0x0012db62u, angle_units(F64(0x001a3050u) * F64(0x0018a903u) *
-                                                        F64(0x0018a90bu)), 0xb6);
+        angles[0] = slew_angle(0x0012db62u, angle_units(F64(0x001a3050u) * 8192.0 *
+                                                        0.3183098861827565), 0xb6);
     draw_turned_part(angles, 0x15);
 }
 
@@ -194,7 +194,7 @@ void draw_part_8e1fc(int16_t page)
 
     if (player_shows_page(page))
         angles[0] = slew_angle(0x0012db64u, angle_units((F64(0x001a3038u) + F64(0x001a3000u)) *
-                                                        F64(0x0018a913u)), 0x16c);
+                                                        10430.06004055038), 0x16c);
     draw_turned_part(angles, 0x17);
 }
 
@@ -205,7 +205,7 @@ void draw_part_8e2b8(int16_t page)
 
     if (player_shows_page(page))
         angles[0] = slew_angle(0x0012db66u, angle_units((F64(0x001a3038u) - F64(0x001a3000u)) *
-                                                        F64(0x0018a91bu)), 0x16c);
+                                                        10430.06004055038), 0x16c);
     draw_turned_part(angles, 0x18);
 }
 
@@ -215,7 +215,7 @@ void draw_part_8e374(int16_t page)
     uint16_t angles[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        angles[1] = slew_angle(0x0012db68u, angle_units(-F64(0x001a3060u) * F64(0x0018a923u)), 0x16c);
+        angles[1] = slew_angle(0x0012db68u, angle_units(-F64(0x001a3060u) * 10430.06004055038), 0x16c);
     draw_turned_part(angles, 0x19);
 }
 
@@ -225,7 +225,7 @@ void draw_part_8e430(int16_t page)
     uint16_t angles[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        angles[0] = (uint16_t)angle_units(-F64(0x001a2fc0u) * F64(0x0018a92bu));
+        angles[0] = (uint16_t)angle_units(-F64(0x001a2fc0u) * 10430.06004055038);
     draw_turned_part(angles, 0x1a);
 }
 
@@ -235,7 +235,7 @@ void draw_part_8e518(int16_t page)
     uint16_t offset[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        offset[1] = (uint16_t)angle_units(-F64(0x001a3090u) * F64(0x0018a943u) * F64(0x0018a94bu));
+        offset[1] = (uint16_t)angle_units(-F64(0x001a3090u) * 0.4101049868766404 * 256.0);
     draw_shifted_part(offset, 0x1c);
 }
 
@@ -245,6 +245,6 @@ void draw_part_8e584(int16_t page)
     uint16_t offset[3] = { 0, 0, 0 };
 
     if (player_shows_page(page))
-        offset[1] = (uint16_t)angle_units(-F64(0x001a3098u) * F64(0x0018a953u) * F64(0x0018a95bu));
+        offset[1] = (uint16_t)angle_units(-F64(0x001a3098u) * 0.4101049868766404 * 256.0);
     draw_shifted_part(offset, 0x1d);
 }

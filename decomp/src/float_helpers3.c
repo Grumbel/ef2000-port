@@ -23,7 +23,7 @@ double entry_distance_80f4(ef_addr32 context, uint32_t index)
         return *(double *)raw;
     }
     entry = g_route_roster + index * 34u;
-    scale = EF_F64(0x00180400u);
+    scale = 2.4384;
     v[0] = (double)(int32_t)((EF_U32(entry + 0xcu) << 11) + 0x400u) * scale;
     v[1] = (double)(int32_t)((EF_U32(entry + 8u) << 11) + 0x400u) * scale;
     v[2] = 0.0;
@@ -37,7 +37,7 @@ void flag_sub_entry_side_8394(uint8_t index, uint8_t sub)
     ef_addr32 rec = EF_U32(entry + 0x16u) + (uint32_t)sub * 56u;
     double d = wrap_angle_b42f0(atan2_b4620(EF_F64(0x001a3120u), EF_F64(0x001a3118u)) - EF_F64(rec + 0x18u));
 
-    if (d >= EF_F64(0x00180420u))
+    if (d >= 1.5707963268)
         EF_U8(EF_U32(g_route_roster + (uint32_t)index * 34u + 0x16u) + (uint32_t)sub * 56u + 0x24u) = 0xff;
     else
         EF_U8(EF_U32(g_route_roster + (uint32_t)index * 34u + 0x16u) + (uint32_t)sub * 56u + 0x24u) = 1;
@@ -48,12 +48,12 @@ int32_t sub_entry_heading_8424(uint8_t index, uint8_t sub)
 {
     ef_addr32 entry = g_route_roster + (uint32_t)index * 34u;
     ef_addr32 rec = EF_U32(entry + 0x16u) + (uint32_t)sub * 56u;
-    double value = EF_F64(rec + 0x18u) * EF_F64(0x00180428u);
+    double value = EF_F64(rec + 0x18u) * 5.729577951289617;
 
     if ((EF_S32(rec + 0x21u) >> 24) == -1)
-        value = value + EF_F64(0x00180430u);
+        value = value + 18.0;
     if (0.0 > value)
-        value = value + EF_F64(0x00180438u);
+        value = value + 36.0;
     return (int32_t)value;
 }
 
@@ -67,7 +67,7 @@ void toggle_hint_flag_18118(void)
         return;
     if (EF_U8(unit + 0x197u) > 0x32 || EF_U8(unit + 0x195u) >= 0x64)
         return;
-    if (EF_F64(unit + 0x91u) > EF_F64(0x00181819u) && g_landing_gear_down == 0)
+    if (EF_F64(unit + 0x91u) > 150.0 && g_landing_gear_down == 0)
         return;
     g_landing_gear_down = (uint8_t)(1 - g_landing_gear_down);
 }
@@ -76,7 +76,7 @@ void toggle_hint_flag_18118(void)
 void init_autopilot_context_1d7a4(ef_addr32 context)
 {
     ef_addr32 table = EF_U32(context + 0xa1u);
-    double scale = EF_F64(0x00181958u);
+    double scale = 2.4384;
 
     EF_F64(context + 0x51u) = (double)EF_S32(table + 4u) * scale;
     table = EF_U32(context + 0xa1u);
@@ -147,14 +147,14 @@ void prepare_ai_limits_6bd88(void)
     EF_U32(0x001f7130u) = EF_U32(unit + 0x61u);
     EF_U32(0x001f7134u) = EF_U32(unit + 0x65u);
     if (1.0 < g_ai_speed) {
-        g_ai_pitch_rate_limit = (g_pursuit_prediction_divisor + g_pursuit_skill_weight) * EF_F64(0x001863fcu) / g_ai_speed;
+        g_ai_pitch_rate_limit = (g_pursuit_prediction_divisor + g_pursuit_skill_weight) * 9.81 / g_ai_speed;
     } else {
         EF_U32(0x001f7138u) = 0;
         EF_U32(0x001f713cu) = 0;
     }
     EF_U32(0x001f7050u) = 0;
     EF_U32(0x001f7054u) = 0x3ff00000u;
-    g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * EF_F64(0x00186404u);
+    g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * 0.3333333333333333;
     update_drag_terms_6c2a4();
     if (EF_U8(g_current_object + 0x18du) == 0)
         update_ai_target_6bee8();
@@ -204,8 +204,8 @@ void sum_slot_weights_86720(void)
 /* 0x88d90, 74 bytes. Scale a three-double vector in place and store its truncated components. */
 void scale_vector_to_ints_88d90(ef_addr32 out, ef_addr32 vec)
 {
-    double k1 = EF_F64(0x0018a4a0u);
-    double k2 = EF_F64(0x0018a4a8u);
+    double k1 = 256.0;
+    double k2 = 0.4101049868766404;
 
     EF_F64(vec) = EF_F64(vec) * k1 * k2;
     EF_F64(vec + 8u) = EF_F64(vec + 8u) * k1 * k2;

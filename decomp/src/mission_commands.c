@@ -427,8 +427,8 @@ void angles_519f0(void)
 /* Convert a speed to the flight model's units. */
 void set_start_speed_53248(int16_t speed)
 {
-    EF_F32(0x00127d88u) = (float)speed * EF_F32(0x00185b2cu) * EF_F32(0x00185b30u) *
-                          EF_F32(0x00185b34u);
+    EF_F32(0x00127d88u) = (float)speed * (1.0f / 256.0f) * 122.0f *
+                          0.0029411765f;
 }
 
 /* "speed <n>" */

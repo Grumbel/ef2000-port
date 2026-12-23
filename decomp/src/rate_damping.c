@@ -34,11 +34,11 @@ static void relax_rate(double factor, double limit, ef_addr32 rate, ef_addr32 ac
 {
     double e;
 
-    if (EF_U8(LOCKED) != 0u || !(g_airspeed > EF_F64(0x00195098u)))
+    if (EF_U8(LOCKED) != 0u || !(g_airspeed > 10.0))
         return;
-    if (factor / limit >= EF_F64(0x001950a0u))
+    if (factor / limit >= -1.0)
         return;
-    e = guest_fn_dcb96_x(factor * g_flight_control_time_step * EF_F64(0x00195088u));
+    e = guest_fn_dcb96_x(factor * g_flight_control_time_step * 0.5);
     zero_double(accel);
     EF_F64(rate) = (1.0 - e) * EF_F64(target) + e * EF_F64(rate);
 }
@@ -60,7 +60,7 @@ void integrate_angular_rates_109b20(void)
         zero_double(0x004322a8u);
         zero_double(0x004322b0u);
         zero_double(0x004322b8u);
-    } else if (!(g_airspeed >= EF_F64(0x00195080u))) {
+    } else if (!(g_airspeed >= 2000.0)) {
         EF_F64(0x004322a8u) = EF_F64(0x00432360u) * g_flight_control_time_step + EF_F64(0x004322a8u);
         EF_F64(0x004322b0u) = EF_F64(0x00432368u) * g_flight_control_time_step + EF_F64(0x004322b0u);
         g_approach_vertical_speed = g_flight_control_time_step * EF_F64(0x00432370u) + g_approach_vertical_speed;
@@ -69,8 +69,8 @@ void integrate_angular_rates_109b20(void)
     g_control_pitch_rate = EF_F64(0x004323a0u) * g_flight_control_time_step + g_control_pitch_rate;
     g_control_yaw_rate = g_flight_control_time_step * EF_F64(0x004323a8u) + g_control_yaw_rate;
     if (EF_U8(DAMPED) != 0u) {
-        pressure = g_air_density * EF_F64(0x00195088u) * g_airspeed * g_control_reference_area;
-        step = g_flight_control_time_step * EF_F64(0x00195090u);
+        pressure = g_air_density * 0.5 * g_airspeed * g_control_reference_area;
+        step = g_flight_control_time_step * 2.0;
         factor = square_double_b3fd0(g_control_yaw_arm) * pressure / EF_F64(0x00432f30u) *
                  g_control_directional_derivative;
         relax_rate(factor, step, 0x00432338u, 0x00432398u, 0x00432890u);
@@ -81,9 +81,9 @@ void integrate_angular_rates_109b20(void)
             zero_double(0x00432338u);
     }
     if (EF_U8(LOCKED) != 0u && EF_U8(RATE_LIMITED) != 0u) {
-        if (g_control_pitch_rate > EF_F64(0x001950b0u))
+        if (g_control_pitch_rate > 0.25)
             set_high(0x00432340u, 0x3fd00000u);
-        if (!(g_control_pitch_rate >= EF_F64(0x001950b8u)))
+        if (!(g_control_pitch_rate >= -0.25))
             set_high(0x00432340u, 0xbfd00000u);
     }
 }

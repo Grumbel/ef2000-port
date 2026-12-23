@@ -105,7 +105,7 @@ void mpSamCoverage(ef_addr32 widget)
 
 /* 0x4f994, 206 bytes, flight button WIDGET of the "mp_atc_list" dialog
  * (digit at +0x40). Clear the list's widgets; a slot without a flight
- * (-1) reports the mission-time warning, otherwise enable its "t<n>",
+ * -1 reports the mission-time warning, otherwise enable its "t<n>",
  * "s<n>", "l<n>" and "w<n>" widgets and select the slot. */
 void mpFlyMission(ef_addr32 widget)
 {
@@ -511,8 +511,8 @@ void mpSetWindows(void)
 	enable_found_widget_a7318(widget, 0x00184a34u); /* "ewr_site" */
 	widget = find_named_or_abort_a46cc(0x00184a40u); /* "mp_map" */
 	activate_widget_a4cb4(EF_U8(widget + 0x10u));
-	*(float *)ef_guest_memory_ptr(PLANNER_SCALE) = (float)((*(double *)ef_guest_memory_ptr(widget + 0x9fu) + *(double *)ef_guest_memory_ptr(0x00184ab0u))
-		* *(double *)ef_guest_memory_ptr(0x00184ab8u) + 1.0);
+	*(float *)ef_guest_memory_ptr(PLANNER_SCALE) = (float)((*(double *)ef_guest_memory_ptr(widget + 0x9fu) + (-1.0))
+		* 0.5 + 1.0);
 	activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184a48u) + 0x10u)); /* "mp_map_options" */
 	activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184a58u) + 0x10u)); /* "mp_strike_info" */
 	clear_children_dirty(find_named_or_abort_a46cc(0x00184a68u)); /* "mp_wp_set" */

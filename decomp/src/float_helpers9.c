@@ -15,13 +15,13 @@
 /* 0xf8278, 29 bytes. sin of the argument scaled by the two constants used in 0xf8250 (0x1932a4 and 0x1932ac). */
 double sin_scaled_f8278(double angle)
 {
-    return sin(angle * EF_F64(0x001932a4u) * EF_F64(0x001932acu));
+    return sin(angle * 3.141592654 * 0.005555555555555555);
 }
 
 /* 0xf8298, 29 bytes. cos of the same scaled argument. */
 double cos_scaled_f8298(double angle)
 {
-    return cos(angle * EF_F64(0x001932a4u) * EF_F64(0x001932acu));
+    return cos(angle * 3.141592654 * 0.005555555555555555);
 }
 
 /* 0xb45fa, 21 bytes. tan of ST0 (fptan, popping the pushed 1.0); with bit 0 of 0x1631f0 set the library emulation 0xfa3d4 is used instead. */
@@ -57,7 +57,7 @@ double modf_10d9c6(double x, uint32_t ip)
 /* 0x11b588, 30 bytes. (ret 8) Call 0x11b540 with the double argument and scale its result by the constant at 0x1958bc. */
 double scaled_call_11b588(double x)
 {
-    return guest_fn_11b540_x(x) * EF_F64(0x001958bcu);
+    return guest_fn_11b540_x(x) * 0.5;
 }
 
 /* 0x11bf00, 37 bytes. (ret 16) Linear combination: f(a0) * v[0] + v[1] * a1 with f computed by 0x11bf00's helper 0xb3fd0 and the pair of doubles at EAX. */
@@ -76,7 +76,7 @@ double atan2_dc1e9(double st0, double st1)
 double abs_area_11af60(uint32_t p)
 {
     double sum = (EF_F64(p + 0x18u) - EF_F64(p + 0x10u)) + (EF_F64(p + 0x38u) - EF_F64(p + 0x30u));
-    double e = (EF_F64(p + 0x20u) - EF_F64(p)) * EF_F64(0x00195804u);
+    double e = (EF_F64(p + 0x20u) - EF_F64(p)) * 0.5;
     return abs_double_b427c(sum * e);
 }
 
@@ -94,7 +94,7 @@ double floor_e86f7(double x)
     double whole;
     double frac = modf_10d9c6(x, (uint32_t)(uintptr_t)&whole);
     if (frac < 0.0)
-        whole += EF_F64(0x00190c8cu);
+        whole += -1.0;
     return whole;
 }
 
@@ -137,16 +137,16 @@ double blend_angle_11aff4(uint32_t p, double d)
 double scaled_ratio_11bfc8(uint32_t p, double a0, double a1)
 {
     double r = guest_fn_11af14_x(a0);
-    double x = (EF_F64(p) + EF_F64(0x001959a4u)) * EF_F64(0x001959acu) * EF_F64(0x001959b4u) + EF_F64(0x001959bcu);
+    double x = (EF_F64(p) + (-0.15)) * 4.0 * 0.21 + 0.19;
     (void)a1;
-    return x * (EF_F64(0x001959c4u) / r) * EF_F64(0x001959ccu);
+    return x * (0.2 / r) * 0.5;
 }
 
 /* 0x11b540, 69 bytes. (ret 8) pow(x * k4, 0.53) * (x * k1 * k2 + k3) with the constants at 0x1958b4, 0x19589c, 0x1958a4 and 0x1958ac. */
 double scaled_call_11b540(double x)
 {
-    double t1 = x * EF_F64(0x0019589cu) * EF_F64(0x001958a4u) + EF_F64(0x001958acu);
-    return pow_b3fec(x * EF_F64(0x001958b4u), 0.53) * t1;
+    double t1 = x * 7.6923076923076925 * 0.8500000000000005 + 5.1;
+    return pow_b3fec(x * 2.0, 0.53) * t1;
 }
 
 /* 0xb3fec, 192 bytes. (ret 16) pow(x, y) for positive x via exp(y * ln x) (0xfa362 and 0xdcb96); 0.0 for x <= 0. When the product exceeds the threshold at 0x18e85d an error message is sent through 0x132a74. */
@@ -158,7 +158,7 @@ double pow_b3fec(double x, double y)
     EF_F64(0x0041f380u) = x;
     p = guest_fn_fa362_x(x);
     p = y * p;
-    if (p > EF_F64(0x0018e85du)) {
+    if (p > 706.0) {
         uint32_t py[2];
         uint32_t yb[2];
         memcpy(py, &p, 8);
@@ -173,8 +173,8 @@ double pow_b3fec(double x, double y)
 double falloff_11bbdc(double a0, double a1)
 {
     (void)a1;
-    if (a0 > EF_F64(0x0019593cu))
-        return (1.0 - pow_b3fec(a0, 2.9) * EF_F64(0x00195944u)) * EF_F64(0x0019594cu);
+    if (a0 > 0.01)
+        return (1.0 - pow_b3fec(a0, 2.9) * 0.43) * -0.35;
     return -0.35;
 }
 
@@ -225,14 +225,14 @@ void build_segment_record_10a078(uint32_t dst, uint32_t src)
  * b = SRC+8, c = SRC+0x10 with the constants k0..k2 at 0x1950d0. */
 void derive_coefficients_10a1c4(uint32_t dst, uint32_t src)
 {
-    double k1 = EF_F64(0x001950d8u);
+    double k1 = 3.1415926536;
     double c_squared;
 
-    EF_F64(dst) = EF_F64(src + 0x10u) * EF_F64(0x001950d0u);
+    EF_F64(dst) = EF_F64(src + 0x10u) * 2.0;
     c_squared = square_double_b3fd0(EF_F64(src + 0x10u));
     EF_F64(dst + 8u) = c_squared * k1;
     EF_F64(dst + 0x18u) = k1 * EF_F64(src + 0x10u) * EF_F64(src + 8u) +
-                          EF_F64(src + 0x10u) * EF_F64(0x001950e0u) * EF_F64(src);
+                          EF_F64(src + 0x10u) * 6.2831853072 * EF_F64(src);
     EF_F64(dst + 0x20u) = (EF_F64(src + 8u) + EF_F64(src)) / EF_F64(dst);
     EF_F64(dst + 0x10u) = EF_F64(dst + 8u) * EF_F64(src);
 }
@@ -243,14 +243,14 @@ double sqrt_branch_11af14(double a)
 {
     if (1.0 >= abs_double_b427c(a))
         return guest_fn_a4470(1.0 - square_double_b3fd0(a));
-    return guest_fn_a4470(square_double_b3fd0(a) + EF_F64(0x001957fcu));
+    return guest_fn_a4470(square_double_b3fd0(a) + (-1.0));
 }
 
 /* 0x1198ec, 75 bytes. Combine the double globals: 0x432a70 = g[432ae0] * g[432948] * g[432908] + g[432c48] * g[432ac8]; 0x432b38 = g[432da0] * g[1956b4] * g[432278] * g[433058] * 0x432a70. */
 void update_globals_1198ec(void)
 {
     EF_F64(0x00432a70u) = EF_F64(0x00432ae0u) * g_control_lateral_demand * g_control_lateral_response + g_sideslip_angle * EF_F64(0x00432ac8u);
-    EF_F64(0x00432b38u) = g_air_density * EF_F64(0x001956b4u) * g_airspeed_squared * g_control_reference_area * EF_F64(0x00432a70u);
+    EF_F64(0x00432b38u) = g_air_density * 0.5 * g_airspeed_squared * g_control_reference_area * EF_F64(0x00432a70u);
 }
 
 /* 0x11016c, 82 bytes. Pentium FDIV bug probe: when the CPU level 0x13719d is at least 3, compute 4195835 - (4195835 / 3145727) * 3145727 and set bit 0 of 0x1631f0 (use the FPU emulation) when the residue exceeds the constant at 0x1952cc. */
@@ -260,7 +260,7 @@ void fdiv_bug_probe_11016c(void)
     volatile double b = 3145727.0;
     if (EF_U8(0x0013719du) >= 3u) {
         double residue = a - (a / b) * b;
-        if (residue > EF_F64(0x001952ccu))
+        if (residue > 1e-08)
             EF_U8(0x001631f0u) = (uint8_t)(EF_U8(0x001631f0u) | 1u);
     }
 }

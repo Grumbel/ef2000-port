@@ -21,27 +21,27 @@ static double distance_to_fuel_panel_waypoint(int16_t unit, uint8_t waypoint)
     fetch_entry_pair_84e3c(ef_guest_address(point), (uint32_t)(int32_t)unit, waypoint);
     distance = approx_length_b3988(point[0] - (uint32_t)g_player_x,
                                   point[1] - (uint32_t)g_player_y);
-    return distance * F64(0x00181b7du) * F64(0x00181b85u);
+    return distance * 3.0 * (1.0 / 2048.0);
 }
 
 static double estimate_fuel_needed(double distance)
 {
-    double speed = F64(0x001a3048u);
+    double speed = g_player_horizontal_speed;
 
     if (speed < 1.0)
         return 0.0;
-    return distance * F64(0x001a3068u) * F64(0x00181b8du) * F64(0x00181b95u) / speed;
+    return distance * F64(0x001a3068u) * 3600.0 * 0.515 / speed;
 }
 
 static void draw_fuel_remaining_bar(int x, int y, int width, double fraction)
 {
-    double fuel = F64(0x001a30a0u);
+    double fuel = g_fuel_remaining;
     int end = (int32_t)truncate_9d72c(x + width * fraction);
-    if (fuel < F64(0x00181b6du)) {
+    if (fuel < 1200.0) {
         fill_rect_ceccc(FUEL_COLOUR_LOW, x, y, end, y + 5);
         return;
     }
-    if (fuel >= F64(0x00181b75u)) {
+    if (fuel >= 3000.0) {
         fill_rect_ceccc(FUEL_COLOUR_NORMAL, x, y, end, y + 5);
         end = x + width * 2500 / 11000;
     }
@@ -54,12 +54,12 @@ static void draw_fuel_needed_bar(int x, int y, int width, double needed)
     uint32_t colour;
     int end;
 
-    if (needed > F64(0x00181b9du)) {
+    if (needed > 11000.0) {
         colour = FUEL_COLOUR_LOW;
         end = x + width;
     } else {
-        colour = needed > F64(0x001a30a0u) ? FUEL_COLOUR_RESERVE : FUEL_COLOUR_NORMAL;
-        end = (int32_t)truncate_9d72c(x + width * needed * F64(0x00181b65u));
+        colour = needed > g_fuel_remaining ? FUEL_COLOUR_RESERVE : FUEL_COLOUR_NORMAL;
+        end = (int32_t)truncate_9d72c(x + width * needed * 9.090909090909092e-05);
     }
     fill_rect_ceccc(colour, x, y, end, y + 5);
 }
@@ -84,7 +84,7 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
     int width = EF_S16(panel + 4u);
     int height = EF_S16(panel + 6u);
     int16_t slot = (int8_t)EF_U8(panel + 8u);
-    volatile double fraction = F64(0x001a30a0u) * F64(0x00181b65u);
+    volatile double fraction = g_fuel_remaining * 9.090909090909092e-05;
     int left = centre_x - (width >> 1);
     int right = centre_x + (width >> 1);
     int top = centre_y - (height >> 1);
@@ -109,7 +109,7 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
 
     draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, label_x, (int16_t)(top + 20), 0x0012f91eu);
     draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, value_x, (int16_t)(top + 20),
-                                 FUEL_VALUE_FORMAT, F64(0x001a30a0u));
+                                 FUEL_VALUE_FORMAT, g_fuel_remaining);
     for (i = 0; i < 3; ++i) {
         draw_tactical_rect_1f7d4(FUEL_COLOUR_TEXT, (int16_t)(left + 9),
                                 (int16_t)(top + bar_tops[i]), (int16_t)(right - 39),

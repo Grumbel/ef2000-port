@@ -85,15 +85,15 @@ static void update_analog_flight_input(void)
     if (!g_left_engine_running && !g_right_engine_running) {
         g_player_throttle = 0.0;
     } else if (store_inverse_ratio_d6cac(ef_guest_address(&axis))) {
-        demand = (double)axis * F64(0x001818c9u) + F64(0x001818c1u);
+        demand = (double)axis * 0.4 + 0.6;
         g_player_throttle = demand > 1.0 ? 1.0 : demand;
     } else if ((g_joystick_flags & 2u) != 0u && g_throttle_axis_high > g_throttle_axis_low) {
         int32_t capped = g_stick_position_y;
         if (capped > g_throttle_axis_high)
             capped = g_throttle_axis_high;
-        if (g_player_throttle >= F64(0x001818c1u)) {
+        if (g_player_throttle >= 0.6) {
             int32_t span = g_throttle_axis_high - g_throttle_axis_low;
-            g_player_throttle = 1.0 - ((int16_t)capped - g_throttle_axis_low) * F64(0x001818c9u) / span;
+            g_player_throttle = 1.0 - ((int16_t)capped - g_throttle_axis_low) * 0.4 / span;
         }
         if (g_player_throttle > 1.0)
             g_player_throttle = 1.0;
@@ -104,8 +104,8 @@ static void update_analog_flight_input(void)
         g_rudder_hold_mode = 3u;
     } else if ((g_joystick_flags & 4u) != 0u && g_rudder_axis_span != 0 && g_rudder_axis_centre != 0) {
         int32_t offset = (int32_t)((uint32_t)(int32_t)g_rudder_axis_centre - (uint32_t)(int32_t)g_gameport_axes[2].average);
-        demand = offset / (g_rudder_axis_span * F64(0x001818d1u));
-        if (demand < F64(0x001818d9u))
+        demand = offset / (g_rudder_axis_span * 1.3);
+        if (demand < -1.0)
             demand = -1.0;
         g_saved_player_rudder = demand > 1.0 ? 1.0 : demand;
         g_rudder_hold_mode = 3u;
@@ -135,7 +135,7 @@ static void update_joystick_hat(void)
         if ((g_joystick_flags & 16u) == 0u || scene_words_differ())
             return;
         angle = ((double)(int32_t)g_gameport_axis_four_first_sample - g_throttle_axis_low)
-                * *(const float *)ef_guest_memory_ptr(0x001818e1u)
+                * 45.0f
                 / (g_throttle_axis_high - g_throttle_axis_low);
         position = (int16_t)(int32_t)truncate_9d72c(angle);
         if (position >= 7 && position <= 13)

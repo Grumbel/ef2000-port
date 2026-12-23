@@ -34,10 +34,10 @@ void update_aero_scales_e6e58(void)
         copy_double(0x00432bd8u, 0x00432bb0u);
         if (g_mach_number < EF_F64(0x00432bc0u))
             EF_F64(0x00432bd8u) =
-                (1.0 + sin_b45ac(((g_mach_number - EF_F64(0x00432bb8u)) * EF_F64(0x00190becu) /
+                (1.0 + sin_b45ac(((g_mach_number - EF_F64(0x00432bb8u)) * 3.0 /
                                         (EF_F64(0x00432bc0u) - EF_F64(0x00432bb8u)) +
-                                        EF_F64(0x00190bf4u)) *
-                                       EF_F64(0x00190bfcu))) *
+                                        (-1.0)) *
+                                       1.5707963268)) *
                 EF_F64(0x00432bb0u);
     }
     EF_F64(0x00432c60u) = EF_F64(0x00432bd0u) + EF_F64(0x00432bd8u);
@@ -55,7 +55,7 @@ void update_aero_scales_e6e58(void)
         copy_double(0x00432b40u, 0x00432ac0u);
         return;
     }
-    q = g_air_density * EF_F64(0x00190c0cu) * (1.0 + g_airspeed) * g_control_reference_area;
+    q = g_air_density * 0.5 * (1.0 + g_airspeed) * g_control_reference_area;
     g_model_aero_seed[94] = 0u;
     g_model_aero_seed[95] = 0u;
     q = square_double_b3fd0(g_control_pitch_arm) * q;
@@ -69,9 +69,9 @@ void update_aero_scales_e6e58(void)
         g_control_target_lift;
     t = (1.0 + g_airspeed) * g_air_density * g_control_reference_area;
     g_control_directional_derivative =
-        EF_F64(0x00432f30u) * EF_F64(0x00190c14u) / (square_double_b3fd0(g_control_yaw_arm) * t);
+        EF_F64(0x00432f30u) * -1280.0 / (square_double_b3fd0(g_control_yaw_arm) * t);
     t = square_double_b3fd0(1.0 + g_airspeed) * g_air_density;
-    g_control_lateral_base = EF_F64(0x00432da8u) * EF_F64(0x00190c1cu) / t;
+    g_control_lateral_base = EF_F64(0x00432da8u) * 5000.0 / t;
     g_control_lateral_derivative =
-        EF_F64(0x00432da8u) * EF_F64(0x00190c24u) / ((1.0 + g_airspeed) * g_air_density);
+        EF_F64(0x00432da8u) * -1000.0 / ((1.0 + g_airspeed) * g_air_density);
 }

@@ -235,7 +235,7 @@ void update_follow_camera_93170(void)
     matrix_multiply_d08fc(VIEW_COMBINED_MATRIX, VIEW_PREVIOUS_MATRIX, VIEW_SUBJECT_MATRIX);
     update_scene_angle_third(VIEW_COMBINED_MATRIX, EF_U16(0x0012db96u));
 
-    distance = (int16_t)(int32_t)truncate_9d72c(EF_F64(0x001a2f58u) * EF_F64(0x0018ab44u) + EF_F64(0x0018ab4cu));
+    distance = (int16_t)(int32_t)truncate_9d72c(EF_F64(0x001a2f58u) * 2.0 + 35.0);
     g_view_distance = (uint16_t)distance;
     if (distance < view_s16(VIEW_MIN_DISTANCE))
         g_view_distance = g_view_data_word;

@@ -131,11 +131,11 @@ static void read_view_numeric_token_305e1(ef_addr32 stream, ef_addr32 rec,
     read_next_token_9d278(stream);
     value = VIEW_DECIMAL(stream);
     if (option == 0u || option == 1u) {
-        scale = *(const float *)ef_guest_memory_ptr(0x00182a0du);
+        scale = 100.0f;
         result = view_fistp_305e1((long double)scale - (long double)value);
         EF_U8(rec + 0x3eu + option) = (uint8_t)result;
     } else {
-        scale = *(const float *)ef_guest_memory_ptr(0x00182a09u);
+        scale = 32.0f;
         result = view_fistp_305e1(-(long double)value * (long double)scale);
         EF_U32(rec + 0x4fu) = (uint32_t)result;
     }
@@ -170,7 +170,7 @@ static void read_view_roll_lock_306e3(ef_addr32 stream, ef_addr32 rec)
 static void read_view_vector_307f2(ef_addr32 stream, ef_addr32 rec,
                                    uint32_t field, uint32_t increment)
 {
-    float scale = *(const float *)ef_guest_memory_ptr(0x00182a09u);
+    float scale = 32.0f;
     uint32_t i;
     for (i = 0; i < 3u; ++i) {
         double value;
@@ -534,12 +534,12 @@ void read_sequence_lists_prefix_2ff44(ef_addr32 frame)
                 lookup_sequence_camera_300b0(stream);
             read_next_token_9d278(stream);
             value = guest_tactcom_view_decimal_9d55d(stream);
-            scale = *(const float *)ef_guest_memory_ptr(0x0018278bu);
+            scale = 50.0f;
             EF_U16(rec + 0x60u + (uint32_t)entry * 2u) =
                 (uint16_t)view_fistp_305e1((long double)value * (long double)scale);
             read_next_token_9d278(stream);
             value = guest_tactcom_view_decimal_9d55d(stream);
-            scale = *(const float *)ef_guest_memory_ptr(0x0018278fu);
+            scale = 32.0f;
             EF_U32(rec + 0x74u + (uint32_t)entry * 4u) =
                 (uint32_t)view_fistp_305e1((long double)value * (long double)scale);
             ++entry;

@@ -13,7 +13,6 @@
 
 enum {
     REPLAY_ACTIVE = 0x127d42u,
-    AID_OVERRIDE = 0x126516u,
     SELECTED_OBJECT = 0x1f71c8u, /* index in the high word */
     CAMERA_VIEW_MATRIX = 0x12dbecu,
     LEFT_ENGINE = 0x1a363fu,
@@ -28,7 +27,7 @@ enum {
 static int flight_keys_blocked(void)
 {
     return g_campaign_ended != 0u || g_flight_frozen != 0u ||
-           EF_U8(REPLAY_ACTIVE) != 0u || EF_U16(AID_OVERRIDE) != 0u;
+           EF_U8(REPLAY_ACTIVE) != 0u || g_player_lost != 0u;
 }
 
 static void toggle_byte_when_free(ef_addr32 address);
@@ -348,7 +347,7 @@ void key_eject_183a0(void)
 {
     ef_addr32 object;
 
-    if (g_campaign_ended != 0u || g_network_game != 0u || EF_U16(AID_OVERRIDE) != 0u)
+    if (g_campaign_ended != 0u || g_network_game != 0u || g_player_lost != 0u)
         return;
     object = lookup_filtered_indexed_object(selected_object_index());
     if (object == 0u || (EF_U8(object + 0x24u) & 4u) != 0u)
@@ -610,7 +609,6 @@ void key_screenshot_189ec(void)
 }
 
 enum {
-    AID_GROUP_MODE = 0x196fe8u,
     TARGET_CHANGED = 0x1a8246u,
     SCENE_CAMERA_BOUNDS = 0x12dc10u,
     SCENE_CAMERA_ACTIVE = 0x2144a2u,
@@ -621,7 +619,7 @@ enum {
 /* 0x18b48: next aid group member, or arm the group interval timer. */
 void key_aid_next_member_18b48(void)
 {
-    if (EF_U8(AID_GROUP_MODE) == 1u) {
+    if (g_aid_active == 1u) {
         g_aid_group_interval = 0u;
         g_aid_group_timer_hold = 1u;
         EF_U8(0x196ff2u) = 2u;
@@ -637,7 +635,7 @@ void key_aid_next_member_18b48(void)
 /* 0x18b90: previous aid group member, or arm the timer in mode 1. */
 void key_aid_previous_member_18b90(void)
 {
-    if (EF_U8(AID_GROUP_MODE) == 1u) {
+    if (g_aid_active == 1u) {
         EF_U8(0x196ff2u) = 1u;
         g_aid_group_interval = 0u;
         g_aid_group_timer_hold = 1u;
@@ -984,7 +982,7 @@ void key_skip_time_198f4(void)
         send_time_skip_request();
         return;
     }
-    if ((double)(int32_t)EF_U32(0x12b06cu) * EF_F64(0x181840u) >= g_fuel_remaining) {
+    if ((double)(int32_t)EF_U32(0x12b06cu) * 0.6 >= g_fuel_remaining) {
         configure_navigation_record(0x12f3ecu);
         return;
     }
@@ -1237,7 +1235,7 @@ static void apply_gamma(void)
 void key_brighter_1a1fc(void)
 {
     static const ef_addr32 channel[3] = { GAMMA_RED, GAMMA_GREEN, GAMMA_BLUE };
-    double step = EF_F64(0x18186bu), limit = EF_F64(0x181873u);
+    double step = 0.05, limit = 0.9;
     int i;
 
     for (i = 0; i < 3; i++)
@@ -1252,7 +1250,7 @@ void key_brighter_1a1fc(void)
 void key_darker_1a2b8(void)
 {
     static const ef_addr32 channel[3] = { GAMMA_RED, GAMMA_GREEN, GAMMA_BLUE };
-    double step = EF_F64(0x18187bu), limit = EF_F64(0x181883u);
+    double step = -0.05, limit = 0.1;
     int i;
 
     for (i = 0; i < 3; i++)
@@ -1460,10 +1458,10 @@ void key_drop_camera_1b22c(void)
     offset_y = random_camera_offset();
     offset_z = random_camera_offset();
     if (g_shift_held == 0u) {
-        double lead = EF_F64(0x1818b5u);
-        double velocity_scale = (double)EF_F32(0x1818bdu);
+        double lead = 256.0;
+        double velocity_scale = (double)256.0f;
 
-        if (g_tactical_airspeed < EF_F64(0x1818adu))
+        if (g_tactical_airspeed < 20.0)
             return;
         EF_S32(DROP_CAMERA_POSITION) = (int32_t)truncate_9d72c(
             EF_F64(0x1a2f38u) * lead + g_player_eye_y * velocity_scale + offset_x);
@@ -1479,7 +1477,7 @@ void key_drop_camera_1b22c(void)
         target = lookup_filtered_indexed_object(EF_S16(g_tactical_selected_object + 0x16u));
     else if (g_view_target_unit != 0xff)
         target = lookup_filtered_indexed_object(g_view_target_unit);
-    if (target == 0u || EF_F64(target + 0x91u) < EF_F64(0x1818adu))
+    if (target == 0u || EF_F64(target + 0x91u) < 20.0)
         return;
     EF_U16(DROP_CAMERA_HEADING) = EF_U16(target + 0x16u);
     EF_S32(DROP_CAMERA_POSITION) = (int32_t)EF_U32(target) + offset_x;
@@ -1522,7 +1520,6 @@ enum {
     VIEW_TARGET_GROUND = 0x122c4cu,
     VIEW_FLIGHT_CHOICE = 0x122ca0u,
     VIEW_WEAPON_CHOICE = 0x122ca2u,
-    TRACKED_TARGET = 0x1a8236u,   /* s16 index, 0xff for none */
     CAMERA_COMBINED_MATRIX = 0x214404u
 };
 
@@ -1591,7 +1588,7 @@ void target_view_1b6b0(void)
 
     EF_U16(VIEW_TARGET_PADLOCK) = 0u;
     EF_U16(VIEW_TARGET_GROUND) = 0u;
-    target = EF_S16(TRACKED_TARGET);
+    target = g_shown_target_unit;
     if (target == 0xff) {
         if (g_tactical_selected_object == 0u && g_tactical_cursor_lock == 0u)
             return;
@@ -1809,7 +1806,7 @@ void key_none_1a028(void)
 /* 0x3e54: step the aid group view to the next of its six modes. */
 void key_aid_group_mode_3e54(void)
 {
-    if (EF_U8(AID_GROUP_MODE) == 0u)
+    if (g_aid_active == 0u)
         return;
     g_aid_group_timer_hold = 0u;
     g_aid_filter = (uint8_t)(g_aid_filter + 1u);
@@ -1821,7 +1818,7 @@ void key_aid_group_mode_3e54(void)
 /* 0x4010: hold or release the aid group timer. */
 void key_aid_group_hold_4010(void)
 {
-    if (EF_U8(AID_GROUP_MODE) == 0u)
+    if (g_aid_active == 0u)
         return;
     if (g_aid_group_timer_hold == 1u) {
         g_aid_group_timer_hold = 0u;

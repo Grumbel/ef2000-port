@@ -801,7 +801,7 @@ void place_midpoint_camera_31818(void)
     turn[2] = 0;
     rotate_vector_by_angles_32414(ef_guest_address(turn), ef_guest_address(ahead),
         ef_guest_address(side));
-    dist *= *(double *)ef_guest_memory_ptr(0x00182a11u); /* 0.00125 */
+    dist *= 0.00125; /* 0.00125 */
     if (1.0 > dist)
         dist = 1.0;
     side[0] = (int32_t)truncate_9d72c((double)side[0] * dist);
@@ -4389,8 +4389,8 @@ void draw_marker_box_21e04(int16_t n)
 	int32_t c, d, e, h, d3, top, bottom;
 	uint8_t t;
 
-	w2c = (int16_t)(int32_t)guest_fn_9d72c_x((double)g_left_engine_running * (g_engine_power * EF_F64(0x00181bb6u)));
-	w1c = (int16_t)(int32_t)guest_fn_9d72c_x((double)g_right_engine_running * (g_engine_power * EF_F64(0x00181bb6u)));
+	w2c = (int16_t)(int32_t)guest_fn_9d72c_x((double)g_left_engine_running * (g_engine_power * 100.0));
+	w1c = (int16_t)(int32_t)guest_fn_9d72c_x((double)g_right_engine_running * (g_engine_power * 100.0));
 	d = (int16_t)EF_U16(0x00127a9au + b);
 	c = (int16_t)EF_U16(0x00127a9eu + b);
 	if ((int8_t)EF_U8(0x00127aa0u + b) != -1) {
@@ -5234,9 +5234,9 @@ void draw_view_box_5f698(void)
 	e = (int32_t)(0xau << sh);
 	s = (int32_t)(4u << sh);
 	d = g_player_ground_height;
-	if (abs_double_b427c(d) > EF_F64(0x0018601cu))
-		d = sign_double_b42b0(d) * EF_F64(0x0018601cu);
-	k = EF_F64(0x00186024u);
+	if (abs_double_b427c(d) > 1.41371669412)
+		d = sign_double_b42b0(d) * 1.41371669412;
+	k = 256.0;
 	bx = (int32_t)guest_fn_9d72c_x((double)g_player_eye_y * k);
 	g_tactical_view_origin[0] = bx;
 	by = (int32_t)guest_fn_9d72c_x((double)g_player_eye_z * k);
@@ -5244,7 +5244,7 @@ void draw_view_box_5f698(void)
 	bz = (int32_t)guest_fn_9d72c_x((double)g_player_eye_x * k);
 	g_tactical_view_origin[2] = bz;
 	a = g_saved_flight_angle_x;
-	k2 = EF_F64(0x0018602cu);
+	k2 = 10000.0;
 	{
 		double sn = sin_b45ac(a);
 		double cs = cos_b45a2(a);

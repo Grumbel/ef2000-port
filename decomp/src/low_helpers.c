@@ -36,7 +36,7 @@ void clear_command_state_6bf4(void)
 uint8_t record_value_not_above_limit(ef_addr32 record)
 {
     double value = *(const double *)ef_guest_memory_ptr(record + 0x71u);
-    double limit = *(const double *)ef_guest_memory_ptr(0x001803c4u);
+    double limit = -200.0;
     return (uint8_t)!(value > limit);
 }
 

@@ -31,7 +31,7 @@ uint16_t draw_scaled_sprite_ca620(ef_addr32 bitmap, uint32_t x, uint32_t y, uint
     if (g_ui_state_byte_41f2e5 == 0u)
         return (uint16_t)origin_y;
     scale = EF_F64(view + 0x9fu);
-    factor = EF_F64(0x0018f2e3u);
+    factor = 0.5;
     sx = (int16_t)(int32_t)truncate_9d72c((double)(2 * (int32_t)(int16_t)x + w) * scale * factor
                                           - (double)(w / 2) + (double)origin_x);
     sy = (int16_t)(int32_t)truncate_9d72c((double)(2 * (int32_t)(int16_t)y + h) * scale * factor

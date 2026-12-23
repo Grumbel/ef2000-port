@@ -24,7 +24,7 @@ float int_vector_length_ea884(ef_addr32 vec)
 /* 0xf8314, 78 bytes. Divide a value by a word scaled with 0x1932cc, 0.0 when the divisor is zero. */
 double divide_by_scaled_word_f8314(int16_t n, double value)
 {
-    double scale = (double)n * EF_F64(0x001932ccu);
+    double scale = (double)n * 0.016666666666666666;
 
     if (scale != 0.0)
         return value / scale;

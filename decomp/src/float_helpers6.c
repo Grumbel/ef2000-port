@@ -17,15 +17,15 @@ void dispatch_entry_ratio_a3824(uint8_t index)
                - (double)EF_S32(entry + 9u) / (double)EF_U16(entry + 7u);
     uint8_t kind = EF_U8(entry);
 
-    if (r > EF_F64(0x0018cd08u) || !(r >= EF_F64(0x0018cd10u))) {
+    if (r > 100.0 || !(r >= -100.0)) {
         send_byte_request_10_a3804(kind);
         return;
     }
-    if (r > EF_F64(0x0018cd18u)) {
+    if (r > 2.0) {
         send_byte_request_8_a37c4(kind);
         return;
     }
-    if (-r > EF_F64(0x0018cd18u))
+    if (-r > 2.0)
         send_byte_request_9_a37e4(kind);
 }
 
@@ -79,7 +79,7 @@ uint8_t normalize_vector_b4424(ef_addr32 out, ef_addr32 in)
     double len = vector_length_b4364(in);
     double inv;
 
-    if (!(len >= EF_F64(0x0018e8c5u)))
+    if (!(len >= 1e-06))
         return 0;
     inv = 1.0 / len;
     EF_F64(out) = EF_F64(in) * inv;
