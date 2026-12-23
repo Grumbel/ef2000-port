@@ -65,6 +65,8 @@ Details that are easy to get wrong:
   and the capture divides by it.
 - **Texture tiles.** A shape can select a part of a texture page, which then
   repeats (runways do). Only some span routines apply that mask.
+- **Points and dashes.** Both are measured in game pixels, centred on the
+  projected position. Approach lights are dashed lines.
 - **Sky.** The game draws a flat panel for a level camera. The capture bends
   it into a dome.
 - **Pacing.** `xrWaitFrame` runs in its own thread. In the game's thread it

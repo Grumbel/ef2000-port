@@ -51,6 +51,7 @@
 #define VERTEX_SCAN     1024u       /* vertices to search for a screen point */
 #define LINE_ENDS       0x0015908cu /* two screen points: x, y words */
 #define LINE_COLOUR     EF_U8(0x0015908au)
+#define LINE_PATTERN    EF_U8(0x00159088u) /* one bit per pixel, repeating */
 #define TRAIL_WIDTH(r)  EF_S32((r) + 4u)
 #define TRAIL_FADE(r)   EF_S32((r) + 8u)
 #define TRAIL_X(r)      EF_S32((r) + 0x18u) /* camera space, 16.16 */
@@ -564,16 +565,37 @@ static void record_solid(const point3 *points, unsigned count, uint8_t colour, f
     }
 }
 
+/* Centred on the point, as lines are. */
 static void record_square(point3 p, float pixels, uint8_t colour, float scale)
 {
     float w = pixels * p.z / capture.back->focal_x, h = pixels * p.z / capture.back->focal_y;
-    point3 corner[4] = { p, p, p, p };
+    point3 corner[4];
 
+    p.x -= 0.5f * w;
+    p.y -= 0.5f * h;
+    corner[0] = corner[1] = corner[2] = corner[3] = p;
     corner[1].x += w;
     corner[2].x += w;
     corner[2].y += h;
     corner[3].y += h;
     record_solid(corner, 4u, colour, scale);
+}
+
+/* Cut off what is behind the viewer. Returns 0 if nothing is left. */
+static int clip_near(point3 *a, point3 *b)
+{
+    point3 *behind = a->z < b->z ? a : b, *front = a->z < b->z ? b : a;
+    float t;
+
+    if (front->z < NEAR_DEPTH)
+        return 0;
+    if (behind->z < NEAR_DEPTH) {
+        t = (NEAR_DEPTH - behind->z) / (front->z - behind->z);
+        behind->x += t * (front->x - behind->x);
+        behind->y += t * (front->y - behind->y);
+        behind->z = NEAR_DEPTH;
+    }
+    return 1;
 }
 
 static void record_line(point3 a, point3 b, uint8_t colour)
@@ -582,15 +604,8 @@ static void record_line(point3 a, point3 b, uint8_t colour)
     float dx, dy, length;
     point3 corner[4];
 
-    if (a.z < NEAR_DEPTH && b.z < NEAR_DEPTH)
+    if (!clip_near(&a, &b))
         return;
-    if (a.z < NEAR_DEPTH || b.z < NEAR_DEPTH) {
-        point3 *behind = a.z < b.z ? &a : &b, front = a.z < b.z ? b : a;
-        float t = (NEAR_DEPTH - behind->z) / (front.z - behind->z);
-        behind->x += t * (front.x - behind->x);
-        behind->y += t * (front.y - behind->y);
-        behind->z = NEAR_DEPTH;
-    }
     dx = (b.x / b.z - a.x / a.z) * frame->focal_x;
     dy = (b.y / b.z - a.y / a.z) * frame->focal_y;
     length = sqrtf(dx * dx + dy * dy);
@@ -611,6 +626,54 @@ static void record_line(point3 a, point3 b, uint8_t colour)
     corner[3].x -= dy * a.z / frame->focal_x;
     corner[3].y += dx * a.z / frame->focal_y;
     record_solid(corner, 4u, colour, ef_shape_scale());
+}
+
+/* The runs of set bits in PATTERN, counted in game pixels along the line.
+ * The spacing belongs to the screen, not to the world, as in the game. */
+static void record_dashes(point3 a, point3 b, uint8_t colour, uint8_t pattern)
+{
+    const ef_scene_frame *frame = capture.back;
+    window view = clip_window();
+    float ax, ay, dx, dy;
+    int last, i, start;
+
+    if (!clip_near(&a, &b))
+        return;
+    ax = a.x / a.z * frame->focal_x + frame->centre_x;
+    ay = a.y / a.z * frame->focal_y + frame->centre_y;
+    dx = b.x / b.z * frame->focal_x + frame->centre_x - ax;
+    dy = b.y / b.z * frame->focal_y + frame->centre_y - ay;
+    last = (int)fminf(fmaxf(fabsf(dx), fabsf(dy)) + 0.5f, 65536.0f);
+    if (last == 0 || pattern == 0xffu) {
+        if (pattern & 2u)
+            record_line(a, b, colour);
+        return;
+    }
+    for (i = 0; i <= last; ++i) {
+        point3 end[2];
+        float x[2], y[2];
+        int k;
+
+        /* The game rotates the pattern before it tests the lowest bit. */
+        if (!(pattern >> ((i + 1) & 7) & 1))
+            continue;
+        start = i;
+        while (i < last && (pattern >> ((i + 2) & 7) & 1))
+            ++i;
+        for (k = 0; k < 2; ++k) {
+            float t = (k ? (float)i + 0.5f : (float)start - 0.5f) / (float)last;
+
+            t = fminf(fmaxf(t, 0.0f), 1.0f);
+            x[k] = ax + t * dx;
+            y[k] = ay + t * dy;
+            end[k] = at_screen(x[k], y[k], 1.0f / (1.0f / a.z + t * (1.0f / b.z - 1.0f / a.z)));
+        }
+        if (fmaxf(x[0], x[1]) >= (float)view.left - 1.0f &&
+            fminf(x[0], x[1]) <= (float)view.right + 1.0f &&
+            fmaxf(y[0], y[1]) >= (float)view.top - 1.0f &&
+            fminf(y[0], y[1]) <= (float)view.bottom + 1.0f)
+            record_line(end[0], end[1], colour);
+    }
 }
 
 /* A shape's line with an end outside the view goes through here first... */
@@ -653,11 +716,10 @@ void draw_line_record(ef_addr32 record)
         ef_original_draw_line_record(record);
 }
 
-/* The dash pattern is one pixel in two or finer; draw it solid. */
 void draw_patterned_line_10d188(ef_addr32 ends)
 {
     if (ends == LINE_ENDS && recording())
-        record_line(capture.line[0], capture.line[1], LINE_COLOUR);
+        record_dashes(capture.line[0], capture.line[1], LINE_COLOUR, LINE_PATTERN);
     else
         ef_original_draw_patterned_line_10d188(ends);
 }
