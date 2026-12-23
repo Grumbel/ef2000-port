@@ -147,7 +147,7 @@ extern uint32_t g_atlas_span_parity; /* 0x0015b954 */
 extern volatile uint8_t g_keyboard_held_keys[];
 #ifdef __WATCOMC__
 #define _psp ef_game_psp /* avoid clash with <stdlib.h> _psp */
-/* Exact typed scalar globals used by misc_drafts1.c. */
+/* Exactly typed scalar globals. */
 extern uint32_t g_parser_error_context; /* 0x00121eac */
 extern uint8_t g_runtime_input_byte_c; /* 0x00121e8c */
 extern uint32_t g_runtime_current_tick; /* 0x00197c14 */
@@ -739,7 +739,7 @@ extern int16_t g_match_group_count;    /* 0x001a53c0 */
 extern const char g_quit_confirmation_name[5]; /* 0x00189b78 */
 extern const char g_quit_notice_text[1];       /* 0x00189b5c */
 
-/* Exact typed scalar globals used by misc_drafts1.c. */
+/* Exactly typed scalar globals. */
 extern uint32_t g_parser_error_context; /* 0x00121eac */
 extern uint8_t g_runtime_input_byte_c; /* 0x00121e8c */
 extern uint32_t g_runtime_current_tick; /* 0x00197c14 */

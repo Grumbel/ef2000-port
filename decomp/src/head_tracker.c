@@ -1,0 +1,170 @@
+/* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
+/* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
+
+/* The head tracker on the serial port. */
+
+#include "ef_abi.h"
+#include "ef_globals.h"
+#include "ef_mem.h"
+
+/* 0xd9cb4, 256 bytes. Poll the attached device and convert its latest position sample to three scaled integers. */
+uint32_t read_device_angles_d9cb4(ef_addr32 out1, ef_addr32 out2, ef_addr32 out3)
+{
+	const double f = 6.103515625e-05;
+	double a, b, c;
+	int32_t base1, base2, base3;
+
+	if (EF_S32(0x0015bb4cu) == 0x7fffffff)
+		read_stream_header_d9dc0();
+	g_head_tracker_error = serial_read_packet_107070(0x00420f00u, (uint32_t)times_100(1));
+	if (g_head_tracker_error != 0u) {
+		g_head_tracker_error = poll_device_106d34(0x00420f00u, (uint32_t)times_100_div_10(1));
+		if (g_head_tracker_error != 0u)
+			return 0u;
+	}
+	send_command_107060(0x00420f00u);
+	base1 = EF_S32(0x0015bb50u);
+	base2 = EF_S32(0x0015bb4cu);
+	base3 = EF_S32(0x0015bb54u);
+	a = (double)(EF_S32(0x00420f1cu) - base1) * f;
+	EF_S32(out1) = (int32_t)truncate_9d72c((360.0 - a) * 182.0);
+	b = (double)(EF_S32(0x00420f18u) - base2) * f;
+	EF_S32(out2) = (int32_t)truncate_9d72c((360.0 - b) * 192.0);
+	c = (double)(EF_S32(0x00420f20u) - base3);
+	EF_S32(out3) = (int32_t)truncate_9d72c(192.0 * (f * c));
+	return 1u;
+}
+
+/* 0xe0b6c, 28 bytes. Opens the device named at 0x15f4fd, waits 0x96 ticks, then falls through into 0xe0b88 with EAX = 0x15f5bd (a second device open). */
+void open_devices_e0b6c(void)
+{
+	open_device_e0b88(0x15f4fdu);
+	wait_ticks_or_press_e115c(0x96u);
+	open_device_e0b88(0x15f5bdu);
+}
+
+/* 0x106d00, 52 bytes. Optionally trace the string through printf (when 0x17d364 is set), then feed each byte to the handler 0x118428 of the object whose first word is at eax. */
+void feed_string_106d00(uint32_t obj, uint32_t str)
+{
+    if (g_tracker_verbose != 0u)
+        stdout_printf_cd12e(0x00194a60u, str);
+    while (EF_U8(str) != 0u) {
+        queue_byte_118428(EF_U32(obj), EF_U8(str));
+        str++;
+    }
+}
+
+/* 0x106d34, 143 bytes. Send the string at 0x194a6c to the device record OBJ and poll its ring buffer: returns 0 when the byte 0x4f arrives, or 3 once DURATION (EDX) has elapsed overall; a shorter inner timeout re-sends the string. */
+uint32_t poll_device_106d34(ef_addr32 obj, uint32_t duration)
+{
+	uint32_t start = tail_jump_106be0(obj);
+	uint32_t inner;
+
+	for (;;) {
+		feed_string_106d00(obj, 0x194a6c);
+		inner = tail_jump_106be0(obj);
+		for (;;) {
+			if (entry_empty_118520(EF_U32(obj)) == 0) {
+				int32_t c = ring_pop_1184c4(EF_U32(obj));
+				if (g_tracker_verbose != 0)
+					stdout_printf_cd12e(0x194a70, (uint32_t)c, (uint32_t)(uint8_t)c);
+				if (c == 0x4f)
+					return 0;
+			}
+			if (elapsed_at_least((int32_t)inner, (int32_t)guest_fn_106bfc_w(1)) != 0)
+				break;
+		}
+		if (elapsed_at_least((int32_t)start, (int32_t)duration) != 0)
+			return 3;
+	}
+}
+
+#define TRACKER_RECORD_SIZE 0x58u
+#define TRACKER_FIFO_SIZE   0x400u
+
+/* 0x106f10, 244 bytes. Open the head tracker on COM(PORT+1): release
+   any record already in *SLOT, allocate a cleared serial record, open
+   the port with 1K receive and transmit buffers (0x117f68), set the
+   baud rate, raise DTR and RTS, turn hardware flow control off and wait
+   up to DURATION for the tracker's answer (0x106d34). Returns that
+   answer (0 = found), 1 for a bad port, no memory or a failed open,
+   and 9 for any other open error. */
+uint8_t open_tracker_106f10(ef_addr32 slot, uint8_t port, uint32_t rate, uint32_t duration)
+{
+    int32_t result;
+
+    if (EF_U32(slot) != 0)
+        release_object_10703c(slot);
+    if (port > 3u)
+        return 1u;
+    if (g_tracker_verbose != 0)
+        stdout_printf_cd12e(0x00194a98u, (uint32_t)port + 1u); /* "Searching for Tracker on COM%d:\n" */
+    EF_U32(slot) = allocate_cleared(1u, TRACKER_RECORD_SIZE);
+    if (EF_U32(slot) == 0) {
+        stdout_printf_cd12e(0x00194abcu); /* "No memory for serial data.\n" */
+        return 1u;
+    }
+    result = open_serial_driver_117f68(EF_U32(slot), port, 1u, TRACKER_FIFO_SIZE, TRACKER_FIFO_SIZE);
+    if (result == -1)
+        return 1u;
+    if (result != 0)
+        return 9u;
+    set_serial_rate_117e0c(EF_U32(slot), (int32_t)rate);
+    serial_set_dtr_118694(EF_U32(slot), 1u);
+    serial_set_rts_1186cc(EF_U32(slot), 1u);
+    serial_set_flow_118664(EF_U32(slot), 0u);
+    return (uint8_t)poll_device_106d34(slot, duration);
+}
+
+/* 0x107004, 56 bytes. Try 0x106f10 with the object A and the current slot index [0x464470] - 1, passing the rate and duration in EBX/ECX through: on success (0) store the index through OUT and return 0, otherwise release the object and return 2. */
+uint8_t try_open_slot_107004(ef_addr32 a, ef_addr32 out, uint32_t rate, uint32_t duration)
+{
+    uint8_t r = (uint8_t)guest_fn_106f10_x(a, (uint8_t)(EF_U8(0x00464470u) - 1u), rate, duration);
+    if (r == 0u) {
+        EF_U8(out) = (uint8_t)(EF_U8(0x00464470u) - 1u);
+        return r;
+    }
+    release_object_10703c(a);
+    return 2u;
+}
+
+/* Big-endian 16-bit field of the serial packet; the high byte is sign-extended through 16 bits like the original's cwde. */
+static int32_t serial_field_107070(const uint8_t *b, int idx)
+{
+	return (int32_t)(int16_t)(uint16_t)((uint32_t)b[idx] << 8) | (int32_t)b[idx + 1];
+}
+
+/* 0x107070, 281 bytes. Read a 12-byte packet from the serial ring record, verify its sum checksum and store the five decoded fields plus the three angle results into the record. Returns 0, 3 on timeout, 4 on checksum error. */
+uint8_t serial_read_packet_107070(ef_addr32 rec, uint32_t timeout)
+{
+	uint8_t b[12];
+	uint32_t o20, o24, o28;
+	int32_t v30, v3, v34, v7, v2c;
+	uint8_t sum = 0u;
+	int i;
+	if (read_ring_bytes_106cb0(rec, ef_guest_address(b), 0xcu, timeout) != 0u) {
+		serial_reset_1185ec(EF_U32(rec));
+		return 3u;
+	}
+	v30 = serial_field_107070(b, 1);
+	v3 = serial_field_107070(b, 3);
+	v34 = serial_field_107070(b, 5);
+	v7 = serial_field_107070(b, 7);
+	v2c = serial_field_107070(b, 9);
+	for (i = 0; i < 11; i++)
+		sum = (uint8_t)(sum + b[i]);
+	if (sum != b[11]) {
+		serial_reset_1185ec(EF_U32(rec));
+		return 4u;
+	}
+	angles_from_vector_118770(v30, v3, v34, v7, v2c, ef_guest_address(&o24), ef_guest_address(&o28), ef_guest_address(&o20));
+	EF_S32(rec + 8u) = v3;
+	EF_S32(rec + 0x10u) = v7;
+	EF_S32(rec + 4u) = v30;
+	EF_S32(rec + 0xcu) = v34;
+	EF_S32(rec + 0x14u) = v2c;
+	EF_U32(rec + 0x18u) = o28;
+	EF_U32(rec + 0x1cu) = o24;
+	EF_U32(rec + 0x20u) = o20;
+	return 0u;
+}

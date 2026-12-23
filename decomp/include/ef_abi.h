@@ -3000,12 +3000,12 @@ uint32_t guest_fn_f1d90(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xf1
 uint32_t guest_fn_f1f5a(uint32_t a, uint32_t b, uint32_t c, uint32_t d); /* 0xf1f5a EAX/EDX/EBX/ECX */
 void guest_fn_f2183(uint32_t a, uint32_t b, uint32_t c); /* 0xf2183 EAX/EDX/EBX */
 void guest_fn_f227f(uint32_t a); /* 0xf227f EAX */
-uint8_t load_iff_file_c3430(ef_addr32 name); /* 0xc3430, misc_drafts1.c */
+uint8_t load_iff_file_c3430(ef_addr32 name); /* 0xc3430, iff_picture.c */
 void guest_fn_c3364(ef_addr32 path, ef_addr32 name); /* 0xc3364 EAX/EDX */
 void guest_fn_c3584(int32_t x, int32_t y, int32_t w, int32_t h, ef_addr32 dest); /* 0xc3584 EAX/EDX/EBX/ECX + 1 stack, callee pops */
-void decode_iff_body_c3584(int32_t x, int32_t y, int32_t w, int32_t h, ef_addr32 dest); /* 0xc3584, misc_drafts1.c */
+void decode_iff_body_c3584(int32_t x, int32_t y, int32_t w, int32_t h, ef_addr32 dest); /* 0xc3584, iff_picture.c */
 void planes_to_pixels_c1ee8(ef_addr32 pixels, ef_addr32 planes, ef_addr32 pattern); /* 0xc1ee8 EAX/EDX/EBX, keeps ECX/ESI/EDI/EBP */
-void draw_iff_to_buffer_c36b4(ef_addr32 name, uint32_t x, uint32_t y, uint32_t w, uint32_t h, ef_addr32 dest); /* 0xc36b4, misc_drafts1.c */
+void draw_iff_to_buffer_c36b4(ef_addr32 name, uint32_t x, uint32_t y, uint32_t w, uint32_t h, ef_addr32 dest); /* 0xc36b4, iff_picture.c */
 uint8_t guest_callptr_esi_carry_x(ef_addr32 fn, uint32_t esi); /* indirect call, ESI in, carry out as AL; EBP saved */
 void guest_callptr_esi_x(ef_addr32 fn, uint32_t esi); /* indirect call, ESI in; EBP saved */
 void guest_callptr_esi_frame_x(ef_addr32 fn, uint32_t esi, uint32_t frame_arg); /* indirect call, ESI in, [EBP+8] = frame_arg */
@@ -5386,7 +5386,6 @@ void guest_fn_d1c54_x(ef_addr32 name, uint32_t a, uint32_t mode); /* 0xd1c54 EAX
 
 uint32_t scan_entries_a2ef4(void);
 
-/* misc_drafts1.c */
 void open_named_file_28744(void);
 void queue_request_36100(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t s0, uint32_t s1);
 void draw_mode_dispatch_a8660(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t index);
@@ -5553,7 +5552,7 @@ void advance_text_cursor_11451c(uint32_t obj, uint32_t out_col, uint32_t out_row
 void redraw_entries_a6038(void);
 
 void integrate_motion_97950(uint32_t obj);
-void apply_drag_979c8(uint32_t obj); /* 0x979c8, misc_drafts1.c */
+void apply_drag_979c8(uint32_t obj); /* 0x979c8, object_motion.c */
 void flush_pending_a374c(uint32_t code);
 uint32_t create_entry_d7764(uint32_t name, uint32_t b13, uint32_t b14, uint32_t w15, uint32_t w17, uint32_t d19, uint32_t b23);
 uint32_t text_width_dd2f4(uint32_t str);

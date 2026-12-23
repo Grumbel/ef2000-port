@@ -4,24 +4,24 @@
 # Recovered functions that decomp/modern/scene_capture.c replaces: module and
 # function. tools/link_hooks.py makes each one weak in a copy of its object
 # file and keeps the original callable as ef_original_<function>.
-misc_drafts1 process_render_object_d23d8
-misc_drafts1 setup_viewport_window_76620
+render_objects process_render_object_d23d8
+video_mode setup_viewport_window_76620
 renderer_polygon_spans draw_polygon_spans_1016e0
 renderer_sort_queue renderer_finish_queue_c4167
 runtime_helpers24 cycle_page_dc280
 mission_loop mission_loop_3dd30
 scene_nodes visit_all_scene_nodes
-misc_drafts1 clip_segment_points_d299c
+clip_planes clip_segment_points_d299c
 clip_line clip_line_to_viewport
-misc_drafts1 forward_record_cf788
-misc_drafts1 draw_patterned_line_10d188
-misc_drafts1 put_pixel_fedcc
-misc_drafts1 put_block2_feddc
-misc_drafts1 draw_disc_fdf60
+render_objects forward_record_cf788
+screen_shapes draw_patterned_line_10d188
+screen_shapes put_pixel_fedcc
+screen_shapes put_block2_feddc
+screen_shapes draw_disc_fdf60
 effect_trails draw_trail_segment_80568
 effect_trails plot_double_pixel_fedfc
 effect_trails plot_pixel_fee30
-misc_drafts1 rebuild_clip_planes_ce354
+clip_planes rebuild_clip_planes_ce354
 scene_state set_scene_angles
 scene_state request_scene_pair
 fill_rects1 fill_rect_ceccc

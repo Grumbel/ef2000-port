@@ -230,3 +230,49 @@ void draw_scrolling_text_a8718(void)
         draw_scrolling_line(local, line, (int32_t)EF_S16(local + 0x58u));
     }
 }
+
+/* 0xa7dac, 70 bytes. Map the mode byte at [[0x4191d0]+0x10] (0..9) to a code through a jump table; out of range gives 0. */
+uint32_t mode_code_a7dac(void)
+{
+    static const uint8_t codes[10] = { 0xd, 9, 6, 0x10, 0xc, 7, 7, 0x12, 9, 7 };
+    uint8_t mode = EF_U8(g_scrolling_text_record + 0x10u);
+    return mode <= 9u ? codes[mode] : 0u;
+}
+
+/* 0xa8578, 229 bytes. Draw the text at ECX with the font selected by the byte at [[0x4191d0] + 0x10] (0..9: 0xdd788, 0xf23ac, 0xf261c, 0xdccd8, 0xdd26c, 0xdd1b0, 0xdd370, 0xdd4c4, 0xdd5bc, 0xdd6a0) at (X, Y) in the colour byte COLOUR; fonts above 9 draw nothing. X and Y are sign extended from 16 bits. */
+void draw_text_by_font_a8578(int32_t x, int32_t y, uint32_t colour, uint32_t text)
+{
+    int32_t sx = (int16_t)x;
+    int32_t sy = (int16_t)y;
+    uint32_t col = colour & 0xffu;
+    switch (EF_U8(g_scrolling_text_record + 0x10u)) {
+    case 0: draw_text_font0_dd788(col, (uint32_t)sx, (uint32_t)sy, text); break;
+    case 1: draw_text_f23ac((uint8_t)col, sx, sy, text); break;
+    case 2: draw_text_f261c(col, (uint32_t)sx, (uint32_t)sy, text); break;
+    case 3: draw_text_4_dccd8((uint8_t)col, sx, (uint16_t)sy, text); break;
+    case 4: draw_text_upper_dd26c(col, (uint32_t)sx, (uint32_t)sy, text); break;
+    case 5: draw_text_5_dd1b0((uint8_t)col, sx, (uint16_t)sy, text); break;
+    case 6: draw_text_font6_dd370(col, (uint32_t)sx, (uint32_t)sy, text); break;
+    case 7: draw_text_large_dd4c4(col, (uint32_t)sx, (uint32_t)sy, text); break;
+    case 8: draw_text_medium_dd5bc(col, (uint32_t)sx, (uint32_t)sy, text); break;
+    case 9: draw_text_small_dd6a0(col, (uint32_t)sx, (uint32_t)sy, text); break;
+    default: break;
+    }
+}
+
+/* 0xa8660, 129 bytes. (ret 4) Dispatch on the mode byte at [[0x4191d0]+4]: 0 passes the arguments straight on to 0xa8578, 1 mirrors x against 0x13f using a table at 0x418780, 2 offsets x from a table at 0x4187d0. */
+void draw_mode_dispatch_a8660(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t index)
+{
+    uint8_t mode = EF_U8(g_scrolling_text_record + 4u);
+    uint32_t col = ecx & 0xffu;
+    if (mode == 0u) {
+        draw_text_by_font_a8578((uint32_t)(int32_t)(int16_t)edx, (uint32_t)(int32_t)(int16_t)ebx, col, eax);
+    } else if (mode == 1u) {
+        uint32_t entry = (index & 0xffff0000u) | EF_U16(0x00418780u + (uint32_t)(int32_t)(int16_t)index * 2u);
+        uint32_t x = edx + (0x13fu - entry);
+        draw_text_by_font_a8578((uint32_t)(int32_t)(int16_t)x, (uint32_t)(int32_t)(int16_t)ebx, col, eax);
+    } else if (mode == 2u) {
+        uint16_t x = (uint16_t)(edx + EF_U16(0x004187d0u + (uint32_t)(int32_t)(int16_t)index * 2u));
+        draw_text_by_font_a8578((uint32_t)(int32_t)(int16_t)x, (uint32_t)(int32_t)(int16_t)ebx, col, eax);
+    }
+}

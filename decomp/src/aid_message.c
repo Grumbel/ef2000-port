@@ -285,3 +285,59 @@ void select_aid_message_20ec(void)
 			(void)guest_fn_2fbc4_r(STR_AID_PARA);
 	}
 }
+
+/* 0x1b70, 359 bytes. Start the mission state machine step selected by byte 0x196fe8. Does nothing in network mode (byte 0x127da8) with phase 3. State 1 (running): wait until word 0x126516 and byte 0x132ac2 are clear, then reset the state byte and set the status byte 0x12db9e to 0x12. Otherwise initialise the request block (0x1a3649 = 0, 0x197080 = 0x1a, words 0x197089 = 0, 0x196fea = 0xfa, 0x196fec = 0x196fee = 1, dwords 0x197061 and 0x19708b = 0, byte 0x19707f = 0), set state 1 and run 0x2e04. If it produced no record (0x197061 still 0) outside play mode, set word 0x126518 = 1 and go idle; otherwise run 0x1f64 and 0x20ec (and 0x3cf0 when byte 0x196ff0), seed the camera blocks 0x19e5b5.. and 0x19e5c1.. from the record's position (y lowered by 0x493e0), mark them valid, hand 0x17f5c4 to 0x2fbc4 and set the status byte to 0x49. */
+void start_mission_step_1b70(void)
+{
+    ef_addr32 rec;
+    uint32_t x, y, z;
+    if (g_linked_session != 0u && g_kots_mode == 3u)
+        return;
+    if (g_aid_active == 1u) {
+        if (g_player_lost != 0u)
+            return;
+        if (g_campaign_ended != 0u)
+            return;
+        g_aid_active = 0u;
+        g_view_mode = 0x12u;
+        return;
+    }
+    g_time_acceleration_on = 0u;
+    g_aid_situation = 0x1au;
+    g_aid_selector_interval = 0u;
+    g_aid_banner_countdown = 0xfau;
+    g_aid_player = 0u;
+    g_aid_priority = 0u;
+    g_aid_active = 1u;
+    g_aid_group_interval = 0u;
+    g_aid_selector_ticks = 1u;
+    g_aid_group_ticks = 1u;
+    guest_fn_2e04_x();
+    if (g_aid_player == 0u && g_network_game == 0u) {
+        g_flight_finished = 1u;
+        g_aid_active = 0u;
+        return;
+    }
+    select_active_entry_1f64();
+    select_aid_message_20ec();
+    if (g_aid_reset_pending != 0u)
+        reset_selection_3cf0();
+    rec = g_aid_player;
+    x = EF_U32(rec);
+    g_camera_view_target[0] = x;
+    g_key_view_eye[0] = x;
+    y = EF_U32(rec + 4u) - 0x493e0u;
+    g_camera_view_subject = rec;
+    g_camera_view_target[1] = y;
+    g_key_view_eye[1] = y;
+    z = EF_U32(rec + 8u);
+    g_aid_camera_object = 0u;
+    g_camera_view_target[2] = z;
+    g_key_view_eye[2] = z;
+    g_key_view_track_selected[0] = 1u;
+    g_key_view_track_selected[1] = 1u;
+    g_key_view_subject_mode = 1u;
+    g_key_view_save_requested = 1u;
+    set_general_view_2fbc4(0x0017f5c4u);
+    g_view_mode = 0x49u;
+}

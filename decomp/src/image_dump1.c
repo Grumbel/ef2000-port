@@ -43,3 +43,103 @@ void write_planar_image_d1afc(void)
         g_picture_bytes_written = total;
     }
 }
+
+/* 0xd1924, 197 bytes. Run-length encode [0x15b7cc] bytes from SRC into DST (PackBits style: a control byte 1-L followed by one byte for a run of L equal bytes, or L-1 followed by L literal bytes). When the encoding is longer than the input, store the input raw instead (first byte length-1). Returns the number of bytes written. */
+uint32_t rle_encode_d1924(ef_addr32 dst, ef_addr32 src)
+{
+    int32_t n = g_picture_row_bytes;
+    uint32_t in = src;
+    uint32_t out = dst;
+    int32_t used = 0;
+    int32_t total = 0;
+    while (n > 0 && total < n) {
+        uint32_t ctl = out;
+        if (EF_U8(in) == EF_U8(in + 1u)) {
+            uint8_t v = EF_U8(in);
+            EF_U8(ctl) = 0u;
+            out++;
+            EF_U8(out) = v;
+            out++;
+            do {
+                EF_U8(ctl) = (uint8_t)(EF_U8(ctl) + 1u);
+                in++;
+                total++;
+            } while (v == EF_U8(in) && total < n);
+            EF_U8(ctl) = (uint8_t)(0u - (uint8_t)(EF_U8(ctl) - 1u));
+            used += 2;
+        } else {
+            EF_U8(ctl) = 0u;
+            out++;
+            do {
+                EF_U8(out) = EF_U8(in);
+                EF_U8(ctl) = (uint8_t)(EF_U8(ctl) + 1u);
+                in++;
+                total++;
+                out++;
+            } while (EF_U8(in) != EF_U8(in + 1u) && total < n);
+            used += (int32_t)EF_U8(ctl) + 1;
+            EF_U8(ctl) = (uint8_t)(EF_U8(ctl) - 1u);
+        }
+    }
+    if (used > g_picture_row_bytes) {
+        EF_U8(dst) = (uint8_t)((uint32_t)g_picture_row_bytes - 1u);
+        memcpy_dc832(dst + 1u, src, (uint32_t)g_picture_row_bytes);
+        used = g_picture_row_bytes + 1;
+    }
+    return (uint32_t)used;
+}
+
+/* 0xd19ec, 272 bytes. Pack the 8 bit planes of an image row block: SRC holds 0x15b7cc groups of 8 bytes (bit 0 of each is one pixel's plane bit); for each of the 8 planes the low bits of every group form one byte (first byte in bit 7), the bytes are run-length coded behind DST with 0xd1924 and the source bytes are shifted right. Returns the total number of coded bytes. The original takes its scratch row from the stack (error 0x18f6f4 when it does not fit). */
+uint32_t pack_bit_planes_d19ec(uint32_t dst, uint32_t src)
+{
+    uint8_t row[0x800];
+    int32_t groups = g_picture_row_bytes;
+    uint32_t total = 0u;
+    int plane;
+    int32_t i;
+    int k;
+    if (groups > (int32_t)sizeof(row))
+        guest_callptr1_x(g_gui_error_hook, 0x0018f6f4u);
+    for (plane = 0; plane < 8; plane++) {
+        uint32_t p = src;
+        uint32_t n;
+        for (i = 0; i < groups; i++, p += 8u) {
+            uint8_t b = 0u;
+            for (k = 0; k < 8; k++)
+                b |= (uint8_t)((EF_U8(p + (uint32_t)k) & 1u) << (7 - k));
+            row[i] = b;
+            for (k = 0; k < 8; k++)
+                EF_U8(p + (uint32_t)k) = (uint8_t)(EF_U8(p + (uint32_t)k) >> 1);
+        }
+        n = rle_encode_d1924(dst, (uint32_t)(uintptr_t)row);
+        total += n;
+        dst += n;
+    }
+    return total;
+}
+
+/* 0xd1bec, 104 bytes. Finish the log file at handle 0x420944: write the sizes into the header (offsets 4 and 0x334, size 0x330 rounded up to even) and seek to the end. */
+void finish_log_d1bec(void)
+{
+    uint32_t v;
+    if (EF_U8(0x00420940u) & 1u)
+        log_value_d175c(0u);
+    seek_start_a7ab4(g_picture_file_handle, 4u);
+    v = g_picture_bytes_written;
+    write_log_dword_swapped_d170c(v + 0x330u + (v & 1u));
+    seek_start_a7ab4(g_picture_file_handle, 0x334u);
+    write_log_dword_swapped_d170c(g_picture_bytes_written);
+    seek_end_a7ae0(g_picture_file_handle, 0u);
+}
+
+/* 0xd1c54, 70 bytes. Start a log: remember [0x15b744] / 8 at 0x15b7cc, open the log file NAME, emit the display list, log the palette SRC (mode MODE), run 0xd1afc, finish the log and close the file. */
+void write_log_d1c54(ef_addr32 name, ef_addr32 src, int32_t mode)
+{
+    g_picture_row_bytes = (uint32_t)((int32_t)g_video_width / 8);
+    open_log_d1774(name);
+    emit_display_list_d17d0();
+    log_palette_d1894(src, (int16_t)mode);
+    write_planar_image_d1afc();
+    finish_log_d1bec();
+    call_a7990_420944();
+}

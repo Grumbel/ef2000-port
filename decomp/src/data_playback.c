@@ -117,3 +117,34 @@ uint32_t initialize_data_playback_eac48(int32_t count, ef_addr32 arguments)
     g_data_playback_last_tick = field_10dfe0();
     return 0u;
 }
+
+/* 0xeab44, 162 bytes. Timed record pump: when the clock 0x10dfe0 has advanced by at least the interval word 0x484466 since 0x484154, re-reads the data block (0xeaaf4), hands the record buffers to 0xf9ee0 and 0x10dfec, and then either steps the pass counter word 0x484468, or, when it reaches the limit word 0x484162, resets it to 2 and rewinds the stream by the position held in 0x484150. Returns 1 while running, 0 after the rewind. */
+uint32_t pump_records_eab44(void)
+{
+    int32_t now = (int32_t)field_10dfe0();
+    uint32_t ctx;
+    uint32_t pos;
+    uint16_t pass;
+    EF_U32(0x00484158u) = (uint32_t)now;
+    if (now - (int32_t)g_data_playback_last_tick < (int32_t)g_data_playback_tick_interval)
+        return 1u;
+    g_data_playback_last_tick = (uint32_t)now;
+    read_data_block_eaaf4();
+#ifdef EF_DECOMP_NATIVE
+    native_decode_playback_frame(0x00464580u, 0x00474360u);
+    decode_planes_10dfec(g_data_playback_screen_buffer, 0x00464580u);
+#else
+    guest_fn_f9ee0_x(0x00464580u, 0x00474360u);
+    guest_fn_10dfec_x(g_data_playback_screen_buffer, 0x00464580u);
+#endif
+    pass = g_data_playback_pass;
+    if (pass != EF_U16(0x00484162u)) {
+        g_data_playback_pass = (uint16_t)(pass + 1u);
+        return 1u;
+    }
+    g_data_playback_pass = 2u;
+    ctx = g_data_playback_file_context;
+    pos = seek_context_9cee8(0u, ctx);
+    seek_context_9cee8(g_data_playback_rewind_position - pos, ctx);
+    return 0u;
+}

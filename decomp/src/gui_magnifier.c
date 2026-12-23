@@ -6,6 +6,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include <string.h>
 
 /* 0xab95c, 404 bytes (tracker name guiUpdateMemoryUse), draw callback
  * of a magnifier widget. The source area is the widget's size (+0x75,
@@ -47,4 +48,38 @@ void guiUpdateMemoryUse(ef_addr32 widget)
         dest_y = (uint16_t)(dest_y + zoom);
         src_row += g_video_width;
     }
+}
+
+/* 0xabb00, 294 bytes. Compute a clipped view window from record p into the word block at 0x41eee2..0x41ef00 and scale two of its extents by 1/(double at p+0x9f), truncated toward zero. Registers are preserved. */
+void compute_view_window_abb00(ef_addr32 p)
+{
+	int16_t si, cx, dx;
+	int32_t i1, i2;
+	uint32_t t;
+	double inv;
+
+	g_active_area_x = (uint16_t)g_element_clip_x;
+	g_active_area_y = (uint16_t)g_element_clip_y;
+	g_active_area_width = (uint16_t)g_element_clip_w;
+	g_active_area_height = (uint16_t)g_element_clip_h;
+	si = (int16_t)(EF_U16(p + 0x41u) + EF_U16(p + 0x71u));
+	cx = (int16_t)(EF_U16(p + 0x73u) + EF_U16(p + 0x43u));
+	EF_U16(0x0041eeeau) = EF_U16(p + 0x75u);
+	EF_U16(0x0041eeecu) = EF_U16(p + 0x77u);
+	dx = (int16_t)(si - (int16_t)EF_U16(p + 0x69u));
+	g_map_marker_y_offset = (uint16_t)dx;
+	dx = (int16_t)(cx - (int16_t)EF_U16(p + 0x6bu));
+	g_map_marker_x_offset = (uint16_t)dx;
+	EF_U16(0x0041eee4u) = EF_U16(p + 0x65u);
+	EF_U16(0x0041eee2u) = EF_U16(p + 0x67u);
+	i1 = g_pointer_x - (int32_t)si + ((int32_t)EF_U32(p + 0x67u) >> 16);
+	double d;
+	memcpy(&d, ef_guest_memory_ptr(p + 0x9fu), sizeof d);
+	inv = 1.0 / d;
+	t = EF_U32(0x0041eefau);
+	g_gui_cursor_x = (uint16_t)(int32_t)truncate_9d72c((double)i1 * inv);
+	i2 = ((int32_t)t >> 16) - (int32_t)cx + ((int32_t)EF_U32(p + 0x69u) >> 16);
+	EF_U16(0x0041eef0u) = (uint16_t)si;
+	g_gui_cursor_y = (uint16_t)(int32_t)truncate_9d72c(inv * (double)i2);
+	EF_U16(0x0041eeeeu) = (uint16_t)cx;
 }

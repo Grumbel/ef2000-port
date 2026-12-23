@@ -4,6 +4,7 @@
 #include "ef_abi.h"
 #include "ef_guest_memory.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 static int32_t compare_records(ef_addr32 compare, ef_addr32 a, ef_addr32 b)
 {
@@ -144,4 +145,38 @@ void sort_records_dedde(ef_addr32 first, uint32_t count, uint32_t width,
     }
     if (count > 1u)
         sort_small_records(first, count, width, compare);
+}
+
+/* 0xded60, 38 bytes. Implicit-register fragment (ESI = first buffer, EDI = second buffer, ECX = byte count; params in that order): swap COUNT bytes between the two buffers, dword-wise first, then the remaining bytes. */
+void swap_buffers_ded60(uint32_t a, uint32_t b, uint32_t count)
+{
+    uint32_t i, n4 = count >> 2;
+    for (i = 0; i < n4; i++) {
+        uint32_t t = EF_U32(b + i * 4u);
+        EF_U32(b + i * 4u) = EF_U32(a + i * 4u);
+        EF_U32(a + i * 4u) = t;
+    }
+    for (i = 0; i < (count & 3u); i++) {
+        uint8_t t = EF_U8(b + n4 * 4u + i);
+        EF_U8(b + n4 * 4u + i) = EF_U8(a + n4 * 4u + i);
+        EF_U8(a + n4 * 4u + i) = t;
+    }
+}
+
+/* 0xded86, 88 bytes. Median of three: return whichever of A (EAX), B (EDX) and C (EBX) lies between the other two according to the comparison callback CMP (ECX; called with EAX/EDX, result > 0 when the first is larger). */
+uint32_t median_of_three_ded86(uint32_t a, uint32_t b, uint32_t c, uint32_t cmp)
+{
+	if ((int32_t)guest_callptr_eaxedx_ret_x(cmp, a, b) > 0) {
+		if ((int32_t)guest_callptr_eaxedx_ret_x(cmp, a, c) > 0) {
+			if ((int32_t)guest_callptr_eaxedx_ret_x(cmp, b, c) > 0)
+				return b;
+			return c;
+		}
+		return a;
+	}
+	if ((int32_t)guest_callptr_eaxedx_ret_x(cmp, a, c) >= 0)
+		return a;
+	if ((int32_t)guest_callptr_eaxedx_ret_x(cmp, b, c) > 0)
+		return c;
+	return b;
 }

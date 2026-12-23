@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_globals.h"
 
 /* 0xb29a8, 129 bytes. EAX list, EDX output; EDX/EAX scratch,
  * EBX/ECX/ESI/EDI/EBP preserved, plain RET. Callers b26d2/b26ff. */
@@ -34,5 +35,44 @@ void dump_group_list_b29a8(ef_addr32 list, uint32_t out)
             }
             group_index++;
         } while ((int16_t)group_index < EF_S16(list + 1u));
+    }
+}
+
+/* 0xb2758, 183 bytes. Print the records of the list whose head pointer is at HEAD_PTR (link +4) that are of kind 0 (byte +0xb) and whose coordinate word pairs (+0x19/+0x21, +0x1b/+0x23, +0x1d/+0x25, +0x1f/+0x27) match (X, Y): each match is printed with 0xb21ec to the handle OUT (stack argument, ret 4) followed by two copies of the separator format 0x18e060. Stops after MAX matches. Returns the number printed. */
+uint32_t print_matching_records_b2758(uint32_t x, uint32_t y, uint32_t max, uint32_t head_ptr, uint32_t out)
+{
+    uint32_t node = EF_U32(head_ptr);
+    uint32_t n = 0u;
+    while (node != 0u) {
+        if (EF_U8(node + 0xbu) == 0u) {
+            if ((EF_U16(node + 0x19u) == (x & 0xffffu) && EF_U16(node + 0x21u) == (y & 0xffffu)) ||
+                (EF_U16(node + 0x1bu) == (x & 0xffffu) && EF_U16(node + 0x23u) == (y & 0xffffu)) ||
+                (EF_U16(node + 0x1du) == (x & 0xffffu) && EF_U16(node + 0x25u) == (y & 0xffffu)) ||
+                (EF_U16(node + 0x1fu) == (x & 0xffffu) && EF_U16(node + 0x27u) == (y & 0xffffu))) {
+                n++;
+                print_record_b21ec(EF_U32(node + 0x4du), out);
+                print_to_handle_b1bb0(out, 0x0018e060u);
+                print_to_handle_b1bb0(out, 0x0018e060u);
+                if ((n & 0xffffu) == (max & 0xffffu))
+                    return n;
+            }
+        }
+        node = EF_U32(node + 4u);
+    }
+    return n;
+}
+
+/* 0xb2d04, 135 bytes. Debug dump of the list LIST (EAX; first node at +0, links at +4) to the file handle FILE (EBX): print the header text FMT (ECX), the separator 0x18e384, the list's id word (0xbc5d0, signed) with 0x18e3a4 and the four signed words S0..S3 (stack, ret 0x10) with 0x18e3c8, then dump every node with 0xb2b00 (passing EDX = E and the file). */
+void dump_list_b2d04(ef_addr32 list, uint32_t e, uint32_t file, ef_addr32 fmt, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3)
+{
+    ef_addr32 node = EF_U32(list);
+    print_to_handle_b1bb0(file, fmt);
+    print_to_handle_b1bb0(file, 0x0018e384u);
+    print_to_handle_b1bb0(file, 0x0018e3a4u, (uint32_t)(int32_t)(int16_t)guest_fn_bc5d0_x(list));
+    print_to_handle_b1bb0(file, 0x0018e3c8u, (uint32_t)(int32_t)(int16_t)s0, (uint32_t)(int32_t)(int16_t)s1,
+                   (uint32_t)(int32_t)(int16_t)s2, (uint32_t)(int32_t)(int16_t)s3);
+    while (node != 0u) {
+        dump_mission_node_b2b00(node, e, file);
+        node = EF_U32(node + 4u);
     }
 }

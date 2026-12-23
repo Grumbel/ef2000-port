@@ -108,3 +108,30 @@ void build_waypoint_route_b5d8c(ef_addr32 object, int16_t x, int16_t y, int16_t 
     EF_U16(point + POINT_FIELD_14) = 0;
     EF_U8(point + POINT_KIND) = POINT_KIND_END;
 }
+
+/* 0x84e3c, 289 bytes. The position of a waypoint of the unit's flight, in map
+ * units: y to OUT[0], x to OUT[1]. For a target each member of the flight has
+ * its own aiming point: the cell of the target (+0xb5) and an offset. */
+void waypoint_position_84e3c(ef_addr32 out, uint32_t unit, uint32_t waypoint)
+{
+    ef_addr32 object = lookup_filtered_indexed_object((int16_t)unit);
+    int32_t index;
+    const ef_waypoint *point;
+    ef_addr32 target;
+    uint32_t member;
+
+    if (object == 0u)
+        return;
+    index = EF_S16(object + 0x28u);
+    if (EF_FLIGHT_GROUP(index)->waypoints == 0u)
+        guest_callptr3_x(g_gui_error_hook, 0x00189bf8u, (uint32_t)(int32_t)(int16_t)unit, (uint32_t)index);
+    point = (const ef_waypoint *)ef_guest_memory_ptr(EF_FLIGHT_GROUP(index)->waypoints) + (waypoint & 0xffu);
+    EF_S32(out) = point->y;
+    EF_S32(out + 4u) = point->x;
+    if (point->kind != 5u)
+        return;
+    member = EF_U8(object + 0x2au);
+    target = EF_U32(ef_guest_address(EF_FLIGHT_GROUP(index)) + 0xb5u);
+    EF_S32(out + 4u) = EF_S16(target) * 2048 + 1024 + EF_S16(target + member * 6u + 0x18u);
+    EF_S32(out) = EF_S16(target + 2u) * 2048 + 1024 + EF_S16(target + member * 6u + 0x1au);
+}
