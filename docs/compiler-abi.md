@@ -5133,7 +5133,7 @@ in EAX, format string address, one value).
 
 | Entry | Inputs | Outputs | Callers | Observed effect |
 | --- | --- | --- | --- | --- |
-| `0xa9fc` | none | EAX:uint32_t | ab74@ad18,ab74@adf6,ab74@af56 | Pick a delay (0x28, 0x46, 0x78 or 0xc8) from a random number modulo 4. |
+| `0xa9fc` | none | EAX:uint32_t | ab74@ad18,ab74@adf6,ab74@af56 | Pick the height of a mission against the player (0x28, 0x46, 0x78 or 0xc8) from a random number modulo 4. |
 | `0xcbcc5` | EAX:uint32_t,EDX:ef_addr32,EBX:uint32_t | EAX:ef_addr32 | cbd0f@cbd21 | Convert an unsigned number to text in the given base (digits 0-9, a-z) at dst, returning dst. |
 
 ## small_wrappers7 (2026-11-03)

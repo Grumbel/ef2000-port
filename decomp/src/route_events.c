@@ -13,8 +13,8 @@
 #define EVENT_LIST_B         0x00137964u
 #define EVENT_LIST_C         0x00137988u
 #define EVENT_LIST_D         0x00137980u
-#define EVENT_ARG_3          3
-#define EVENT_ARG_4          4
+#define EVENT_ROLE           3
+#define EVENT_LOADOUT        4
 #define DEFAULT_ROUTE_SIDE   1
 
 #define S16ARG(v)            ((uint32_t)(int32_t)(int16_t)(v))
@@ -27,13 +27,13 @@ static uint32_t random_code(void)
 /* Spawn one route event at (x, y) and keep its record as the latest. */
 static void spawn_route_event(uint32_t code, uint32_t side, int16_t x, int16_t y)
 {
-    uint32_t delay = random_delay_a9fc();
+    uint32_t height = random_height_a9fc();
     int32_t count = pick_count_a9a8();
 
     g_last_route_event = (uint16_t)spawn_event_record_befb8(
         EVENT_LIST_A, EVENT_LIST_B, EVENT_LIST_C, EVENT_LIST_D,
-        EF_MISSION_ANTI_PLAYER_AA, code & 0xffu, side, EVENT_ARG_3, EVENT_ARG_4,
-        S16ARG(count), S16ARG(x), S16ARG(y), S16ARG(delay), S16ARG(g_last_route_event));
+        EF_MISSION_ANTI_PLAYER_AA, code & 0xffu, side, EVENT_ROLE, EVENT_LOADOUT,
+        S16ARG(count), S16ARG(x), S16ARG(y), S16ARG(height), S16ARG(g_last_route_event));
 }
 
 /* 0xe490, 625 bytes. Find the first route slot with status 8, keep it as
@@ -158,18 +158,18 @@ void spawn_selected_mission_events_ab74(void)
             scatter_events_along_route(EF_MISSION_FLIGHT(mission, 0), route_stage);
         leave_scroll_mode_c39ac();
     } else if (has_alternate) {
-        uint32_t code, delay;
+        uint32_t code, height;
         int32_t count;
 
         mission = list_nth(EVENT_LIST_A, S16ARG(alternate_mission));
         code = random_code_aa6c();
-        delay = random_delay_a9fc();
+        height = random_height_a9fc();
         count = pick_count_a9a8();
         route = EF_MISSION(mission)->flights;
         g_last_route_event = (uint16_t)spawn_event_record_befb8(
             EVENT_LIST_A, EVENT_LIST_B, EVENT_LIST_C, EVENT_LIST_D,
-            EF_MISSION_ANTI_PLAYER_AA, code & 0xffu, DEFAULT_ROUTE_SIDE, EVENT_ARG_3, EVENT_ARG_4,
+            EF_MISSION_ANTI_PLAYER_AA, code & 0xffu, DEFAULT_ROUTE_SIDE, EVENT_ROLE, EVENT_LOADOUT,
             S16ARG(count), S16ARG((int16_t)EF_MISSION_FLIGHT_AT(route)->start.x), S16ARG((int16_t)EF_MISSION_FLIGHT_AT(route)->start.y),
-            S16ARG(delay), S16ARG(g_last_route_event));
+            S16ARG(height), S16ARG(g_last_route_event));
     }
 }

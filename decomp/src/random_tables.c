@@ -133,8 +133,8 @@ int32_t random_modulo(int32_t divisor)
     return (int32_t)(uint16_t)guest_random_word() % divisor;
 }
 
-/* 0xa9fc, 69 bytes. Pick a delay (0x28, 0x46, 0x78 or 0xc8) from a random number modulo 4. */
-uint32_t random_delay_a9fc(void)
+/* 0xa9fc, 69 bytes. Pick the height of a mission against the player (0x28, 0x46, 0x78 or 0xc8) from a random number modulo 4. */
+uint32_t random_height_a9fc(void)
 {
     switch ((half_word_9c960() & 0xffffu) % 4u) {
     case 0: return 0x28u;
