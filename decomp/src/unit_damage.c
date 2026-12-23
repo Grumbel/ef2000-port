@@ -94,7 +94,7 @@ void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t wea
 			if (id != g_watched_unit)
 				draw_object_entries_46168((uint32_t)(int32_t)id, 0x11, 0, 0, 0);
 		}
-		if (object_uses_secondary_grid(id)) {
+		if (unit_is_a_players(id)) {
 			report_state(id, 2, weapon);
 		} else {
 			report_state(id, 1, weapon);

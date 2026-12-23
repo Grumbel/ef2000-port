@@ -14,7 +14,7 @@ void finish_marker_round_558b0(void)
         g_round_finish_pending = 0;
         EF_U8(0x001a5c32u) = 1;
         EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 1;
-        count_external_grid_markers();
+        count_ready_network_players();
         if (g_message_filter == 0) {
             if ((int16_t)g_player_unit > (int16_t)g_indexed_object_count)
                 ui_report_missing_record(0x00185c3cu);
@@ -141,7 +141,7 @@ uint8_t claim_players_7e5a0(void)
     int16_t pending;
 
     do {
-        int16_t count = g_unit_count;
+        int16_t count = g_flight_count;
         int16_t i = 0;
 
         wait_for_counter_15f748(0x1e);
@@ -153,11 +153,11 @@ uint8_t claim_players_7e5a0(void)
                 if (player->owner == 0xfe)
                     player->owner = g_local_player;
                 if (EF_FLIGHT_GROUP(i)->owner != g_local_player) {
-                    send_grid_marker_short_packet(i);
+                    send_flight_state_request(i);
                     pending++;
                 }
                 i++;
-            } while (i < g_unit_count);
+            } while (i < g_flight_count);
         }
         get_net_data_581b0();
         guest_fn_58094();
@@ -212,7 +212,7 @@ void wait_round_clear_7e7e0(void)
         EF_U8(0x001a5c32u) = 1;
         g_round_finish_pending = 0;
         EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 1;
-        count_external_grid_markers();
+        count_ready_network_players();
         if (g_message_filter == 0) {
             if ((int16_t)g_player_unit > (int16_t)g_indexed_object_count)
                 ui_report_missing_record(0x00188698u);
@@ -227,7 +227,7 @@ void wait_target_count_7eccc(void)
     uint32_t deadline;
 
     EF_U8(0x001a5c32u + (uint32_t)g_local_player * 27u) = 1;
-    count_external_grid_markers();
+    count_ready_network_players();
     deadline = guest_callptr0_ret_x(g_clock_callback) + 0x4074u;
     if (g_network_player_count <= g_network_players_ready)
         return;

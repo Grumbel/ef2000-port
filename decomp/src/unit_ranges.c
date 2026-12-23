@@ -7,8 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x2dbf8, 137 bytes. True when a record is near the unit entry and active. */
-uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit)
+/* 0x2dbf8, 137 bytes. Whether an active flight is less than 120 km from
+ * network player UNIT. */
+uint8_t flight_near_network_player(int16_t index, uint8_t unit)
 {
     uint8_t result = 0;
     uint32_t off = (uint32_t)unit * 27u;
@@ -17,7 +18,7 @@ uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit)
         return 0;
     if (lookup_filtered_indexed_object(EF_S32(0x001a5c2eu + off) >> 16) != 0) {
         if (distance_2d_b415c(ef_guest_address(EF_FLIGHT_GROUP(index)->position),
-                           0x001a5c30u + off + 3u) < g_grid_visibility_distance)
+                           0x001a5c30u + off + 3u) < g_flight_activation_distance)
             result = 1;
     }
     if (EF_FLIGHT_GROUP(index)->mode == EF_MODE_NONE)
@@ -25,8 +26,9 @@ uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit)
     return result;
 }
 
-/* 0x2dc84, 90 bytes. True when a record is close enough and active. */
-uint8_t record_close_and_active_2dc84(int16_t index)
+/* 0x2dc84, 90 bytes. Whether an active flight is less than 120 km from the
+ * player. */
+uint8_t flight_near_player(int16_t index)
 {
     uint8_t result = 0;
     ef_flight_group *base;
@@ -34,7 +36,7 @@ uint8_t record_close_and_active_2dc84(int16_t index)
     if (index == 0xff)
         return 0;
     base = EF_FLIGHT_GROUP(index);
-    if (distance_2d_b415c(ef_guest_address(g_player_position), ef_guest_address(base->position)) < g_grid_visibility_distance)
+    if (distance_2d_b415c(ef_guest_address(g_player_position), ef_guest_address(base->position)) < g_flight_activation_distance)
         result = 1;
     if (EF_FLIGHT_GROUP(index)->mode == EF_MODE_NONE)
         result = 0;

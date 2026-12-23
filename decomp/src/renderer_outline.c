@@ -433,8 +433,8 @@ static void draw_tactical_dashes(int32_t y0, int32_t x0, int32_t y1, int32_t x1)
 
 static uint16_t tactical_marker_locator(const ef_motion_object *object)
 {
-    const ef_flight_group *cell = EF_FLIGHT_GROUP(object->world_grid_row);
-    return (uint16_t)cell->side;
+    const ef_flight_group *flight = EF_FLIGHT_GROUP(object->flight);
+    return (uint16_t)flight->side;
 }
 
 static void draw_centered_tactical_label(ef_addr32 label, uint32_t color,
@@ -492,7 +492,7 @@ void draw_dashed_tactical_marker_5d87c(int16_t x, int16_t y, ef_addr32 address)
         return;
     }
 
-    if (object->world_grid_row != g_watched_group ||
+    if (object->flight != g_watched_group ||
         (object->flags & 4u) != 0)
         return;
     label = address + offsetof(ef_motion_object, tactical_label);

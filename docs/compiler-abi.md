@@ -291,7 +291,7 @@ replay verification.
 
 ### Confirmed object-state wrappers and x87 matrix pair
 
-`set_indexed_object_activation` (`0x6a354`) sign-extends input AX and calls
+`switch_on_unit_ecm` (`0x6a354`) sign-extends input AX and calls
 `0x7489c` to resolve an object pointer. If the pointer is nonzero and the byte
 at `+0x140` is enabled, it sets bytes `+0x141` to 1 and `+0x142` to 0.
 Callers `0x2ba14` at `0x2ba3f` and `0x46454` at `0x473cc` both pass a signed
@@ -301,7 +301,7 @@ does not pop argument bytes, and preserves EBX/ECX/EDX/ESI/EDI/EBP. Its
 recorded signature therefore has a void *contract*, not a claim that the
 actual EAX register remains unchanged.
 
-`set_indexed_object_state` (`0x6a394`) likewise resolves the AX index. If a
+`switch_on_unit_radar` (`0x6a394`) likewise resolves the AX index. If a
 record is found, its byte `+0xe9` selects an entry at stride `0xe5` in a
 table with byte flags at `0x128636`; a nonzero flag causes writes of 1, 3,
 and 8 to record offsets `+0x12a`, `+0x13d`, and `+0x13e`. The full routine
@@ -620,7 +620,7 @@ in AX and a requested state byte in DL. The full callee saves EBX/ECX/ESI/
 EDI, looks up AX through `0x7489c`, and exits without side effects if no
 object exists. Otherwise it clears flag bits of record byte `+0x25`, then
 dispatches on DL values `2`, `5`, `6`, `9`, `0x0e`, `0x10`, and a general
-fallback. Case 2 can invoke the already-typed `set_indexed_object_state`
+fallback. Case 2 can invoke the already-typed `switch_on_unit_radar`
 (`0x6a394`) and a relation predicate; cases 5 and 6 invoke `0x752d0` and
 `0x75344`; case 9 invokes the record-event helper `0x46168` with its own
 temporary stack argument. All paths update object state bytes (notably
@@ -810,12 +810,12 @@ existing 202-byte (`0xca`) grid-record stride.
 
 | Original | Recovered routine | Observed ABI and independent caller evidence |
 | --- | --- | --- |
-| `0x2b558` | `link_grid_cell` | Signed AX cell, signed DX neighbor, no consumed return; caller `0x2b508` at `0x2b546` and `0x46454` at `0x46ea8`; saves EBX/ECX, EDX scratch. Mutates +0x24 and +0x26, optionally neighbor +0x22, then invokes unrecovered `0x2b1f4` and `0x2b634`. |
-| `0x2beb0` | `grid_has_active_link` | Signed AX cell, AL Boolean; callers `0x8cc4` at `0x8f2a` and `0x2c778` at `0x2ca1d`. Saves EBX/ECX/EDX/ESI. Checks all seven attached object indices, including after a match. |
-| `0x2bf08` | `grid_has_object_mode` | Signed AX cell, DL mode, AL Boolean; separate callers near `0x8e1e` and `0x2cb52`. Saves EBX/ECX/ESI; EDX scratch. Iterates a byte count at grid row +0x4f, ignoring objects with bit `0x08` at object +0x24, checking mode at +0x16c. |
-| `0x2dba4` | `grid_is_current_or_external` | Signed AX cell, AL Boolean; callers `0x90c0` at `0x90c5` and one near `0x17475`. Saves EBX/ECX/EDX. Rejects `0xff`, compares global active index, then conditionally scans an external-index list using unrecovered `0x2db64`. |
-| `0x2e030` | `reset_grid_cell_state` | Signed AX cell, no consumed return; caller `0x2e740` at `0x2e87c` and `0x7e8c0` at `0x7ea0d`. Saves EBX/ECX/EDX. Skips `0xff`, clears row +0x20, calls `0x2e08c`, reloads grid base, copies dwords +0x99/+0x9d into +0x91/+0x95, conditionally calls `0x54c10`. |
-| `0x2e910` | `grid_event_matches` | AL event code, DL mode, AL Boolean; callers `0x270d0` at `0x27206` and one at `0x65da1`. AH/EDX may be modified. Cases are `(code=0, mode=1)`, `(code=1, mode=0)`, `(code=2, mode!=2)`, otherwise false. |
+| `0x2b558` | `intercept_flight` | Signed AX cell, signed DX neighbor, no consumed return; caller `0x2b508` at `0x2b546` and `0x46454` at `0x46ea8`; saves EBX/ECX, EDX scratch. Mutates +0x24 and +0x26, optionally neighbor +0x22, then invokes unrecovered `0x2b1f4` and `0x2b634`. |
+| `0x2beb0` | `flight_has_unit_on_ground` | Signed AX cell, AL Boolean; callers `0x8cc4` at `0x8f2a` and `0x2c778` at `0x2ca1d`. Saves EBX/ECX/EDX/ESI. Checks all seven attached object indices, including after a match. |
+| `0x2bf08` | `flight_has_unit_in_mode` | Signed AX cell, DL mode, AL Boolean; separate callers near `0x8e1e` and `0x2cb52`. Saves EBX/ECX/ESI; EDX scratch. Iterates a byte count at grid row +0x4f, ignoring objects with bit `0x08` at object +0x24, checking mode at +0x16c. |
+| `0x2dba4` | `is_player_flight` | Signed AX cell, AL Boolean; callers `0x90c0` at `0x90c5` and one near `0x17475`. Saves EBX/ECX/EDX. Rejects `0xff`, compares global active index, then conditionally scans an external-index list using unrecovered `0x2db64`. |
+| `0x2e030` | `deactivate_flight` | Signed AX cell, no consumed return; caller `0x2e740` at `0x2e87c` and `0x7e8c0` at `0x7ea0d`. Saves EBX/ECX/EDX. Skips `0xff`, clears row +0x20, calls `0x2e08c`, reloads grid base, copies dwords +0x99/+0x9d into +0x91/+0x95, conditionally calls `0x54c10`. |
+| `0x2e910` | `sides_are_enemies` | AL event code, DL mode, AL Boolean; callers `0x270d0` at `0x27206` and one at `0x65da1`. AH/EDX may be modified. Cases are `(code=0, mode=1)`, `(code=1, mode=0)`, `(code=2, mode!=2)`, otherwise false. |
 
 Both attached-object scans invoke `lookup_filtered_indexed_object` once per
 entry, even when an earlier entry already satisfied the predicate. Its
@@ -833,11 +833,11 @@ passed the full guest differential or OpenWatcom splice.
 
 | Target | Inputs / observed return | Callee preservation and independent callers |
 | --- | --- | --- |
-| `0x2afcc` `detach_grid_link_on_mode_change` | AX signed cell, DL next mode, no return consumed | EBX/ECX saved; EDX scratch. Called by `0x2b0b4` at `0x2b0c8` and `0x2b1f4` at `0x2b20b`. |
-| `0x2b5c0` `link_external_grid_cell` | AX signed cell, DX signed node, no return consumed | EBX/ECX saved; EDX scratch. Called by `0x46454` at `0x46f69` and `0x47764` at `0x479cb`. |
-| `0x2b634` `copy_grid_link_position` | AX signed cell, no return consumed | EBX/ECX/EDX saved. Called by `0x71fc` at `0x72fd` and `0x2b558` at `0x2b5b5`. |
-| `0x2b690` `refresh_external_grid_position` | AX signed cell, no return consumed | EBX/ECX/EDX saved. Called by `0x2b5c0` at `0x2b62c` and `0x46454` at `0x468b0`. |
-| `0x2e08c` `recompute_grid_limit` | AX signed cell, no return consumed | EBX/ECX/EDX/ESI saved. Called by `0x2ce18` at `0x2ce6c` and `0x2e030` at `0x2e050`, also by `0x85420`. |
+| `0x2afcc` `end_intercept_on_mode_change` | AX signed cell, DL next mode, no return consumed | EBX/ECX saved; EDX scratch. Called by `0x2b0b4` at `0x2b0c8` and `0x2b1f4` at `0x2b20b`. |
+| `0x2b5c0` `intercept_site` | AX signed cell, DX signed node, no return consumed | EBX/ECX saved; EDX scratch. Called by `0x46454` at `0x46f69` and `0x47764` at `0x479cb`. |
+| `0x2b634` `copy_intercepted_flight_position` | AX signed cell, no return consumed | EBX/ECX/EDX saved. Called by `0x71fc` at `0x72fd` and `0x2b558` at `0x2b5b5`. |
+| `0x2b690` `copy_intercepted_site_position` | AX signed cell, no return consumed | EBX/ECX/EDX saved. Called by `0x2b5c0` at `0x2b62c` and `0x46454` at `0x468b0`. |
+| `0x2e08c` `update_flight_fuel` | AX signed cell, no return consumed | EBX/ECX/EDX/ESI saved. Called by `0x2ce18` at `0x2ce6c` and `0x2e030` at `0x2e050`, also by `0x85420`. |
 
 At `0x2afcc`, only the literal `0x00ff` is an absent link. For mode 3 with
 an unset link state, a two-way linked pair is broken when the requested new
@@ -874,13 +874,13 @@ object or a guest differential comparison.
 
 | Original entry | ABI and two independently inspected original callers |
 | --- | --- |
-| `0x2a934` `recycle_oldest_grid_node` | No inputs/consumed return; saves EBX/EDX; callers `0x2a7f8:0x2a899` and `0x2a8ac:0x2a8b9`. |
-| `0x2bb3c` `grid_cell_distance` | Signed AX/DX row indices, ST0 distance; saves EBX; callers `0x71fc:0x724f` and `0x7308:0x7378` compare ST0 with x87 (`fcomp`); four more call sites. |
-| `0x2bbd0` `find_grid_neighbor_with_detail` | Signed AX cell, signed AX neighbor or `0x00ff`; saves EBX/ECX/EDX/ESI/EDI; callers `0x2bc3c:0x2bc79`, `0x2bcb8:0x2bcc5` and `0x2c6dc:0x2c71d` sign-extend AX. |
-| `0x2bc3c` `grid_neighbor_distance` | Signed AX cell, ST0 double; saves EBX/ECX/EDX; callers `0x2ced4:0x2d212` and `0x6e59c:0x6e6cf` both immediately compare ST0. |
-| `0x2c0ec` `grid_has_cross_object_relation` | Signed AX cell, Boolean AL; saves EBX/ECX/EDX/ESI; callers `0x2c6dc:0x2c710` and `0x77c90:0x7878a` both test AL. |
-| `0x2da54` `refresh_grid_category` | Signed AX cell, void; saves EBX/ECX/EDX/ESI/EDI; callers `0x161d4:0x164e8` and `0x16588:0x16769` use the written +0xbc category byte, plus caller `0x2d894`. |
-| `0x2dce0` `grid_is_visible_from_reference` | Signed AX cell, Boolean AL; saves EBX/ECX/EDX; callers `0x2e740:0x2e88e` and `0x7e8c0:0x7ec55` test AL. |
+| `0x2a934` `remove_oldest_flak_burst` | No inputs/consumed return; saves EBX/EDX; callers `0x2a7f8:0x2a899` and `0x2a8ac:0x2a8b9`. |
+| `0x2bb3c` `distance_between_flights` | Signed AX/DX row indices, ST0 distance; saves EBX; callers `0x71fc:0x724f` and `0x7308:0x7378` compare ST0 with x87 (`fcomp`); four more call sites. |
+| `0x2bbd0` `find_strike_flight` | Signed AX cell, signed AX neighbor or `0x00ff`; saves EBX/ECX/EDX/ESI/EDI; callers `0x2bc3c:0x2bc79`, `0x2bcb8:0x2bcc5` and `0x2c6dc:0x2c71d` sign-extend AX. |
+| `0x2bc3c` `distance_to_strike_flight` | Signed AX cell, ST0 double; saves EBX/ECX/EDX; callers `0x2ced4:0x2d212` and `0x6e59c:0x6e6cf` both immediately compare ST0. |
+| `0x2c0ec` `flight_targets_enemy` | Signed AX cell, Boolean AL; saves EBX/ECX/EDX/ESI; callers `0x2c6dc:0x2c710` and `0x77c90:0x7878a` both test AL. |
+| `0x2da54` `choose_attack_weapon` | Signed AX cell, void; saves EBX/ECX/EDX/ESI/EDI; callers `0x161d4:0x164e8` and `0x16588:0x16769` use the written +0xbc category byte, plus caller `0x2d894`. |
+| `0x2dce0` `flight_near_any_player` | Signed AX cell, Boolean AL; saves EBX/ECX/EDX; callers `0x2e740:0x2e88e` and `0x7e8c0:0x7ec55` test AL. |
 
 `0x2bbd0` treats each adjacency list as 17 bytes (one unused byte and eight
 signed neighbor words) from `0x1fcb40`, indexed by the signed word at grid
@@ -1200,7 +1200,7 @@ OpenWatcom register assignment, splice safety or guest RAM equivalence.
 | `0x4d8f4` | `reset_tactical_slots` | No inputs; sixteen `0xff` stores, conditional byte clear | `0x4c78c` (`0x4c8e0`), `0x4c900` (`0x4ca68`) |
 | `0x4dc98` | `advance_first_tactical_status` | No inputs; first matching byte at indices **1..24** only | `0x4c78c` (`0x4c8db`), `0x4c900` (`0x4ca63`) |
 | `0x50a1c` | `tactical_lookup_contains` | AL needle, **AL only** result; signed 16-bit count and wrapped 8-bit index | `0x5086c` (`0x508c9`), `0x508fc` (`0x50929`) |
-| `0x544c0` | `count_external_grid_markers` | No inputs; count nonzero bytes at +4 in 27-byte rows, store one byte | `0x557e8` (`0x55850`), `0x55860` (`0x5587c`) |
+| `0x544c0` | `count_ready_network_players` | No inputs; count nonzero bytes at +4 in 27-byte rows, store one byte | `0x557e8` (`0x55850`), `0x55860` (`0x5587c`) |
 | `0x5cb9c` | `position_within_tactical_bounds` | AX/DX signed XY; **AL only** result | `0x59fa4` (`0x5a062`), `0x5cbc8` (`0x5cd00`) |
 | `0x5f1ec` | `sample_active_coordinates` | EAX output guest pointer; optional source +8/+12 dwords scaled by 2048 and biased by 1024 | `0x66fc` (`0x672d`), `0x67d4` (`0x6810`) |
 | `0x809bc` | `clear_panel_strip` | AX signed, remainder after `IDIV 16`; clear indices 1..16; EAX 3×remainder | `0x80abc` (`0x80ae0`), `0x878c8` (`0x87963`) |

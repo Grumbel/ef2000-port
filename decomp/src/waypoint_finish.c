@@ -45,7 +45,7 @@ void finish_waypoint_857bc(int16_t index)
     waypoint = current_waypoint(index);
     switch (waypoint->kind) {
     case KIND_INGRESS:
-        set_grid_link_state((int16_t)index, EF_MODE_STRIKE);
+        order_flight_mode((int16_t)index, EF_MODE_STRIKE);
         advance_waypoint_8516c(index);
         return;
     case KIND_TARGET:
@@ -79,11 +79,11 @@ void finish_waypoint_857bc(int16_t index)
     case KIND_PATROL:
         if ((uint8_t)owner_has_weight_8557c((uint32_t)(int32_t)index) == 0) { /* AL result */
             go_to_last_waypoint(index);
-        } else if (row_within_reach_85420(index)) {
+        } else if (flight_can_reach_base(index)) {
             EF_FLIGHT_GROUP(index)->keep_schedule = 0;
             advance_waypoint_8516c(index);
             guest_fn_2b95c_x(index);
-        } else if (!try_assign_2b508(index)) {
+        } else if (!send_flight_to_tanker(index)) {
             go_to_last_waypoint(index);
         }
         return;
@@ -92,7 +92,7 @@ void finish_waypoint_857bc(int16_t index)
             set_flight_mode((uint32_t)(int32_t)index, 8);
         return;
     case KIND_ASSIGN:
-        try_assign_2b508(index);
+        send_flight_to_tanker(index);
         break;
     }
     advance_waypoint_8516c(index);

@@ -123,5 +123,5 @@ void init_sequence_5f60(void)
     refresh_all_event_slots();
     draw_label_entries_150d4();
     g_info_percent = 0;
-    g_watched_unit_matches_grid = 0;
+    g_player_leads_flight = 0;
 }

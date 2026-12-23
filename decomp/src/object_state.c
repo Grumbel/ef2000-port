@@ -10,8 +10,8 @@
  * complete object structure. Preserve all untouched bytes and lookup
  * counter side effects. None of these drafts are guest-verified. */
 
-/* 0x0006a354  size 0x22  drafted. */
-void set_indexed_object_activation(int16_t index)
+/* 0x6a354. Switch the jammer of a unit on, if it has one. */
+void switch_on_unit_ecm(int16_t index)
 {
     ef_addr32 address = lookup_filtered_indexed_object(index);
     if (address != 0) {
@@ -35,10 +35,8 @@ void clear_indexed_object_activation(int16_t index)
     }
 }
 
-/* 0x0006a394  size 0x39  drafted. The byte at +0xe9 selects a table
- * row of stride 0xe5. Only a nonzero flag at row offset zero enables the
- * three state writes. */
-void set_indexed_object_state(int16_t index)
+/* 0x6a394. Switch the radar of a unit on, if its type has one. */
+void switch_on_unit_radar(int16_t index)
 {
     ef_addr32 address = lookup_filtered_indexed_object(index);
     if (address != 0) {
@@ -107,17 +105,17 @@ void transition_indexed_object_state(int16_t index, uint8_t state)
 
     switch (state) {
     case STATE_LAUNCH:
-        set_indexed_object_state(index);
+        switch_on_unit_radar(index);
         if (choose_fighter_target_6aeb4(index) == 0 && EF_U32(object + OBJECT_ROUTE) == 0)
             break;
         if (EF_U8(object + OBJECT_ANNOUNCE) != 0)
             draw_object_entries_46168((uint32_t)(int32_t)index, 0x28, 0, 0, 0);
         EF_U8(object + OBJECT_STATE) = STATE_LAUNCH;
         if (EF_U32(TYPE_FIELD_B2 + TYPE_RECORD_SIZE * EF_U8(object + OBJECT_TYPE)) == 0)
-            set_indexed_object_state(index);
+            switch_on_unit_radar(index);
         break;
     case STATE_GRID:
-        if (indexed_object_has_grid_link(index) != 0) {
+        if (assign_unit_ground_target(index) != 0) {
             EF_U8(object + OBJECT_STATE) = STATE_GRID;
             load_waypoint_752d0(index);
         }

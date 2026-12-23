@@ -91,27 +91,30 @@ void draw_flak_bursts(void)
     uint32_t dy = abs_cf94a((int32_t)((uint32_t)g_burst_origin_y - (uint32_t)g_player_y));
     uint32_t d = ((int32_t)dx > (int32_t)dy) ? abs_cf94a((int32_t)((uint32_t)g_burst_origin_x - (uint32_t)g_player_x)) : abs_cf94a((int32_t)((uint32_t)g_burst_origin_y - (uint32_t)g_player_y));
     uint32_t p;
-    if ((int32_t)d > 0x7fff || g_grid_node_head == 0u)
+    if ((int32_t)d > 0x7fff || g_flak_burst_head == 0u)
         return;
-    for (p = g_grid_node_head; p != 0u; p = EF_U32(p + 0x12u)) {
+    for (p = g_flak_burst_head; p != 0u; p = EF_U32(p + 0x12u)) {
         render_page_9e0c4((int16_t)EF_U16(p + 6u), (uint32_t)(int32_t)(int16_t)EF_U16(p) << 16, (uint32_t)(int32_t)(int16_t)EF_U16(p + 2u) << 16, (uint32_t)(int32_t)(int16_t)EF_U16(p + 4u) << 16);
     }
     EF_U16(0x00125258u) = (uint16_t)(EF_U16(0x00125258u) + g_simulation_tick_step);
     if ((int16_t)EF_U16(0x00125258u) > 0x3e8) {
-        recycle_oldest_grid_node();
+        remove_oldest_flak_burst();
         EF_U16(0x00125258u) = 0u;
     }
 }
 
-/* 0x2a8ac, 136 bytes. Take a node from the free list at dword 0x19bb40 (refilled by recycling the oldest, 0x2a934) and queue it at the tail of the list headed by 0x19bb38/0x19bb3c: its words +0, +2, +4 come from the words +0, +4, +8 of the record at S1, word +6 from its own word table (+8, index S0 signed 16 bits), and with byte 0x125847 set the value at +6 is announced with 0x9e508. EBX is left clobbered by the original. */
-void queue_grid_node_2a8ac(uint32_t s0, ef_addr32 s1)
+/* 0x2a8ac, 136 bytes. Put a flak burst with page number S0 at the position
+ * S1, words 0, 4 and 8, at the end of the list. When none is free the oldest
+ * one is reused. With the flight world running its page text is run too. EBX
+ * is left clobbered by the original. */
+void add_flak_burst(uint32_t s0, ef_addr32 s1)
 {
     ef_addr32 node;
     ef_addr32 tail;
-    if (g_grid_node_free == 0u)
-        recycle_oldest_grid_node();
-    node = g_grid_node_free;
-    g_grid_node_free = EF_U32(node + 0x12u);
+    if (g_flak_burst_free == 0u)
+        remove_oldest_flak_burst();
+    node = g_flak_burst_free;
+    g_flak_burst_free = EF_U32(node + 0x12u);
     EF_U32(node + 0x12u) = 0u;
     EF_U16(node) = EF_U16(s1);
     EF_U16(node + 2u) = EF_U16(s1 + 4u);
@@ -119,13 +122,13 @@ void queue_grid_node_2a8ac(uint32_t s0, ef_addr32 s1)
     EF_U16(node + 6u) = EF_U16(node + (uint32_t)((int32_t)(int16_t)s0 * 2) + 8u);
     if (g_flight_world_active != 0u)
         run_page_text_9e508((int16_t)EF_U16(node + 6u), 0u);
-    tail = g_grid_node_tail;
+    tail = g_flak_burst_tail;
     if (tail != 0u) {
-        g_grid_node_tail = node;
+        g_flak_burst_tail = node;
         EF_U32(tail + 0x12u) = node;
     } else {
-        g_grid_node_tail = node;
-        g_grid_node_head = node;
+        g_flak_burst_tail = node;
+        g_flak_burst_head = node;
     }
 }
 

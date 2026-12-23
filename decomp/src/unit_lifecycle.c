@@ -77,7 +77,7 @@ void unit_damage_tick_29dd0(uint32_t ax)
         unit_event_88664(unit, 0u);
         return;
     }
-    if (object_uses_secondary_grid((int16_t)ax)) {
+    if (unit_is_a_players((int16_t)ax)) {
         level = (int16_t)EF_U8(0x001264e5u + g_combat_skill_level * 5u);
     } else {
         row = (uint32_t)(EF_S16(0x00126304u) * 0xe5);
@@ -156,7 +156,7 @@ void destroy_unit_74718(uint32_t id)
     ef_addr32 u = lookup_filtered_indexed_object(uid);
     if (u == 0u)
         return;
-    if (object_uses_secondary_grid((int16_t)uid) != 0u) {
+    if (unit_is_a_players((int16_t)uid) != 0u) {
         guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(u) >> 8), (uint32_t)((int32_t)EF_U32(u + 4u) >> 8), (uint32_t)((int32_t)EF_U32(u + 8u) >> 8), 0u);
         record_combat_result_10750(uid, 2, 0x5f);
         if (g_network_game != 0u)
@@ -179,7 +179,7 @@ void destroy_unit_74718(uint32_t id)
         }
     }
     if (((int32_t)EF_U32(u + 0x16u) >> 16) == 0xff || (uint16_t)g_local_player == EF_U16(u + 0x18u)) {
-        if ((EF_U8(u + 0x24u) & 0x2u) == 0u && object_uses_secondary_grid((int16_t)uid) == 0u) {
+        if ((EF_U8(u + 0x24u) & 0x2u) == 0u && unit_is_a_players((int16_t)uid) == 0u) {
             uint32_t m = map_code_74448(EF_U8(u + 0xe9u));
             EF_U16(u + 0x22u) = 0x96u;
             EF_U8(u + 0x187u) = (uint8_t)m;

@@ -71,7 +71,7 @@ static void burn_down(int16_t index, ef_addr32 unit)
 	}
 	step = (int32_t)g_simulation_tick_step > timer ? timer : (int16_t)g_simulation_tick_step;
 	EF_U16(unit + UNIT_TIMER) = (uint16_t)(EF_S16(unit + UNIT_TIMER) - step);
-	if (object_uses_secondary_grid(index) != 0u)
+	if (unit_is_a_players(index) != 0u)
 		return;
 	if ((EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) != 0u || (EF_U8(unit + UNIT_FLAGS) & FLAG_DAMAGED) == 0u)
 		return;
@@ -126,7 +126,7 @@ static void finish_dying(int16_t index, ef_addr32 unit)
 		if (index >= 0 && *slot == index) {
 			*slot = NO_UNIT;
 			EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->count--;
-			compact_slot_list_2b708((uint32_t)(int32_t)EF_S16(unit + UNIT_FLIGHT));
+			close_up_flight_units((uint32_t)(int32_t)EF_S16(unit + UNIT_FLIGHT));
 			if (g_network_game != 0u)
 				send_two_word_packet_4f((uint16_t)EF_S16(unit + UNIT_FLIGHT), EF_U16(unit + UNIT_ID));
 		}
@@ -210,7 +210,7 @@ void update_unit_frame(int16_t index)
 void refresh_selection_frame_8bb50(void)
 {
     copy_selected_object();
-    run_grid_unit_passes_8dd48();
+    run_unit_passes();
     guest_fn_90828_w();
     if ((uint16_t)g_takeover_pending != 0) {
         if (g_network_players_ready == g_network_player_count || g_local_player == 0)

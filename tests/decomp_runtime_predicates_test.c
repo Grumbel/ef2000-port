@@ -19,7 +19,7 @@ uint8_t g_waypoint_types[25];
 uint8_t g_tactical_status_changed;
 uint8_t g_network_player_count;
 uint8_t g_network_players_ready;
-ef_grid_external_probe g_grid_external_probes[256];
+ef_network_player g_network_players[256];
 int16_t g_tactical_min_x, g_tactical_max_x, g_tactical_min_y, g_tactical_max_y;
 ef_addr32 g_active_coordinate_source;
 static uint8_t memory[4096];
@@ -91,13 +91,13 @@ static void test_external_and_bounds(void)
 {
     g_network_player_count = 0;
     g_network_players_ready = 0x77;
-    count_external_grid_markers();
+    count_ready_network_players();
     assert(g_network_players_ready == 0);
     g_network_player_count = 3;
-    g_grid_external_probes[0].unknown_04 = 1;
-    g_grid_external_probes[1].unknown_04 = 0;
-    g_grid_external_probes[2].unknown_04 = 200;
-    count_external_grid_markers();
+    g_network_players[0].ready = 1;
+    g_network_players[1].ready = 0;
+    g_network_players[2].ready = 200;
+    count_ready_network_players();
     assert(g_network_players_ready == 2);
     g_tactical_min_x = -5; g_tactical_max_x = 5;
     g_tactical_min_y = -10; g_tactical_max_y = 7;

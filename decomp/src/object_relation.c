@@ -38,7 +38,7 @@ uint8_t check_current_object_relation(void)
     flags = EF_U8(target + OBJECT_FLAGS);
     if ((flags & (OBJECT_FLAG_4 | OBJECT_FLAG_8)) != 0)
         return 0;
-    if ((flags & OBJECT_FLAG_ANCHOR) != 0 && object_uses_secondary_grid(EF_S16(target + OBJECT_ANCHOR)) == 0)
+    if ((flags & OBJECT_FLAG_ANCHOR) != 0 && unit_is_a_players(EF_S16(target + OBJECT_ANCHOR)) == 0)
         return 0;
     return 1;
 }

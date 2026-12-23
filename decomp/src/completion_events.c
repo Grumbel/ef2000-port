@@ -74,9 +74,9 @@ int32_t fill_completion_events_d290(void)
     int32_t cursor = 0;
     int32_t index = 0;
     uint8_t *entries = (uint8_t *)ef_guest_memory_ptr(g_completion_entries);
-    int32_t rows = g_unit_count;
+    int32_t rows = g_flight_count;
     while (index < rows) {
-        ef_flight_group *cell;
+        ef_flight_group *flight;
         ef_completion_entry *entry;
         int slot;
         uint8_t vacant = 1;
@@ -84,9 +84,9 @@ int32_t fill_completion_events_d290(void)
             call_completion_error(g_gui_error_hook,
                                   ef_guest_address(g_too_many_completion_events));
         }
-        cell = EF_FLIGHT_GROUP(index);
+        flight = EF_FLIGHT_GROUP(index);
         for (slot = 0; slot < 6; ++slot) {
-            uint16_t link = (uint16_t)cell->units[slot];
+            uint16_t link = (uint16_t)flight->units[slot];
             ef_addr32 object;
             if (link == 0xff) {
                 continue;
@@ -99,21 +99,21 @@ int32_t fill_completion_events_d290(void)
         entry = (ef_completion_entry *)(entries + cursor);
         if (vacant) {
             entry->kind = 0;
-        } else if (cell->mode == EF_MODE_IN_HANGAR) {
+        } else if (flight->mode == EF_MODE_IN_HANGAR) {
             entry->kind = 2;
         } else {
             entry->kind = 1;
         }
-        entry->mark_a = (uint16_t)cell->mission_group;
-        entry->mark_b = (uint16_t)cell->mission_flight;
-        entry->scaled_a = (int16_t)double_to_scaled_b4250(cell->position[1]);
-        entry->scaled_b = (int16_t)double_to_scaled_b4250(cell->position[0]);
+        entry->mark_a = (uint16_t)flight->mission_group;
+        entry->mark_b = (uint16_t)flight->mission_flight;
+        entry->scaled_a = (int16_t)double_to_scaled_b4250(flight->position[1]);
+        entry->scaled_b = (int16_t)double_to_scaled_b4250(flight->position[0]);
         {
             store_completion_height(entry, truncate_9d72c(
-                cell->position[2] / g_completion_height_divisor));
+                flight->position[2] / g_completion_height_divisor));
         }
-        entry->heading = cell->base;
-        entry->tag = cell->waypoint;
+        entry->heading = flight->base;
+        entry->tag = flight->waypoint;
         cursor += 0x1b;
         ++count;
         ++index;

@@ -303,7 +303,7 @@ void advance_follow_slot_3a148(int32_t a)
         return;
     if (EF_U8(e + 1u) == 0xffu) {
         if ((guest_fn_3a268_x((uint32_t)v) & 0xffu) != 0u)
-            report_nearest_object_39edc((uint32_t)(int32_t)ia, (uint32_t)v);
+            call_close_support((uint32_t)(int32_t)ia, (uint32_t)v);
     } else {
         update_external_track(ia, (int16_t)v);
     }
@@ -322,8 +322,8 @@ void clear_part_flags_266f8(ef_addr32 object)
     }
 }
 
-/* 0x37b44, 129 bytes. Index of the last 0x45-byte record whose position cell is (x, y), or 0xff. */
-uint32_t find_record_at_cell_37b44(int16_t x, int16_t y)
+/* 0x37b44, 129 bytes. The last ground site in the map cell (X, Y), or 0xff. */
+uint32_t find_site_at_map_cell(int16_t x, int16_t y)
 {
     ef_addr32 table = g_ground_sites;
     uint32_t found = 0xff;
@@ -379,8 +379,9 @@ uint32_t take_table_record_3730c(void)
     return counter;
 }
 
-/* 0x3a268, 94 bytes. Return 1 when the cell found for the 69-byte record's coordinates (dwords at +7/+0xf divided by 2048) differs from the record's expected cell (word +0x1d). */
-uint32_t cell_changed_3a268(uint32_t index)
+/* 0x3a268, 94 bytes. Whether the map gives the place of a ground site to
+ * another side than the site's own. */
+uint32_t site_side_differs_from_map(uint32_t index)
 {
     uint32_t rec = g_ground_sites + (uint32_t)((int32_t)(int16_t)index * 69);
     int16_t pt[2];

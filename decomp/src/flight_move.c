@@ -23,9 +23,9 @@
  * halve their speed when they lead, else fall back to the slow speed. */
 static void escort_speed(int16_t index, ef_flight_group *flight, double range)
 {
-	if (!(grid_neighbor_distance(index) > range))
+	if (!(distance_to_strike_flight(index) > range))
 		return;
-	if (row_wins_over_neighbour_2bcb8((uint32_t)(int32_t)index) != 0u)
+	if (is_ahead_of_strike_flight((uint32_t)(int32_t)index) != 0u)
 		flight->speed = flight->speed * 0.5;
 	else
 		flight->speed = EF_F64(TYPE_SLOW_SPEED(flight->aircraft));
@@ -91,7 +91,7 @@ void move_flight_2ced4(int16_t index, double dt)
 			assign_roster_slot_740e4((uint32_t)(int32_t)flight->units[i], 0xffu,
 			                         0xffu, 0u, 0xffu);
 		if (flight->mission == EF_FLIGHT_MISSION_SCRAMBLE)
-			set_grid_link_state(index, EF_MODE_INTERCEPT);
+			order_flight_mode(index, EF_MODE_INTERCEPT);
 		else
 			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
@@ -138,7 +138,7 @@ void move_flight_2ced4(int16_t index, double dt)
 		flight->speed = 500.0;
 
 	flight->fuel = flight->fuel -
-	                               record_term_2ccf0((uint32_t)(int32_t)index, flight->aircraft,
+	                               flight_fuel_flow((uint32_t)(int32_t)index, flight->aircraft,
 	                                                 flight->position[2],
 	                                                 flight->speed) *
 	                                   dt;

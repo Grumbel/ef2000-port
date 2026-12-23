@@ -22,12 +22,12 @@ void replay_elapsed_steps_c630(void)
         store_runtime_control_word(0x0bb8u);
         for (step = 0; (int16_t)step < steps; step++) {
             i = 0;
-            if (g_unit_count > 0) {
+            if (g_flight_count > 0) {
                 do {
-                    step_grid_cell_2e740((int32_t)i, 60.0, 1u);
+                    step_flight((int32_t)i, 60.0, 1u);
                     i++;
                     if (i == 0xff) i++;
-                } while (i < g_unit_count);
+                } while (i < g_flight_count);
             }
             i = 0;
             if (g_map_row_count > 0) {

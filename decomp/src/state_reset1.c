@@ -46,7 +46,7 @@ void refuel_flight(uint32_t page)
         if ((uint16_t)EF_FLIGHT_GROUP(p)->units[i] != 0xffu)
             refuel_unit(EF_FLIGHT_GROUP(p)->units[i]);
     }
-    recompute_grid_limit(p);
+    update_flight_fuel(p);
     rec = EF_FLIGHT_GROUP(p);
     rec->last_fuel = rec->fuel;
 }

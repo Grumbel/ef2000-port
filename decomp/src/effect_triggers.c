@@ -32,7 +32,7 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
             EF_U16(0x0012db6au) = 0x19;
     }
     zone = 0;
-    if ((int16_t)(uint16_t)g_unit_count <= 0)
+    if ((int16_t)(uint16_t)g_flight_count <= 0)
         return;
     qx = x >> 8;
     qy = y >> 8;
@@ -93,7 +93,7 @@ void scan_trigger_zones_8e664(int32_t x, int32_t y, int32_t z)
             }
         }
         zone++;
-    } while (zone < (int16_t)(uint16_t)g_unit_count);
+    } while (zone < (int16_t)(uint16_t)g_flight_count);
 }
 
 /* 0x8d030, 176 bytes. Fire the cell trigger when the player's unit stands on a special terrain value. */

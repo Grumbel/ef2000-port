@@ -16,40 +16,38 @@ static double read_object_limit(ef_addr32 object_ptr)
     return number.value;
 }
 
-/* 0x0002e08c  size 0xc9  drafted. Original callers 0x2ce18,
- * 0x2e030 and 0x85420. The x87 computes a rounded initial double limit,
- * then updates it from all seven indexed objects; NaNs are not discarded.
- * Exact x87 exception and extended-precision behavior awaits differential. */
-void recompute_grid_limit(int16_t cell)
+/* 0x2e08c. Set the fuel of a flight to that of its unit with the least, but
+ * no more than its aircraft carry with one centreline and two wing tanks. */
+void update_flight_fuel(int16_t index)
 {
     uint16_t entry;
-    ef_flight_group *row;
+    ef_flight_group *flight;
     uint8_t type;
-    double threshold;
+    double fuel;
 
-    if (cell == 0xff) return;
-    row = EF_FLIGHT_GROUP(cell);
-    type = row->aircraft;
+    if (index == 0xff) return;
+    flight = EF_FLIGHT_GROUP(index);
+    type = flight->aircraft;
     {
-        const ef_grid_type_record *record = &g_grid_type_records[type];
-        long double extended = (long double)record->limit_a +
-                               (long double)record->limit_b;
-        extended += (long double)record->limit_multiplier *
-                    (long double)g_grid_limit_scale;
-        threshold = (double)extended;
+        const ef_fuel_capacity *record = &g_fuel_capacities[type];
+        long double extended = (long double)record->internal_fuel +
+                               (long double)record->centreline_tank;
+        extended += (long double)record->wing_tank *
+                    (long double)g_wing_tank_count;
+        fuel = (double)extended;
     }
     for (entry = 0; entry < 7; ++entry) {
-        /* The original reloads the row base for every slot. This matters
+        /* The original reloads the flight base for every slot. This matters
          * if filtered lookups have stateful side effects. */
-        ef_addr32 object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(cell)->units[entry]);
+        ef_addr32 object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(index)->units[entry]);
         if (object != 0) {
-            double limit = read_object_limit(object);
-            if (!(limit >= threshold)) {
-                threshold = limit;
+            double unit_fuel = read_object_limit(object);
+            if (!(unit_fuel >= fuel)) {
+                fuel = unit_fuel;
             }
         }
     }
-    /* The original reloads the grid base again after the lookups. */
-    row = EF_FLIGHT_GROUP(cell);
-    row->fuel = threshold;
+    /* The original reloads the table base again after the lookups. */
+    flight = EF_FLIGHT_GROUP(index);
+    flight->fuel = fuel;
 }

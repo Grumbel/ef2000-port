@@ -108,7 +108,7 @@ static uint16_t layout_key(ef_addr32 base, int16_t x, int16_t y)
 		return key;
 	}
 	EF_U8(base + BASE_OFF_PLANE) = 1;
-	record = (int16_t)find_record_at_cell_37b44(y, x);
+	record = (int16_t)find_site_at_map_cell(y, x);
 	if (record == NO_RECORD)
 		return key;
 	node = lookup_scene_node(EF_S16(g_ground_sites + (uint32_t)((int32_t)record * (int32_t)GROUND_RECORD_SIZE) +

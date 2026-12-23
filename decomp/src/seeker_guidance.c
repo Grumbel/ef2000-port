@@ -211,7 +211,7 @@ void try_take_target_89ac0(uint32_t obj)
         return;
     if ((still_aligned_89b58(obj) & 0xffu) == 0u)
         return;
-    if ((object_uses_secondary_grid((int32_t)(EF_S32(tgt + 0x14u) >> 16)) & 0xffu) != 0u && (period_elapsed_89bf0() & 0xffu) != 0u) {
+    if ((unit_is_a_players((int32_t)(EF_S32(tgt + 0x14u) >> 16)) & 0xffu) != 0u && (period_elapsed_89bf0() & 0xffu) != 0u) {
         EF_U32(obj + 0x30u) = EF_U32(cur + 0x4bu);
         EF_U8(obj + 0x59u) = 0u;
         EF_U16(obj + 0x56u) = EF_U16(tgt + 0x16u);

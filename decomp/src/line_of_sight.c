@@ -42,7 +42,7 @@ uint8_t can_support_238c0(int32_t unit)
     if ((flags & 4u) || (flags & 8u))
         return 0;
     if (flags & 2u)
-        return (uint8_t)((uint32_t)object_uses_secondary_grid(EF_S32(second + 0x14u) >> 16) != 0);
+        return (uint8_t)((uint32_t)unit_is_a_players(EF_S32(second + 0x14u) >> 16) != 0);
     return 1;
 }
 

@@ -83,7 +83,7 @@ void build_flight_route_4ae5c(ef_addr32 group, uint32_t unused, uint8_t index)
         guest_callptr3_x(g_gui_error_hook, NO_WAYPOINTS_TEXT, (uint32_t)(int32_t)group_id,
                          (uint32_t)index);
     }
-    slot = EF_S16(g_group_routes + (int32_t)group_id * 17 + (uint32_t)index * 2u + 1u);
+    slot = EF_S16(g_mission_groups + (int32_t)group_id * 17 + (uint32_t)index * 2u + 1u);
     head = make_node_8204c(list);
     EF_FLIGHT_GROUP(slot)->attack_route = head;
     EF_U32(head + 4u) = ((uint32_t *)&distance)[0];

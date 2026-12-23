@@ -68,15 +68,15 @@ void accept_radio_message(void)
             reply(EVENT_RETURNING);
             break;
         case 0x1b:
-            set_grid_link_state(g_active_group, EF_MODE_DOGFIGHT);
+            order_flight_mode(g_active_group, EF_MODE_DOGFIGHT);
             break;
         case 0x3a: case 0x3b:
             reply(EVENT_ACCEPT);
-            link_grid_cell(g_active_group, (int16_t)g_radio_message.first);
+            intercept_flight(g_active_group, (int16_t)g_radio_message.first);
             break;
         case 0x64:
             reply(EVENT_ACCEPT);
-            link_external_grid_cell(g_active_group, (int16_t)g_radio_message.first);
+            intercept_site(g_active_group, (int16_t)g_radio_message.first);
             group = watched_group();
             group->target_kind = EF_TARGET_SITE;
             group->target = (int16_t)g_radio_message.first;

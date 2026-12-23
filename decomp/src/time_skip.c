@@ -71,15 +71,15 @@ uint8_t skip_time_7e8c0(int32_t limit)
 	elapsed = 0;
 	if (scene_slot_valid() != 0u)
 		return refuse(MSG_THREATENED);
-	for (i = 0; i < g_unit_count; i++)
+	for (i = 0; i < g_flight_count; i++)
 		run_owner_action_15af0((uint32_t)(int32_t)i, 1u);
 	if (g_time_skip_blocked != 0u)
 		return refuse(MSG_THREATENED);
 	if (g_network_game != 0u && sync_players_7e758() == 0u)
 		return refuse(MSG_CANNOT_SKIP);
 
-	for (i = 0; i < g_unit_count; i++)
-		reset_grid_cell_state(i);
+	for (i = 0; i < g_flight_count; i++)
+		deactivate_flight(i);
 	reset_radio_messages();
 	store_runtime_control_word(CONTROL_SKIP);
 	draw_iff_to_buffer_c36b4(SKIP_PICTURE, 0x27u, 0u, 0x23u, 0x1eu, SKIP_PICTURE_DEST);
@@ -100,8 +100,8 @@ uint8_t skip_time_7e8c0(int32_t limit)
 		if (stop != 0u)
 			continue;
 
-		for (i = 0; i < g_unit_count; i++)
-			step_grid_cell_2e740(i, STEP, 1u);
+		for (i = 0; i < g_flight_count; i++)
+			step_flight(i, STEP, 1u);
 		for (i = 0; i < g_map_row_count; i++)
 			update_follower_37eac(i, STEP, 1u);
 		for (i = 0; i < g_table_slot_count; i++)
@@ -113,8 +113,8 @@ uint8_t skip_time_7e8c0(int32_t limit)
 		advance_clock_ticks_407c4(MISSION_CLOCK, (int16_t)(int32_t)truncate_9d72c(STEP * TICKS_PER_SECOND));
 	}
 
-	for (i = 0; i < g_unit_count; i++) {
-		if (grid_is_visible_from_reference(i) != 0u)
+	for (i = 0; i < g_flight_count; i++) {
+		if (flight_near_any_player(i) != 0u)
 			place_group_members_2e184(i);
 		else if (g_network_game != 0u && g_local_player == EF_FLIGHT_GROUP(i)->owner)
 			send_unit_state_packet_54c10((uint32_t)(int32_t)i);

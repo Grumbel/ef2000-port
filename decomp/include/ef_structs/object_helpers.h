@@ -20,7 +20,7 @@ typedef struct EF_PACKED ef_motion_object {
     uint8_t flags;                    /* +0x24 */
     uint8_t motion_flags;             /* +0x25 */
     uint8_t unknown_26[2];
-    int16_t world_grid_row;            /* +0x28 */
+    int16_t flight;            /* +0x28 */
     uint8_t step_level;               /* +0x2a */
     char tactical_label;               /* +0x2b, start of the label */
     uint8_t unknown_2c[0x1d];
@@ -71,7 +71,7 @@ EF_STATIC_ASSERT(ef_motion_object_flags_off, offsetof(ef_motion_object, flags) =
 EF_STATIC_ASSERT(ef_motion_object_motion_flags_off, offsetof(ef_motion_object, motion_flags) == 0x25);
 EF_STATIC_ASSERT(ef_motion_object_climb_rate_off, offsetof(ef_motion_object, climb_rate) == 0x99);
 EF_STATIC_ASSERT(ef_motion_object_gravity_along_path_off, offsetof(ef_motion_object, gravity_along_path) == 0xd1);
-EF_STATIC_ASSERT(ef_motion_object_grid_row_off, offsetof(ef_motion_object, world_grid_row) == 0x28);
+EF_STATIC_ASSERT(ef_motion_object_grid_row_off, offsetof(ef_motion_object, flight) == 0x28);
 EF_STATIC_ASSERT(ef_motion_object_step_off, offsetof(ef_motion_object, step_level) == 0x2a);
 EF_STATIC_ASSERT(ef_motion_object_position_off, offsetof(ef_motion_object, position) == 0x49);
 EF_STATIC_ASSERT(ef_motion_object_pitch_angle_off, offsetof(ef_motion_object, pitch_angle) == 0x69);

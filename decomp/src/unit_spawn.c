@@ -46,16 +46,16 @@ uint32_t create_unit_2ab54(uint8_t aircraft, uint8_t side_class, uint8_t side_ki
 	ef_addr32 pos, uint32_t unused_b, uint32_t unused_c, uint8_t entry_count, uint8_t side_kind2,
 	ef_addr32 slot_recs, ef_addr32 slot_table)
 {
-	int32_t n = g_unit_count;
+	int32_t n = g_flight_count;
 	ef_flight_group *unit;
 	uint8_t slot;
 	int i;
 
 	(void)unused_b;
 	(void)unused_c;
-	if (n >= g_unit_capacity)
+	if (n >= g_flight_capacity)
 		return 0xff;
-	g_unit_count = (uint16_t)((uint16_t)g_unit_count + (n == 0xfe ? 2 : 1));
+	g_flight_count = (uint16_t)((uint16_t)g_flight_count + (n == 0xfe ? 2 : 1));
 	unit = EF_FLIGHT_GROUP(n);
 	unit->mission_flight = (uint16_t)index;
 	unit->base = tag;
@@ -102,7 +102,7 @@ uint32_t create_unit_2ab54(uint8_t aircraft, uint8_t side_class, uint8_t side_ki
 	for (i = 0; i < 3; ++i)
 		unit->intercept_position[i] = 0.0;
 	unit->formation = 0;
-	unit->last_fuel = (double)g_start_altitude;
+	unit->last_fuel = (double)g_start_fuel;
 	unit->mission = mission_class;
 	for (i = 0; i < 20; ++i)
 		unit->loadout[i] = EF_U8(loadout + (uint32_t)i);

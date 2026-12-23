@@ -53,9 +53,9 @@ int main(void)
     send_object_code_4b(0x102);
     send_object_code_4c(0x102);
     g_local_player = 0xa9;
-    send_grid_marker_packet(-257, 0xd4);
+    send_unit_takeover_packet(-257, 0xd4);
     g_local_player = 0x7e;
-    send_grid_marker_short_packet(0x1020);
+    send_flight_state_request(0x1020);
 
     assert(count == 9);
     assert_packet(0, first, sizeof(first));

@@ -195,7 +195,7 @@ void update_scene_weapon(int16_t index, uint8_t part_index)
 			return;
 		}
 		EF_U8(part + PART_TIMER) = 0;
-		select_scene_child_target_270d0(index, part_index);
+		select_scene_child_target(index, part_index);
 	}
 	target = lookup_filtered_indexed_object(part_target(part));
 	if (target == 0u)
@@ -208,7 +208,7 @@ void update_scene_weapon(int16_t index, uint8_t part_index)
 		if (!timer_ready(part, frames(400)))
 			return;
 		EF_U8(part + PART_TIMER) = 0;
-		select_scene_child_target_270d0(index, part_index);
+		select_scene_child_target(index, part_index);
 		if (EF_U16(part + PART_TARGET) == EF_U16(target + UNIT_ID) && !roll_hits(800))
 			return;
 		target = lookup_filtered_indexed_object(part_target(part));

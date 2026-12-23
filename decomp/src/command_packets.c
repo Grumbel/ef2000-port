@@ -60,9 +60,9 @@ void send_object_code_4c(int16_t index)
     send_three_bytes(0x4c, index);
 }
 
-/* 0x545b8, 0x2a bytes, two caller functions. Includes the runtime grid
- * marker at offset three, and the original low DL byte at offset four. */
-void send_grid_marker_packet(int16_t index, uint8_t value)
+/* 0x545b8. Tell the other machines that this player takes over unit INDEX
+ * (packet 0x0c); VALUE is passed on. */
+void send_unit_takeover_packet(int16_t index, uint8_t value)
 {
     uint16_t word = (uint16_t)index;
     uint8_t bytes[5];
@@ -74,8 +74,8 @@ void send_grid_marker_packet(int16_t index, uint8_t value)
     emit_command_packet(bytes, sizeof(bytes));
 }
 
-/* 0x546c0, 0x28 bytes, three caller functions. */
-void send_grid_marker_short_packet(int16_t index)
+/* 0x546c0, 28 bytes. Ask the other machines for flight INDEX (packet 0x16). */
+void send_flight_state_request(int16_t index)
 {
     uint16_t word = (uint16_t)index;
     uint8_t bytes[4];

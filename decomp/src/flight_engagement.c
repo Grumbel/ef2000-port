@@ -22,7 +22,7 @@ void try_engagement_168d8(uint32_t a, uint32_t b, uint32_t skip)
     value = pick_best_weapon_16bac((int32_t)a, ef_guest_address(kind), ef_guest_address(id));
     if (value < (double)*(float *)ef_guest_memory_ptr(0x00197df0u))
         return;
-    if (g_flight_finished == 0u && ((uint16_t)call_2dba4_17474((int16_t)a) != 0u || (uint16_t)call_2dba4_17474((int16_t)b) != 0u)) {
+    if (g_flight_finished == 0u && ((uint16_t)is_player_flight_eax((int16_t)a) != 0u || (uint16_t)is_player_flight_eax((int16_t)b) != 0u)) {
         g_time_skip_blocked = 1u;
         return;
     }
@@ -46,7 +46,7 @@ uint32_t within_range_16b0c(uint32_t a, uint32_t b)
     int32_t scaled = (int32_t)(EF_U32(ca + 0x0012863fu) * 1000u);
     memcpy(&base, ef_guest_memory_ptr(cb + 0x00128637u), sizeof base);
     thr = (float)(pow_b3fec(base, 0.25) * (double)scaled);
-    dist = grid_cell_distance((int16_t)a, (int16_t)b);
+    dist = distance_between_flights((int16_t)a, (int16_t)b);
     *(float *)ef_guest_memory_ptr(0x00197df0u) = (float)dist;
     return dist <= thr ? 1u : 0u;
 }
@@ -120,7 +120,7 @@ uint32_t release_pending_item_172b4(uint32_t id)
         set_flight_mode((int16_t)id, EF_MODE_NONE);
         EF_FLIGHT_GROUP(id)->count = 0u;
     }
-    compact_slot_list_2b708((int16_t)id);
+    close_up_flight_units((int16_t)id);
     return item;
 }
 
@@ -175,10 +175,10 @@ void set_flight_mode(uint32_t id, uint32_t mode)
     case 2:
         guest_fn_2b95c_x(sid);
         EF_FLIGHT_GROUP(sid)->unknown_c9 = 0u;
-        command_linked_units_2b3b0((int16_t)sid, 2u);
+        command_flight_units((int16_t)sid, 2u);
         break;
     case 3:
-        command_linked_units_2b3b0((int16_t)sid, 3u);
+        command_flight_units((int16_t)sid, 3u);
         break;
     case 4:
         guest_fn_2b95c_x(sid);
@@ -186,11 +186,11 @@ void set_flight_mode(uint32_t id, uint32_t mode)
     case 6:
         if ((rec->target) != 0xff)
             rec->target_kind = EF_TARGET_SITE;
-        if ((uint8_t)grid_is_current_or_external(sid) != 0u)
+        if ((uint8_t)is_player_flight(sid) != 0u)
             g_time_skip_blocked = 1u;
         break;
     case 5: case 7: case 14:
-        if ((uint8_t)grid_is_current_or_external(sid) != 0u)
+        if ((uint8_t)is_player_flight(sid) != 0u)
             g_time_skip_blocked = 1u;
         break;
     default:
@@ -229,13 +229,15 @@ void check_target_range(uint32_t id)
     memcpy(&limit, ef_guest_memory_ptr(lim + 4u), sizeof limit);
     if (d >= limit)
         return;
-    set_grid_link_state((int16_t)sid, EF_MODE_ATTACK_SITE);
-    if ((uint8_t)grid_is_current_or_external(sid) != 0u)
+    order_flight_mode((int16_t)sid, EF_MODE_ATTACK_SITE);
+    if ((uint8_t)is_player_flight(sid) != 0u)
         g_time_skip_blocked = 1u;
 }
 
-/* 0x2dee4, 239 bytes. Is the record ID (AX; 0xca byte table at [0x19bb58]) clear of its neighbours? ID 0xff gives 1 and a record whose state byte +0x1a is 2 gives 0. Otherwise it fails (0) when its position (+0x61) is within double 0x1252a4 times double 0x1825fd (0xb415c distance) of the point at 0x1a3020 and, with byte 0x127da9 set, of any of the objects whose id words (high word at 0x1a5c2e + 0x1b * i, byte count 0x12583a) resolve with 0x7489c; an id word of 0xff ends the scan with 1. */
-uint32_t position_clear_2dee4(uint32_t id)
+/* 0x2dee4, 239 bytes. Whether a flight is more than 144 km from the player
+ * and all network players and not in a dogfight. A player without a unit
+ * ends the search. */
+uint32_t flight_far_from_players(uint32_t id)
 {
     int32_t sid = (int16_t)id;
     ef_flight_group *rec;
@@ -248,7 +250,7 @@ uint32_t position_clear_2dee4(uint32_t id)
     rec = EF_FLIGHT_GROUP(sid);
     if (rec->mode == EF_MODE_DOGFIGHT)
         return 0u;
-    limit = g_grid_visibility_distance;
+    limit = g_flight_activation_distance;
     k = 1.2;
     limit *= k;
     if (limit > distance_2d_b415c(ef_guest_address(g_player_position), ef_guest_address(rec->position)))
@@ -270,63 +272,67 @@ uint32_t position_clear_2dee4(uint32_t id)
     return ok;
 }
 
-/* 0x85420, 292 bytes. Return 1 when unit row UNIT (AX; rows of 0xca bytes at dword 0x19bb58) is within reach of its target: the flat distance between the row position (+0x61) and the map point taken from the two scaled words of its type (+0x5f indexes 34-byte entries at dword 0x1972e0, words +6/+0xa) divided by the class (+0x19, 0xe5-byte records at 0x128591) value is below half of (+0x99 / the 0x2ccf0 estimate). Rows whose +0x20 is 1 first get their grid limit recomputed (0x2e08c). */
-uint8_t row_within_reach_85420(int32_t unit)
+/* 0x85420, 292 bytes. Whether a flight reaches its base with half of its
+ * fuel at cruise speed. The fuel of an active flight is worked out first. */
+uint8_t flight_can_reach_base(int32_t unit)
 {
 	int32_t u = (int32_t)(int16_t)unit;
-	ef_flight_group *row = EF_FLIGHT_GROUP(u);
-	uint32_t t = row->base;
+	ef_flight_group *flight = EF_FLIGHT_GROUP(u);
+	uint32_t t = flight->base;
 	double vec[3], dist, x, a, b, c99, cls;
 	uint32_t cl;
 
 	vec[0] = word_to_scaled_b4230((int16_t)((int32_t)EF_U32(g_route_roster + t * 34u + 0xau) >> 16));
 	vec[1] = word_to_scaled_b4230((int16_t)((int32_t)EF_U32(g_route_roster + t * 34u + 6u) >> 16));
 	vec[2] = 0.0;
-	dist = distance_2d_b415c(ef_guest_address(row->position), ef_guest_address(vec));
-	if (row->active == 1u)
-		recompute_grid_limit(u);
-	row = EF_FLIGHT_GROUP(u);
-	cl = row->aircraft;
-	memcpy(&a, &row->position[2], 8);
+	dist = distance_2d_b415c(ef_guest_address(flight->position), ef_guest_address(vec));
+	if (flight->active == 1u)
+		update_flight_fuel(u);
+	flight = EF_FLIGHT_GROUP(u);
+	cl = flight->aircraft;
+	memcpy(&a, &flight->position[2], 8);
 	memcpy(&b, ef_guest_memory_ptr(0x00128591u + cl * 0xe5u), 8);
-	memcpy(&c99, &row->fuel, 8);
-	x = c99 / record_term_2ccf0((uint32_t)u, cl, a, b);
+	memcpy(&c99, &flight->fuel, 8);
+	x = c99 / flight_fuel_flow((uint32_t)u, cl, a, b);
 	cls = b;
 	return (x * 0.5 > dist / cls) ? 1u : 0u;
 }
 
-/* 0x85604, 410 bytes (ret 8). Decide whether the class row ID (EAX, signed word) needs its target refreshed (0x857bc), given the factor SCALE (stack double). A row without a table (dword +0x8a zero) is reported through the error hook (0x189cb0). Nothing happens for the player's own row (word 0x19bb5e) while word 0x126516 and byte 0x132ac2 are clear and byte 0x125847 is set and the current entry (byte +0x8e of 25-byte entries) has kind 5. Otherwise the distance (0xb415c) from the row position (+0x61) to the entry point (dwords +0 and +4 times 2.4384) is compared: the refresh happens when double row+0x79 * SCALE exceeds the distance, or by row kind (byte 0x128568 + 0xe5 * byte row+0x19): 2 below 5000.0, 3 below 10000.0, 4 below 2000.0, otherwise when row+0x79 * 20.0 * 1.5 exceeds the distance. */
-void check_row_target_85604(uint32_t id, double scale)
+/* 0x85604, 410 bytes. Finish the current waypoint of a flight when it gets
+ * there within SCALE seconds, or when it is near enough: 5000 m, 10000 m or
+ * 2000 m for aircraft kinds 2, 3 and 4, else 30 seconds. The player's flight
+ * finishes its target waypoint itself. */
+void check_waypoint_reached(uint32_t id, double scale)
 {
 	int32_t ib = (int32_t)(int16_t)id;
-	ef_flight_group *row = EF_FLIGHT_GROUP(ib);
+	ef_flight_group *flight = EF_FLIGHT_GROUP(ib);
 	uint32_t k, tbl, kind;
 	double pt[3], dist, h, hd, c;
 
-	if (row->waypoints == 0u)
+	if (flight->waypoints == 0u)
 		guest_callptr2_x(g_gui_error_hook, 0x00189cb0u, (uint32_t)ib);
 	k = EF_FLIGHT_GROUP(ib)->waypoint;
 	if ((uint16_t)id == (uint16_t)g_active_group && g_player_lost == 0u && g_campaign_ended == 0u &&
 	    g_flight_world_active != 0u) {
-		row = EF_FLIGHT_GROUP((int16_t)id);
-		if (EF_U8(row->waypoints + k * 25u + 0x18u) == 5u)
+		flight = EF_FLIGHT_GROUP((int16_t)id);
+		if (EF_U8(flight->waypoints + k * 25u + 0x18u) == 5u)
 			return;
 	}
-	row = EF_FLIGHT_GROUP(ib);
-	tbl = row->waypoints;
+	flight = EF_FLIGHT_GROUP(ib);
+	tbl = flight->waypoints;
 	pt[0] = (double)(int32_t)EF_U32(tbl + k * 25u) * 2.4384;
-	tbl = row->waypoints;
+	tbl = flight->waypoints;
 	pt[1] = (double)(int32_t)EF_U32(tbl + k * 25u + 4u) * 2.4384;
 	pt[2] = 0.0;
-	dist = distance_2d_b415c(ef_guest_address(row->position), ef_guest_address(pt));
-	row = EF_FLIGHT_GROUP(ib);
-	memcpy(&hd, &row->speed, 8);
+	dist = distance_2d_b415c(ef_guest_address(flight->position), ef_guest_address(pt));
+	flight = EF_FLIGHT_GROUP(ib);
+	memcpy(&hd, &flight->speed, 8);
 	h = hd * 20.0;
 	if (hd * scale > dist) {
 		finish_waypoint_857bc((int16_t)ib);
 		return;
 	}
-	kind = EF_U8(0x00128568u + (uint32_t)row->aircraft * 0xe5u);
+	kind = EF_U8(0x00128568u + (uint32_t)flight->aircraft * 0xe5u);
 	if (kind == 3u) {
 		c = 10000.0;
 		if (dist >= c)

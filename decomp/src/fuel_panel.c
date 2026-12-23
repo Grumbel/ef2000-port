@@ -88,7 +88,7 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
     int16_t value_x = (int16_t)(centre_x + 15);
     int16_t unit;
     ef_addr32 object;
-    ef_flight_group *row;
+    ef_flight_group *flight;
     volatile double waypoint_distance, base_distance;
     double waypoint_fuel, base_fuel;
     int i;
@@ -115,11 +115,11 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
 
     unit = g_watched_unit;
     object = lookup_filtered_indexed_object(unit);
-    row = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
-    waypoint_distance = distance_to_fuel_panel_waypoint(unit, row->waypoint);
+    flight = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
+    waypoint_distance = distance_to_fuel_panel_waypoint(unit, flight->waypoint);
     waypoint_fuel = estimate_fuel_needed(waypoint_distance);
-    row = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
-    base_distance = distance_to_fuel_panel_waypoint(g_watched_unit, (uint8_t)(row->waypoint_count - 1u));
+    flight = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
+    base_distance = distance_to_fuel_panel_waypoint(g_watched_unit, (uint8_t)(flight->waypoint_count - 1u));
     base_fuel = estimate_fuel_needed(base_distance);
     draw_fuel_needed_bar(left + 10, top + 55, width - 50, waypoint_fuel);
     draw_fuel_needed_bar(left + 10, top + 80, width - 50, base_fuel);

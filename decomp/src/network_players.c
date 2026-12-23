@@ -62,14 +62,14 @@ void reset_unit_owners(void)
             EF_U16(unit + 0x18u) = 0;
         }
     }
-    owner_count = g_unit_count;
+    owner_count = g_flight_count;
     if (owner_count > 0) {
         int16_t j = 0;
 
         do {
             EF_FLIGHT_GROUP(j)->owner = 0;
             j++;
-        } while (j < g_unit_count);
+        } while (j < g_flight_count);
     }
     for (i = 0; i < 8; i++) {
         EF_U16(0x001a6388u + (uint32_t)i * 2u) = 0;
@@ -119,13 +119,13 @@ void rebuild_slot_mask_58028(void)
     g_player_slot_mask = (uint16_t)mask;
 }
 
-/* 0x544c0, 0x35 bytes. AH is an 8-bit counter; AL scans byte indices. */
-void count_external_grid_markers(void)
+/* 0x544c0, 35 bytes. Count the network players that are ready. */
+void count_ready_network_players(void)
 {
     uint8_t total = 0;
     uint8_t i;
     for (i = 0; i < g_network_player_count; ++i) {
-        if (g_grid_external_probes[i].unknown_04 != 0) { ++total; }
+        if (g_network_players[i].ready != 0) { ++total; }
     }
     g_network_players_ready = total;
 }

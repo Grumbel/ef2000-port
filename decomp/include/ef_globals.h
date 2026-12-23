@@ -289,8 +289,8 @@ extern ef_addr32 g_renderer_frame_callback; /* 0x000fc8a8, indirect frame callba
 extern uint32_t g_filtered_object_lookup_calls; /* 0x001a3580 */
 extern int16_t g_excluded_object_index; /* 0x001f71d0 */
 extern uint8_t g_object_type_flags[]; /* 0x00128636, 0xe5-byte stride */
-extern double g_grid_cell_step_rate; /* 0x1a3140, rate of the current 0x2e740 step */
-extern ef_addr32 g_group_table; /* 0x0019bb58, pointer to 0xca-byte records */
+extern double g_flight_step_rate; /* 0x1a3140, seconds of the current 0x2e740 step */
+extern ef_addr32 g_flights; /* 0x0019bb58, pointer to the ef_flight_group records */
 extern ef_addr32 g_current_object; /* 0x001f71bc, pointer to active object */
 extern ef_addr32 g_current_object_target;
 #include "ef_structs/unit_link_scan.h"
@@ -299,7 +299,7 @@ extern double g_unit_link_axis_tolerance; /* 0x186b1c */
 extern uint8_t g_ai_link_mode;
 extern const double g_engagement_notice_threshold;
 extern const double g_engagement_default_threshold;
-extern const double g_engagement_eligible_grid_threshold;
+extern const double g_engagement_eligible_threshold;
 extern uint16_t g_simulation_tick_step; /* 0x00127d92 */
 extern uint8_t g_combat_skill_level; /* 0x001264e2 */
 extern uint32_t g_video_width; /* 0x0015b744 */
@@ -351,7 +351,7 @@ extern int16_t g_active_group; /* 0x0019bb5e, current selected grid row */
 extern double g_autopilot_waypoint_height; /* 0x12379c */
 extern double g_autopilot_height; /* 0x1a3108 */
 extern uint8_t g_autopilot_mode; /* 0x1a363c */
-extern double g_child_target_grid_scale; /* 0x00182039 */
+extern double g_child_target_map_scale; /* 0x00182039 */
 extern double g_child_target_extent_scale; /* 0x00182041 */
 extern double g_child_target_category_one_extent_scale; /* 0x00182049 */
 extern double g_child_target_trace_scale; /* 0x00182051 */
@@ -359,19 +359,19 @@ extern double g_child_target_trace_height_offset; /* 0x00182059 */
 extern ef_addr32 g_ground_sites; /* 0x001a14f8, pointer to 0x45-byte nodes */
 extern int32_t g_follower_clock; /* 0x001a14f0, reference time in seconds */
 extern int16_t g_player_link_checked; /* 0x00127dc4, set when 0x73210 succeeds, cleared by the grid unit passes */
-extern double g_external_grid_scale; /* 0x00182512, integer-to-world conversion */
-extern ef_grid_type_record g_grid_type_records[]; /* 0x001285d5, stride 0xe5 */
-extern double g_grid_limit_scale; /* 0x00182605, type-adjusted limit factor */
-extern ef_addr32 g_grid_node_tail; /* 0x0019bb38, linked pool queue tail */
-extern ef_addr32 g_grid_node_head; /* 0x0019bb3c, linked pool queue head */
-extern ef_addr32 g_grid_node_free; /* 0x0019bb40, linked free-node list */
-extern int16_t g_contact_player_cell; /* 0x00197264 */
+extern double g_site_position_scale; /* 0x00182512, integer-to-world conversion */
+extern ef_fuel_capacity g_fuel_capacities[]; /* 0x001285d5, stride 0xe5 */
+extern double g_wing_tank_count; /* 0x00182605, number of wing tanks */
+extern ef_addr32 g_flak_burst_tail; /* 0x0019bb38, newest burst */
+extern ef_addr32 g_flak_burst_head; /* 0x0019bb3c, oldest burst */
+extern ef_addr32 g_flak_burst_free; /* 0x0019bb40, free bursts */
+extern int16_t g_contact_player_flight; /* 0x00197264 */
 extern uint8_t g_contact_reply_odds; /* 0x00197269 */
 extern double g_escort_report_distance_scale; /* 0x001803a4 */
-extern ef_addr32 g_group_routes; /* 0x001fcb40, 17-byte lists */
+extern ef_addr32 g_mission_groups; /* 0x001fcb40, pointer to the ef_mission_group records */
 extern int16_t g_current_unit_index; /* 0x001f71c8, unit index of g_current_object; g_watched_unit follows */
-extern ef_grid_category_type g_grid_category_types[]; /* 0x0012bc94, stride 0x91 */
-extern ef_grid_external_probe g_grid_external_probes[]; /* 0x001a5c2e, stride 0x1b */
+extern ef_weapon_type g_weapon_type_records[]; /* 0x0012bc94, stride 0x91 */
+extern ef_network_player g_network_players[]; /* 0x001a5c2e, stride 0x1b */
 extern int16_t g_aid_player_index; /* 0x0019705f */
 extern int16_t g_aid_group_index; /* 0x00197081 */
 extern int16_t g_aid_reference_index; /* 0x00197083 */
@@ -379,7 +379,7 @@ extern ef_addr32 g_aid_reference_target; /* 0x0019706d */
 extern ef_addr32 g_aid_priority_target; /* 0x00197071 */
 extern ef_addr32 g_aid_threat; /* 0x00197075 */
 extern ef_addr32 g_aid_group_companion; /* 0x00197079 */
-extern uint32_t g_aid_grid_reference_point[3]; /* 0x00196fb4 */
+extern uint32_t g_aid_reference_point[3]; /* 0x00196fb4 */
 extern double g_aid_priority_target_threshold; /* 0x0017f617 */
 extern uint16_t g_player_lost; /* 0x00126516 */
 extern ef_addr32 g_aid_player; /* 0x00197061 */
@@ -400,8 +400,8 @@ extern uint8_t g_aid_object_kind; /* 0x0019707e */
 extern uint16_t g_aid_selector_interval; /* 0x00197089 */
 extern uint32_t g_aid_group_interval; /* 0x0019708b */
 extern uint8_t g_aid_selection_changes; /* 0x00121194 */
-extern double g_grid_visibility_distance; /* 0x001252a4 */
-extern double g_grid_distance_scale; /* 0x0018251a, 2D distance conversion */
+extern double g_flight_activation_distance; /* 0x001252a4 */
+extern double g_flight_distance_scale; /* 0x0018251a, 2D distance conversion */
 extern uint8_t g_object_kind_modes[]; /* 0x00128568, stride 0xe5 */
 extern uint8_t g_reference_clock[8]; /* 0x0012583c, hours/minutes/seconds/ticks */
 extern ef_addr32 g_scene_head; /* 0x00211ad4, singly linked scene nodes */
@@ -1049,7 +1049,7 @@ extern int16_t g_map_show_polit; /* 0x126560 */
 extern ef_addr32 g_flightinfo_page; /* 0x12657c, 0 or a page table */
 extern uint8_t g_flightinfo_mode; /* 0x126578 */
 extern uint8_t g_flightinfo_toggle; /* 0x126577 */
-extern int16_t g_unit_count; /* 0x19bb5c */
+extern int16_t g_flight_count; /* 0x19bb5c */
 
 /* Mission-planner target list, 0x4bcd4. */
 extern uint8_t g_planner_map_changed; /* 0x1a54f3 */
@@ -2253,7 +2253,7 @@ extern uint8_t g_x87_delivery_mode; /* 0x0017f05f */
 extern uint32_t g_x32_dos_registers[6]; /* 0x00196148 */
 extern uint16_t g_x32_dos_segments[6]; /* 0x00196164 */
 extern uint8_t g_cockpit_mode_initialized; /* 0x00197252 */
-extern uint8_t g_watched_unit_matches_grid; /* 0x00197253 */
+extern uint8_t g_player_leads_flight; /* 0x00197253 */
 extern uint16_t g_runtime_input_word_a; /* 0x00197696 */
 extern uint32_t g_runtime_previous_tick; /* 0x00197c10 */
 extern int16_t g_runtime_residual_x; /* 0x00197c24 */
@@ -2552,7 +2552,7 @@ extern uint8_t g_time_skip_allowed; /* 0x00127d9c */
 extern uint16_t g_net_read_depth; /* 0x00127dbc */
 extern uint32_t g_cockpit_panels_drawn; /* 0x0012813c */
 extern uint8_t g_full_map_enabled; /* 0x00128151 */
-extern int16_t g_start_altitude; /* 0x00128156 */
+extern int16_t g_start_fuel; /* 0x00128156 */
 extern uint16_t g_last_panel_transition; /* 0x0012816a */
 extern int16_t g_contact_blink_timer; /* 0x00128234 */
 extern int16_t g_display_origin_x; /* 0x00128236 */
@@ -2684,7 +2684,7 @@ extern double g_target_axis_offset; /* 0x0019b2c8 */
 extern uint16_t g_break_stage_saved_slot; /* 0x0019b2d0 */
 extern uint16_t g_attack_stage_saved_slot; /* 0x0019b2d2 */
 extern int32_t g_unit_last_distance; /* 0x0019bb50 */
-extern int32_t g_unit_capacity; /* 0x0019bb54 */
+extern int32_t g_flight_capacity; /* 0x0019bb54 */
 extern int16_t g_mission_shape_count; /* 0x0019bf74 */
 extern int16_t g_general_view_page; /* 0x0019e54b */
 extern uint8_t g_key_view_subject_mode; /* 0x0019e555 */

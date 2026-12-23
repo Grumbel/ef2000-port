@@ -18,7 +18,7 @@ ef_addr32 g_indexed_object_table[8];
 uint32_t g_filtered_object_lookup_calls;
 int16_t g_excluded_object_index;
 uint8_t g_object_type_flags[256 * 0xe5];
-ef_addr32 g_group_table;
+ef_addr32 g_flights;
 ef_addr32 g_current_object;
 
 static uint8_t object[0x170];
@@ -61,7 +61,7 @@ void dispatch_indexed_object_event(int16_t index, int16_t event,
     last_aux_b = aux_b;
     last_aux_c = aux_c;
     last_stack_arg = stack_arg;
-    if (move_grid_on_dispatch) g_group_table = SECOND_GRID_ADDRESS;
+    if (move_grid_on_dispatch) g_flights = SECOND_GRID_ADDRESS;
 }
 
 void process_object_state_29(ef_addr32 address)
@@ -87,7 +87,7 @@ static void reset_fixture(void)
     g_excluded_object_index = -1;
     g_indexed_object_table[1] = OBJECT_ADDRESS;
     g_filtered_object_lookup_calls = 0;
-    g_group_table = GRID_ADDRESS;
+    g_flights = GRID_ADDRESS;
     g_current_object = OBJECT_ADDRESS;
     grid[2].units[0] = 1;
     object[0x28] = 2; /* high word of original object dword at +0x26 */
@@ -112,27 +112,27 @@ static void assert_event(int16_t index, int16_t event)
 static void test_grid_object_membership(void)
 {
     reset_fixture();
-    assert(grid_slot_matches_object(1) == 1);
+    assert(unit_leads_flight(1) == 1);
     assert(g_filtered_object_lookup_calls == 1);
     grid[2].units[0] = 3;
-    assert(grid_slot_matches_object(1) == 0);
+    assert(unit_leads_flight(1) == 0);
     assert(g_filtered_object_lookup_calls == 2);
     g_excluded_object_index = 1;
-    assert(grid_slot_matches_object(1) == 0);
-    assert(grid_slot_matches_object(-1) == 0);
+    assert(unit_leads_flight(1) == 0);
+    assert(unit_leads_flight(-1) == 0);
     assert(g_filtered_object_lookup_calls == 4);
 }
 
 static void test_grid_event(void)
 {
     reset_fixture();
-    set_grid_slot_event(2, 0xf7);
+    set_flight_departure(2, 0xf7);
     assert_event(1, 0x14f);
     assert(grid[2].departure == 0xf7);
 
     reset_fixture();
     move_grid_on_dispatch = 1;
-    set_grid_slot_event(2, 3);
+    set_flight_departure(2, 3);
     assert_event(1, 0x5b);
     assert(grid[2].departure == 0);
     assert(alternate_grid[2].departure == 3);
@@ -145,18 +145,18 @@ static void test_state_enable(void)
     object[0xe9] = 4;
     g_object_type_flags[4 * 0xe5] = 1;
     grid[2].radar_on = 0;
-    enable_grid_slot_state(2);
+    switch_on_flight_radar(2);
     assert(grid[2].radar_on == 1);
     assert(object[0x12a] == 1);
     assert(object[0x13d] == 3 && object[0x13e] == 8);
     assert_event(1, 7);
     assert(g_filtered_object_lookup_calls == 1);
-    enable_grid_slot_state(2);
+    switch_on_flight_radar(2);
     assert(event_count == 1);
 
     reset_fixture();
     grid[2].aircraft = 4;
-    enable_grid_slot_state(2);
+    switch_on_flight_radar(2);
     assert(event_count == 0);
     assert(g_filtered_object_lookup_calls == 0);
     assert(grid[2].radar_on == 0);
@@ -167,17 +167,17 @@ static void test_activation_enable(void)
     reset_fixture();
     object[0x140] = 1;
     grid[2].ecm_power = 1;
-    enable_grid_slot_activation(2);
+    switch_on_flight_ecm(2);
     assert(grid[2].ecm_on == 1);
     assert(object[0x141] == 1 && object[0x142] == 0);
     assert_event(1, 8);
     assert(g_filtered_object_lookup_calls == 1);
-    enable_grid_slot_activation(2);
+    switch_on_flight_ecm(2);
     assert(event_count == 1);
 
     reset_fixture();
     grid[2].ecm_power = 0;
-    enable_grid_slot_activation(2);
+    switch_on_flight_ecm(2);
     assert(event_count == 0 && g_filtered_object_lookup_calls == 0);
     assert(grid[2].ecm_on == 0);
 }

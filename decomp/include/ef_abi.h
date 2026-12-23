@@ -567,7 +567,7 @@ uint8_t update_tactical_text_entry(void); /* 0x48e7c */
 void clear_tactical_accumulators(void); /* 0x49054 */
 void reset_tactical_slots(void); /* 0x4d8f4 */
 void advance_first_tactical_status(void); /* 0x4dc98 */
-void count_external_grid_markers(void); /* 0x544c0 */
+void count_ready_network_players(void); /* 0x544c0 */
 uint8_t position_within_tactical_bounds(int16_t x, int16_t y); /* 0x5cb9c AX/DX -> AL */
 void sample_active_coordinates(ef_addr32 destination); /* 0x5f1ec EAX */
 
@@ -602,16 +602,16 @@ ef_addr32 lookup_indexed_object(int16_t index);
 ef_addr32 lookup_filtered_indexed_object(int16_t index);
 
 /* Original filtered-lookup wrappers, signed AX input; no return consumed. */
-void set_indexed_object_activation(int16_t index);    /* 0x0006a354 */
+void switch_on_unit_ecm(int16_t index);    /* 0x0006a354 */
 void clear_indexed_object_activation(int16_t index);  /* 0x0006a378 */
-void set_indexed_object_state(int16_t index); /* 0x0006a394 */
+void switch_on_unit_radar(int16_t index); /* 0x0006a394 */
 void clear_indexed_object_state(int16_t index); /* 0x0006a3d0 */
 
 /* World grid / indexed-object state: drafted only, not guest verified. */
-uint8_t grid_slot_matches_object(int16_t index); /* 0x0002b884: AL result */
-void set_grid_slot_event(int16_t cell, uint8_t value); /* 0x0002b910: AX,DL */
-void enable_grid_slot_state(int16_t cell); /* 0x0002b95c: AX */
-void enable_grid_slot_activation(int16_t cell); /* 0x0002ba14: AX */
+uint8_t unit_leads_flight(int16_t index); /* 0x0002b884: AL result */
+void set_flight_departure(int16_t index, uint8_t value); /* 0x0002b910: AX,DL */
+void switch_on_flight_radar(int16_t index); /* 0x0002b95c: AX */
+void switch_on_flight_ecm(int16_t index); /* 0x0002ba14: AX */
 void set_indexed_object_mode(int16_t index, uint8_t mode); /* 0x0002541c: AX,DL */
 
 /* These are original guest dependencies. Calls are typed from the specific
@@ -641,39 +641,39 @@ void process_object_state_30(ef_addr32 object); /* 0x0002a1c4 */
 void sync_current_object_slot(void); /* 0x000238a0 */
 
 /* Second world-grid batch: signed AX row inputs unless stated otherwise. */
-void link_grid_cell(int16_t cell, int16_t neighbor); /* 0x0002b558: AX,DX */
-uint8_t grid_has_active_link(int16_t cell); /* 0x0002beb0: AL result */
-uint8_t grid_has_object_mode(int16_t cell, uint8_t mode); /* 0x0002bf08: AX,DL; AL */
-uint8_t grid_is_current_or_external(int16_t cell); /* 0x0002dba4: AL */
-void reset_grid_cell_state(int16_t cell); /* 0x0002e030 */
-void select_scene_child_target_270d0(int16_t scene_index, uint8_t child_index);
-uint8_t grid_event_matches(uint8_t code, uint8_t mode); /* 0x0002e910: AL,DL; AL */
+void intercept_flight(int16_t index, int16_t target); /* 0x0002b558: AX,DX */
+uint8_t flight_has_unit_on_ground(int16_t index); /* 0x0002beb0: AL result */
+uint8_t flight_has_unit_in_mode(int16_t index, uint8_t mode); /* 0x0002bf08: AX,DL; AL */
+uint8_t is_player_flight(int16_t index); /* 0x0002dba4: AL */
+void deactivate_flight(int16_t index); /* 0x0002e030 */
+void select_scene_child_target(int16_t scene_index, uint8_t child_index);
+uint8_t sides_are_enemies(uint8_t side, uint8_t other); /* 0x0002e910: AL,DL; AL */
 
 /* Unrecovered original dependencies, typed at these particular call sites. */
-void set_grid_link_state(int16_t cell, int16_t mode); /* 0x0002b1f4 AX, DL */
+void order_flight_mode(int16_t index, int16_t mode); /* 0x0002b1f4 AX, DL */
 #ifdef __WATCOMC__
-#pragma aux set_grid_link_state parm [eax] [edx] modify exact [eax edx gs]
+#pragma aux order_flight_mode parm [eax] [edx] modify exact [eax edx gs]
 #endif
-uint8_t external_grid_link_matches(int16_t cell, uint8_t external_index); /* 0x0002db64 */
-void reset_grid_cell_derived(int16_t cell); /* 0x0002e08c */
-void update_grid_visual_state(int16_t cell); /* 0x00054c10 */
+uint8_t network_player_in_flight_x(int16_t index, uint8_t external_index); /* 0x0002db64 */
+void update_flight_fuel_x(int16_t index); /* 0x0002e08c */
+void send_flight_state_x(int16_t index); /* 0x00054c10 */
 
 /* Grid helper cluster: signed AX row inputs; DX or DL as noted. */
-void detach_grid_link_on_mode_change(int16_t cell, uint8_t next_mode); /* 0x0002afcc AX,DL */
-void link_external_grid_cell(int16_t cell, int16_t node); /* 0x0002b5c0 AX,DX */
-void copy_grid_link_position(int16_t cell); /* 0x0002b634, now recovered */
-void refresh_external_grid_position(int16_t cell); /* 0x0002b690 */
-void recompute_grid_limit(int16_t cell); /* 0x0002e08c */
+void end_intercept_on_mode_change(int16_t index, uint8_t next_mode); /* 0x0002afcc AX,DL */
+void intercept_site(int16_t index, int16_t site); /* 0x0002b5c0 AX,DX */
+void copy_intercepted_flight_position(int16_t index); /* 0x0002b634, now recovered */
+void copy_intercepted_site_position(int16_t index); /* 0x0002b690 */
+void update_flight_fuel(int16_t index); /* 0x0002e08c */
 
 /* Grid adjacency, relationship, category and visibility helpers. The x87
  * distance models still require guest differential precision checks. */
-void recycle_oldest_grid_node(void); /* 0x0002a934, no arguments */
-int16_t find_grid_neighbor_with_detail(int16_t cell); /* 0x0002bbd0, AX -> AX */
-double grid_cell_distance(int16_t first, int16_t second); /* 0x0002bb3c, AX/DX -> ST0 */
-double grid_neighbor_distance(int16_t cell); /* 0x0002bc3c, AX -> ST0 */
-uint8_t grid_has_cross_object_relation(int16_t cell); /* 0x0002c0ec, AX -> AL */
-void refresh_grid_category(int16_t cell); /* 0x0002da54, AX */
-uint8_t grid_is_visible_from_reference(int16_t cell); /* 0x0002dce0, AX -> AL */
+void remove_oldest_flak_burst(void); /* 0x0002a934, no arguments */
+int16_t find_strike_flight(int16_t index); /* 0x0002bbd0, AX -> AX */
+double distance_between_flights(int16_t first, int16_t second); /* 0x0002bb3c, AX/DX -> ST0 */
+double distance_to_strike_flight(int16_t index); /* 0x0002bc3c, AX -> ST0 */
+uint8_t flight_targets_enemy(int16_t index); /* 0x0002c0ec, AX -> AL */
+void choose_attack_weapon(int16_t index); /* 0x0002da54, AX */
+uint8_t flight_near_any_player(int16_t index); /* 0x0002dce0, AX -> AL */
 
 /* Object geometry and limit helpers (drafted, not guest-spliced). */
 uint8_t object_kind_is_eligible(uint8_t kind); /* 0x6b3d0, AL -> AL */
@@ -683,8 +683,8 @@ void refuel_unit(int16_t object); /* 0x6b58c, AX */
 double object_speed_from_clock(ef_addr32 a, ef_addr32 b, ef_addr32 clock); /* 0x6b5a8, EAX/EDX/EBX -> ST0 */
 double indexed_object_distance(int16_t a, int16_t b); /* 0x6a5f0, AX/DX -> ST0 */
 void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact);
-double grid_distance_to_point(ef_addr32 point, int16_t cell); /* 0x2bab0, EAX/DX -> ST0 */
-double scaled_grid_distance_to_point(ef_addr32 point, int16_t cell); /* 0x2bae0, EAX/DX -> ST0 */
+double bearing_to_flight(ef_addr32 point, int16_t index); /* 0x2bab0, EAX/DX -> ST0 */
+double distance_to_flight_km(ef_addr32 point, int16_t index); /* 0x2bae0, EAX/DX -> ST0 */
 
 /* Drafted 0x2949c: AX object, DL feature, AL slot/20; signed-code quirk. */
 uint8_t query_indexed_object_feature(int16_t object, uint8_t code);
@@ -729,17 +729,17 @@ void scene_event_callback(void); /* 0x86920, original side effects */
 
 /* Indexed scene / object-link queries and mutations. */
 uint32_t classify_object_percentage(uint8_t percentage); /* 0x75620, AL -> full EAX */
-uint8_t object_uses_secondary_grid(int16_t index); /* 0x7574c, AX -> AL */
+uint8_t unit_is_a_players(int16_t index); /* 0x7574c, AX -> AL */
 void reset_object_link_controls(void); /* 0x75c84 */
 void attach_object_link_child(ef_addr32 parent, int16_t child, uint8_t slot); /* 0x76b30, EAX/BX/DL */
 void configure_navigation_record(ef_addr32 source); /* 0x78aa8, EAX */
-uint8_t indexed_object_has_grid_link(int16_t index); /* 0x6ae30, AX -> AL */
+uint8_t assign_unit_ground_target(int16_t index); /* 0x6ae30, AX -> AL */
 void clear_paired_object_marks(int16_t index); /* 0x68c18, AX */
 
 /* Guest-only dependencies of the above helpers, not recovered C functions. */
 void copy_navigation_record(ef_addr32 target, ef_addr32 source); /* 0x9d749, EAX/EDX */
-int16_t check_special_object_grid_link(int16_t index); /* 0x6aa70, AX -> AX */
-uint8_t dispatch_object_grid_link(int16_t index, int16_t linked); /* 0x6abac, AX/EDX -> AL */
+int16_t advance_to_nearby_object_x(int16_t index); /* 0x6aa70, AX -> AX */
+uint8_t assign_unit_object_x(int16_t index, int16_t linked); /* 0x6abac, AX/EDX -> AL */
 
 /* Buffer cursor / planar lookup and indexed-object identity helpers. */
 void check_buffer_capacity(void); /* 0x7a480, no inputs */
@@ -791,12 +791,12 @@ void send_object_code_3a(int16_t index); /* 0x57198, AX */
 void send_object_code_4a(int16_t index); /* 0x57684, AX */
 void send_object_code_4b(int16_t index); /* 0x576b4, AX */
 void send_object_code_4c(int16_t index); /* 0x576e4, AX */
-void send_grid_marker_packet(int16_t index, uint8_t value); /* 0x545b8, AX/DL */
-void send_grid_marker_short_packet(int16_t index); /* 0x546c0, AX */
+void send_unit_takeover_packet(int16_t index, uint8_t value); /* 0x545b8, AX/DL */
+void send_flight_state_request(int16_t index); /* 0x546c0, AX */
 
 /* Original dependencies at 0x2dc84/0x2dbf8; no separately confirmed ABIs. */
-uint8_t grid_reference_distance_matches(int16_t cell); /* 0x0002dc84 */
-uint8_t grid_external_distance_matches(int16_t cell, uint8_t probe); /* 0x0002dbf8 */
+uint8_t flight_near_player_x(int16_t index); /* 0x0002dc84 */
+uint8_t flight_near_network_player_x(int16_t index, uint8_t probe); /* 0x0002dbf8 */
 
 /* Marker packet wrappers and grid-row marker store. */
 void send_command_1d(void); /* 0x545e4 */
@@ -806,7 +806,7 @@ void send_command_1f(void); /* 0x54648 */
 void send_word_byte_packet_24(int16_t value, uint8_t flag); /* 0x54664 AX/DL */
 void send_marker_packet_1b(void); /* 0x54e5c */
 void commit_marker_selection(ef_addr32 record); /* 0x54e9c EAX */
-void apply_marker_to_grid_row(ef_addr32 record); /* 0x550b0 EAX */
+void take_over_granted_flight(ef_addr32 record); /* 0x550b0 EAX */
 
 void send_two_word_packet_4f(uint16_t first, uint16_t second); /* 0x55760 AX/DX */
 void send_waypoint_packet_42(uint16_t flight, uint16_t waypoint, uint8_t next); /* 0x55bd0 AX/DX/BL */
@@ -909,7 +909,7 @@ void set_list_text_functions(uint32_t first, uint32_t second); /* 0x27538 EAX/ED
 uint8_t filtered_object_has_link(int16_t index); /* 0x28a70 AX -> AL */
 uint8_t object_has_link(int16_t index); /* 0x28a8c AX -> AL */
 uint8_t point_range_contains_limits(int32_t low_x, int32_t low_y, int32_t high_x, int32_t high_y); /* 0x2a4a0 EAX/EDX/EBX/ECX */
-void clear_dwords_19bb38(void); /* 0x2a794 */
+void clear_flak_bursts(void); /* 0x2a794 */
 uint32_t select_view_key_f1(void); /* 0x32b3c */
 uint32_t select_view_key_f2(void); /* 0x32b48 */
 uint32_t select_view_key_f3(void); /* 0x32b54 */
@@ -919,7 +919,7 @@ uint32_t select_view_key_f9(void); /* 0x32b9c */
 uint32_t select_view_key_f10(void); /* 0x32ba8 */
 void host_refuse_new_players(void); /* 0x33750 */
 void install_callback_53ecc(void); /* 0x3918c */
-uint8_t grid_row_state_allowed(int16_t cell); /* 0x3bd28 AX -> AL */
+uint8_t flight_not_parked(int16_t index); /* 0x3bd28 AX -> AL */
 uint32_t free_scenery_names(void); /* 0x3c434 */
 void copy_table_entry_to_record(int16_t index); /* 0x3c768 AX */
 uint32_t activate_object_3cc94(ef_addr32 name); /* 0x3cd24 */
@@ -1574,7 +1574,7 @@ uint8_t has_free_entry_117d4(void);
 void sync_flag_12ec8(void);
 uint32_t unit_in_state_169b4(int32_t index);
 uint32_t record_kind_matches_16ab4(uint32_t index);
-uint32_t cell_blocked_17480(uint32_t index, int32_t x);
+uint32_t can_strike_flight(uint32_t index, int32_t x);
 void adjust_level_1cd90(void);
 void select_tables_1d3c4(uint16_t code);
 uint32_t guest_fn_a60(void); /* 0xa60 */
@@ -2141,7 +2141,7 @@ void forget_record_1e130(int16_t index);
 void free_list_node_28a34(void);
 void set_flag_ranges_2af20(void);
 void clear_unit_table(void);
-uint32_t unit_has_id_2db64(int16_t id, uint32_t slot);
+uint32_t network_player_in_flight(int16_t id, uint32_t slot);
 void reset_transfer_block(void);
 void start_screen_357a4(void);
 void mark_slot_35cc8(void);
@@ -2231,8 +2231,8 @@ uint32_t queue_pop_1f8c4(void);
 int32_t translate_and_call_237c8(ef_addr32 vector);
 void clear_part_flags_266f8(ef_addr32 object);
 uint32_t max_magnitude_2888c(uint32_t a, uint32_t b, uint32_t c);
-uint8_t try_assign_2b508(int16_t unit_id);
-uint32_t find_linked_unit_2bb64(int16_t unit_id);
+uint8_t send_flight_to_tanker(int16_t unit_id);
+uint32_t find_wild_weasel_flight(int16_t unit_id);
 void show_socket_error(void);
 void set_buttons_35fbc(void);
 void set_buttons_36004(void);
@@ -2382,15 +2382,15 @@ void build_circle_1fe4c(void);
 
 /* Confirmation dialog, command broadcast and owner checks. */
 void confirm_dialog_277d8(int16_t slot);
-void command_linked_units_2b3b0(int16_t owner, uint8_t kind);
-void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind);
-uint8_t owner_check_fails_2c6dc(int16_t owner);
+void command_flight_units(int16_t owner, uint8_t kind);
+void command_leader_and_wingmen(int16_t unit_id, uint8_t kind);
+uint8_t flight_not_engaged(int16_t owner);
 void guest_fn_dd370(uint32_t a, uint32_t b, uint32_t c, ef_addr32 d); /* 0xdd370 EAX/EDX/EBX/ECX */
 void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind); /* 0x474b8, contact_report.c */
 
 /* Marker, lookup and table helpers. */
 void draw_markers_2f740(void);
-uint32_t find_record_at_cell_37b44(int16_t x, int16_t y);
+uint32_t find_site_at_map_cell(int16_t x, int16_t y);
 void set_up_dial(uint16_t a, uint16_t b, uint16_t scale, uint8_t d, uint8_t stack_e, uint8_t stack_f, uint8_t stack_g);
 void build_circle_39960(void);
 void draw_percent_ring_39a0c(ef_addr32 point, int16_t percent); /* 0x39a0c EAX/DX */
@@ -2415,7 +2415,7 @@ void place_map_entry_90ac4(int16_t id, int32_t x, int32_t z, int32_t y);
 
 /* Table lookups and vector helpers. */
 ef_addr32 find_named_entry_81354(ef_addr32 key);
-uint8_t find_row_slot_821f8(uint16_t value, int16_t row);
+uint8_t flight_number_in_mission_group(uint16_t value, int16_t row);
 void store_scaled_vector_831a4(ef_addr32 out, int32_t x, int32_t y, int32_t z);
 uint32_t page_row_85c90(int16_t index);
 void flag_first_hit_887d0(void);
@@ -2469,7 +2469,7 @@ void nop_9d770(void);
 void nop_54008(void);
 void nop_9d774(uint32_t stack_a, uint32_t stack_b);
 void repeat_ticker(void);
-uint32_t call_2dba4_17474(int16_t index);
+uint32_t is_player_flight_eax(int16_t index);
 void set_global_39310(int16_t value);
 uint8_t script_conditions_are_automatic(void);
 uint8_t get_byte_3efa0(void);
@@ -2804,7 +2804,7 @@ void append_id_a479c(uint16_t id);
 void push_front_id_a4820(uint16_t id);
 
 /* Target checks, queue shifts, packet and list helpers. */
-uint8_t has_enemy_link_2c17c(int16_t owner);
+uint8_t flight_attacks_its_target(int16_t owner);
 void shift_queue_4e6bc(void);
 void send_owner_summary_56a4c(void);
 void draw_hud_messages(void);
@@ -3142,7 +3142,7 @@ void store_range_fddf0(ef_addr32 center, uint32_t radius);
 
 /* Segment cursor, grid cell value and table-driven dispatch helpers. */
 void seek_segment_49d2c(ef_addr32 list);
-uint16_t grid_cell_word_49f28(int16_t a, int16_t b, int16_t c);
+uint16_t mission_group_unit(int16_t a, int16_t b, int16_t c);
 void locate_segment_4b0d0(ef_addr32 list);
 uint8_t dispatch_command_50f54(uint8_t mask);
 void skip_to_word_50fcc(ef_addr32 name);
@@ -3164,7 +3164,7 @@ void guest_fn_e1e6c_3(uint32_t a, uint32_t b, uint32_t c); /* 0xe1e6c EAX/EDX/EB
 void wait_target_count_7eccc(void);
 void load_effect_samples(void);
 void load_speech_samples(void);
-void alloc_grid_table_82060(int16_t rows);
+void allocate_mission_groups(int16_t rows);
 void rewrite_settings_830b8(void);
 uint8_t project_point_83424(int16_t x, int16_t y, uint32_t scale, ef_addr32 out_x, ef_addr32 out_y);
 uint8_t guest_fn_e94ec(ef_addr32 path, uint32_t flags); /* 0xe94ec EAX/EDX -> AL */
@@ -3411,7 +3411,7 @@ double report_waypoint_offset_1d844(ef_addr32 context);
 uint8_t waypoint_near_1d8e8(ef_addr32 context);
 void scaled_rotation_29adc(ef_addr32 record, ef_addr32 out1, ef_addr32 out2);
 void unpack_pair_2aa08(ef_addr32 out, ef_addr32 in);
-uint8_t record_close_and_active_2dc84(int16_t index);
+uint8_t flight_near_player(int16_t index);
 double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index);
 double guest_fn_a4470(double value); /* 0xa4470 ST0 -> ST0 */
 double guest_fn_9d72c_x(double value); /* 0x9d72c ST0 truncate, ST0 -> ST0 */
@@ -3422,7 +3422,7 @@ void select_nearest_route_point_78c0(uint32_t unit, uint32_t roster, uint32_t fe
 #endif
 
 /* Second x87 batch: proximity tests, angle conversions and sine tables. */
-uint8_t record_near_unit_2dbf8(int16_t index, uint8_t unit);
+uint8_t flight_near_network_player(int16_t index, uint8_t unit);
 double report_point_offset_37c0c(ef_addr32 position, int16_t index);
 uint8_t point_near_unit_37c64(int16_t index, uint8_t unit);
 uint8_t point_near_player_37cdc(int16_t index);
@@ -3999,7 +3999,7 @@ void refresh_selection_frame_8bb50(void);
 void aim_scene_at_station_93060(void);
 void setup_scene_camera_95ae0(void);
 void guest_fn_cd20c_w(uint32_t a); /* 0xcd20c EAX */
-void run_grid_unit_passes_8dd48(void);
+void run_unit_passes(void);
 void update_unit_frame(int16_t index); /* 0x8d59c AX */
 void step_ai_flight_6b6c8(int16_t index); /* 0x6b6c8, ai_flight_step.c */
 void update_unit_pass(int16_t unit);
@@ -5234,7 +5234,7 @@ void decode_rle_image_11092c(ef_addr32 src, ef_addr32 dst, uint32_t stride, ef_a
 
 void raise_random_counters_74ed8(uint32_t key, uint32_t n);
 
-void draw_linked_pages_2c600(uint32_t page, uint32_t arg);
+void report_to_mission_group(uint32_t page, uint32_t arg);
 void guest_fn_47764_x(int32_t a, uint32_t b, int32_t c, uint32_t d, uint32_t s0); /* 0x47764 EAX/EDX/EBX/ECX + 1 stack, callee cleanup */
 
 void draw_indicator_22f28(uint32_t index);
@@ -5364,7 +5364,7 @@ void draw_summary_key_99c38(ef_addr32 screen); /* 0x99c38 EAX, summary_screen.c 
 
 /* Text search and cell tests. */
 uint32_t find_modem_reply(ef_addr32 text);
-uint32_t cell_changed_3a268(uint32_t index);
+uint32_t site_side_differs_from_map(uint32_t index);
 uint8_t guest_fn_85bc8_x(ef_addr32 point); /* 0x85bc8 EAX, result in AL */
 
 void place_rotated_vector_3170c(void);
@@ -5685,7 +5685,7 @@ void restore_strip_98ac0(uint32_t a);
 uint32_t format_signed_11d27b(uint32_t out, int32_t value, int32_t width, int32_t room);
 uint32_t add_progress_cd2e8(uint32_t delta);
 int32_t parse_number_103e5c(uint32_t str, int32_t base, uint32_t endp);
-uint8_t classify_cell_85bc8(ef_addr32 pos);
+uint8_t map_side_at(ef_addr32 pos);
 
 uint8_t init_cd_audio(void);
 void read_cd_track_table_ddce8(void); /* 0xddce8, cd_track_table.c */
@@ -6289,7 +6289,7 @@ void format_fixed_ed5ea(uint32_t buf, int32_t value, uint32_t fmt);
 
 double eval_binary_record_10e4dd(uint32_t flags, uint32_t a, uint32_t b);
 
-uint32_t find_nearest_object_2c454(uint32_t pos, uint32_t id, uint32_t side, uint32_t type);
+uint32_t find_nearest_flight(uint32_t pos, uint32_t side, uint32_t mission, uint32_t mode);
 
 uint8_t open_resource_file_e378c(uint32_t name);
 
@@ -6654,7 +6654,7 @@ uint32_t guest_fn_f118d_x(ef_addr32 tm); /* 0xf118d EAX -> EAX */
 
 
 
-void queue_grid_node_2a8ac(uint32_t s0, ef_addr32 s1);
+void add_flak_burst(uint32_t s0, ef_addr32 s1);
 
 void rebuild_page_c868(void);
 uint32_t gpwRedrawRoute(ef_addr32 widget); /* 0xcccc EAX */
@@ -6764,9 +6764,9 @@ uint8_t test_indexed_spatial_overlap(int16_t index, ef_addr32 point, double limi
 
 void tick_cycle_list_5414c(void);
 void tick_cycle_list_54274(void);
-void step_grid_cell_2e740(int32_t cell_index, double rate, uint32_t immediate); /* EAX + stack double and dword, ret 0xc */
+void step_flight(int32_t flight_index, double rate, uint32_t immediate); /* EAX + stack double and dword, ret 0xc */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux step_grid_cell_2e740 parm routine [eax]
+#pragma aux step_flight parm routine [eax]
 #endif
 void place_group_members_2e184(int16_t group); /* 0x2e184, group_spawn.c */
 void update_follower_37eac(int16_t index, double value, uint32_t immediate); /* 0x37eac AX + stack double and dword, ret 0xc */
@@ -6883,7 +6883,7 @@ void fill_scaled_rect_c99ac(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t 
 
 uint32_t pick_weapon_slot_293b0(uint32_t unit);
 
-uint32_t position_clear_2dee4(uint32_t id);
+uint32_t flight_far_from_players(uint32_t id);
 
 void next_target_65d24(void);
 ef_addr32 guest_fn_907f0_x(ef_addr32 cur); /* 0x907f0 EAX -> EAX: next node in the ring */
@@ -6924,7 +6924,7 @@ void guest_fn_6e8d8_x(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, double
 void pick_nearest_tanker_65c1c(void);
 uint8_t guest_fn_6acc_x(ef_addr32 unit); /* 0x6acc EAX -> AL */
 
-uint32_t any_nearby_flagged_2c358(void);
+uint32_t combat_near_player(void);
 uint8_t guest_fn_2c224_x(int32_t index); /* 0x2c224 EAX -> AL */
 
 uint32_t pick_response_bc0dc(uint32_t a, uint32_t b);
@@ -7269,7 +7269,7 @@ void gui_cursor_step_f3d54(ef_addr32 x_out, ef_addr32 y_out, ef_addr32 button_ou
 void opengamesell_34218(ef_addr32 widget); /* 0x34218 */
 uint8_t load_archive_entry_eba64(ef_addr32 name, ef_addr32 dest, ef_addr32 context); /* 0xeba64 */
 uint32_t guest_fn_eba64_x(ef_addr32 a, ef_addr32 b, ef_addr32 c); /* 0xeba64 EAX/EDX/EBX */
-void draw_map_row_41b98(int16_t row);
+void draw_map_site(int16_t row);
 void guest_fn_4110c(int32_t color, int32_t symbol, int32_t x, int32_t y, uint32_t flags); /* 0x4110c EAX/EDX/EBX/ECX + 1 stack, callee cleanup */
 void draw_map_unit_41998(int16_t unit);
 void guest_fn_c9cac(int32_t color, int32_t x, int32_t y, int32_t w, uint32_t h); /* 0xc9cac EAX/EDX/EBX/ECX + 1 stack, callee cleanup */
@@ -7370,10 +7370,10 @@ void age_effect_nodes_288c8(void);
 
 void propagate_target_record_242b8(uint32_t ax, uint32_t dx);
 
-void compact_slot_list_2b708(uint32_t ax);
-uint8_t row_needs_attention_2c224(uint32_t ax);
+void close_up_flight_units(uint32_t ax);
+uint8_t flight_near_combat(uint32_t ax);
 
-uint8_t row_has_active_unit_2bfcc(uint32_t ax);
+uint8_t flight_is_engaged(uint32_t ax);
 void update_threat_value(uint32_t ax, uint32_t dx);
 void update_indexed_object_relation(int16_t index); /* 0x243ac AX, object_target_share.c */
 
@@ -7433,9 +7433,9 @@ void fly_to_group_point_6f2bc(void);
 void fly_high_to_group_point_6f3e0(void);
 void guest_fn_6ebe0_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7, uint32_t s8, uint32_t s9); /* 0x6ebe0 ten stack dwords, callee cleanup (ret 0x28); s0 is the last pushed */
 
-void check_row_target_85604(uint32_t id, double scale);
+void check_waypoint_reached(uint32_t id, double scale);
 #ifdef __WATCOMC__
-#pragma aux check_row_target_85604 parm routine [eax]
+#pragma aux check_waypoint_reached parm routine [eax]
 #endif
 void finish_waypoint_857bc(int16_t index); /* 0x857bc AX */
 void load_level_text_d9e50(ef_addr32 name);
@@ -7450,7 +7450,7 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head);
 
 void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head);
 
-uint8_t row_wins_over_neighbour_2bcb8(uint32_t ax);
+uint8_t is_ahead_of_strike_flight(uint32_t ax);
 void guest_fn_8516c_x(int32_t id); /* 0x8516c EAX */
 void advance_waypoint_8516c(int16_t index); /* 0x8516c AX */
 #ifdef __WATCOMC__
@@ -7537,11 +7537,11 @@ void fire_object_effects_882b0(ef_addr32 obj, int32_t arg);
 
 void init_record_slot_9fea8(uint32_t a, int32_t b, uint32_t c);
 
-void report_nearest_object_39edc(uint32_t a, uint32_t b);
+void call_close_support(uint32_t a, uint32_t b);
 
 
 
-uint8_t row_within_reach_85420(int32_t unit);
+uint8_t flight_can_reach_base(int32_t unit);
 double guest_fn_2ccf0_x(int32_t unit, double a, double b); /* 0x2ccf0 AX, two stack doubles (ret 0x10) -> ST0 */
 
 void flash_random_lightning(void);
@@ -8121,8 +8121,8 @@ uint8_t serial_read_packet_107070(ef_addr32 rec, uint32_t timeout); /* 0x107070 
 void push_body_point_11a5c0(ef_addr32 obj);
 void push_body_point_11a5c0(ef_addr32 obj); /* 0x11a5c0 */
 
-double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b);
-double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b); /* 0x2ccf0 */
+double flight_fuel_flow(uint32_t sel, uint32_t idx, double a, double b);
+double flight_fuel_flow(uint32_t sel, uint32_t idx, double a, double b); /* 0x2ccf0 */
 
 uint32_t apply_defaults_105c94(ef_addr32 state, ef_addr32 params); /* 0x105c94 */
 
@@ -8229,7 +8229,7 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
  * static ret-immediate check (tools/abi_check.py). */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux reset_simulation parm caller [eax] [edx] [ebx] [ecx] /* 0x1d318 */
-#pragma aux draw_linked_pages_2c600 parm caller [eax] [edx] [ebx] [ecx] /* 0x2c600 */
+#pragma aux report_to_mission_group parm caller [eax] [edx] [ebx] [ecx] /* 0x2c600 */
 #pragma aux draw_hotspots_453f4 parm caller [eax] [edx] [ebx] [ecx] /* 0x453f4 */
 #pragma aux convert_scene_scalar parm caller [eax] [edx] [ebx] [ecx] /* 0x88d84 */
 #pragma aux sample_ended parm caller [] modify [eax ebx ecx edx] /* 0xd710c */
@@ -8348,8 +8348,8 @@ void guest_tactcom_sequence_string_guard_3001d(ef_addr32 stream,
 #pragma aux read_four_words_105a4 parm routine [eax] [edx] [ebx] [ecx] value [eax] modify [eax edx]
 #pragma aux record_hit parm routine [eax] [edx] [ebx] [ecx] modify [eax]
 #pragma aux enter_mode_1a358 parm routine [] modify [eax edx esi ebp]
-#pragma aux queue_grid_node_2a8ac parm routine [] modify [eax ebx ecx edx]
-#pragma aux record_term_2ccf0 parm routine [eax] [edx] value [8087] modify [eax edx]
+#pragma aux add_flak_burst parm routine [] modify [eax ebx ecx edx]
+#pragma aux flight_fuel_flow parm routine [eax] [edx] value [8087] modify [eax edx]
 #pragma aux plot_double_pixel_fedfc parm routine [] modify exact []
 #pragma aux plot_pixel_fee30 parm routine [] modify exact []
 #pragma aux latch_view_vertex_c461c parm routine [] modify exact []
@@ -9172,7 +9172,7 @@ void key_accept_message_1859c(void);
 void key_toggle_map_labels_185ac(void);
 void key_cycle_marker_185bc(void);
 void key_release_ground_stores_185e8(void);
-void key_release_cell_stores_1872c(void);
+void key_release_flight_stores(void);
 void send_aid_clock_packet_57110(void);
 void key_toggle_slow_clock_1897c(void);
 void key_screenshot_189ec(void);

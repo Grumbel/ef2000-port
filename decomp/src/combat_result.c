@@ -127,7 +127,7 @@ static void credit_goals(ef_addr32 target)
 		flight = EF_FLIGHT_GROUP(EF_S16(target + OBJECT_FLIGHT));
 		if (mission != (uint16_t)flight->mission_group)
 			continue;
-		if (EF_U16(g_group_routes + (uint32_t)((int16_t)mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
+		if (EF_U16(g_mission_groups + (uint32_t)((int16_t)mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
 		    EF_U16(target + OBJECT_FLIGHT))
 			continue;
 		share = 100 / (int32_t)flight->start_count;
@@ -173,7 +173,7 @@ void record_combat_result_10750(int16_t unit, int16_t outcome, int16_t damage)
 		uint8_t state = EF_U8(target + OBJECT_STATE);
 
 		if ((state & STATE_DEAD) != 0u ||
-		    ((state & STATE_DAMAGED) != 0u && object_uses_secondary_grid(unit) == 0u))
+		    ((state & STATE_DAMAGED) != 0u && unit_is_a_players(unit) == 0u))
 			outcome = OUTCOME_NONE;
 	}
 
@@ -372,7 +372,7 @@ static void credit_node_goals(ef_addr32 node)
 		mission = EF_S16(goal + GOAL_MISSION);
 		if ((uint16_t)mission != EF_U16(group + GROUP_MISSION))
 			continue;
-		if (EF_U16(g_group_routes + (uint32_t)(mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
+		if (EF_U16(g_mission_groups + (uint32_t)(mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
 		    EF_U16(node + NODE_GROUP))
 			continue;
 		share = 100 / (int32_t)EF_S16(group + GROUP_SIZE) + 1;

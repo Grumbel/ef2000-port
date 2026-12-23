@@ -58,7 +58,7 @@ static void burst_near_player(void)
         push[2] = (double)lift;
         apply_impulse_74d98(unit, ef_guest_address(push), ef_guest_address(size));
     }
-    queue_grid_node_2a8ac(0, ef_guest_address(pos));
+    add_flak_burst(0, ef_guest_address(pos));
 }
 
 /* 0x2a4c8, 600 bytes. While the player flies between heights 1150 and
@@ -109,12 +109,12 @@ uint8_t point_range_contains_limits(int32_t low_x, int32_t low_y, int32_t high_x
     return 1;
 }
 
-/* 0x2a794, 23 bytes. Clear three dwords at 0x19bb38..40. */
-void clear_dwords_19bb38(void)
+/* 0x2a794, 23 bytes. Empty both lists of flak bursts. */
+void clear_flak_bursts(void)
 {
-    g_grid_node_free = 0;
-    g_grid_node_head = 0;
-    g_grid_node_tail = 0;
+    g_flak_burst_free = 0;
+    g_flak_burst_head = 0;
+    g_flak_burst_tail = 0;
 }
 
 /* 0x2a720, 113 bytes. Empty the flak burst list and link its twenty 22-byte
@@ -124,15 +124,15 @@ void init_flak_bursts(void)
     int16_t i;
     g_burst_origin_x = 0;
     g_burst_origin_y = 0;
-    g_grid_node_free = 0;
-    g_grid_node_head = 0;
-    g_grid_node_tail = 0;
+    g_flak_burst_free = 0;
+    g_flak_burst_head = 0;
+    g_flak_burst_tail = 0;
     for (i = 0; i < 0x14; ++i) {
         uint32_t entry = (uint32_t)(int32_t)i * 0x16u + 0x0019b980u;
         if (g_environment_view_flags & 1u)
             EF_U16(entry + 8u) = (uint16_t)load_page(0x001824d4u);
-        EF_U32(entry + 0x12u) = g_grid_node_free;
-        g_grid_node_free = entry;
+        EF_U32(entry + 0x12u) = g_flak_burst_free;
+        g_flak_burst_free = entry;
     }
 }
 
@@ -144,7 +144,7 @@ void load_flak_burst_page(ef_addr32 text, uint32_t slot)
     for (i = 0; i < 0x14; ++i) {
         uint32_t entry = (uint32_t)(int32_t)i * 0x16u + 0x0019b980u;
         EF_U16(entry + slot * 2u + 8u) = (uint16_t)load_page(text);
-        EF_U32(entry + 0x12u) = g_grid_node_free;
-        g_grid_node_free = entry;
+        EF_U32(entry + 0x12u) = g_flak_burst_free;
+        g_flak_burst_free = entry;
     }
 }

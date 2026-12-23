@@ -46,7 +46,7 @@ void scan_engagements_16034(uint32_t index, uint32_t skip)
     row = me->allegiance * (int16_t)g_side_relation_count;
     position = me->position;
     j = 0;
-    for (counter = 0; counter < (int16_t)(uint16_t)g_unit_count;
+    for (counter = 0; counter < (int16_t)(uint16_t)g_flight_count;
          counter += 1 + (counter == (int32_t)index) + (counter == 0xff), j++) {
         them = EF_FLIGHT_GROUP(j);
         their_group = them->allegiance;

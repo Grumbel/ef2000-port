@@ -265,11 +265,11 @@ uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
         return 0;
     if ((EF_U8(target + 0x24u) & 4u) != 0 || (EF_U8(target + 0x24u) & 8u) != 0 || EF_U8(target + 0x18du) != 0)
         return 0;
-    if ((EF_U8(target + 0x24u) & 2u) != 0 && ((uint32_t)object_uses_secondary_grid((int32_t)second) & 0xffu) == 0)
+    if ((EF_U8(target + 0x24u) & 2u) != 0 && ((uint32_t)unit_is_a_players((int32_t)second) & 0xffu) == 0)
         return 0;
     attacker_team = (uint8_t)EF_FLIGHT_GROUP(EF_S16(attacker + 0x28u))->side;
     target_team = (uint8_t)EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->side;
-    if (grid_event_matches(target_team, attacker_team) == 0)
+    if (sides_are_enemies(target_team, attacker_team) == 0)
         return 0;
     return EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->active == 1;
 }

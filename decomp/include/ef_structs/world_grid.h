@@ -53,16 +53,16 @@ enum {
 };
 
 /* A flight: up to four aircraft that fly a list of waypoints together. The
- * table is at g_group_table. */
+ * table is at g_flights. */
 typedef struct EF_PACKED ef_flight_group {
     uint8_t owner;                    /* +0x00, player whose machine runs a network flight */
     uint8_t name[20];                 /* +0x01, callsign and number */
     int16_t side;                     /* +0x15, 0, 1 or 2 */
     int16_t allegiance;               /* +0x17, the mission file's allegiance */
-    uint8_t aircraft;                 /* +0x19, type, as in g_grid_type_records */
+    uint8_t aircraft;                 /* +0x19, type, as in g_fuel_capacities */
     uint8_t mode;                     /* +0x1a, EF_MODE_... */
     uint8_t mission;                  /* +0x1b, EF_FLIGHT_MISSION_... */
-    int16_t mission_group;            /* +0x1c, index in g_group_routes */
+    int16_t mission_group;            /* +0x1c, index in g_mission_groups */
     int16_t mission_flight;           /* +0x1e, number within the mission group */
     uint8_t active;                   /* +0x20, its units are simulated one by one, else it moves as a whole */
     uint8_t detected;                  /* +0x21, by the player's side; shown on the tactical display */
@@ -150,7 +150,7 @@ EF_STATIC_ASSERT(ef_flight_attack_heading_off, offsetof(ef_flight_group, attack_
 
 /* The flight with this (signed) index. */
 #define EF_FLIGHT_GROUP(index) ((ef_flight_group *)ef_guest_memory_ptr( \
-    g_group_table + (uint32_t)((int32_t)(index) * (int32_t)sizeof(ef_flight_group))))
+    g_flights + (uint32_t)((int32_t)(index) * (int32_t)sizeof(ef_flight_group))))
 
 /* Whether member N of FLIGHT is UNIT, an int16_t. The original compares the
  * zero-extended id with the sign-extended unit, so a negative unit never
@@ -173,82 +173,81 @@ EF_STATIC_ASSERT(waypoint_time_off, offsetof(ef_waypoint, time) == 0x10);
 EF_STATIC_ASSERT(waypoint_kind_off, offsetof(ef_waypoint, kind) == 0x18);
 EF_STATIC_ASSERT(waypoint_size, sizeof(ef_waypoint) == 25);
 
-/* 0x1fcb40 points at 17-byte neighbor lists. The zeroth byte is not
- * consulted by the 0x2bbd0 query. Each index is a signed word. */
-typedef struct EF_PACKED ef_grid_adjacency {
-    uint8_t unknown_00;
-    int16_t neighbors[8];
-} ef_grid_adjacency;
-EF_STATIC_ASSERT(ef_grid_adjacency_size, sizeof(ef_grid_adjacency) == 0x11);
-EF_STATIC_ASSERT(ef_grid_adjacency_neighbors_off, offsetof(ef_grid_adjacency, neighbors) == 1);
+/* A mission group: up to eight flights that carry out a mission together.
+ * The table is at g_mission_groups. */
+typedef struct EF_PACKED ef_mission_group {
+    uint8_t ground_based;
+    int16_t flights[8];              /* 0xff for none */
+} ef_mission_group;
+EF_STATIC_ASSERT(ef_mission_group_size, sizeof(ef_mission_group) == 0x11);
+EF_STATIC_ASSERT(ef_mission_group_flights_off, offsetof(ef_mission_group, flights) == 1);
 
-/* 0x12bc94: 0x91-byte category descriptions. The grid predicates use
- * the first byte; the engagement gate at 0x29f54 dispatches on byte +3. */
-typedef struct EF_PACKED ef_grid_category_type {
-    uint8_t allowed_kind;
+/* A weapon type, 0x91 bytes each at 0x12bc94. */
+typedef struct EF_PACKED ef_weapon_type {
+    uint8_t target_class;            /* 1 air, 2 ground, 4 nothing */
     uint8_t unknown_01[2];
-    uint8_t engagement_kind;         /* +3, 1=attack, 2=damage */
+    uint8_t guidance;                /* +3, 4 = none */
     uint8_t unknown_04[0x0b];
-    int32_t selection_range;        /* +0x0f */
+    int32_t range;                   /* +0x0f, in map units of 8 feet */
     uint8_t unknown_13[0x7e];
-} ef_grid_category_type;
-EF_STATIC_ASSERT(ef_grid_category_engagement_off, offsetof(ef_grid_category_type, engagement_kind) == 3);
-EF_STATIC_ASSERT(ef_grid_category_range_off, offsetof(ef_grid_category_type, selection_range) == 0x0f);
-EF_STATIC_ASSERT(ef_grid_category_type_size, sizeof(ef_grid_category_type) == 0x91);
+} ef_weapon_type;
+EF_STATIC_ASSERT(ef_weapon_type_guidance_off, offsetof(ef_weapon_type, guidance) == 3);
+EF_STATIC_ASSERT(ef_weapon_type_range_off, offsetof(ef_weapon_type, range) == 0x0f);
+EF_STATIC_ASSERT(ef_weapon_type_size, sizeof(ef_weapon_type) == 0x91);
 
-/* 0x1a5c2e: fixed external probes, 27 bytes each; the point at +5 has
- * two doubles used by the 0x2dbf8 dependency. */
-typedef struct EF_PACKED ef_grid_external_probe {
-    uint32_t object_index_packed;
-    uint8_t unknown_04;
-    double position[2];
+/* A player of a network game, 27 bytes each at 0x1a5c2e. */
+typedef struct EF_PACKED ef_network_player {
+    uint32_t unit_packed;            /* unit id in the high word */
+    uint8_t ready;                   /* +0x04 */
+    double position[2];              /* +0x05 */
     uint8_t unknown_15[6];
-} ef_grid_external_probe;
-EF_STATIC_ASSERT(ef_grid_external_probe_size, sizeof(ef_grid_external_probe) == 0x1b);
-EF_STATIC_ASSERT(ef_grid_external_probe_position_off, offsetof(ef_grid_external_probe, position) == 5);
+} ef_network_player;
+EF_STATIC_ASSERT(ef_network_player_size, sizeof(ef_network_player) == 0x1b);
+EF_STATIC_ASSERT(ef_network_player_position_off, offsetof(ef_network_player, position) == 5);
 
-/* Node pool near 0x19bb38: original allocation nodes have a next pointer
- * at +0x12. Only this field is recovered. */
-typedef struct EF_PACKED ef_grid_pool_node {
-    uint8_t unknown_00[0x12];
-    ef_addr32 next;
-} ef_grid_pool_node;
-EF_STATIC_ASSERT(ef_grid_pool_next_off, offsetof(ef_grid_pool_node, next) == 0x12);
+/* A flak burst, 22 bytes; twenty of them at 0x19b980. */
+typedef struct EF_PACKED ef_flak_burst {
+    int16_t position[3];
+    int16_t page;                    /* +0x06, page shown now */
+    int16_t pages[5];                /* +0x08, pages to choose from */
+    ef_addr32 next;                  /* +0x12 */
+} ef_flak_burst;
+EF_STATIC_ASSERT(ef_flak_burst_next_off, offsetof(ef_flak_burst, next) == 0x12);
+EF_STATIC_ASSERT(ef_flak_burst_size, sizeof(ef_flak_burst) == 0x16);
 
-/* Non-grid pointer at 0x1a14f8: 69-byte external-position records. */
-typedef struct EF_PACKED ef_external_grid_node {
+/* A ground site, 69 bytes each at g_ground_sites. */
+typedef struct EF_PACKED ef_ground_site {
     uint8_t unknown_00;
-    uint8_t back_reference;          /* +0x01, byte-truncated cell index */
+    uint8_t intercepted_by;          /* +0x01, low byte of the flight number */
     uint8_t unknown_02[5];
-    int32_t component_a;             /* +0x07 */
-    int32_t component_b;             /* +0x0b */
-    int32_t component_c;             /* +0x0f */
+    int32_t position_y;              /* +0x07, in map units of 8 feet */
+    int32_t position_height;         /* +0x0b */
+    int32_t position_x;              /* +0x0f */
     uint8_t unknown_13[0x0a];
-    uint8_t event_mode;              /* +0x1d */
+    uint8_t side;                    /* +0x1d */
     uint8_t unknown_1e[0x26];
-    uint8_t marker;                  /* +0x44 */
-} ef_external_grid_node;
-EF_STATIC_ASSERT(ef_external_grid_event_off, offsetof(ef_external_grid_node, event_mode) == 0x1d);
-EF_STATIC_ASSERT(ef_external_grid_node_size, sizeof(ef_external_grid_node) == 0x45);
-EF_STATIC_ASSERT(ef_external_backref_off, offsetof(ef_external_grid_node, back_reference) == 0x01);
-EF_STATIC_ASSERT(ef_external_a_off, offsetof(ef_external_grid_node, component_a) == 0x07);
-EF_STATIC_ASSERT(ef_external_b_off, offsetof(ef_external_grid_node, component_b) == 0x0b);
-EF_STATIC_ASSERT(ef_external_c_off, offsetof(ef_external_grid_node, component_c) == 0x0f);
-EF_STATIC_ASSERT(ef_external_marker_off, offsetof(ef_external_grid_node, marker) == 0x44);
+    uint8_t owner;                   /* +0x44, player whose machine runs it */
+} ef_ground_site;
+EF_STATIC_ASSERT(ef_ground_site_size, sizeof(ef_ground_site) == 0x45);
+EF_STATIC_ASSERT(ef_ground_site_intercepted_by_off, offsetof(ef_ground_site, intercepted_by) == 0x01);
+EF_STATIC_ASSERT(ef_ground_site_y_off, offsetof(ef_ground_site, position_y) == 0x07);
+EF_STATIC_ASSERT(ef_ground_site_height_off, offsetof(ef_ground_site, position_height) == 0x0b);
+EF_STATIC_ASSERT(ef_ground_site_x_off, offsetof(ef_ground_site, position_x) == 0x0f);
+EF_STATIC_ASSERT(ef_ground_site_side_off, offsetof(ef_ground_site, side) == 0x1d);
+EF_STATIC_ASSERT(ef_ground_site_owner_off, offsetof(ef_ground_site, owner) == 0x44);
 
-/* 0x1285d5: per-kind 0xe5-byte record, overlapping the known type flags
- * at +0x61. The doubles are an initial limit plus two adjustments. */
-typedef struct EF_PACKED ef_grid_type_record {
-    double limit_a;
-    double limit_b;
-    double limit_multiplier;
-    double limit_extra;             /* +0x18, fourth limit term */
+/* The fuel an aircraft type carries, part of its 0xe5-byte type record
+ * from +0x71 on (0x1285d5). */
+typedef struct EF_PACKED ef_fuel_capacity {
+    double internal_fuel;
+    double centreline_tank;
+    double wing_tank;
+    double other_wing_tank;          /* +0x18 */
     uint8_t unknown_20[0xc5];
-} ef_grid_type_record;
-EF_STATIC_ASSERT(ef_grid_type_record_size, sizeof(ef_grid_type_record) == 0xe5);
-EF_STATIC_ASSERT(ef_grid_type_limit_a_off, offsetof(ef_grid_type_record, limit_a) == 0x00);
-EF_STATIC_ASSERT(ef_grid_type_limit_b_off, offsetof(ef_grid_type_record, limit_b) == 0x08);
-EF_STATIC_ASSERT(ef_grid_type_multiplier_off, offsetof(ef_grid_type_record, limit_multiplier) == 0x10);
-EF_STATIC_ASSERT(ef_grid_type_extra_off, offsetof(ef_grid_type_record, limit_extra) == 0x18);
+} ef_fuel_capacity;
+EF_STATIC_ASSERT(ef_fuel_capacity_size, sizeof(ef_fuel_capacity) == 0xe5);
+EF_STATIC_ASSERT(ef_fuel_capacity_centreline_off, offsetof(ef_fuel_capacity, centreline_tank) == 0x08);
+EF_STATIC_ASSERT(ef_fuel_capacity_wing_off, offsetof(ef_fuel_capacity, wing_tank) == 0x10);
+EF_STATIC_ASSERT(ef_fuel_capacity_other_wing_off, offsetof(ef_fuel_capacity, other_wing_tank) == 0x18);
 
 #endif

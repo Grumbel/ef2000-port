@@ -24,7 +24,7 @@
 #define UNIT_ALIVE 0x1c
 #define UNIT_POS 0x49 /* x, y, z doubles */
 
-#define TYPE_TABLE 0x12bc94u /* g_grid_category_types, 0x91 bytes per type */
+#define TYPE_TABLE 0x12bc94u /* g_weapon_type_records, 0x91 bytes per type */
 #define TYPE_RECORD_SIZE 0x91
 #define TYPE_CATEGORY 0
 #define TYPE_HIT_KIND 3

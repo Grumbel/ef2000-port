@@ -132,5 +132,5 @@ void set_flag_ranges_2af20(void)
 void clear_unit_table(void)
 {
     set_flag_ranges_2af20();
-    g_unit_count = 0;
+    g_flight_count = 0;
 }

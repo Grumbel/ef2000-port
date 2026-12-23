@@ -119,10 +119,10 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 	}
 
 	if (found == 0) {
-		for (i = 0; i < g_unit_count; i++) {
+		for (i = 0; i < g_flight_count; i++) {
 			flight = EF_FLIGHT_GROUP(i);
 			if (flight->active != 1u ||
-			    grid_event_matches((uint8_t)flight->side,
+			    sides_are_enemies((uint8_t)flight->side,
 			                       (uint8_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->side) == 0u)
 				continue;
 			for (k = 0; k < FLIGHT_SLOTS; k++) {

@@ -39,9 +39,9 @@ void update_unit_engagement(int16_t index)
     divisor = distance > 16 ? 38 * q + 1 : 6 * q + 1;
     if (g_combat_skill_level < 6) {
         int16_t grid = (int16_t)(unit->grid_packed >> 16);
-        ef_flight_group *cell = (ef_flight_group *)EF_FLIGHT_GROUP(grid);
+        ef_flight_group *flight = (ef_flight_group *)EF_FLIGHT_GROUP(grid);
         ef_flight_group *active = (ef_flight_group *)EF_FLIGHT_GROUP(g_active_group);
-        if ((int16_t)cell->side ==
+        if ((int16_t)flight->side ==
             (int16_t)active->side)
             divisor = (int16_t)divisor / (g_combat_skill_level < 3 ? 4 : 2);
         else
@@ -51,7 +51,7 @@ void update_unit_engagement(int16_t index)
         return;
     if ((uint16_t)half_word_9c960() % (int16_t)divisor != 0)
         return;
-    kind = g_grid_category_types[target->category].engagement_kind;
+    kind = g_weapon_type_records[target->category].guidance;
     if (kind == 1)
         unit_attack_tick_29b14(index);
     else if (kind == 2)

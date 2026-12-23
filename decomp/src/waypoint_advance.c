@@ -85,6 +85,6 @@ void advance_waypoint_8516c(int16_t index)
 /* 0x173a4, 30 bytes. As 0x85400 but with a full 32-bit row index. */
 void go_to_last_waypoint_wide(int32_t cell)
 {
-    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
-    row->waypoint = (uint8_t)(row->waypoint_count - 1u);
+    ef_flight_group *flight = EF_FLIGHT_GROUP(cell);
+    flight->waypoint = (uint8_t)(flight->waypoint_count - 1u);
 }

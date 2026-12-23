@@ -9,8 +9,11 @@
 #include "ef_guest_double.h"
 #include "ef_mem.h"
 
-/* 0x2b708, 379 bytes. Compact the seven-entry slot list of class row AX (signed 16-bit; rows of 0xca bytes at dword 0x19bb58): words at row+0x50 equal to 0xff are filled by moving up the next used entry, together with its three words at +0x18/+0x1a/+0x1c of the 6-byte records behind dword row+0xb5, then the old entry is set to 0xff. Afterwards every entry's unit (0x7489c) gets its byte +0x2a set to the entry index. The loop test reuses the last search index, as in the original. */
-void compact_slot_list_2b708(uint32_t ax)
+/* 0x2b708, 379 bytes. Close the gaps in the seven unit places of a flight:
+ * later units move up, together with their target points, and every unit
+ * gets its new place number (+0x2a). The loop test reuses the last search
+ * index, as in the original. */
+void close_up_flight_units(uint32_t ax)
 {
 	int32_t row = (int32_t)(int16_t)ax;
 	int32_t i = 0, j = 0, k;
@@ -46,11 +49,14 @@ void compact_slot_list_2b708(uint32_t ax)
 	}
 }
 
-/* 0x2bcb8, 448 bytes. Compare class row AX (signed 16-bit) with its neighbour row N (0x2bbd0; 0xff or a row with byte +0x1a zero: result 0). The rows' current entries (byte +0x8e) are compared: if the row's is higher and its byte +0x1b is 2 the grid activity is decremented (0x85358) and 1 is returned; if lower and byte +0x1b is 2 the refresh 0x8516c runs and 0 is returned. With equal entries the distances (0xb415c) of both rows to their table points (dwords +0 and +4 of the 25-byte entries times 2.4384) decide: for byte +0x1b = 2 the result is 1 when the neighbour's distance - 3000.0 exceeds the row's distance, for 0xb when neighbour distance - 9000.0 exceeds it; otherwise 0. */
-uint8_t row_wins_over_neighbour_2bcb8(uint32_t ax)
+/* 0x2bcb8, 448 bytes. Whether an escort or wild weasel flight is ahead of
+ * the strike flight of its group: at a later waypoint, or, on the way to the
+ * same one, 3000 m (escort) or 9000 m (wild weasel) nearer to it. An escort
+ * steps a waypoint back when ahead and on when behind. */
+uint8_t is_ahead_of_strike_flight(uint32_t flight)
 {
-	int32_t x = (int32_t)(int16_t)ax;
-	int32_t s = (int32_t)(int16_t)find_grid_neighbor_with_detail(x);
+	int32_t x = (int32_t)(int16_t)flight;
+	int32_t s = (int32_t)(int16_t)find_strike_flight(x);
 	uint32_t tab;
 	ef_flight_group *rx;
 	ef_flight_group *rs;
@@ -103,8 +109,11 @@ uint8_t row_wins_over_neighbour_2bcb8(uint32_t ax)
 	return 0u;
 }
 
-/* 0x2bfcc, 287 bytes. Scan the six unit entries (signed words at row+0x50) of class row AX (signed 16-bit; 0xff gives 0) and return 1 when any unit: moves faster than 0.045 (double +0x15a), or faster than 0.03 while the row's byte +0x1b is 2, or faster than 0.02 and grid_is_current_or_external(row) holds; has a non-zero dword +0x1c; or has a linked unit (word +0x146) while its double +0x150 exceeds 0.06 and the linked unit belongs to another side (class row word +0x15). */
-uint8_t row_has_active_unit_2bfcc(uint32_t ax)
+/* 0x2bfcc, 287 bytes. Whether a unit of the flight is fighting: its score at
+ * +0x15a is above 0.045 (0.03 for an escort, 0.02 for a player's flight), a
+ * missile is linked to it (+0x1c), or it targets an enemy with a score at
+ * +0x150 above 0.06. */
+uint8_t flight_is_engaged(uint32_t ax)
 {
 	int32_t row = (int32_t)(int16_t)ax;
 	uint8_t bl = 0u;
@@ -131,7 +140,7 @@ uint8_t row_has_active_unit_2bfcc(uint32_t ax)
 				bl = 1u;
 			} else {
 				c = 0.02;
-				if (v > c && grid_is_current_or_external((int16_t)row) != 0u)
+				if (v > c && is_player_flight((int16_t)row) != 0u)
 					bl = 1u;
 			}
 		}
@@ -149,8 +158,11 @@ uint8_t row_has_active_unit_2bfcc(uint32_t ax)
 	return bl;
 }
 
-/* 0x2c224, 308 bytes. Test whether class row AX (signed 16-bit) needs attention: true when the row's byte +0x1a is 2, 5 or 6; when the entry (byte +0x8e) of its table (dword +0x8a, 25-byte entries) has kind 5 and the distance (0xb415c) from the row position (+0x61) to the point formed by the entry's two dwords scaled by the double at 0x18255a is below 64890.0; when the row's linked row (high word of dword +0x20, if not 0xff and of a different side, word +0x15) is closer than 74160.0 (0x2bb3c); or when 0x2bfcc or grid_has_object_mode(row, 2) report true. */
-uint8_t row_needs_attention_2c224(uint32_t ax)
+/* 0x2c224, 308 bytes. Whether a flight is fighting or about to: in dogfight,
+ * strike or attack mode, less than 64890 m from its target waypoint, less
+ * than 74160 m from an enemy interceptor, engaged, or with a unit in
+ * dogfight mode. */
+uint8_t flight_near_combat(uint32_t ax)
 {
 	int32_t cx = (int32_t)(int16_t)ax;
 	ef_flight_group *r = EF_FLIGHT_GROUP(cx);
@@ -181,19 +193,21 @@ uint8_t row_needs_attention_2c224(uint32_t ax)
 	if ((int32_t)other != 0xff) {
 		r2 = EF_FLIGHT_GROUP(other);
 		if ((uint16_t)r->side != (uint16_t)r2->side) {
-			d = grid_cell_distance((int16_t)cx, (int16_t)other);
+			d = distance_between_flights((int16_t)cx, (int16_t)other);
 			scale = 74160.0;
 			if (d < scale)
 				bl = 1u;
 		}
 	}
-	if (row_has_active_unit_2bfcc(cx) != 0u || grid_has_object_mode((int16_t)cx, 2u) != 0u)
+	if (flight_is_engaged(cx) != 0u || flight_has_unit_in_mode((int16_t)cx, 2u) != 0u)
 		bl = 1u;
 	return bl;
 }
 
-/* 0x2c358, 251 bytes. Is any record near the current one flagged by 0x2c224? Only when byte 0x196fe8 is 1: take the current record P (high word of 0x19bb5c) and scan the records P - 4 .. P + 4 (clamped to 0 and the count at 0x19bb54) whose group word (+0x1c) equals P's, then P itself unless it is 0xff, and with byte 0x127da9 set the owner records (+0x26 high word) of the objects listed at 0x1a5c2e + 0x1b * i (count byte 0x12583a); each is passed to 0x2c224 and a true result makes the function return 1. */
-uint32_t any_nearby_flagged_2c358(void)
+/* 0x2c358, 251 bytes. Whether the player's flight, one of its mission group
+ * (with the flight aid on), or that of another network player is near
+ * combat. */
+uint32_t combat_near_player(void)
 {
     uint8_t found = 0u;
     int32_t p;
@@ -206,46 +220,47 @@ uint32_t any_nearby_flagged_2c358(void)
         p = g_active_group;
         group = (uint16_t)EF_FLIGHT_GROUP(p)->mission_group;
         start = p - 4 > 0 ? p - 4 : 0;
-        end = p + 4 < g_unit_capacity ? p + 4 : g_unit_capacity;
+        end = p + 4 < g_flight_capacity ? p + 4 : g_flight_capacity;
         for (i = start; (int16_t)i <= (int16_t)end && (int16_t)start <= (int16_t)end; i++) {
             if ((uint16_t)EF_FLIGHT_GROUP((int16_t)i)->mission_group == (uint16_t)group &&
-                (uint8_t)row_needs_attention_2c224((int32_t)(int16_t)i) != 0u)
+                (uint8_t)flight_near_combat((int32_t)(int16_t)i) != 0u)
                 found = 1u;
         }
     }
     p = g_active_group;
-    if (p != 0xff && (uint8_t)row_needs_attention_2c224(p) != 0u)
+    if (p != 0xff && (uint8_t)flight_near_combat(p) != 0u)
         found = 1u;
     if (g_network_game != 0u) {
         for (n = 0u; n < g_network_player_count; n++) {
             ef_addr32 u = lookup_filtered_indexed_object((int32_t)EF_U32((uint32_t)n * 0x1bu + 0x001a5c2eu) >> 16);
-            if (u != 0u && (uint8_t)row_needs_attention_2c224(EF_S16(u + 0x28u)) != 0u)
+            if (u != 0u && (uint8_t)flight_near_combat(EF_S16(u + 0x28u)) != 0u)
                 found = 1u;
         }
     }
     return found;
 }
 
-/* 0x2c454, 220 bytes. Search the 0xca-byte object records (count word 0x19bb5c, base dword 0x19bb58) for the match nearest POS (distance from the position at +0x61 via 0xb415c) whose word +0x15 equals ID, byte +0x1b equals SIDE, byte +0x1a equals TYPE (or TYPE is 0) and byte +0x3f is 0. Returns the record index, or 0xff. */
-uint32_t find_nearest_object_2c454(uint32_t pos, uint32_t id, uint32_t side, uint32_t type)
+/* 0x2c454, 220 bytes. The flight nearest to POS of side SIDE with mission
+ * MISSION and mode MODE (0 for any) that is not under attack, or 0xff. */
+uint32_t find_nearest_flight(uint32_t pos, uint32_t side, uint32_t mission, uint32_t mode)
 {
     double best = 0.0;
     uint32_t result = 0xffu;
     int16_t i;
-    for (i = 0; i < g_unit_count; i++) {
-        ef_flight_group *obj;
+    for (i = 0; i < g_flight_count; i++) {
+        ef_flight_group *flight;
         double d;
         if ((int32_t)i == 0xff)
             continue;
         d = distance_2d_b415c(ef_guest_address(EF_FLIGHT_GROUP(i)->position), pos);
         if (!(d < best) && (int32_t)(int16_t)result != 0xff)
             continue;
-        obj = EF_FLIGHT_GROUP(i);
-        if ((uint16_t)id != (uint16_t)obj->side)
+        flight = EF_FLIGHT_GROUP(i);
+        if ((uint16_t)side != (uint16_t)flight->side)
             continue;
-        if (obj->mission != (uint8_t)side)
+        if (flight->mission != (uint8_t)mission)
             continue;
-        if (obj->mode != (uint8_t)type && (uint8_t)type != 0u)
+        if (flight->mode != (uint8_t)mode && (uint8_t)mode != 0u)
             continue;
         if (EF_FLIGHT_GROUP(i)->under_attack != 0u)
             continue;
@@ -260,8 +275,10 @@ static void md_wr_f64(uint32_t addr, double v)
 	*(double *)ef_guest_memory_ptr((ef_addr32)addr) = v;
 }
 
-/* 0x2ccf0, 293 bytes. Record-table term: ax selects, edx indexes 0xe5-byte records. */
-double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b)
+/* 0x2ccf0, 293 bytes. Fuel a flight's aircraft burns per second, estimated
+ * from its height A and speed B for the player's flight, a constant for all
+ * others. */
+double flight_fuel_flow(uint32_t sel, uint32_t idx, double a, double b)
 {
 	double acc;
 	double r;
@@ -292,8 +309,10 @@ double record_term_2ccf0(uint32_t sel, uint32_t idx, double a, double b)
 	return acc * 1e-05;
 }
 
-/* 0x39edc, 289 bytes. Let class row A (EAX, rows of 0xca bytes at dword 0x19bb58) with object entry B (EDX, 69-byte entries at dword 0x1a14f8) look for the nearest object of side 6 and type 1: the entry position (dwords +7/+0xb/+0xf scaled by 2.4384) is passed to 0x2c454 with the row's id (+0x13 high word). When one is found (not 0xff) the countdown dword 0x126354 is reduced by word 0x127d92 and, once it goes negative, reset to 0x226 and a message with the bearing (0x37c0c -> 0x45fc4) and the scaled distance (0x37bc8, factor 0.00053937) between the two rows is sent through 0x46254. */
-void report_nearest_object_39edc(uint32_t a, uint32_t b)
+/* 0x39edc, 289 bytes. Every 0x226 ticks at most, let the nearest cruising
+ * close support flight of side A's flight tell where ground site B is: event
+ * 0x64 with bearing and distance. */
+void call_close_support(uint32_t a, uint32_t b)
 {
 	ef_addr32 entry;
 	ef_flight_group *row_b;
@@ -308,7 +327,7 @@ void report_nearest_object_39edc(uint32_t a, uint32_t b)
 	pos[1] = (double)(int32_t)EF_U32(entry + 7u) * k;
 	pos[2] = (double)(int32_t)EF_U32(entry + 0xbu) * k;
 	row_a = EF_FLIGHT_GROUP(ia);
-	found = (uint32_t)(int32_t)(int16_t)find_nearest_object_2c454((uint32_t)(uintptr_t)pos, (uint32_t)(row_a->side), 6u, 1u);
+	found = (uint32_t)(int32_t)(int16_t)find_nearest_flight((uint32_t)(uintptr_t)pos, (uint32_t)(row_a->side), 6u, 1u);
 	if (found == 0xffu)
 		return;
 	EF_U32(0x00126354u) = EF_U32(0x00126354u) - (uint32_t)g_simulation_tick_step;
@@ -332,7 +351,7 @@ void tick_cycle_list_5414c(void)
     int32_t n;
     int32_t j;
     uint8_t sum;
-    int16_t count = g_unit_count;
+    int16_t count = g_flight_count;
     c = 0.1;
     scale = (double)count * c;
     if (count == 0)
@@ -347,11 +366,11 @@ void tick_cycle_list_5414c(void)
         double cur;
         uint16_t pos = (uint16_t)(g_tracked_pair_cursor + 1u);
         g_tracked_pair_cursor = pos;
-        if ((int16_t)pos >= g_unit_count)
+        if ((int16_t)pos >= g_flight_count)
             g_tracked_pair_cursor = 0u;
         cur = (double)(int16_t)g_tracked_pair_cursor;
         memcpy(ef_guest_memory_ptr(0x001a3148u), &cur, sizeof cur);
-        step_grid_cell_2e740((int32_t)(int16_t)g_tracked_pair_cursor, scale, 0u);
+        step_flight((int32_t)(int16_t)g_tracked_pair_cursor, scale, 0u);
     }
 }
 

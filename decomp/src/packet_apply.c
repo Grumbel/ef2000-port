@@ -127,7 +127,7 @@ void release_slot_55784(ef_addr32 message)
         return;
     flight->units[member] = 0xff;
     EF_FLIGHT_GROUP(EF_S16(message + 1u))->count -= 1u;
-    compact_slot_list_2b708(EF_S16(message + 1u));
+    close_up_flight_units(EF_S16(message + 1u));
 }
 
 /* 0x55b80, 79 bytes. */

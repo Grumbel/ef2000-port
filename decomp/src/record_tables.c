@@ -42,9 +42,9 @@ void alloc_unit_table_2aef8(int16_t count)
     int32_t total = (int32_t)count + 1;
     uint32_t bytes = (uint32_t)total * 0xcau;
 
-    g_unit_capacity = (int32_t)total;
-    g_group_table = allocate_level_memory(bytes, 0);
-    guest_fn_b3fb0(g_group_table, 0, bytes);
+    g_flight_capacity = (int32_t)total;
+    g_flights = allocate_level_memory(bytes, 0);
+    guest_fn_b3fb0(g_flights, 0, bytes);
 }
 
 /* 0x3c410, 34 bytes. Allocate the 0x9202-byte work area. */

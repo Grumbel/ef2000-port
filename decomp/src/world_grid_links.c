@@ -5,74 +5,75 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_external_grid_node *external_node(int16_t index)
+static ef_ground_site *ground_site(int16_t index)
 {
-    return (ef_external_grid_node *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites)
-                                     + (int32_t)index * 0x45);
+    return (ef_ground_site *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites)
+                               + (int32_t)index * 0x45);
 }
 
-/* 0x0002afcc  size 0xab  drafted. Called from 0x2b0b4 and 0x2b1f4.
- * The original uses literal 0xff as the absent-link sentinel, not -1. */
-void detach_grid_link_on_mode_change(int16_t cell, uint8_t next_mode)
+/* 0x2afcc. Before flight INDEX changes to NEXT_MODE: a flight that stops
+ * intercepting another one lets go of it. A close support flight that leaves
+ * its attack forgets the target, unless it is the player's flight. No target
+ * is 0xff, not -1. */
+void end_intercept_on_mode_change(int16_t index, uint8_t next_mode)
 {
-    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
-    if (row->mode == EF_MODE_INTERCEPT) {
-        if (row->intercept_kind == EF_TARGET_FLIGHT) {
-            int16_t next_cell = row->intercept_target;
-            if (next_cell != 0xff) {
-                ef_flight_group *other = EF_FLIGHT_GROUP(next_cell);
-                if (other->intercepted_by == cell && next_mode != 3) {
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    if (flight->mode == EF_MODE_INTERCEPT) {
+        if (flight->intercept_kind == EF_TARGET_FLIGHT) {
+            int16_t target = flight->intercept_target;
+            if (target != 0xff) {
+                ef_flight_group *other = EF_FLIGHT_GROUP(target);
+                if (other->intercepted_by == index && next_mode != 3) {
                     other->intercepted_by = 0xff;
-                    row->intercept_target = 0xff;
-                    row->intercept_kind = EF_TARGET_NONE;
+                    flight->intercept_target = 0xff;
+                    flight->intercept_kind = EF_TARGET_NONE;
                 }
             }
         }
-    } else if (row->mode == EF_MODE_ATTACK_SITE) {
-        if ((row->mission == EF_FLIGHT_MISSION_CLOSE_SUPPORT || row->mission == EF_FLIGHT_MISSION_BATTLEFIELD) &&
-            cell != g_active_group) {
-            EF_FLIGHT_GROUP(cell)->target_kind = EF_TARGET_NONE;
+    } else if (flight->mode == EF_MODE_ATTACK_SITE) {
+        if ((flight->mission == EF_FLIGHT_MISSION_CLOSE_SUPPORT || flight->mission == EF_FLIGHT_MISSION_BATTLEFIELD) &&
+            index != g_active_group) {
+            EF_FLIGHT_GROUP(index)->target_kind = EF_TARGET_NONE;
         }
     }
 }
 
-/* 0x0002b5c0  size 0x74  drafted. Original callers 0x46454 and 0x47764.
- * The external record stores only the low byte of the source cell index. */
-void link_external_grid_cell(int16_t cell, int16_t node)
+/* 0x2b5c0. Let flight INDEX go for ground site SITE. The site keeps only the
+ * low byte of the flight number. */
+void intercept_site(int16_t index, int16_t site)
 {
-    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
-    row->intercept_kind = EF_TARGET_SITE;
-    row->intercept_target = node;
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    flight->intercept_kind = EF_TARGET_SITE;
+    flight->intercept_target = site;
     if (g_network_game == 0 ||
-        external_node(node)->marker == g_local_player) {
-        external_node(node)->back_reference = (uint8_t)cell;
+        ground_site(site)->owner == g_local_player) {
+        ground_site(site)->intercepted_by = (uint8_t)index;
     }
-    set_grid_link_state(cell, EF_MODE_INTERCEPT);
-    refresh_external_grid_position(cell);
+    order_flight_mode(index, EF_MODE_INTERCEPT);
+    copy_intercepted_site_position(index);
 }
 
-/* 0x0002b634  size 0x5b  drafted. Copies the linked row's position
- * into this row's inherited position. Caller checks: 0x72fd/0x2b5b5. */
-void copy_grid_link_position(int16_t cell)
+/* 0x2b634. Copy the position of the flight that flight INDEX intercepts into
+ * its record. */
+void copy_intercepted_flight_position(int16_t index)
 {
-    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
-    ef_flight_group *source = EF_FLIGHT_GROUP(row->intercept_target);
-    row->intercept_position[0] = source->position[0];
-    row->intercept_position[1] = source->position[1];
-    row->intercept_position[2] = source->position[2];
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    ef_flight_group *source = EF_FLIGHT_GROUP(flight->intercept_target);
+    flight->intercept_position[0] = source->position[0];
+    flight->intercept_position[1] = source->position[1];
+    flight->intercept_position[2] = source->position[2];
 }
 
-/* 0x0002b690  size 0x76  drafted. 0x2b5c0 and 0x46454 call it.
- * Three signed 32-bit external coordinates are stored at +0x0f/+0x07/+0x0b
- * respectively as scaled 64-bit doubles in the world-grid row. */
-void refresh_external_grid_position(int16_t cell)
+/* 0x2b690. Copy the position of the ground site that flight INDEX goes for
+ * into its record, in metres. */
+void copy_intercepted_site_position(int16_t index)
 {
-    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
-    ef_external_grid_node *source = external_node(row->intercept_target);
-    row->intercept_position[0] = (double)((long double)source->component_c *
-                                          (long double)g_external_grid_scale);
-    row->intercept_position[1] = (double)((long double)source->component_a *
-                                          (long double)g_external_grid_scale);
-    row->intercept_position[2] = (double)((long double)source->component_b *
-                                          (long double)g_external_grid_scale);
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    ef_ground_site *source = ground_site(flight->intercept_target);
+    flight->intercept_position[0] = (double)((long double)source->position_x *
+                                          (long double)g_site_position_scale);
+    flight->intercept_position[1] = (double)((long double)source->position_y *
+                                          (long double)g_site_position_scale);
+    flight->intercept_position[2] = (double)((long double)source->position_height *
+                                          (long double)g_site_position_scale);
 }

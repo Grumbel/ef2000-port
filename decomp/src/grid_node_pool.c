@@ -6,23 +6,21 @@
 #include "ef_guest_memory.h"
 #include "ef_mem.h"
 
-/* 0x0002a934  size 0x39  drafted. Callers 0x2a7f8 and 0x2a8ac.
- * The original requires a nonempty queue: there is deliberately no
- * null-head check. The oldest node moves to the free list, leaving the
- * original next pointer intact until the free-list head is installed. */
-void recycle_oldest_grid_node(void)
+/* 0x2a934. Move the oldest flak burst to the free list. The original does
+ * not check for an empty list. */
+void remove_oldest_flak_burst(void)
 {
-    ef_addr32 old = g_grid_node_head;
-    ef_grid_pool_node *node = (ef_grid_pool_node *)ef_guest_memory_ptr(old);
-    if (old == g_grid_node_tail) {
-        g_grid_node_head = 0;
-        g_grid_node_tail = 0;
+    ef_addr32 old = g_flak_burst_head;
+    ef_flak_burst *node = (ef_flak_burst *)ef_guest_memory_ptr(old);
+    if (old == g_flak_burst_tail) {
+        g_flak_burst_head = 0;
+        g_flak_burst_tail = 0;
     } else {
-        g_grid_node_head = node->next;
+        g_flak_burst_head = node->next;
     }
     {
-        ef_addr32 free_head = g_grid_node_free;
-        g_grid_node_free = old;
+        ef_addr32 free_head = g_flak_burst_free;
+        g_flak_burst_free = old;
         node->next = free_head;
     }
 }

@@ -10,11 +10,11 @@
 #include <string.h>
 
 static uint8_t guest[0x20000];
-ef_addr32 g_group_table = 0x8000;
-ef_grid_type_record g_grid_type_records[256];
+ef_addr32 g_flights = 0x8000;
+ef_fuel_capacity g_fuel_capacities[256];
 uint8_t g_object_kind_modes[256 * 0xe5];
 uint8_t g_reference_clock[8];
-double g_grid_distance_scale = 2.0;
+double g_flight_distance_scale = 2.0;
 static uint8_t feature_1e;
 static uint8_t feature_1d;
 static ef_addr32 indexed[32];
@@ -78,10 +78,10 @@ int main(void)
     indexed[5] = 0x1000;
     object->index_packed = 5 << 16;
     object->class_code = 3;
-    g_grid_type_records[3].limit_a = 10;
-    g_grid_type_records[3].limit_b = 3;
-    g_grid_type_records[3].limit_multiplier = 5;
-    g_grid_type_records[3].limit_extra = 7;
+    g_fuel_capacities[3].internal_fuel = 10;
+    g_fuel_capacities[3].centreline_tank = 3;
+    g_fuel_capacities[3].wing_tank = 5;
+    g_fuel_capacities[3].other_wing_tank = 7;
     assert(object_type_limit(0x1000) == 25);
     feature_1e = 0x14;
     assert(object_type_limit(0x1000) == 22);
@@ -103,10 +103,10 @@ int main(void)
     point[0] = 0;
     point[1] = 0;
     point[2] = -100;
-    assert(grid_distance_to_point(0x9000, 0) == 5);
-    assert(scaled_grid_distance_to_point(0x9000, 0) == 10);
-    g_grid_distance_scale = -2;
-    assert(scaled_grid_distance_to_point(0x9000, 0) == 10);
+    assert(bearing_to_flight(0x9000, 0) == 5);
+    assert(distance_to_flight_km(0x9000, 0) == 10);
+    g_flight_distance_scale = -2;
+    assert(distance_to_flight_km(0x9000, 0) == 10);
 
     set_clock(g_reference_clock, 12, 0, 2);
     set_clock(clock, 12, 0, 0);

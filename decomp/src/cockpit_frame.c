@@ -78,7 +78,7 @@ void update_cockpit_frame(void)
     ef_addr32 watched;
     int16_t active_grid;
 
-    g_watched_unit_matches_grid = 0;
+    g_player_leads_flight = 0;
     if (g_network_game != 0u)
         send_chat_line_56ccc();
     watched = lookup_filtered_indexed_object(g_watched_unit);
@@ -130,7 +130,7 @@ void update_cockpit_frame(void)
     active_grid = g_active_group;
     if (active_grid != 0xff && g_watched_unit != 0xff &&
         EF_FLIGHT_MEMBER_IS(EF_FLIGHT_GROUP(active_grid), 0, g_watched_unit))
-        g_watched_unit_matches_grid = 1;
+        g_player_leads_flight = 1;
 }
 
 static void configure_tactical_cursor_view(void)

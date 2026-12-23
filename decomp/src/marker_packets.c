@@ -71,15 +71,15 @@ void commit_marker_selection(ef_addr32 record)
     *(uint8_t *)ef_guest_memory_ptr(0x001a5d1cu) = 1;
 }
 
-/* 0x550b0, 39 bytes. If record byte +3 equals the grid marker, write the
- * marker into byte 0 of the grid row selected by signed word +1. */
-void apply_marker_to_grid_row(ef_addr32 record)
+/* 0x550b0, 39 bytes. Packet 0x17: when it names this machine's player, run
+ * the flight here from now on. */
+void take_over_granted_flight(ef_addr32 record)
 {
     const uint8_t *source = (const uint8_t *)ef_guest_memory_ptr(record);
     if (g_local_player == source[3]) {
         int32_t index = (int16_t)(source[1] | (uint16_t)(source[2] << 8));
-        ef_flight_group *row = EF_FLIGHT_GROUP(index);
-        *(uint8_t *)&row->owner = g_local_player;
+        ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+        *(uint8_t *)&flight->owner = g_local_player;
     }
 }
 
@@ -366,7 +366,7 @@ void finish_client_round(void)
         player = g_local_player;
         g_round_finish_pending = 1;
         EF_U8(0x001a5c32u + player * 27u) = 0;
-        count_external_grid_markers();
+        count_ready_network_players();
     }
     send_marker_packet_26();
 }

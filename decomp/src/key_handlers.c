@@ -400,7 +400,7 @@ static int8_t store_kind(ef_addr32 object, int slot)
 
 static uint8_t store_category(int8_t kind)
 {
-    return g_grid_category_types[kind].allowed_kind;
+    return g_weapon_type_records[kind].target_class;
 }
 
 /* A store slot that can be released: fitted, of CATEGORY, still loaded,
@@ -506,9 +506,9 @@ void key_release_ground_stores_185e8(void)
     limit_fuel_18920();
 }
 
-/* 0x1872c: release the wingman stores of every unit in the selected
- * unit's grid cell; the player's own stores fire normally. */
-void key_release_cell_stores_1872c(void)
+/* 0x1872c. Key: let every unit of the player's flight release its stores of
+ * the chosen kind; the player's own fire normally. */
+void key_release_flight_stores(void)
 {
     ef_addr32 owner = lookup_filtered_indexed_object(selected_object_index());
     int8_t selected_slot;
@@ -521,13 +521,13 @@ void key_release_cell_stores_1872c(void)
     selected_slot = (int8_t)EF_U8(owner + 0x1d7u);
     for (slot = 0; slot < STORE_SLOTS; ++slot) {
         for (member = 0; member < 7; ++member) {
-            ef_flight_group *cell = EF_FLIGHT_GROUP(EF_S16(g_player_object + 0x28u));
-            int16_t unit = cell->units[member];
+            ef_flight_group *flight = EF_FLIGHT_GROUP(EF_S16(g_player_object + 0x28u));
+            int16_t unit = flight->units[member];
             ef_addr32 object;
 
             if (unit == 0xff)
                 continue;
-            if (unit != g_watched_unit && object_uses_secondary_grid(unit) != 0u)
+            if (unit != g_watched_unit && unit_is_a_players(unit) != 0u)
                 continue;
             object = lookup_filtered_indexed_object(unit);
             if (object == 0u || !releasable_store(object, slot, CATEGORY_WINGMAN_STORE))

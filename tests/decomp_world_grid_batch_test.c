@@ -18,7 +18,7 @@ int16_t g_indexed_object_count;
 ef_addr32 g_indexed_object_table[10];
 uint32_t g_filtered_object_lookup_calls;
 int16_t g_excluded_object_index;
-ef_addr32 g_group_table;
+ef_addr32 g_flights;
 uint8_t g_network_game;
 uint8_t g_local_player;
 uint8_t g_network_player_count;
@@ -48,7 +48,7 @@ void *ef_guest_memory_ptr(ef_addr32 address)
     return 0;
 }
 
-void set_grid_link_state(int16_t cell, int16_t mode)
+void order_flight_mode(int16_t cell, int16_t mode)
 {
     ++link_set_calls;
     last_link_cell = cell;
@@ -57,14 +57,14 @@ void set_grid_link_state(int16_t cell, int16_t mode)
     assert(grid[cell].intercept_kind == 0);
 }
 
-void copy_grid_link_position(int16_t cell)
+void copy_intercepted_flight_position(int16_t cell)
 {
     ++link_position_calls;
     assert(link_set_calls == link_position_calls);
     assert(cell == last_link_cell);
 }
 
-uint8_t external_grid_link_matches(int16_t cell, uint8_t external_index)
+uint8_t network_player_in_flight_x(int16_t cell, uint8_t external_index)
 {
     assert(cell == 3);
     assert(external_index == external_calls);
@@ -72,20 +72,20 @@ uint8_t external_grid_link_matches(int16_t cell, uint8_t external_index)
     return (uint8_t)(external_calls == external_hit_at);
 }
 
-void reset_grid_cell_derived(int16_t cell)
+void update_flight_fuel_x(int16_t cell)
 {
     assert(cell == 1);
     assert(grid[1].active == 0);
     ++reset_calls;
-    if (move_grid_on_reset) g_group_table = GRID2_ADDR;
+    if (move_grid_on_reset) g_flights = GRID2_ADDR;
 }
 
-void update_grid_visual_state(int16_t cell)
+void send_flight_state_x(int16_t cell)
 {
     assert(cell == 1);
     ++visual_calls;
-    assert((g_group_table == GRID2_ADDR ? alternate_grid : grid)[1].last_fuel ==
-           (g_group_table == GRID2_ADDR ? alternate_grid : grid)[1].fuel);
+    assert((g_flights == GRID2_ADDR ? alternate_grid : grid)[1].last_fuel ==
+           (g_flights == GRID2_ADDR ? alternate_grid : grid)[1].fuel);
 }
 
 static void reset_fixture(void)
@@ -100,7 +100,7 @@ static void reset_fixture(void)
     g_indexed_object_table[2] = OBJ2_ADDR;
     g_excluded_object_index = -1;
     g_filtered_object_lookup_calls = 0;
-    g_group_table = GRID_ADDR;
+    g_flights = GRID_ADDR;
     g_network_game = 0;
     g_local_player = 0x61;
     g_network_player_count = 0;
@@ -127,10 +127,10 @@ static void test_active_link_scan(void)
     set_attachment(3, 2, -1);
     set_attachment(3, 3, 0xff);
     obj1[0x18d] = 1;
-    assert(grid_has_active_link(3) == 1);
+    assert(flight_has_unit_on_ground(3) == 1);
     assert(g_filtered_object_lookup_calls == 7); /* scans after match */
     obj1[0x18d] = 0;
-    assert(grid_has_active_link(3) == 0);
+    assert(flight_has_unit_on_ground(3) == 0);
     assert(g_filtered_object_lookup_calls == 14);
 }
 
@@ -144,13 +144,13 @@ static void test_mode_scan(void)
     obj1[0x16c] = 4;
     obj2[0x16c] = 4;
     obj2[0x24] = 0x08;
-    assert(grid_has_object_mode(3, 4) == 1);
+    assert(flight_has_unit_in_mode(3, 4) == 1);
     assert(g_filtered_object_lookup_calls == 3);
     obj1[0x24] = 0x08;
-    assert(grid_has_object_mode(3, 4) == 0);
+    assert(flight_has_unit_in_mode(3, 4) == 0);
     assert(g_filtered_object_lookup_calls == 6);
     ((uint8_t *)&grid[3])[0x4f] = 0;
-    assert(grid_has_object_mode(3, 4) == 0);
+    assert(flight_has_unit_in_mode(3, 4) == 0);
     assert(g_filtered_object_lookup_calls == 6);
 }
 
@@ -159,7 +159,7 @@ static void test_grid_link(void)
     reset_fixture();
     grid[1].intercept_kind = 9;
     grid[1].intercepted_by = 44;
-    link_grid_cell(1, 2);
+    intercept_flight(1, 2);
     assert(grid[1].intercept_kind == 0);
     assert(grid[1].intercept_target == 2);
     assert(grid[1].intercepted_by == 44);
@@ -170,13 +170,13 @@ static void test_grid_link(void)
     reset_fixture();
     g_network_game = 1;
     grid[2].unknown_00[0] = 0;
-    link_grid_cell(1, 2);
+    intercept_flight(1, 2);
     assert(grid[2].intercepted_by == 0);
 
     reset_fixture();
     g_network_game = 1;
     grid[2].unknown_00[0] = g_local_player;
-    link_grid_cell(1, 2);
+    intercept_flight(1, 2);
     assert(grid[2].intercepted_by == 1);
 }
 
@@ -184,20 +184,20 @@ static void test_current_or_external(void)
 {
     reset_fixture();
     g_active_group = 3;
-    assert(grid_is_current_or_external(0xff) == 0);
-    assert(grid_is_current_or_external(3) == 1);
-    assert(grid_is_current_or_external(4) == 0);
+    assert(is_player_flight(0xff) == 0);
+    assert(is_player_flight(3) == 1);
+    assert(is_player_flight(4) == 0);
     assert(external_calls == 0);
 
     reset_fixture();
     g_network_game = 1;
     g_network_player_count = 4;
     external_hit_at = 3;
-    assert(grid_is_current_or_external(3) == 1);
+    assert(is_player_flight(3) == 1);
     assert(external_calls == 3); /* short-circuits the external helper */
     external_calls = 0;
     external_hit_at = 0;
-    assert(grid_is_current_or_external(3) == 0);
+    assert(is_player_flight(3) == 0);
     assert(external_calls == 4);
 }
 
@@ -206,12 +206,12 @@ static void test_reset_grid_state(void)
     reset_fixture();
     grid[1].active = 5;
     grid[1].fuel = 1234.5;
-    reset_grid_cell_state(1);
+    deactivate_flight(1);
     assert(grid[1].active == 0);
     assert(grid[1].last_fuel == 0x12345678u);
     assert(grid[1].retained_b == 0xaabbccddu);
     assert(reset_calls == 1 && visual_calls == 0);
-    reset_grid_cell_state(0xff);
+    deactivate_flight(0xff);
     assert(reset_calls == 1);
 
     reset_fixture();
@@ -219,7 +219,7 @@ static void test_reset_grid_state(void)
     alternate_grid[1].fuel = 987.25;
     g_network_game = 1;
     move_grid_on_reset = 1;
-    reset_grid_cell_state(1);
+    deactivate_flight(1);
     assert(grid[1].active == 0);
     assert(grid[1].last_fuel == 0);
     assert(alternate_grid[1].last_fuel == 0x87654321u);
@@ -235,7 +235,7 @@ static void test_event_truth_table(void)
             uint8_t expect = (uint8_t)((code == 0 && mode == 1) ||
                                       (code == 1 && mode == 0) ||
                                       (code == 2 && mode != 2));
-            assert(grid_event_matches((uint8_t)code, (uint8_t)mode) == expect);
+            assert(sides_are_enemies((uint8_t)code, (uint8_t)mode) == expect);
         }
     }
 }

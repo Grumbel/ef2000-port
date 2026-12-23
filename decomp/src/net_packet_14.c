@@ -48,7 +48,7 @@ void net_packet_14_554b0(ef_addr32 data)
 	/* Claim the target record for this unit when it is in range. */
 	target = EF_S16(data + 0x20);
 	if (side == 0) {
-		if (target != 0xff && g_unit_count > EF_S16(data + 0x20))
+		if (target != 0xff && g_flight_count > EF_S16(data + 0x20))
 			EF_FLIGHT_GROUP(target)->intercepted_by = EF_U16(data + 1);
 	} else if (side == 1) {
 		if (target != 0xff && g_map_row_count > EF_S16(data + 0x20))

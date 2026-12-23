@@ -37,15 +37,15 @@ uint8_t object_kind_is_eligible(uint8_t kind)
 double object_type_limit(ef_addr32 object)
 {
     const ef_motion_object *obj = (const ef_motion_object *)ef_guest_memory_ptr(object);
-    const ef_grid_type_record *type = &g_grid_type_records[obj->class_code];
+    const ef_fuel_capacity *type = &g_fuel_capacities[obj->class_code];
     int16_t index = high_word(obj->index_packed);
-    long double limit = type->limit_a;
+    long double limit = type->internal_fuel;
     if (query_indexed_object_feature(index, 0x1e) != 0x14) {
-        limit += type->limit_b;
+        limit += type->centreline_tank;
     }
     if (query_indexed_object_feature(index, 0x1d) != 0x14) {
-        limit += type->limit_multiplier;
-        limit += type->limit_extra;
+        limit += type->wing_tank;
+        limit += type->other_wing_tank;
     }
     return (double)limit;
 }

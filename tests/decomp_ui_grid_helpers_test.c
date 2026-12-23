@@ -20,7 +20,7 @@ int16_t g_probe_trail_index;
 uint16_t g_probe_flight_time;
 ef_addr32 g_object_list_head;
 ef_addr32 g_object_list_end;
-ef_addr32 g_group_table;
+ef_addr32 g_flights;
 
 void *ef_guest_memory_ptr(ef_addr32 addr)
 {
@@ -75,8 +75,8 @@ static void test_tactical_lookup(void)
 static void test_grid_activity(void)
 {
     ef_flight_group *row;
-    g_group_table = 0x400;
-    row = (ef_flight_group *)ef_guest_memory_ptr(g_group_table + 2 * 0xca);
+    g_flights = 0x400;
+    row = (ef_flight_group *)ef_guest_memory_ptr(g_flights + 2 * 0xca);
     row->waypoint = 0;
     step_waypoint_back(2);
     assert(row->waypoint == 0);

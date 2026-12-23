@@ -60,9 +60,9 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
         if (group->intercept_kind == EF_TARGET_FLIGHT) {
             height = scale_to_byte_4600c(EF_FLIGHT_GROUP(index)->position[2]);
             range = store_integer(truncate_9d72c(
-                scaled_grid_distance_to_point(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *
+                distance_to_flight_km(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *
                 EF_F64(RANGE_SCALE_TRACK)));
-            bearing = grid_distance_to_point(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
+            bearing = bearing_to_flight(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
         } else {
             height = scale_to_byte_4600c(
                 (double)EF_S32(g_ground_sites + (int32_t)index * SITE_STRIDE + 0x0bu) *

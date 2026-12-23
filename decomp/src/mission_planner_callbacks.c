@@ -996,7 +996,7 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 	uint8_t planned;
 	uint8_t i, j;
 
-	EF_U8(g_group_routes + (uint32_t)((int32_t)owner * 17)) = 1;
+	EF_U8(g_mission_groups + (uint32_t)((int32_t)owner * 17)) = 1;
 	for (i = 0; i < EF_U8(record + 0x12u); ++i) {
 		ef_addr32 flight = EF_U32(record + 0x13u) + (uint32_t)i * FLIGHT_SIZE;
 		int32_t x = (int32_t)(cell_position(flight + 0x08u, flight + 0x14u, centre) << 8);

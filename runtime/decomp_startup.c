@@ -3509,7 +3509,7 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x000185acu: key_toggle_map_labels_185ac(); break;
     case 0x000185bcu: key_cycle_marker_185bc(); break;
     case 0x000185e8u: key_release_ground_stores_185e8(); break;
-    case 0x0001872cu: key_release_cell_stores_1872c(); break;
+    case 0x0001872cu: key_release_flight_stores(); break;
     case 0x0001897cu: key_toggle_slow_clock_1897c(); break;
     case 0x000189ecu: key_screenshot_189ec(); break;
     case 0x00018b48u: key_aid_next_member_18b48(); break;

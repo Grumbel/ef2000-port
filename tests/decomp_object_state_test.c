@@ -73,7 +73,7 @@ static void test_enabled_state_writes(void)
     object[0x140] = 1;
     object[0x141] = 0x21;
     object[0x142] = 0x22;
-    set_indexed_object_activation(0);
+    switch_on_unit_ecm(0);
     assert(object[0x140] == 1);
     assert(object[0x141] == 1);
     assert(object[0x142] == 0);
@@ -90,7 +90,7 @@ static void test_enabled_state_writes(void)
     object[0x12a] = 0x5a;
     object[0x13d] = 0x5a;
     object[0x13e] = 0x5a;
-    set_indexed_object_state(0);
+    switch_on_unit_radar(0);
     assert(object[0x12a] == 1);
     assert(object[0x13d] == 3);
     assert(object[0x13e] == 8);
@@ -110,7 +110,7 @@ static void test_guard_conditions(void)
     reset_fixture();
     object[0x140] = 0;
     memcpy(saved, object, sizeof(saved));
-    set_indexed_object_activation(0);
+    switch_on_unit_ecm(0);
     clear_indexed_object_activation(0);
     assert(memcmp(object, saved, sizeof(saved)) == 0);
     assert(g_filtered_object_lookup_calls == 2);
@@ -119,7 +119,7 @@ static void test_guard_conditions(void)
     object[0x12a] = 0x23;
     object[0x13d] = 0x34;
     object[0x13e] = 0x45;
-    set_indexed_object_state(0);
+    switch_on_unit_radar(0);
     assert(object[0x12a] == 0x23);
     assert(object[0x13d] == 0x34);
     assert(object[0x13e] == 0x45);
@@ -132,9 +132,9 @@ static void test_guard_conditions(void)
 
     reset_fixture();
     memcpy(saved, object, sizeof(saved));
-    set_indexed_object_activation(-1);
+    switch_on_unit_ecm(-1);
     clear_indexed_object_activation(4);
-    set_indexed_object_state(2);
+    switch_on_unit_radar(2);
     clear_indexed_object_state(3);
     assert(memcmp(object, saved, sizeof(saved)) == 0);
     assert(g_filtered_object_lookup_calls == 4);
@@ -142,8 +142,8 @@ static void test_guard_conditions(void)
     reset_fixture();
     g_excluded_object_index = 0;
     memcpy(saved, object, sizeof(saved));
-    set_indexed_object_activation(0);
-    set_indexed_object_state(0);
+    switch_on_unit_ecm(0);
+    switch_on_unit_radar(0);
     assert(memcmp(object, saved, sizeof(saved)) == 0);
     assert(g_filtered_object_lookup_calls == 2);
 }

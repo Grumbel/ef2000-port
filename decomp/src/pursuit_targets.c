@@ -127,7 +127,7 @@ void steer_to_unit_24c40(uint32_t ax)
 	int32_t id = (int32_t)(int16_t)ax;
 	uint32_t u = lookup_indexed_object(id);
 	uint32_t player, v;
-	ef_flight_group *row;
+	ef_flight_group *flight;
 	double lim, h, base, c, dx, dy;
 
 	base = g_ai_ground_ahead;
@@ -154,9 +154,9 @@ void steer_to_unit_24c40(uint32_t ax)
 	h = g_ai_height_target;
 	if (h > lim)
 		g_ai_height_target = lim;
-	row = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
-	if (!EF_FLIGHT_MEMBER_IS(row, 0, g_current_unit_index)) {
-		v = lookup_filtered_indexed_object(row->units[0]);
+	flight = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
+	if (!EF_FLIGHT_MEMBER_IS(flight, 0, g_current_unit_index)) {
+		v = lookup_filtered_indexed_object(flight->units[0]);
 		if (v != 0u && (EF_U8(v + 0x24u) & 2u) == 0u && (EF_U8(v + 0x24u) & 4u) == 0u) {
 			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
 			EF_U32(0x001f708cu) = EF_U32(v + 0x5du);
@@ -329,7 +329,7 @@ void steer_beside_unit_2611c(uint32_t ax)
 	int32_t id = (int32_t)(int16_t)ax;
 	uint32_t u = lookup_indexed_object(id);
 	uint32_t player, v;
-	ef_flight_group *row;
+	ef_flight_group *flight;
 	double lim, h, base, c, dx, dy;
 
 	if (u == 0u)
@@ -351,11 +351,11 @@ void steer_beside_unit_2611c(uint32_t ax)
 	h = g_ai_height_target;
 	if (h > lim)
 		g_ai_height_target = lim;
-	row = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
-	if (!EF_FLIGHT_MEMBER_IS(row, 0, g_current_unit_index)) {
-		v = lookup_filtered_indexed_object(row->units[0]);
+	flight = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
+	if (!EF_FLIGHT_MEMBER_IS(flight, 0, g_current_unit_index)) {
+		v = lookup_filtered_indexed_object(flight->units[0]);
 		if (v != 0u && (EF_U8(v + 0x24u) & 4u) == 0u && (EF_U8(v + 0x24u) & 8u) == 0u &&
-		    ((EF_U8(v + 0x24u) & 2u) == 0u || (uint8_t)object_uses_secondary_grid((int32_t)EF_U32(v + 0x14u) >> 16) != 0u)) {
+		    ((EF_U8(v + 0x24u) & 2u) == 0u || (uint8_t)unit_is_a_players((int32_t)EF_U32(v + 0x14u) >> 16) != 0u)) {
 			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
 			EF_U32(0x001f708cu) = EF_U32(v + 0x5du);
 			base = g_ai_ground_ahead;

@@ -77,9 +77,9 @@ void take_control_8f644(int16_t object)
         if ((EF_S16(aircraft + OBJ_OWNER) != NO_OBJECT &&
              EF_U16(aircraft + OBJ_OWNER) != (uint16_t)g_local_player) ||
             led_by_other_player(flight_of(aircraft), object)) {
-            send_grid_marker_packet(object, 1u);
+            send_unit_takeover_packet(object, 1u);
             if (led_by_other_player(flight_of(aircraft), object))
-                send_grid_marker_short_packet(EF_S16(aircraft + OBJ_GROUP));
+                send_flight_state_request(EF_S16(aircraft + OBJ_GROUP));
             return;
         }
     }

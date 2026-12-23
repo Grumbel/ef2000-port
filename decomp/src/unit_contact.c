@@ -46,7 +46,7 @@ void handle_unit_contact_73ec(ef_addr32 finder, ef_addr32 contact)
 		ef_flight_group *rec = EF_FLIGHT_GROUP(active);
 
 		if (rec->intercepted_by == NO_UNIT) {
-			if ((uint16_t)g_contact_player_cell == (uint16_t)g_active_group)
+			if ((uint16_t)g_contact_player_flight == (uint16_t)g_active_group)
 				assign_task_71fc(finder, contact);
 		} else if (b->intercepted_by == NO_UNIT) {
 			assign_task_71fc(finder, contact);
@@ -97,9 +97,9 @@ void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact)
         return;
 
     for (slot = 0; slot < 8; ++slot) {
-        const ef_grid_adjacency *list = ef_guest_memory_ptr(g_group_routes +
-            (int32_t)escort->mission_group * (int32_t)sizeof(ef_grid_adjacency));
-        int16_t index = list->neighbors[slot];
+        const ef_mission_group *list = ef_guest_memory_ptr(g_mission_groups +
+            (int32_t)escort->mission_group * (int32_t)sizeof(ef_mission_group));
+        int16_t index = list->flights[slot];
         const ef_flight_group *neighbor;
         uint32_t kind;
         uint32_t arg;
@@ -111,17 +111,17 @@ void report_escort_contact_7030(ef_addr32 source, ef_addr32 contact)
         neighbor = EF_FLIGHT_GROUP(index);
         if (index == escort_index) {
             ef_addr32 point = ef_guest_address(neighbor->position);
-            volatile double bearing = grid_distance_to_point(point, g_contact_player_cell);
+            volatile double bearing = bearing_to_flight(point, g_contact_player_flight);
 
             kind = 0x38u;
             arg = (uint32_t)(int32_t)(int16_t)scale_to_angle_45fc4(bearing);
             distance = (uint32_t)truncate_escort_distance(
-                scaled_grid_distance_to_point(point, g_contact_player_cell) *
+                distance_to_flight_km(point, g_contact_player_flight) *
                 g_escort_report_distance_scale);
             height = scale_to_byte_4600c(contact_cell->position[2]);
         } else if (neighbor->mission == EF_FLIGHT_MISSION_ESCORT) {
             kind = 0x3bu;
-            arg = (uint32_t)(int32_t)g_contact_player_cell;
+            arg = (uint32_t)(int32_t)g_contact_player_flight;
             distance = (uint32_t)(int32_t)escort_index;
         } else {
             kind = 0x3fu;

@@ -25,7 +25,7 @@ static uint32_t handle_net_packet_581b0(ef_addr32 data, uint8_t slot)
     case 0x14: net_packet_14_554b0(data); return 0x39;
     case 0x15: receive_unit_event(data); return 0x12;
     case 0x16: receive_flight_state_request(data); return 4;
-    case 0x17: apply_marker_to_grid_row(data); return 4;
+    case 0x17: take_over_granted_flight(data); return 4;
     case 0x18: request_name_54e80(data); return 0x101;
     case 0x19: mark_slot_54eb4(data); return 2;
     case 0x1a: set_flag_54efc(); return 1;

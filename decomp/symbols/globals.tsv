@@ -5,11 +5,11 @@ addr	size	type	name	evidence	notes
 0x0018ab18	8	double	g_weapon_scan_floor	0x90438 fcomp	-2200; below returns zero
 0x0018ab20	8	double	g_weapon_scan_shift_floor	0x90438 fcomp	shifted scale must reach this floor
 0x0020f430	4	ef_addr32	g_current_scene_node	0x90438 pointer compare	scene node skipped by the weapon scan
-0x001252a4	8	double	g_grid_visibility_distance	0x2dcac and 0x2dc56 x87 comparisons	threshold for reference/external distance predicates
+0x001252a4	8	double	g_flight_activation_distance	0x2dcac and 0x2dc56 x87 comparisons	120 km; flights nearer to a player are simulated unit by unit
 0x0012583a	1	uint8_t	g_network_player_count	0x2dba4 reads count	players in the session
 0x00127da9	1	uint8_t	g_network_game	0x2b558/0x2dba4/0x2e030 read	set while a network game runs
-0x001285d5	256 * 0xe5	struct ef_grid_type_record[]	g_grid_type_records	0x2e0bc/0x2e0c2/0x2e0c8 typed threshold reads	three unaligned doubles at +0/+8/+16; +0x61 overlaps g_object_type_flags
-0x0012bc94	256 * 0x91	struct ef_grid_category_type[]	g_grid_category_types	0x2dacf reads type*0x91+0x12bc94	first-byte qualifier; negative signed codes need bounded guest memory
+0x001285d5	256 * 0xe5	struct ef_fuel_capacity[]	g_fuel_capacities	0x2e0bc/0x2e0c2/0x2e0c8 typed threshold reads	fuel capacity of each aircraft type, at +0x71 of the type record
+0x0012bc94	256 * 0x91	struct ef_weapon_type[]	g_weapon_type_records	0x2dacf reads type*0x91+0x12bc94	weapon types, 0x91 bytes each; g_weapon_types is the same table as bytes
 0x00128636	256 * 0xe5	uint8_t[]	g_object_type_flags	0x6a3ad reads kind*0xe5 byte	base points at flag byte within repeated 0xe5-byte records; remaining layout unknown
 0x00132a28	4	uint32_t	__x32_stack_size	startup loads it before AX=0x3509	docs/startup-symbols.md
 0x00132a2c	4	uint32_t	_dynend	source-matched startup sequence	docs/startup-symbols.md
@@ -19,33 +19,33 @@ addr	size	type	name	evidence	notes
 0x00132a3c	2	uint16_t	_psp	receives FS at entry	docs/startup-symbols.md
 0x00132a61	6	fword	_Envptr	LDS before environment scan	overlaps _Envseg; docs/startup-symbols.md
 0x00132a65	2	uint16_t	_Envseg	receives GS at entry	docs/startup-symbols.md
-0x00182512	8	double	g_external_grid_scale	0x2b6c7 FLD	multiply signed external coordinates before storing double
-0x00182605	8	double	g_grid_limit_scale	0x2e0ce FMUL	multiplies third type threshold component
+0x00182512	8	double	g_site_position_scale	0x2b6c7 FLD	2.4384, metres per unit of a site position (8 feet)
+0x00182605	8	double	g_wing_tank_count	0x2e0ce FMUL	2.0, number of wing tanks
 0x001970a0	4	int32_t	g_hiscore_current	0x432c 0x433c	current signed score
 0x001970a4	250	struct hiscore_entry[10]	g_hiscore_table	0x4050 0x41fc 0x42a4 0x433c	packed 25-byte records; docs/highscores-reconstruction.md
 0x0019b2e0	116	struct spatial_slot[29]	g_spatial_slots	0x263ec stores AX and DX	4-byte record; word offsets 0 and 2, slots 0..28
 0x0019b358	29	uint8_t[29]	g_spatial_slot_tags	0x263ec stores BL	last tag at 0x19b374, directly before count high word
 0x0019b376	2	int16_t	g_spatial_slot_count	0x263e0 store; 0x263ec read/increment	provisional semantic name; signed upper word of dword at 0x19b374
-0x0019bb38	4	ef_addr32	g_grid_node_tail	0x2a93b compares with head	last active grid-queue node; zero if empty
-0x0019bb3c	4	ef_addr32	g_grid_node_head	0x2a936 reads and updates	oldest active grid-queue node
-0x0019bb40	4	ef_addr32	g_grid_node_free	0x2a95c reads and 0x2a962 stores	free-list head; reuses node +0x12 next pointer
-0x0019bb58	4	ef_addr32	g_group_table	0x2b895/0x2b93c/0x2ba21 loads	pointer to 0xca-byte group records; unit ids from +0x50; reload after event dispatch
-0x0019bb5e	2	int16_t	g_active_group	0x2dba4 compares signed AX	group of the watched unit, row of g_group_table
+0x0019bb38	4	ef_addr32	g_flak_burst_tail	0x2a93b compares with head	newest flak burst, 0 = none
+0x0019bb3c	4	ef_addr32	g_flak_burst_head	0x2a936 reads and updates	oldest flak burst, 0 = none
+0x0019bb40	4	ef_addr32	g_flak_burst_free	0x2a95c reads and 0x2a962 stores	first unused flak burst
+0x0019bb58	4	ef_addr32	g_flights	0x2b895/0x2b93c/0x2ba21 loads	pointer to the flights, 0xca bytes each (ef_flight_group)
+0x0019bb5e	2	int16_t	g_active_group	0x2dba4 compares signed AX	group of the watched unit, row of g_flights
 0x001a14f8	4	ef_addr32	g_ground_sites	0x2b5f2/0x2b6b8 loads	pointer to 0x45-byte ground site records
 0x001a3020	24	double[3]	g_player_position	0x2dca7 uses immediate as 2D point	world position of the player's aircraft in metres, z down
-0x001a5c2e	8 * 0x1b	struct ef_grid_external_probe[]	g_grid_external_probes	0x2dc26 probes index*27	packed index at +0 and two position doubles at +5
+0x001a5c2e	8 * 0x1b	struct ef_network_player[]	g_network_players	0x2dc26 probes index*27	unit, ready flag and position of each network player
 0x001a3580	4	uint32_t	g_filtered_object_lookup_calls	0x7489e INC	lookup counter increases even for invalid indices; wraps modulo 2^32
 0x001a666b	1	uint8_t	g_local_player	0x2b558 compares neighbor byte 0	player number of this machine in a network game
 0x001f71bc	4	ef_addr32	g_current_object	0x238aa reads; 0x23800 reads	current object pointer; slot-sync uses byte offsets +0x146/+0x158
 0x001f71c8	2	int16_t	g_current_unit_index	0x2da77 loads high signed half	unit index of the current object; the next word is g_watched_unit
 0x001f71d0	2	int16_t	g_excluded_object_index	0x748c9 equality guard	provisional name; filtered lookup rejects matching AX
-0x001fcb40	4	ef_addr32	g_group_routes	0x2bbdd reads via EDI	pointer to 17-byte route rows, word slots from +1
+0x001fcb40	4	ef_addr32	g_mission_groups	0x2bbdd reads via EDI	pointer to the mission groups, 17 bytes each (ef_mission_group)
 0x0020f550	4 * count	uint32_t[]	g_indexed_object_table	0x6a1c3 indexed read	32-bit guest pointer entries; bounds stored at 0x2119f4
 0x002119f4	2	int16_t	g_indexed_object_count	0x6a1b4 signed comparison	signed bound for the pointer table at 0x20f550
 0x00123819	256 * 0xa4	uint8_t[]	g_scene_kind_child_counts	0x900a7/0x906f4 loop bounds	first byte in each 0xa4-byte scene kind descriptor
 0x0012583c	8	uint16_t[4]	g_reference_clock	0x40774/0x407c4 original ASM; callers c73a/3e2c7	Wrapping words hours/minutes/seconds/ticks at 0/2/4/6; signed comparisons; byte-array extern supports established byte readers
 0x00128568	256 * 0xe5	uint8_t[]	g_object_kind_modes	0x6b3dc reads 0xe5-strided byte	mode codes 2/3/4 special-case object kinds
-0x0018251a	8	double	g_grid_distance_scale	0x2baec FLD, six scaled components	separate from external scale at 0x182512
+0x0018251a	8	double	g_flight_distance_scale	0x2baec FLD, six scaled components	0.001, metres to kilometres
 0x00211ad4	4	ef_addr32	g_scene_head	0x901ed/0x90664/0x907f9 reads	head of singly linked scene node list; link at +0x50
 0x000c4756	16	ef_scene_triplet_packed	g_scene_input_triplet	0x91913/0x9191b/0x9192a write	Three dwords at +0/+6/+12 separated by preserved gaps
 0x00159094	10	ef_scene_triplet_high	g_scene_input_high	0x91921/0x91933/0x91950 write	Signed high words at +0/+4/+8 with two-byte gaps
@@ -559,7 +559,7 @@ addr	size	type	name	evidence	notes
 0x0012657c	4	ef_addr32	g_flightinfo_page	431c6/43200/43225 stores	0, 0x13474a or 0x134d8a
 0x00126578	1	uint8_t	g_flightinfo_mode	431d2 clears, 4324a sets	flight-info button d
 0x00126577	1	uint8_t	g_flightinfo_toggle	4326c toggles	flight-info button e
-0x0019bb5c	2	int16_t	g_unit_count	432d2 compares; read elsewhere via dword 0x19bb5a shifted 16	unit 0xff is a sentinel
+0x0019bb5c	2	int16_t	g_flight_count	432d2 compares; read elsewhere via dword 0x19bb5a shifted 16	number of flights in g_flights; number 0xff is never used
 0x001a54f3	1	uint8_t	g_planner_map_changed	4bcdf sets	the mission planner map must be redrawn
 0x001a54f4	2	int16_t	g_target_type	4bd04.. stores per list entry	compared with node byte +0xb
 0x001a559b	1	uint8_t	g_target_ship_class	4bceb clears, list entries store 1-4	1 awacs, 2 refueller, 3 supply ship, 4 kill ship
@@ -777,7 +777,7 @@ addr	size	type	name	evidence	notes
 0x001972ef	1	uint8_t	g_base_contact_blocked	0x9114 clears, sets when object dword +0x12 >= 6	base contact blocked
 0x001972f0	1	uint8_t	g_base_contact	0x9114 clears each call, sets on contact	base area contact this frame
 0x001972f1	1	uint8_t	g_base_contact_latched	0x9114 sets on first contact, clears for inactive objects	base contact latch
-0x001a3140	8	double	g_grid_cell_step_rate	0x2e740 stores its stack double before the step helpers	grid cell step rate
+0x001a3140	8	double	g_flight_step_rate	0x2e740 stores its stack double before the step helpers	seconds the flights move in this step; also scratch in 0x2ccf0
 0x0015bdb8	4	uint32_t	g_view_origin_x	0xdc21c stores the low word; 0x1e480 reads the dword	view origin x
 0x0015bdbc	4	uint32_t	g_view_origin_y	0xdc21c stores the low word; 0x1e480 reads the dword	view origin y
 0x001f71ca	2	int16_t	g_watched_unit	0x46254 compares the source unit	unit whose events raise alerts and player messages
@@ -919,7 +919,7 @@ addr	size	type	name	evidence	notes
 0x001a8242	2	int16_t	g_nearest_tanker_unit	0x601c	unit id of the nearest tanker, 0xffff for none
 0x001a363c	1	uint8_t	g_autopilot_mode	0x601c	autopilot mode
 0x001802d8	8	double	g_metres_per_map_unit	0x601c	2.4384, eight feet
-0x00197253	1	uint8_t	g_watched_unit_matches_grid	0x601c	Whether the active row owns the watched unit.
+0x00197253	1	uint8_t	g_player_leads_flight	0x601c	the player is the first of the flight
 0x00197252	1	uint8_t	g_cockpit_mode_initialized	0x601c	Set after the first mode switch.
 0x001a3637	1	uint8_t	g_level_attitude_command	0x601c	set in refuelling mode; the model levels pitch and roll while the stick is centred
 0x001a363b	1	uint8_t	g_autopilot_engaged	0x601c	autopilot steers the aircraft
@@ -1287,7 +1287,7 @@ addr	size	type	name	evidence	notes
 0x001f71c0	4	ef_addr32	g_current_object_target	6c746 tests and passes to plane placement	current object target record
 0x00186484	8	const double	g_engagement_notice_threshold	6c7ee compares target score	engagement threshold
 0x0018648c	8	const double	g_engagement_default_threshold	6c8b1 compares target score	engagement threshold
-0x00186494	8	const double	g_engagement_eligible_grid_threshold	6c898 compares target score	engagement threshold
+0x00186494	8	const double	g_engagement_eligible_threshold	6c898 compares target score	engagement threshold
 0x00125990	variable	ef_scene_formation_slot[][10]	g_scene_formation_slots	37a90 reads placement and offsets	ten member entries per formation
 0x00183374	52	const char[]	g_scene_formation_type_error	37af1 sends this diagnostic	unknown placement type
 0x00128637	variable	ef_unit_link_range[]	g_unit_link_ranges	73210 and 73500 use range parameters by aircraft class	0xe5-byte aircraft profile stride
@@ -1493,17 +1493,17 @@ addr	size	type	name	evidence	notes
 0x00197071	4	ef_addr32	g_aid_priority_target	0x3668 accesses	aid priority target
 0x00197075	4	ef_addr32	g_aid_threat	0x3668 accesses	aid threat
 0x00197079	4	ef_addr32	g_aid_group_companion	0x3668 accesses	aid group companion
-0x00196fb4	12	uint32_t[3]	g_aid_grid_reference_point	0x3668 accesses	aid grid reference point
+0x00196fb4	12	uint32_t[3]	g_aid_reference_point	0x3668 accesses	reference point of the aid for a group
 0x0017f617	8	double	g_aid_priority_target_threshold	0x3668 accesses	aid priority target threshold
 0x00211af0	48	ef_map_entry[]	g_aid_map_entries	0x3668 accesses	aid map entries
 0x001803cc	8	double	g_route_search_offset_scale	0x78c0 reads	Scale for route-point offsets in the proximity search
-0x00197264	2	int16_t	g_contact_player_cell	0x7030 reads	Player grid index used for contact reports
+0x00197264	2	int16_t	g_contact_player_flight	0x7030 reads	flight of the player, for contact reports
 0x00197269	1	uint8_t	g_contact_reply_odds	0x7030 reads	Divisor for probabilistic contact reports
 0x001803a4	8	double	g_escort_report_distance_scale	0x7030 reads	Scale for the reported escort distance
 0x0018a4e8	8	double	g_scene_scatter_pi	0x89164 reads	Pi for scene heading conversion
 0x0018a4f0	8	double	g_scene_scatter_heading_scale	0x89164 reads	Heading word scale in half turns
 0x0018a4f8	8	double	g_scene_scatter_horizontal_bias	0x89164 reads	Recenters horizontal jitter
-0x00182039	8	double	g_child_target_grid_scale	0x270d0 reads	child target grid scale
+0x00182039	8	double	g_child_target_map_scale	0x270d0 reads	2.4384, metres per map unit
 0x00182041	8	double	g_child_target_extent_scale	0x270d0 reads	child target extent scale
 0x00182049	8	double	g_child_target_category_one_extent_scale	0x270d0 reads	child target category one extent scale
 0x00182051	8	double	g_child_target_trace_scale	0x270d0 reads	child target trace scale
@@ -2118,7 +2118,7 @@ addr	size	type	name	evidence	notes
 0x001a5228	1	uint8_t	g_unit_event_cooldown_active	46454	Set when a timer starts
 0x0012665a	2	uint16_t	g_roster_draw_cooldown	46454	ticks until the watched group's roster may be drawn again
 0x001846de	8	double	g_unit_event_roster_distance	46454	Range for roster refresh
-0x001846e6	8	double	g_unit_event_grid_link_distance	46454	Maximum requested grid link distance
+0x001846e6	8	double	g_unit_event_intercept_distance	46454	largest distance of a flight that is asked to intercept, 40 km
 0x001846ee	8	double	g_unit_event_node_distance	46454	Range for scene node link
 0x001846f6	8	double	g_unit_event_minimum_height	46454	Height gate for linked pages
 0x001846fe	8	double	g_unit_event_message_distance_scale	46454	Scale for queued distance argument
@@ -2517,7 +2517,7 @@ addr	size	type	name	evidence	notes
 0x00127dbc	2	uint16_t	g_net_read_depth	0x581b0	nesting of get_net_data
 0x0012813c	4	uint32_t	g_cockpit_panels_drawn	0x58fa4, 0x7baa4	cockpit panels drawn
 0x00128151	1	uint8_t	g_full_map_enabled	0x58f50, 0x58fa4, 0x58d64	full map enabled
-0x00128156	2	int16_t	g_start_altitude	0x58d64, 0x2ab54	start altitude
+0x00128156	2	int16_t	g_start_fuel	0x58d64, 0x2ab54	fuel a new flight starts with, 9999
 0x0012816a	2	uint16_t	g_last_panel_transition	0x58fa4	last panel transition
 0x00128234	2	int16_t	g_contact_blink_timer	cockpit_geometry.c prepare_cockpit_geometry, 0x616e4	counts down from 50 ticks
 0x00128236	2	int16_t	g_display_origin_x	display_zoom.c move_cursor, display_zoom.c draw_help_text, 0x12318	display origin x
@@ -2649,7 +2649,7 @@ addr	size	type	name	evidence	notes
 0x0019b2d0	2	uint16_t	g_break_stage_saved_slot	0x257d0	break stage saved slot
 0x0019b2d2	2	uint16_t	g_attack_stage_saved_slot	0x25c98	attack stage saved slot
 0x0019bb50	4	int32_t	g_unit_last_distance	0x2d488	unit last distance
-0x0019bb54	4	int32_t	g_unit_capacity	0x2c358, 0x2aef8, 0x2ab54	unit capacity
+0x0019bb54	4	int32_t	g_flight_capacity	0x2c358, 0x2aef8, 0x2ab54	number of flights g_flights has room for
 0x0019bf74	2	int16_t	g_mission_shape_count	0x2f740, mission_commands.c add_shape, mission_init.c reset_mission_state	mission shape count
 0x0019e54b	2	int16_t	g_general_view_page	0x2fbc4	general view page
 0x0019e555	1	uint8_t	g_key_view_subject_mode	0x1a2b8, 0x327e0, 0x326d8	key view subject mode

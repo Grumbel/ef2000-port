@@ -37,9 +37,9 @@ static int16_t clamp_map(int16_t value)
 	return value;
 }
 
-/* Draw the campaign-map marker for network row ROW.  The marker colour shows
- * whether the row carries a group command; its symbol shows the side. */
-void draw_map_row_41b98(int16_t row)
+/* 0x41b98. Draw the campaign map marker of ground site ROW. The colour shows
+ * whether it carries a group command, the symbol its side. */
+void draw_map_site(int16_t row)
 {
 	ef_addr32 rec = g_ground_sites + (uint32_t)((int32_t)row * ROW_STRIDE);
 	int16_t x = clamp_map((int16_t)(EF_S32(rec + ROW_X) >> 11));

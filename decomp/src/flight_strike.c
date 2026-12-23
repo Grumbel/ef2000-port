@@ -89,7 +89,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 		return;
 	if (record->mode != STATE_ATTACK)
 		return;
-	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
+	if (g_flight_finished == 0u && (uint16_t)is_player_flight_eax((int16_t)flight) != 0u) {
 		g_time_skip_blocked = 1u;
 		return;
 	}
@@ -132,7 +132,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 		record = EF_FLIGHT_GROUP(flight);
 		x = (int32_t)truncate_9d72c(record->position[1] * TO_GAME_UNITS);
 		z = (int32_t)truncate_9d72c(TO_GAME_UNITS * record->position[0]);
-		refresh_grid_category((int16_t)flight);
+		choose_attack_weapon((int16_t)flight);
 		stores = EF_FLIGHT_GROUP(flight)->attack_weapon;
 		if (stores == STORES_NONE)
 			continue;
@@ -240,7 +240,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 			set_flight_mode((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
 		return;
 	}
-	if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
+	if (g_flight_finished == 0u && (uint16_t)is_player_flight_eax((int16_t)flight) != 0u) {
 		g_time_skip_blocked = 1u;
 		return;
 	}
@@ -279,7 +279,7 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 					select_page_layout_9dfc0((int16_t)read_plane_cell(0, cell_x, cell_z), 0u, 0u, 0u);
 				}
 			}
-			refresh_grid_category((int16_t)flight);
+			choose_attack_weapon((int16_t)flight);
 			pack_runtime_position(EF_FLIGHT_GROUP(flight)->units[i], x, z,
 			                      tfx2_weapon_type_8ac64(EF_FLIGHT_GROUP(flight)->attack_weapon));
 			record_ground_result_110ec((uint32_t)impact_level(strength), (uint32_t)(int32_t)strength);
@@ -344,7 +344,7 @@ static int16_t first_element(ef_addr32 group)
 static uint8_t group_engages(uint32_t flight, ef_addr32 group, int16_t index)
 {
 	if (g_frontend_connection_mode == CAMPAIGN_MODE) {
-		if (!(uint8_t)cell_blocked_17480(flight, EF_S16(group + GROUP_CAMPAIGN_OWNER)))
+		if (!(uint8_t)can_strike_flight(flight, EF_S16(group + GROUP_CAMPAIGN_OWNER)))
 			return 0;
 	} else {
 		if (!(uint8_t)unit_target_differs_174c8(flight, EF_S16(group + GROUP_OWNER)))
@@ -424,7 +424,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 		if (dy * dy + dx * dx + dz * dz >= range * range)
 			continue;
 
-		if (g_flight_finished == 0u && (uint16_t)call_2dba4_17474((int16_t)flight) != 0u) {
+		if (g_flight_finished == 0u && (uint16_t)is_player_flight_eax((int16_t)flight) != 0u) {
 			g_time_skip_blocked = 1u;
 			return;
 		}

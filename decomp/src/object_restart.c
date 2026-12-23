@@ -14,7 +14,7 @@
 #define OBJ_PAGE             0x20u /* word */
 #define OBJ_FLAGS24          0x24u
 #define OBJ_FLAGS26          0x26u
-#define OBJ_CELL             0x28u /* word, index into the world grid */
+#define OBJ_CELL             0x28u /* word, index of its flight */
 #define OBJ_SLOTS            0x18eu /* 12 bytes */
 
 #define FLAG24_RESTART       0x10u
@@ -26,7 +26,7 @@
 void restart_object_8d11c(int16_t index)
 {
     ef_addr32 obj = lookup_filtered_indexed_object(index);
-    ef_flight_group *cell;
+    ef_flight_group *flight;
     int16_t i;
 
     if (obj == 0)
@@ -63,14 +63,14 @@ void restart_object_8d11c(int16_t index)
         EF_U32(obj + OBJ_TARGET) = 0;
         g_missile_warning = 0;
         stop_seeker_tone();
-        cell = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
-        place_unit_in_formation_7ee8(index, cell->base);
-        cell = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
+        flight = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
+        place_unit_in_formation_7ee8(index, flight->base);
+        flight = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
         /* The original compares the sign-extended side with the zero-extended owner word,
          * so a negative side never matches. Watcom folds the mixed-sign compare into a
          * 16-bit one, hence the explicit sign test. */
-        if ((int16_t)EF_U16(obj + OBJ_SIDE) >= 0 && EF_U16(obj + OBJ_SIDE) == (uint16_t)cell->units[0])
-            cell->waypoint = 0;
+        if ((int16_t)EF_U16(obj + OBJ_SIDE) >= 0 && EF_U16(obj + OBJ_SIDE) == (uint16_t)flight->units[0])
+            flight->waypoint = 0;
         reset_object_link_controls();
     }
 

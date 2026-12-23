@@ -223,8 +223,10 @@ ef_addr32 terrain_slope_at_7bb00(ef_addr32 pos)
 	return rec;
 }
 
-/* 0x85bc8, 168 bytes. Classify the map cell at POS (two 16-bit coordinates): look up the cell byte in the grid at 0x134d8a (rows of 40, 10 units per cell). When the mode byte at 0x125846 is 3 and 0x1a666b is clear, returns 0 if the cell is flagged negative, 1 if flagged positive, otherwise 2 (group lists at 0x137980). Otherwise maps the cell byte through a jump table: 0 and 5 give 1, 1 gives 0, 2..4 give 2, above 5 gives 4. */
-uint8_t classify_cell_85bc8(ef_addr32 pos)
+/* 0x85bc8, 168 bytes. The side that holds the map cell at POS: 0 or 1, or 2
+ * for neither; 4 for a cell value above 5. In a campaign the group lists
+ * decide. */
+uint8_t map_side_at(ef_addr32 pos)
 {
     int32_t row = (400 - (int16_t)EF_U16(pos)) / 10;
     int32_t col = (int16_t)EF_U16(pos + 2u) / 10;

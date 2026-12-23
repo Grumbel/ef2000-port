@@ -50,15 +50,15 @@ void maybe_radio_call_6f48(ef_addr32 from, ef_addr32 at)
     uint32_t ctl;
     if ((uint16_t)owner->side != (uint16_t)a->side)
         return;
-    if ((uint16_t)g_contact_player_cell != (uint16_t)owner->intercept_target || owner->intercept_kind != EF_TARGET_FLIGHT) {
+    if ((uint16_t)g_contact_player_flight != (uint16_t)owner->intercept_target || owner->intercept_kind != EF_TARGET_FLIGHT) {
         b->intercepted_by = 0xffu;
         return;
     }
-    hw = g_contact_player_cell;
+    hw = g_contact_player_flight;
     pos = ef_guest_address(owner->position);
     angle = (int16_t)scale_to_angle_45fc4(guest_fn_2bab0_x(pos, hw));
     k = 0.5393743257820928;
-    v = guest_fn_2bae0_x(pos, g_contact_player_cell) * k;
+    v = guest_fn_2bae0_x(pos, g_contact_player_flight) * k;
     rounded = (int32_t)truncate_9d72c(v);
     ctl = scale_to_byte_4600c(b->position[2]);
     if ((half_word_9c960() & 0xffffu) % g_contact_reply_odds != 0u)
@@ -72,7 +72,7 @@ void assign_task_71fc(ef_addr32 from, ef_addr32 at)
 {
     const ef_flight_group *a = ef_guest_memory_ptr(from);
     ef_flight_group *b = ef_guest_memory_ptr(at);
-    int32_t id = (int16_t)find_nearest_object_2c454(ef_guest_address(b->position), a->side, 0xdu, 0xcu);
+    int32_t id = (int16_t)find_nearest_flight(ef_guest_address(b->position), a->side, 0xdu, 0xcu);
     uint32_t idw = (uint32_t)id;
     ef_flight_group *rec;
     ef_addr32 task;
@@ -85,7 +85,7 @@ void assign_task_71fc(ef_addr32 from, ef_addr32 at)
     {
         double lim;
         lim = 83430.0;
-        if (grid_cell_distance((int16_t)g_contact_player_cell, (int16_t)id) > lim)
+        if (distance_between_flights((int16_t)g_contact_player_flight, (int16_t)id) > lim)
             return;
     }
     task = rec->waypoints;
@@ -98,7 +98,7 @@ void assign_task_71fc(ef_addr32 from, ef_addr32 at)
     advance_clock_ticks_407c4(
         rec->waypoints + 0x10u, amount);
     rec->intercept_kind = EF_TARGET_FLIGHT;
-    rec->intercept_target = (uint16_t)g_contact_player_cell;
+    rec->intercept_target = (uint16_t)g_contact_player_flight;
     if (g_network_game == 0u || g_local_player == b->owner)
         b->intercepted_by = (uint16_t)idw;
     guest_fn_2b634_x(id);
@@ -110,16 +110,16 @@ void maybe_fire_message_7308(ef_addr32 from, ef_addr32 at)
     const ef_flight_group *a = ef_guest_memory_ptr(from);
     ef_addr32 p = ef_guest_address(((ef_flight_group *)ef_guest_memory_ptr(at))->position);
     int32_t hw = a->side;
-    int32_t id = (int16_t)find_nearest_object_2c454(p, hw, 0xdu, 1u);
+    int32_t id = (int16_t)find_nearest_flight(p, hw, 0xdu, 1u);
     ef_flight_group *rec;
     double d;
     double limit;
     double scale;
     uint32_t r;
     uint32_t div;
-    int32_t target = g_contact_player_cell;
+    int32_t target = g_contact_player_flight;
     if (id == 0xff) {
-        id = (int16_t)find_nearest_object_2c454(p, a->side, 0u, 1u);
+        id = (int16_t)find_nearest_flight(p, a->side, 0u, 1u);
         if (id == 0xff)
             return;
     }
@@ -128,7 +128,7 @@ void maybe_fire_message_7308(ef_addr32 from, ef_addr32 at)
         return;
     scale = 0.0005393743257820927;
     limit = 300.0;
-    d = grid_cell_distance((int16_t)id, (int16_t)target) * scale;
+    d = distance_between_flights((int16_t)id, (int16_t)target) * scale;
     if (d > limit)
         return;
     r = half_word_9c960() & 0xffffu;

@@ -115,7 +115,7 @@ void apply_owner_summary_56af4(ef_addr32 message)
     owner = (int16_t)EF_U16(message + 1u);
     if (owner < 8) {
         if (EF_U8(message + 0x1eu) != 0 &&
-            ((uint32_t)object_uses_secondary_grid((int32_t)(int16_t)EF_U16(message + 3u)) & 0xffu) != 0)
+            ((uint32_t)unit_is_a_players((int32_t)(int16_t)EF_U16(message + 3u)) & 0xffu) != 0)
             g_flight_finished = 1;
         owner = (int16_t)EF_U16(message + 1u);
         EF_U16(0x001a63b0u + (uint32_t)(owner * 2)) = EF_U16(message + 3u);

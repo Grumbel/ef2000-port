@@ -20,7 +20,7 @@ No proprietary game bytes, patched executable, or derived assembly is bundled.
 | `clear_tactical_accumulators` | `0x49054` | 40 | Seven zeroed fields and guards; preserved regs |
 | `reset_tactical_slots` | `0x4d8f4` | 40 | Sixteen slots, mode gate, guards; preserved regs |
 | `advance_first_tactical_status` | `0x4dc98` | 80 | First matching slot and change latch; preserved regs |
-| `count_external_grid_markers` | `0x544c0` | 40 | Packed 27-byte records/count/guards; preserved regs |
+| `count_ready_network_players` | `0x544c0` | 40 | Packed 27-byte records/count/guards; preserved regs |
 | `sample_active_coordinates` | `0x5f1ec` | 80 | Null and live source, overflow, destination/guards, preserved regs |
 | `read_event_slot_byte` | `0x14d3c` | 64 | Signed positive/negative indices, AL, preserved regs |
 | `reset_dialog_latches` | `0x151a0` | 40 | Three latch bytes, copied source, guards; preserved regs |
@@ -70,7 +70,7 @@ Other non-contract differences are measured rather than hidden:
   a genuine barrier to treating the diagnostic splice as a general binary
   drop-in without caller liveness analysis or a small assembly adapter.
 - `clear_tactical_accumulators`, `reset_tactical_slots`,
-  `count_external_grid_markers`, and `reset_dialog_latches` also have
+  `count_ready_network_players`, and `reset_dialog_latches` also have
   diagnostic scratch EAX differences. Their signatures declare no return
   value, so all tested memory output and preserved registers still agree.
 

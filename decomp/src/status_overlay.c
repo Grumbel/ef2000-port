@@ -17,7 +17,7 @@ void draw_tactical_header_3b58(void)
     draw_aid_filter_banner_3ea8();
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(12u, 0x112, 1, 0x001320d7u);
-    live = object_uses_secondary_grid((int32_t)(int16_t)EF_U16(g_aid_player + 0x16u)) != 0u ? 1u : 0u;
+    live = unit_is_a_players((int32_t)(int16_t)EF_U16(g_aid_player + 0x16u)) != 0u ? 1u : 0u;
     buf[0] = 0;
     if (g_aid_rule == 0xffu)
         guest_fn_a4342_va(b, 0x00131fe6u);

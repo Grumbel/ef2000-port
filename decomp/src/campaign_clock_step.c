@@ -56,7 +56,7 @@ void prepare_campaign_minute(void)
     g_step_next_follower = 0;
     g_step_next_table = 0;
     g_step_next_pair = 0;
-    g_step_unit_batch = batch_size(g_unit_count);
+    g_step_unit_batch = batch_size(g_flight_count);
     g_step_follower_batch = batch_size(g_map_row_count);
     g_step_table_batch = batch_size(g_table_slot_count);
     g_step_pair_batch = batch_size(g_tracked_pair_count);
@@ -87,10 +87,10 @@ void move_campaign_units(void)
 {
     int32_t next, end;
 
-    if (g_unit_count > g_step_next_unit) {
-        end = batch_end(g_step_next_unit, g_step_unit_batch, g_unit_count);
+    if (g_flight_count > g_step_next_unit) {
+        end = batch_end(g_step_next_unit, g_step_unit_batch, g_flight_count);
         for (next = g_step_next_unit; next < end; next++)
-            step_grid_cell_2e740((int16_t)next, SECONDS_PER_STEP, 1u);
+            step_flight((int16_t)next, SECONDS_PER_STEP, 1u);
         g_step_next_unit = next;
     }
     if (g_map_row_count > g_step_next_follower) {
@@ -111,7 +111,7 @@ void move_campaign_units(void)
             update_tracked_pair_759c(EF_S16(g_tracked_pairs + (uint32_t)(next * TRACKED_PAIR_SIZE) + 1u));
         g_step_next_pair = next;
     }
-    if (g_unit_count <= g_step_next_unit && g_map_row_count <= g_step_next_follower &&
+    if (g_flight_count <= g_step_next_unit && g_map_row_count <= g_step_next_follower &&
         g_table_slot_count <= g_step_next_table && g_tracked_pair_count <= g_step_next_pair)
         finish_campaign_minute();
 }

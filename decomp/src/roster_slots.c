@@ -204,14 +204,14 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
             EF_U8(slot + TSLOT_MEMBER)++;
         }
         slot = table_slot(table, index);
-        if (grid_has_object_mode(EF_S16(slot + TSLOT_UNIT), 0xc) == 0) {
+        if (flight_has_unit_in_mode(EF_S16(slot + TSLOT_UNIT), 0xc) == 0) {
             slot = table_slot(table, index);
             EF_U8(slot + TSLOT_PHASE)++;
             EF_U8(slot + TSLOT_MEMBER) = 0;
         }
         break;
     case 2:
-        if (grid_has_object_mode(EF_S16(slot + TSLOT_UNIT), 0xb) != 0)
+        if (flight_has_unit_in_mode(EF_S16(slot + TSLOT_UNIT), 0xb) != 0)
             break;
         if (object != 0 && EF_U8(object + 0x16cu) == 0xa) {
             if (g_last_ordered_object != EF_U16(object + 0x16u)) {
@@ -228,7 +228,7 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
     if (EF_U8(slot + TSLOT_MEMBER) > 6)
         EF_U8(slot + TSLOT_MEMBER) = 0;
     slot = table_slot(table, index);
-    if (grid_has_active_link(EF_S16(slot + TSLOT_UNIT)) == 0)
+    if (flight_has_unit_on_ground(EF_S16(slot + TSLOT_UNIT)) == 0)
         EF_U16(table_slot(table, index) + TSLOT_UNIT) = 0xff;
 }
 

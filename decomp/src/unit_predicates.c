@@ -76,8 +76,8 @@ uint32_t selected_unit_visible_1b52c(void)
     return 1;
 }
 
-/* 0x2db64, 63 bytes. Does the unit named by table entry slot carry id? */
-uint32_t unit_has_id_2db64(int16_t id, uint32_t slot)
+/* 0x2db64, 63 bytes. Whether network player SLOT flies in flight ID. */
+uint32_t network_player_in_flight(int16_t id, uint32_t slot)
 {
     ef_addr32 unit;
 

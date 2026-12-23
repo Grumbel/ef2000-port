@@ -128,7 +128,7 @@ void run_attack_stage_25c98(uint8_t side)
             break;
         flags = EF_U8(other + OBJECT_FLAGS);
         if ((flags & 0x0cu) == 0u &&
-            ((flags & 0x02u) == 0u || object_uses_secondary_grid(EF_S16(other + 0x16u)) != 0u))
+            ((flags & 0x02u) == 0u || unit_is_a_players(EF_S16(other + 0x16u)) != 0u))
             EF_U16(g_current_object + OBJECT_LEADER) = EF_U16(target + OBJECT_LEADER);
         update_current_mode_2546c();
         break;

@@ -163,8 +163,8 @@ void guest_fn_106b0_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s
 void guest_fn_114170(uint32_t a) { native_menu_boundary(0x00114170u); }
 uint32_t guest_fn_1149e0_t(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { native_menu_boundary(0x001149e0u); return 0; }
 void guest_fn_151c4(uint32_t a) { (void)a; nop_151c4(); }
-void guest_fn_2b558(int32_t unit, int32_t neighbor) { link_grid_cell((int16_t)unit, (int16_t)neighbor); }
-uint8_t guest_fn_2c358(int32_t slot) { (void)slot; return (uint8_t)any_nearby_flagged_2c358(); }
+void guest_fn_2b558(int32_t unit, int32_t neighbor) { intercept_flight((int16_t)unit, (int16_t)neighbor); }
+uint8_t guest_fn_2c358(int32_t slot) { (void)slot; return (uint8_t)combat_near_player(); }
 double guest_fn_2ccf0_x(int32_t unit, double a, double b) { native_menu_boundary(0x0002ccf0u); return 0; }
 void guest_fn_53350_w(uint32_t u0, uint32_t u1, uint32_t u2, uint32_t u3, uint32_t s0, float s1, uint32_t s2)
 {

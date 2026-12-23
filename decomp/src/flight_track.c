@@ -123,20 +123,20 @@ void track_flight_2c778(int16_t index)
 	switch (flight->mode) {
 	case EF_MODE_INTERCEPT:
 		if (flight->intercept_target == 0xff)
-			set_grid_link_state(index, EF_MODE_CRUISE);
+			order_flight_mode(index, EF_MODE_CRUISE);
 		break;
 	case EF_MODE_STRIKE:
 	case EF_MODE_ATTACK_SITE:
-		if (grid_has_object_mode(index, 2u) != 0u)
+		if (flight_has_unit_in_mode(index, 2u) != 0u)
 			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_DOGFIGHT);
 		break;
 	case EF_MODE_TAKE_OFF:
 		if (flight->departure != 1u)
-			set_grid_slot_event(index, 1u);
-		if (grid_has_active_link(index) != 0u)
+			set_flight_departure(index, 1u);
+		if (flight_has_unit_on_ground(index) != 0u)
 			break;
 		if (flight->mission == EF_FLIGHT_MISSION_SCRAMBLE)
-			set_grid_link_state(index, EF_MODE_INTERCEPT);
+			order_flight_mode(index, EF_MODE_INTERCEPT);
 		else
 			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
@@ -153,28 +153,28 @@ void track_flight_2c778(int16_t index)
 	flight = EF_FLIGHT_GROUP(index);
 	switch (flight->mode) {
 	case EF_MODE_DOGFIGHT:
-		if (owner_check_fails_2c6dc(index) == 0u)
+		if (flight_not_engaged(index) == 0u)
 			break;
 		if ((uint16_t)g_active_group == (uint16_t)index) {
-			set_grid_link_state(index, EF_MODE_CRUISE);
+			order_flight_mode(index, EF_MODE_CRUISE);
 			break;
 		}
 		if (flight->target != 0xff &&
 		    count_live_38674(flight->target) != 0) {
 			flight->target_kind = EF_TARGET_SITE;
-			set_grid_link_state(index, EF_MODE_ATTACK_SITE);
+			order_flight_mode(index, EF_MODE_ATTACK_SITE);
 			break;
 		}
 		waypoint = flight->waypoints + (uint32_t)flight->waypoint * 25u;
-		set_grid_link_state(index, EF_U8(waypoint + 0x18u) == 5u ? 5 : 1);
+		order_flight_mode(index, EF_U8(waypoint + 0x18u) == 5u ? 5 : 1);
 		break;
 	case EF_MODE_SEARCH:
 		if (--flight->search_timer == 0u)
-			set_grid_link_state(index, EF_MODE_CRUISE);
+			order_flight_mode(index, EF_MODE_CRUISE);
 		break;
 	case EF_MODE_REFUEL:
-		if (grid_has_object_mode(index, 0x0eu) == 0u && grid_has_object_mode(index, 0x0fu) == 0u &&
-		    grid_has_object_mode(index, 0x10u) == 0u)
+		if (flight_has_unit_in_mode(index, 0x0eu) == 0u && flight_has_unit_in_mode(index, 0x0fu) == 0u &&
+		    flight_has_unit_in_mode(index, 0x10u) == 0u)
 			set_flight_mode((uint32_t)(int32_t)index, EF_MODE_CRUISE);
 		break;
 	}

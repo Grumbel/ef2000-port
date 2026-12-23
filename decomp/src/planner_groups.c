@@ -25,7 +25,7 @@ void rebuild_group_tables_49bdc(uint32_t p)
     }
     cnt = 0;
     for (i = 0; i < (int16_t)EF_U8(p + 0x12u); i++) {
-        uint32_t roster = g_group_routes + (uint32_t)((int32_t)(int16_t)(uint16_t)g_player_mission_group * 0x11);
+        uint32_t roster = g_mission_groups + (uint32_t)((int32_t)(int16_t)(uint16_t)g_player_mission_group * 0x11);
         int16_t unit = (int16_t)EF_U16(roster + (uint32_t)(int32_t)i * 2u + 1u);
         ef_flight_group *rec = EF_FLIGHT_GROUP(unit);
         EF_U16(0x001a53b0u + (uint32_t)(int32_t)cnt * 2u) = rec->start_count;
@@ -117,18 +117,18 @@ void assign_group_slots_49fd4(uint32_t p)
         return;
     i = 0u;
     do {
-        uint32_t row = g_group_routes + (uint32_t)((int32_t)(int16_t)EF_U16(p + 0x10u) * 0x11);
+        uint32_t row = g_mission_groups + (uint32_t)((int32_t)(int16_t)EF_U16(p + 0x10u) * 0x11);
         uint16_t w = EF_U16(row + (uint32_t)i * 2u + 1u);
         int32_t obj = (int16_t)w;
         uint8_t type = EF_FLIGHT_GROUP(obj)->mission;
         ef_flight_group *orec;
         if (type == EF_FLIGHT_MISSION_PATROL || type == EF_FLIGHT_MISSION_BATTLEFIELD || type == EF_FLIGHT_MISSION_HUNT_SUPPORT) {
             uint32_t ent = EF_U32(p + 0x13u) + (uint32_t)i * 0x7cu;
-            uint32_t r0 = g_group_routes + (uint32_t)((int32_t)(int16_t)EF_U16(ent + 0x6eu) * 0x11)
+            uint32_t r0 = g_mission_groups + (uint32_t)((int32_t)(int16_t)EF_U16(ent + 0x6eu) * 0x11)
                         + (uint32_t)((int32_t)(int16_t)EF_U16(ent + 0x70u) * 2);
             orec = EF_FLIGHT_GROUP(obj);
             orec->target = EF_U16(r0 + 1u);
-            orec->target_kind = EF_U8(g_group_routes + (uint32_t)((int32_t)(int16_t)EF_U16(ent + 0x6eu) * 0x11));
+            orec->target_kind = EF_U8(g_mission_groups + (uint32_t)((int32_t)(int16_t)EF_U16(ent + 0x6eu) * 0x11));
         } else {
             orec = EF_FLIGHT_GROUP(obj);
             orec->target = 0xffu;

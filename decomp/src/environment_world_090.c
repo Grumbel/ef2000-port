@@ -117,7 +117,7 @@ void env_load_flak_db21c(void)
     guest_fn_df26f_x(env_take_line_090(), 0x1902d8u, (uintptr_t)0x425afcu);
     if (g_crater_type_count > 20)
         guest_callptr1_x(g_gui_error_hook, 0x1902dcu);
-    clear_dwords_19bb38();
+    clear_flak_bursts();
 }
 
 void env_cloud_fade_db420(void)

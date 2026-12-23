@@ -24,7 +24,7 @@ static void check_partner(int16_t n)
 		unit->intercept_target = NO_UNIT;
 		return;
 	}
-	copy_grid_link_position(n);
+	copy_intercepted_flight_position(n);
 	unit = EF_FLIGHT_GROUP(n);
 	if (unit->intercept_kind != EF_TARGET_FLIGHT)
 		return;
@@ -32,7 +32,7 @@ static void check_partner(int16_t n)
 	partner = EF_FLIGHT_GROUP(link);
 	if (partner->mission != EF_FLIGHT_MISSION_TANKER || (uint16_t)partner->side != (uint16_t)unit->side || link == NO_UNIT)
 		return;
-	if (scaled_grid_distance_to_point(ef_guest_address(unit->position), (int16_t)link) >= 15.0)
+	if (distance_to_flight_km(ef_guest_address(unit->position), (int16_t)link) >= 15.0)
 		return;
 	unit = EF_FLIGHT_GROUP(n);
 	partner = EF_FLIGHT_GROUP(link);
@@ -76,19 +76,19 @@ void update_unit_2d488(int16_t n, double rate)
 
 				g_unit_last_distance = distance;
 				if (distance > 0x3000 && EF_FLIGHT_GROUP(n)->departure != 2)
-					set_grid_slot_event(n, 2);
+					set_flight_departure(n, 2);
 			}
 		}
-		check_row_target_85604((uint32_t)(int32_t)n, rate);
+		check_waypoint_reached((uint32_t)(int32_t)n, rate);
 		break;
 	case EF_MODE_INTERCEPT:
 		if (!(distance_2d_b415c(ef_guest_address(unit->position), ef_guest_address(unit->intercept_position)) >= 1500.0))
-			set_grid_link_state(n, EF_MODE_CRUISE);
+			order_flight_mode(n, EF_MODE_CRUISE);
 		break;
 	case EF_MODE_TAXI:
 		if (unit->departure != 0)
-			set_grid_slot_event(n, 0);
-		check_row_target_85604((uint32_t)(int32_t)n, rate);
+			set_flight_departure(n, 0);
+		check_waypoint_reached((uint32_t)(int32_t)n, rate);
 		break;
 	case EF_MODE_IN_HANGAR:
 		if (EF_U8(unit->waypoints + (uint32_t)unit->waypoint * 25u + 0x18u) != 1)
@@ -97,7 +97,7 @@ void update_unit_2d488(int16_t n, double rate)
 			update_unit_90c0(n);
 		return;
 	default:
-		check_row_target_85604((uint32_t)(int32_t)n, rate);
+		check_waypoint_reached((uint32_t)(int32_t)n, rate);
 		break;
 	}
 

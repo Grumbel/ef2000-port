@@ -212,7 +212,7 @@ void gpwCampAccepted(ef_addr32 widget)
     g_player_mission_target = 0u;
     if (g_campaign_step_state != 0u) {
         g_selected_flight =
-            (int16_t)EF_U16(g_group_routes + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
+            (int16_t)EF_U16(g_mission_groups + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                             (uint32_t)((int32_t)g_target_member_index * 2));
         show_flight_info_421c0();
     }
@@ -303,7 +303,7 @@ void gpwClosePilots(void)
     reset_world_state_410d0();
     dos_commit_f44();
     g_selected_flight =
-        (int16_t)EF_U16(g_group_routes + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
+        (int16_t)EF_U16(g_mission_groups + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                         (uint32_t)((int32_t)g_target_member_index * 2));
     show_flight_info_421c0();
     apply_a4b80_a4db0(0x0018457cu);                         /* "timeadjust" */
@@ -363,7 +363,7 @@ void gpwFlyMission(ef_addr32 widget)
  * sentinel and wrapping around the unit count (16-bit arithmetic). */
 static void step_selected_unit(int16_t delta)
 {
-    int16_t count = g_unit_count;
+    int16_t count = g_flight_count;
     int16_t unit = (int16_t)(g_selected_flight + delta);
 
     if (unit == 0xff)
@@ -469,7 +469,7 @@ void gpwUpdateMap(ef_addr32 widget)
                 ef_flight_group *unit = EF_FLIGHT_GROUP(g_selected_flight);
 
                 group = unit->mission_group;
-                slot = find_row_slot_821f8((uint16_t)g_selected_flight, group);
+                slot = flight_number_in_mission_group((uint16_t)g_selected_flight, group);
                 /* ORIGINAL: EDX (the slot) is not reloaded after the message call. */
                 if (slot > 7)
                     guest_callptr1_x(g_gui_error_hook, 0x001844f0u); /* "Failed to find expected group!!" */
@@ -489,8 +489,8 @@ void gpwUpdateMap(ef_addr32 widget)
     }
     if (g_group_list_head != 0u && g_campaign_step_state != 0u) {
         for (i = 0; i < g_map_row_count; ++i)
-            draw_map_row_41b98(i);
-        for (i = 0; i < g_unit_count;) {
+            draw_map_site(i);
+        for (i = 0; i < g_flight_count;) {
             draw_map_unit_41998(i);
             ++i;
             if (i == 0xff)

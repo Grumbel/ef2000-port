@@ -34,20 +34,20 @@ static void mission_build_side_cells(void)
 {
 	int16_t side, cell;
 
-	g_match_group_count = (uint16_t)((EF_S16(g_group_routes + 3u) != 0xff) + 1);
+	g_match_group_count = (uint16_t)((EF_S16(g_mission_groups + 3u) != 0xff) + 1);
 	for (side = 0; side < g_match_group_count; ++side) {
 		EF_U16(SIDE_CELL_COUNT + (uint32_t)side * 2u) =
 			EF_FLIGHT_GROUP(side)->start_count;
 		EF_U16(SIDE_ID + (uint32_t)side * 2u) = (uint16_t)side;
 		for (cell = 0; cell < EF_S16(SIDE_CELL_COUNT + (uint32_t)side * 2u); ++cell)
 			EF_U16(SIDE_CELLS + (uint32_t)side * 16u + (uint32_t)cell * 2u) =
-				grid_cell_word_49f28(0, side, cell);
+				mission_group_unit(0, side, cell);
 	}
 }
 
 static uint16_t mission_start_cell(void)
 {
-	return grid_cell_word_49f28(g_player_mission_group, g_player_mission_flight, g_player_mission_target);
+	return mission_group_unit(g_player_mission_group, g_player_mission_flight, g_player_mission_target);
 }
 
 /* Base side class for a base record outside connection mode 3. */
@@ -165,7 +165,7 @@ void setup_mission_world_49228(void)
 		g_wind[2] = 0.0;
 	}
 
-	alloc_grid_table_82060(EF_S16(GROUP_COUNT));
+	allocate_mission_groups(EF_S16(GROUP_COUNT));
 	init_roster_state_77a8((uint8_t)base_count);
 	init_follow_slots();
 	reset_slots_6e18();

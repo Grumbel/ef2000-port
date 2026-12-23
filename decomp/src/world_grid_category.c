@@ -14,25 +14,21 @@ static uint8_t category_priority(uint8_t type)
     return 0xff;
 }
 
-/* 0x0002da54  size 0x10d  drafted. Callers 0x161d4, 0x16588, 0x2d894.
- * Two possible object indices occupy +0x50/+0x52 in the grid row.
- * The original selects the +0x52 index only when the low unsigned word
- * of +0x50 equals g_watched_unit.
- * Object feature entries are three bytes and begin at +0x19b, with a
- * following two-byte nonzero gate checked at +0x19c. */
-void refresh_grid_category(int16_t cell)
+/* 0x2da54. Choose the weapon a flight attacks with: the best air-to-ground
+ * store on its first unit that is not the player. */
+void choose_attack_weapon(int16_t index)
 {
-    ef_flight_group *row;
+    ef_flight_group *flight;
     int16_t object_index;
     ef_addr32 object;
     uint8_t selected_priority = 0xff;
     uint8_t selected_type = 0;
     uint16_t i;
 
-    if (cell == 0xff) return;
-    row = EF_FLIGHT_GROUP(cell);
+    if (index == 0xff) return;
+    flight = EF_FLIGHT_GROUP(index);
     {
-        const uint8_t *p = (const uint8_t *)row;
+        const uint8_t *p = (const uint8_t *)flight;
         uint16_t index_at_50 = (uint16_t)p[0x50] | ((uint16_t)p[0x51] << 8);
         uint16_t offset = (int32_t)index_at_50 ==
                           g_watched_unit ?
@@ -50,7 +46,7 @@ void refresh_grid_category(int16_t cell)
             uint16_t present = (uint16_t)bytes[offset + 1] |
                                ((uint16_t)bytes[offset + 2] << 8);
             if (present != 0 &&
-                (g_grid_category_types[(int8_t)type].allowed_kind == 2 || type == 1)) {
+                (g_weapon_type_records[(int8_t)type].target_class == 2 || type == 1)) {
                 uint8_t priority = category_priority(type);
                 if (priority < selected_priority) {
                     selected_priority = priority;
@@ -60,24 +56,23 @@ void refresh_grid_category(int16_t cell)
         }
     }
     /* Reload the base after the lookup and scan; C original does so. */
-    EF_FLIGHT_GROUP(cell)->attack_weapon = selected_type;
+    EF_FLIGHT_GROUP(index)->attack_weapon = selected_type;
 }
 
-/* 0x0002dce0  size 0x78  drafted. Callers 0x2e740 and 0x7e8c0.
- * The delegated distance predicates at 0x2dc84 / 0x2dbf8 are not yet
- * independently ABI-confirmed. The external scan never short-circuits. */
-uint8_t grid_is_visible_from_reference(int16_t cell)
+/* 0x2dce0. Whether an active flight is less than 120 km from the player or a
+ * network player. All players are checked, also after a match. */
+uint8_t flight_near_any_player(int16_t index)
 {
     uint8_t result;
     uint16_t i;
-    if (cell == 0xff) return 0;
+    if (index == 0xff) return 0;
 
-    result = (uint8_t)(grid_reference_distance_matches(cell) != 0);
+    result = (uint8_t)(flight_near_player_x(index) != 0);
     if (g_network_game != 0) {
         for (i = 0; i < g_network_player_count; ++i) {
-            if (grid_external_distance_matches(cell, (uint8_t)i) != 0) result = 1;
+            if (flight_near_network_player_x(index, (uint8_t)i) != 0) result = 1;
         }
     }
-    if (EF_FLIGHT_GROUP(cell)->mode == EF_MODE_NONE) result = 0;
+    if (EF_FLIGHT_GROUP(index)->mode == EF_MODE_NONE) result = 0;
     return result;
 }

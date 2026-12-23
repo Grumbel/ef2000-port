@@ -98,7 +98,7 @@ void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_
 
 	if (g_linked_session != 0u && gun == TFX_GUN) {
 		damage = (uint8_t)((uint32_t)random_word() % damage + damage);
-	} else if (object_uses_secondary_grid(index) != 0u) {
+	} else if (unit_is_a_players(index) != 0u) {
 		if (gun != TFX_GUN && damage == BOMB_DAMAGE && random_word() % 5u < 1u)
 			damage = DAMAGE_CRIPPLE;
 		if (gun == TFX_GUN && indexed_object_is_canonical(EF_U32(round + ROUND_OWNER)) != 0u) {

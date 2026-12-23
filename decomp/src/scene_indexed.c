@@ -29,15 +29,15 @@ uint32_t classify_object_percentage(uint8_t percentage)
     return 1;
 }
 
-/* 0x7574c, 0x57 bytes, 19 caller functions. An invalid indexed object
- * never matches, even if the selector/index otherwise equals the key. */
-uint8_t object_uses_secondary_grid(int16_t index)
+/* 0x7574c, 57 bytes. Whether a unit is flown by the player or a network
+ * player. */
+uint8_t unit_is_a_players(int16_t index)
 {
     if (lookup_filtered_indexed_object(index) == 0) { return 0; }
     if (index == g_watched_unit) { return 1; }
     if (g_network_game != 0) {
         for (unsigned i = 0; i < g_network_player_count; ++i) {
-            int16_t matched = (int16_t)(g_grid_external_probes[i].object_index_packed >> 16);
+            int16_t matched = (int16_t)(g_network_players[i].unit_packed >> 16);
             if (index == matched) { return 1; }
         }
     }
@@ -79,27 +79,25 @@ void configure_navigation_record(ef_addr32 source)
     g_navigation_record.marker = 0x118;
 }
 
-/* 0x6ae30, 0x82 bytes, three callers. +0x26 of each indexed object
- * selects a 0xca-byte world-grid row; its +0xb7 high signed word is a
- * linked target. Detail mode 0xb dispatches via a separate original
- * predicate whose *full AX*, not just AL, is checked for nonzero. */
-uint8_t indexed_object_has_grid_link(int16_t index)
+/* 0x6ae30, 82 bytes. Give a unit one of the ground objects its flight
+ * attacks. A wild weasel looks for the next one nearby instead. */
+uint8_t assign_unit_ground_target(int16_t index)
 {
     ef_addr32 object_address = lookup_filtered_indexed_object(index);
     if (object_address == 0) { return 0; }
 
     const ef_linked_object *object = (const ef_linked_object *)ef_guest_memory_ptr(object_address);
-    int16_t grid_index = (int16_t)(object->grid_index_packed >> 16);
-    ef_flight_group *grid_address = EF_FLIGHT_GROUP(grid_index);
-    ef_flight_group *grid = (ef_flight_group *)&grid_address->owner;
+    int16_t flight_index = (int16_t)(object->flight_packed >> 16);
+    ef_flight_group *flight_address = EF_FLIGHT_GROUP(flight_index);
+    ef_flight_group *flight = (ef_flight_group *)&flight_address->owner;
 
-    if (grid->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
-        return (uint8_t)(check_special_object_grid_link(index) != 0);
+    if (flight->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
+        return (uint8_t)(advance_to_nearby_object_x(index) != 0);
     }
-    int32_t linked_index = grid->target;
+    int32_t linked_index = flight->target;
     if (linked_index == 255) { return 0; }
-    grid->target_kind = EF_TARGET_SITE;
-    return dispatch_object_grid_link(index, (int16_t)linked_index);
+    flight->target_kind = EF_TARGET_SITE;
+    return assign_unit_object_x(index, (int16_t)linked_index);
 }
 
 /* 0x68c18, 0x7c bytes, three callers. Reads the *high* signed word

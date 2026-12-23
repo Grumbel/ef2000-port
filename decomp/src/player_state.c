@@ -154,8 +154,8 @@ void take_off_712e8(void)
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
 
     if (object->on_ground != 0) {
-        const ef_flight_group *cell = EF_FLIGHT_GROUP(object->world_grid_row);
-        volatile double heading = sub_entry_value_81ec(cell->base, cell->runway);
+        const ef_flight_group *flight = EF_FLIGHT_GROUP(object->flight);
+        volatile double heading = sub_entry_value_81ec(flight->base, flight->runway);
 
         g_speed_demand = g_ai_minimum_speed * g_ai_takeoff_roll_speed_scale;
         g_ai_bank_target = 0.0;
@@ -232,15 +232,15 @@ void update_linked_unit_slots(int16_t unit_index)
                                      (uint32_t)slot * sizeof(int16_t));
         ef_addr32 linked_address = lookup_filtered_indexed_object(linked_index);
         const ef_linked_object *linked;
-        const ef_flight_group *cell;
+        const ef_flight_group *flight;
 
         if (linked_address == 0) {
             assign_slot_77088(unit_address, slot);
             continue;
         }
         linked = ef_guest_memory_ptr(linked_address);
-        cell = EF_FLIGHT_GROUP(linked->grid_index_packed >> 16);
-        if (cell->active != 1) {
+        flight = EF_FLIGHT_GROUP(linked->flight_packed >> 16);
+        if (flight->active != 1) {
             assign_slot_77088(unit_address, slot);
             continue;
         }

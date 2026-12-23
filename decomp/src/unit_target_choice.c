@@ -213,7 +213,7 @@ void report_contact_73964(int16_t a, int16_t b)
 			dispatch_unit_event_46254((uint32_t)(int32_t)(int16_t)cx, (int16_t)dx, 0x30u, (uint32_t)di, 0u, 0u);
 			return;
 		} else {
-			int32_t u = (int16_t)find_linked_unit_2bb64(EF_S16(obj + 0x28u));
+			int32_t u = (int16_t)find_wild_weasel_flight(EF_S16(obj + 0x28u));
 			int16_t si;
 			int32_t d, r;
 			if (u == 0xff)
@@ -243,7 +243,7 @@ void report_contact_73964(int16_t a, int16_t b)
 				}
 				EF_FLIGHT_GROUP(EF_S16(obj + 0x28u))->target = EF_U16(q + 0x38u);
 				EF_FLIGHT_GROUP(EF_S16(obj + 0x28u))->target_kind = EF_TARGET_SITE;
-				set_grid_link_state((int16_t)(EF_S16(obj + 0x28u)), EF_MODE_ATTACK_SITE);
+				order_flight_mode((int16_t)(EF_S16(obj + 0x28u)), EF_MODE_ATTACK_SITE);
 				return;
 			}
 		}
@@ -254,14 +254,14 @@ void report_contact_73964(int16_t a, int16_t b)
 			int32_t d, r;
 			if (EF_FLIGHT_GROUP(idx)->mission == EF_FLIGHT_MISSION_WILD_WEASEL)
 				return;
-			u = (int16_t)find_linked_unit_2bb64(idx);
+			u = (int16_t)find_wild_weasel_flight(idx);
 			if (u == 0xff)
 				return;
 			bx = EF_FLIGHT_GROUP(u)->units[0];
 			d = 10000 / (int32_t)g_simulation_tick_step;
 			r = (int32_t)(uint16_t)half_word_9c960() % (d + 1);
 			if (r != 0) {
-				if ((uint8_t)object_uses_secondary_grid(bx) != 0)
+				if ((uint8_t)unit_is_a_players(bx) != 0)
 					return;
 			}
 			dispatch_unit_event_46254((uint32_t)(int32_t)(int16_t)cx, bx, 0x30u, (uint32_t)di, 0u, 0u);
@@ -309,7 +309,7 @@ void release_object_74584(int16_t id)
                 send_word_packet_2e((uint16_t)id);
         }
         EF_U16(obj + 0x22u) = 0x113u;
-        if (object_uses_secondary_grid(id) != 0u && g_linked_session == 0u)
+        if (unit_is_a_players(id) != 0u && g_linked_session == 0u)
             EF_U16(obj + 0x18u) = 0xffu;
         report_tactical_object_action(obj);
         if ((uint16_t)g_watched_unit == (uint16_t)id) {

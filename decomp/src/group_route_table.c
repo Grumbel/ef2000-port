@@ -10,7 +10,7 @@
 /* 0x49cd4, 86 bytes. Copy the row words selected by an object's count into the 0x1a5280 list. */
 void copy_row_words_49cd4(ef_addr32 object)
 {
-    ef_addr32 rows = g_group_routes;
+    ef_addr32 rows = g_mission_groups;
     int16_t source = 0;
     uint32_t dest = 0;
 
@@ -23,7 +23,7 @@ void copy_row_words_49cd4(ef_addr32 object)
         dest++;
     }
     g_match_group_count = (uint16_t)dest;
-    g_group_routes = rows;
+    g_mission_groups = rows;
 }
 
 /* 0x49d2c, 210 bytes. Walk the segment list to the node holding the budget in 0x1a666b. */
@@ -67,19 +67,20 @@ void seek_segment_49d2c(ef_addr32 list)
     g_player_mission_target = (uint8_t)remaining;
 }
 
-/* 0x49f28, 171 bytes. Look up a word of the unit record owning grid cell (a, b); abort on a bad cell. */
-uint16_t grid_cell_word_49f28(int16_t a, int16_t b, int16_t c)
+/* 0x49f28, 171 bytes. Unit C of flight B of mission group A. A group or
+ * flight that does not exist or is on the ground is a fatal error. */
+uint16_t mission_group_unit(int16_t a, int16_t b, int16_t c)
 {
     ef_addr32 row;
     int16_t unit;
 
     if (a >= (int16_t)EF_U16(0x001a53c2u))
         guest_fatal_arg3(0x00184804u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
-    row = g_group_routes + (uint32_t)((int32_t)a * 17);
+    row = g_mission_groups + (uint32_t)((int32_t)a * 17);
     unit = (int16_t)EF_U16(row + (uint32_t)((int32_t)b * 2) + 1u);
     if (EF_U8(row) != 0)
         guest_fatal_arg3(0x00184844u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
-    if (unit == 0xff || unit >= g_unit_count)
+    if (unit == 0xff || unit >= g_flight_count)
         guest_fatal_arg3(0x00184884u, (uint32_t)(int32_t)a, (uint32_t)(int32_t)b, (uint32_t)(int32_t)c);
     return (uint16_t)EF_FLIGHT_GROUP(unit)->units[c];
 }
@@ -122,22 +123,23 @@ void locate_segment_4b0d0(ef_addr32 list)
     } else {
         guest_fatal_arg(0x00184998u, g_local_machine_id);
     }
-    g_player_unit = grid_cell_word_49f28((int16_t)g_player_mission_group,
+    g_player_unit = mission_group_unit((int16_t)g_player_mission_group,
                                                (int16_t)g_player_mission_flight, (int16_t)g_player_mission_target);
 }
 
-/* 0x82060, 125 bytes. Allocate the grid table of n rows of 17 bytes and mark every cell empty (0xff). */
-void alloc_grid_table_82060(int16_t rows)
+/* 0x82060, 125 bytes. Allocate the table of mission groups, 17 bytes each,
+ * without flights. */
+void allocate_mission_groups(int16_t rows)
 {
     int32_t bytes = (int32_t)rows * 17;
     ef_addr32 table;
     int16_t i = 0;
 
-    table = g_group_routes;
+    table = g_mission_groups;
     table = guest_callptr_eax_ret_x(g_allocation_callback, (uint32_t)bytes);
-    g_group_routes = table;
+    g_mission_groups = table;
     guest_fn_b3fb0(table, 0, (uint32_t)bytes);
-    table = g_group_routes;
+    table = g_mission_groups;
     if (rows > 0) {
         do {
             int16_t j = 0;
@@ -149,7 +151,7 @@ void alloc_grid_table_82060(int16_t rows)
             i++;
         } while (i < rows);
     }
-    g_group_routes = table;
+    g_mission_groups = table;
 }
 
 /* 0x82168, 142 bytes. Claim the first free (0xff) slot in a row of eight and link both tables. */
@@ -159,7 +161,7 @@ void claim_slot_82168(int16_t owner, int16_t row, uint8_t kind)
     uint8_t i;
 
     for (i = 0; i < 8; i++) {
-        ef_addr32 base = (ef_addr32)((int32_t)row * 0x11) + g_group_routes;
+        ef_addr32 base = (ef_addr32)((int32_t)row * 0x11) + g_mission_groups;
         ef_addr32 entry = base + (uint32_t)i * 2u;
 
         if ((int16_t)EF_U16(entry + 1u) == 0xff && claimed == 0) {
@@ -174,10 +176,10 @@ void claim_slot_82168(int16_t owner, int16_t row, uint8_t kind)
     }
 }
 
-/* 0x821f8, 70 bytes. Index of the last 16-bit slot of row b (17 bytes per row) equal to a. */
-uint8_t find_row_slot_821f8(uint16_t value, int16_t row)
+/* 0x821f8, 70 bytes. Number of a flight within mission group ROW. */
+uint8_t flight_number_in_mission_group(uint16_t value, int16_t row)
 {
-    ef_addr32 table = g_group_routes;
+    ef_addr32 table = g_mission_groups;
     uint8_t found = 0; /* ORIGINAL BUG: the original returns an uninitialised byte when nothing matches. */
     uint8_t i;
 
@@ -185,6 +187,6 @@ uint8_t find_row_slot_821f8(uint16_t value, int16_t row)
         if (value == EF_U16(table + (uint32_t)((int32_t)row * 0x11) + (uint32_t)i * 2u + 1u))
             found = i;
     }
-    g_group_routes = table;
+    g_mission_groups = table;
     return found;
 }

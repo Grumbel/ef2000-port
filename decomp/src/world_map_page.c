@@ -177,7 +177,7 @@ void draw_map_groups(void)
 {
     int16_t i;
 
-    for (i = 0; i < g_unit_count; i++) {
+    for (i = 0; i < g_flight_count; i++) {
         const ef_flight_group *group;
         int16_t x;
         int16_t y;

@@ -53,7 +53,7 @@ static const uint8_t strike_kind_by_mode[15] = {
     0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0f
 };
 
-/* 0x2b1f4, 443 bytes. Apply a strike-group command (DL) to grid cell AX.
+/* 0x2b1f4, 443 bytes. Apply a command (DL) to flight AX.
  * Modes 0, 10 and 12 only record the mode. Modes 1..4 and 14 send a fixed
  * command id (14 sends 0x0f) to the object named by the high word at +0x4e;
  * mode 4 also sets byte +0x48 to 3. Mode 5 does the same and then, when the
@@ -63,63 +63,67 @@ static const uint8_t strike_kind_by_mode[15] = {
  * marks +0xbb and stores the bearing of that index. Every other mode sends
  * the mode byte itself. The mode byte at +0x1a is written on every path
  * except that early return. */
-#pragma aux set_grid_link_state modify exact [eax edx gs]
-void set_grid_link_state(int16_t cell, int16_t mode_word)
+#pragma aux order_flight_mode modify exact [eax edx gs]
+/* 0x2b1f4. Put flight INDEX into MODE and order its units to act on it. A
+ * strike first works out the heading from the target point, an attack on a
+ * site that from the site; a strike without target is a fatal error. */
+void order_flight_mode(int16_t index, int16_t mode_word)
 {
     uint8_t mode = (uint8_t)mode_word;
-    ef_flight_group *row = EF_FLIGHT_GROUP(cell);
+    ef_flight_group *flight = EF_FLIGHT_GROUP(index);
     int16_t peer;
     int32_t link;
     union { double value; uint32_t word[2]; } bits;
     uint8_t unpacked[0x18];
 
-    detach_grid_link_on_mode_change(cell, mode);
-    row = EF_FLIGHT_GROUP(cell);
+    end_intercept_on_mode_change(index, mode);
+    flight = EF_FLIGHT_GROUP(index);
     if (mode > 14u) {
-        peer = row->units[0];
-        command_unit_and_peers_2b444(peer, mode);
+        peer = flight->units[0];
+        command_leader_and_wingmen(peer, mode);
     } else if (mode == 1u || mode == 2u || mode == 3u || mode == 4u || mode == 14u) {
-        peer = row->units[0];
-        command_unit_and_peers_2b444(peer, strike_kind_by_mode[mode]);
+        peer = flight->units[0];
+        command_leader_and_wingmen(peer, strike_kind_by_mode[mode]);
         if (mode == 4u) {
-            row = EF_FLIGHT_GROUP(cell);
-            row->search_timer = 3;
+            flight = EF_FLIGHT_GROUP(index);
+            flight->search_timer = 3;
         }
     } else if (mode == 5u) {
-        peer = row->units[0];
-        command_unit_and_peers_2b444(peer, 5);
-        row = EF_FLIGHT_GROUP(cell);
-        link = (int32_t)row->target_points;
+        peer = flight->units[0];
+        command_leader_and_wingmen(peer, 5);
+        flight = EF_FLIGHT_GROUP(index);
+        link = (int32_t)flight->target_points;
         if (link == 0) {
-            guest_fatal_arg(0x001824e4u, (uint32_t)(int32_t)cell);
+            guest_fatal_arg(0x001824e4u, (uint32_t)(int32_t)index);
         } else {
             unpack_pair_2aa08(ef_guest_address(unpacked), ef_guest_address(link));
-            bits.value = wrap_angle_b42f0(grid_distance_to_point(ef_guest_address(unpacked), cell)
+            bits.value = wrap_angle_b42f0(bearing_to_flight(ef_guest_address(unpacked), index)
                                           + 3.1415926536);
-            set_flight_attack_heading(cell, bits.word[0], bits.word[1]);
+            set_flight_attack_heading(index, bits.word[0], bits.word[1]);
         }
     } else if (mode == 6u) {
-        link = row->target;
+        link = flight->target;
         if (link == 0xff)
             return;
-        row->target_kind = EF_TARGET_SITE;
-        peer = row->units[0];
-        command_unit_and_peers_2b444(peer, 6);
-        row = EF_FLIGHT_GROUP(cell);
-        link = row->target;
-        bits.value = wrap_angle_b42f0(report_point_offset_37c0c(ef_guest_address(row->position),
+        flight->target_kind = EF_TARGET_SITE;
+        peer = flight->units[0];
+        command_leader_and_wingmen(peer, 6);
+        flight = EF_FLIGHT_GROUP(index);
+        link = flight->target;
+        bits.value = wrap_angle_b42f0(report_point_offset_37c0c(ef_guest_address(flight->position),
                                                                 (int16_t)link));
-        set_flight_attack_heading(cell, bits.word[0], bits.word[1]);
+        set_flight_attack_heading(index, bits.word[0], bits.word[1]);
     } else if (mode != 0u && mode != 10u && mode != 12u) {
-        peer = row->units[0];
-        command_unit_and_peers_2b444(peer, mode);
+        peer = flight->units[0];
+        command_leader_and_wingmen(peer, mode);
     }
-    row = EF_FLIGHT_GROUP(cell);
-    row->mode = mode;
+    flight = EF_FLIGHT_GROUP(index);
+    flight->mode = mode;
 }
 
-/* 0x2b3b0, 147 bytes. Send a command to each of the owner's seven linked units that accept it. */
-void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
+/* 0x2b3b0, 147 bytes. Order the units of a flight into mode KIND. Units on
+ * the ground only obey modes 1 (cruise) and 7 (take off). */
+void command_flight_units(int16_t owner, uint8_t kind)
 {
     int16_t i;
 
@@ -135,8 +139,10 @@ void command_linked_units_2b3b0(int16_t owner, uint8_t kind)
     }
 }
 
-/* 0x2b444, 194 bytes. Send a command to a unit, then pair it with each accepting unit of its owner. */
-void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
+/* 0x2b444, 194 bytes. Order a unit into mode KIND and let it pass the order
+ * on to the others of its flight. Units on the ground only obey modes 1
+ * (cruise) and 7 (take off). */
+void command_leader_and_wingmen(int16_t unit_id, uint8_t kind)
 {
     ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
     int16_t i;
@@ -156,11 +162,12 @@ void command_unit_and_peers_2b444(int16_t unit_id, uint8_t kind)
     }
 }
 
-/* 0x2b508, 79 bytes. */
-uint8_t try_assign_2b508(int16_t unit_id)
+/* 0x2b508, 79 bytes. Send a flight to the nearest cruising tanker of its
+ * side; 0 when there is none. */
+uint8_t send_flight_to_tanker(int16_t unit_id)
 {
     ef_flight_group *unit = EF_FLIGHT_GROUP(unit_id);
-    int16_t result = (int16_t)find_nearest_object_2c454(ef_guest_address(unit->position), unit->side, 5, 1);
+    int16_t result = (int16_t)find_nearest_flight(ef_guest_address(unit->position), unit->side, 5, 1);
 
     if (result == 0xff)
         return 0;
@@ -168,10 +175,11 @@ uint8_t try_assign_2b508(int16_t unit_id)
     return 1;
 }
 
-/* 0x2bb64, 108 bytes. Find the unit linked to unit_id whose kind is 0xb, or 0xff. */
-uint32_t find_linked_unit_2bb64(int16_t unit_id)
+/* 0x2bb64, 108 bytes. Another flight of the mission group whose mission is
+ * wild weasel, or 0xff. */
+uint32_t find_wild_weasel_flight(int16_t unit_id)
 {
-    ef_addr32 table = g_group_routes;
+    ef_addr32 table = g_mission_groups;
     int16_t i;
 
     for (i = 0; i < 8; i++) {
@@ -187,8 +195,9 @@ uint32_t find_linked_unit_2bb64(int16_t unit_id)
     return 0xff;
 }
 
-/* 0x2c17c, 165 bytes. True when an owner has a linked unit whose own link is on another team. */
-uint8_t has_enemy_link_2c17c(int16_t owner)
+/* 0x2c17c, 165 bytes. Whether a unit of the flight targets a unit of the
+ * enemy flight that this flight is to attack. */
+uint8_t flight_attacks_its_target(int16_t owner)
 {
     int16_t i = 0;
 
@@ -215,26 +224,28 @@ uint8_t has_enemy_link_2c17c(int16_t owner)
     }
 }
 
-/* 0x2c6dc, 127 bytes. Nonzero (1) when the owner fails the check selected by its record type. */
-uint8_t owner_check_fails_2c6dc(int16_t owner)
+/* 0x2c6dc, 127 bytes. Whether the fight of a flight is over. Patrols and
+ * scrambled flights look for an enemy target, escorts also at the strike
+ * flight, hunters of support aircraft at their own target. */
+uint8_t flight_not_engaged(int16_t owner)
 {
     uint8_t type = EF_FLIGHT_GROUP(owner)->mission;
 
     if (type == EF_FLIGHT_MISSION_PATROL || type == EF_FLIGHT_MISSION_SCRAMBLE) {
-        if (grid_has_cross_object_relation((int32_t)owner) & 0xffu)
+        if (flight_targets_enemy((int32_t)owner) & 0xffu)
             return 0;
     } else if (type == EF_FLIGHT_MISSION_ESCORT) {
-        int16_t mapped = (int16_t)find_grid_neighbor_with_detail((int32_t)owner);
+        int16_t mapped = (int16_t)find_strike_flight((int32_t)owner);
 
-        if (row_has_active_unit_2bfcc((int32_t)mapped) & 0xffu)
+        if (flight_is_engaged((int32_t)mapped) & 0xffu)
             return 0;
-        if (row_has_active_unit_2bfcc((int32_t)owner) & 0xffu)
+        if (flight_is_engaged((int32_t)owner) & 0xffu)
             return 0;
     } else if (type == EF_FLIGHT_MISSION_HUNT_SUPPORT) {
-        if (has_enemy_link_2c17c((int32_t)owner) & 0xffu)
+        if (flight_attacks_its_target((int32_t)owner) & 0xffu)
             return 0;
     } else {
-        if (row_has_active_unit_2bfcc((int32_t)owner) & 0xffu)
+        if (flight_is_engaged((int32_t)owner) & 0xffu)
             return 0;
     }
     return 1;
@@ -253,7 +264,7 @@ void set_flight_attack_heading(int16_t owner, uint32_t stack_first, uint32_t sta
     heading.word[0] = stack_first;
     heading.word[1] = stack_second;
     record->attack_heading = heading.value;
-    refresh_grid_category((int32_t)owner);
+    choose_attack_weapon((int32_t)owner);
 }
 
 /* 0x38674, 97 bytes. Number of live, non-flagged objects in the ten word slots of entry index. */

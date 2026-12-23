@@ -411,7 +411,7 @@ void collect_radar_contacts_625d8(void)
     uint16_t member;
 
     player = lookup_filtered_indexed_object(g_watched_unit);
-    for (i = 0; i < g_unit_count; i++) {
+    for (i = 0; i < g_flight_count; i++) {
         if (i == NO_FLIGHT)
             continue;
         flight = EF_FLIGHT_GROUP(i);

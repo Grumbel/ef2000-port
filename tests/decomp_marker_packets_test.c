@@ -8,7 +8,7 @@
 #include <string.h>
 
 uint8_t g_local_player;
-ef_addr32 g_group_table;
+ef_addr32 g_flights;
 
 static uint8_t mem[0x200000];
 static struct { uint8_t bytes[8]; uint32_t size; } seen[16];
@@ -92,22 +92,22 @@ int main(void)
     assert(count == 7);
     expect(6, p1b, 2);
 
-    /* apply_marker_to_grid_row: matching marker uses a signed word index. */
-    g_group_table = 0x180000;
+    /* take_over_granted_flight: matching marker uses a signed word index. */
+    g_flights = 0x180000;
     mem[0x2000] = 0;
     mem[0x2001] = 0xff;
     mem[0x2002] = 0xff; /* index -1 */
     mem[0x2003] = 0x9c;
-    apply_marker_to_grid_row(0x2000);
+    take_over_granted_flight(0x2000);
     assert(mem[0x180000 - 0xca] == 0x9c);
     mem[0x2001] = 3;
     mem[0x2002] = 0;
-    apply_marker_to_grid_row(0x2000);
+    take_over_granted_flight(0x2000);
     assert(mem[0x180000 + 3 * 0xca] == 0x9c);
     /* non-matching marker leaves the row untouched */
     mem[0x2003] = 0x9d;
     mem[0x2001] = 5;
-    apply_marker_to_grid_row(0x2000);
+    take_over_granted_flight(0x2000);
     assert(mem[0x180000 + 5 * 0xca] == 0);
 
     /* second batch */

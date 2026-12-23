@@ -30,7 +30,7 @@ static int locally_owned(ef_addr32 object)
 }
 
 /* 0x8d3d4, 384 bytes. Second per-frame pass for UNIT (from
- * run_grid_unit_passes_8dd48). Units without an active object in an
+ * run_unit_passes). Units without an active object in an
  * active grid cell are skipped. The player's unit takes a state
  * snapshot; other units with a movement mode other than 0 and 12 move
  * (locally owned) or advance their position. A locally owned, active

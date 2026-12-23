@@ -392,9 +392,9 @@ void unit_owner_update_6b344(uint32_t unit)
         return;
     idx = EF_S16(obj + 0x28u);
     if (EF_FLIGHT_MEMBER_IS(EF_FLIGHT_GROUP(idx), 0, id)) {
-        set_grid_link_state(idx, EF_MODE_DOGFIGHT);
-        enable_grid_slot_state(idx);
-        enable_grid_slot_activation(idx);
+        order_flight_mode(idx, EF_MODE_DOGFIGHT);
+        switch_on_flight_radar(idx);
+        switch_on_flight_ecm(idx);
         return;
     }
     {

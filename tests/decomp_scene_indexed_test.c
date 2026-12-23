@@ -16,12 +16,12 @@ int16_t g_current_unit_index;
 int16_t g_watched_unit;
 uint8_t g_network_game;
 uint8_t g_network_player_count;
-ef_grid_external_probe g_grid_external_probes[4];
+ef_network_player g_network_players[4];
 int32_t g_object_control_reset_word;
 int16_t g_object_link_reset_fields[2];
 ef_addr32 g_object_link_record_base;
 ef_navigation_record g_navigation_record;
-ef_addr32 g_group_table;
+ef_addr32 g_flights;
 ef_object_pair_mark g_object_pair_marks[20];
 int16_t g_object_paired_index_words[24];
 int32_t g_object_pair_root_packed;
@@ -58,14 +58,14 @@ void copy_navigation_record(ef_addr32 target, ef_addr32 source)
     g_navigation_record.marker = 0;
 }
 
-int16_t check_special_object_grid_link(int16_t index)
+int16_t advance_to_nearby_object_x(int16_t index)
 {
     ++special_calls;
     special_index = index;
     return special_return;
 }
 
-uint8_t dispatch_object_grid_link(int16_t index, int16_t linked)
+uint8_t assign_unit_object_x(int16_t index, int16_t linked)
 {
     ++dispatch_calls;
     dispatch_index = index;
@@ -113,18 +113,18 @@ int main(void)
     filtered[6] = 0x2000;
     filtered[7] = 0x3000;
     g_watched_unit = 5;
-    assert(object_uses_secondary_grid(5) == 1);
-    assert(object_uses_secondary_grid(4) == 0);
-    assert(object_uses_secondary_grid(6) == 0);
+    assert(unit_is_a_players(5) == 1);
+    assert(unit_is_a_players(4) == 0);
+    assert(unit_is_a_players(6) == 0);
     g_network_game = 1;
     g_network_player_count = 2;
-    g_grid_external_probes[0].object_index_packed = 12 << 16;
-    g_grid_external_probes[1].object_index_packed = 6 << 16;
-    assert(object_uses_secondary_grid(6) == 1);
-    assert(object_uses_secondary_grid(7) == 0);
-    assert(object_uses_secondary_grid(12) == 0);
+    g_network_players[0].unit_packed = 12 << 16;
+    g_network_players[1].unit_packed = 6 << 16;
+    assert(unit_is_a_players(6) == 1);
+    assert(unit_is_a_players(7) == 0);
+    assert(unit_is_a_players(12) == 0);
     g_network_game = 0;
-    assert(object_uses_secondary_grid(6) == 0);
+    assert(unit_is_a_players(6) == 0);
 
     g_object_control_reset_word = 0x12345678;
     g_object_link_reset_fields[0] = 12;
@@ -152,22 +152,22 @@ int main(void)
     assert(navigation_copies == 1 && navigation_src == 0xabcde);
     assert(g_navigation_record.marker == 0x118);
 
-    g_group_table = 0x5000;
-    child->grid_index_packed = 2 << 16;
+    g_flights = 0x5000;
+    child->flight_packed = 2 << 16;
     ef_flight_group *cell = (ef_flight_group *)(guest + 0x5000 + 2 * 0xca);
     cell->mission = 11;
     special_return = 0x100;
-    assert(indexed_object_has_grid_link(6) == 1);
+    assert(assign_unit_ground_target(6) == 1);
     assert(special_calls == 1 && special_index == 6);
     special_return = 0;
-    assert(indexed_object_has_grid_link(6) == 0);
-    assert(indexed_object_has_grid_link(11) == 0);
+    assert(assign_unit_ground_target(6) == 0);
+    assert(assign_unit_ground_target(11) == 0);
     cell->mission = 4;
     cell->target = 255;
-    assert(indexed_object_has_grid_link(6) == 0 && dispatch_calls == 0);
+    assert(assign_unit_ground_target(6) == 0 && dispatch_calls == 0);
     cell->target = -7;
     dispatch_return = 0x42;
-    assert(indexed_object_has_grid_link(6) == 0x42);
+    assert(assign_unit_ground_target(6) == 0x42);
     assert(cell->target_kind == 1);
     assert(dispatch_calls == 1 && dispatch_index == 6 && dispatch_target == -7);
 

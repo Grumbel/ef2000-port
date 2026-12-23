@@ -31,7 +31,7 @@ void init_flight_game_state(void)
 	g_cockpit_panel_settle_frames = 2;
 	g_chaff_stock = 0x96;
 	g_flare_stock = 0x96;
-	g_start_altitude = 0x270f;
+	g_start_fuel = 0x270f;
 	EF_U8(0x00197de5u) = 0;
 	EF_U8(0x00197de4u) = 0;
 	theatre = g_player_plane_index;

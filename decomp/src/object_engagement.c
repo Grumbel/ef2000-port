@@ -55,7 +55,7 @@ void update_current_object_engagement(void)
         object_kind_is_eligible(EF_FLIGHT_GROUP(object->grid_index)->aircraft)) {
         uint8_t detail = EF_FLIGHT_GROUP(current_engagement_object()->grid_index)->mission;
         if (detail != EF_FLIGHT_MISSION_PATROL && detail != EF_FLIGHT_MISSION_ESCORT && detail != EF_FLIGHT_MISSION_SCRAMBLE &&
-            !(current_engagement_object()->target_score > g_engagement_eligible_grid_threshold))
+            !(current_engagement_object()->target_score > g_engagement_eligible_threshold))
             return;
     } else {
         object = current_engagement_object();

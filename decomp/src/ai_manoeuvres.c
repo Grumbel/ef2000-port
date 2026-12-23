@@ -73,7 +73,7 @@ void normalise_angles_6bca8(void)
 
 /* 0x6be28, 190 bytes. Aim of an aircraft that attacks a ground target (mode
  * byte +0x16c is 6): look up the scene node named by word +0x16a. When it is
- * missing or destroyed and the aircraft has no grid link, return the aircraft
+ * missing or destroyed and its flight has no other target, return the aircraft
  * to state 1. If there is a node, pass its position in metres to 0x2461c. */
 void follow_target_6be28(void)
 {
@@ -242,12 +242,12 @@ void demand_roll_rate_6eaf4(double arg)
 void fly_to_group_point_6f2bc(void)
 {
 	uint32_t unit = g_current_object;
-	ef_flight_group *row = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+	ef_flight_group *flight = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
 	double p[3], lim, v, w, h;
 
-	memcpy(&p[0], &row->intercept_position[0], 8);
-	memcpy(&p[1], &row->intercept_position[1], 8);
-	memcpy(&p[2], &row->intercept_position[2], 8);
+	memcpy(&p[0], &flight->intercept_position[0], 8);
+	memcpy(&p[1], &flight->intercept_position[1], 8);
+	memcpy(&p[2], &flight->intercept_position[2], 8);
 	lim = g_ai_speed;
 	if (1.0 > lim)
 		return;
@@ -274,20 +274,20 @@ void fly_to_group_point_6f2bc(void)
 void fly_high_to_group_point_6f3e0(void)
 {
 	uint32_t unit;
-	ef_flight_group *row;
+	ef_flight_group *flight;
 	double p[3], lim, v, w, h;
 
 	lim = g_ai_speed;
 	if (1.0 > lim)
 		return;
 	unit = g_current_object;
-	row = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
-	memcpy(&p[0], &row->intercept_position[0], 8);
-	memcpy(&p[1], &row->intercept_position[1], 8);
+	flight = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+	memcpy(&p[0], &flight->intercept_position[0], 8);
+	memcpy(&p[1], &flight->intercept_position[1], 8);
 	p[2] = -5000.0;
 	if (EF_U8(unit + 0x2au) == 1u || EF_U8(unit + 0x2au) == 3u) {
-		row = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
-		if ((uint8_t)apply_step_6e390(0u, row->formation) != 0u)
+		flight = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
+		if ((uint8_t)apply_step_6e390(0u, flight->formation) != 0u)
 			return;
 	}
 	unit = g_current_object;
@@ -302,7 +302,7 @@ void fly_high_to_group_point_6f3e0(void)
 }
 
 /* 0x70278, 416 bytes. Attack a ground target: the scene node named by word
- * +0x16a. When it is destroyed and the aircraft has no grid link, or when an
+ * +0x16a. When it is destroyed and its flight has no other target, or when an
  * aircraft of role 0xb has no weapon left for it (features group byte +0xbc,
  * 6, 7, 9 and 0xf), return to state 1. Otherwise fly the attack profile
  * 0x6f758 with the position of the node in metres and the group's attack kind
@@ -311,7 +311,7 @@ void attack_ground_target_70278(void)
 {
 	uint32_t unit = g_current_object;
 	uint32_t m = lookup_scene_node((int32_t)EF_U32(unit + 0x168u) >> 16);
-	ef_flight_group *row;
+	ef_flight_group *flight;
 	double v[3], heading;
 	int ok;
 	static const uint32_t feats[4] = { 6u, 7u, 9u, 0xfu };
@@ -326,9 +326,9 @@ void attack_ground_target_70278(void)
 		}
 	}
 	unit = g_current_object;
-	row = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
-	if (row->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
-		ok = (query_indexed_object_feature((int32_t)EF_U32(unit + 0x14u) >> 16, row->attack_weapon) & 0xffu) == 0x14u;
+	flight = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+	if (flight->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
+		ok = (query_indexed_object_feature((int32_t)EF_U32(unit + 0x14u) >> 16, flight->attack_weapon) & 0xffu) == 0x14u;
 		for (i = 0; ok && i < 4; i++)
 			ok = (query_indexed_object_feature((int32_t)EF_U32(g_current_object + 0x14u) >> 16, feats[i]) & 0xffu) == 0x14u;
 		if (ok)
@@ -337,9 +337,9 @@ void attack_ground_target_70278(void)
 	v[0] = (double)(int32_t)EF_U32(m + 8u) * 2.4384 * 0.00390625;
 	v[1] = (double)(int32_t)EF_U32(m) * 2.4384 * 0.00390625;
 	v[2] = (double)(int32_t)EF_U32(m + 4u) * 2.4384 * 0.00390625;
-	row = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
-	memcpy(&heading, &row->attack_heading, sizeof(heading));
-	follow_target_flight_6f758(ef_guest_address(v), row->attack_weapon, heading);
+	flight = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
+	memcpy(&heading, &flight->attack_heading, sizeof(heading));
+	follow_target_flight_6f758(ef_guest_address(v), flight->attack_weapon, heading);
 }
 
 /* 0x711f0, 248 bytes. Vertical take-off of types that climb without pitching.

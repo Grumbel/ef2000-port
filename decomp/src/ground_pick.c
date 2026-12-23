@@ -75,7 +75,7 @@ void pick_ground_target_65e10(void)
         id = index;
         if (id == NO_SQUADRON)
             continue;
-        if (grid_event_matches(
+        if (sides_are_enemies(
                 (uint8_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GROUP))->side,
                 EF_U8(g_ground_sites + id * SQUADRON_STRIDE + SQUADRON_EVENT)) == 0u)
             continue;

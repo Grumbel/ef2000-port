@@ -134,7 +134,7 @@ static void append_grid_report(ef_addr32 queue)
         append_phrase(g_radio_grid_units[g_radio_message.first]);
     }
     queue = queue_number(g_radio_message.first, queue);
-    if (!grid_has_cross_object_relation(g_active_group)) {
+    if (!flight_targets_enemy(g_active_group)) {
         guest_sprintf_a4342(MESSAGE_PART, ADDRESS(g_radio_business));
         append_part();
         queue_phrase(g_radio_business_speech, queue);

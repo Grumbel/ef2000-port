@@ -222,9 +222,9 @@ static ef_motion_object *taxi_object(void)
     return ef_guest_memory_ptr(g_current_object);
 }
 
-static const ef_flight_group *taxi_grid_cell(void)
+static const ef_flight_group *taxi_flight(void)
 {
-    return EF_FLIGHT_GROUP(taxi_object()->world_grid_row);
+    return EF_FLIGHT_GROUP(taxi_object()->flight);
 }
 
 static ef_addr32 taxi_point_address(const double point[2])
@@ -288,9 +288,9 @@ static void taxi_linked_feature_point(double point[2], const ef_motion_object *l
 }
 
 static double taxi_feature_heading(double point[2], uint8_t roster, uint8_t feature_index,
-                                   const ef_flight_group *cell)
+                                   const ef_flight_group *flight)
 {
-    int16_t unit = cell->units[0];
+    int16_t unit = flight->units[0];
     ef_addr32 linked_address = lookup_filtered_indexed_object(unit);
     const ef_route_roster_entry *entry = route_roster_entry(roster);
     const ef_tactical_feature_source *feature = route_feature(entry, feature_index);
@@ -302,7 +302,7 @@ static double taxi_feature_heading(double point[2], uint8_t roster, uint8_t feat
         heading = wrap_angle_b42f0(heading + g_taxi_reverse_angle);
 
     if (taxi_object()->step_level != 0 && linked_address != 0 &&
-        (uint8_t)apply_slot_7dec(taxi_grid_cell()->units[0],
+        (uint8_t)apply_slot_7dec(taxi_flight()->units[0],
                                  roster, feature_index) != 0) {
         taxi_linked_feature_point(point, ef_guest_memory_ptr(linked_address), heading);
     } else {
@@ -380,9 +380,9 @@ static void taxi_check_return_entry(uint8_t roster)
  * its feature, then advance the route or return to its entry. */
 void steer_taxi_route_70a58(void)
 {
-    const ef_flight_group *cell = taxi_grid_cell();
+    const ef_flight_group *flight = taxi_flight();
     const ef_motion_object *object = taxi_object();
-    uint8_t roster = cell->base;
+    uint8_t roster = flight->base;
     const ef_route_roster_entry *entry = route_roster_entry(roster);
     uint8_t feature = current_route_path(entry)->feature_index;
     double point[2];
@@ -391,7 +391,7 @@ void steer_taxi_route_70a58(void)
 
     switch (object->route_point) {
     case TAXI_FEATURE_END:
-        heading = taxi_feature_heading(point, roster, feature, cell);
+        heading = taxi_feature_heading(point, roster, feature, flight);
         break;
     case TAXI_ENTRY: {
         const ef_taxi_entry *entries;
@@ -572,7 +572,7 @@ void fly_runway_approach_7156c(void)
 {
     ef_motion_object *object = ef_guest_memory_ptr(g_current_object);
     uint8_t phase = object->runway_phase;
-    const ef_flight_group *cell;
+    const ef_flight_group *flight;
     uint8_t roster, feature_index;
     const ef_route_roster_entry *entry;
     const ef_tactical_feature_source *feature;
@@ -581,9 +581,9 @@ void fly_runway_approach_7156c(void)
     if (phase == 0 || phase > 3)
         return;
 
-    cell = taxi_grid_cell();
-    roster = cell->base;
-    feature_index = cell->runway;
+    flight = taxi_flight();
+    roster = flight->base;
+    feature_index = flight->runway;
     heading = sub_entry_value_81ec(roster, feature_index);
     object = ef_guest_memory_ptr(g_current_object);
     if (phase != 1 && object->on_ground != 0) {

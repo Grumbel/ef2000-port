@@ -134,13 +134,13 @@ static void report_attack(const ef_object_relation_fields *object)
         other = ef_guest_memory_ptr(target);
         group = other->grid_index;
     }
-    draw_linked_pages_2c600(g_active_group, group);
+    report_to_mission_group(g_active_group, group);
 }
 
 static void request_fuel(ef_addr32 unit)
 {
     int16_t locator = (int16_t)EF_FLIGHT_GROUP(g_active_group)->side;
-    int16_t tanker = (int16_t)find_nearest_object_2c454(
+    int16_t tanker = (int16_t)find_nearest_flight(
         unit + offsetof(ef_object_relation_fields, position), locator, 5, 1);
 
     if (tanker != 0xff)
@@ -185,11 +185,11 @@ void select_radio_command(void)
     case 0x0e: /* Attack */
         if (g_active_group == 0xff)
             return;
-        set_grid_link_state(g_active_group, EF_MODE_DOGFIGHT);
+        order_flight_mode(g_active_group, EF_MODE_DOGFIGHT);
         g_radio_menu = ef_guest_address(g_radio_main_menu);
         break;
     case 0x0f: /* Retreat */
-        set_grid_link_state(g_active_group, EF_MODE_CRUISE);
+        order_flight_mode(g_active_group, EF_MODE_CRUISE);
         break;
     case 0x10: case 0x12: case 0x13: case 0x15: case 0x16: case 0x17: case 0x18:
     case 0x2c:
@@ -203,7 +203,7 @@ void select_radio_command(void)
         report_attack(object);
         break;
     case 0x60:
-        set_grid_link_state(g_active_group,
+        order_flight_mode(g_active_group,
                             EF_FLIGHT_GROUP(g_active_group)->mission == EF_FLIGHT_MISSION_STRIKE ? 5 : 6);
         break;
     case 0x75:

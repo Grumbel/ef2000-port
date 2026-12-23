@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
 /* Aid.c: choose the unit group the in-flight aid talks about. Groups are
- * the 0xca-byte records at g_group_table; each group's situation code
+ * the 0xca-byte records at g_flights; each group's situation code
  * (map_code_3aa8 of its type byte +0x1a) has a priority in the table that
  * init_aid_data_tables_f80 reads from the aid data file. */
 
@@ -83,7 +83,7 @@ void select_aid_group_2e04(void)
     if (step != 0u) {
         int16_t delta = step == 2u ? 1 : -1;
         uint16_t start = (uint16_t)g_aid_group_index;
-        uint16_t last = (uint16_t)(g_unit_count - 1);
+        uint16_t last = (uint16_t)(g_flight_count - 1);
         uint16_t group = start;
 
         EF_U8(AID_STEP) = 0;
@@ -93,7 +93,7 @@ void select_aid_group_2e04(void)
             group = (uint16_t)(group + delta);
             if ((int16_t)group < 0)
                 group = last;
-            if (group == (uint16_t)g_unit_count)
+            if (group == (uint16_t)g_flight_count)
                 group = 0;
             if (group == start)
                 break;
@@ -106,7 +106,7 @@ void select_aid_group_2e04(void)
     } else {
         int16_t i;
 
-        for (i = 0; i < g_unit_count; i++) {
+        for (i = 0; i < g_flight_count; i++) {
             ef_flight_group *rec = EF_FLIGHT_GROUP(i);
             ef_addr32 obj;
             uint8_t situation;
@@ -281,12 +281,12 @@ static ef_addr32 build_aid_grid_reference(ef_addr32 address)
     const ef_aid_reference_block *reference = ef_guest_memory_ptr(address);
     const int16_t *offset = ef_guest_memory_ptr(address + offsetof(ef_aid_reference_block, waypoints) +
         (int32_t)g_aid_reference_index * (int32_t)sizeof(reference->waypoints[0]));
-    ef_addr32 point = ef_guest_address(g_aid_grid_reference_point);
+    ef_addr32 point = ef_guest_address(g_aid_reference_point);
 
-    g_aid_grid_reference_point[0] = ((uint32_t)reference->cell_x << 19) +
+    g_aid_reference_point[0] = ((uint32_t)reference->cell_x << 19) +
         ((uint32_t)offset[1] << 8) + 0x40000u;
-    g_aid_grid_reference_point[1] = (uint32_t)(-(int32_t)offset[2]) << 8;
-    g_aid_grid_reference_point[2] = ((uint32_t)reference->cell_z << 19) +
+    g_aid_reference_point[1] = (uint32_t)(-(int32_t)offset[2]) << 8;
+    g_aid_reference_point[2] = ((uint32_t)reference->cell_z << 19) +
         ((uint32_t)offset[0] << 8) + 0x40000u;
     drop_target_if_far_3df8(g_aid_player, ef_guest_address(&point), 20000u);
     return point;
@@ -323,7 +323,7 @@ uint8_t update_aid_situation_3668(void)
 
             if (owner->parent_identifier == g_aid_player_index) {
                 weapon = scene_address;
-                if (g_grid_category_types[scene->kind].allowed_kind == 1) {
+                if (g_weapon_type_records[scene->kind].target_class == 1) {
                     target = lookup_filtered_indexed_object(scene->target_index);
                     drop_target_if_far_3df8(scene_address, ef_guest_address(&target), 50000u);
                 } else {

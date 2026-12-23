@@ -82,7 +82,7 @@ void assign_table_slot_8fe4(uint32_t index, uint32_t table)
     EF_U8(EF_U32(ent + 0x16u) + base + 0x25u) = 0u;
     EF_U8(base + EF_U32(ent + 0x16u) + 0x26u) = 1u;
     flag_sub_entry_side_8394((uint8_t)tbl, (uint8_t)slot);
-    if (idx >= g_unit_count)
+    if (idx >= g_flight_count)
         return;
     obj = EF_FLIGHT_GROUP(idx);
     if (obj->mode != EF_MODE_IN_HANGAR)
@@ -406,7 +406,7 @@ void update_unit_90c0(int16_t index)
 {
     ef_flight_group *record;
     uint32_t type;
-    if ((uint8_t)grid_is_current_or_external(index) != 0)
+    if ((uint8_t)is_player_flight(index) != 0)
         g_time_skip_blocked = 1;
     record = EF_FLIGHT_GROUP(index);
     type = (uint32_t)record->aircraft * 0xe5u;

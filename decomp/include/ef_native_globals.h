@@ -272,9 +272,9 @@
 
 #define g_filtered_object_lookup_calls EF_U32(0x001a3580u)
 
-#define g_group_routes EF_U32(0x001fcb40u)
+#define g_mission_groups EF_U32(0x001fcb40u)
 
-#define g_grid_node_head EF_U32(0x0019bb3cu)
+#define g_flak_burst_head EF_U32(0x0019bb3cu)
 
 #define g_player_position ((double *)ef_guest_memory_ptr(0x001a3020u))
 
@@ -352,7 +352,7 @@
 
 #define g_waypoint_extension ((uint8_t *)ef_guest_memory_ptr(0x001a5a1cu))
 
-#define g_group_table EF_U32(0x0019bb58u)
+#define g_flights EF_U32(0x0019bb58u)
 
 #define g_local_player EF_U8(0x001a666bu)
 
@@ -368,7 +368,7 @@
 
 #define g_active_plane_low EF_U32(0x001f8eb8u)
 
-#define g_aid_grid_reference_point ((uint32_t *)ef_guest_memory_ptr(0x00196fb4u))
+#define g_aid_reference_point ((uint32_t *)ef_guest_memory_ptr(0x00196fb4u))
 
 #define g_aid_group_companion EF_U32(0x00197079u)
 
@@ -418,13 +418,13 @@
 
 #define g_follower_clock EF_S32(0x001a14f0u)
 
-#define g_grid_category_types ((ef_grid_category_type *)ef_guest_memory_ptr(0x0012bc94u))
+#define g_weapon_type_records ((ef_weapon_type *)ef_guest_memory_ptr(0x0012bc94u))
 
-#define g_grid_external_probes ((ef_grid_external_probe *)ef_guest_memory_ptr(0x001a5c2eu))
+#define g_network_players ((ef_network_player *)ef_guest_memory_ptr(0x001a5c2eu))
 
-#define g_grid_node_free EF_U32(0x0019bb40u)
+#define g_flak_burst_free EF_U32(0x0019bb40u)
 
-#define g_grid_node_tail EF_U32(0x0019bb38u)
+#define g_flak_burst_tail EF_U32(0x0019bb38u)
 
 #define g_horizon_band_flag EF_U8(0x00420eb0u)
 
@@ -598,7 +598,7 @@
 
 #define g_flyby_target EF_U32(0x002119e8u)
 
-#define g_unit_count EF_S16(0x0019bb5cu)
+#define g_flight_count EF_S16(0x0019bb5cu)
 
 #define g_view_data_word EF_U16(0x0021448au)
 
@@ -650,7 +650,7 @@
 
 #define g_completion_entry_limit EF_S32(0x001379acu)
 
-#define g_contact_player_cell EF_S16(0x00197264u)
+#define g_contact_player_flight EF_S16(0x00197264u)
 
 #define g_contact_reply_odds EF_U8(0x00197269u)
 
@@ -960,7 +960,7 @@
 
 #define g_device_event_scan_enabled EF_U8(0x0013583cu)
 
-#define g_grid_type_records ((ef_grid_type_record *)ef_guest_memory_ptr(0x001285d5u))
+#define g_fuel_capacities ((ef_fuel_capacity *)ef_guest_memory_ptr(0x001285d5u))
 
 #define g_info_altitude EF_S32(0x00197238u)
 
@@ -1186,7 +1186,7 @@
 #define g_ai_pitch_rate_limit (*(double *)ef_guest_memory_ptr(0x001f7138u))
 #define g_child_target_category_one_extent_scale (*(double *)ef_guest_memory_ptr(0x00182049u))
 #define g_child_target_extent_scale (*(double *)ef_guest_memory_ptr(0x00182041u))
-#define g_child_target_grid_scale (*(double *)ef_guest_memory_ptr(0x00182039u))
+#define g_child_target_map_scale (*(double *)ef_guest_memory_ptr(0x00182039u))
 #define g_child_target_trace_height_offset (*(double *)ef_guest_memory_ptr(0x00182059u))
 #define g_child_target_trace_scale (*(double *)ef_guest_memory_ptr(0x00182051u))
 #define g_cloud_marker_ticks (*(int16_t *)ef_guest_memory_ptr(0x001f88ecu))
@@ -1302,10 +1302,10 @@
 #define g_custom_player_names ((char (*)[17])ef_guest_memory_ptr(0x001a62f0u))
 #define g_dig_pan_curve ((uint8_t *)ef_guest_memory_ptr(0x0017d2dcu))
 #define g_engagement_default_threshold (*(const double *)ef_guest_memory_ptr(0x0018648cu))
-#define g_engagement_eligible_grid_threshold (*(const double *)ef_guest_memory_ptr(0x00186494u))
+#define g_engagement_eligible_threshold (*(const double *)ef_guest_memory_ptr(0x00186494u))
 #define g_engagement_notice_threshold (*(const double *)ef_guest_memory_ptr(0x00186484u))
 #define g_escort_report_distance_scale (*(double *)ef_guest_memory_ptr(0x001803a4u))
-#define g_external_grid_scale (*(double *)ef_guest_memory_ptr(0x00182512u))
+#define g_site_position_scale (*(double *)ef_guest_memory_ptr(0x00182512u))
 #define g_flash_world_x (*(int16_t *)ef_guest_memory_ptr(0x001fcae0u))
 #define g_flash_world_z (*(int16_t *)ef_guest_memory_ptr(0x001fcae4u))
 #define g_flight_control_time_step (*(double *)ef_guest_memory_ptr(0x004330d0u))
@@ -1319,10 +1319,10 @@
 #define g_frame_palette (*(uint8_t (*)[0x300])ef_guest_memory_ptr(0x001f74e0u))
 #define g_gameport_axis_four_first_sample (*(uint32_t *)ef_guest_memory_ptr(0x0015ba90u))
 #define g_engine_power (*(double *)ef_guest_memory_ptr(0x001a30d0u))
-#define g_grid_cell_step_rate (*(double *)ef_guest_memory_ptr(0x001a3140u))
+#define g_flight_step_rate (*(double *)ef_guest_memory_ptr(0x001a3140u))
 #define g_autopilot_height (*(double *)ef_guest_memory_ptr(0x001a3108u))
-#define g_grid_distance_scale (*(double *)ef_guest_memory_ptr(0x0018251au))
-#define g_grid_limit_scale (*(double *)ef_guest_memory_ptr(0x00182605u))
+#define g_flight_distance_scale (*(double *)ef_guest_memory_ptr(0x0018251au))
+#define g_wing_tank_count (*(double *)ef_guest_memory_ptr(0x00182605u))
 #define g_autopilot_waypoint_height (*(double *)ef_guest_memory_ptr(0x0012379cu))
 #define g_g_stress (*(float *)ef_guest_memory_ptr(0x00128550u))
 #define g_keyboard_pitch_gain (*(double *)ef_guest_memory_ptr(0x001fcb08u))
@@ -1514,7 +1514,7 @@
 #define g_transform_scale_d (*(double *)ef_guest_memory_ptr(0x0018a490u))
 #define g_unit_event_cooldown_active (*(uint8_t *)ef_guest_memory_ptr(0x001a5228u))
 #define g_roster_draw_cooldown (*(uint16_t *)ef_guest_memory_ptr(0x0012665au))
-#define g_unit_event_grid_link_distance (*(double *)ef_guest_memory_ptr(0x001846e6u))
+#define g_unit_event_intercept_distance (*(double *)ef_guest_memory_ptr(0x001846e6u))
 #define g_unit_event_message_distance_scale (*(double *)ef_guest_memory_ptr(0x001846feu))
 #define g_unit_event_minimum_height (*(double *)ef_guest_memory_ptr(0x001846f6u))
 #define g_unit_event_node_distance (*(double *)ef_guest_memory_ptr(0x001846eeu))
@@ -1528,7 +1528,7 @@
 #define g_warning_lamp_sounds ((ef_warning_lamp_sounds *)ef_guest_memory_ptr(0x00127f88u))
 #define g_fuel_remaining (*(double *)ef_guest_memory_ptr(0x001a30a0u))
 #define g_warning_value_minimum (*(double *)ef_guest_memory_ptr(0x00185e22u))
-#define g_watched_unit_matches_grid (*(uint8_t *)ef_guest_memory_ptr(0x00197253u))
+#define g_player_leads_flight (*(uint8_t *)ef_guest_memory_ptr(0x00197253u))
 #define g_weapon_scan_floor (*(double *)ef_guest_memory_ptr(0x0018ab18u))
 #define g_weapon_scan_scale (*(double *)ef_guest_memory_ptr(0x0018ab08u))
 #define g_weapon_scan_shift_floor (*(double *)ef_guest_memory_ptr(0x0018ab20u))

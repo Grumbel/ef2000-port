@@ -164,7 +164,7 @@ uint32_t store_word_39300(ef_addr32 name)
 
 void nop_392fc(void) { record_call(0x392fcu, 0u, 0u, 0u); }
 void nop_3930c(void) { record_call(0x3930cu, 0u, 0u, 0u); }
-void clear_dwords_19bb38(void) { record_call(0x2a794u, 0u, 0u, 0u); }
+void clear_flak_bursts(void) { record_call(0x2a794u, 0u, 0u, 0u); }
 
 /* The scanner module still exposes these seams for the unrecovered
  * environment callbacks exercised by the 091 and 092 host suites. */

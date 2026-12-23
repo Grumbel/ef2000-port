@@ -7,31 +7,28 @@
 
 #include <math.h>
 
-/* 0x0002bbd0  size 0x6c  drafted. Original caller functions 0x2bc3c,
- * 0x2bcb8 and 0x2c6dc. Eight neighbors, including the +0xff sentinel,
- * are examined in order; own-row matches are excluded. */
-int16_t find_grid_neighbor_with_detail(int16_t cell)
+/* 0x2bbd0. Another flight of the mission group whose mission is strike, or
+ * 0xff. */
+int16_t find_strike_flight(int16_t index)
 {
-    const ef_flight_group *row = EF_FLIGHT_GROUP(cell);
-    const ef_grid_adjacency *tables =
-        (const ef_grid_adjacency *)ef_guest_memory_ptr(g_group_routes);
-    int16_t group = row->mission_group;
-    uint16_t slot;
-    for (slot = 0; slot < 8; ++slot) {
-        int16_t other = tables[group].neighbors[slot];
-        if (other != 0xff && other != cell && EF_FLIGHT_GROUP(other)->mission == EF_FLIGHT_MISSION_STRIKE) {
+    const ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+    const ef_mission_group *groups =
+        (const ef_mission_group *)ef_guest_memory_ptr(g_mission_groups);
+    int16_t group = flight->mission_group;
+    uint16_t member;
+    for (member = 0; member < 8; ++member) {
+        int16_t other = groups[group].flights[member];
+        if (other != 0xff && other != index && EF_FLIGHT_GROUP(other)->mission == EF_FLIGHT_MISSION_STRIKE) {
             return other;
         }
     }
     return 0xff;
 }
 
-/* 0x0002bb3c  size 0x28  drafted. Six original call sites across 0x71fc,
- * 0x7308, 0x16b0c, 0x2bc3c, 0x2c224 and 0x46454. Original passes the
- * two +0x61/+0x69 double pairs to runtime distance routine 0xb415c;
- * that routine returns sqrt(dx*dx+dy*dy), or zero for nonpositive sums.
- * Host sqrt rounding is not yet validated against the original x87 ST0. */
-double grid_cell_distance(int16_t first, int16_t second)
+/* 0x2bb3c. Flat distance between two flights in metres. The original calls
+ * 0xb415c, which gives 0 for a sum that is not positive but takes the root
+ * of a NaN. */
+double distance_between_flights(int16_t first, int16_t second)
 {
     const ef_flight_group *a = EF_FLIGHT_GROUP(first);
     const ef_flight_group *b = EF_FLIGHT_GROUP(second);
@@ -43,46 +40,42 @@ double grid_cell_distance(int16_t first, int16_t second)
     return 0.0L >= sum ? 0.0 : sqrt((double)sum);
 }
 
-/* 0x0002bc3c  size 0x7a  drafted. Original callers 0x2ced4 and 0x6e59c.
- * The active row's +0x1c word must match the candidate's before locating
- * a neighbor, and the neighbor must have a nonzero current mode. */
-double grid_neighbor_distance(int16_t cell)
+/* 0x2bc3c. Distance from a flight to the strike flight of its mission group,
+ * when that is the player's group and the strike flight is active; else 0. */
+double distance_to_strike_flight(int16_t index)
 {
     if (g_active_group != 0xff) {
-        const ef_flight_group *selected = EF_FLIGHT_GROUP(g_active_group);
-        const ef_flight_group *row = EF_FLIGHT_GROUP(cell);
-        if (selected->mission_group == row->mission_group) {
-            int16_t neighbor = find_grid_neighbor_with_detail(cell);
-            if (neighbor != 0xff && EF_FLIGHT_GROUP(neighbor)->mode != EF_MODE_NONE) {
-                return grid_cell_distance(neighbor, cell);
+        const ef_flight_group *player = EF_FLIGHT_GROUP(g_active_group);
+        const ef_flight_group *flight = EF_FLIGHT_GROUP(index);
+        if (player->mission_group == flight->mission_group) {
+            int16_t strike = find_strike_flight(index);
+            if (strike != 0xff && EF_FLIGHT_GROUP(strike)->mode != EF_MODE_NONE) {
+                return distance_between_flights(strike, index);
             }
         }
     }
     return 0.0;
 }
 
-/* 0x0002c0ec  size 0x8f  drafted. Callers 0x2c6dc and 0x77c90 both
- * test AL. The source performs at most fourteen filtered object lookups:
- * for each of seven attached objects, follow its +0x144 reference and
- * compare the two linked grid rows' +0x15 words. */
-uint8_t grid_has_cross_object_relation(int16_t cell)
+/* 0x2c0ec. Whether a unit of the flight has a target of another side. */
+uint8_t flight_targets_enemy(int16_t index)
 {
     uint16_t slot;
     for (slot = 0; slot < 7; ++slot) {
-        ef_addr32 object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(cell)->units[slot]);
+        ef_addr32 object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(index)->units[slot]);
         if (object != 0) {
             const uint8_t *obj = (const uint8_t *)ef_guest_memory_ptr(object);
-            int16_t neighbor_object = (int16_t)((uint16_t)obj[0x146] |
+            int16_t target_unit = (int16_t)((uint16_t)obj[0x146] |
                                                  ((uint16_t)obj[0x147] << 8));
-            ef_addr32 neighbor = lookup_filtered_indexed_object(neighbor_object);
-            if (neighbor != 0) {
-                const uint8_t *other = (const uint8_t *)ef_guest_memory_ptr(neighbor);
-                int16_t first_cell = (int16_t)((uint16_t)obj[0x28] |
+            ef_addr32 target = lookup_filtered_indexed_object(target_unit);
+            if (target != 0) {
+                const uint8_t *other = (const uint8_t *)ef_guest_memory_ptr(target);
+                int16_t own_flight = (int16_t)((uint16_t)obj[0x28] |
                                                ((uint16_t)obj[0x29] << 8));
-                int16_t second_cell = (int16_t)((uint16_t)other[0x28] |
+                int16_t target_flight = (int16_t)((uint16_t)other[0x28] |
                                                 ((uint16_t)other[0x29] << 8));
-                if ((uint16_t)EF_FLIGHT_GROUP(first_cell)->side !=
-                    (uint16_t)EF_FLIGHT_GROUP(second_cell)->side) {
+                if ((uint16_t)EF_FLIGHT_GROUP(own_flight)->side !=
+                    (uint16_t)EF_FLIGHT_GROUP(target_flight)->side) {
                     return 1;
                 }
             }

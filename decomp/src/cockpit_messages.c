@@ -65,7 +65,7 @@ void draw_cockpit_messages_78b4c(void)
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0xcu, centered_x(TEXT_AUTOPILOT), 0xb6, text);
     }
-    if (g_network_game != 0u && g_linked_session == 0u && g_watched_unit_matches_grid != 0u) {
+    if (g_network_game != 0u && g_linked_session == 0u && g_player_leads_flight != 0u) {
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0xfu, right_x(TEXT_LEADER), 0xb4, TEXT_LEADER);
     }

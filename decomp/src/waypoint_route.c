@@ -163,7 +163,7 @@ void alloc_unit_entries_850a4(int16_t unit, uint8_t count)
     ef_flight_group *owner;
     ef_addr32 table;
 
-    if (g_group_table == 0)
+    if (g_flights == 0)
         guest_fatal_arg(0x00189c40u, (uint32_t)(int32_t)unit);
     if (g_route_roster == 0)
         guest_fatal_arg(0x00189c60u, (uint32_t)(int32_t)unit);

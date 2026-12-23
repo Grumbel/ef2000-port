@@ -99,7 +99,7 @@ void unit_attack_tick_29b14(int32_t index)
     normalize_vector_b4424(ef_guest_address(normalized), ef_guest_address(line_of_sight));
     direction_vector_88fb4(ef_guest_address(heading), yaw, pitch);
     angle = angle_between_88ff8(ef_guest_address(line_of_sight), ef_guest_address(heading));
-    if (object_uses_secondary_grid((int16_t)index) != 0u) {
+    if (unit_is_a_players((int16_t)index) != 0u) {
         if (EF_U8(target + TARGET_KIND) == KIND_AIRCRAFT)
             skill = EF_U8(SKILL_TABLE + (uint32_t)g_combat_skill_level * 5u);
         else

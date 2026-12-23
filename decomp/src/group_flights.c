@@ -198,7 +198,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 	uint8_t side_kind, side_class, mission_class = 0, waypoint_kind = 0;
 	uint8_t flight_kind, start_kind, index, i, v;
 
-	EF_U8(g_group_routes + (int32_t)EF_S16(group + GROUP_MISSION) * 17) = 0;
+	EF_U8(g_mission_groups + (int32_t)EF_S16(group + GROUP_MISSION) * 17) = 0;
 	side_kind = EF_U8(group + GROUP_SIDE_KIND);
 	if (g_frontend_connection_mode == 3) {
 		if ((uint16_t)group_flag_negative_cc1ac(0, side_kind, 0x137980u) != 0)

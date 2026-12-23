@@ -103,10 +103,10 @@ void update_tracked_pair_759c(int32_t id)
 
 	if (g_tracked_pair_count == 0u)
 		return;
-	if ((uint16_t)g_unit_count == 0u)
+	if ((uint16_t)g_flight_count == 0u)
 		return;
 	if (EF_U8(0x00121e54u) != 0u) {
-		v = g_unit_count;
+		v = g_flight_count;
 		EF_U8(0x00121e54u) = 0;
 		if (v > 0x12c)
 			g_contact_reply_odds = 1;
@@ -130,13 +130,13 @@ void update_tracked_pair_759c(int32_t id)
 	EF_U16(base + slot * 5u + 3u) = (uint16_t)(EF_U16(base + slot * 5u + 3u) + 1u);
 	{
 		uint32_t e = base + (uint32_t)EF_U8(p + 0x187u) * 5u;
-		if (!(g_unit_count > (int16_t)EF_U16(e + 3u)))
+		if (!(g_flight_count > (int16_t)EF_U16(e + 3u)))
 			EF_U16(e + 3u) = 0;
 	}
 	v = (int32_t)EF_U32(p + 0x26u) >> 16;
 	flight = EF_FLIGHT_GROUP(v);
-	g_contact_player_cell = EF_U16(g_tracked_pairs + (uint32_t)EF_U8(p + 0x187u) * 5u + 3u);
-	v = g_contact_player_cell;
+	g_contact_player_flight = EF_U16(g_tracked_pairs + (uint32_t)EF_U8(p + 0x187u) * 5u + 3u);
+	v = g_contact_player_flight;
 	if (v == 0xff)
 		return;
 	other = EF_FLIGHT_GROUP(v);
@@ -215,7 +215,7 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 
 #define HI(a) (((int32_t)EF_U32(a)) >> 16)
 	(void)unused;
-	if (g_unit_count <= 0)
+	if (g_flight_count <= 0)
 		return (uint8_t)cnt;
 	o = 0;
 	do {
@@ -279,7 +279,7 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 			}
 		}
 		o++;
-	} while (o < g_unit_count);
+	} while (o < g_flight_count);
 #undef HI
 	return (uint8_t)cnt;
 }

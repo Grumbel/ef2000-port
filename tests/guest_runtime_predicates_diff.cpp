@@ -46,7 +46,7 @@ constexpr std::array<Function, 9> kFunctions{{
     {"clear_tactical_accumulators", 0x49054, 61, Kind::Clear, 40},
     {"reset_tactical_slots", 0x4d8f4, 42, Kind::Reset, 40},
     {"advance_first_tactical_status", 0x4dc98, 61, Kind::Advance, 80},
-    {"count_external_grid_markers", 0x544c0, 53, Kind::Count, 40},
+    {"count_ready_network_players", 0x544c0, 53, Kind::Count, 40},
     {"sample_active_coordinates", 0x5f1ec, 52, Kind::Sample, 80},
     {"read_event_slot_byte", 0x14d3c, 26, Kind::EventByte, 64},
     {"reset_dialog_latches", 0x151a0, 36, Kind::DialogReset, 40},

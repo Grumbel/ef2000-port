@@ -22,7 +22,7 @@
 #define OBJ_TYPE           0xe9                /* uint8 aircraft type */
 #define OBJ_MODE           0x16c               /* uint8 */
 #define OBJ_SUBMODE        0x16e               /* uint8 */
-#define OBJ_ROW            0x28                /* int16 world grid row */
+#define OBJ_ROW            0x28                /* int16 flight index */
 #define OBJ_PITCH      0x69                /* double */
 
 #define PITCH_MAX      0.7853981634000001  /* about pi/4, 0x3fe921fb544486e1 */
@@ -287,15 +287,15 @@ void demand_pitch_rate_6e8d8(double damp_rate)
 		g_ai_pitch_rate_demand = lower_limit;
 }
 
-static const ef_flight_group *waypoint_grid_cell(const ef_motion_object *object)
+static const ef_flight_group *waypoint_flight(const ef_motion_object *object)
 {
-	return EF_FLIGHT_GROUP(object->world_grid_row);
+	return EF_FLIGHT_GROUP(object->flight);
 }
 
-static const ef_waypoint *waypoint_position(const ef_flight_group *cell)
+static const ef_waypoint *waypoint_position(const ef_flight_group *flight)
 {
-	const ef_waypoint *points = ef_guest_memory_ptr(cell->waypoints);
-	return &points[cell->waypoint];
+	const ef_waypoint *points = ef_guest_memory_ptr(flight->waypoints);
+	return &points[flight->waypoint];
 }
 
 /* 0x6e59c, 828 bytes. Fly to the group's active waypoint, at the speed that
@@ -304,7 +304,7 @@ static const ef_waypoint *waypoint_position(const ef_flight_group *cell)
 void fly_to_waypoint_6e59c(void)
 {
 	const ef_motion_object *object;
-	const ef_flight_group *cell;
+	const ef_flight_group *flight;
 	const ef_waypoint *point;
 	const ef_ai_type_speeds *profile;
 	double target[3];
@@ -317,25 +317,25 @@ void fly_to_waypoint_6e59c(void)
 		return;
 
 	object = ef_guest_memory_ptr(g_current_object);
-	cell = waypoint_grid_cell(object);
-	point = waypoint_position(cell);
+	flight = waypoint_flight(object);
+	point = waypoint_position(flight);
 	target[0] = point->x * 2.4384;
 	target[1] = point->y * 2.4384;
 	target[2] = 0.0;
-	if (cell->keep_schedule != 0)
+	if (flight->keep_schedule != 0)
 		g_speed_demand = object_speed_from_clock(ef_guest_address(object->position),
 		                      ef_guest_address(target), ef_guest_address(point->time));
 	else
 		g_speed_demand = g_ai_cruise_speed;
 
 	object = ef_guest_memory_ptr(g_current_object);
-	cell = waypoint_grid_cell(object);
-	row = object->world_grid_row;
-	if (cell->mission == EF_FLIGHT_MISSION_ESCORT || cell->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
-		threshold = cell->mission == EF_FLIGHT_MISSION_ESCORT ? 7000.0 : 14000.0;
-		if (grid_neighbor_distance(row) > threshold) {
+	flight = waypoint_flight(object);
+	row = object->flight;
+	if (flight->mission == EF_FLIGHT_MISSION_ESCORT || flight->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
+		threshold = flight->mission == EF_FLIGHT_MISSION_ESCORT ? 7000.0 : 14000.0;
+		if (distance_to_strike_flight(row) > threshold) {
 			object = ef_guest_memory_ptr(g_current_object);
-			if (row_wins_over_neighbour_2bcb8(object->world_grid_row) != 0)
+			if (is_ahead_of_strike_flight(object->flight) != 0)
 				g_speed_demand *= 0.5;
 			else {
 				object = ef_guest_memory_ptr(g_current_object);
@@ -354,13 +354,13 @@ void fly_to_waypoint_6e59c(void)
 	if (0.0 > g_speed_demand)
 		g_speed_demand = 0.0;
 
-	cell = waypoint_grid_cell(object);
-	if (apply_step_6e390(object->step_level, cell->formation) == 0) {
+	flight = waypoint_flight(object);
+	if (apply_step_6e390(object->step_level, flight->formation) == 0) {
 		object = ef_guest_memory_ptr(g_current_object);
 		g_ai_heading_target = atan2_b4620(target[1] - object->position[1],
 		                             target[0] - object->position[0]);
 		object = ef_guest_memory_ptr(g_current_object);
-		point = waypoint_position(waypoint_grid_cell(object));
+		point = waypoint_position(waypoint_flight(object));
 		g_ai_height_target = point->height;
 		g_ai_target_range = distance_2d_b415c(ef_guest_address(object->position),
 		                                ef_guest_address(target));
