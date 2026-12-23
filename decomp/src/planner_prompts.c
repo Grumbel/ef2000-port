@@ -50,7 +50,7 @@ int32_t max_difference_50770(void)
 
         if (EF_AREA(node)->type != EF_TARGET_AIRFIELD || EF_AREA(node)->active == 0)
             continue;
-        if ((group_flag_positive_cc22c(0, EF_AREA(node)->side, 0x00137980u) & 0xffffu) == 0)
+        if ((side_is_friendly(0, EF_AREA(node)->side, 0x00137980u) & 0xffffu) == 0)
             continue;
         entry = guest_fn_bfcfc(0x00137958u, node);
         difference = (int16_t)((int32_t)EF_U8(EF_U32(entry + 0x33u)) - (int32_t)EF_U8(EF_U32(entry + 0x37u)));

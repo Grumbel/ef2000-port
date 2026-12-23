@@ -957,9 +957,9 @@ static uint8_t record_side(ef_addr32 record)
 	uint8_t kind = EF_MISSION(record)->side;
 
 	if (g_frontend_connection_mode == 3u && g_local_player == 0) {
-		if ((uint16_t)group_flag_negative_cc1ac(0, kind, SIDE_GROUP_HEAD) != 0)
+		if ((uint16_t)side_is_hostile(0, kind, SIDE_GROUP_HEAD) != 0)
 			return 0;
-		if ((uint16_t)group_flag_zero_cc1ec(0, kind, SIDE_GROUP_HEAD) == 0)
+		if ((uint16_t)side_is_neutral(0, kind, SIDE_GROUP_HEAD) == 0)
 			return 1;
 		return 2;
 	}

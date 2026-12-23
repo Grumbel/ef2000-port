@@ -12,7 +12,7 @@ static void claim_cell(ef_addr32 cells, int16_t index, uint8_t group, ef_addr32 
 {
     ef_addr32 cell = cells + (uint32_t)(int32_t)index;
 
-    if ((uint16_t)group_flag_negative_cc1ac(group, EF_U8(cell), head) != 0u)
+    if ((uint16_t)side_is_hostile(group, EF_U8(cell), head) != 0u)
         EF_U8(cell) = group;
 }
 

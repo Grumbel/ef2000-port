@@ -49,7 +49,7 @@ void fill_slots_from_nearest_b686c(ef_addr32 rec, ef_addr32 obj, ef_addr32 listh
     ef_addr32 src;
     int16_t i;
     while (node != 0u) {
-        if ((uint16_t)group_flag_positive_cc22c(EF_BASE(obj)->side, EF_BASE(node)->side, mask) != 0u && node != obj &&
+        if ((uint16_t)side_is_friendly(EF_BASE(obj)->side, EF_BASE(node)->side, mask) != 0u && node != obj &&
             EF_BASE(node)->type == EF_TARGET_AIRFIELD) {
             double d = int_distance_2d_f83d0((int32_t)EF_BASE(obj)->position.x, (int32_t)EF_BASE(node)->position.x,
                                              (int32_t)EF_BASE(obj)->position.y, (int32_t)EF_BASE(node)->position.y);

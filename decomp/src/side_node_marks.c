@@ -61,7 +61,7 @@ static int side_marks_side(uint8_t side, uint8_t other)
 /* 0xcb800  size 0x181  Mark the side nodes at *NODES against the COUNT link
  * records at RECORDS; target and source nodes are looked up in the list
  * at TARGETS, kind 3 sources are entries of the list at ENTRIES. */
-void mark_side_nodes_cb800(ef_addr32 nodes, ef_addr32 targets, ef_addr32 entries,
+void turn_attacked_sides_hostile(ef_addr32 nodes, ef_addr32 targets, ef_addr32 entries,
 		ef_addr32 records, int32_t count)
 {
 	ef_addr32 node;

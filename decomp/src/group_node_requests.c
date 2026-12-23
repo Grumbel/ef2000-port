@@ -105,9 +105,9 @@ uint16_t scan_list_bed1c(ef_addr32 list, uint16_t value, uint8_t kind, uint32_t 
 	uint32_t table;
 
 	cur = EF_U32(list);
-	table = find_node_by_byte_b(kind, ctx);
+	table = find_campaign_side(kind, ctx);
 	while (cur != 0) {
-		if ((uint16_t)group_flag_negative_cc1ac(kind, EF_AREA(cur)->side, ctx) != 0 &&
+		if ((uint16_t)side_is_hostile(kind, EF_AREA(cur)->side, ctx) != 0 &&
 		    (uint16_t)record_pending_becf8(cur) != 0 && table != 0) {
 			int32_t i = 0;
 
@@ -125,7 +125,7 @@ uint16_t scan_list_bed1c(ef_addr32 list, uint16_t value, uint8_t kind, uint32_t 
 				ebp = find_contact_bdd64(esi, a0, a1, EF_AREA(cur)->position.x, EF_AREA(cur)->position.y,
 				                       (int16_t)i16, a4, ctx, a2);
 				if (ebp != 0 &&
-				    (uint16_t)find_node_matching_cc51c(EF_BASE(ebp)->side, ctx, EF_U8(esi + 1u)) != 0) {
+				    (uint16_t)side_plans_mission_type(EF_BASE(ebp)->side, ctx, EF_U8(esi + 1u)) != 0) {
 					int32_t n;
 					int32_t pick;
 
@@ -177,7 +177,7 @@ uint16_t process_pending_nodes_bf81c(uint16_t acc, ef_addr32 list, uint32_t p3, 
                 else if ((uint16_t)linked_records_differ(node) == 0u)
                     ok = 0;
             }
-            if (ok != 0u && (uint16_t)find_node_matching_cc51c(EF_BASE(node)->side, p9, k) != 0u) {
+            if (ok != 0u && (uint16_t)side_plans_mission_type(EF_BASE(node)->side, p9, k) != 0u) {
                 int32_t acc32;
 
                 rec = create_slot_record_fc0ec(EF_BASE(node)->side, k);
@@ -277,7 +277,7 @@ uint16_t process_group_nodes_c0624(uint16_t value, uint8_t type, uint8_t group, 
     uint8_t sel = 0;
 
     while (node != 0u) {
-        if ((uint16_t)group_flag_negative_cc1ac(group, EF_MISSION(node)->side, head) != 0u &&
+        if ((uint16_t)side_is_hostile(group, EF_MISSION(node)->side, head) != 0u &&
             EF_MISSION(node)->type == type) {
             const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
             int32_t a = (int32_t)flight->start.x;
@@ -317,7 +317,7 @@ uint32_t loop_objects_c1034(int32_t di, uint32_t bp, ef_addr32 list, uint32_t ar
     int16_t i;
 
     for (i = 0; i < count; i++) {
-        if ((uint16_t)find_node_matching_cc51c((uint32_t)(int32_t)i, list, 0x19u) != 0u)
+        if ((uint16_t)side_plans_mission_type((uint32_t)(int32_t)i, list, 0x19u) != 0u)
             value = create_group_requests_c1210((int16_t)value, (uint8_t)i, bp, list, arg4, s1, s2, s3, s4, s5);
     }
     return value;

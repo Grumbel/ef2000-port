@@ -40,8 +40,8 @@ void pick_marker_4c900(ef_addr32 groups, ef_addr32 list_head)
 
 		if ((uint16_t)EF_MISSION(node)->type != (uint16_t)g_target_type)
 			continue;
-		if ((uint16_t)group_flag_negative_cc1ac(0, EF_MISSION(node)->side, groups) == 0
-		    && (uint16_t)group_flag_zero_cc1ec(0, EF_MISSION(node)->side, groups) == 0)
+		if ((uint16_t)side_is_hostile(0, EF_MISSION(node)->side, groups) == 0
+		    && (uint16_t)side_is_neutral(0, EF_MISSION(node)->side, groups) == 0)
 			continue;
 		radius = (float)((double)EF_F32(PICK_RADIUS) / (double)EF_F32(MAP_ZOOM));
 		flight = EF_MISSION_FLIGHT(node, 0);

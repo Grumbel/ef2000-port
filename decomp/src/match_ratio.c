@@ -84,7 +84,7 @@ double match_ratio_b0718(uint8_t type, uint32_t arg, ef_addr32 listp)
     ef_addr32 node;
 
     for (node = EF_U32(listp); node != 0; node = EF_MOBILE(node)->next) {
-        if (EF_MOBILE(node)->kind == EF_MISSION_KIND_PLANE && (uint16_t)group_flag_negative_cc1ac(type, EF_MOBILE(node)->side, arg) != 0) {
+        if (EF_MOBILE(node)->kind == EF_MISSION_KIND_PLANE && (uint16_t)side_is_hostile(type, EF_MOBILE(node)->side, arg) != 0) {
             if (EF_MOBILE(node)->status == EF_STATUS_DEAD || EF_MOBILE(node)->status == EF_STATUS_CRIPPLED)
                 n1 = 1.0 + n1;
             n2 = 1.0 + n2;
@@ -145,7 +145,7 @@ uint32_t count_filtered_node_matches(uint8_t kind, ef_addr32 list_addr, ef_addr3
         return 0;
     }
     while (node != 0) {
-        if ((uint16_t)group_flag_negative_cc1ac(kind, EF_U8(node + 0xb), aux) != 0) {
+        if ((uint16_t)side_is_hostile(kind, EF_U8(node + 0xb), aux) != 0) {
             int32_t type = (int32_t)EF_U32(node + 7) >> 16;
 
             if (kind == 0) {

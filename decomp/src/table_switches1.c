@@ -26,7 +26,7 @@ void notify_record_action_8c988(ef_addr32 rec)
 }
 
 /* 0xcc51c, 103 bytes. Search a linked list (next at +4) for a node whose id byte (+0xb) equals id and whose state byte (+0x2e) satisfies the test chosen by kind. */
-uint32_t find_node_matching_cc51c(uint32_t id, uint32_t list, uint32_t kind)
+uint32_t side_plans_mission_type(uint32_t id, uint32_t list, uint32_t kind)
 {
     uint32_t node = EF_U32(list);
     uint8_t k = (uint8_t)kind;

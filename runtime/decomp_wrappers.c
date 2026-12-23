@@ -186,7 +186,7 @@ uint32_t guest_fn_9783c_ret_x(ef_addr32 a0, uint32_t a1) { return reset_record_r
 void guest_fn_a1d00_w(int32_t a0) { select_page_a1d00(a0); }
 int32_t guest_fn_b39ec_q(int32_t a0, int32_t a1, int32_t a2) { return approx_distance3_b39ec(a0, a1, a2); }
 void guest_fn_c34cc(ef_addr32 a0) { (void)start_driver_c34cc(a0); }
-uint16_t guest_fn_cc1ec_x(uint32_t a0, uint32_t a1, uint32_t a2) { return group_flag_zero_cc1ec(a0, a1, a2); }
+uint16_t guest_fn_cc1ec_x(uint32_t a0, uint32_t a1, uint32_t a2) { return side_is_neutral(a0, a1, a2); }
 void guest_fn_cd20c_w(uint32_t a0) { (void)script_store_step_cd20c(a0); }
 void guest_fn_cd2e8(int32_t a0) { (void)add_progress_cd2e8(a0); }
 uint16_t guest_fn_d13ac_w(ef_addr32 a0) { return angle_d13ac(a0); }

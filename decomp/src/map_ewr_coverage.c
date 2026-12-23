@@ -36,11 +36,11 @@ EF_STATIC_ASSERT(map_overlay_height_offset, offsetof(map_overlay_position, heigh
 
 static uint32_t ewr_overlay_color(ef_addr32 groups, uint8_t index)
 {
-    if ((uint16_t)group_flag_positive_cc22c(0, index, groups) != 0 && g_map_show_nato != 0)
+    if ((uint16_t)side_is_friendly(0, index, groups) != 0 && g_map_show_nato != 0)
         return 3;
-    if ((uint16_t)group_flag_negative_cc1ac(0, index, groups) != 0 && g_map_show_russian != 0)
+    if ((uint16_t)side_is_hostile(0, index, groups) != 0 && g_map_show_russian != 0)
         return 1;
-    if ((uint16_t)group_flag_zero_cc1ec(0, index, groups) != 0 && g_map_show_neutral != 0)
+    if ((uint16_t)side_is_neutral(0, index, groups) != 0 && g_map_show_neutral != 0)
         return 4;
     return 0;
 }

@@ -148,7 +148,7 @@ uint32_t spawn_event_record_befb8(uint32_t head, uint32_t tail, uint32_t targets
 		waypoint->minute = (int16_t)g_campaign_minute;
 		waypoint->second = EF_S16(0x001379a4u);
 		waypoint->speed = 0;
-		waypoint->action = (uint16_t)node_has_negative_flag_cc468((uint8_t)side, sides) != 0u
+		waypoint->action = (uint16_t)side_has_enemy((uint8_t)side, sides) != 0u
 			? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;
 		flight->start.x = waypoint->x;
 		flight->start.y = waypoint->y;

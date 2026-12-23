@@ -41,7 +41,7 @@ uint16_t fold_slot_nodes_c03b4(int16_t cur, uint8_t kind, uint8_t j, ef_addr32 l
     ef_addr32 node;
 
     for (node = EF_U32(head); node != 0u; node = EF_MISSION(node)->next) {
-        if ((uint16_t)group_flag_negative_cc1ac(j, EF_MISSION(node)->side, list) == 0u ||
+        if ((uint16_t)side_is_hostile(j, EF_MISSION(node)->side, list) == 0u ||
             EF_MISSION(node)->type != kind)
             continue;
         while (folds < 1 && trying != 0u) {

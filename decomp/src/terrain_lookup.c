@@ -232,9 +232,9 @@ uint8_t map_side_at(ef_addr32 pos)
     int32_t col = (int16_t)EF_U16(pos + 2u) / 10;
     uint8_t cell = EF_U8(0x00134d8au + (uint32_t)(row * 40 + col));
     if (g_frontend_connection_mode == 3u && g_local_player == 0u) {
-        if ((uint16_t)group_flag_negative_cc1ac(0u, cell, 0x00137980u) != 0u)
+        if ((uint16_t)side_is_hostile(0u, cell, 0x00137980u) != 0u)
             return 0u;
-        if ((uint16_t)group_flag_positive_cc22c(0u, cell, 0x00137980u) != 0u)
+        if ((uint16_t)side_is_friendly(0u, cell, 0x00137980u) != 0u)
             return 1u;
         return 2u;
     }

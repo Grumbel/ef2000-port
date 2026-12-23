@@ -184,7 +184,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 	EF_U8(g_mission_groups + (int32_t)EF_MISSION(group)->number * 17) = 0;
 	side_kind = EF_MISSION(group)->side;
 	if (g_frontend_connection_mode == 3) {
-		if ((uint16_t)group_flag_negative_cc1ac(0, side_kind, 0x137980u) != 0)
+		if ((uint16_t)side_is_hostile(0, side_kind, 0x137980u) != 0)
 			side_class = 0;
 		else if (guest_fn_cc1ec_x(0, EF_MISSION(group)->side, 0x137980u) != 0)
 			side_class = 2;

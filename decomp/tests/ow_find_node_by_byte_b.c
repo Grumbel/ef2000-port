@@ -2,7 +2,7 @@
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 #include "ef_abi.h"
 
-ef_addr32 find_node_by_byte_b(uint8_t key, ef_addr32 head)
+ef_addr32 find_campaign_side(uint8_t key, ef_addr32 head)
 {
     ef_addr32 node = *(volatile uint32_t *)(uintptr_t)head;
     while (node != 0) {

@@ -58,7 +58,7 @@ void copy_matching_fields_cabe8(ef_addr32 list_a, ef_addr32 list_b)
 }
 
 /* 0xcb688, 90 bytes. Count down the per-slot timers of every node and reload expired ones. */
-void tick_slot_timers_cb688(ef_addr32 head)
+void restore_side_relations(ef_addr32 head)
 {
     ef_addr32 node = EF_U32(head);
 

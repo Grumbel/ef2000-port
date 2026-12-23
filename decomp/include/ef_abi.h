@@ -1140,7 +1140,7 @@ void clear_word_41eeda(void);
 void set_word_41eeda(void);
 void clear_campaign_clock(void);
 void free_list_b1814(ef_addr32 head, ef_addr32 tail);
-void free_list_b188c(ef_addr32 head, ef_addr32 tail);
+void free_campaign_sides(ef_addr32 head, ef_addr32 tail);
 void free_list_b1974(ef_addr32 head, ef_addr32 tail);
 void free_list_b19e4(ef_addr32 head, ef_addr32 tail);
 void free_list_b1ae4(ef_addr32 head, ef_addr32 tail);
@@ -1196,7 +1196,7 @@ ef_addr32 find_node_by_record_a(ef_addr32 record, ef_addr32 head);
 ef_addr32 find_node_by_record_b(ef_addr32 head, ef_addr32 record);
 ef_addr32 find_node_by_word_c1b8c(uint16_t key, ef_addr32 head);
 ef_addr32 find_node_by_word_cb5f8(uint16_t key, ef_addr32 head);
-void mark_side_nodes_cb800(ef_addr32 nodes, ef_addr32 targets, ef_addr32 entries, ef_addr32 records, int32_t count); /* 0xcb800 */
+void turn_attacked_sides_hostile(ef_addr32 nodes, ef_addr32 targets, ef_addr32 entries, ef_addr32 records, int32_t count); /* 0xcb800 */
 ef_addr32 list_nth_word(uint16_t index, ef_addr32 head);
 void save_buffer_to_frame_a(void);
 void save_buffer_to_frame_b(void);
@@ -1222,9 +1222,9 @@ void guest_fn_e3c20(void); /* 0xe3c20 */
 /* Small helpers. */
 uint8_t code_if_one_to_four(uint8_t code);
 void release_pointer_1379c8(void);
-void mark_list_entry_9c(uint8_t node_index, uint8_t slot, ef_addr32 head);
-void mark_list_entry_64(uint8_t node_index, uint8_t slot, ef_addr32 head);
-ef_addr32 find_node_by_byte_b(uint8_t key, ef_addr32 head);
+void make_side_hostile(uint8_t node_index, uint8_t slot, ef_addr32 head);
+void make_side_friendly(uint8_t node_index, uint8_t slot, ef_addr32 head);
+ef_addr32 find_campaign_side(uint8_t key, ef_addr32 head);
 uint32_t code_is_10_to_15(uint8_t code);
 uint32_t code_is_18_to_1b_1d_1e(uint8_t code);
 uint32_t code_is_18_or_1c_to_1f(uint8_t code);
@@ -1998,9 +1998,9 @@ void build_default_path_9c980(ef_addr32 buffer);
 void release_mode_buffer_c3328(void);
 void free_buffers_c37ec(void);
 void clear_record_flags_ca5e4(void);
-uint32_t group_flag_negative_cc1ac(uint8_t group, uint32_t index, ef_addr32 head_addr);
-uint32_t group_flag_zero_cc1ec(uint8_t group, uint32_t index, ef_addr32 head_addr);
-uint32_t group_flag_positive_cc22c(uint8_t group, uint32_t index, ef_addr32 head_addr);
+uint32_t side_is_hostile(uint8_t group, uint32_t index, ef_addr32 head_addr);
+uint32_t side_is_neutral(uint8_t group, uint32_t index, ef_addr32 head_addr);
+uint32_t side_is_friendly(uint8_t group, uint32_t index, ef_addr32 head_addr);
 uint32_t script_store_step_cd20c(uint32_t value);
 int32_t queue_pop_cd5f4(void);
 uint16_t mouse_button_count_cdf60(void);
@@ -2521,7 +2521,7 @@ void guest_fn_a7510(ef_addr32 widget, ef_addr32 text); /* 0xa7510 EAX/EDX */
 /* Block release and list search helpers. */
 void redraw_widget_ac9a0(ef_addr32 widget);
 uint32_t list_has_match_b0554(ef_addr32 a, ef_addr32 b, ef_addr32 list);
-void free_record_b1840(ef_addr32 record);
+void free_campaign_side(ef_addr32 record);
 void free_nested_record_b19a0(ef_addr32 record);
 void set_table_entry_b4e74(int16_t index, uint8_t byte_b, uint8_t byte_a, uint16_t word_b, uint32_t stack_word_a, ef_addr32 stack_object);
 ef_addr32 find_node_b55f8(ef_addr32 list, ef_addr32 a, ef_addr32 b, uint8_t kind);
@@ -2560,11 +2560,11 @@ void set_record_links_ca1c8(ef_addr32 record, uint32_t link, uint16_t word_a, ui
 void free_kind2_nodes_ca838(ef_addr32 head, ef_addr32 other);
 void translate_bytes_cabb0(ef_addr32 destination, ef_addr32 source);
 void copy_matching_fields_cabe8(ef_addr32 list_a, ef_addr32 list_b);
-void tick_slot_timers_cb688(ef_addr32 head);
+void restore_side_relations(ef_addr32 head);
 
 /* Engine node and table helpers. */
 void lookup_tiles_cbc54(ef_addr32 grid, ef_addr32 list);
-uint32_t node_has_negative_flag_cc468(uint8_t kind, ef_addr32 list);
+uint32_t side_has_enemy(uint8_t kind, ef_addr32 list);
 uint32_t count_open_entries_cc840(ef_addr32 object);
 void free_texture_slots(void);
 uint32_t get_texture_slot_word(int16_t stack_value);
@@ -4525,7 +4525,7 @@ void guest_fn_11f287_x(ef_addr32 in_regs, ef_addr32 out_regs); /* 0x11f287 EAX E
 
 /* Hit testing against 0x4a-byte entries and list flattening. */
 ef_addr32 find_entry_at_point_cfa24(uint32_t count, ef_addr32 base, int32_t x, int32_t y);
-ef_addr32 flatten_record_blocks_cbf20(ef_addr32 out, ef_addr32 list);
+ef_addr32 build_side_relation_table(ef_addr32 out, ef_addr32 list);
 uint32_t guest_fn_cf960_x(ef_addr32 entry, int32_t x, int32_t y); /* 0xcf960 EAX EDX EBX -> EAX */
 uint32_t guest_fn_cc6c0_z(uint32_t size, ef_addr32 tag, uint32_t n); /* 0xcc6c0 cdecl, three stack args */
 
@@ -4698,7 +4698,7 @@ void aim_angles_to_point_324b0(ef_addr32 from, ef_addr32 angles, ef_addr32 to, e
 void apply_camera_keys_3287c(void);
 void dump_selected_group_a3dc(void);
 void rewrite_status_file_82e40(void);
-void dump_node_list_b3648(ef_addr32 list_head, uint32_t stream, uint32_t tag);
+void dump_campaign_sides(ef_addr32 list_head, uint32_t stream, uint32_t tag);
 void draw_unit_info_78f3c(void);
 void draw_stat_row_275e0(int16_t x, int16_t y, uint32_t colour, int16_t row, uint16_t selected_row);
 void update_scene_camera(ef_addr32 object, uint32_t enabled);
@@ -5107,7 +5107,7 @@ int32_t report_dos_error_1101e8(uint32_t code);
 
 /* table_switches1.c */
 void notify_record_action_8c988(ef_addr32 rec);
-uint32_t find_node_matching_cc51c(uint32_t id, uint32_t list, uint32_t kind);
+uint32_t side_plans_mission_type(uint32_t id, uint32_t list, uint32_t kind);
 
 /* dos_slots1.c */
 void release_hook_slot_7b4(uint32_t idx);
@@ -5942,7 +5942,7 @@ int32_t cd_read_track_start(uint32_t value);
 
 void set_unit_target_73734(int32_t a, int32_t b);
 
-void update_group_flags_cb6fc(uint32_t head, uint32_t arg);
+void ally_nato_with_sweden(uint32_t head, uint32_t arg);
 uint16_t guest_fn_cc1ec_x(uint32_t a, uint32_t b, uint32_t c); /* 0xcc1ec EAX/EDX/EBX -> AX */
 uint16_t guest_fn_b0954_x(uint32_t a, uint32_t b, uint32_t c); /* 0xb0954 EAX/EDX/EBX -> AX */
 void guest_fn_cc188_x(uint32_t a, uint32_t b, uint32_t c); /* 0xcc188 EAX/EDX/EBX */

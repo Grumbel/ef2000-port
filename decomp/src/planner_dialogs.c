@@ -31,8 +31,8 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 
 	while (node != 0u) {
 		if ((uint16_t)EF_AREA(node)->type == (uint16_t)g_target_type &&
-		    ((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, a) != 0u ||
-		     (uint16_t)group_flag_zero_cc1ec(0u, EF_AREA(node)->side, a) != 0u)) {
+		    ((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, a) != 0u ||
+		     (uint16_t)side_is_neutral(0u, EF_AREA(node)->side, a) != 0u)) {
 			num = 6.0f;
 			memcpy(&den, ef_guest_memory_ptr(0x001a53dfu), 4);
 			r = (float)((double)num / (double)den);
@@ -46,7 +46,7 @@ void select_list_entry_by_kind_4c78c(uint32_t a, ef_addr32 head)
 			    (double)cy + (double)r > (double)yf && (double)cy - (double)r < (double)yf) {
 				g_planner_map_changed = 1u;
 				g_assignment_selected_record = node;
-				g_route_side = (uint8_t)(((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, a) == 0u) + 1u);
+				g_route_side = (uint8_t)(((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, a) == 0u) + 1u);
 				g_picked_x = xw;
 				g_assignment_target_record = 0u;
 				g_picked_y = yw;
@@ -73,7 +73,7 @@ void select_list_entry_at_cursor_4ce4c(uint32_t a, ef_addr32 head)
 
 	while (node != 0u) {
 		if (EF_AREA(node)->type == EF_TARGET_AIRFIELD && EF_AREA(node)->active != 0u &&
-		    (uint16_t)group_flag_positive_cc22c(0u, EF_AREA(node)->side, a) != 0u) {
+		    (uint16_t)side_is_friendly(0u, EF_AREA(node)->side, a) != 0u) {
 			num = 6.0f;
 			memcpy(&den, ef_guest_memory_ptr(0x001a53dfu), 4);
 			r = (float)((double)num / (double)den);

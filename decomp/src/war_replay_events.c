@@ -70,11 +70,11 @@ enum {
 static int classify_event_side(uint8_t side, int check_neutral)
 {
     ef_addr32 list = ef_guest_address(&g_campaign_sides);
-    if ((uint16_t)group_flag_positive_cc22c(0, side, list) != 0)
+    if ((uint16_t)side_is_friendly(0, side, list) != 0)
         return SIDE_POSITIVE;
-    if ((uint16_t)group_flag_negative_cc1ac(0, side, list) != 0)
+    if ((uint16_t)side_is_hostile(0, side, list) != 0)
         return SIDE_NEGATIVE;
-    if (!check_neutral || (uint16_t)group_flag_zero_cc1ec(0, side, list) != 0)
+    if (!check_neutral || (uint16_t)side_is_neutral(0, side, list) != 0)
         return SIDE_NEUTRAL;
     return SIDE_UNRECOGNIZED;
 }

@@ -82,7 +82,7 @@ uint16_t plan_request_pairs_bf444(uint16_t value, ef_addr32 list, uint32_t arg_b
     for (node = EF_U32(list); node != 0u; node = EF_BASE(node)->next) {
         if (EF_BASE(node)->type != KIND_GROUP || EF_BASE(node)->active != 1)
             continue;
-        if ((uint16_t)find_node_matching_cc51c(EF_BASE(node)->side, s3, 2) == 0u)
+        if ((uint16_t)side_plans_mission_type(EF_BASE(node)->side, s3, 2) == 0u)
             continue;
         strength = (int16_t)sum_char_table_diff_bef2c(2, 3, node);
         if (strength == 0)

@@ -20,11 +20,11 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
     for (node = g_campaign_targets.head; node != 0u; node = EF_AREA(node)->next) {
         if (EF_AREA(node)->type != EF_TARGET_AIRFIELD)
             continue;
-        if ((uint16_t)group_flag_positive_cc22c(0u, EF_AREA(node)->side, 0x00137980u))
+        if ((uint16_t)side_is_friendly(0u, EF_AREA(node)->side, 0x00137980u))
             EF_U16(0x0040cfd8u)++;
-        else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, 0x00137980u))
+        else if ((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, 0x00137980u))
             EF_U16(0x0040cfdcu)++;
-        else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_AREA(node)->side, 0x00137980u))
+        else if ((uint16_t)side_is_neutral(0u, EF_AREA(node)->side, 0x00137980u))
             EF_U16(0x0040cfdau)++;
     }
     selector = EF_U16(request + 0x10u);
@@ -53,13 +53,13 @@ uint32_t classify_target_flags_9a6fc(ef_addr32 request)
     if ((flag & 0xffu) == 0xffu)
         return result;
     index = (uint32_t)(EF_S32(request + 0xeu) >> 16);
-    if ((uint16_t)group_flag_positive_cc22c(0u, flag & 0xffu, 0x00137980u)) {
+    if ((uint16_t)side_is_friendly(0u, flag & 0xffu, 0x00137980u)) {
         g_event_counter_slot = 0u;
         EF_U16(0x0040d00eu + index * 2u)++;
-    } else if ((uint16_t)group_flag_zero_cc1ec(0u, flag & 0xffu, 0x00137980u)) {
+    } else if ((uint16_t)side_is_neutral(0u, flag & 0xffu, 0x00137980u)) {
         g_event_counter_slot = 1u;
         EF_U16(0x0040d016u + index * 2u)++;
-    } else if ((uint16_t)group_flag_negative_cc1ac(0u, flag & 0xffu, 0x00137980u)) {
+    } else if ((uint16_t)side_is_hostile(0u, flag & 0xffu, 0x00137980u)) {
         g_event_counter_slot = 2u;
         EF_U16(0x0040d01eu + index * 2u)++;
     }
@@ -98,7 +98,7 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
         if (type == EF_TARGET_AIRFIELD || type == EF_TARGET_PORT) {
             for (c = EF_U32(ptr); c != 0u; c = EF_MOBILE(c)->next) {
                 if (EF_MOBILE(c)->position.x == EF_AREA(node)->position.x && EF_MOBILE(c)->position.y == EF_AREA(node)->position.y) {
-                    if ((uint16_t)group_flag_negative_cc1ac(EF_MOBILE(c)->side, EF_AREA(node)->side, head) != 0u &&
+                    if ((uint16_t)side_is_hostile(EF_MOBILE(c)->side, EF_AREA(node)->side, head) != 0u &&
                         EF_MOBILE(c)->status == EF_STATUS_OK)
                         EF_MOBILE(c)->status = EF_STATUS_RESERVED;
                 }
@@ -106,7 +106,7 @@ void assign_slot_flags_b0df4(ef_addr32 ptr, ef_addr32 list, ef_addr32 head)
             count = 0;
             for (c = EF_U32(ptr); c != 0u; c = EF_MOBILE(c)->next) {
                 if (EF_MOBILE(c)->position.x == EF_AREA(node)->position.x && EF_MOBILE(c)->position.y == EF_AREA(node)->position.y) {
-                    if ((uint16_t)group_flag_positive_cc22c(EF_MOBILE(c)->side, EF_AREA(node)->side, head) != 0u) {
+                    if ((uint16_t)side_is_friendly(EF_MOBILE(c)->side, EF_AREA(node)->side, head) != 0u) {
                         if ((int16_t)count < 0x31) {
                             count++;
                             EF_MOBILE(c)->status = EF_STATUS_OK;
@@ -183,12 +183,12 @@ void classify_entries_b059c(ef_addr32 list_holder, ef_addr32 head_a, ef_addr32 l
     ef_addr32 node = EF_U32(list_holder);
 
     while (node != 0) {
-        ef_addr32 group = find_node_by_byte_b(EF_BASE(node)->side, head_a);
+        ef_addr32 group = find_campaign_side(EF_BASE(node)->side, head_a);
         if (EF_U8(group + 0x2eu) == 2 && EF_BASE(node)->type == EF_TARGET_AIRFIELD) {
             ef_addr32 other = EF_U32(list_holder);
             int16_t free_state = 1;
             while (other != 0 && free_state != 0) {
-                if ((uint16_t)group_flag_negative_cc1ac(EF_BASE(node)->side, EF_BASE(other)->side, head_a) != 0
+                if ((uint16_t)side_is_hostile(EF_BASE(node)->side, EF_BASE(other)->side, head_a) != 0
                     && EF_BASE(other)->type == EF_TARGET_AIRFIELD
                     && (uint16_t)guest_fn_b04e8_x(node, other) != 0
                     && (uint16_t)list_has_match_b0554(node, other, list_b) != 0) {

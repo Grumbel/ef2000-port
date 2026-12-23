@@ -192,9 +192,9 @@ uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 li
         g_side_to_move = (turn & 1u) == 0u;
     }
 
-    if ((uint16_t)node_has_negative_flag_cc468(MOVE_SIDE_BYTE, context) == 0u)
+    if ((uint16_t)side_has_enemy(MOVE_SIDE_BYTE, context) == 0u)
         return MOVE_NONE;
-    if ((uint16_t)find_node_matching_cc51c((uint32_t)(int32_t)(int16_t)g_side_to_move, context, 0x15u) == 0u)
+    if ((uint16_t)side_plans_mission_type((uint32_t)(int32_t)(int16_t)g_side_to_move, context, 0x15u) == 0u)
         return MOVE_NONE;
     record = find_node_b4db0(head_a, head_b, MOVE_SIDE_BYTE, context);
     group = find_group_node_b4aec(head_a, head_b, MOVE_SIDE_BYTE, context);
@@ -219,10 +219,10 @@ uint16_t move_side_record_c0b04(ef_addr32 head_a, ef_addr32 head_b, ef_addr32 li
         break;
     }
     if (g_side_to_move != 0u && (EF_BASE(record)->number == 6 || EF_BASE(record)->number == 8)) {
-        mark_list_entry_64(2, 0, context);
-        mark_list_entry_64(0, 2, context);
+        make_side_friendly(2, 0, context);
+        make_side_friendly(0, 2, context);
     } else if (g_side_to_move == 0u && (EF_BASE(record)->number == 11 || EF_BASE(record)->number == 12)) {
-        mark_list_entry_9c(3, 1, context);
+        make_side_hostile(3, 1, context);
     }
 
     if (action == MOVE_SKIP)
@@ -251,7 +251,7 @@ uint32_t reactivate_records_at_cell_c10c4(int16_t x, int16_t y, uint32_t count, 
 
     while (rec != 0 && n < (int16_t)count) {
         if (EF_MOBILE(rec)->kind == EF_MISSION_KIND_PLANE
-            && (uint16_t)group_flag_positive_cc22c(EF_MOBILE(rec)->side, (uint32_t)type, head_addr) != 0
+            && (uint16_t)side_is_friendly(EF_MOBILE(rec)->side, (uint32_t)type, head_addr) != 0
             && (int32_t)x == (int32_t)EF_MOBILE(rec)->position.x
             && (int32_t)y == (int32_t)EF_MOBILE(rec)->position.y
             && EF_MOBILE(rec)->status == EF_STATUS_RESERVED

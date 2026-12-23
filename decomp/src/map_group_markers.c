@@ -22,19 +22,19 @@ void draw_group_markers4_43b14(ef_addr32 head, ef_addr32 list)
             int32_t row, col;
 
             found = 0;
-            if ((uint16_t)group_flag_positive_cc22c(0u, EF_MISSION(node)->side, head) != 0u &&
+            if ((uint16_t)side_is_friendly(0u, EF_MISSION(node)->side, head) != 0u &&
                 (uint16_t)g_map_show_nato != 0u) {
                 row = EF_S16(0x00134327u);
                 col = (int32_t)EF_U32(0x00134323u);
                 ptr = g_map_sprite_sheet + (uint32_t)((col >> 16) + row * 0x280);
                 found = 1;
-            } else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_MISSION(node)->side, head) != 0u &&
+            } else if ((uint16_t)side_is_hostile(0u, EF_MISSION(node)->side, head) != 0u &&
                        (uint16_t)g_map_show_russian != 0u) {
                 row = EF_S16(0x0013431eu);
                 col = EF_S16(0x0013431cu);
                 ptr = g_map_sprite_sheet + (uint32_t)(col + row * 0x280);
                 found = 1;
-            } else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_MISSION(node)->side, head) != 0u &&
+            } else if ((uint16_t)side_is_neutral(0u, EF_MISSION(node)->side, head) != 0u &&
                        (uint16_t)g_map_show_neutral != 0u) {
                 row = EF_S16(0x00134330u);
                 col = (int32_t)EF_U32(0x0013432cu);
@@ -71,19 +71,19 @@ void draw_group_markers_43df4(ef_addr32 head, ef_addr32 list)
             int32_t row, col;
 
             found = 0;
-            if ((uint16_t)group_flag_positive_cc22c(0u, EF_MISSION(node)->side, head) != 0u &&
+            if ((uint16_t)side_is_friendly(0u, EF_MISSION(node)->side, head) != 0u &&
                 (uint16_t)g_map_show_nato != 0u) {
                 row = EF_S16(0x0013436fu);
                 col = (int32_t)EF_U32(0x0013436bu);
                 ptr = g_map_sprite_sheet + (uint32_t)((col >> 16) + row * 0x280);
                 found = 1;
-            } else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_MISSION(node)->side, head) != 0u &&
+            } else if ((uint16_t)side_is_neutral(0u, EF_MISSION(node)->side, head) != 0u &&
                        (uint16_t)g_map_show_neutral != 0u) {
                 row = EF_S16(0x00134378u);
                 col = (int32_t)EF_U32(0x00134374u);
                 ptr = g_map_sprite_sheet + (uint32_t)((col >> 16) + row * 0x280);
                 found = 1;
-            } else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_MISSION(node)->side, head) != 0u &&
+            } else if ((uint16_t)side_is_hostile(0u, EF_MISSION(node)->side, head) != 0u &&
                        (uint16_t)g_map_show_neutral != 0u) {
                 row = EF_S16(0x00134378u);
                 col = (int32_t)EF_U32(0x00134374u);
@@ -122,19 +122,19 @@ void draw_group_markers2_43f48(ef_addr32 head, ef_addr32 list)
             int32_t row, col;
 
             found = 0;
-            if ((uint16_t)group_flag_positive_cc22c(0u, EF_MISSION(node)->side, head) != 0u &&
+            if ((uint16_t)side_is_friendly(0u, EF_MISSION(node)->side, head) != 0u &&
                 (uint16_t)g_map_show_nato != 0u) {
                 row = EF_S16(0x001342f1u);
                 col = (int32_t)EF_U32(0x001342edu);
                 ptr = g_map_sprite_sheet + (uint32_t)((col >> 16) + row * 0x280);
                 found = 1;
-            } else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_MISSION(node)->side, head) != 0u &&
+            } else if ((uint16_t)side_is_hostile(0u, EF_MISSION(node)->side, head) != 0u &&
                        (uint16_t)g_map_show_russian != 0u) {
                 row = EF_S16(0x001342e8u);
                 col = EF_S16(0x001342e6u);
                 ptr = g_map_sprite_sheet + (uint32_t)(col + row * 0x280);
                 found = 1;
-            } else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_MISSION(node)->side, head) != 0u &&
+            } else if ((uint16_t)side_is_neutral(0u, EF_MISSION(node)->side, head) != 0u &&
                        (uint16_t)g_map_show_neutral != 0u) {
                 row = EF_S16(0x001342fau);
                 col = (int32_t)EF_U32(0x001342f6u);
@@ -172,19 +172,19 @@ void draw_group_markers3_441fc(ef_addr32 head, ef_addr32 list)
             int32_t row, col;
 
             found = 0;
-            if ((uint16_t)group_flag_positive_cc22c(0u, EF_AREA(node)->side, head) != 0u &&
+            if ((uint16_t)side_is_friendly(0u, EF_AREA(node)->side, head) != 0u &&
                 (uint16_t)g_map_show_nato != 0u) {
                 row = EF_S16(0x001342d6u);
                 col = EF_S16(0x001342d4u);
                 ptr = g_map_sprite_sheet + (uint32_t)(col + row * 0x280);
                 found = 1;
-            } else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, head) != 0u &&
+            } else if ((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, head) != 0u &&
                        (uint16_t)g_map_show_russian != 0u) {
                 row = EF_S16(0x001342cdu);
                 col = (int32_t)EF_U32(0x001342c9u);
                 ptr = g_map_sprite_sheet + (uint32_t)((col >> 16) + row * 0x280);
                 found = 1;
-            } else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_AREA(node)->side, head) != 0u &&
+            } else if ((uint16_t)side_is_neutral(0u, EF_AREA(node)->side, head) != 0u &&
                        (uint16_t)g_map_show_neutral != 0u) {
                 row = EF_S16(0x001342dfu);
                 col = (int32_t)EF_U32(0x001342dbu);

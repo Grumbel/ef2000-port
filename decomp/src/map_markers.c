@@ -46,13 +46,13 @@ void draw_group_icons_433fc(uint32_t a, ef_addr32 head)
 	while (node != 0u) {
 		if (EF_MISSION(node)->type == EF_MISSION_REFUELLER_PATROL) {
 			flag = 0u;
-			if ((uint16_t)group_flag_positive_cc22c(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_nato != 0u) {
+			if ((uint16_t)side_is_friendly(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_nato != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x001342b9u) + (int32_t)(int16_t)EF_U16(0x001342bbu) * 0x280);
 				flag = 1u;
-			} else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u) {
+			} else if ((uint16_t)side_is_hostile(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x001342b0u) + (int32_t)(int16_t)EF_U16(0x001342b2u) * 0x280);
 				flag = 1u;
-			} else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_neutral != 0u) {
+			} else if ((uint16_t)side_is_neutral(0u, EF_MISSION(node)->side, a) != 0u && (uint16_t)g_map_show_neutral != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x001342c2u) + (int32_t)(int16_t)EF_U16(0x001342c4u) * 0x280);
 				flag = 1u;
 			}
@@ -77,15 +77,15 @@ void draw_map_markers_4357c(uint32_t head, uint32_t list)
             uint32_t idx = EF_MISSION(node)->side;
             uint32_t pos = 0u;
             uint8_t have = 0u;
-            if ((group_flag_positive_cc22c(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
+            if ((side_is_friendly(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x001344f9u) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x001344fbu) * 0x280);
                 have = 1u;
-            } else if (((uint16_t)group_flag_negative_cc1ac(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
+            } else if (((uint16_t)side_is_hostile(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x001344f0u) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x001344f2u) * 0x280);
                 have = 1u;
-            } else if ((group_flag_zero_cc1ec(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_neutral != 0u) {
+            } else if ((side_is_neutral(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_neutral != 0u) {
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x00134502u) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x00134504u) * 0x280);
                 have = 1u;
@@ -113,15 +113,15 @@ void draw_map_markers_436dc(uint32_t head, uint32_t list)
             uint32_t idx = EF_MISSION(node)->side;
             uint32_t pos = 0u;
             uint8_t have = 0u;
-            if ((group_flag_positive_cc22c(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
+            if ((side_is_friendly(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x00134325u) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x00134327u) * 0x280);
                 have = 1u;
-            } else if (((uint16_t)group_flag_negative_cc1ac(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
+            } else if (((uint16_t)side_is_hostile(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x0013431cu) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x0013431eu) * 0x280);
                 have = 1u;
-            } else if ((group_flag_zero_cc1ec(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_neutral != 0u) {
+            } else if ((side_is_neutral(0u, idx, head) & 0xffffu) != 0u && (uint16_t)g_map_show_neutral != 0u) {
                 pos = g_map_sprite_sheet + (uint32_t)(int32_t)(int16_t)EF_U16(0x0013432eu) +
                       (uint32_t)((int32_t)(int16_t)EF_U16(0x00134330u) * 0x280);
                 have = 1u;
@@ -150,15 +150,15 @@ void draw_node_markers_44aec(uint32_t group, ef_addr32 head_addr)
 		if (EF_AREA(node)->type != EF_TARGET_EWR_SITE)
 			continue;
 		have = 0;
-		if ((group_flag_positive_cc22c(0u, EF_AREA(node)->side, group) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
+		if ((side_is_friendly(0u, EF_AREA(node)->side, group) & 0xffffu) != 0u && (uint16_t)g_map_show_nato != 0u) {
 			pos = g_map_sprite_sheet + (uint32_t)(EF_S16(0x00134447u) * 0x280)
 				+ (uint32_t)EF_S16(0x00134445u);
 			have = 1;
-		} else if (((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, group) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
+		} else if (((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, group) & 0xffffu) != 0u && (uint16_t)g_map_show_russian != 0u) {
 			pos = g_map_sprite_sheet + (uint32_t)(EF_S16(0x0013443eu) * 0x280)
 				+ (uint32_t)EF_S16(0x0013443cu);
 			have = 1;
-		} else if ((group_flag_zero_cc1ec(0u, EF_AREA(node)->side, group) & 0xffffu) != 0u && (uint16_t)g_map_show_neutral != 0u) {
+		} else if ((side_is_neutral(0u, EF_AREA(node)->side, group) & 0xffffu) != 0u && (uint16_t)g_map_show_neutral != 0u) {
 			pos = g_map_sprite_sheet + (uint32_t)(EF_S16(0x00134450u) * 0x280)
 				+ (uint32_t)EF_S16(0x0013444eu);
 			have = 1;
@@ -190,13 +190,13 @@ void draw_unit_icons_44f68(uint32_t a, ef_addr32 head)
 		kind = EF_AREA(node)->type;
 		if (kind == EF_TARGET_ARTILLERY_UNIT || kind == EF_TARGET_GROUND_FORCE || kind == EF_TARGET_TROOPS) {
 			flag = 0u;
-			if ((uint16_t)group_flag_positive_cc22c(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_nato != 0u) {
+			if ((uint16_t)side_is_friendly(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_nato != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x00134496u) + (int32_t)(int16_t)EF_U16(0x00134498u) * 0x280);
 				flag = 1u;
-			} else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u) {
+			} else if ((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x0013448du) + (int32_t)(int16_t)EF_U16(0x0013448fu) * 0x280);
 				flag = 1u;
-			} else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u) {
+			} else if ((uint16_t)side_is_neutral(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u) {
 				ebp = g_map_sprite_sheet + (uint32_t)((int32_t)(int16_t)EF_U16(0x0013448du) + (int32_t)(int16_t)EF_U16(0x0013448fu) * 0x280);
 				flag = 1u;
 			}

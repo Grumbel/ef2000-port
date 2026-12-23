@@ -233,7 +233,7 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
     waypoint->second = EF_S16(0x001379a4u);
     waypoint->speed = 0;
     waypoint->action =
-        ((uint16_t)node_has_negative_flag_cc468(EF_AREA(owner)->side, arg4) != 0u) ? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;
+        ((uint16_t)side_has_enemy(EF_AREA(owner)->side, arg4) != 0u) ? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;
     guest_fn_bc570_x(req, missions, missions_tail);
     a++;
     if (table != 0u)

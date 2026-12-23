@@ -72,13 +72,13 @@ uint32_t find_paired_node_b49b4(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
         return 0u;
     while (node != 0u) {
         if (EF_BASE(node)->type == EF_TARGET_AIRFIELD
-            && (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) != 0u) {
+            && (uint16_t)side_is_hostile(g, EF_BASE(node)->side, list) != 0u) {
             in = EF_U32(node + inner_off);
             if (in == 0u)
                 return (uint16_t)EF_BASE(node)->number;
             while (in != 0u) {
                 if (EF_BASE(in)->type == EF_TARGET_AIRFIELD
-                    && (uint16_t)group_flag_positive_cc22c(g, EF_BASE(in)->side, list) != 0u)
+                    && (uint16_t)side_is_friendly(g, EF_BASE(in)->side, list) != 0u)
                     return (uint16_t)EF_BASE(in)->number;
                 in = EF_U32(in + inner_off);
             }
@@ -101,7 +101,7 @@ ef_addr32 find_group_node_b4aec(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
         return 0u;
     if (g == 0u || g == 2u || g == 5u) {
         for (node = EF_U32(a); node != 0u; node = EF_BASE(node)->next) {
-            if (EF_BASE(node)->type != EF_TARGET_AIRFIELD || (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) == 0u)
+            if (EF_BASE(node)->type != EF_TARGET_AIRFIELD || (uint16_t)side_is_hostile(g, EF_BASE(node)->side, list) == 0u)
                 continue;
             if (EF_BASE(node)->previous == 0u)
                 return node;
@@ -117,7 +117,7 @@ ef_addr32 find_group_node_b4aec(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
         return 0u;
     }
     for (node = EF_U32(b); node != 0u; node = EF_BASE(node)->previous) {
-        if (EF_BASE(node)->type != EF_TARGET_AIRFIELD || (uint16_t)group_flag_negative_cc1ac(g, EF_BASE(node)->side, list) == 0u)
+        if (EF_BASE(node)->type != EF_TARGET_AIRFIELD || (uint16_t)side_is_hostile(g, EF_BASE(node)->side, list) == 0u)
             continue;
         if (EF_BASE(node)->next == 0u)
             return node;
@@ -131,7 +131,7 @@ ef_addr32 find_group_node_b4aec(ef_addr32 a, ef_addr32 b, uint32_t group, ef_add
         }
     }
     for (node = EF_U32(a); node != 0u; node = EF_BASE(node)->next) {
-        if (EF_BASE(node)->type == EF_TARGET_AIRFIELD && (uint16_t)group_flag_positive_cc22c(g, EF_BASE(node)->side, list) != 0u)
+        if (EF_BASE(node)->type == EF_TARGET_AIRFIELD && (uint16_t)side_is_friendly(g, EF_BASE(node)->side, list) != 0u)
             return node;
     }
     return 0u;
@@ -154,7 +154,7 @@ uint32_t find_node_b4db0(uint32_t head_a, uint32_t head_b, uint32_t kind, uint32
     }
     while (node != 0u) {
         if (EF_BASE(node)->type == EF_TARGET_AIRFIELD &&
-            ((uint16_t)group_flag_negative_cc1ac(k, EF_BASE(node)->side, param) & 0xffffu) != 0u)
+            ((uint16_t)side_is_hostile(k, EF_BASE(node)->side, param) & 0xffffu) != 0u)
             return node;
         node = EF_U32(node + link);
     }
@@ -256,7 +256,7 @@ uint32_t fold_list_kinds_c02ec(uint32_t a, uint32_t list, uint32_t b, uint32_t c
         int16_t k;
         for (k = 0; k < 3; k++) {
             uint32_t kind = k == 0 ? 0xfu : (k == 1 ? 0x10u : 0x11u);
-            if ((uint16_t)find_node_matching_cc51c((uint32_t)(int32_t)j, list, kind) != 0u)
+            if ((uint16_t)side_plans_mission_type((uint32_t)(int32_t)j, list, kind) != 0u)
                 cur = fold_slot_nodes_c03b4((int16_t)cur, (uint8_t)kind, (uint8_t)j, list, b, c, s0, s1, s2, s3);
         }
     }
@@ -278,7 +278,7 @@ uint32_t fold_list_kinds_c0534(uint32_t a, uint32_t list, uint32_t b, uint32_t c
             uint32_t kind;
             type = type == 0xeu ? 0x16u : 0xeu;
             kind = type;
-            if ((uint16_t)find_node_matching_cc51c((uint32_t)(int32_t)j, list, kind) != 0u)
+            if ((uint16_t)side_plans_mission_type((uint32_t)(int32_t)j, list, kind) != 0u)
                 cur = (uint16_t)guest_fn_c0624_x((int32_t)(int16_t)cur, kind, (uint32_t)(uint8_t)j, list, b, c, s0, s1, s2, s3);
         }
     }
@@ -366,21 +366,21 @@ void refresh_node_blocks_caea0(ef_addr32 headptr, ef_addr32 table, uint32_t coun
 }
 
 /* 0xcb6fc, 235 bytes. Walk the list whose head pointer is at HEAD (links at +4); for every node of kind 0 (byte +0xb) with all four group flag tests passing (0xcc1ac/0xcc1ec), the word 0x13799e above 2 and a 0xb0954 result below 7, update the group flags with 0xcc188 (twice) and 0xcc164 (twice). */
-void update_group_flags_cb6fc(uint32_t head, uint32_t arg)
+void ally_nato_with_sweden(uint32_t head, uint32_t arg)
 {
     uint32_t node = EF_U32(head);
     while (node != 0u) {
         if (EF_U8(node + 0xbu) == 0u &&
-            ((uint16_t)group_flag_negative_cc1ac(0u, 1u, head) & 0xffffu) != 0u &&
-            ((uint16_t)group_flag_negative_cc1ac(2u, 1u, head) & 0xffffu) != 0u &&
-            (group_flag_zero_cc1ec(0u, 2u, head) & 0xffffu) != 0u &&
-            (group_flag_zero_cc1ec(2u, 0u, head) & 0xffffu) != 0u &&
+            ((uint16_t)side_is_hostile(0u, 1u, head) & 0xffffu) != 0u &&
+            ((uint16_t)side_is_hostile(2u, 1u, head) & 0xffffu) != 0u &&
+            (side_is_neutral(0u, 2u, head) & 0xffffu) != 0u &&
+            (side_is_neutral(2u, 0u, head) & 0xffffu) != 0u &&
             g_campaign_day > 2 &&
             (int16_t)count_positive_filtered_node_matches(0u, head, arg) < 7) {
-            mark_list_entry_64(0u, 2u, head);
-            mark_list_entry_64(2u, 0u, head);
-            mark_list_entry_9c(2u, 1u, head);
-            mark_list_entry_9c(1u, 2u, head);
+            make_side_friendly(0u, 2u, head);
+            make_side_friendly(2u, 0u, head);
+            make_side_hostile(2u, 1u, head);
+            make_side_hostile(1u, 2u, head);
         }
         node = EF_U32(node + 4u);
     }

@@ -20,13 +20,13 @@ static void draw_hotspots_common(ef_addr32 head, ef_addr32 holder, uint32_t code
 
         if (EF_AREA(node)->type != code)
             continue;
-        if ((uint16_t)group_flag_positive_cc22c(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_nato != 0) {
+        if ((uint16_t)side_is_friendly(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_nato != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p1 + 2u) * 0x280 + EF_S16(p1 - 2u + 2u));
             found = 1;
-        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_russian != 0) {
+        } else if ((uint16_t)side_is_hostile(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_russian != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p2 + 2u) * 0x280 + EF_S16(p2 - 2u + 2u));
             found = 1;
-        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_neutral != 0) {
+        } else if ((uint16_t)side_is_neutral(0, EF_AREA(node)->side, head) != 0 && (uint16_t)g_map_show_neutral != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p3 + 2u) * 0x280 + EF_S16(p3 - 2u + 2u));
             found = 1;
         }
@@ -100,13 +100,13 @@ static void draw_extent_markers_common(ef_addr32 head, ef_addr32 holder, uint32_
 
         if (EF_MISSION(node)->type != code)
             continue;
-        if ((uint16_t)group_flag_positive_cc22c(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_nato != 0) {
+        if ((uint16_t)side_is_friendly(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_nato != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p1 + 2u) * 0x280 + EF_S16(p1));
             found = 1;
-        } else if ((uint16_t)group_flag_negative_cc1ac(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_russian != 0) {
+        } else if ((uint16_t)side_is_hostile(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_russian != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p2 + 2u) * 0x280 + EF_S16(p2));
             found = 1;
-        } else if ((uint16_t)group_flag_zero_cc1ec(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_neutral != 0) {
+        } else if ((uint16_t)side_is_neutral(0, EF_MISSION(node)->side, head) != 0 && (uint16_t)g_map_show_neutral != 0) {
             pos = g_map_sprite_sheet + (uint32_t)((int32_t)EF_S16(p3 + 2u) * 0x280 + EF_S16(p3));
             found = 1;
         }

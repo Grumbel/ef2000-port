@@ -42,7 +42,7 @@ void update_group_weights(ef_addr32 list_holder, ef_addr32 groups)
 		for (other = EF_U32(list_holder); other != 0; other = EF_BASE(other)->next) {
 			double distance;
 
-			if ((uint16_t)group_flag_negative_cc1ac(EF_BASE(entry)->side, EF_BASE(other)->side, groups) == 0
+			if ((uint16_t)side_is_hostile(EF_BASE(entry)->side, EF_BASE(other)->side, groups) == 0
 			    || EF_BASE(entry)->type != KIND_UNIT || EF_BASE(other)->type != KIND_UNIT)
 				continue;
 			distance = int_distance_2d_f83d0((int32_t)EF_BASE(entry)->position.x, (int32_t)EF_BASE(other)->position.x,
@@ -72,7 +72,7 @@ void update_group_weights(ef_addr32 list_holder, ef_addr32 groups)
 }
 
 /* 0xcbf20, 126 bytes. Concatenate the data blocks (length at +9, bytes at *(+0xc)) of a record list into one new buffer; the first block's length is stored at out and defines the buffer size (length squared). */
-ef_addr32 flatten_record_blocks_cbf20(ef_addr32 out, ef_addr32 list)
+ef_addr32 build_side_relation_table(ef_addr32 out, ef_addr32 list)
 {
     ef_addr32 rec = EF_U32(list);
     int16_t size = (int16_t)EF_U16(rec + 9u);

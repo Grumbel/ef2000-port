@@ -36,7 +36,7 @@ ef_addr32 find_child_b4c20(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32_t
                 if (child == 0)
                     return 0;
                 if (EF_BASE(child)->type == EF_TARGET_AIRFIELD
-                    && ((uint16_t)group_flag_negative_cc1ac(kind, EF_BASE(child)->side, context) & 0xffffu) != 0)
+                    && ((uint16_t)side_is_hostile(kind, EF_BASE(child)->side, context) & 0xffffu) != 0)
                     return child;
                 parent = EF_BASE(parent)->previous;
             }
@@ -59,7 +59,7 @@ ef_addr32 find_sibling_b4c7c(ef_addr32 key, uint8_t kind, ef_addr32 list, uint32
                 if (child == 0)
                     return 0;
                 if (EF_BASE(child)->type == EF_TARGET_AIRFIELD
-                    && ((uint16_t)group_flag_negative_cc1ac(kind, EF_BASE(child)->side, context) & 0xffffu) != 0)
+                    && ((uint16_t)side_is_hostile(kind, EF_BASE(child)->side, context) & 0xffffu) != 0)
                     return child;
                 parent = EF_BASE(parent)->next;
             }
@@ -165,7 +165,7 @@ ef_addr32 find_target_be438(uint32_t key_a, uint32_t key_b, ef_addr32 list)
 }
 
 /* 0xcc468, 74 bytes. True when the first node of this kind has a negative flag byte. */
-uint32_t node_has_negative_flag_cc468(uint8_t kind, ef_addr32 list)
+uint32_t side_has_enemy(uint8_t kind, ef_addr32 list)
 {
     ef_addr32 node = EF_U32(list);
 
@@ -186,7 +186,7 @@ uint32_t node_has_negative_flag_cc468(uint8_t kind, ef_addr32 list)
 
 /* 0xcc164, 36 bytes. In list EBX node number AL, set byte [dword +0xc + DL]
  * to 0x9c and byte [dword +0x10 + DL] to 0x7f. */
-void mark_list_entry_9c(uint8_t node_index, uint8_t slot, ef_addr32 head)
+void make_side_hostile(uint8_t node_index, uint8_t slot, ef_addr32 head)
 {
     ef_addr32 node = list_nth(head, node_index);
     EF_U8(EF_U32(node + 0xcu) + slot) = 0x9c;
@@ -194,7 +194,7 @@ void mark_list_entry_9c(uint8_t node_index, uint8_t slot, ef_addr32 head)
 }
 
 /* 0xcc188, 36 bytes. As 0xcc164 with the value 0x64. */
-void mark_list_entry_64(uint8_t node_index, uint8_t slot, ef_addr32 head)
+void make_side_friendly(uint8_t node_index, uint8_t slot, ef_addr32 head)
 {
     ef_addr32 node = list_nth(head, node_index);
     EF_U8(EF_U32(node + 0xcu) + slot) = 0x64;
@@ -219,7 +219,7 @@ static ef_group_flag_record *find_group_entry(ef_addr32 head_addr, uint8_t group
 }
 
 /* 0xcc1ac, 61 bytes. Is the flag byte for index negative? */
-uint32_t group_flag_negative_cc1ac(uint8_t group, uint32_t index, ef_addr32 head_addr)
+uint32_t side_is_hostile(uint8_t group, uint32_t index, ef_addr32 head_addr)
 {
     ef_group_flag_record *record = find_group_entry(head_addr, group);
 
@@ -230,7 +230,7 @@ uint32_t group_flag_negative_cc1ac(uint8_t group, uint32_t index, ef_addr32 head
 }
 
 /* 0xcc1ec, 61 bytes. Is the flag byte for index zero? */
-uint32_t group_flag_zero_cc1ec(uint8_t group, uint32_t index, ef_addr32 head_addr)
+uint32_t side_is_neutral(uint8_t group, uint32_t index, ef_addr32 head_addr)
 {
     ef_group_flag_record *record = find_group_entry(head_addr, group);
 
@@ -241,7 +241,7 @@ uint32_t group_flag_zero_cc1ec(uint8_t group, uint32_t index, ef_addr32 head_add
 }
 
 /* 0xcc22c, 61 bytes. Is the flag byte for index positive? */
-uint32_t group_flag_positive_cc22c(uint8_t group, uint32_t index, ef_addr32 head_addr)
+uint32_t side_is_friendly(uint8_t group, uint32_t index, ef_addr32 head_addr)
 {
     ef_group_flag_record *record = find_group_entry(head_addr, group);
 
@@ -252,7 +252,7 @@ uint32_t group_flag_positive_cc22c(uint8_t group, uint32_t index, ef_addr32 head
 }
 
 /* 0xcc26c, 25 bytes. Node in the list at *EDX whose byte +0xb equals AL; spliced, gameplay hit pending. */
-ef_addr32 find_node_by_byte_b(uint8_t key, ef_addr32 head)
+ef_addr32 find_campaign_side(uint8_t key, ef_addr32 head)
 {
 #if defined(__WATCOMC__)
     volatile uint8_t *node = (volatile uint8_t *)(uintptr_t)

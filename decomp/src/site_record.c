@@ -33,7 +33,7 @@ static void count_site_units(ef_addr32 site, ef_addr32 unit, ef_addr32 groups)
         if ((uint16_t)code_pair_matches_bcec0(EF_MOBILE(unit)->kind, EF_BASE(site)->type) == 0u ||
             (uint16_t)records_share_position(site, unit) == 0u || (uint16_t)record_flag_clear_d(unit) == 0u ||
             EF_MOBILE(unit)->assigned != 0u ||
-            (uint16_t)group_flag_positive_cc22c(EF_MOBILE(unit)->side, EF_BASE(site)->side, groups) == 0u)
+            (uint16_t)side_is_friendly(EF_MOBILE(unit)->side, EF_BASE(site)->side, groups) == 0u)
             continue;
         kind = EF_MOBILE(unit)->kind;
         if (kind <= 1u) {
@@ -250,7 +250,7 @@ int16_t create_site_pair_missions_f9448(int16_t next_id, ef_addr32 site_list,
         for (site = EF_U32(site_list); site != 0; site = EF_BASE(site)->next) {
             ef_addr32 slots;
 
-            if ((uint16_t)group_flag_positive_cc22c(EF_BASE(owner)->side,
+            if ((uint16_t)side_is_friendly(EF_BASE(owner)->side,
                                                    EF_BASE(site)->side, group) == 0 ||
                 EF_BASE(site)->type != EF_TARGET_PORT || EF_BASE(site)->active == 0 ||
                 EF_BASE(site)->supply_used == 0 || site == owner)

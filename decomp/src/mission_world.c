@@ -190,9 +190,9 @@ void setup_mission_world_49228(void)
 			base_pos[0] = (uint16_t)EF_BASE(rec)->position.y;
 			base_pos[1] = (uint16_t)EF_BASE(rec)->position.x;
 			if (g_frontend_connection_mode == 3 && g_local_player == 0) {
-				if ((uint16_t)group_flag_negative_cc1ac(0, EF_BASE(rec)->side, 0x137980u) != 0)
+				if ((uint16_t)side_is_hostile(0, EF_BASE(rec)->side, 0x137980u) != 0)
 					side = 0;
-				else if ((uint16_t)group_flag_zero_cc1ec(0, EF_BASE(rec)->side, 0x137980u) != 0)
+				else if ((uint16_t)side_is_neutral(0, EF_BASE(rec)->side, 0x137980u) != 0)
 					side = 2;
 				else
 					side = 1;

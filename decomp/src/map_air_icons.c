@@ -52,12 +52,12 @@ void draw_air_icons_443fc(ef_addr32 view, ef_addr32 list)
         if (level > ICON_LEVELS)
             level = ICON_LEVELS;
 
-        if ((uint16_t)group_flag_positive_cc22c(0, EF_AREA(node)->side, view) != 0u && g_map_show_nato != 0)
+        if ((uint16_t)side_is_friendly(0, EF_AREA(node)->side, view) != 0u && g_map_show_nato != 0)
             side = SIDE_NATO;
-        else if ((uint16_t)group_flag_negative_cc1ac(0, EF_AREA(node)->side, view) != 0u &&
+        else if ((uint16_t)side_is_hostile(0, EF_AREA(node)->side, view) != 0u &&
                  g_map_show_russian != 0)
             side = SIDE_RUSSIAN;
-        else if ((uint16_t)group_flag_zero_cc1ec(0, EF_AREA(node)->side, view) != 0u &&
+        else if ((uint16_t)side_is_neutral(0, EF_AREA(node)->side, view) != 0u &&
                  g_map_show_neutral != 0)
             side = SIDE_NEUTRAL;
         else

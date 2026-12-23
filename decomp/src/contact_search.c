@@ -30,7 +30,7 @@ static int contact_matches(ef_addr32 record, ef_addr32 contact, int32_t x, int32
 	if (EF_BASE(contact)->type != TYPE_SEARCHED
 			|| EF_BASE(contact)->unit_count <= MIN_STRENGTH)
 		return 0;
-	if ((uint16_t)group_flag_positive_cc22c(EF_U8(record + RECORD_KIND),
+	if ((uint16_t)side_is_friendly(EF_U8(record + RECORD_KIND),
 			EF_BASE(contact)->side, group) == 0)
 		return 0;
 	if (EF_BASE(contact)->active != STATE_READY)

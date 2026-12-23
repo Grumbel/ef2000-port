@@ -44,7 +44,7 @@ void free_record_tree_b1a68(ef_addr32 rec)
 }
 
 /* 0xb1840, 76 bytes. Free the four blocks of a record, then the record. */
-void free_record_b1840(ef_addr32 record)
+void free_campaign_side(ef_addr32 record)
 {
     if (EF_U32(record + 0xcu) != 0)
         guest_fn_cc768(EF_U32(record + 0xcu));
@@ -217,7 +217,7 @@ void free_list_b1814(ef_addr32 head, ef_addr32 tail)
 }
 
 /* 0xb188c, 41 bytes. As 0xb1814 through 0xb1840. */
-void free_list_b188c(ef_addr32 head, ef_addr32 tail)
+void free_campaign_sides(ef_addr32 head, ef_addr32 tail)
 {
     ef_addr32 node = EF_U32(head);
     while (node != 0) {

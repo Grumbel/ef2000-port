@@ -229,7 +229,7 @@ void dump_area_list_b31f0(ef_addr32 list_holder, uint32_t handle)
 }
 
 /* 0xb3648, 486 bytes. Print every node of the list whose head pointer is stored at LIST_HEAD to STREAM: a header with TAG and the list count, then per node its type byte, three signed byte arrays (+0xc/+0x10/+0x14, one entry per count), the 24 words of its block at +0x18 and a second line with 9 words at +0x1c.. and the bytes at +0x2e..+0x30. */
-void dump_node_list_b3648(ef_addr32 list_head, uint32_t stream, uint32_t tag)
+void dump_campaign_sides(ef_addr32 list_head, uint32_t stream, uint32_t tag)
 {
     ef_addr32 node = EF_U32(list_head);
     int16_t count = (int16_t)list_count(list_head);

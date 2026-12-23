@@ -159,12 +159,12 @@ static void advance_campaign_nodes(void)
         GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_targets.head),
         GUEST_ADDRESS(g_campaign_sides.head), GUEST_ADDRESS(g_campaign_groups.head), 6);
     if (g_campaign_selected_side == SIDE_NONE) {
-        tick_slot_timers_cb688(GUEST_ADDRESS(g_campaign_sides.head));
-        mark_side_nodes_cb800(GUEST_ADDRESS(g_campaign_sides.head),
+        restore_side_relations(GUEST_ADDRESS(g_campaign_sides.head));
+        turn_attacked_sides_hostile(GUEST_ADDRESS(g_campaign_sides.head),
                               GUEST_ADDRESS(g_campaign_mobiles.head),
                               GUEST_ADDRESS(g_campaign_targets.head),
                               g_combat_results, g_combat_result_count);
-        update_group_flags_cb6fc(GUEST_ADDRESS(g_campaign_sides.head),
+        ally_nato_with_sweden(GUEST_ADDRESS(g_campaign_sides.head),
                                 GUEST_ADDRESS(g_campaign_bases.head));
     }
 }
@@ -233,7 +233,7 @@ static void rebuild_campaign_missions(void)
                              GUEST_ADDRESS(g_campaign_mobiles.head), GUEST_ADDRESS(g_campaign_bases.head),
                              g_campaign_port_index, 0, 0, g_campaign_minute, g_campaign_orientation_kind);
     release_pointer_1379c8();
-    g_side_relations = flatten_record_blocks_cbf20(
+    g_side_relations = build_side_relation_table(
         GUEST_ADDRESS(g_side_relation_count), GUEST_ADDRESS(g_campaign_sides.head));
 }
 

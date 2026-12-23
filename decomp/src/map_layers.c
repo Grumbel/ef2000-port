@@ -84,11 +84,11 @@ void draw_map_nodes_4c3bc(uint32_t a, ef_addr32 list)
 		code = 0u;
 		if (guest_fn_bc7ec(node) != 0u)
 			continue;
-		if ((uint16_t)group_flag_positive_cc22c(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_nato != 0u)
+		if ((uint16_t)side_is_friendly(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_nato != 0u)
 			code = 3u;
-		else if ((uint16_t)group_flag_negative_cc1ac(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u)
+		else if ((uint16_t)side_is_hostile(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_russian != 0u)
 			code = 1u;
-		else if ((uint16_t)group_flag_zero_cc1ec(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_neutral != 0u)
+		else if ((uint16_t)side_is_neutral(0u, EF_AREA(node)->side, a) != 0u && (uint16_t)g_map_show_neutral != 0u)
 			code = 4u;
 		if (code == 0u)
 			continue;
@@ -135,7 +135,7 @@ void pick_target_at_4e204(int16_t x, int16_t y)
         return;
     for (; node != 0u; node = EF_MISSION(node)->next) {
         if (EF_MISSION(node)->type == EF_MISSION_REFUELLER_PATROL
-            && (uint16_t)group_flag_positive_cc22c(0u, EF_MISSION(node)->side, 0x00137980u) != 0u) {
+            && (uint16_t)side_is_friendly(0u, EF_MISSION(node)->side, 0x00137980u) != 0u) {
             const ef_mission_flight *flight = EF_MISSION_FLIGHT(node, 0);
             int16_t bx = (int16_t)flight->start.x;
             int16_t by = (int16_t)(0x190u - (uint16_t)flight->start.y);
