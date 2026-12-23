@@ -148,22 +148,21 @@ int32_t collect_list_entries_c193c(ef_addr32 collection, ef_addr32 listHead, uin
 }
 
 /* Original 0xccdbc (882 bytes). Gather up to COUNT matching nodes from the
- * list whose head pointer is *HEADPTR (type B, unclaimed, same 64-bit key as
+ * list whose head pointer is *UNITS (type B, unclaimed, same 64-bit key as
  * KEY, kind not 1/2 and pair-matching), claim them for request A, then create
  * the request object (type 2/0x14, 0x7c-byte group, 0x19-byte detail record),
  * insert it into the list and return A + 1. */
 uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr32 key,
-                                   ef_addr32 owner, uint32_t arg1, ef_addr32 headPtr,
-                                   uint32_t arg3, uint32_t arg4)
+                                   ef_addr32 owner, uint32_t missions, ef_addr32 missions_tail,
+                                   uint32_t units, uint32_t arg4)
 {
     ef_addr32 table, node, req, grp, detail;
     ef_mission_waypoint *waypoint;
     int16_t n = 0;
     int16_t i;
 
-    (void)arg3;
     table = guest_fn_cc6c0_x((uint32_t)count * 2u, 0x0018f454u);
-    node = EF_U32(headPtr);
+    node = EF_U32(units);
     while (node != 0u && n < (int16_t)count) {
         if (EF_U8(node + 0xcu) == b && EF_U16(node + 9u) == 0u &&
             EF_U32(node + 0x3bu) == EF_U32(key) && EF_U32(node + 0x3fu) == EF_U32(key + 4u) &&
@@ -236,7 +235,7 @@ uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr
     waypoint->speed = 0;
     waypoint->action =
         ((uint16_t)node_has_negative_flag_cc468(EF_U8(owner + 9u), arg4) != 0u) ? EF_ACTION_SCAN_TO_FIRE : EF_ACTION_SCAN_TO_LOCK;
-    guest_fn_bc570_x(req, arg1, headPtr);
+    guest_fn_bc570_x(req, missions, missions_tail);
     a++;
     if (table != 0u)
         guest_fn_cc768(table);

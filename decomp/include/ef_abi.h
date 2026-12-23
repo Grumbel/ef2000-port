@@ -4725,7 +4725,7 @@ void hit_test_pointer_acbe4(ef_addr32 result);
 void dump_record_b1f80(ef_addr32 rec, uint32_t handle);
 uint32_t reserve_requirements_bd92c(ef_addr32 obj, ef_addr32 desc, ef_addr32 owner, uint16_t cx);
 void collect_group_nodes_be7e4(ef_addr32 ctx, ef_addr32 headPtr, uint32_t value, uint8_t limit);
-uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr32 key, ef_addr32 owner, uint32_t arg1, ef_addr32 headPtr, uint32_t arg3, uint32_t arg4);
+uint32_t build_group_request_ccdbc(uint32_t a, uint8_t b, uint8_t count, ef_addr32 key, ef_addr32 owner, uint32_t missions, ef_addr32 missions_tail, uint32_t units, uint32_t arg4);
 uint16_t request_slot_groups_cc90c(int16_t next_id, uint32_t arg1, uint32_t head, ef_addr32 nodes, ef_addr32 owners, uint32_t arg4);
 uint32_t nearest_segment_hit_cff80(ef_addr32 seg, uint32_t count, ef_addr32 planes);
 void wrap_text_lines_e1e6c(ef_addr32 obj, ef_addr32 text, uint8_t font);
