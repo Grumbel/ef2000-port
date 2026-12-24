@@ -24,7 +24,7 @@ void guest_parser_line_overflow(ef_addr32 message) { guest_callptr1_x(g_gui_erro
 /* 0xa739c with its EAX result; every caller discards it. */
 uint32_t set_widget_bit6_r(ef_addr32 widget, uint8_t value)
 {
-    set_widget_bit6(widget, value);
+    disable_gui_icon(widget, value);
     return widget;
 }
 

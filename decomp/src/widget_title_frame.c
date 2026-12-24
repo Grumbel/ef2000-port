@@ -8,7 +8,7 @@
 /* 0xa713c, 199 bytes. EAX widget, all six other GPRs preserved.
  * Sole direct caller a70be retains ESI widget. The checked lookup finds
  * the title control, whose selected state chooses the source bitmap. */
-void draw_widget_frame_a713c(ef_addr32 widget)
+void draw_title_bar_end(ef_addr32 widget)
 {
     int32_t x, width, y, height, stride;
     int32_t left, extent;
@@ -24,7 +24,7 @@ void draw_widget_frame_a713c(ef_addr32 widget)
     if (left + extent > (int32_t)g_video_width)
         return;
 
-    title = find_widget_checked_a78bc(widget, 0x0018d1ecu);
+    title = find_gui_icon(widget, 0x0018d1ecu);
     x = EF_U16(widget + 0x41u);
     x += EF_U16(title + 4u);
     width = EF_U16(widget + 0x45u);

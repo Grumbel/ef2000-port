@@ -125,7 +125,7 @@ ef_addr32 append_gui_icon_a6b28(ef_addr32 window)
     if (entries > g_gui_entries_counted)
         GUI_REPORT2(0x0018d170u, (uint32_t)entries, (uint32_t)g_gui_entries_counted);
     icon = alloc_zeroed_ab840(GUI_ICON_SIZE);
-    g_gui_screen = icon;
+    g_gui_icon = icon;
     if (icon == 0u)
         GUI_REPORT0(0x0018d1b8u);
     if (last == 0u) {
@@ -135,7 +135,7 @@ ef_addr32 append_gui_icon_a6b28(ef_addr32 window)
             last = EF_U32(last + 0x21u);
         EF_U32(last + 0x21u) = icon;
     }
-    clamp_box_to_container_a69d0(window, icon);
+    clamp_icon_to_window(window, icon);
     copy_blocks_e9a24(GUI_ICON_SIZE, GUI_TEMPLATE, icon);
     EF_U16(icon + 0x25u) = g_gui_icon_number;
     EF_U32(icon + 0x21u) = 0u;
@@ -143,8 +143,8 @@ ef_addr32 append_gui_icon_a6b28(ef_addr32 window)
     EF_U8(icon + 0x50u) = EF_U8(g_gui_window + 0x10u);
     resolve_gui_icon_sprites_a6b04(icon);
     if ((EF_U8(icon + 0x8cu) & 0x1fu) != 0u) {
-        layout_window_scrollbars_a5764(window);
-        walk_children_a66a0(window);
+        lay_out_window_components(window);
+        place_system_icons(window);
         EF_U8(window + 0x3bu) |= 0x20u;
     } else {
         EF_U8(window + 0x3bu) |= 0x40u;
@@ -242,7 +242,7 @@ void set_gui_xpos_f61a8(void)
         break;
     case GUI_CONTEXT_ICON:
         EF_U16(GUI_DEFAULTS + 0u) = (uint16_t)g_cfg_value;
-        EF_U16(g_gui_screen + 0u) = (uint16_t)g_cfg_value;
+        EF_U16(g_gui_icon + 0u) = (uint16_t)g_cfg_value;
         break;
     default:
         report_gui_stray_parameter_f60fc();
@@ -260,7 +260,7 @@ void set_gui_ypos_f61f0(void)
         break;
     case GUI_CONTEXT_ICON:
         EF_U16(GUI_DEFAULTS + 2u) = (uint16_t)g_cfg_value;
-        EF_U16(g_gui_screen + 2u) = (uint16_t)g_cfg_value;
+        EF_U16(g_gui_icon + 2u) = (uint16_t)g_cfg_value;
         break;
     default:
         report_gui_stray_parameter_f60fc();
@@ -289,7 +289,7 @@ void set_gui_xsize_f623c(void)
         if ((int32_t)g_cfg_value < 0)
             g_cfg_value = 0u;
         EF_U16(GUI_DEFAULTS + 4u) = (uint16_t)g_cfg_value;
-        EF_U16(g_gui_screen + 4u) = (uint16_t)g_cfg_value;
+        EF_U16(g_gui_icon + 4u) = (uint16_t)g_cfg_value;
         break;
     default:
         report_gui_stray_parameter_f60fc();
@@ -309,7 +309,7 @@ void set_gui_ysize_f6324(void)
         if ((int32_t)g_cfg_value < 0)
             g_cfg_value = 0u;
         EF_U16(GUI_DEFAULTS + 6u) = (uint16_t)g_cfg_value;
-        EF_U16(g_gui_screen + 6u) = (uint16_t)g_cfg_value;
+        EF_U16(g_gui_icon + 6u) = (uint16_t)g_cfg_value;
         break;
     default:
         report_gui_stray_parameter_f60fc();
@@ -364,7 +364,7 @@ void set_gui_work_ysize_f63b0(void)
  * 4 shaded); the defaults keep the same bits and colour. */
 static void copy_gui_background_default(void)
 {
-    ef_addr32 icon = g_gui_screen;
+    ef_addr32 icon = g_gui_icon;
 
     EF_U8(0x0041ec46u) = (uint8_t)((EF_U8(0x0041ec46u) & 0xf8u) |
                                    (EF_U8(icon + 0x1eu) & 0x07u));
@@ -399,13 +399,13 @@ void set_gui_background_f640c(void)
     }
     case GUI_CONTEXT_ICON:
         if (colour == 0u)
-            set_gui_background_mode(g_gui_screen, 0u, 1u);
+            set_gui_background_mode(g_gui_icon, 0u, 1u);
         else if (colour == 2u || colour == 0x0fu)
-            set_gui_background_mode(g_gui_screen, colour, 2u);
+            set_gui_background_mode(g_gui_icon, colour, 2u);
         else if (colour > 0x0du)
-            set_gui_background_mode(g_gui_screen, 0x35u, 4u);
+            set_gui_background_mode(g_gui_icon, 0x35u, 4u);
         else
-            set_gui_background_mode(g_gui_screen, 0x10u, 4u);
+            set_gui_background_mode(g_gui_icon, 0x10u, 4u);
         copy_gui_background_default();
         break;
     default:
@@ -428,18 +428,18 @@ void set_gui_selected_background_f653c(void)
 
     switch (g_gui_section) {
     case GUI_CONTEXT_WINDOW:
-        format_global_option_line();
+        report_gui_icon_parameter();
         break;
     case GUI_CONTEXT_ICON:
         colour = (uint8_t)g_cfg_value;
         if (colour == 0u)
-            set_gui_background_mode(g_gui_screen, 0u, 1u);
+            set_gui_background_mode(g_gui_icon, 0u, 1u);
         else if (colour == 2u)
-            set_gui_selected_mode(g_gui_screen, colour, 0x10u);
+            set_gui_selected_mode(g_gui_icon, colour, 0x10u);
         else if (colour > 0x0du)
-            set_gui_selected_mode(g_gui_screen, 0x35u, 0x20u);
+            set_gui_selected_mode(g_gui_icon, 0x35u, 0x20u);
         else
-            set_gui_selected_mode(g_gui_screen, 0x10u, 0x20u);
+            set_gui_selected_mode(g_gui_icon, 0x10u, 0x20u);
         copy_gui_background_default();
         break;
     default:
@@ -474,10 +474,10 @@ void set_gui_box_f6620(void)
 
     switch (g_gui_section) {
     case GUI_CONTEXT_WINDOW:
-        format_global_option_line();
+        report_gui_icon_parameter();
         break;
     case GUI_CONTEXT_ICON:
-        icon = g_gui_screen;
+        icon = g_gui_icon;
         EF_U8(icon + 0x7fu) = colour;
         update_gui_box_flags(icon);
         EF_U8(0x0041eca7u) = colour;
@@ -501,10 +501,10 @@ void set_gui_selected_box_f6718(void)
 
     switch (g_gui_section) {
     case GUI_CONTEXT_WINDOW:
-        format_global_option_line();
+        report_gui_icon_parameter();
         break;
     case GUI_CONTEXT_ICON:
-        icon = g_gui_screen;
+        icon = g_gui_icon;
         EF_U8(icon + 0x83u) = (uint8_t)g_cfg_value;
         update_gui_box_flags(icon);
         EF_U8(0x0041ecabu) = (uint8_t)g_cfg_value;
@@ -524,11 +524,11 @@ void set_gui_line_width_f6804(void)
 
     switch (g_gui_section) {
     case GUI_CONTEXT_WINDOW:
-        format_global_option_line();
+        report_gui_icon_parameter();
         break;
     case GUI_CONTEXT_ICON:
         width = (uint8_t)(g_cfg_value & 0x0fu);
-        EF_U8(g_gui_screen + 0x86u) = (uint8_t)((EF_U8(g_gui_screen + 0x86u) & 0xf0u) | width);
+        EF_U8(g_gui_icon + 0x86u) = (uint8_t)((EF_U8(g_gui_icon + 0x86u) & 0xf0u) | width);
         EF_U8(0x0041ecaeu) = (uint8_t)((EF_U8(0x0041ecaeu) & 0xf0u) | width);
         break;
     default:
@@ -542,14 +542,14 @@ void set_gui_line_width_f6804(void)
 void set_gui_text_f6868(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     if (g_cfg_text_length > 0x80u)
         GUI_REPORT3(0x00192d70u, g_cfg_file_name, CFG_LINE, 0x80u);
-    set_record_name_a7510(g_gui_screen, CFG_TEXT);
-    if (EF_U8(g_gui_screen + 0x7eu) == 0u)
-        EF_U8(g_gui_screen + 0x7eu) = 0x0eu;
-    if (EF_U8(g_gui_screen + 0x82u) == 0u)
-        EF_U8(g_gui_screen + 0x82u) = 0x10u;
+    store_icon_text(g_gui_icon, CFG_TEXT);
+    if (EF_U8(g_gui_icon + 0x7eu) == 0u)
+        EF_U8(g_gui_icon + 0x7eu) = 0x0eu;
+    if (EF_U8(g_gui_icon + 0x82u) == 0u)
+        EF_U8(g_gui_icon + 0x82u) = 0x10u;
 }
 
 /* 0xf68e4, 32 bytes. "OffSprite". */
@@ -557,7 +557,7 @@ void set_gui_off_sprite_f68e4(void)
 {
     uint16_t sprite = (uint16_t)find_name_index_ca780(CFG_TEXT);
 
-    EF_U16(g_gui_screen + 0x55u) = sprite;
+    EF_U16(g_gui_icon + 0x55u) = sprite;
     EF_U16(0x0041ec7du) = sprite;
 }
 
@@ -566,7 +566,7 @@ void set_gui_on_sprite_f6904(void)
 {
     uint16_t sprite = (uint16_t)find_name_index_ca780(CFG_TEXT);
 
-    EF_U16(g_gui_screen + 0x57u) = sprite;
+    EF_U16(g_gui_icon + 0x57u) = sprite;
     EF_U16(0x0041ec7fu) = sprite;
 }
 
@@ -643,8 +643,8 @@ void define_gui_title_f6924(void)
     EF_U16(0x0041ed78u) = (uint16_t)g_unselected_title_height;
     EF_U16(0x0041ed7au) = (uint16_t)g_unselected_title_width;
     title = append_gui_icon_a6b28(g_gui_window);
-    set_record_name_a7510(title, g_gui_window + 0x12u);
-    set_title_size(title);
+    store_icon_text(title, g_gui_window + 0x12u);
+    measure_icon_text(title);
 
     width = EF_U16(g_gui_window + 0x45u);
     if ((EF_U8(g_gui_window + 0x3au) & 0x40u) != 0u)
@@ -652,7 +652,7 @@ void define_gui_title_f6924(void)
     EF_U16(title + 4u) = width;
     if (EF_U16(title + 4u) < 0x50u)
         EF_U16(title + 4u) = 0x50u;
-    compute_box_padding_a66cc(title, 0u);
+    align_icon_text(title, 0u);
     if ((uint32_t)EF_U16(title + 0x2fu) + 6u < (uint32_t)EF_U16(title + 4u))
         EF_U16(title + 0x2bu) = 6u;
     else if (EF_U16(title + 0x2fu) >= EF_U16(title + 4u))
@@ -668,7 +668,7 @@ void define_gui_close_f6af4(void)
     if (g_gui_section != GUI_CONTEXT_WINDOW)
         report_gui_window_parameter_f614c();
     if ((EF_U8(g_gui_window + 0x3au) & 0x01u) != 0u) {
-        ef_addr32 title = find_widget_checked_a78bc(g_gui_window, 0x00192970u);
+        ef_addr32 title = find_gui_icon(g_gui_window, 0x00192970u);
 
         EF_U16(title + 4u) = (uint16_t)(EF_U16(g_gui_window + 0x45u) - 0x12u);
     }
@@ -864,7 +864,7 @@ void place_gui_in_front_f7424(void)
 
     if (g_gui_section != GUI_CONTEXT_WINDOW)
         report_gui_window_parameter_f614c();
-    parent = find_registered_a4678(CFG_TEXT);
+    parent = lookup_gui_window(CFG_TEXT);
     if (parent == 0u)
         GUI_REPORT3(0x00192e28u, g_cfg_file_name, CFG_LINE, CFG_TEXT);
     window = g_gui_window;
@@ -882,14 +882,14 @@ void place_gui_in_front_f7424(void)
 static void merge_gui_icon_mask(uint32_t offset, ef_addr32 default_mask)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     if (g_cfg_value == 0xffffu) {
         EF_U16(default_mask) = 0u;
-        EF_U16(g_gui_screen + offset) = 0u;
+        EF_U16(g_gui_icon + offset) = 0u;
     } else {
         EF_U16(default_mask) = (uint16_t)(EF_U16(default_mask) | (uint16_t)g_cfg_value);
-        EF_U16(g_gui_screen + offset) =
-            (uint16_t)(EF_U16(g_gui_screen + offset) | (uint16_t)g_cfg_value);
+        EF_U16(g_gui_icon + offset) =
+            (uint16_t)(EF_U16(g_gui_icon + offset) | (uint16_t)g_cfg_value);
     }
 }
 
@@ -903,9 +903,9 @@ void merge_gui_toggle_mask_f757c(void) { merge_gui_icon_mask(0x12u, 0x0041ec3au)
 void merge_gui_close_mask_f79f0(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     EF_U16(0x0041ec3eu) = (uint16_t)(EF_U16(0x0041ec3eu) | (uint16_t)g_cfg_value);
-    EF_U16(g_gui_screen + 0x16u) = (uint16_t)(EF_U16(g_gui_screen + 0x16u) | (uint16_t)g_cfg_value);
+    EF_U16(g_gui_icon + 0x16u) = (uint16_t)(EF_U16(g_gui_icon + 0x16u) | (uint16_t)g_cfg_value);
 }
 
 /* 0xf7658, 58 bytes. "Routine": window or icon routine (0x464388). */
@@ -919,7 +919,7 @@ void set_gui_routine_f7658(void)
         break;
     case GUI_CONTEXT_ICON:
         EF_U32(0x0041ec99u) = routine;
-        EF_U32(g_gui_screen + 0x71u) = routine;
+        EF_U32(g_gui_icon + 0x71u) = routine;
         break;
     default:
         break;
@@ -930,7 +930,7 @@ void set_gui_routine_f7658(void)
 void clear_gui_routine_f7694(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     EF_U32(0x0041ec99u) = 0u;
 }
 
@@ -949,7 +949,7 @@ void set_gui_open_routine_f7700(void) { set_gui_window_routine(0xb9u); }
 void set_gui_close_routine_f7728(void) { set_gui_window_routine(0xbdu); }
 
 /* 0xa4600, 64 bytes. Number (1-based) of a counted window name, or 0. */
-uint32_t find_gui_window_number_a4600(ef_addr32 name)
+uint32_t find_counted_window_number(ef_addr32 name)
 {
     ef_addr32 slot = 0x0041efa9u;
     int32_t number;
@@ -983,15 +983,15 @@ static void collect_gui_window_list(uint32_t offset, ef_addr32 also,
             ++length;
         }
         name[length] = 0u;
-        icon = g_gui_screen;
+        icon = g_gui_icon;
         while (EF_U16(icon + offset + slot * 2u) != 0u && slot < 5u)
             ++slot;
         if (slot >= 5u)
             GUI_REPORT2(full_format, icon + 0x3fu, 5u);
-        number = (uint16_t)find_gui_window_number_a4600(ef_guest_address(name));
+        number = (uint16_t)find_counted_window_number(ef_guest_address(name));
         if (number == 0u)
-            GUI_REPORT2(unknown_format, g_gui_screen + 0x3fu, ef_guest_address(name));
-        EF_U16(g_gui_screen + offset + slot * 2u) = number;
+            GUI_REPORT2(unknown_format, g_gui_icon + 0x3fu, ef_guest_address(name));
+        EF_U16(g_gui_icon + offset + slot * 2u) = number;
         if (also != 0u)
             EF_U16(also + slot * 2u) = number;
         text += length;
@@ -1004,7 +1004,7 @@ static void collect_gui_window_list(uint32_t offset, ef_addr32 also,
 void set_gui_open_windows_f7750(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     collect_gui_window_list(0x59u, 0u, 0x00192e80u, 0x00192ec4u);
 }
 
@@ -1013,10 +1013,10 @@ void set_gui_open_windows_f7750(void)
 void set_gui_close_windows_f7864(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     if (EF_U16(0x0041eebau) != 0u) {
         fill_bytes_b3fb0(0x0041ec8bu, 0u, 10u);
-        fill_bytes_b3fb0(g_gui_screen + 0x63u, 0u, 10u);
+        fill_bytes_b3fb0(g_gui_icon + 0x63u, 0u, 10u);
         EF_U16(0x0041eebau) = 0u;
     }
     collect_gui_window_list(0x63u, 0x0041ec8bu, 0x00192efcu, 0x00192f40u);
@@ -1028,9 +1028,9 @@ void set_gui_esg_f7a30(void)
     uint8_t value;
 
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     value = (uint8_t)(g_cfg_value & 0x1fu);
-    EF_U8(g_gui_screen + 0x85u) = (uint8_t)((EF_U8(g_gui_screen + 0x85u) & 0xe0u) | value);
+    EF_U8(g_gui_icon + 0x85u) = (uint8_t)((EF_U8(g_gui_icon + 0x85u) & 0xe0u) | value);
     EF_U8(0x0041ecadu) = (uint8_t)((EF_U8(0x0041ecadu) & 0xe0u) | value);
 }
 
@@ -1038,16 +1038,16 @@ void set_gui_esg_f7a30(void)
 void set_gui_selected_f7a84(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
-    EF_U8(g_gui_screen + 0x1du) |= 0x01u;
+        report_gui_icon_parameter();
+    EF_U8(g_gui_icon + 0x1du) |= 0x01u;
 }
 
 /* 0xf7aa0, 34 bytes. "Disable": this and later icons start disabled. */
 void set_gui_disabled_f7aa0(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
-    EF_U8(g_gui_screen + 0x1du) |= 0x40u;
+        report_gui_icon_parameter();
+    EF_U8(g_gui_icon + 0x1du) |= 0x40u;
     g_gui_new_control_flags |= 0x40u;
 }
 
@@ -1055,7 +1055,7 @@ void set_gui_disabled_f7aa0(void)
 void set_gui_enabled_f7ac4(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     g_gui_new_control_flags &= 0xbfu;
 }
 
@@ -1063,12 +1063,12 @@ void set_gui_enabled_f7ac4(void)
 void set_gui_data_f7b5c(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
-    EF_U32(g_gui_screen + 0x87u) = alloc_zeroed_ab840(strlen_ds(CFG_TEXT) + 1u);
-    if (EF_U32(g_gui_screen + 0x87u) == 0u)
+        report_gui_icon_parameter();
+    EF_U32(g_gui_icon + 0x87u) = alloc_zeroed_ab840(strlen_ds(CFG_TEXT) + 1u);
+    if (EF_U32(g_gui_icon + 0x87u) == 0u)
         GUI_REPORT1(0x00192fc0u, CFG_TEXT);
-    copy_string_9d749(EF_U32(g_gui_screen + 0x87u), CFG_TEXT);
-    EF_U32(0x0041ecafu) = EF_U32(g_gui_screen + 0x87u);
+    copy_string_9d749(EF_U32(g_gui_icon + 0x87u), CFG_TEXT);
+    EF_U32(0x0041ecafu) = EF_U32(g_gui_icon + 0x87u);
 }
 
 /* 0xf7cb8, 92 bytes. "Include": queue another definition file (16 at
@@ -1090,11 +1090,11 @@ void set_gui_task_f7d14(void)
     ef_addr32 icon;
 
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
-    EF_U32(g_gui_screen + 0x87u) = alloc_zeroed_ab840(strlen_ds(CFG_TEXT) + 1u);
-    if (EF_U32(g_gui_screen + 0x87u) == 0u)
+        report_gui_icon_parameter();
+    EF_U32(g_gui_icon + 0x87u) = alloc_zeroed_ab840(strlen_ds(CFG_TEXT) + 1u);
+    if (EF_U32(g_gui_icon + 0x87u) == 0u)
         GUI_REPORT1(0x00193030u, CFG_TEXT);
-    icon = g_gui_screen;
+    icon = g_gui_icon;
     EF_U8(icon + 0x8bu) = (uint8_t)((EF_U8(icon + 0x8bu) & 0xf0u) | 1u);
     copy_string_9d749(EF_U32(icon + 0x87u), CFG_TEXT);
 }
@@ -1103,7 +1103,7 @@ void set_gui_task_f7d14(void)
 static void allocate_gui_icon_text(ef_addr32 twice_format, ef_addr32 long_format,
                                    ef_addr32 failed_format, uint8_t with_place)
 {
-    ef_addr32 icon = g_gui_screen;
+    ef_addr32 icon = g_gui_icon;
 
     if (EF_U32(icon + 0x27u) != 0u) {
         if (with_place)
@@ -1112,8 +1112,8 @@ static void allocate_gui_icon_text(ef_addr32 twice_format, ef_addr32 long_format
             GUI_REPORT1(twice_format, icon + 0x3fu);
     }
     if ((int32_t)g_cfg_value > 0x80)
-        GUI_REPORT4(long_format, g_cfg_file_name, CFG_LINE, g_gui_screen + 0x3fu, 0x80u);
-    icon = g_gui_screen;
+        GUI_REPORT4(long_format, g_cfg_file_name, CFG_LINE, g_gui_icon + 0x3fu, 0x80u);
+    icon = g_gui_icon;
     EF_U32(icon + 0x27u) = alloc_zeroed_ab840(g_cfg_value + 1u);
     if (EF_U32(icon + 0x27u) == 0u) {
         if (with_place)
@@ -1121,7 +1121,7 @@ static void allocate_gui_icon_text(ef_addr32 twice_format, ef_addr32 long_format
         else
             GUI_REPORT1(failed_format, icon + 0x3fu);
     }
-    icon = g_gui_screen;
+    icon = g_gui_icon;
     EF_U8(EF_U32(icon + 0x27u)) = 0u;
     EF_U16(icon + 0x3du) = (uint16_t)g_cfg_value;
 }
@@ -1133,9 +1133,9 @@ void set_gui_editable_f7d84(void)
     ef_addr32 icon;
 
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     allocate_gui_icon_text(0x0019306cu, 0x001930bcu, 0x00193104u, 1u);
-    icon = g_gui_screen;
+    icon = g_gui_icon;
     EF_U8(icon + 0x1du) |= 0x10u;
     EF_U16(icon + 0x08u) = 0x10u;
     EF_U16(0x0041ec30u) = 0x10u;
@@ -1148,7 +1148,7 @@ void set_gui_editable_f7d84(void)
 void set_gui_text_length_f7e88(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     allocate_gui_icon_text(0x00193168u, 0x001931a0u, 0x001931e8u, 0u);
     g_gui_text_length = (uint16_t)g_cfg_value;
     g_gui_new_control_flags |= 0x20u;
@@ -1178,10 +1178,10 @@ void set_gui_text_position_f7f8c(void)
     ef_addr32 icon;
 
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     across = (uint8_t)(g_cfg_value & 3u);
     down = (uint8_t)((((int32_t)(g_cfg_value & 0x0cu) >> 2) & 3) << 2);
-    icon = g_gui_screen;
+    icon = g_gui_icon;
     EF_U8(icon + 0x1cu) = (uint8_t)((EF_U8(icon + 0x1cu) & 0xfcu) | across);
     EF_U8(icon + 0x1cu) = (uint8_t)((EF_U8(icon + 0x1cu) & 0xf3u) | down);
     EF_U8(0x0041ec44u) = (uint8_t)((EF_U8(0x0041ec44u) & 0xfcu) | across);
@@ -1192,9 +1192,9 @@ void set_gui_text_position_f7f8c(void)
 void set_gui_return_value_f8094(void)
 {
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     EF_U32(0x0041ec95u) = g_cfg_value;
-    EF_U32(g_gui_screen + 0x6du) = g_cfg_value;
+    EF_U32(g_gui_icon + 0x6du) = g_cfg_value;
 }
 
 /* 0xf80bc, 8 bytes. "SeeBitsDrawn" debug switch. */
@@ -1219,19 +1219,19 @@ void set_gui_key_f7bc8(void)
     uint32_t i;
 
     if (g_gui_section != GUI_CONTEXT_ICON)
-        format_global_option_line();
+        report_gui_icon_parameter();
     if (g_cfg_text_length < 2u) {
         uint8_t ch = EF_U8(CFG_TEXT);
 
         for (i = 0u; EF_U8(0x0015b62cu + i) != 0xffu; ++i) {
             if (EF_U8(0x0015b62cu + i) == ch) {
-                EF_U8(g_gui_screen + 0x99u) = (uint8_t)i;
+                EF_U8(g_gui_icon + 0x99u) = (uint8_t)i;
                 return;
             }
         }
         for (i = 0u; EF_U8(0x0015b6adu + i) != 0xffu; ++i) {
             if (EF_U8(0x0015b6adu + i) == ch) {
-                EF_U8(g_gui_screen + 0x99u) = (uint8_t)i;
+                EF_U8(g_gui_icon + 0x99u) = (uint8_t)i;
                 return;
             }
         }
@@ -1239,7 +1239,7 @@ void set_gui_key_f7bc8(void)
     }
     for (i = 0u; EF_U8(0x00161ebcu + i * 5u) != 0u; ++i) {
         if (ascii_stricmp_9d524(CFG_TEXT, EF_U32(0x00161eb8u + i * 5u)) == 0) {
-            EF_U8(g_gui_screen + 0x99u) = EF_U8(0x00161ebcu + i * 5u);
+            EF_U8(g_gui_icon + 0x99u) = EF_U8(0x00161ebcu + i * 5u);
             return;
         }
     }
@@ -1249,7 +1249,7 @@ void set_gui_key_f7bc8(void)
 void set_gui_shift_key_f7ca4(void)
 {
     set_gui_key_f7bc8();
-    EF_U8(g_gui_screen + 0x8cu) |= 0x20u;
+    EF_U8(g_gui_icon + 0x8cu) |= 0x20u;
 }
 
 /* 0xabd2c, 184 bytes. "Help": a private copy of the help text for the
@@ -1268,10 +1268,10 @@ void set_gui_help_abd2c(void)
         break;
     case GUI_CONTEXT_ICON:
         help = alloc_zeroed_ab840((uint32_t)g_cfg_text_length + 2u);
-        EF_U32(g_gui_screen + 0x95u) = help;
+        EF_U32(g_gui_icon + 0x95u) = help;
         if (help == 0u)
-            GUI_REPORT2(0x0018dad0u, g_gui_screen + 0x3fu, g_gui_window);
-        copy_string_9d749(EF_U32(g_gui_screen + 0x95u), CFG_TEXT);
+            GUI_REPORT2(0x0018dad0u, g_gui_icon + 0x3fu, g_gui_window);
+        copy_string_9d749(EF_U32(g_gui_icon + 0x95u), CFG_TEXT);
         break;
     default:
         report_gui_stray_parameter_f60fc();

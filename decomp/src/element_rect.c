@@ -42,7 +42,7 @@ static void clip_span(int16_t *lo, int16_t *hi, uint16_t clip, int16_t size)
  * any part is visible the screen rectangle goes to g_element_rect and its
  * clipped part to g_element_clip; otherwise only the clip width is
  * cleared. EAX and EDX are clobbered. */
-void place_window_element_e59cc(ef_addr32 window, ef_addr32 element)
+void place_window_icon(ef_addr32 window, ef_addr32 element)
 {
     int16_t x0, y0, x1, y1;
     uint16_t clip_x, clip_y;

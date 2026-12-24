@@ -37,7 +37,7 @@ static uint32_t add_leg(uint32_t total, double leg)
 
 static void show_value(ef_addr32 dialog, ef_addr32 widget, char *text)
 {
-    show_widget_a7588(find_widget_checked_a78bc(dialog, widget), ef_guest_address(text));
+    set_icon_text(find_gui_icon(dialog, widget), ef_guest_address(text));
 }
 
 /* 0x4ec70, 591 bytes. Sum the route legs (whole nautical miles, each
@@ -71,7 +71,7 @@ void update_route_summary(void)
     g_route_target_hours = (float)((double)target * (1.0 / (double)(int32_t)g_route_speed));
     guest_fn_4f0d4();
 
-    dialog = find_named_or_abort_a46cc(DIALOG_NAME);
+    dialog = find_gui_window(DIALOG_NAME);
     signed_to_digits_cbd0f((int32_t)total, ef_guest_address(text), 10);
     strcat_9ca57(ef_guest_address(text), DIST_SUFFIX);
     show_value(dialog, DIST_WIDGET, text);

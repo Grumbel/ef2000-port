@@ -57,13 +57,13 @@ void reset_menu_state_4738(void)
     ef_addr32 root;
     int32_t index;
 
-    root = find_named_or_abort_a46cc(0x0017f6acu);
+    root = find_gui_window(0x0017f6acu);
     if ((EF_U8(guest_select_dialog_widget(root, 0x0017f6b8u) + 0x1du) & 1u) != 0)
         g_difficulty_word = 1;
-    root = find_named_or_abort_a46cc(0x0017f6acu);
+    root = find_gui_window(0x0017f6acu);
     if ((EF_U8(guest_select_dialog_widget(root, 0x0017f6c0u) + 0x1du) & 1u) != 0)
         g_difficulty_word = 2;
-    root = find_named_or_abort_a46cc(0x0017f6acu);
+    root = find_gui_window(0x0017f6acu);
     if ((EF_U8(guest_select_dialog_widget(root, 0x0017f6c4u) + 0x1du) & 1u) != 0)
         g_difficulty_word = 3;
     /* ORIGINAL BUG: the word at 0x121e44 is written but its high word (0x121e46) is read. */
@@ -82,7 +82,7 @@ void reset_menu_state_4738(void)
     if (g_network_session_ready == 1) {
         guest_fn_ac7a8(0x0017f6dcu);
     } else {
-        refresh_all_widgets_a4c84();
+        close_all_gui_windows();
         guest_fn_aca88();
         guest_fn_a4d90(0x0017f6e4u);
         g_frontend_pending_latch = 0x64;
@@ -94,7 +94,7 @@ void reset_menu_state_4738(void)
 /* 0x5488, 389 bytes. Pick the mode value from which row/column button pair is pressed. */
 void select_chord_mode_5488(void)
 {
-    ef_addr32 root = find_named_or_abort_a46cc(0x0017f7f8u);
+    ef_addr32 root = find_gui_window(0x0017f7f8u);
     int16_t a = (EF_U8(guest_select_dialog_widget(root, 0x0017f860u) + 0x1du) & 1u) != 0;
     int16_t b = (EF_U8(guest_select_dialog_widget(root, 0x0017f80cu) + 0x1du) & 1u) != 0;
     int16_t c = (EF_U8(guest_select_dialog_widget(root, 0x0017f86cu) + 0x1du) & 1u) != 0;

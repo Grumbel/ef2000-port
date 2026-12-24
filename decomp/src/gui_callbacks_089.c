@@ -10,7 +10,7 @@
 void gui_kots_init_4b54(ef_addr32 widget)
 {
     ef_addr32 child = EF_U32(widget + 0x51u);
-    close_widget_a4b80(EF_U8(child + 0x10u));
+    close_gui_window(EF_U8(child + 0x10u));
     if (hiscore_qualifies() != 0u)
         select_first_entry_487c();
     else
@@ -20,7 +20,7 @@ void gui_kots_init_4b54(ef_addr32 widget)
 /* 0x84ddc, 13 bytes. EAX widget; terminal JMP closes its byte-sized ID. */
 void gui_show_summary_info_84ddc(ef_addr32 widget)
 {
-    close_widget_a4b80(EF_U8(widget + 0x10u));
+    close_gui_window(EF_U8(widget + 0x10u));
 }
 
 /* 0xda2b0, 8 bytes. No semantic inputs, all seven GPRs preserved, plain

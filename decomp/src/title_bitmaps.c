@@ -71,7 +71,7 @@ void initialize_title_bitmaps_abf8c(uint8_t theme, ef_addr32 shared_pointers,
     g_title_frame_state = 0;
     clear_block_abe24();
 
-    g_title_selection_flag = 0;
+    g_help_window_open = 0;
     g_registered_callback_count = 0;
     g_title_initialized = 1;
 

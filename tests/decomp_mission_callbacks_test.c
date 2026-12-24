@@ -56,12 +56,12 @@ void mp_ui_guest_map_select_084(uint32_t target, uint32_t eax,
     calls[count++].ebx = ebx;
 }
 
-ef_addr32 find_named_or_abort_a46cc(ef_addr32 name)
+ef_addr32 find_gui_window(ef_addr32 name)
 {
     return mp_ui_guest_call_084(0xa46ccu, name, 0);
 }
 
-void close_widget_a4b80(uint32_t id)
+void close_gui_window(uint32_t id)
 {
     mp_ui_guest_call_084(0xa4b80u, id, 0);
 }
@@ -71,22 +71,22 @@ void use_whole_screen_view(void)
     mp_ui_guest_call_084(0xac9e8u, 0, 0);
 }
 
-ef_addr32 apply_a4cb4_a4d90(ef_addr32 name)
+ef_addr32 open_named_gui_window(ef_addr32 name)
 {
     return mp_ui_guest_call_084(0xa4d90u, name, 0);
 }
 
-void redraw_widget_ac9a0(ef_addr32 widget)
+void confine_pointer_to_window(ef_addr32 widget)
 {
     mp_ui_guest_call_084(0xac9a0u, widget, 0);
 }
 
-void activate_widget_a4cb4(uint16_t id)
+void open_gui_window(uint16_t id)
 {
     mp_ui_guest_call_084(0xa4cb4u, id, 0);
 }
 
-void show_widget_a7588(ef_addr32 widget, ef_addr32 text)
+void set_icon_text(ef_addr32 widget, ef_addr32 text)
 {
     mp_ui_guest_call_084(0xa7588u, widget, text);
 }
@@ -116,17 +116,17 @@ void open_hiscores_a870(ef_addr32 widget)
     mp_ui_guest_call_084(0xa870u, widget, 0);
 }
 
-void clear_children_dirty(ef_addr32 widget)
+void unselect_window_icons(ef_addr32 widget)
 {
     mp_ui_guest_call_084(0xa7434u, widget, 0);
 }
 
-void enable_widget_a72d8(ef_addr32 widget)
+void select_gui_icon(ef_addr32 widget)
 {
     mp_ui_guest_call_084(0xa72d8u, widget, 0);
 }
 
-void draw_active_marker_e5088(void)
+void redraw_active_window_background(void)
 {
     mp_ui_guest_call_084(0xe5088u, 0, 0);
 }

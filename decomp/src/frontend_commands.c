@@ -374,9 +374,9 @@ void add_recent_file_ac2e4(uint32_t name, uint32_t flag)
     }
     g_gui_window = 0u;
     reload_text_file_f819c(name);
-    lay_out_all_scrollbars();
-    clear_id_table_a4e6c();
-    rebuild_id_table_a4e14();
+    lay_out_all_window_components();
+    clear_gui_window_order();
+    rebuild_gui_window_order();
     g_title_state_flag = 1u;
     g_registered_callback_count = (uint16_t)(g_registered_callback_count + 1u);
 }
@@ -394,7 +394,7 @@ void show_text_ac408(ef_addr32 text)
 	clear_byte_c8fdc();
 	clear_gui_picture_name();
 	clear_gui_palette_name();
-	clear_id_table_a4e6c();
+	clear_gui_window_order();
 	run_page_callbacks_ac240(0x0018dc40u, 0u);
 	set_word_41eeda();
 	if (EF_U8(text) == 0u) {
@@ -427,10 +427,10 @@ void show_text_ac408(ef_addr32 text)
 	g_pointer_motion_level = 0u;
 	use_whole_screen_view();
 	EF_U8(0x0041f2e0u) = 0u;
-	if (g_title_selection_flag != 0u)
-		draw_named_widget_abc98();
+	if (g_help_window_open != 0u)
+		open_help_window();
 	g_key_scancode = 0u;
-	g_ui_state_flag_41f2e6 = 0u;
+	g_gui_key = 0u;
 	while ((guest_fn_ce064_x() & 0xffffu) != 0u)
 		;
 }
@@ -451,38 +451,38 @@ uint32_t run_frame_step_ac5f8(uint32_t al)
 	g_frontend_pending_latch = 0u;
 	if (loop != 0u)
 		g_key_scancode = 0u;
-	g_ui_state_flag_41f2e6 = 0u;
+	g_gui_key = 0u;
 	do {
 		if (g_key_scancode != 0u) {
-			g_ui_state_flag_41f2e6 = g_key_scancode;
+			g_gui_key = g_key_scancode;
 			g_key_scancode = 0u;
 		}
 		result = 0u;
 		g_status_text_pending = 0u;
 		if (g_named_entry_enabled != 0u) {
-			latch_previous_acb68(0x0041f284u);
+			latch_previous_pointer(0x0041f284u);
 			g_gui_clock = elapsed_centiseconds();
 			guest_fn_acbe4_x(0x0041f284u);
 			guest_fn_acfb8_x(0x0041f284u);
-			switch_active_object_f1c58(0x0041f284u);
+			dispatch_window_events(0x0041f284u);
 			result = guest_fn_f18a4_x(0x0041f284u);
 		}
-		if (g_ui_state_flag_41f2e6 != 0u) {
-			if (g_ui_state_flag_41f2e6 == 0x58u && ((g_keyboard_held_keys[42] | g_keyboard_held_keys[54]) != 0u))
+		if (g_gui_key != 0u) {
+			if (g_gui_key == 0x58u && ((g_keyboard_held_keys[42] | g_keyboard_held_keys[54]) != 0u))
 				find_free_save_slot_ac57c();
 			t = guest_fn_f1a70_x();
 			if (result == 0u)
 				result = t;
-			g_ui_state_flag_41f2e6 = 0u;
+			g_gui_key = 0u;
 		}
 		if (g_named_entry_enabled != 0u) {
-			apply_selection_f1d54();
-			if (g_title_selection_flag != 0u)
-				relabel_named_widget_abc34();
+			close_menu_on_outside_click();
+			if (g_help_window_open != 0u)
+				update_help_window();
 			if (EF_U8(0x0013727cu) != 0u)
-				redraw_entries_a6038();
+				draw_all_gui_windows();
 		}
-		if (g_ui_state_byte_41f2de == 0u)
+		if (g_gui_modal == 0u)
 			run_entry_callbacks_abde4();
 		if (g_status_text_pending != 0u)
 			show_status_ac780();
@@ -520,9 +520,9 @@ void show_splash_c90e0(void)
         EF_U8(0x0041ef06u) = 0u;
         return;
     }
-    if (g_ui_reset_state == 0u) {
-        g_ui_reset_state = arena_take_e29e8(0x0003e800u);
-        if (g_ui_reset_state == 0u)
+    if (g_gui_background_bitmap == 0u) {
+        g_gui_background_bitmap = arena_take_e29e8(0x0003e800u);
+        if (g_gui_background_bitmap == 0u)
             guest_callptr1_x(g_gui_error_hook, 0x0018efe0u);
     }
     draw_to_frame_a();
@@ -531,7 +531,7 @@ void show_splash_c90e0(void)
     strcat_9ca57(b, 0x0018f01cu);
     if ((start_driver_c34cc(b) & 0xffffu) == 0u)
         guest_callptr2_x(g_gui_error_hook, 0x0018f024u, b);
-    get_screen_rows_eb1f0(0u, 0u, 0x280u, 0x190u, g_ui_reset_state);
+    get_screen_rows_eb1f0(0u, 0u, 0x280u, 0x190u, g_gui_background_bitmap);
     copy_blocks_e9a24(0x2d0u, 0x00425cbcu, 0x00419600u);
     leave_scroll_mode_c39ac();
 }

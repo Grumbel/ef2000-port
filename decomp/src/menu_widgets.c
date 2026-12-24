@@ -63,14 +63,14 @@ uint32_t run_choice_prompt_7a194(void)
  * 0x4c-byte row of the pool for each icon; surplus icons are hidden. */
 void fill_training_mission_list(void)
 {
-    uint32_t node = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f38u), 0x00187dfcu);
+    uint32_t node = find_gui_icon(find_gui_window(0x00187f38u), 0x00187dfcu);
     uint32_t i = 0u;
     uint32_t off = 0u;
     while (node != 0u) {
         if ((int32_t)i < g_mission_list_count)
-            show_widget_a7588(node, g_training_row_pool + off);
+            set_icon_text(node, g_training_row_pool + off);
         else
-            set_widget_bit6(node, 1u);
+            disable_gui_icon(node, 1u);
         off += 0x4cu;
         node = EF_U32(node + 0x21u);
         i++;
@@ -84,13 +84,13 @@ void show_main_widgets_7cc5c(void)
     g_animation_step_due = 1u;
     free_mission_goals();
     if (g_custom_player_mode == 1u) {
-        w = find_named_or_abort_a46cc(0x00187f74u);
-        activate_widget_a4cb4((uint16_t)EF_U8(w + 0x10u));
+        w = find_gui_window(0x00187f74u);
+        open_gui_window((uint16_t)EF_U8(w + 0x10u));
     }
     g_flight_world_active = 1u;
     guest_fn_7bee8_x(0x001f8f74u);
-    w = find_named_or_abort_a46cc(0x00187f38u);
-    resize_widget_a520c(w, (int16_t)EF_U16(w + 0x45u), (uint32_t)(int16_t)((uint16_t)g_mission_list_count * 0x14u + 0x18u), 0u);
+    w = find_gui_window(0x00187f38u);
+    resize_gui_window(w, (int16_t)EF_U16(w + 0x45u), (uint32_t)(int16_t)((uint16_t)g_mission_list_count * 0x14u + 0x18u), 0u);
     fill_training_mission_list();
 }
 
@@ -98,12 +98,12 @@ void show_main_widgets_7cc5c(void)
 void read_button_selection_7cf64(void)
 {
 	static const uint32_t names[6] = { 0x00188048u, 0x00187facu, 0x00188054u, 0x0018805cu, 0x00188064u, 0x00187fb0u };
-	uint32_t dlg = find_named_or_abort_a46cc(0x00187f94u);
+	uint32_t dlg = find_gui_window(0x00187f94u);
 	uint16_t f[6];
 	int i;
 
 	for (i = 0; i < 6; i++)
-		f[i] = (EF_U8(find_widget_checked_a78bc(dlg, names[i]) + 0x1du) & 1u) ? 1u : 0u;
+		f[i] = (EF_U8(find_gui_icon(dlg, names[i]) + 0x1du) & 1u) ? 1u : 0u;
 	if (f[0] && f[3]) g_marker_selection_value = 9u;
 	if (f[0] && f[4]) g_marker_selection_value = 7u;
 	if (f[0] && f[5]) g_marker_selection_value = 8u;

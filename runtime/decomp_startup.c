@@ -3300,7 +3300,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0x00089990u: activate_89990(arg); return;
     case 0x0008a318u: step_flight_object_8a318(arg); return;
     /* Default view-entry callback (0x41ed49 template). */
-    case 0x000e1d14u: default_view_entry_e1d14(arg); return;
+    case 0x000e1d14u: handle_title_icon(arg); return;
     /* Word callback registered by 0x84d94. */
     case 0x00084dbcu: show_word_menu_value_84dbc(arg); return;
     /* Quick-combat page widgets. */
@@ -3378,9 +3378,9 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0xf73f0u: set_gui_style_f73f0(); return;
     case 0xf7424u: place_gui_in_front_f7424(); return;
     case 0xf74b4u: merge_gui_select_mask_f74b4(); return;
-    case 0xf7518u: merge_pending_flags2_f7518(); return;
+    case 0xf7518u: merge_gui_unselect_mask(); return;
     case 0xf757cu: merge_gui_toggle_mask_f757c(); return;
-    case 0xf75e0u: merge_pending_flags_f75e0(); return;
+    case 0xf75e0u: merge_gui_call_mask(); return;
     case 0xf7658u: set_gui_routine_f7658(); return;
     case 0xf7694u: clear_gui_routine_f7694(); return;
     case 0xf76b0u: set_gui_redraw_routine_f76b0(); return;
@@ -3389,7 +3389,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0xf7728u: set_gui_close_routine_f7728(); return;
     case 0xf7750u: set_gui_open_windows_f7750(); return;
     case 0xf7864u: set_gui_close_windows_f7864(); return;
-    case 0xf79b0u: or_flag_mask_f79b0(); return;
+    case 0xf79b0u: merge_gui_open_mask(); return;
     case 0xf79f0u: merge_gui_close_mask_f79f0(); return;
     case 0xf7a30u: set_gui_esg_f7a30(); return;
     case 0xf7a84u: set_gui_selected_f7a84(); return;
@@ -3405,7 +3405,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     case 0xf7f4cu: clear_gui_editable_f7f4c(); return;
     case 0xf7f70u: clear_gui_text_length_f7f70(); return;
     case 0xf7f8cu: set_gui_text_position_f7f8c(); return;
-    case 0xf8010u: merge_flag_fields_f8010(); return;
+    case 0xf8010u: set_gui_sprite_position(); return;
     case 0xf8094u: set_gui_return_value_f8094(); return;
     case 0xf80bcu: set_gui_see_bits_drawn_f80bc(); return;
     case 0xf80c4u: set_gui_redraw_every_cycle_f80c4(); return;
@@ -3430,12 +3430,12 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
 /* The parameter-context report of the GUI definition reader (0xf6124). */
 void guest_fn_f6124(void)
 {
-    format_global_option_line();
+    report_gui_icon_parameter();
 }
 
 void guest_fn_f6124_x(void)
 {
-    format_global_option_line();
+    report_gui_icon_parameter();
 }
 
 void guest_fn_cdb20_x(void)
@@ -3973,16 +3973,16 @@ uint32_t growth_segment_end(void)
 
 /* The view-entry text editor (view_entry_editor.c) is not in the native
  * build yet. */
-void dispatch_extended_view_entry_e1958(ef_addr32 address)
+void edit_icon_text(ef_addr32 address)
 {
     (void)address;
     fatal_unexpected("view entry text editor (0xe1958)");
 }
 
 uint32_t guest_fn_110393_x(uint32_t a0, ef_addr32 a1, uint32_t a2) { return (uint32_t)dos_write_110393(a0, a1, a2); }
-void guest_fn_a4d90(ef_addr32 text) { (void)apply_a4cb4_a4d90(text); }
-void guest_fn_a4db0(ef_addr32 a) { (void)apply_a4b80_a4db0(a); }
-void guest_fn_a73cc(ef_addr32 a, ef_addr32 b, uint32_t c) { (void)set_widget_bit6_a73cc(a, b, (uint8_t)c); }
+void guest_fn_a4d90(ef_addr32 text) { (void)open_named_gui_window(text); }
+void guest_fn_a4db0(ef_addr32 a) { (void)close_named_gui_window(a); }
+void guest_fn_a73cc(ef_addr32 a, ef_addr32 b, uint32_t c) { (void)disable_named_gui_icon(a, b, (uint8_t)c); }
 uint8_t guest_fn_bc465_x(uint32_t a0) { return (uint8_t)digit_character(a0); }
 ef_addr32 guest_fn_ebd30(uint32_t a0) { (void)a0; return (ef_addr32)errno_address(); }
 ef_addr32 guest_fn_ebd36(uint32_t a0) { (void)a0; return (ef_addr32)doserrno_address(); }
@@ -3991,8 +3991,8 @@ uint32_t guest_tail_fa9a0(uint32_t a0) { return (uint32_t)close_handle_fa9a0(a0)
 uint32_t guest_tail_fe541(uint32_t a0) { return (uint32_t)delete_file_fe541(a0); }
 /* 0x1104b8 ignores the selector the heap release passes. */
 uint32_t release_data_selector(void) { return 0u; }
-void guest_fn_a63c0_x(uint32_t a) { set_title_size(a); }
-uint32_t guest_fn_e588c_ret_x(ef_addr32 record) { return apply_record_e588c(record); }
+void guest_fn_a63c0_x(uint32_t a) { measure_icon_text(a); }
+uint32_t guest_fn_e588c_ret_x(ef_addr32 record) { return clip_window_view_to_uncovered(record); }
 /* Quick-combat page setup (enter_hiscore_screen_4e14). */
 void guest_fn_40dc_x(uint32_t a) { hiscore_refresh_display_40dc(a); }
 void guest_fn_41fc_x(void) { (void)hiscore_load_41fc(); }
@@ -4061,22 +4061,22 @@ void guest_fn_ac7c0_w(void) { (void)gui_clear_callbacks(0u); }
 void guest_fn_ac0e0_w(void) { reset_ui_state(); }
 void guest_fn_ac408_w(uint32_t text) { show_text_ac408(text); }
 uint32_t guest_fn_ac5f8_w(uint32_t a) { return run_frame_step_ac5f8(a); }
-void guest_fn_a5ca4_x(uint32_t record) { draw_widget_frame_a5ca4(record); }
-void guest_fn_abb00_x(uint32_t a) { compute_view_window_abb00(a); }
-void guest_fn_acbe4_x(uint32_t a) { hit_test_pointer_acbe4(a); }
+void guest_fn_a5ca4_x(uint32_t record) { draw_window_frame(record); }
+void guest_fn_abb00_x(uint32_t a) { set_active_window_area(a); }
+void guest_fn_acbe4_x(uint32_t a) { hit_test_pointer(a); }
 void guest_fn_acfb8_x(uint32_t a) { update_pointer(a); }
 uint16_t guest_fn_ce064_x(void) { return (uint16_t)mouse_read_buttons_ce064(); }
 void guest_fn_ce328_w(int32_t a, int32_t b, int32_t c, int32_t d) { latch_values_ce328((uint32_t)a, (uint32_t)b, (uint32_t)c, (uint32_t)d); }
-void guest_fn_e4c9c_w(ef_addr32 unit) { draw_window_background_e4c9c(unit); }
-uint8_t guest_fn_e5870_x(uint32_t record) { return apply_record_e5870(record); }
-uint32_t guest_fn_f18a4_x(uint32_t a) { return dispatch_view_entry_transition_f18a4(a); }
-uint32_t guest_fn_f1a70_x(void) { return dispatch_view_shortcut_f1a70(); }
+void guest_fn_e4c9c_w(ef_addr32 unit) { draw_window_background(unit); }
+uint8_t guest_fn_e5870_x(uint32_t record) { return clip_window_to_uncovered(record); }
+uint32_t guest_fn_f18a4_x(uint32_t a) { return dispatch_icon_events(a); }
+uint32_t guest_fn_f1a70_x(void) { return dispatch_icon_key(); }
 uint32_t guest_tail_c9fc4(uint32_t a) { present_frame_c9fc4(); return a; }
 void guest_tail_dc2c0(void) { clear_screen_buffer(); }
 void guest_fn_11f287_x(ef_addr32 a0, ef_addr32 a1) { (void)dos_regblock_int21_11f287(a0, a1); }
 void guest_fn_cc768(ef_addr32 a0) { (void)free_checked(a0); }
 void guest_fn_d1c54_x(ef_addr32 a0, uint32_t a1, uint32_t a2) { save_screen_picture(a0, a1, a2); }
-void guest_fn_e1e6c_3(uint32_t a0, uint32_t a1, uint32_t a2) { wrap_text_lines_e1e6c(a0, a1, a2); }
+void guest_fn_e1e6c_3(uint32_t a0, uint32_t a1, uint32_t a2) { set_window_text(a0, a1, a2); }
 void guest_fn_e7a34_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5) { renderer_viewport_six_e7a34(a0, a1, a2, a3, a4, a5); }
 /* Both resource read hooks (0x9cbc4, 0x9cfa4) preserve EBX and ECX, which
  * hold the buffer at the call. */
@@ -4092,9 +4092,9 @@ uint64_t read_string_file(ef_addr32 target, ef_addr32 name, ef_addr32 buffer)
 }
 ef_addr32 guest_select_dialog_widget(ef_addr32 root, ef_addr32 name)
 {
-    return find_widget_checked_a78bc(root, name);
+    return find_gui_icon(root, name);
 }
-ef_addr32 guest_fn_a78bc_x(ef_addr32 root, ef_addr32 name) { return find_widget_checked_a78bc(root, name); }
+ef_addr32 guest_fn_a78bc_x(ef_addr32 root, ef_addr32 name) { return find_gui_icon(root, name); }
 void guest_blit_clip_ca290(ef_addr32 bitmap, ef_addr32 clip, uint32_t sx, uint32_t sy,
                            uint32_t width, uint32_t height, uint32_t x, uint32_t y,
                            uint32_t stride)
@@ -4136,7 +4136,7 @@ void dos_status_bridge_11f287(uint32_t context, uint32_t carry_mask)
 uint32_t renderer_stream_saved_esp(void) { return 0u; }
 uint32_t stack_take(uint32_t size)
 { (void)size; fatal_unexpected("image dump stack buffer"); return 0u; }
-void guest_fn_a60a8_x(uint32_t a0) { redraw_widget_a60a8(a0); }
+void guest_fn_a60a8_x(uint32_t a0) { update_gui_window(a0); }
 void guest_fn_a79d4(uint32_t a0, uint32_t a1, uint32_t a2) { (void)read_handle_a79d4(a0, a1, a2); }
 uint32_t guest_fn_a79d4_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return read_handle_a79d4(a0, a1, a2); }
 uint32_t guest_fn_a7a1c_ret(uint32_t a0, uint32_t a1, uint32_t a2) { return write_handle_a7a1c(a0, a1, a2); }

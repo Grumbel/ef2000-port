@@ -38,7 +38,7 @@ void present_frame_c9fc4(void)
 
 	screen.left = 0;
 	screen.top = 0;
-	run_pending_handlers_a61b0();
+	update_all_gui_windows();
 	if (cursor_shown()) {
 		screen.width = (int16_t)g_video_width;
 		screen.height = (int16_t)g_video_height;
@@ -88,7 +88,7 @@ void redraw_ca17c(void)
         set_black_palette_d65e8();
     else
         apply_palette_d663c(0x004195d0u);
-    redraw_entries_a6038();
+    draw_all_gui_windows();
     g_ui_state_byte_13725d = 0;
     g_gui_direct_draw = 0;
     run_entry_callbacks_abde4();

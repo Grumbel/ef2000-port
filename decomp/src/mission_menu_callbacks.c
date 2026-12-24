@@ -18,8 +18,8 @@ void mp_mission_1_click_4ec44(void)
 
 static void close_warning(ef_addr32 identifier)
 {
-    ef_addr32 window = find_named_or_abort_a46cc(identifier);
-    close_widget_a4b80(EF_U8(window + 0x10u));
+    ef_addr32 window = find_gui_window(identifier);
+    close_gui_window(EF_U8(window + 0x10u));
     use_whole_screen_view();
 }
 
@@ -38,9 +38,9 @@ void mp_warning_ok_click_4f36c(void)
 /* 0x505e4, 32 bytes: close and release campaign dialog in order. */
 void mp_return_to_campaign_505e4(void)
 {
-    ef_addr32 window = find_named_or_abort_a46cc(0x184ec4u);
-    apply_a4cb4_a4d90(0x184ec4u);
-    redraw_widget_ac9a0(window);
+    ef_addr32 window = find_gui_window(0x184ec4u);
+    open_named_gui_window(0x184ec4u);
+    confine_pointer_to_window(window);
 }
 
 /* 0x50604, 52 bytes: restore three saved menu state bytes and leave. */
@@ -65,21 +65,21 @@ void mp_miss_plan_task_50750(void)
 
 static uint8_t menu_widget_id(ef_addr32 name)
 {
-    ef_addr32 item = find_named_or_abort_a46cc(name);
+    ef_addr32 item = find_gui_window(name);
     return EF_U8(item + 0x10u);
 }
 
 /* 0x507f4, 23 bytes: set role by selected widget's choice byte. */
 void mp_set_role_507f4(void)
 {
-    close_widget_a4b80(menu_widget_id(0x184eccu));
+    close_gui_window(menu_widget_id(0x184eccu));
 }
 
 /* 0x5080c, 46 bytes: select aircraft type, deselect previous selection. */
 void mp_set_ac_type_5080c(void)
 {
-    close_widget_a4b80(menu_widget_id(0x184af0u));
-    activate_widget_a4cb4(menu_widget_id(0x184a8cu));
+    close_gui_window(menu_widget_id(0x184af0u));
+    open_gui_window(menu_widget_id(0x184a8cu));
 }
 
 /* 0x50c2c, 18 bytes: tail-jump to map zoom or the high-score callback. */
@@ -96,5 +96,5 @@ void mp_redraw_target_view_50c40(ef_addr32 widget)
 {
     uint8_t mode = (uint8_t)(1u - EF_U8(0x1a53deu));
     EF_U8(0x1a53deu) = mode;
-    show_widget_a7588(widget, mode == 0u ? 0x13211eu : 0x132119u);
+    set_icon_text(widget, mode == 0u ? 0x13211eu : 0x132119u);
 }

@@ -37,16 +37,16 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     member = (int16_t)(parse_int(widget + WIDGET_NUMBER) - 1);
     player = g_sim_debrief_group != 0 ? (int16_t)(member + 4) : member;
 
-    screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);
+    screen = find_gui_window(DEBRIEF_SCREEN);
     if (g_custom_player_mode == 1) {
-        resize_widget_a520c(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xc9, 0);
+        resize_gui_window(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xc9, 0);
         if ((int32_t)player <= (int32_t)g_network_player_count - 1)
-            show_widget_a7588(find_widget_checked_a78bc(screen, 0x00187c9cu),
+            set_icon_text(find_gui_icon(screen, 0x00187c9cu),
                               CUSTOM_PLAYER_NAMES + (uint32_t)((int32_t)player * 17));
         else
-            show_widget_a7588(find_widget_checked_a78bc(screen, 0x00187c9cu), 0x0013111bu); /* "Computer" */
+            set_icon_text(find_gui_icon(screen, 0x00187c9cu), 0x0013111bu); /* "Computer" */
     } else {
-        resize_widget_a520c(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xaf, 0);
+        resize_gui_window(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xaf, 0);
     }
 
     tally_pilot_results(0, (int16_t)g_sim_debrief_group, member, ef_guest_address(&kills),
@@ -70,19 +70,19 @@ void show_debrief_status_7bc40(ef_addr32 widget)
         && EF_MISSION_GOALS->count == 1)
         score = g_tally_member_lost != 0 ? 0 : (int16_t)goal->done;
 
-    screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);
-    status = find_widget_checked_a78bc(screen, 0x00187ca4u); /* "status" */
+    screen = find_gui_window(DEBRIEF_SCREEN);
+    status = find_gui_icon(screen, 0x00187ca4u); /* "status" */
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cacu, /* "%s" */
                         missing == 1 ? 0x0013210au : 0x00132113u); /* "VERMISST" / "AKTIV" */
-    show_widget_a7588(status, ef_guest_address(text));
+    set_icon_text(status, ef_guest_address(text));
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cb0u, (int32_t)kills); /* "%d" */
-    apply_to_widget_a75b4(screen, 0x00187cb4u, ef_guest_address(text)); /* "nenemy" */
+    set_named_icon_text(screen, 0x00187cb4u, ef_guest_address(text)); /* "nenemy" */
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cbcu, (int32_t)percent); /* "%d%%" */
-    apply_to_widget_a75b4(screen, 0x00187cc4u, ef_guest_address(text)); /* "destpercent" */
+    set_named_icon_text(screen, 0x00187cc4u, ef_guest_address(text)); /* "destpercent" */
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cb0u, (int32_t)additional);
-    apply_to_widget_a75b4(screen, 0x00187cd0u, ef_guest_address(text)); /* "additional" */
+    set_named_icon_text(screen, 0x00187cd0u, ef_guest_address(text)); /* "additional" */
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cbcu, (int32_t)score);
-    apply_to_widget_a75b4(screen, 0x00187cdcu, ef_guest_address(text)); /* "overall" */
+    set_named_icon_text(screen, 0x00187cdcu, ef_guest_address(text)); /* "overall" */
 }
 
 /* 0x7bc00, 61 bytes. Switch the debriefing between the two groups
@@ -92,12 +92,12 @@ void toggle_debrief_group(void)
 {
     g_sim_debrief_group = (uint16_t)(1 - g_sim_debrief_group);
     guest_fn_c768_w((int16_t)g_sim_debrief_group);
-    show_debrief_status_7bc40(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187c90u), 0x00187c98u));
+    show_debrief_status_7bc40(find_gui_icon(find_gui_window(0x00187c90u), 0x00187c98u));
 }
 
 /* 0x7cc38, 35 bytes. Reset via 0xc768, then run 0x7bc40 on a named widget. */
 void run_named_widget_7cc38(void)
 {
     guest_fn_c768_w(0);
-    show_debrief_status_7bc40(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187c90u), 0x00187c98u));
+    show_debrief_status_7bc40(find_gui_icon(find_gui_window(0x00187c90u), 0x00187c98u));
 }

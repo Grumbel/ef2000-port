@@ -8,7 +8,7 @@
 /* 349ec, 23 bytes: retain resolved widget and refresh network loop UI. */
 void net_main_loop_349ec(ef_addr32 widget)
 {
-    g_network_loop_widget = find_widget_checked_a78bc(widget, 0x182e60u);
+    g_network_loop_widget = find_gui_icon(widget, 0x182e60u);
     refresh_list_widget_348e4();
 }
 

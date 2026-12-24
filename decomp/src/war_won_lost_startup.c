@@ -14,7 +14,7 @@
 void WarWonLostStartup(uint32_t arg)
 {
     if (g_map_markers_changed != 0u || g_planner_flags_mode != 0u) {
-        draw_active_marker_e5088();
+        redraw_active_window_background();
         gpwUpdateMap(arg);
         g_map_markers_changed = 0u;
     }

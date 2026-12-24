@@ -43,28 +43,28 @@ void hiscore_refresh_display_40dc(ef_addr32 window)
     int16_t row;
 
     if (window == 0u) {
-        window = find_named_or_abort_a46cc(HISCORE_WINDOW);
+        window = find_gui_window(HISCORE_WINDOW);
         if (window == 0u)
             return;
     }
-    widget = find_widget_checked_a78bc(window, 0x0017f654u);    /* "name1" */
+    widget = find_gui_icon(window, 0x0017f654u);    /* "name1" */
     for (row = 0; row < HISCORE_ROWS && widget != 0u; ++row) {
-        show_widget_a7588(widget, ef_guest_address(g_hiscore_table[row].name));
+        set_icon_text(widget, ef_guest_address(g_hiscore_table[row].name));
         widget = EF_U32(widget + 0x21u);
     }
 
-    widget = find_widget_checked_a78bc(find_named_or_abort_a46cc(HISCORE_WINDOW),
+    widget = find_gui_icon(find_gui_window(HISCORE_WINDOW),
                                        0x0017f65cu);          /* "level1" */
     for (row = 0; row < HISCORE_ROWS && widget != 0u; ++row) {
         switch (g_hiscore_table[row].difficulty) {
         case 1:
-            show_widget_a7588(widget, 0x0012f631u);           /* "Rookie" */
+            set_icon_text(widget, 0x0012f631u);           /* "Rookie" */
             break;
         case 2:
-            show_widget_a7588(widget, 0x0012f638u);           /* "Profi" */
+            set_icon_text(widget, 0x0012f638u);           /* "Profi" */
             break;
         case 3:
-            show_widget_a7588(widget, 0x0012f63eu);           /* "Topgun" */
+            set_icon_text(widget, 0x0012f63eu);           /* "Topgun" */
             break;
         default:
             guest_callptr1_x(g_gui_error_hook, 0x0017f664u);  /* "Invalid difficulty level in arcade!" */
@@ -73,12 +73,12 @@ void hiscore_refresh_display_40dc(ef_addr32 window)
         widget = EF_U32(widget + 0x21u);
     }
 
-    widget = find_widget_checked_a78bc(find_named_or_abort_a46cc(HISCORE_WINDOW),
+    widget = find_gui_icon(find_gui_window(HISCORE_WINDOW),
                                        0x0017f688u);          /* "score1" */
     for (row = 0; row < HISCORE_ROWS && widget != 0u; ++row) {
         guest_sprintf_a4342(ef_guest_address(score), 0x0017f690u,  /* "%d" */
                             g_hiscore_table[row].score);
-        show_widget_a7588(widget, ef_guest_address(score));
+        set_icon_text(widget, ef_guest_address(score));
         widget = EF_U32(widget + 0x21u);
     }
 }

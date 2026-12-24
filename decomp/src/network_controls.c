@@ -38,19 +38,19 @@ void refresh_network_controls_33630(void)
     } else {
         waiting = 1;
     }
-    refresh_all_widgets_a4c84();
+    close_all_gui_windows();
     if (primary)
-        apply_a4cb4_a4d90(0x00182d34u);
+        open_named_gui_window(0x00182d34u);
     if (inactive || secondary)
-        apply_a4cb4_a4d90(0x00182d3cu);
+        open_named_gui_window(0x00182d3cu);
     if (unavailable)
-        apply_a4cb4_a4d90(0x00182c4cu);
+        open_named_gui_window(0x00182c4cu);
     if (allow_primary)
-        apply_a4cb4_a4d90(0x00182d48u);
+        open_named_gui_window(0x00182d48u);
     if (hosting)
-        apply_a4cb4_a4d90(0x00182d50u);
+        open_named_gui_window(0x00182d50u);
     if (waiting)
-        apply_a4cb4_a4d90(0x00182d60u);
+        open_named_gui_window(0x00182d60u);
     if (joined)
         show_status_34a04();
 }

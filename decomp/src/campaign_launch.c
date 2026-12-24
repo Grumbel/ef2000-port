@@ -185,7 +185,7 @@ void launch_campaign_from_planner_4fe50(void)
         return;
 
     g_planner_mode = 7u;
-    refresh_all_widgets_a4c84();
+    close_all_gui_windows();
     prepare_campaign_waypoints();
     assign_campaign_groups();
     translate_campaign_target();

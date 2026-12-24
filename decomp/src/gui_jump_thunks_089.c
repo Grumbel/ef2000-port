@@ -13,8 +13,8 @@
 /* 0x84ac4, 15 bytes. Activate the confirmation widget and redraw it. */
 void QuitEF2000Yes(void)
 {
-    ef_addr32 widget = apply_a4cb4_a4d90(ef_guest_address(g_quit_confirmation_name));
-    redraw_widget_ac9a0(widget);
+    ef_addr32 widget = open_named_gui_window(ef_guest_address(g_quit_confirmation_name));
+    confine_pointer_to_window(widget);
 }
 
 /* 0x84aec, 15 bytes. Save the settings before reporting the quit message. */
@@ -27,13 +27,13 @@ void QuitEF2000No(void)
 /* 0x84afc, 5 bytes. */
 void guiClosedownHelp(void)
 {
-    draw_named_widget_abc98();
+    open_help_window();
 }
 
 /* 0x84b04, 5 bytes. */
 void UpdateMagnify(void)
 {
-    refresh_named_widget_abce8();
+    close_help_window();
 }
 
 /* 0x84b0c, 5 bytes. */

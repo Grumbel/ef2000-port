@@ -142,8 +142,8 @@ void show_campaign_result(void)
     if ((uint16_t)g_campaign_hour == (uint16_t)g_flight_window_x && (uint16_t)g_campaign_minute == (uint16_t)g_flight_window_y) {
         g_selected_flight = 0xffff;
         guest_fn_aca88_w();
-        apply_a4b80_a4db0(0x00184550u);
-        apply_a4b80_a4db0(0x001844a4u);
+        close_named_gui_window(0x00184550u);
+        close_named_gui_window(0x001844a4u);
         g_campaign_step_state = 0;
         guest_fn_d290_w();
         return_to_campaign_ba5c();

@@ -19,13 +19,13 @@ void gui_close_target_view_b574(ef_addr32 widget)
         g_target_view_mode = 1u;
     else
         g_target_view_mode = 0u;
-    target = find_named_or_abort_a46cc(0x001805f0u);
-    redraw_item_a5ef8(EF_U8(target + 0x10u));
+    target = find_gui_window(0x001805f0u);
+    draw_gui_window(EF_U8(target + 0x10u));
 }
 
 /* 0xb544, 46 bytes. */
 void apply_two_a4b80_b544(void)
 {
-    close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805fcu) + 0x10u));
-    close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805f0u) + 0x10u));
+    close_gui_window(EF_U8(find_gui_window(0x001805fcu) + 0x10u));
+    close_gui_window(EF_U8(find_gui_window(0x001805f0u) + 0x10u));
 }

@@ -8,7 +8,7 @@
 /* 0xa7510, 119 bytes. EAX widget, EDX text; plain RET.
  * EBX/ECX/ESI/EDI/EBP preserved; EDX advances in the final copy.
  * Sole caller a758f overwrites EDX before relayout. */
-void set_record_name_a7510(ef_addr32 record, ef_addr32 name)
+void store_icon_text(ef_addr32 record, ef_addr32 name)
 {
     uint32_t length, capacity;
     ef_addr32 buffer;

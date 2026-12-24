@@ -80,7 +80,7 @@ void setup_dialog_41028(void)
     if (g_network_session_ready != 0) {
         ef_addr32 dialog;
         g_custom_player_mode = 1;
-        dialog = find_named_or_abort_a46cc(0x001843b8u);
+        dialog = find_gui_window(0x001843b8u);
         if (dialog != 0) {
             guest_fn_a73cc(dialog, 0x001843c0u, 1);
             guest_fn_a73cc(dialog, 0x001843ccu, 0);

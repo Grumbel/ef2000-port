@@ -48,13 +48,13 @@ uint32_t guest_callptr_eax_ret_x(ef_addr32 callback, uint32_t argument)
     return availability;
 }
 
-ef_addr32 find_named_or_abort_a46cc(ef_addr32 name)
+ef_addr32 find_gui_window(ef_addr32 name)
 {
     record(0xa46ccu, name, 0);
     return 0x1000u;
 }
 
-ef_addr32 find_widget_checked_a78bc(ef_addr32 root, ef_addr32 name)
+ef_addr32 find_gui_icon(ef_addr32 root, ef_addr32 name)
 {
     record(0xa78bcu, root, name);
     if (name == 0x184388u)
@@ -67,7 +67,7 @@ void clear_paired_object_marks(int16_t index)
     record(0x68c18u, (uint16_t)index, 0);
 }
 
-void refresh_all_widgets_a4c84(void)
+void close_all_gui_windows(void)
 {
     record(0xa4c84u, 0, 0);
 }
@@ -82,12 +82,12 @@ void clear_word_41eeda(void)
     record(0xaca88u, 0, 0);
 }
 
-void enable_widget_a72d8(ef_addr32 argument)
+void select_gui_icon(ef_addr32 argument)
 {
     record(0xa72d8u, argument, 0);
 }
 
-void clear_widget_dirty(ef_addr32 argument)
+void unselect_gui_icon(ef_addr32 argument)
 {
     record(0xa7380u, argument, 0);
 }
@@ -97,13 +97,13 @@ void set_pending_name_ac7a8(ef_addr32 argument)
     record(0xac7a8u, argument, 0);
 }
 
-ef_addr32 apply_a4cb4_a4d90(ef_addr32 argument)
+ef_addr32 open_named_gui_window(ef_addr32 argument)
 {
     record(0xa4d90u, argument, 0);
     return argument;
 }
 
-ef_addr32 apply_a4b80_a4db0(ef_addr32 argument)
+ef_addr32 close_named_gui_window(ef_addr32 argument)
 {
     record(0xa4db0u, argument, 0);
     return argument;

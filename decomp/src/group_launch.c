@@ -79,7 +79,7 @@ void launch_group_mission_b1e0(void)
     g_combat_results = alloc_campaign_combat_results(ef_guest_address(&g_campaign_mobiles),
         ef_guest_address(&g_combat_result_limit));
     clear_word_41eeda();
-    refresh_all_widgets_a4c84();
+    close_all_gui_windows();
     dump_lists_to_file_b3168(SAVE_NAME, ef_guest_address(&g_campaign_groups),
         ef_guest_address(&g_campaign_mobiles), ef_guest_address(&g_campaign_bases),
                              (uint32_t)(int32_t)EF_S16(0x0041f320u), (uint32_t)(int32_t)g_campaign_day,

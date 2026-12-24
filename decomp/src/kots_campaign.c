@@ -157,13 +157,13 @@ void initialize_campaign_5630(void)
     handle = (uint32_t)open_slot_a7948(ADDRESS(g_kots_custom_config));
     if (handle == UINT32_MAX)
         guest_callptr1_x(g_gui_error_hook, ADDRESS(g_kots_create_error));
-    dialog = find_named_or_abort_a46cc(ADDRESS(g_kots_dialog_name));
+    dialog = find_gui_window(ADDRESS(g_kots_dialog_name));
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_mission_count),
         (int32_t)g_dialog_active_index_count + (g_kots_mode == 3 ? 8 : 0));
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_world_status));
     print_to_handle_b1bb0(handle, ADDRESS(g_kots_completion));
-    find_widget_checked_a78bc(dialog, ADDRESS(g_kots_team_widget_name));
-    find_widget_checked_a78bc(dialog, ADDRESS(g_kots_base_widget_name));
+    find_gui_icon(dialog, ADDRESS(g_kots_team_widget_name));
+    find_gui_icon(dialog, ADDRESS(g_kots_base_widget_name));
 
     for (i = 0; i < g_dialog_active_index_count; ++i)
         write_kots_aircraft(handle, i);

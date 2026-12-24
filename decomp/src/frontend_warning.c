@@ -20,7 +20,7 @@ void gui_campaign_warning_ok_4b1a4(void)
         bind_dialog_values_4f388(0x001321b7u, 0x001321d8u);
         return;
     }
-    refresh_all_widgets_a4c84();
+    close_all_gui_windows();
     set_pending_name_ac7a8(0x001849bcu);
 }
 
@@ -29,5 +29,5 @@ void gui_campaign_warning_ok_4b1a4(void)
 ef_addr32 gui_draw_fuel_bar_50638(void)
 {
     use_whole_screen_view();
-    return apply_a4b80_a4db0(0x00184ec4u);
+    return close_named_gui_window(0x00184ec4u);
 }

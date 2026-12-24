@@ -113,14 +113,14 @@ void refresh_weapon_widgets_69b70(void)
 {
     int16_t index = 2;
     uint32_t offset = 0x122u;
-    ef_addr32 widget = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00186314u), 0x00186320u);
+    ef_addr32 widget = find_gui_icon(find_gui_window(0x00186314u), 0x00186320u);
 
     if (widget == 0)
         return;
     while (EF_U32(offset + 0x0012bc68u) != 0) {
         if (weapon_flags_any_69a40(index) != 0) {
             guest_fn_a7588_v(widget, EF_U32(offset + 0x0012bc68u));
-            set_object_name_a75cc(widget, EF_U32(offset + 0x0012bc68u));
+            set_icon_name(widget, EF_U32(offset + 0x0012bc68u));
             widget = EF_U32(widget + 0x21u);
         }
         offset += 0x91u;

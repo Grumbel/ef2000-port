@@ -43,7 +43,7 @@ void run_page_callbacks_ac240(ef_addr32 name, uint8_t flag)
         if (EF_U32(0x0041e969u + offset) != 0u)
             guest_callptr2r_x(EF_U32(0x0041e969u + offset), 0, (int32_t)offset);
     }
-    run_pending_callbacks_a5abc();
+    run_window_open_routines();
     while ((uint16_t)mouse_read_buttons_ce064() != 0u) {
     }
 }

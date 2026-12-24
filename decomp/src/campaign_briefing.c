@@ -51,22 +51,22 @@ void show_campaign_briefing_357ec(ef_addr32 root)
         return;
 
     file = open_stream(0x00182fe4u /* "campbrf.brf" */, 0x00182fe0u /* "w" */);
-    widget = find_widget_checked_a78bc(root, 0x00182ff0u /* "type" */);
-    show_widget_a7588(widget, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
+    widget = find_gui_icon(root, 0x00182ff0u /* "type" */);
+    set_icon_text(widget, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
     if (file != 0u)
         stream_printf_bc400(file, 0x00182ff8u /* "TYPE:>%s#" */, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
 
-    widget = find_widget_checked_a78bc(root, 0x00183004u /* "target" */);
+    widget = find_gui_icon(root, 0x00183004u /* "target" */);
     record = EF_MISSION_FLIGHT(group, flight);
     if (record->targets != 0u) {
         text = EF_U32(TARGET_NAMES + EF_MISSION_TARGET(record, target)->kind * 4u);
-        show_widget_a7588(widget, text);
+        set_icon_text(widget, text);
         if (file != 0u)
             stream_printf_bc400(file, 0x0018300cu /* "TARGET:>%s#" */,
                                 EF_U32(TARGET_NAMES +
                                        EF_MISSION_TARGET(EF_MISSION_FLIGHT(group, flight), target)->kind * 4u));
     } else {
-        show_widget_a7588(widget, 0x0012f6abu /* "Null" */);
+        set_icon_text(widget, 0x0012f6abu /* "Null" */);
         if (file != 0u)
             stream_printf_bc400(file, 0x00183018u /* "TARGET:>NONE#" */);
     }
@@ -75,23 +75,23 @@ void show_campaign_briefing_357ec(ef_addr32 root)
         stream_printf_bc400(file, 0x00183028u /* "TOT:>%0.2d:%0.2d:%0.2d#" */,
                             (int32_t)hours, (int32_t)minutes, (int32_t)seconds);
 
-    widget = find_widget_checked_a78bc(root, 0x00183040u /* "location" */);
+    widget = find_gui_icon(root, 0x00183040u /* "location" */);
     if (widget != 0u) {
         record = EF_MISSION_FLIGHT(group, flight);
         if (record->area_name != 0u) {
-            show_widget_a7588(widget, record->area_name);
+            set_icon_text(widget, record->area_name);
             if (file != 0u)
                 stream_printf_bc400(file, 0x0018304cu /* "LOCATION:>%s#" */,
                                     EF_MISSION_FLIGHT(group, flight)->area_name);
         } else {
-            show_widget_a7588(widget, 0x0012f69du /* "Keine Angaben" */);
+            set_icon_text(widget, 0x0012f69du /* "Keine Angaben" */);
             if (file != 0u)
                 stream_printf_bc400(file, 0x0018305cu /* "LOCATION:>N/A#" */);
         }
     }
 
-    widget = find_widget_checked_a78bc(root, 0x0018306cu /* "role" */);
-    show_widget_a7588(widget, EF_U32(ROLE_NAMES + EF_MISSION_FLIGHT(group, flight)->role * 4u));
+    widget = find_gui_icon(root, 0x0018306cu /* "role" */);
+    set_icon_text(widget, EF_U32(ROLE_NAMES + EF_MISSION_FLIGHT(group, flight)->role * 4u));
     if (file != 0u)
         stream_printf_bc400(file, 0x00183074u /* "ROLE:>%s#" */,
                             EF_U32(ROLE_NAMES + EF_MISSION_FLIGHT(group, flight)->role * 4u));
@@ -116,11 +116,11 @@ static ef_mission_flight *picked_flight(ef_addr32 group)
 static void show_yes_no(ef_addr32 widget, ef_addr32 file, int yes)
 {
 	if (yes) {
-		show_widget_a7588(widget, TEXT_YES);
+		set_icon_text(widget, TEXT_YES);
 		if (file != 0u)
 			stream_printf_bc400(file, 0x00180714u /* "YES#" */);
 	} else {
-		show_widget_a7588(widget, TEXT_NO);
+		set_icon_text(widget, TEXT_NO);
 		if (file != 0u)
 			stream_printf_bc400(file, 0x0018071cu /* "NO#" */);
 	}
@@ -159,59 +159,59 @@ void fill_mission_brief_9ea0(void)
 		};
 		unsigned k;
 
-		dialog = find_named_or_abort_a46cc(0x0018060cu /* "missionbrief" */);
+		dialog = find_gui_window(0x0018060cu /* "missionbrief" */);
 		for (k = 0; k < sizeof fields / sizeof fields[0]; k++)
-			show_widget_a7588(find_widget_checked_a78bc(dialog, fields[k]), NO_DATA);
+			set_icon_text(find_gui_icon(dialog, fields[k]), NO_DATA);
 		return;
 	}
 
-	dialog = find_named_or_abort_a46cc(0x0018060cu /* "missionbrief" */);
+	dialog = find_gui_window(0x0018060cu /* "missionbrief" */);
 	file = open_stream(0x00180660u /* "campbrf.brf" */, 0x0018065cu /* "w" */);
 	for (group = g_campaign_groups.head; group != 0u && i < g_target_group_index; i++)
 		group = EF_MISSION(group)->next;
 	if (group == 0u)
 		return;
 
-	widget = find_widget_checked_a78bc(dialog, 0x0018061cu /* "missionnum" */);
+	widget = find_gui_icon(dialog, 0x0018061cu /* "missionnum" */);
 	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */, g_target_group_index + 1);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x0018066cu /* "MISSION:>%d#" */, g_target_group_index + 1);
-	show_widget_a7588(widget, ef_guest_address(text));
+	set_icon_text(widget, ef_guest_address(text));
 
 	flight = picked_flight(group);
 	hours = EF_MISSION_WAYPOINT(flight, 0)->hour;
 	minutes = EF_MISSION_WAYPOINT(flight, 0)->minute;
 	seconds = EF_MISSION_WAYPOINT(flight, 0)->second;
-	widget = find_widget_checked_a78bc(dialog, 0x00180628u /* "time" */);
+	widget = find_gui_icon(dialog, 0x00180628u /* "time" */);
 	guest_sprintf_a4342(ef_guest_address(text), 0x0018067cu /* "%0.2d:%0.2d:%0.2d" */, (int32_t)hours,
 	                    (int32_t)minutes, (int32_t)seconds);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x00180690u /* "TIME:>%0.2d:%0.2d:%0.2d#" */, (int32_t)hours,
 		                    (int32_t)minutes, (int32_t)seconds);
 	select_mode_byte_9338((uint32_t)(int32_t)hours);
-	show_widget_a7588(widget, ef_guest_address(text));
+	set_icon_text(widget, ef_guest_address(text));
 
-	widget = find_widget_checked_a78bc(dialog, 0x00180630u /* "type" */);
-	show_widget_a7588(widget, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
+	widget = find_gui_icon(dialog, 0x00180630u /* "type" */);
+	set_icon_text(widget, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
 	if (file != 0u)
 		stream_printf_bc400(file, 0x001806acu /* "TYPE:>%s#" */, EF_U32(TYPE_NAMES + EF_MISSION(group)->type * 4u));
 
-	widget = find_widget_checked_a78bc(dialog, 0x00180638u /* "flightnum" */);
+	widget = find_gui_icon(dialog, 0x00180638u /* "flightnum" */);
 	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */, g_target_member_index + 1);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x001806b8u /* "FLIGHT:>%d#" */, g_target_member_index + 1);
-	show_widget_a7588(widget, ef_guest_address(text));
+	set_icon_text(widget, ef_guest_address(text));
 
-	widget = find_widget_checked_a78bc(dialog, 0x00180644u /* "target" */);
+	widget = find_gui_icon(dialog, 0x00180644u /* "target" */);
 	target = picked_flight(group)->targets;
 	if (target != 0u) {
-		show_widget_a7588(widget, EF_U32(TARGET_NAMES + EF_U8(target) * 4u));
+		set_icon_text(widget, EF_U32(TARGET_NAMES + EF_U8(target) * 4u));
 		if (file != 0u) {
 			name = EF_U32(TARGET_NAMES + EF_MISSION_TARGET(picked_flight(group), 0)->kind * 4u);
 			stream_printf_bc400(file, 0x001806c4u /* "TARGET:>%s#" */, name);
 		}
 	} else {
-		show_widget_a7588(widget, 0x0012f6abu /* "Null" */);
+		set_icon_text(widget, 0x0012f6abu /* "Null" */);
 		if (file != 0u)
 			stream_printf_bc400(file, 0x001806d0u /* "TARGET:>NONE#" */);
 	}
@@ -220,24 +220,24 @@ void fill_mission_brief_9ea0(void)
 		stream_printf_bc400(file, 0x001806e0u /* "TOT:>%0.2d:%0.2d:%0.2d#" */, (int32_t)hours,
 		                    (int32_t)minutes, (int32_t)seconds);
 
-	widget = find_widget_checked_a78bc(dialog, 0x001805ccu /* "planes" */);
+	widget = find_gui_icon(dialog, 0x001805ccu /* "planes" */);
 	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */,
 	                    (int32_t)picked_flight(group)->count);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x001806f8u /* "NUM PLANES>%d#" */,
 		                    (int32_t)picked_flight(group)->count);
-	show_widget_a7588(widget, ef_guest_address(text));
+	set_icon_text(widget, ef_guest_address(text));
 
 	for (i = 0; i < picked_flight(group)->waypoint_count; i++)
 		if (EF_MISSION_WAYPOINT(picked_flight(group), i)->action == EF_ACTION_REFUEL)
 			refuels++;
 
-	widget = find_widget_checked_a78bc(dialog, 0x0018064cu /* "refuel" */);
+	widget = find_gui_icon(dialog, 0x0018064cu /* "refuel" */);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x00180708u /* "REFUEL:>" */);
 	show_yes_no(widget, file, refuels != 0);
 
-	widget = find_widget_checked_a78bc(dialog, 0x00180654u /* "awacs" */);
+	widget = find_gui_icon(dialog, 0x00180654u /* "awacs" */);
 	if (file != 0u)
 		stream_printf_bc400(file, 0x00180720u /* "AWACS:>" */);
 	show_yes_no(widget, file, EF_MISSION(group)->has_awacs != 0u);
@@ -259,7 +259,7 @@ static void show_number(ef_addr32 widget, int32_t value)
 	char text[0x28];
 
 	guest_sprintf_a4342(ef_guest_address(text), 0x00180608u /* "%d" */, value);
-	show_widget_a7588(widget, ef_guest_address(text));
+	set_icon_text(widget, ef_guest_address(text));
 }
 
 /* Open the target window and its zoom for the picked flight's target, find
@@ -275,10 +275,10 @@ static void open_target_window(ef_addr32 group)
 	uint8_t found;
 
 	g_briefing_target_window_open = 1u;
-	window = find_named_or_abort_a46cc(0x001805f0u /* "targetwin" */);
+	window = find_gui_window(0x001805f0u /* "targetwin" */);
 	if ((EF_U8(window + 0x3bu) & WINDOW_OPEN) == 0u) {
-		activate_widget_a4cb4(EF_U8(window + WINDOW_ID));
-		activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */) + WINDOW_ID));
+		open_gui_window(EF_U8(window + WINDOW_ID));
+		open_gui_window(EF_U8(find_gui_window(0x001805fcu /* "targetzoom" */) + WINDOW_ID));
 	}
 
 	flight = picked_flight(group);
@@ -346,9 +346,9 @@ void fill_mission_overview_9820(void)
 	wild_weasel = 0;
 	escort = 0;
 	if (g_target_group_index == -1 || (uint16_t)g_target_window_open == 0u) {
-		dialog = find_named_or_abort_a46cc(0x00180584u /* "missionoverview" */);
+		dialog = find_gui_window(0x00180584u /* "missionoverview" */);
 		for (k = 0; k < sizeof fields / sizeof fields[0]; k++)
-			show_widget_a7588(find_widget_checked_a78bc(dialog, fields[k]), NO_DATA);
+			set_icon_text(find_gui_icon(dialog, fields[k]), NO_DATA);
 		return;
 	}
 
@@ -360,43 +360,43 @@ void fill_mission_overview_9820(void)
 	if (picked_flight(group)->targets != 0u) {
 		open_target_window(group);
 	} else {
-		close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805f0u /* "targetwin" */) + WINDOW_ID));
-		close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */) + WINDOW_ID));
+		close_gui_window(EF_U8(find_gui_window(0x001805f0u /* "targetwin" */) + WINDOW_ID));
+		close_gui_window(EF_U8(find_gui_window(0x001805fcu /* "targetzoom" */) + WINDOW_ID));
 		g_briefing_target_window_open = 0;
 	}
 
-	dialog = find_named_or_abort_a46cc(0x00180584u /* "missionoverview" */);
-	widget = find_widget_checked_a78bc(dialog, 0x00180594u /* "location" */);
+	dialog = find_gui_window(0x00180584u /* "missionoverview" */);
+	widget = find_gui_icon(dialog, 0x00180594u /* "location" */);
 	if (widget != 0u) {
 		flight = picked_flight(group);
-		show_widget_a7588(widget, flight->area_name != 0u ? flight->area_name : NO_DATA);
+		set_icon_text(widget, flight->area_name != 0u ? flight->area_name : NO_DATA);
 	}
-	widget = find_widget_checked_a78bc(dialog, 0x001805a0u /* "target1" */);
+	widget = find_gui_icon(dialog, 0x001805a0u /* "target1" */);
 	if (widget != 0u) {
 		target = picked_flight(group)->targets;
-		show_widget_a7588(widget, target != 0u ? EF_U32(TARGET_NAMES + EF_U8(target) * 4u) : 0x0012f6abu /* "Null" */);
+		set_icon_text(widget, target != 0u ? EF_U32(TARGET_NAMES + EF_U8(target) * 4u) : 0x0012f6abu /* "Null" */);
 	}
 
-	widget = find_widget_checked_a78bc(dialog, 0x001805a8u /* "weapon" */);
-	show_widget_a7588(widget, EF_U32(WEAPON_NAMES + class_selector_code_b9e9c(
+	widget = find_gui_icon(dialog, 0x001805a8u /* "weapon" */);
+	set_icon_text(widget, EF_U32(WEAPON_NAMES + class_selector_code_b9e9c(
 		ef_guest_address(picked_flight(group)), EF_MISSION(group)->side) * 4u));
 
-	widget = find_widget_checked_a78bc(dialog, 0x001805b0u /* "base" */);
+	widget = find_gui_icon(dialog, 0x001805b0u /* "base" */);
 	base = g_campaign_bases.head;
 	for (i = 0; i < EF_MISSION(group)->base; i++)
 		base = EF_BASE(base)->next;
-	show_widget_a7588(widget, EF_BASE(base)->name);
+	set_icon_text(widget, EF_BASE(base)->name);
 
-	widget = find_widget_checked_a78bc(dialog, 0x001805b8u /* "diversion" */);
-	show_widget_a7588(widget, picked_flight(group)->diversion);
+	widget = find_gui_icon(dialog, 0x001805b8u /* "diversion" */);
+	set_icon_text(widget, picked_flight(group)->diversion);
 
-	widget = find_widget_checked_a78bc(dialog, 0x001805c4u /* "role" */);
-	show_widget_a7588(widget, EF_U32(ROLE_NAMES + picked_flight(group)->role * 4u));
+	widget = find_gui_icon(dialog, 0x001805c4u /* "role" */);
+	set_icon_text(widget, EF_U32(ROLE_NAMES + picked_flight(group)->role * 4u));
 	flight = picked_flight(group);
 	g_overview_flight_role = flight->role;
 	g_overview_flight_code = EF_U16(flight->unit_numbers);
 
-	show_number(find_widget_checked_a78bc(dialog, 0x001805ccu /* "planes" */),
+	show_number(find_gui_icon(dialog, 0x001805ccu /* "planes" */),
 	            (int32_t)picked_flight(group)->count);
 
 	for (i = 0; i < EF_MISSION(group)->flight_count; i++) {
@@ -408,9 +408,9 @@ void fill_mission_overview_9820(void)
 		else if (role == 5u || role == 0u)
 			escort++;
 	}
-	show_number(find_widget_checked_a78bc(dialog, 0x001805d4u /* "strike" */), strike);
-	show_number(find_widget_checked_a78bc(dialog, 0x001805dcu /* "wildweasel" */), wild_weasel);
-	show_number(find_widget_checked_a78bc(dialog, 0x001805e8u /* "escort" */), escort);
+	show_number(find_gui_icon(dialog, 0x001805d4u /* "strike" */), strike);
+	show_number(find_gui_icon(dialog, 0x001805dcu /* "wildweasel" */), wild_weasel);
+	show_number(find_gui_icon(dialog, 0x001805e8u /* "escort" */), escort);
 }
 
 /* The target zoom window: the target object rendered at the window's
@@ -456,10 +456,10 @@ void draw_target_zoom_b69c(void)
 	cy = (uint16_t)g_map_marker_y_offset;
 	cx = (uint16_t)g_map_marker_x_offset;
 	begin_render_queue();
-	if ((EF_U8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */),
+	if ((EF_U8(find_gui_icon(find_gui_window(0x001805fcu /* "targetzoom" */),
 	                                     0x00180834u /* "zoom" */) + WIDGET_FLAGS) & WIDGET_SET) != 0u)
 		g_target_view_mode = 1u;
-	else if ((EF_U8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x001805fcu /* "targetzoom" */),
+	else if ((EF_U8(find_gui_icon(find_gui_window(0x001805fcu /* "targetzoom" */),
 	                                          0x00180848u /* "targ" */) + WIDGET_FLAGS) & WIDGET_SET) != 0u)
 		g_target_view_mode = 2u;
 	else

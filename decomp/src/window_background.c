@@ -43,7 +43,7 @@ static int32_t chop(double value)
  * position, then to the screen; a zoom of exactly 1.0 copies the rows
  * (0xeb0b0), any other zoom fills the texture stream at 0x15fa8c and
  * renders it (0xc4aeb). */
-void draw_window_background_e4c9c(ef_addr32 win)
+void draw_window_background(ef_addr32 win)
 {
 	ef_addr32 bitmap;
 	ef_addr32 src;

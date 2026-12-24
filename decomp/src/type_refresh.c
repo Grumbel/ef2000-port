@@ -12,11 +12,11 @@
 void refresh_type_widgets_5086c(void)
 {
     char name[20];
-    ef_addr32 root = find_named_or_abort_a46cc(0x00184af0u);
+    ef_addr32 root = find_gui_window(0x00184af0u);
     uint32_t slot;
     ef_addr32 format;
 
-    clear_children_dirty(root);
+    unselect_window_icons(root);
     for (slot = 1u; slot <= 4u; ++slot) {
         uint32_t kind = EF_U8(0x001a553bu + slot);
         switch (kind) {
@@ -38,7 +38,7 @@ void refresh_type_widgets_5086c(void)
          * if the first kind is unsupported the stack buffer is uninitialized. */
         if (format != 0u)
             guest_sprintf_a4342(ef_guest_address(name), format, slot);
-        enable_widget_a72d8(find_widget_checked_a78bc(
+        select_gui_icon(find_gui_icon(
             root, ef_guest_address(name)));
     }
 }
@@ -47,7 +47,7 @@ void refresh_type_widgets_5086c(void)
  * "mp_base_flights" to the role list "mp_ac_types" of a multiplayer game. */
 void open_role_page(void)
 {
-    close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(0x00184a8cu) + WIDGET_SLOT));
-    activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184af0u) + WIDGET_SLOT));
+    close_gui_window(EF_U8(find_gui_window(0x00184a8cu) + WIDGET_SLOT));
+    open_gui_window(EF_U8(find_gui_window(0x00184af0u) + WIDGET_SLOT));
     refresh_type_widgets_5086c();
 }

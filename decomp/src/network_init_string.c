@@ -15,7 +15,7 @@ void net_new_init_string_33760(ef_addr32 widget)
     ef_addr32 selected = EF_U32(0x00125958u + 4u * choice);
     g_modem_initialization_choice = choice;
     sprintf_value(ef_guest_address(text), 0x00182bc0u, selected);
-    show_widget_a7588(widget, ef_guest_address(text));
+    set_icon_text(widget, ef_guest_address(text));
     write_settings_file_a2bdc();
 }
 
@@ -27,14 +27,14 @@ void net_open_loops_form_33ad8(ef_addr32 root)
     char text[72];
     ef_addr32 widget;
     ef_addr32 selected;
-    widget = find_widget_checked_a78bc(root, 0x00182c70u);
-    show_widget_a7588(widget, 0x0015f4fdu);
+    widget = find_gui_icon(root, 0x00182c70u);
+    set_icon_text(widget, 0x0015f4fdu);
     selected = EF_U32(0x00125958u + 4u * g_modem_initialization_choice);
     sprintf_value(ef_guest_address(text), 0x00182bc0u, selected);
-    widget = find_widget_checked_a78bc(root, 0x00182c78u);
-    show_widget_a7588(widget, ef_guest_address(text));
-    widget = find_widget_checked_a78bc(root, 0x00182c80u);
-    show_widget_a7588(widget, 0x0015f53du);
-    widget = find_widget_checked_a78bc(root, 0x00182c8cu);
-    show_widget_a7588(widget, 0x0015f57du);
+    widget = find_gui_icon(root, 0x00182c78u);
+    set_icon_text(widget, ef_guest_address(text));
+    widget = find_gui_icon(root, 0x00182c80u);
+    set_icon_text(widget, 0x0015f53du);
+    widget = find_gui_icon(root, 0x00182c8cu);
+    set_icon_text(widget, 0x0015f57du);
 }

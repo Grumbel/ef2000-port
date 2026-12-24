@@ -12,14 +12,14 @@ static uint32_t last_target;
 const char g_quit_confirmation_name[5] = "test";
 const char g_quit_notice_text[1] = "";
 
-ef_addr32 apply_a4cb4_a4d90(ef_addr32 name)
+ef_addr32 open_named_gui_window(ef_addr32 name)
 {
     assert(calls++ == 0);
     assert(name == (ef_addr32)(uintptr_t)g_quit_confirmation_name);
     return 0x400u;
 }
 
-void redraw_widget_ac9a0(ef_addr32 widget)
+void confine_pointer_to_window(ef_addr32 widget)
 {
     assert(calls++ == 1);
     assert(widget == 0x400u);
@@ -48,8 +48,8 @@ static void test_quit_wrappers(void)
 }
 
 #define RECOVERED_VOID_JUMPS(X) \
-    X(guiClosedownHelp, draw_named_widget_abc98, 0xabc98u) \
-    X(UpdateMagnify, refresh_named_widget_abce8, 0xabce8u) \
+    X(guiClosedownHelp, open_help_window, 0xabc98u) \
+    X(UpdateMagnify, close_help_window, 0xabce8u) \
     X(gnStartup, update_mission_page_34f94, 0x34f94u) \
     X(gnClosedown, start_session_34ca4, 0x34ca4u) \
     X(rxmissStartup, end_session_34e18, 0x34e18u) \

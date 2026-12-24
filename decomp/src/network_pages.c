@@ -11,7 +11,7 @@
  * message 2 for start-up status 4. */
 void show_socket_error(void)
 {
-    ef_addr32 button = find_named_or_abort_a46cc(0x00182d6cu);
+    ef_addr32 button = find_gui_window(0x00182d6cu);
     uint8_t flag = 1;
 
     guest_fn_33630();
@@ -19,18 +19,18 @@ void show_socket_error(void)
         flag = 0;
     guest_fn_a73cc(button, 0x00182d78u, flag);
     guest_fn_a73cc(button, 0x00182d80u, (uint32_t)(flag ^ 1u));
-    activate_widget_a4cb4(EF_U8(button + 0x10u));
-    apply_a4cb4_a4d90(0x00182d88u);
+    open_gui_window(EF_U8(button + 0x10u));
+    open_named_gui_window(0x00182d88u);
 }
 
 /* 0x34a04, 52 bytes. */
 void show_status_34a04(void)
 {
-    ef_addr32 widget = find_named_or_abort_a46cc(0x00182e64u);
+    ef_addr32 widget = find_gui_window(0x00182e64u);
 
     if (widget != 0) {
-        wrap_text_lines_e1e6c(widget, 0x00130ef6u, 0);
-        activate_widget_a4cb4(EF_U8(widget + 0x10u));
+        set_window_text(widget, 0x00130ef6u, 0);
+        open_gui_window(EF_U8(widget + 0x10u));
         EF_U8(0x0019f59du) = 1;
     }
 }
@@ -38,22 +38,22 @@ void show_status_34a04(void)
 /* 0x34a38, 45 bytes. */
 void show_status_34a38(void)
 {
-    ef_addr32 widget = find_named_or_abort_a46cc(0x00182e64u);
+    ef_addr32 widget = find_gui_window(0x00182e64u);
 
     if (widget != 0) {
-        wrap_text_lines_e1e6c(widget, 0x00130f14u, 0);
-        activate_widget_a4cb4(EF_U8(widget + 0x10u));
+        set_window_text(widget, 0x00130f14u, 0);
+        open_gui_window(EF_U8(widget + 0x10u));
     }
 }
 
 /* 0x34a68, 45 bytes. */
 void show_status_34a68(void)
 {
-    ef_addr32 widget = find_named_or_abort_a46cc(0x00182e64u);
+    ef_addr32 widget = find_gui_window(0x00182e64u);
 
     if (widget != 0) {
-        wrap_text_lines_e1e6c(widget, 0x00130f35u, 0);
-        activate_widget_a4cb4(EF_U8(widget + 0x10u));
+        set_window_text(widget, 0x00130f35u, 0);
+        open_gui_window(EF_U8(widget + 0x10u));
     }
 }
 
@@ -64,10 +64,10 @@ ef_addr32 rebuild_child_dialog_34a98(ef_addr32 text)
 
     guest_fn_a3e04();
     guest_fn_34ea4_x();
-    dialog = find_named_or_abort_a46cc(0x00182e70u);
+    dialog = find_gui_window(0x00182e70u);
     /* DL still holds the 1 loaded for 0xa46cc, which preserves EDX:
      * every message child is flagged first, then the two named ones. */
-    set_children_bit6(dialog, 1);
+    disable_window_icons(dialog, 1);
     guest_fn_a73cc(dialog, text, 0);
     guest_fn_a73cc(dialog, 0x00182e7cu, 0);
     guest_fn_a4dd0_x(dialog);
@@ -178,7 +178,7 @@ void mark_slot_35cc8(void)
 /* Shared body of the four button-pair helpers below. */
 static void set_button_pair(ef_addr32 key, uint32_t mode, uint32_t flag)
 {
-    ef_addr32 button = find_named_or_abort_a46cc(key);
+    ef_addr32 button = find_gui_window(key);
 
     if (button == 0)
         return;
@@ -319,7 +319,7 @@ void select_screen_35ab8(ef_addr32 widget)
     uint8_t mode = g_frontend_connection_mode;
     uint32_t text;
     if (mode == 2) {
-        wrap_text_lines_e1e6c(widget, 0x00130fc8u, 0);
+        set_window_text(widget, 0x00130fc8u, 0);
     } else if (mode == 1) {
         uint8_t variant = g_kots_mode;
         if (variant == 1)
@@ -328,7 +328,7 @@ void select_screen_35ab8(ef_addr32 widget)
             text = 0x00132155u;
         else
             text = 0x00132171u;
-        wrap_text_lines_e1e6c(widget, text, 0);
+        set_window_text(widget, text, 0);
         g_player_mission_group = g_local_player;
         g_player_mission_flight = 0;
         g_player_mission_target = 0;
@@ -356,9 +356,9 @@ void sync_list_363c4(void)
     for (i = 0; i < g_dialog_active_index_count; ++i) {
         if (EF_U8(0x0019f318u + (uint32_t)i) == 0) {
             if (!(EF_U8(node + 0x1du) & 1u))
-                enable_widget_a72d8(node);
+                select_gui_icon(node);
         } else if (EF_U8(node + 0x1du) & 1u) {
-            clear_widget_dirty(node);
+            unselect_gui_icon(node);
         }
         node = EF_U32(node + 0x21u);
     }

@@ -24,14 +24,14 @@ static void notify_view_entry(ef_addr32 address)
     const ef_view_entry *entry = view_entry_at(address);
 
     if (entry->kind & 0x0f) {
-        select_entry_kind_f1850(address);
+        request_icon_task(address);
         entry = view_entry_at(address);
     }
     if (entry->result_destination != 0)
         EF_U32(entry->result_destination) = entry->result_value;
 
     if (entry->flags & 0x10)
-        dispatch_extended_view_entry_e1958(address);
+        edit_icon_text(address);
     else if (entry->callback != 0)
         call_view_entry_callback(entry->callback, address);
 }
@@ -47,7 +47,7 @@ static ef_addr32 view_entry_result(ef_addr32 address, ef_addr32 fallback)
 }
 
 /* 0xf18a4, 457 bytes. Dispatch the previous and current view entries. */
-ef_addr32 dispatch_view_entry_transition_f18a4(ef_addr32 address)
+ef_addr32 dispatch_icon_events(ef_addr32 address)
 {
     const ef_view_entry_transition *transition = ef_guest_memory_ptr(address);
     ef_addr32 result = 0;
@@ -56,13 +56,13 @@ ef_addr32 dispatch_view_entry_transition_f18a4(ef_addr32 address)
     int processed_words = 0;
 
     if (previous != 0 && previous != transition->current) {
-        compute_view_window_abb00(transition->previous_window);
+        set_active_window_area(transition->previous_window);
         entry = view_entry_at(transition->previous);
         if (entry->selection & entry->second_word_mask)
-            process_words_f180c(transition->previous);
+            close_icon_windows(transition->previous);
         entry = view_entry_at(transition->previous);
         if (entry->selection & entry->first_word_mask)
-            process_words_f17d8(transition->previous);
+            open_icon_windows(transition->previous);
         if (view_entry_at(transition->previous)->event_flags != 0) {
             notify_view_entry(transition->previous);
             result = view_entry_result(transition->previous, result);
@@ -74,19 +74,19 @@ ef_addr32 dispatch_view_entry_transition_f18a4(ef_addr32 address)
 
     entry = view_entry_at(transition->current);
     if (entry->selection & entry->second_word_mask) {
-        compute_view_window_abb00(transition->current_window);
-        process_words_f180c(transition->current);
+        set_active_window_area(transition->current_window);
+        close_icon_windows(transition->current);
         processed_words = 1;
     }
     entry = view_entry_at(transition->current);
     if (entry->selection & entry->first_word_mask) {
-        compute_view_window_abb00(transition->current_window);
-        process_words_f17d8(transition->current);
+        set_active_window_area(transition->current_window);
+        open_icon_windows(transition->current);
         processed_words = 1;
     }
 
     if (view_entry_at(transition->current)->event_flags != 0) {
-        compute_view_window_abb00(transition->current_window);
+        set_active_window_area(transition->current_window);
         entry = view_entry_at(transition->current);
         if (!(entry->mode & 0x1f) && !(entry->event_flags & 0x4400))
             run_word_callback_ab820(5);
@@ -102,14 +102,14 @@ static ef_addr32 find_view_shortcut(uint16_t count, ef_addr32 active_widget,
                                     uint8_t shortcut)
 {
     while (count != 0) {
-        uint16_t id = g_widget_display_order[--count];
+        uint16_t id = g_gui_window_order[--count];
         ef_addr32 widget_address;
         const ef_widget_link *widget;
         ef_addr32 entry_address;
 
         if (id == 0)
             continue;
-        widget_address = g_widget_pointer_table[id];
+        widget_address = g_gui_windows[id];
         if (widget_address == 0)
             continue;
         widget = ef_guest_memory_ptr(widget_address);
@@ -137,7 +137,7 @@ static void announce_view_shortcut(int *announced)
 }
 
 /* 0xf1a70, 488 bytes. Dispatch the first eligible entry for the pending key. */
-ef_addr32 dispatch_view_shortcut_f1a70(void)
+ef_addr32 dispatch_icon_key(void)
 {
     uint16_t count = g_gui_windows_counted;
     ef_addr32 address;
@@ -147,29 +147,29 @@ ef_addr32 dispatch_view_shortcut_f1a70(void)
 
     if (count == 0)
         return 0;
-    address = find_view_shortcut(count, g_ui_state_dword_41ec18,
-                                 g_ui_state_flag_41f2e6);
+    address = find_view_shortcut(count, g_gui_modal_window,
+                                 g_gui_key);
     if (address == 0)
         return 0;
     entry = view_entry_at(address);
 
-    enable_widget_a72d8(address);
-    while (g_keyboard_held_keys[g_ui_state_flag_41f2e6] != 0)
+    select_gui_icon(address);
+    while (g_keyboard_held_keys[g_gui_key] != 0)
         present_frame_c9fc4();
-    g_ui_state_flag_41f2e6 = 0;
+    g_gui_key = 0;
     g_key_scancode = 0;
 
     if (entry->second_word_mask != 0) {
         announce_view_shortcut(&announced);
-        process_words_f180c(address);
+        close_icon_windows(address);
     }
     if (entry->first_word_mask != 0) {
         announce_view_shortcut(&announced);
-        process_words_f17d8(address);
+        open_icon_windows(address);
     }
     if (entry->kind & 0x0f) {
         announce_view_shortcut(&announced);
-        select_entry_kind_f1850(address);
+        request_icon_task(address);
     }
     if (entry->result_destination != 0) {
         announce_view_shortcut(&announced);
@@ -177,7 +177,7 @@ ef_addr32 dispatch_view_shortcut_f1a70(void)
     }
     if (entry->flags & 0x10) {
         announce_view_shortcut(&announced);
-        dispatch_extended_view_entry_e1958(address);
+        edit_icon_text(address);
     } else if (entry->callback != 0) {
         announce_view_shortcut(&announced);
         call_view_entry_callback(entry->callback, address);
@@ -188,7 +188,7 @@ ef_addr32 dispatch_view_shortcut_f1a70(void)
         result = entry->result;
     }
     if (!(entry->mode & 0x20))
-        clear_widget_dirty(address);
+        unselect_gui_icon(address);
     return result;
 }
 
@@ -201,7 +201,7 @@ static void run_exit_callback_f1c58(ef_addr32 obj)
 }
 
 /* 0xf1c58, 249 bytes. Run the leave callback of the old object and the refresh steps of the new one. */
-uint32_t switch_active_object_f1c58(ef_addr32 state)
+uint32_t dispatch_window_events(ef_addr32 state)
 {
     ef_addr32 old_obj = EF_U32(state + 8u);
     ef_addr32 obj = EF_U32(state + 4u);
@@ -221,10 +221,10 @@ uint32_t switch_active_object_f1c58(ef_addr32 state)
     }
     obj = EF_U32(state + 4u);
     if ((EF_U8(obj + 0xa7u) & 0x10u) != 0 && (EF_U8(obj + 0xc4u) & 6u) == 2)
-        refresh_flagged_object_a4b08(obj);
+        bring_gui_window_to_front(obj);
     obj = EF_U32(state + 4u);
     if ((EF_U8(obj + 0xa8u) & 0x10u) != 0 && (EF_U8(obj + 0xc4u) & 6u) == 2)
-        refresh_widget_a4b5c(obj);
+        send_gui_window_to_back(obj);
     run_exit_callback_f1c58(EF_U32(state + 4u));
     return 0;
 }

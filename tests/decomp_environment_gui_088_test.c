@@ -87,12 +87,12 @@ int32_t guest_strcmp(ef_addr32 first, ef_addr32 second)
     return (int32_t)gui_guest_call_088(0xa4380u, first, second, 0);
 }
 
-ef_addr32 find_named_or_abort_a46cc(ef_addr32 name)
+ef_addr32 find_gui_window(ef_addr32 name)
 {
     return gui_guest_call_088(0xa46ccu, name, 0, 0);
 }
 
-void show_widget_a7588(ef_addr32 widget, ef_addr32 text)
+void set_icon_text(ef_addr32 widget, ef_addr32 text)
 {
     gui_guest_call_088(0xa7588u, widget, text, 0);
 }
@@ -102,7 +102,7 @@ void set_session_text_7c4fc(ef_addr32 name, uint32_t target)
     gui_guest_call_088(0x7c4fcu, name, target, 0);
 }
 
-void redraw_item_a5ef8(uint32_t id)
+void draw_gui_window(uint32_t id)
 {
     gui_guest_call_088(0xa5ef8u, id, 0, 0);
 }
@@ -127,7 +127,7 @@ void generate_gui_help_4595c(ef_addr32 widget)
     gui_guest_call_088(0x4595cu, widget, 0, 0);
 }
 
-void close_widget_a4b80(uint32_t id)
+void close_gui_window(uint32_t id)
 {
     gui_guest_call_088(0xa4b80u, id, 0, 0);
 }

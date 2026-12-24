@@ -42,8 +42,8 @@ void gui_click_pilot1_bde8(void)
                                         0x180904u, 0x18090cu };
     unsigned i;
     for (i = 0; i < 4u; ++i) {
-        ef_addr32 child = find_named_or_abort_a46cc(names[i]);
-        close_widget_a4b80(EF_U8(child + 0x10u));
+        ef_addr32 child = find_gui_window(names[i]);
+        close_gui_window(EF_U8(child + 0x10u));
     }
 }
 
@@ -51,7 +51,7 @@ void gui_click_pilot1_bde8(void)
  * callback table also names; it closes the given widget's ID. */
 void gpwOpenDebrief(ef_addr32 widget)
 {
-    close_widget_a4b80(EF_U8(widget + 0x10u));
+    close_gui_window(EF_U8(widget + 0x10u));
 }
 
 /* Pilot 2/3/4 callbacks are three distinct named functions. The only
@@ -64,8 +64,8 @@ static void click_pilot(ef_addr32 widget, uint32_t row,
         randomize_pilot_779f4(g_pilot_records + row);
         fill_record_dialog_bc38(selected, slot);
     } else {
-        ef_addr32 child = find_named_or_abort_a46cc(other);
-        close_widget_a4b80(EF_U8(child + 0x10u));
+        ef_addr32 child = find_gui_window(other);
+        close_gui_window(EF_U8(child + 0x10u));
     }
 }
 

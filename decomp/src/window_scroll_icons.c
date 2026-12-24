@@ -55,141 +55,141 @@ static int16_t scroll_forward(const scroll_window *window, int16_t position, int
     return moved;
 }
 
-/* 0xf13c8, 40 bytes. Up arrow: scroll back one line. */
-void scroll_line_up_f13c8(ef_addr32 icon)
+/* 0xf13c8, 40 bytes. Left arrow: scroll back one step. */
+void scroll_line_left(ef_addr32 icon)
 {
     scroll_window *window = icon_window(icon);
     window->vertical_position = scroll_back(window->vertical_position, window->vertical_line_step);
-    refresh_object_f13ac(ICON_WINDOW(icon));
+    redraw_scrolled_window(ICON_WINDOW(icon));
 }
 
-/* 0xf13f0, 40 bytes. Bar above the slider: scroll back one page. */
-void scroll_page_up_f13f0(ef_addr32 icon)
+/* 0xf13f0, 40 bytes. Bar left of the slider: scroll back one page. */
+void scroll_page_left(ef_addr32 icon)
 {
     scroll_window *window = icon_window(icon);
     window->vertical_position = scroll_back(window->vertical_position, window->content_height);
-    refresh_object_f13ac(ICON_WINDOW(icon));
+    redraw_scrolled_window(ICON_WINDOW(icon));
 }
 
-/* 0xf1418, 131 bytes. Down arrow: scroll forward one line. */
-void scroll_line_down_f1418(ef_addr32 icon)
+/* 0xf1418, 131 bytes. Right arrow: scroll forward one step. */
+void scroll_line_right(ef_addr32 icon)
 {
     scroll_window *window = icon_window(icon);
     window->vertical_position = scroll_forward(window, window->vertical_position,
         window->vertical_line_step, window->vertical_extent, window->content_height);
-    refresh_object_f13ac(ICON_WINDOW(icon));
+    redraw_scrolled_window(ICON_WINDOW(icon));
 }
 
-/* 0xf149c, 131 bytes. Bar below the slider: scroll forward one page. */
-void scroll_page_down_f149c(ef_addr32 icon)
+/* 0xf149c, 131 bytes. Bar right of the slider: scroll forward one page. */
+void scroll_page_right(ef_addr32 icon)
 {
     scroll_window *window = icon_window(icon);
     window->vertical_position = scroll_forward(window, window->vertical_position,
         window->content_height, window->vertical_extent, window->content_height);
-    refresh_object_f13ac(ICON_WINDOW(icon));
+    redraw_scrolled_window(ICON_WINDOW(icon));
 }
 
-/* 0xf1520, 40 bytes. Left arrow: scroll back one column. */
-void scroll_line_left_f1520(ef_addr32 icon)
+/* 0xf1520, 40 bytes. Up arrow: scroll back one line. */
+void scroll_line_up(ef_addr32 icon)
 {
     scroll_window *window = icon_window(icon);
     window->horizontal_position = scroll_back(window->horizontal_position,
         window->horizontal_line_step);
-    refresh_object_f13ac(ICON_WINDOW(icon));
+    redraw_scrolled_window(ICON_WINDOW(icon));
 }
 
-/* 0xf1548, 40 bytes. Bar left of the slider: scroll back one page. */
-void scroll_page_left_f1548(ef_addr32 icon)
+/* 0xf1548, 40 bytes. Bar above the slider: scroll back one page. */
+void scroll_page_up(ef_addr32 icon)
 {
     scroll_window *window = icon_window(icon);
     window->horizontal_position = scroll_back(window->horizontal_position, window->content_width);
-    refresh_object_f13ac(ICON_WINDOW(icon));
+    redraw_scrolled_window(ICON_WINDOW(icon));
 }
 
-/* 0xf1570, 131 bytes. Right arrow: scroll forward one column. */
-void scroll_line_right_f1570(ef_addr32 icon)
+/* 0xf1570, 131 bytes. Down arrow: scroll forward one line. */
+void scroll_line_down(ef_addr32 icon)
 {
     scroll_window *window = icon_window(icon);
     window->horizontal_position = scroll_forward(window, window->horizontal_position,
         window->horizontal_line_step, window->horizontal_extent, window->content_width);
-    refresh_object_f13ac(ICON_WINDOW(icon));
+    redraw_scrolled_window(ICON_WINDOW(icon));
 }
 
-/* 0xf15f4, 131 bytes. Bar right of the slider: scroll forward one page. */
-void scroll_page_right_f15f4(ef_addr32 icon)
+/* 0xf15f4, 131 bytes. Bar below the slider: scroll forward one page. */
+void scroll_page_down(ef_addr32 icon)
 {
     scroll_window *window = icon_window(icon);
     window->horizontal_position = scroll_forward(window, window->horizontal_position,
         window->content_width, window->horizontal_extent, window->content_width);
-    refresh_object_f13ac(ICON_WINDOW(icon));
+    redraw_scrolled_window(ICON_WINDOW(icon));
 }
 
-/* 0xf1678, 173 bytes. Vertical slider: a press records where the pointer
+/* 0xf1678, 173 bytes. Horizontal slider: a press records where the pointer
  * grabbed the thumb, a drag moves the view so the thumb follows it. */
-void drag_vertical_slider_f1678(ef_addr32 icon)
+void drag_xscroll_slider(ef_addr32 icon)
 {
     scroll_window *window;
 
     if (ICON_EVENT_FLAGS(icon) & ICON_PRESSED) {
-        layout_window_scrollbars_a5764(ICON_WINDOW(icon));
-        walk_children_a66a0(ICON_WINDOW(icon));
+        lay_out_window_components(ICON_WINDOW(icon));
+        place_system_icons(ICON_WINDOW(icon));
         window = icon_window(icon);
-        g_vertical_slider_grab = (int16_t)(g_pointer_x - window->vertical_thumb_start);
+        g_xscroll_slider_grab = (int16_t)(g_pointer_x - window->vertical_thumb_start);
     }
     if (ICON_EVENT_FLAGS(icon) & ICON_DRAGGED) {
         window = icon_window(icon);
         if (window->y_scale != 0.0) {
-            int32_t offset = (int32_t)g_pointer_x - g_vertical_slider_grab -
+            int32_t offset = (int32_t)g_pointer_x - g_xscroll_slider_grab -
                 (int32_t)window->vertical_start;
             window->vertical_position =
                 (int16_t)truncate_scroll_value((double)offset / window->y_scale);
         }
-        limit_scroll_offset(ICON_WINDOW(icon));
-        refresh_object_f13ac(ICON_WINDOW(icon));
+        limit_window_scroll(ICON_WINDOW(icon));
+        redraw_scrolled_window(ICON_WINDOW(icon));
     }
 }
 
-/* 0xf1728, 176 bytes. Horizontal slider, as 0xf1678. */
-void drag_horizontal_slider_f1728(ef_addr32 icon)
+/* 0xf1728, 176 bytes. Vertical slider, as 0xf1678. */
+void drag_yscroll_slider(ef_addr32 icon)
 {
     scroll_window *window;
 
     if (ICON_EVENT_FLAGS(icon) & ICON_PRESSED) {
-        layout_window_scrollbars_a5764(ICON_WINDOW(icon));
-        walk_children_a66a0(ICON_WINDOW(icon));
+        lay_out_window_components(ICON_WINDOW(icon));
+        place_system_icons(ICON_WINDOW(icon));
         window = icon_window(icon);
-        g_horizontal_slider_grab = (int16_t)(g_pointer_y - window->horizontal_thumb_start);
+        g_yscroll_slider_grab = (int16_t)(g_pointer_y - window->horizontal_thumb_start);
     }
     if (ICON_EVENT_FLAGS(icon) & ICON_DRAGGED) {
         window = icon_window(icon);
         if (window->x_scale != 0.0) {
-            int32_t offset = (int32_t)g_pointer_y - g_horizontal_slider_grab -
+            int32_t offset = (int32_t)g_pointer_y - g_yscroll_slider_grab -
                 (int32_t)window->horizontal_start;
             window->horizontal_position =
                 (int16_t)truncate_scroll_value((double)offset / window->x_scale);
         }
-        limit_scroll_offset(ICON_WINDOW(icon));
-        refresh_object_f13ac(ICON_WINDOW(icon));
+        limit_window_scroll(ICON_WINDOW(icon));
+        redraw_scrolled_window(ICON_WINDOW(icon));
     }
 }
 
 /* 0xf17d8, 51 bytes. Call 0xa4cb4 on up to five words starting at +0x59. */
-void process_words_f17d8(ef_addr32 record)
+void open_icon_windows(ef_addr32 record)
 {
     int32_t i = 0;
     while (EF_U16(record + 0x59u) != 0 && i < 5) {
-        activate_widget_a4cb4(EF_U16(record + 0x59u));
+        open_gui_window(EF_U16(record + 0x59u));
         record += 2u;
         ++i;
     }
 }
 
 /* 0xf180c, 51 bytes. As 0xf17d8 with words at +0x63 and 0xa4b80. */
-void process_words_f180c(ef_addr32 record)
+void close_icon_windows(ef_addr32 record)
 {
     int32_t i = 0;
     while (EF_U16(record + 0x63u) != 0 && i < 5) {
-        close_widget_a4b80(EF_U16(record + 0x63u));
+        close_gui_window(EF_U16(record + 0x63u));
         record += 2u;
         ++i;
     }

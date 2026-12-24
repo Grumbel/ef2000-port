@@ -17,12 +17,12 @@ void reset_ui_state(void)
     load_record_file_ca200(0x0018db90u);
     g_text_style_bitmap = g_ui_style_bitmap_source;
     build_glyph_runs_e17f8();
-    g_ui_reset_state = 0u;
+    g_gui_background_bitmap = 0u;
     /* Original signed halves truncate toward zero before subtracting one. */
     g_ui_cursor_x = (uint16_t)((int32_t)g_video_width / 2 - 1);
     g_ui_cursor_y = (uint16_t)((int32_t)g_video_height / 2 - 1);
     g_ui_reset_flag = 1u;
     clear_ui_state_ac16c();
     g_key_scancode = 0u;
-    g_ui_state_flag_41f2e6 = 0u;
+    g_gui_key = 0u;
 }

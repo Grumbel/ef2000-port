@@ -10,11 +10,11 @@
 void net_new_end_string_345d4(void)
 {
     if (g_comms_initialized != 0u)
-        apply_a4cb4_a4d90(0x182e10u);
+        open_named_gui_window(0x182e10u);
 }
 
 /* 0x347ac, 13 bytes. The widget ID is zero-extended before the tail call. */
 void net_open_loops_347ac(ef_addr32 widget)
 {
-    close_widget_a4b80(EF_U8(widget + 0x10u));
+    close_gui_window(EF_U8(widget + 0x10u));
 }

@@ -10,7 +10,7 @@
  * Count is signed and reread for each row; next links are read after show. */
 void show_network_service_list_340a4(ef_addr32 root)
 {
-    ef_addr32 widget = find_widget_checked_a78bc(root, 0x00182d94u);
+    ef_addr32 widget = find_gui_icon(root, 0x00182d94u);
     ef_addr32 text = 0x00428cf8u;
     uint32_t index = 0;
     int32_t count;
@@ -20,7 +20,7 @@ void show_network_service_list_340a4(ef_addr32 root)
         count = g_network_service_count;
         if ((int32_t)index >= count)
             break;
-        show_widget_a7588(widget, text);
+        set_icon_text(widget, text);
         ++index;
         text += 0x41u;
         widget = EF_U32(widget + offsetof(ef_widget_link, next));
@@ -29,10 +29,10 @@ void show_network_service_list_340a4(ef_addr32 root)
         (uint16_t)(EF_U16(0x00428cf4u) * 20u);
     if (count < 5) {
         height = (uint32_t)(int32_t)(int16_t)(EF_U16(0x00428cf4u) * 20u + 24u);
-        resize_widget_a520c(root, 0x11cu, height, 0u);
-        toggle_children_a570c(root, 0u);
+        resize_gui_window(root, 0x11cu, height, 0u);
+        enable_window_yscroll(root, 0u);
     } else {
-        resize_widget_a520c(root, 0x12cu, 0x7cu, 0u);
-        toggle_children_a570c(root, 1u);
+        resize_gui_window(root, 0x12cu, 0x7cu, 0u);
+        enable_window_yscroll(root, 1u);
     }
 }

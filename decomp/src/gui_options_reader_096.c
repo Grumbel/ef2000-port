@@ -45,7 +45,7 @@ void gui_options_read_command_f2d74(void)
 /* 0x000f6124, 38 bytes. Call the current cdecl formatter with the four
  * outgoing arguments in their original stack order. Its return value is
  * unused by all callers; the wrapper preserves EDX around the callback. */
-void format_global_option_line(void)
+void report_gui_icon_parameter(void)
 {
 #ifdef EF_DECOMP_HOST_TEST
     (void)gui_options_format_096(0x192c4cu, g_cfg_file_name,

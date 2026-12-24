@@ -102,7 +102,7 @@ uint8_t clip_against_windows_e52a4(uint32_t id, uint8_t record)
         rw <= 0 || rh <= 0)
         return 2u;
     clip_rect_to_screen_e58a8();
-    slot = (uint8_t)find_id_a4640((uint16_t)id);
+    slot = (uint8_t)find_window_order_index((uint16_t)id);
     if (EF_U16(0x0041edaau + (uint32_t)slot * 2u) == 0u)
         return 0u;
     di = (uint16_t)((uint16_t)slot + 1u);
@@ -203,16 +203,16 @@ next:
 
 /* 0xe5830, 62 bytes. Return AL from window clipping; sole caller
  * a6d49 branches on 0/1/2 to save, skip or restore dirty rectangles. */
-uint8_t refresh_slot_e5830(ef_addr32 object)
+uint8_t clip_icon_to_uncovered(ef_addr32 object)
 {
     uint8_t flag = g_gui_direct_draw != 2u;
 
-    place_window_element_e59cc(EF_U32(0x0041edfcu + (uint32_t)EF_U8(object + 0x50u) * 4u), object);
+    place_window_icon(EF_U32(0x0041edfcu + (uint32_t)EF_U8(object + 0x50u) * 4u), object);
     return clip_against_windows_e52a4(EF_U8(object + 0x50u), flag);
 }
 
 /* 0xe5960, 58 bytes. Compute the rectangle of a record into 0x41ec08..0x41ec0e. */
-void compute_rect_e5960(ef_addr32 record)
+void set_clip_to_window_view(ef_addr32 record)
 {
     uint16_t x = (uint16_t)(EF_U16(record + 0x41u) + EF_U16(record + 0x71u));
     uint32_t y = EF_U16(record + 0x43u) + (uint32_t)EF_U16(record + 0x73u);

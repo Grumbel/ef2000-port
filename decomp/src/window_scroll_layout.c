@@ -46,7 +46,7 @@ static double scrollbar_scale(uint16_t range, uint16_t extent, const double *vie
 }
 
 /* 0xa5764. Lay out the content rectangle and the two scrollbar thumbs. */
-void layout_window_scrollbars_a5764(ef_addr32 address)
+void lay_out_window_components(ef_addr32 address)
 {
     scroll_window *window = ef_guest_memory_ptr(address);
     uint16_t range;

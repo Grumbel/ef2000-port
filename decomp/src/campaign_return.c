@@ -28,16 +28,16 @@
  * exist and the pilots window closed. Called by 0x42ef0. */
 void return_to_campaign_ba5c(void)
 {
-    ef_addr32 mission_select = find_named_or_abort_a46cc(NAME_MISSION_SELECT);
+    ef_addr32 mission_select = find_gui_window(NAME_MISSION_SELECT);
     ef_addr32 overview;
     ef_addr32 map;
     ef_addr32 generator;
 
-    find_named_or_abort_a46cc(NAME_MISSION_BRIEF);
-    overview = find_named_or_abort_a46cc(NAME_MISSION_OVERVIEW);
-    map = find_named_or_abort_a46cc(NAME_MAP);
-    generator = find_named_or_abort_a46cc(NAME_GENERATE_CAMP);
-    activate_widget_a4cb4((uint16_t)WIDGET_INDEX(generator));
+    find_gui_window(NAME_MISSION_BRIEF);
+    overview = find_gui_window(NAME_MISSION_OVERVIEW);
+    map = find_gui_window(NAME_MAP);
+    generator = find_gui_window(NAME_GENERATE_CAMP);
+    open_gui_window((uint16_t)WIDGET_INDEX(generator));
     present_frame_c9fc4();
     free_mission_goals();
     rebuild_tables_ca7e0();
@@ -68,12 +68,12 @@ void return_to_campaign_ba5c(void)
         ef_guest_address(&g_combat_result_limit));
     release_pointer_b1a3c(0x001379c0u);
     g_flight_reports = alloc_flight_reports(ef_guest_address(&g_campaign_groups), 0x001379acu);
-    enable_widget_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(NAME_MISSION_SELECT), NAME_ONE));
-    clear_widget_words_a56f8(mission_select);
-    apply_a5ef8_a6018(NAME_MISSION_SELECT);
-    close_widget_a4b80(WIDGET_INDEX(generator));
-    activate_widget_a4cb4((uint16_t)WIDGET_INDEX(overview));
-    activate_widget_a4cb4((uint16_t)WIDGET_INDEX(map));
+    select_gui_icon(find_gui_icon(find_gui_window(NAME_MISSION_SELECT), NAME_ONE));
+    scroll_window_home(mission_select);
+    draw_named_gui_window(NAME_MISSION_SELECT);
+    close_gui_window(WIDGET_INDEX(generator));
+    open_gui_window((uint16_t)WIDGET_INDEX(overview));
+    open_gui_window((uint16_t)WIDGET_INDEX(map));
 
     if (g_target_window_open != 0 || g_runtime_input_byte_c != 0u)
         return;
@@ -81,6 +81,6 @@ void return_to_campaign_ba5c(void)
         refresh_widget_507dc();
         return;
     }
-    find_widget_checked_a78bc(find_named_or_abort_a46cc(NAME_TIME_ADJUST), NAME_VIEW_EIGHT);
+    find_gui_icon(find_gui_window(NAME_TIME_ADJUST), NAME_VIEW_EIGHT);
     gpwClosePilots();
 }

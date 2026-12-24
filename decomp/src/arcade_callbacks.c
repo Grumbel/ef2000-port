@@ -17,8 +17,8 @@
 void InitArcade(void)
 {
     copy_string_9d749(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name),
-                      first_link_a75fc(find_widget_checked_a78bc(
-                          find_named_or_abort_a46cc(0x0017f714u),  /* "entername" */
+                      get_icon_text(find_gui_icon(
+                          find_gui_window(0x0017f714u),  /* "entername" */
                           0x0017f7dcu)));                          /* "nametext" */
     if (strlen_ds(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name)) == 0u)
         copy_string_9d749(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name),
@@ -54,11 +54,11 @@ void gpwAcceptHiscore(ef_addr32 widget)
     for (i = 0; i < 11u; ++i)                           /* "arcXXX.txt" and NUL */
         g_score_file_name[i] = EF_U8(file + i);
     guest_fn_7bee8_x(0x00121e40u);
-    dialog = find_named_or_abort_a46cc(0x0017f7a4u);    /* "summary" */
+    dialog = find_gui_window(0x0017f7a4u);    /* "summary" */
     set_session_text_7c4fc(g_difficulty_row_pool + 0x28u +
                                (uint32_t)(((int32_t)g_arcade_mission - 1) * 76),
                            dialog);
-    redraw_item_a5ef8(EF_U8(dialog + 0x10u));
+    draw_gui_window(EF_U8(dialog + 0x10u));
 }
 
 /* The DOS copy uses ES for the configuration destination and retains DF. */
@@ -79,10 +79,10 @@ void select_kots_team_4f18(void)
     unsigned row, column;
 
     g_kots_mode = 1u;
-    root = find_named_or_abort_a46cc(ef_guest_address(g_kots_dialog_name));
-    enable_widget_a72d8(find_widget_checked_a78bc(root, ef_guest_address(g_kots_solo_name)));
-    enable_widget_a72d8(find_widget_checked_a78bc(root, ef_guest_address(g_kots_day_name)));
-    enable_widget_a72d8(find_widget_checked_a78bc(root, ef_guest_address(g_kots_good_name)));
+    root = find_gui_window(ef_guest_address(g_kots_dialog_name));
+    select_gui_icon(find_gui_icon(root, ef_guest_address(g_kots_solo_name)));
+    select_gui_icon(find_gui_icon(root, ef_guest_address(g_kots_day_name)));
+    select_gui_icon(find_gui_icon(root, ef_guest_address(g_kots_good_name)));
 #ifdef __WATCOMC__
     copy_kots_config(ef_guest_address(g_config_file_name),
                      ef_guest_address(g_kots_custom_config));
@@ -91,28 +91,28 @@ void select_kots_team_4f18(void)
         g_config_file_name[row] = g_kots_custom_config[row];
 #endif
 
-    columns[TEAM] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_team_widget_name));
-    columns[BASE] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_base_widget_name));
-    columns[PLAYER] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_player_widget_name));
-    columns[ASSIGNED_TEAM] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_assigned_team_widget_name));
-    columns[ASSIGNED_BASE] = find_widget_checked_a78bc(root, ef_guest_address(g_kots_assigned_base_widget_name));
+    columns[TEAM] = find_gui_icon(root, ef_guest_address(g_kots_team_widget_name));
+    columns[BASE] = find_gui_icon(root, ef_guest_address(g_kots_base_widget_name));
+    columns[PLAYER] = find_gui_icon(root, ef_guest_address(g_kots_player_widget_name));
+    columns[ASSIGNED_TEAM] = find_gui_icon(root, ef_guest_address(g_kots_assigned_team_widget_name));
+    columns[ASSIGNED_BASE] = find_gui_icon(root, ef_guest_address(g_kots_assigned_base_widget_name));
 
     for (row = 0; row < 8u; ++row) {
         if ((int)row < g_tactical_lookup_count) {
-            set_widget_bit6(columns[TEAM], 1u);
-            set_widget_bit6(columns[BASE], 0u);
-            set_widget_bit6(columns[PLAYER], 0u);
-            set_widget_bit6(columns[ASSIGNED_TEAM], 0u);
-            set_widget_bit6(columns[ASSIGNED_BASE], 1u);
-            show_widget_a7588(columns[ASSIGNED_TEAM], ef_guest_address(g_kots_unspecified_text));
+            disable_gui_icon(columns[TEAM], 1u);
+            disable_gui_icon(columns[BASE], 0u);
+            disable_gui_icon(columns[PLAYER], 0u);
+            disable_gui_icon(columns[ASSIGNED_TEAM], 0u);
+            disable_gui_icon(columns[ASSIGNED_BASE], 1u);
+            set_icon_text(columns[ASSIGNED_TEAM], ef_guest_address(g_kots_unspecified_text));
             g_kots_base_side[row] = (uint8_t)(g_tactical_lookup_count / 2 <= (int)row);
             g_kots_base_side_mirror[row] = (uint8_t)(g_tactical_lookup_count / 2 <= (int)row);
             g_kots_home_base_choice[row] = 0u;
-            show_widget_a7588(columns[BASE], g_kots_side_bases[g_kots_home_base_choice[row]].name);
-            show_widget_a7588(columns[PLAYER], g_session_roster_entries[row]);
+            set_icon_text(columns[BASE], g_kots_side_bases[g_kots_home_base_choice[row]].name);
+            set_icon_text(columns[PLAYER], g_session_roster_entries[row]);
         } else {
             for (column = 0; column < COLUMN_COUNT; ++column)
-                set_widget_bit6(columns[column], 1u);
+                disable_gui_icon(columns[column], 1u);
         }
 
         for (column = 0; column < COLUMN_COUNT; ++column) {
@@ -142,12 +142,12 @@ void kotsClickBase(ef_addr32 widget)
         g_kots_base_side[base] = 0u;
         g_kots_base_side_mirror[base] = 0u;
     }
-    show_widget_a7588(widget, g_kots_side_labels[g_kots_base_side[base]]);
+    set_icon_text(widget, g_kots_side_labels[g_kots_base_side[base]]);
     guest_sprintf_a4342(ef_guest_address(name), 0x0017f84cu, (int32_t)base + 1); /* "abase%d" */
-    show_widget_a7588(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x0017f7f8u), /* "kots" */
+    set_icon_text(find_gui_icon(find_gui_window(0x0017f7f8u), /* "kots" */
                                                 ef_guest_address(name)),
                       g_kots_side_bases[g_kots_base_side[base]].name);
-    apply_a5ef8_a6018(0x0017f7f8u);
+    draw_named_gui_window(0x0017f7f8u);
 }
 
 /* 0x522c, 601 bytes, accept callback of the "kots" setup dialog. For
@@ -159,10 +159,10 @@ void kotsClickBase(ef_addr32 widget)
  * home base. The chosen mode 1/2/3 is stored in the kots mode byte. */
 void kotsAccept(ef_addr32 widget)
 {
-    ef_addr32 team = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x0017f7f8u), 0x0017f824u);  /* "kots", "team1" */
-    ef_addr32 ateam = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x0017f7f8u), 0x0017f83cu); /* "ateam1" */
-    ef_addr32 base = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x0017f7f8u), 0x0017f82cu);  /* "base1" */
-    ef_addr32 abase = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x0017f7f8u), 0x0017f844u); /* "abase1" */
+    ef_addr32 team = find_gui_icon(find_gui_window(0x0017f7f8u), 0x0017f824u);  /* "kots", "team1" */
+    ef_addr32 ateam = find_gui_icon(find_gui_window(0x0017f7f8u), 0x0017f83cu); /* "ateam1" */
+    ef_addr32 base = find_gui_icon(find_gui_window(0x0017f7f8u), 0x0017f82cu);  /* "base1" */
+    ef_addr32 abase = find_gui_icon(find_gui_window(0x0017f7f8u), 0x0017f844u); /* "abase1" */
     ef_addr32 name = widget + 0x3fu;
     uint8_t mode;
     int16_t i;
@@ -179,14 +179,14 @@ void kotsAccept(ef_addr32 widget)
         if (team == 0u || ateam == 0u)
             continue;
         side = g_kots_base_side[i];
-        set_widget_bit6(team, mode == 1u);
-        set_widget_bit6(ateam, mode != 1u);
-        set_widget_bit6(base, mode == 3u);
-        set_widget_bit6(abase, mode != 3u);
-        show_widget_a7588(team, mode == 1u ? 0x0012f69du      /* "Keine Angaben" */
+        disable_gui_icon(team, mode == 1u);
+        disable_gui_icon(ateam, mode != 1u);
+        disable_gui_icon(base, mode == 3u);
+        disable_gui_icon(abase, mode != 3u);
+        set_icon_text(team, mode == 1u ? 0x0012f69du      /* "Keine Angaben" */
                                            : g_kots_side_labels[side]);
         if (mode == 3u)
-            show_widget_a7588(abase, g_kots_side_bases[side].name);
+            set_icon_text(abase, g_kots_side_bases[side].name);
         team = EF_U32(team + 0x21u);
         ateam = EF_U32(ateam + 0x21u);
         base = EF_U32(base + 0x21u);
@@ -206,29 +206,29 @@ void select_arcade_level_494c(void)
     char text[40];
     ef_addr32 widget;
 
-    widget = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x0017f75cu), /* "score" */
+    widget = find_gui_icon(find_gui_window(0x0017f75cu), /* "score" */
                                        0x0017f764u);                          /* "scoreval" */
     guest_sprintf_a4342(ef_guest_address(text), 0x0012f65eu,              /* "Punktestand %0.8d" */
                         (uint32_t)g_hiscore_current);
-    show_widget_a7588(widget, ef_guest_address(text));
+    set_icon_text(widget, ef_guest_address(text));
     if ((uint16_t)unit_was_destroyed(0u, 0u, 0u) != 0u || g_arcade_mission_won == 0u) {
         hiscore_load_41fc();
-        apply_a4cb4_a4d90(0x0017f770u);                                       /* "Hiscores" */
+        open_named_gui_window(0x0017f770u);                                       /* "Hiscores" */
         if (hiscore_qualifies() != 0u) {
             select_first_entry_487c();
         } else {
-            widget = find_widget_checked_a78bc(apply_a4cb4_a4d90(0x0017f740u), /* "gameoverwin" */
+            widget = find_gui_icon(open_named_gui_window(0x0017f740u), /* "gameoverwin" */
                                                0x0017f74cu);                  /* "gameovertext" */
-            show_widget_a7588(widget, 0x00130bceu);    /* "Ihr Flugzeug ist zerstört" */
-            apply_a4b80_a4db0(0x0017f734u);            /* "Arcadewin" */
-            apply_a4cb4_a4d90(0x0017f77cu);            /* "Arcadewin2" */
+            set_icon_text(widget, 0x00130bceu);    /* "Ihr Flugzeug ist zerstört" */
+            close_named_gui_window(0x0017f734u);            /* "Arcadewin" */
+            open_named_gui_window(0x0017f77cu);            /* "Arcadewin2" */
         }
     } else if (g_arcade_mission == 12) {
-        refresh_all_widgets_a4c84();
+        close_all_gui_windows();
         if ((int16_t)g_difficulty_word == 3) {
-            apply_a4cb4_a4d90(0x0017f790u);            /* "topendgame" */
+            open_named_gui_window(0x0017f790u);            /* "topendgame" */
         } else {
-            apply_a4cb4_a4d90(0x0017f788u);            /* "endgame" */
+            open_named_gui_window(0x0017f788u);            /* "endgame" */
             g_arcade_mission = 1;
             ++g_difficulty_word;
         }
@@ -248,14 +248,14 @@ void show_next_arcade_mission(void)
     unsigned i;
 
     load_ui_mission_list_7bee8(ef_guest_address(&g_difficulty_row_pool));
-    summary = apply_a4cb4_a4d90(0x0017f7a4u);  /* "summary" */
+    summary = open_named_gui_window(0x0017f7a4u);  /* "summary" */
     ((ef_widget_link *)ef_guest_memory_ptr(summary))->summary_state = 0;
     set_session_text_7c4fc(g_difficulty_row_pool + 0x28u +
                         (uint32_t)(((int32_t)g_arcade_mission - 1) * 76),
                         summary);
-    redraw_item_a5ef8(((ef_widget_link *)ef_guest_memory_ptr(summary))->id);
-    apply_a4cb4_a4d90(0x0017f734u);  /* "Arcadewin" */
-    mission_text = find_widget_checked_a78bc(apply_a4cb4_a4d90(0x0017f728u),
+    draw_gui_window(((ef_widget_link *)ef_guest_memory_ptr(summary))->id);
+    open_named_gui_window(0x0017f734u);  /* "Arcadewin" */
+    mission_text = find_gui_icon(open_named_gui_window(0x0017f728u),
                                             0x0017f7acu);  /* "missiontext" */
     guest_sprintf_a4342(title_addr, 0x0012f670u, (int32_t)g_arcade_mission);
 
@@ -281,7 +281,7 @@ void show_next_arcade_mission(void)
         for (i = 0; i < 11u; ++i)
             g_score_file_name[i] = EF_U8(score_file + i);
     }
-    show_widget_a7588(mission_text, title_addr);
+    set_icon_text(mission_text, title_addr);
 }
 
 /* 0x4a90, 16 bytes. Close the endgame dialog, then continue at 0x4aa0. */
@@ -289,7 +289,7 @@ void arcEndgameAccept(ef_addr32 widget)
 {
     const ef_widget_link *button = ef_guest_memory_ptr(widget);
     const ef_widget_link *dialog = ef_guest_memory_ptr(button->parent);
-    close_widget_a4b80(dialog->id);
+    close_gui_window(dialog->id);
     show_next_arcade_mission();
 }
 
@@ -305,7 +305,7 @@ void kots_click_play_type_51d4(ef_addr32 widget)
     if (*slot >= 2u) {
         *slot = 0u;
     }
-    show_widget_a7588(widget, EF_U32(0x00121e30u + (uint32_t)*slot * 8u));
+    set_icon_text(widget, EF_U32(0x00121e30u + (uint32_t)*slot * 8u));
 }
 
 /* 0x4bf8, 87 bytes. */

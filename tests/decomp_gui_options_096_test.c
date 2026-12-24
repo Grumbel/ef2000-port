@@ -190,7 +190,7 @@ static void test_indirect_format_wrapper(void)
     reset();
     EF_U32(0x464390u) = 0x12345678u;
     EF_U16(0x16007cu) = 0xabcd;
-    format_global_option_line();
+    report_gui_icon_parameter();
     assert(format_args[0] == 0x192c4cu);
     assert(format_args[1] == 0x12345678u);
     assert(format_args[2] == 0xabcdu);

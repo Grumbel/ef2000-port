@@ -2417,7 +2417,7 @@ Recovered from disassembly: debug overlay printing the selected object's header 
 
 - 2026-11-13: recovered `select_target_object_92668` (0x92668). Fuzz PASS (1000/1000).
 
-- 2026-11-13: recovered `update_scene_camera_node` (0x92984, fuzz PASS 1000), `hit_test_pointer_acbe4` (0xacbe4, fuzz PASS on 766 completed cases), `draw_progress_panel_98658` (0x98658, fuzz weak: 0 completed, checked against the disassembly only) and `dump_record_b1f80` (0xb1f80, fuzz weak: 0 completed, checked against the disassembly only).
+- 2026-11-13: recovered `update_scene_camera_node` (0x92984, fuzz PASS 1000), `hit_test_pointer` (0xacbe4, fuzz PASS on 766 completed cases), `draw_progress_panel_98658` (0x98658, fuzz weak: 0 completed, checked against the disassembly only) and `dump_record_b1f80` (0xb1f80, fuzz weak: 0 completed, checked against the disassembly only).
 
 - 2026-11-13: recovered `reserve_requirements_bd92c` (0xbd92c). Fuzz PASS on 245 completed cases.
 
@@ -2427,7 +2427,7 @@ Recovered from disassembly: debug overlay printing the selected object's header 
 
 - 2026-11-13 `nearest_segment_hit_cff80` (0xcff80): segment-vs-plane nearest hit recovered; isolated fuzz PASS (148 completed of 1000).
 
-- 2026-11-13 `wrap_text_lines_e1e6c` (0xe1e6c): text word-wrap into line nodes recovered with goto-structured C; isolated fuzz PASS 1000 (many cases likely exit early on the font/enable checks, so deep paths are covered mainly by disassembly review).
+- 2026-11-13 `set_window_text` (0xe1e6c): text word-wrap into line nodes recovered with goto-structured C; isolated fuzz PASS 1000 (many cases likely exit early on the font/enable checks, so deep paths are covered mainly by disassembly review).
 
 - 2026-11-13 `clip_against_windows_e52a4` (0xe52a4): window overlap / dirty-rect clipping recovered; isolated fuzz PASS 1000, but the initial-image rectangle is empty so nearly all cases take the early "return 2" exit; the overlap and border paths are verified from disassembly only.
 
@@ -2475,7 +2475,7 @@ Recovered from disassembly: debug overlay printing the selected object's header 
 
 - 0xafbc `scatter_probe_afbc`: recovered; random-offset probes of a 3x3 map neighbourhood, spawning through the still-unrecovered 0xbefb8 (called via `guest_fn_befb8_x`, 10 stack args). Isolated fuzz 570/1000 completed, all agree (the all-ones spawn branch is rarely reached).
 
-- 0xbc38 `fill_record_dialog_bc38`: recovered. Isolated fuzz cannot complete (callees fault on random widgets); the controlled differential (`ctl8.py`: every callee stubbed, EAX/EDX/EBX/ECX and stack args logged and compared, 25 calls per case) agrees on 60/60 random records. Writing it exposed a defect in the earlier 0xa7588 recovery: the original forwards EDX (the text) to 0xa7510 but `show_widget_a7588(widget)` dropped it. It now takes `(widget, text)`, uses `set_record_name_a7510`, and its signature/test were corrected (EDX is an input and is clobbered).
+- 0xbc38 `fill_record_dialog_bc38`: recovered. Isolated fuzz cannot complete (callees fault on random widgets); the controlled differential (`ctl8.py`: every callee stubbed, EAX/EDX/EBX/ECX and stack args logged and compared, 25 calls per case) agrees on 60/60 random records. Writing it exposed a defect in the earlier 0xa7588 recovery: the original forwards EDX (the text) to 0xa7510 but `set_icon_text(widget)` dropped it. It now takes `(widget, text)`, uses `store_icon_text`, and its signature/test were corrected (EDX is an input and is clobbered).
 
 - 0xca5c `print_page_entries_ca5c`: recovered. Isolated fuzz cannot complete (fprintf/0x11560 callees fault on random input); controlled differential `ctl9.py` (bc400 and 11560 stubbed, EAX/EDX/EBX/ECX and stack args logged, format-aware vararg masking, counter RAM compared): 80/80 agree, 1570 calls. 0x11560 is called through `guest_fn_11560_x` (its "reads edi" block note is a false alarm: it zeroes EDI itself).
 
@@ -2655,7 +2655,7 @@ calls; `functions_redirected` verified 1. New wrappers: `guest_fn_7e0a4`.
 
 - 2026-11-13: recovered mul_object_matrix_vector (0x6a4c4) and mul_object_matrix_transpose_vector (0x6a538) in float_helpers7.c: 3x3 double matrix at object+0xa1 (looked up via guest_fn_6a1b4) times a vector, null object skips the stores. The first attempt (inline EF_F64 macros) spilled each partial sum to a double and differed by 1 ulp; hoisting the pointers into locals keeps the sum in x87 extended precision and both targeted differentials now pass 5/5 (valid, null entry, negative, out-of-range, zero index).
 
-- 2026-11-13: recovered mp_zoom_out_map_4c6a0 (0x4c6a0) and mp_strike_list_selected_4c718 (0x4c718) in float_helpers5.c: look up the "map"/"mp_map" widget via guest_fn_a46cc, and while the zoom double at +0x9f is below 4.0 (resp. above 1.0) step it by +/-0.2 through set_record_scale_a56b0/set_record_offsets_a5508(0xc8,0xc8), then store the derived float at 0x1a53df. Targeted differential PASS (2 cases each) only on the no-step path; the stepping path calls redraw code (a520c and callees) that faults in the cold harness, so it is verified by disassembly review only.
+- 2026-11-13: recovered mp_zoom_out_map_4c6a0 (0x4c6a0) and mp_strike_list_selected_4c718 (0x4c718) in float_helpers5.c: look up the "map"/"mp_map" widget via guest_fn_a46cc, and while the zoom double at +0x9f is below 4.0 (resp. above 1.0) step it by +/-0.2 through set_window_scale/centre_window_view(0xc8,0xc8), then store the derived float at 0x1a53df. Targeted differential PASS (2 cases each) only on the no-step path; the stepping path calls redraw code (a520c and callees) that faults in the cold harness, so it is verified by disassembly review only.
 
 - 2026-11-13: recovered kots_click_play_type_51d4 (0x51d4, float_helpers5.c): parses the number at widget+0x43, cycles the byte at 0x197090+(n-1) modulo 2 and shows the widget with the text pointer from the 0x121e30 table. Targeted differential 4/4 PASS with a null widget (linked with the hybrid-exclude row removed in a scratch copy); a non-null widget reaches strlen code using segment-register ops (pop es) that fault in unicorn, so the show-widget call is verified by review only.
 
@@ -2663,7 +2663,7 @@ calls; `functions_redirected` verified 1. New wrappers: `guest_fn_7e0a4`.
 
 - 2026-11-13: recovered onleaveOptions (0xbf70, float_helpers5.c): calls dump_state 0xb3084 with text 0x18086c, records 0x137988/0x137970/0x137980, text 0x134d8a and six signed high words (same call as finish_trace_c594). Builds and links (5 redirect bytes); no differential (callee does file I/O), disassembly review only.
 
-- 2026-11-13: recovered gnInitSettingsWindow (0xab908, float_helpers5.c): formats the dword at 0x137278 with "%d" into a 0x18-byte stack buffer and applies it to the "number" widget under the root in EAX via apply_to_widget_a75b4. Builds and links; no differential (guest sprintf faults in the harness), disassembly review only.
+- 2026-11-13: recovered gnInitSettingsWindow (0xab908, float_helpers5.c): formats the dword at 0x137278 with "%d" into a 0x18-byte stack buffer and applies it to the "number" widget under the root in EAX via set_named_icon_text. Builds and links; no differential (guest sprintf faults in the harness), disassembly review only.
 - 2026-11-13: recovered set_view_origin_dc21c (0xdc21c) by removing its stale exclusion: the existing body and parm-routine pragma already match the stack-arg ret 0x10 original; differential 2/2 PASS (two stack-arg cases, 12 RAM bytes compared).
 
 - 2026-11-13: recovered put_screen_rows_eb050 (0xeb050) and get_screen_rows_eb1f0 (0xeb1f0, small_wrappers5.c) with the real five caller-clean stack args (x, y, width, rows, buf) instead of the stale four-register-plus-five-stack signature; callers updated. The original counts the caller-owned rows slot down in place, so the body does the same through a volatile pointer to the parameter and keeps buf in a local. Signature rows now have an empty preserved set (the compiled body saves esi/edi/ebp itself). tools/hybrid_link.py: signature rows with caller-clean stack inputs now get no trampoline when there is nothing to save, and otherwise the trampoline re-pushes the stack args (the old one shifted them); note a re-pushed copy cannot propagate writes to the caller's arg slots, and the existing trace_call_*/exchange_*/set_state_* style rows with stack inputs and preserved registers (0x1027a0, 0x102824, 0x1028c0, 0x1041e4, 0x106634 …) use this path and were not re-run. Differential 3/3 PASS each (zero, two, three rows; arg-slot writes compared); hybrid-exclude rows removed.

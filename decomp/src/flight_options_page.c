@@ -33,7 +33,7 @@ void update_flight_options_widgets(void)
 		uint32_t sidx, pstr, label;
 		int32_t ex;
 		guest_fn_a4342_va(p1, 0x00188618u, (uint32_t)i);
-		ecx = find_widget_checked_a78bc(esi, p1);
+		ecx = find_gui_icon(esi, p1);
 		if (ecx == 0u)
 			continue;
 		label = EF_U8(0x001f8fe9u + (uint32_t)i) != 0u ? 0x00188620u : 0x0018862cu;
@@ -42,7 +42,7 @@ void update_flight_options_widgets(void)
 		pstr = EF_U32(0x00132dd0u + (uint32_t)ex * 4u);
 		guest_fn_a4342_va(p2, 0x0018860cu, (uint32_t)EF_U8(0x001f8ff3u + (uint32_t)i), pstr, label,
 				  EF_U32(0x0012b028u + (uint32_t)EF_U8(0x001f8ff8u + (uint32_t)i) * 4u));
-		show_widget_a7588(ecx, p2);
+		set_icon_text(ecx, p2);
 	}
 	edx = 0u;
 	al = g_sim_saved_terrain;
@@ -51,44 +51,44 @@ void update_flight_options_widgets(void)
 	else if (al == 2u) edx = 0x001880c8u;
 	else if (al == 3u) edx = 0x001880d0u;
 	else if (al == 4u) edx = 0x001880d8u;
-	if (edx != 0u) ecx = find_widget_checked_a78bc(esi, edx);
-	enable_widget_a72d8(ecx);
+	if (edx != 0u) ecx = find_gui_icon(esi, edx);
+	select_gui_icon(ecx);
 	edx = 0u;
 	al = g_sim_saved_encounter;
 	if (al == 0u) edx = 0x00187fb8u;
 	else if (al == 1u) edx = 0x001880f4u;
 	else if (al == 2u) edx = 0x00188100u;
-	if (edx != 0u) ecx = find_widget_checked_a78bc(esi, edx);
-	enable_widget_a72d8(ecx);
+	if (edx != 0u) ecx = find_gui_icon(esi, edx);
+	select_gui_icon(ecx);
 	edx = 0u;
 	if (EF_U8(0x001f9000u) != 0u) edx = 0x00188048u;
 	else if (EF_U8(0x001f9001u) != 0u) edx = 0x00187facu;
 	else if (EF_U8(0x001f9002u) != 0u) edx = 0x00188054u;
-	if (edx != 0u) ecx = find_widget_checked_a78bc(esi, edx);
-	enable_widget_a72d8(ecx);
+	if (edx != 0u) ecx = find_gui_icon(esi, edx);
+	select_gui_icon(ecx);
 	edx = 0u;
 	if (EF_U8(0x001f9003u) != 0u) edx = 0x00188064u;
 	else if (EF_U8(0x001f9005u) != 0u) edx = 0x0018805cu;
 	else if (EF_U8(0x001f8fffu) != 0u) edx = 0x00187fb0u;
-	if (edx != 0u) ecx = find_widget_checked_a78bc(esi, edx);
-	enable_widget_a72d8(ecx);
+	if (edx != 0u) ecx = find_gui_icon(esi, edx);
+	select_gui_icon(ecx);
 	edx = 0u;
 	al = g_sim_saved_distance;
 	if (al == 0x14u) edx = 0x001880e0u;
 	else if (al == 0xau) edx = 0x001880e8u;
 	else if (al == 4u) edx = 0x00187fa4u;
 	else if (al == 2u) edx = 0x001880f0u;
-	if (edx != 0u) ecx = find_widget_checked_a78bc(esi, edx);
-	enable_widget_a72d8(ecx);
+	if (edx != 0u) ecx = find_gui_icon(esi, edx);
+	select_gui_icon(ecx);
 	edx = 0u;
 	al = g_sim_saved_difficulty;
 	if (al == 0u) edx = 0x00187ed0u;
 	else if (al == 6u) edx = 0x0018863cu;
 	else if (al == 9u) edx = 0x00187ed8u;
-	if (edx != 0u) ecx = find_widget_checked_a78bc(esi, edx);
-	enable_widget_a72d8(ecx);
+	if (edx != 0u) ecx = find_gui_icon(esi, edx);
+	select_gui_icon(ecx);
 	EF_U8(0x001f9004u) = 1u;
-	ecx = find_widget_checked_a78bc(esi, 0x00187fc8u);
-	enable_widget_a72d8(ecx);
+	ecx = find_gui_icon(esi, 0x00187fc8u);
+	select_gui_icon(ecx);
 	guest_fn_7e0a4(ecx);
 }

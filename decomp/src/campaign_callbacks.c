@@ -16,14 +16,14 @@ static void copy_campaign_key(uint32_t source)
 /* Both difficulty callbacks enable the overview and detail widgets. */
 static void select_campaign_dialog(void)
 {
-    ef_addr32 root = find_named_or_abort_a46cc(0x184374u);
-    ef_addr32 child = find_widget_checked_a78bc(root, 0x184384u);
+    ef_addr32 root = find_gui_window(0x184374u);
+    ef_addr32 child = find_gui_icon(root, 0x184384u);
     ef_addr32 detail;
 
-    enable_widget_a72d8(child);
-    detail = find_widget_checked_a78bc(root, 0x184388u);
-    clear_widget_dirty(detail);
-    enable_widget_a72d8(detail);
+    select_gui_icon(child);
+    detail = find_gui_icon(root, 0x184388u);
+    unselect_gui_icon(detail);
+    select_gui_icon(detail);
     g_campaign_difficulty = 6u;
 }
 
@@ -32,9 +32,9 @@ void gc_set_difficulty_40e50(void)
 {
     g_performance_value = 0x32u;
     g_performance_display = 1u;
-    refresh_all_widgets_a4c84();
-    apply_a4cb4_a4d90(0x18436cu);
-    apply_a4cb4_a4d90(0x184374u);
+    close_all_gui_windows();
+    open_named_gui_window(0x18436cu);
+    open_named_gui_window(0x184374u);
     select_campaign_dialog();
 }
 
@@ -51,8 +51,8 @@ int32_t gc_performance_no_40ed0(ef_addr32 widget)
  * copy the three original dwords to the 0x41f30c campaign key. */
 void gc_load_old_campaign_40ee4(void)
 {
-    refresh_all_widgets_a4c84();
-    apply_a4cb4_a4d90(0x18438cu);
+    close_all_gui_windows();
+    open_named_gui_window(0x18438cu);
     present_frame_c9fc4();
     g_campaign_conflict = 1u;
     copy_campaign_key(0x184358u);
@@ -61,7 +61,7 @@ void gc_load_old_campaign_40ee4(void)
 /* 0x40f18, 73 bytes: accept existing campaign. */
 void gc_loadfile_accepted_40f18(void)
 {
-    apply_a4b80_a4db0(0x18436cu);
+    close_named_gui_window(0x18436cu);
     g_campaign_conflict = 0u;
     g_campaign_load_mode = 1u;
     copy_campaign_key(0x18439cu);
@@ -84,15 +84,15 @@ void gc_init_main_menu_40f64(void)
 void gc_set_campaign_difficulty_40f9c(void)
 {
     uint32_t decision;
-    refresh_all_widgets_a4c84();
+    close_all_gui_windows();
     decision = guest_callptr_eax_ret_x(g_resource_size_hook, 0x18439cu);
     if (decision != 0u) {
-        apply_a4cb4_a4d90(0x18436cu);
-        apply_a4cb4_a4d90(0x1843a8u);
+        open_named_gui_window(0x18436cu);
+        open_named_gui_window(0x1843a8u);
     } else {
         g_performance_value = 0x32u;
         g_performance_display = 1u;
-        apply_a4cb4_a4d90(0x184374u);
+        open_named_gui_window(0x184374u);
         select_campaign_dialog();
         present_frame_c9fc4();
     }

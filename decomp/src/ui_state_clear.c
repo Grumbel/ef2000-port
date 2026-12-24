@@ -12,13 +12,13 @@ void clear_ui_state_ac16c(void)
     uint8_t device;
 
     clear_ui_pool();
-    clear_record_flags_ca5e4();
+    clear_gui_sprites();
     g_gui_windows_defined = 0u;
     g_gui_windows_counted = 0u;
     g_gui_entries_counted = 0u;
     g_gui_entries_defined = 0u;
     g_ui_state_dword_41ecd0 = 0u;
-    clear_widget_table_a4e98();
+    clear_gui_window_table();
     fill_bytes_b3fb0(0x0041e960u, 0u, 0x150u);
     device = g_ui_pointer_device_enabled;
     g_registered_callback_count = 0u;
@@ -27,12 +27,12 @@ void clear_ui_state_ac16c(void)
     device = g_ui_pointer_device_enabled;
     g_ui_state_byte_13725d = 0u;
     g_gui_direct_draw = 0u;
-    g_ui_state_byte_41f2e5 = 0u;
+    g_gui_in_window_routine = 0u;
     select_video_mode_acac0(device != 0u ? 0x0018db9cu : 0x0018dba4u);
     g_ui_state_byte_41f2e4 = 1u;
     EF_U32(0x0041ec18u) = 0u;
-    g_ui_state_byte_41f2de = 0u;
+    g_gui_modal = 0u;
     g_key_scancode = 0u;
-    g_ui_state_flag_41f2e6 = 0u;
+    g_gui_key = 0u;
     fill_bytes_b3fb0(0x0041f284u, 0u, 0x59u);
 }

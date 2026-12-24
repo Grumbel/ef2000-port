@@ -48,43 +48,43 @@ void show_flight_info_421c0(void)
 {
 	char text[32];
 	ef_addr32 buf = ef_guest_address(text);
-	ef_addr32 window = find_named_or_abort_a46cc(WINDOW_NAME);
+	ef_addr32 window = find_gui_window(WINDOW_NAME);
 	ef_addr32 field, schedule;
 	uint8_t kind;
 
-	field = find_widget_checked_a78bc(window, FIELD_GROUP);
+	field = find_gui_icon(window, FIELD_GROUP);
 	guest_sprintf_a4342(buf, FMT_NUMBER, (int32_t)EF_FLIGHT_GROUP(g_selected_flight)->mission_group + 1);
-	show_widget_a7588(field, buf);
+	set_icon_text(field, buf);
 
-	field = find_widget_checked_a78bc(window, FIELD_AIRCRAFT);
+	field = find_gui_icon(window, FIELD_AIRCRAFT);
 	guest_sprintf_a4342(buf, FMT_STRING, EF_U32(AIRCRAFT_NAMES + 4u * EF_FLIGHT_GROUP(g_selected_flight)->aircraft));
-	show_widget_a7588(field, buf);
+	set_icon_text(field, buf);
 
-	field = find_widget_checked_a78bc(window, FIELD_MODE);
+	field = find_gui_icon(window, FIELD_MODE);
 	kind = EF_FLIGHT_GROUP(g_selected_flight)->mode;
 	guest_sprintf_a4342(buf, FMT_STRING, kind < 18u ? mode_names[kind] : MODE_NONE_NAME);
-	show_widget_a7588(field, buf);
+	set_icon_text(field, buf);
 
-	field = find_widget_checked_a78bc(window, FIELD_MISSION);
+	field = find_gui_icon(window, FIELD_MISSION);
 	kind = EF_FLIGHT_GROUP(g_selected_flight)->mission;
 	guest_sprintf_a4342(buf, FMT_STRING, kind < 13u ? mission_names[kind] : MISSION_PATROL_NAME);
-	show_widget_a7588(field, buf);
+	set_icon_text(field, buf);
 
-	field = find_widget_checked_a78bc(window, FIELD_FLIGHT);
+	field = find_gui_icon(window, FIELD_FLIGHT);
 	guest_sprintf_a4342(buf, FMT_NUMBER, (int32_t)EF_FLIGHT_GROUP(g_selected_flight)->mission_flight + 1);
-	show_widget_a7588(field, buf);
+	set_icon_text(field, buf);
 
-	field = find_widget_checked_a78bc(window, FIELD_COUNT);
+	field = find_gui_icon(window, FIELD_COUNT);
 	guest_sprintf_a4342(buf, FMT_NUMBER, (uint32_t)EF_FLIGHT_GROUP(g_selected_flight)->count);
-	show_widget_a7588(field, buf);
+	set_icon_text(field, buf);
 
 	if (EF_FLIGHT_GROUP(g_selected_flight)->waypoints != 0u) {
-		field = find_widget_checked_a78bc(window, FIELD_TIME);
+		field = find_gui_icon(window, FIELD_TIME);
 		schedule = EF_FLIGHT_GROUP(g_selected_flight)->waypoints;
 		guest_sprintf_a4342(buf, FMT_TIME, (int32_t)EF_S16(schedule + SCHEDULE_HOUR),
 		                    (int32_t)EF_S16(schedule + SCHEDULE_MINUTE));
 	} else {
 		guest_sprintf_a4342(buf, TEXT_NO_TIME); /* the previous field is shown again */
 	}
-	show_widget_a7588(field, buf);
+	set_icon_text(field, buf);
 }

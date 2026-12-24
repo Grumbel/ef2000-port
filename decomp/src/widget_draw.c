@@ -83,7 +83,7 @@ static void draw_shade(ef_addr32 widget)
  * shade, 4: bitmap and shade), its bitmap, outlines and text. Titles
  * also redraw the window frame when the window asks for it, and the
  * window's children. */
-void draw_widget_a6d00(ef_addr32 widget)
+void draw_gui_icon(ef_addr32 widget)
 {
     uint8_t slot = 0; /* unset in the original when drawing directly */
     uint32_t style, outlines;
@@ -95,14 +95,14 @@ void draw_widget_a6d00(ef_addr32 widget)
     if ((EF_U8(window + WINDOW_FLAGS_B) & 0x04u) == 0u || (EF_U8(widget + W_FLAGS) & FLAG_HIDDEN) != 0u)
         return;
     if (g_gui_direct_draw == 1u) {
-        place_window_element_e59cc(window, widget);
+        place_window_icon(window, widget);
         if ((int32_t)g_element_clip_x + g_element_clip_w <= 0 || (int32_t)g_element_clip_y + g_element_clip_h <= 0)
             return;
         if ((int32_t)g_element_clip_x >= (int32_t)g_video_width || (int32_t)g_element_clip_y >= (int32_t)g_video_height)
             return;
         clip_rect_to_screen_e58a8();
     } else {
-        slot = refresh_slot_e5830(widget);
+        slot = clip_icon_to_uncovered(widget);
         if (slot == SLOT_SKIP)
             return;
         if (slot == SLOT_SAVE && g_gui_direct_draw == 0u)
@@ -152,23 +152,23 @@ void draw_widget_a6d00(ef_addr32 widget)
                 outline_box_c9360(hot_byte(widget, W_OUTLINE_2), EF_U8(widget + W_OUTLINE_STYLES) >> 4);
         }
         if (EF_U32(widget + W_TEXT) != 0u)
-            draw_widget_text_a6c20(widget);
+            draw_icon_text(widget);
     }
 
     if (is_title(widget)) {
         window = widget_window(widget);
         if ((EF_U8(window + WINDOW_FLAGS_A) & 0x40u) != 0u || (EF_U8(window + WINDOW_FLAGS_B) & 0x01u) != 0u ||
             (EF_U8(window + WINDOW_FLAGS_A) & 0x20u) != 0u)
-            draw_widget_frame_a713c(widget_window(widget));
+            draw_title_bar_end(widget_window(widget));
     }
     if (slot == SLOT_SAVE && g_gui_direct_draw == 0u)
         restore_rect_list_e516c();
     if (is_title(widget))
-        redraw_children_a7104(widget_window(widget));
+        draw_title_bar_icons(widget_window(widget));
 }
 
 /* 0xa7104, 54 bytes. Redraw the kind 1..3 children of a widget, stopping at the first kind 0. */
-void redraw_children_a7104(ef_addr32 widget)
+void draw_title_bar_icons(ef_addr32 widget)
 {
     ef_addr32 child;
 
@@ -178,15 +178,15 @@ void redraw_children_a7104(ef_addr32 widget)
         if (kind == 0)
             return;
         if (kind == 1 || kind == 2 || kind == 3)
-            draw_widget_a6d00(child);
+            draw_gui_icon(child);
     }
 }
 
 /* 0xa7260, 57 bytes. Redraw all children of a widget (both original branches are identical). */
-void redraw_all_children_a7260(ef_addr32 widget)
+void draw_window_icons(ef_addr32 widget)
 {
     ef_addr32 child;
 
     for (child = EF_U32(widget + 0x91u); child != 0; child = EF_U32(child + 0x21u))
-        draw_widget_a6d00(child);
+        draw_gui_icon(child);
 }

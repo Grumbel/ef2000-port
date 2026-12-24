@@ -25,7 +25,7 @@
         }                                                                  \
     } while (0)
 
-void wrap_text_lines_e1e6c(ef_addr32 obj, ef_addr32 text, uint8_t font)
+void set_window_text(ef_addr32 obj, ef_addr32 text, uint8_t font)
 {
     ef_addr32 node, old;
     uint16_t cdx, x0, xs, y, n, cnt9, savedX, savedN;
@@ -40,9 +40,9 @@ void wrap_text_lines_e1e6c(ef_addr32 obj, ef_addr32 text, uint8_t font)
     EF_U8(obj + 0xcbu) = (uint8_t)((EF_U8(obj + 0xcbu) & 0xe1u) | (uint8_t)(((uint32_t)font & 0xfu) * 2u));
     if (text == 0u) {
         EF_U8(obj + 0xcbu) = (uint8_t)(EF_U8(obj + 0xcbu) & 0xfeu);
-        if (g_ui_state_byte_41f2e5 != 0u)
+        if (g_gui_in_window_routine != 0u)
             return;
-        redraw_item_a5ef8(EF_U8(obj + 0x10u));
+        draw_gui_window(EF_U8(obj + 0x10u));
         return;
     }
     node = EF_U32(obj + 0xc7u);
@@ -221,7 +221,7 @@ post:
         old = node;
         node = EF_U32(node + 0xau);
     }
-    if (g_ui_state_byte_41f2e5 != 0u)
+    if (g_gui_in_window_routine != 0u)
         return;
-    redraw_item_a5ef8(EF_U8(obj + 0x10u));
+    draw_gui_window(EF_U8(obj + 0x10u));
 }

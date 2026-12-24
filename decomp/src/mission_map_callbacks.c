@@ -37,7 +37,7 @@ void mp_zoom_in_map_4bc40(ef_addr32 widget)
 void mp_redraw_map_4bec0(void)
 {
     if (g_planner_map_changed || g_planner_flags_mode) {
-        draw_active_marker_e5088();
+        redraw_active_window_background();
         mp_map_select_4bef0();
         g_planner_map_changed = 0u;
     }
@@ -95,11 +95,11 @@ void mp_clear_wp_route_4dae8(void)
     if (item == 0xffu)
         return;
     g_assignment_current_byte = item;
-    node = find_named_or_abort_a46cc(0x184b1cu);
-    clear_children_dirty(node);
+    node = find_gui_window(0x184b1cu);
+    unselect_window_icons(node);
     /* Clearing the children can change the selection. */
     index = g_planner_flight_cursor;
-    enable_widget_a72d8(EF_U32(0x1a5558u + 4u * index));
+    select_gui_icon(EF_U32(0x1a5558u + 4u * index));
 }
 
 /* 0x4e768, 79 bytes: reset 24 waypoint heights to 1000; entry zero
@@ -155,11 +155,11 @@ void check_flags_4be88(ef_addr32 object)
  * and publish the resulting zoom level as a float. */
 void mp_zoom_out_map_4c6a0(void)
 {
-    ef_addr32 map = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
+    ef_addr32 map = find_gui_window(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
     if (EF_F64(map + 0x9fu) < 4.0) {
-        set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + 0.2);
-        set_record_offsets_a5508(map, 0xc8, 0xc8);
+        set_window_scale(map, EF_F64(map + 0x9fu) + 0.2);
+        centre_window_view(map, 0xc8, 0xc8);
     }
     *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + (-1.0)) * 0.5 + 1.0);
 }
@@ -168,11 +168,11 @@ void mp_zoom_out_map_4c6a0(void)
  * and publish the resulting zoom level as a float. */
 void mp_strike_list_selected_4c718(void)
 {
-    ef_addr32 map = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
+    ef_addr32 map = find_gui_window(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
     if (1.0 < EF_F64(map + 0x9fu)) {
-        set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + (-0.2));
-        set_record_offsets_a5508(map, 0xc8, 0xc8);
+        set_window_scale(map, EF_F64(map + 0x9fu) + (-0.2));
+        centre_window_view(map, 0xc8, 0xc8);
     }
     *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + (-1.0)) * 0.5 + 1.0);
 }

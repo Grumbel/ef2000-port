@@ -10,7 +10,7 @@
 
 static uint16_t widget_checked(ef_addr32 dialog, ef_addr32 name)
 {
-    return (EF_U8(find_widget_checked_a78bc(dialog, name) + 0x1du) & 1u) != 0 ? 1u : 0u;
+    return (EF_U8(find_gui_icon(dialog, name) + 0x1du) & 1u) != 0 ? 1u : 0u;
 }
 
 /* 0x7c770, 775 bytes. Read the selections of the simulator-type dialog
@@ -34,7 +34,7 @@ void open_simulator_parameters_7c770(void)
     uint16_t col2 = 0;
 
     g_sim_debrief_group = 0;
-    dialog = find_named_or_abort_a46cc(0x00187e90u);
+    dialog = find_gui_window(0x00187e90u);
     if (dialog != 0) {
         if (widget_checked(dialog, 0x00187e98u))
             row0 = 1;
@@ -101,9 +101,9 @@ void open_simulator_parameters_7c770(void)
         return;
     }
     g_plane_window_redrawn = 0;
-    params = find_named_or_abort_a46cc(0x00187f2cu);
-    refresh_all_widgets_a4c84();
-    activate_widget_a4cb4(EF_U8(params + 0x10u));
+    params = find_gui_window(0x00187f2cu);
+    close_all_gui_windows();
+    open_gui_window(EF_U8(params + 0x10u));
     clear_word_41eeda();
     g_frontend_pending_latch = 0x64;
 }

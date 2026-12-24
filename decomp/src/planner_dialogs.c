@@ -18,8 +18,8 @@ void show_preview_picture_41314(uint32_t name)
         draw_iff_to_buffer_c36b4(name, 0u, 0u, 0x200u, 0x190u, g_sim_scenario_texture);
     }
     copy_string_9d749(0x001a49d8u, name);
-    w = find_named_or_abort_a46cc(g_planner_mode == 0u ? 0x001843f0u : 0x001843f4u);
-    set_widget_params_a5b1c(w, g_sim_scenario_texture, 0x190u, 0x190u, 0x200u);
+    w = find_gui_window(g_planner_mode == 0u ? 0x001843f0u : 0x001843f4u);
+    set_window_background_bitmap(w, g_sim_scenario_texture, 0x190u, 0x190u, 0x200u);
 }
 
 /* 0x4c78c, 371 bytes. Sibling of 0x4ce4c: hit-test the list at HEAD (EDX; link +4) for the group value A (EAX) and the kind in word 0x1a54f4 (byte +0xb) with a true negative or zero group flag (0xcc1ac, 0xcc1ec; index byte +9). When the cursor (words 0x41eef4, 0x41eef2) lies within the box centre (word +0x16, 400 - word +0x1a) +- (float 0x184c74 / float 0x1a53df) the entry is selected: byte 0x1a54f3 = 1, dword 0x1a54f6 = entry, byte 0x1a559c = 1 when the negative flag holds, else 2, words 0x1a54fe and 0x1a5500 = centre, dword 0x1a54fa = 0, dword 0x1a5502 = 500, byte 0x1a559a = byte 0x1a559b, and 0x4dc98, 0x4d8f4, 0x4cff4 run. */
@@ -118,12 +118,12 @@ void fill_dialog_labels_4cff4(void)
 {
     char buf[0x34];
     uint32_t b = (uint32_t)(uintptr_t)buf;
-    uint32_t root = find_named_or_abort_a46cc(0x00184a58u);
+    uint32_t root = find_gui_window(0x00184a58u);
     uint32_t node = g_assignment_selected_record;
     uint32_t w;
     uint32_t text;
     if (node == 0u) {
-        w = find_widget_checked_a78bc(root, 0x00184cf8u);
+        w = find_gui_icon(root, 0x00184cf8u);
         switch (g_planner_target_kind) {
         case 1: text = 0x0013058du; break;
         case 2: text = 0x0013059eu; break;
@@ -131,21 +131,21 @@ void fill_dialog_labels_4cff4(void)
         default: text = 0u; break;
         }
         if (text != 0u)
-            show_widget_a7588(w, text);
-        w = find_widget_checked_a78bc(root, 0x00184d00u);
-        show_widget_a7588(w, 0x0013231cu);
-        w = find_widget_checked_a78bc(root, 0x00184d0cu);
-        show_widget_a7588(w, 0x00132326u);
+            set_icon_text(w, text);
+        w = find_gui_icon(root, 0x00184d00u);
+        set_icon_text(w, 0x0013231cu);
+        w = find_gui_icon(root, 0x00184d0cu);
+        set_icon_text(w, 0x00132326u);
         return;
     }
-    w = find_widget_checked_a78bc(root, 0x00184cf8u);
-    show_widget_a7588(w, EF_AREA(node)->name);
-    w = find_widget_checked_a78bc(root, 0x00184d00u);
+    w = find_gui_icon(root, 0x00184cf8u);
+    set_icon_text(w, EF_AREA(node)->name);
+    w = find_gui_icon(root, 0x00184d00u);
     (void)guest_sprintf_a4342(b, 0x00184c94u, (uint32_t)EF_AREA(node)->mission_count);
-    show_widget_a7588(w, b);
+    set_icon_text(w, b);
     copy_string_9d749(b, (uint16_t)guest_fn_bc7ec(node) != 0u ? 0x00132335u : 0x00132326u);
-    w = find_widget_checked_a78bc(root, 0x00184d0cu);
-    show_widget_a7588(w, b);
+    w = find_gui_icon(root, 0x00184d0cu);
+    set_icon_text(w, b);
 }
 
 /* 0x4d24c, 176 bytes. Draw the stacked-count icon for the record REC at (X, Y) in game modes 1 and 2 (byte 0x1a53dc) when REC word +0x36 is set: the count COUNT is replaced by the difference of the two bytes referenced by the last list node (head dword 0x137958, link +4) whose dwords +0x11/+0x15 equal REC +0x16/+0x1a; a nonzero count is clamped to 16 and the icon from the table at 0x126570 + 0x23f00 (20 bytes per count) is drawn at (X - 10, Y + 3) with 0xca620. */
@@ -175,20 +175,20 @@ void draw_count_icon_4d24c(uint32_t x, uint32_t y, uint32_t rec, uint32_t count)
 /* 0x4db60, 309 bytes. Fill two text widgets of the dialog named at 0x184b0c (widgets 0x184cf8 and 0x184d38, or 0x184d30 for the second when byte 0x1a5532 is 0). Otherwise the first gets the 17-byte name entry selected by byte 0x1a5598 (table 0x1a53e3) and the second a description: "none" string 0x1323a3 when the selected slot byte (0x1a5544[sel]) is 0xff, the 21-byte-record type name via table 0x13315c when the object at 0x1a54f6 exists, else a string chosen by byte 0x1a559a (1 -> 0x13058d, 2 -> 0x13059e, 3 -> 0x1323c8, 4 -> 0x1323b4). */
 void fill_selection_dialog_4db60(void)
 {
-    uint32_t root = find_named_or_abort_a46cc(0x00184b0cu);
+    uint32_t root = find_gui_window(0x00184b0cu);
     uint32_t w;
     uint32_t sel, slot, obj;
     if (g_tactical_reset_mode == 0u) {
-        w = find_widget_checked_a78bc(root, 0x00184cf8u);
+        w = find_gui_icon(root, 0x00184cf8u);
         guest_bind_dialog_widget(w, 0x00184d30u);
-        w = find_widget_checked_a78bc(root, 0x00184d38u);
+        w = find_gui_icon(root, 0x00184d38u);
         guest_bind_dialog_widget(w, 0x00184d30u);
         return;
     }
     sel = g_planner_flight_cursor;
-    w = find_widget_checked_a78bc(root, 0x00184cf8u);
+    w = find_gui_icon(root, 0x00184cf8u);
     guest_bind_dialog_widget(w, 0x001a53e3u + sel * 17u);
-    w = find_widget_checked_a78bc(root, 0x00184d38u);
+    w = find_gui_icon(root, 0x00184d38u);
     slot = EF_U8(0x001a5544u + g_planner_flight_cursor);
     if (slot == 0xffu) {
         guest_bind_dialog_widget(w, 0x001323a3u);
@@ -352,7 +352,7 @@ void insert_midpoint_4e5bc(void)
 void show_waypoint_height(uint32_t show)
 {
     uint8_t buf[0x14];
-    uint32_t w = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00184b3cu), 0x00184d4cu);
+    uint32_t w = find_gui_icon(find_gui_window(0x00184b3cu), 0x00184d4cu);
     if ((show & 0xffu) != 0u) {
         signed_to_digits_cbd0f((int32_t)EF_U32(0x001a560au + g_route_selected_slot * 4u), (uint32_t)(uintptr_t)buf, 10u);
         guest_bind_dialog_widget(w, (uint32_t)(uintptr_t)buf);
@@ -366,11 +366,11 @@ void select_button_state_4f718(uint32_t idx, uint32_t mode)
 {
     uint8_t buf[0x14];
     uint32_t b = (uint32_t)(uintptr_t)buf;
-    ef_addr32 root = find_named_or_abort_a46cc(0x00184a8cu);
+    ef_addr32 root = find_gui_window(0x00184a8cu);
     uint32_t n;
     for (n = 1u; n < 5u; n++) {
         guest_sprintf_a4342(b, 0x00184e3cu, n, idx & 0xffu);
-        clear_widget_dirty(find_widget_checked_a78bc(root, b));
+        unselect_gui_icon(find_gui_icon(root, b));
     }
     mode &= 0xffu;
     if (mode == 0u)
@@ -383,7 +383,7 @@ void select_button_state_4f718(uint32_t idx, uint32_t mode)
     default: break;
     }
     guest_sprintf_a4342(b, 0x00184e3cu, mode, idx & 0xffu);
-    enable_widget_a72d8(find_widget_checked_a78bc(root, b));
+    select_gui_icon(find_gui_icon(root, b));
 }
 
 /* 0x4f7d0, 215 bytes. Fill the 16 button widgets "<n>" (format 0x184a9c) of the dialog 0x184a8c: the first byte 0x1a5531 buttons get the label 0x1a53e3 + n * 0x11 and the state byte 0x1a5510[n] (via 0x4f718); a state of 3 or 4 sets byte 0x1a5532. The remaining buttons up to 16 get the empty label 0x184e44 and state 0. */
@@ -391,12 +391,12 @@ void fill_button_widgets_4f7d0(void)
 {
     char name[0x20];
     uint32_t nm = (uint32_t)(uintptr_t)name;
-    uint32_t root = find_named_or_abort_a46cc(0x00184a8cu);
+    uint32_t root = find_gui_window(0x00184a8cu);
     int16_t n;
     g_tactical_reset_mode = 0u;
     for (n = 0; n < (int16_t)g_assignment_entry_count; n++) {
         (void)guest_sprintf_a4342(nm, 0x00184a9cu, (int32_t)n);
-        show_widget_a7588(find_widget_checked_a78bc(root, nm), 0x001a53e3u + (uint32_t)n * 0x11u);
+        set_icon_text(find_gui_icon(root, nm), 0x001a53e3u + (uint32_t)n * 0x11u);
         select_button_state_4f718((uint32_t)n, EF_U8(0x001a5510u + (uint32_t)n));
         if (EF_U8(0x001a5510u + (uint32_t)n) == 3u || EF_U8(0x001a5510u + (uint32_t)n) == 4u)
             g_tactical_reset_mode = 1u;
@@ -404,7 +404,7 @@ void fill_button_widgets_4f7d0(void)
     n = (int16_t)g_assignment_entry_count;
     while (n < 0x10) {
         (void)guest_sprintf_a4342(nm, 0x00184a9cu, (int32_t)n);
-        show_widget_a7588(find_widget_checked_a78bc(root, nm), 0x00184e44u);
+        set_icon_text(find_gui_icon(root, nm), 0x00184e44u);
         select_button_state_4f718((uint32_t)n, 0u);
         n++;
     }
@@ -415,17 +415,17 @@ void refresh_button_dialog_4f8a8(void)
 {
     char buf[0x10];
     uint32_t b = (uint32_t)(uintptr_t)buf;
-    uint32_t root = find_named_or_abort_a46cc(0x00184ae4u);
+    uint32_t root = find_gui_window(0x00184ae4u);
     uint32_t w, rec;
     int16_t i;
-    w = find_widget_checked_a78bc(root, 0x00184e4cu);
+    w = find_gui_icon(root, 0x00184e4cu);
     (void)guest_sprintf_a4342(b, 0x00184c94u, (uint32_t)EF_U8(0x001a5530u));
-    show_widget_a7588(w, b);
-    w = find_widget_checked_a78bc(root, 0x00184e54u);
+    set_icon_text(w, b);
+    w = find_gui_icon(root, 0x00184e54u);
     (void)guest_sprintf_a4342(b, 0x00184c94u, (uint32_t)g_assignment_entry_count);
-    show_widget_a7588(w, b);
-    w = find_widget_checked_a78bc(root, 0x00184e60u);
-    show_widget_a7588(w, EF_AREA(g_planner_airbase_node)->name);
+    set_icon_text(w, b);
+    w = find_gui_icon(root, 0x00184e60u);
+    set_icon_text(w, EF_AREA(g_planner_airbase_node)->name);
     EF_U8(0x001a5533u) = 0u;
     for (i = 0; i < EF_AREA(g_planner_airbase_node)->part_count; i++) {
         uint32_t v;
@@ -478,7 +478,7 @@ static uint8_t read8(ef_addr32 address)
  * active dialog byte at +0x10, then close the containing guest widget. */
 void update_dialog_bindings(ef_addr32 first, ef_addr32 second)
 {
-    ef_addr32 dialog = find_named_or_abort_a46cc(0x00184b80);
+    ef_addr32 dialog = find_gui_window(0x00184b80);
     ef_addr32 widget_a = guest_select_dialog_widget(dialog, 0x00184e00);
     ef_addr32 widget_b = guest_select_dialog_widget(dialog, 0x00184e0c);
     guest_bind_dialog_widget(widget_a, first);

@@ -48,12 +48,12 @@ void change_network_loop_345e8(ef_addr32 widget)
         EF_U32(0x00135778u + (uint32_t)slot * 4u) = value;
         compact_table_3458c();
         write_settings_file_a2bdc();
-        window = apply_a4cb4_a4d90(0x00182e30u);
+        window = open_named_gui_window(0x00182e30u);
         clear_word_41eeda();
         guest_tail_c9fc4(window);
         status = initialize_comms_a3c18();
         set_word_41eeda();
-        apply_a4b80_a4db0(0x00182e30u);
+        close_named_gui_window(0x00182e30u);
         if (status != 0) {
             if (status == 14u) {
                 for (offset = 0; offset < 16u; offset += 4u) {
@@ -63,9 +63,9 @@ void change_network_loop_345e8(ef_addr32 widget)
                 compact_table_3458c();
                 write_settings_file_a2bdc();
                 sprintf_value(ef_guest_address(number), 0x00182e38u, value);
-                window = find_named_or_abort_a46cc(0x00182e40u);
-                apply_to_widget_a75b4(window, 0x00182e4cu, ef_guest_address(number));
-                run_widget_a4dd0(window);
+                window = find_gui_window(0x00182e40u);
+                set_named_icon_text(window, 0x00182e4cu, ef_guest_address(number));
+                run_modal_gui_window(window);
                 shutdown_device_a3da0();
                 status = initialize_comms_a3c18();
             }

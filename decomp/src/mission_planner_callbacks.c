@@ -109,23 +109,23 @@ void mpSamCoverage(ef_addr32 widget)
 void mpFlyMission(ef_addr32 widget)
 {
     char name[16];
-    ef_addr32 list = find_named_or_abort_a46cc(0x00184b58u);   /* "mp_atc_list" */
+    ef_addr32 list = find_gui_window(0x00184b58u);   /* "mp_atc_list" */
     int16_t slot;
 
-    clear_children_dirty(list);
+    unselect_window_icons(list);
     slot = (int16_t)(EF_U8(widget + 0x40u) - 0x30u);
     if (g_atc_slot_flights[slot] == -1) {
         update_dialog_bindings(0x00132410u, 0x0013243au); /* mission-time warning texts */
         return;
     }
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e78u, (int32_t)slot); /* "t%d" */
-    enable_found_widget_a7318(list, ef_guest_address(name));
+    select_named_gui_icon(list, ef_guest_address(name));
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e7cu, (int32_t)slot); /* "s%d" */
-    enable_found_widget_a7318(list, ef_guest_address(name));
+    select_named_gui_icon(list, ef_guest_address(name));
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e80u, (int32_t)slot); /* "l%d" */
-    enable_found_widget_a7318(list, ef_guest_address(name));
+    select_named_gui_icon(list, ef_guest_address(name));
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e84u, (int32_t)slot); /* "w%d" */
-    enable_found_widget_a7318(list, ef_guest_address(name));
+    select_named_gui_icon(list, ef_guest_address(name));
     g_atc_selected_slot = (uint8_t)slot;
 }
 
@@ -365,7 +365,7 @@ void mpClickWPHeight(void)
 	int16_t scale = g_planner_height_zoom == 0u ? 500 : 10;
 	int16_t i, x, y;
 
-	draw_active_marker_e5088();
+	redraw_active_window_background();
 	for (i = 0; i < 26; ++i)
 		draw_scaled_rect_c95ac(10, 20 * i, 0, 20 * i, GRAPH_FLOOR);
 	for (i = 0; i < 7; ++i)
@@ -497,22 +497,22 @@ void mpSetWindows(void)
 	EF_U8(0x001a53d9u) = (uint8_t)g_map_show_russian;
 
 	picture = alloc_picture_c3670(0x001849e0u, 0, 0, 0x1e0, 0x190); /* "missplan.lbm" */
-	set_widget_params_a5b1c(find_named_or_abort_a46cc(0x001849f0u), picture, /* "mp_target_view" */
+	set_window_background_bitmap(find_gui_window(0x001849f0u), picture, /* "mp_target_view" */
 		0x1e0, 0x190, 0x1e0);
-	activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184a00u) + 0x10u)); /* "campaign" */
-	widget = find_named_or_abort_a46cc(0x00184a0cu); /* "mp_options" */
-	activate_widget_a4cb4(EF_U8(widget + 0x10u));
-	enable_widget_a72d8(find_widget_checked_a78bc(widget, 0x00184a18u)); /* "mp_strike" */
-	widget = find_named_or_abort_a46cc(0x00184a24u); /* "mp_strike_list" */
-	activate_widget_a4cb4(EF_U8(widget + 0x10u));
-	enable_found_widget_a7318(widget, 0x00184a34u); /* "ewr_site" */
-	widget = find_named_or_abort_a46cc(0x00184a40u); /* "mp_map" */
-	activate_widget_a4cb4(EF_U8(widget + 0x10u));
+	open_gui_window(EF_U8(find_gui_window(0x00184a00u) + 0x10u)); /* "campaign" */
+	widget = find_gui_window(0x00184a0cu); /* "mp_options" */
+	open_gui_window(EF_U8(widget + 0x10u));
+	select_gui_icon(find_gui_icon(widget, 0x00184a18u)); /* "mp_strike" */
+	widget = find_gui_window(0x00184a24u); /* "mp_strike_list" */
+	open_gui_window(EF_U8(widget + 0x10u));
+	select_named_gui_icon(widget, 0x00184a34u); /* "ewr_site" */
+	widget = find_gui_window(0x00184a40u); /* "mp_map" */
+	open_gui_window(EF_U8(widget + 0x10u));
 	*(float *)ef_guest_memory_ptr(PLANNER_SCALE) = (float)((*(double *)ef_guest_memory_ptr(widget + 0x9fu) + (-1.0))
 		* 0.5 + 1.0);
-	activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184a48u) + 0x10u)); /* "mp_map_options" */
-	activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(0x00184a58u) + 0x10u)); /* "mp_strike_info" */
-	clear_children_dirty(find_named_or_abort_a46cc(0x00184a68u)); /* "mp_wp_set" */
+	open_gui_window(EF_U8(find_gui_window(0x00184a48u) + 0x10u)); /* "mp_map_options" */
+	open_gui_window(EF_U8(find_gui_window(0x00184a58u) + 0x10u)); /* "mp_strike_info" */
+	unselect_window_icons(find_gui_window(0x00184a68u)); /* "mp_wp_set" */
 
 	reset_planner_state();
 
@@ -528,10 +528,10 @@ void mpSetWindows(void)
 		for (i = 1; i < 16; ++i)
 			name_spare_flight(i, i);
 	}
-	list = find_named_or_abort_a46cc(0x00184a8cu); /* "mp_base_flights" */
+	list = find_gui_window(0x00184a8cu); /* "mp_base_flights" */
 	for (i = 0; i < 16; ++i) {
 		guest_sprintf_a4342(ef_guest_address(name), 0x00184a9cu, (int32_t)i); /* "name%d" */
-		show_widget_a7588(find_widget_checked_a78bc(list, ef_guest_address(name)),
+		set_icon_text(find_gui_icon(list, ef_guest_address(name)),
 			PLANNER_FLIGHT_NAMES + 17u * i);
 		g_tactical_slots[i] = 0xff;
 	}
@@ -611,7 +611,7 @@ static ef_addr32 target_kind_shape(uint8_t kind)
  * rows, at most 200 pixels. */
 void fill_target_list_4d668(void)
 {
-	ef_addr32 list = find_named_or_abort_a46cc(MP_TARGET_LIST);
+	ef_addr32 list = find_gui_window(MP_TARGET_LIST);
 	ef_addr32 shape;
 	ef_addr32 row;
 	int16_t i;
@@ -647,17 +647,17 @@ void fill_target_list_4d668(void)
 			++g_planner_target_count;
 			signed_to_digits_cbd0f(g_planner_target_count,
 				ef_guest_address(number), 10);
-			row = find_widget_checked_a78bc(list, ef_guest_address(number));
+			row = find_gui_icon(list, ef_guest_address(number));
 			code = EF_AREA_PART(g_assignment_selected_record, i)->kind;
-			show_widget_a7588(row, EF_U32(TARGET_KIND_NAMES + 4u * code));
+			set_icon_text(row, EF_U32(TARGET_KIND_NAMES + 4u * code));
 		}
 	} else {
 		g_planner_target_count = 1;
-		row = find_widget_checked_a78bc(list, 0x00184b7cu); /* "1" */
+		row = find_gui_icon(list, 0x00184b7cu); /* "1" */
 		switch (g_planner_target_kind) {
 		case 1:
 		case 2:
-			show_widget_a7588(row, g_planner_target_kind == 1u
+			set_icon_text(row, g_planner_target_kind == 1u
 				? 0x0013058du   /* "AWACS-Patrouille" */
 				: 0x0013059eu); /* "Betankungsflugzeug- Patrouille" */
 			g_sam_coverage_width = (int16_t)((int32_t)(uint16_t)half_word_9c960() % 0x8000 - 0x4000);
@@ -665,7 +665,7 @@ void fill_target_list_4d668(void)
 			break;
 		case 3:
 		case 4:
-			show_widget_a7588(row, 0x0013234au); /* "Schiff" */
+			set_icon_text(row, 0x0013234au); /* "Schiff" */
 			g_sam_coverage_width = (int16_t)((int32_t)(uint16_t)half_word_9c960() % 0x3000 + 0x800);
 			g_sam_coverage_range = (int32_t)(uint16_t)half_word_9c960() % 30000 + 10000;
 			break;
@@ -674,10 +674,10 @@ void fill_target_list_4d668(void)
 
 	EF_U16(list + 0x67u) = (uint16_t)(g_planner_target_count * 20u);
 	if (g_planner_target_count < 10u)
-		resize_widget_a520c(list, (uint32_t)(int32_t)EF_S16(list + 0x45u),
+		resize_gui_window(list, (uint32_t)(int32_t)EF_S16(list + 0x45u),
 			(uint32_t)(int32_t)(int16_t)(g_planner_target_count * 20u + 5u), 0);
 	else
-		resize_widget_a520c(list, (uint32_t)(int32_t)EF_S16(list + 0x45u), 200, 0);
+		resize_gui_window(list, (uint32_t)(int32_t)EF_S16(list + 0x45u), 200, 0);
 }
 
 #define ATC_SLOT_TIMES       0x001a5736u /* 10 entries of 9 bytes: 0, hour, minute */
@@ -693,7 +693,7 @@ static ef_addr32 atc_slot_entry(uint8_t slot)
 static ef_addr32 atc_row_widget(ef_addr32 list, char *buf, ef_addr32 format, uint8_t slot)
 {
 	guest_sprintf_a4342(ef_guest_address(buf), format, (int32_t)slot);
-	return find_widget_checked_a78bc(list, ef_guest_address(buf));
+	return find_gui_icon(list, ef_guest_address(buf));
 }
 
 /* 0x4fa64, 910 bytes. Fill the "mp_atc_list" dialog of the ATC page.
@@ -747,14 +747,14 @@ void fill_atc_list_4fa64(void)
 		start = (int16_t)(flight + 20);
 	}
 
-	list = find_named_or_abort_a46cc(MP_ATC_LIST);
+	list = find_gui_window(MP_ATC_LIST);
 	for (slot = 0; slot < 10u; ++slot) {
 		ef_addr32 entry = atc_slot_entry(slot);
 
 		row = atc_row_widget(list, buf, 0x00184e78u, slot); /* "t%d" */
 		guest_sprintf_a4342(ef_guest_address(buf), TIME_TEXT,
 			(int32_t)EF_U8(entry + 1u), (int32_t)EF_U8(entry + 2u));
-		show_widget_a7588(row, ef_guest_address(buf));
+		set_icon_text(row, ef_guest_address(buf));
 
 		row = atc_row_widget(list, buf, 0x00184e7cu, slot); /* "s%d" */
 		hours = EF_U8(entry + 1u);
@@ -768,7 +768,7 @@ void fill_atc_list_4fa64(void)
 			guest_sprintf_a4342(ef_guest_address(buf), TIME_TEXT,
 				(int32_t)(int16_t)hours, (int32_t)(int16_t)minutes);
 		}
-		show_widget_a7588(row, ef_guest_address(buf));
+		set_icon_text(row, ef_guest_address(buf));
 
 		row = atc_row_widget(list, buf, 0x00184e80u, slot); /* "l%d" */
 		hours = EF_U8(entry + 1u);
@@ -783,7 +783,7 @@ void fill_atc_list_4fa64(void)
 			guest_sprintf_a4342(ef_guest_address(buf), TIME_TEXT,
 				(int32_t)(int16_t)hours, (int32_t)(int16_t)minutes);
 		}
-		show_widget_a7588(row, ef_guest_address(buf));
+		set_icon_text(row, ef_guest_address(buf));
 
 		weather_hour = (int16_t)(EF_U8(entry + 1u) - (uint16_t)g_campaign_hour);
 		if (weather_hour > 9)
@@ -791,11 +791,11 @@ void fill_atc_list_4fa64(void)
 		row = atc_row_widget(list, buf, 0x00184e84u, slot); /* "w%d" */
 		weather = EF_U8(PLANNER_WEATHER + weather_hour);
 		if (weather == 0)
-			show_widget_a7588(row, 0x00132462u);      /* "Gut" */
+			set_icon_text(row, 0x00132462u);      /* "Gut" */
 		else if (weather == 1)
-			show_widget_a7588(row, 0x00132466u);      /* "Mittel" */
+			set_icon_text(row, 0x00132466u);      /* "Mittel" */
 		else if (weather == 2)
-			show_widget_a7588(row, 0x0013246du);      /* "Schlecht" */
+			set_icon_text(row, 0x0013246du);      /* "Schlecht" */
 	}
 	g_atc_selected_slot = 0x14;
 }
@@ -809,20 +809,20 @@ static int widget_named(ef_addr32 widget, ef_addr32 name)
 
 static void open_planner_widget(ef_addr32 name)
 {
-	activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(name) + 0x10u));
+	open_gui_window(EF_U8(find_gui_window(name) + 0x10u));
 }
 
 static void close_planner_widget(ef_addr32 name)
 {
-	close_widget_a4b80(EF_U8(find_named_or_abort_a46cc(name) + 0x10u));
+	close_gui_window(EF_U8(find_gui_window(name) + 0x10u));
 }
 
 /* Enable the "mp_options" page button CHILD; it becomes the widget that
  * the later name tests look at. */
 static ef_addr32 enable_option_button(ef_addr32 child)
 {
-	ef_addr32 button = find_widget_checked_a78bc(find_named_or_abort_a46cc(MP_OPTIONS), child);
-	enable_widget_a72d8(button);
+	ef_addr32 button = find_gui_icon(find_gui_window(MP_OPTIONS), child);
+	select_gui_icon(button);
 	return button;
 }
 
@@ -887,10 +887,10 @@ void mpUpdateMap(ef_addr32 widget)
 		open_planner_widget(MP_BASE_FLIGHTS);
 		open_planner_widget(MP_MAP);
 		open_planner_widget(MP_MAP_OPTIONS);
-		list = find_named_or_abort_a46cc(MP_ROLE_TYPE);
-		activate_widget_a4cb4(EF_U8(list + 0x10u));
-		widget = find_widget_checked_a78bc(list, 0x00184b74u); /* "role" */
-		enable_widget_a72d8(widget);
+		list = find_gui_window(MP_ROLE_TYPE);
+		open_gui_window(EF_U8(list + 0x10u));
+		widget = find_gui_icon(list, 0x00184b74u); /* "role" */
+		select_gui_icon(widget);
 		fill_button_widgets_4f7d0();
 	}
 	if (widget_named(widget, MP_TARGETS)) {
@@ -899,11 +899,11 @@ void mpUpdateMap(ef_addr32 widget)
 		open_planner_widget(MP_ASSIGN_TARG);
 		open_planner_widget(MP_TARGET_VIEW);
 		if (g_planner_target_count > 1u) {
-			list = find_named_or_abort_a46cc(MP_TARGET_LIST);
-			activate_widget_a4cb4(EF_U8(list + 0x10u));
-			clear_children_dirty(list);
-			enable_found_widget_a7318(list, 0x00184b7cu); /* "1" */
-			widget = find_widget_checked_a78bc(list, 0x00184b7cu);
+			list = find_gui_window(MP_TARGET_LIST);
+			open_gui_window(EF_U8(list + 0x10u));
+			unselect_window_icons(list);
+			select_named_gui_icon(list, 0x00184b7cu); /* "1" */
+			widget = find_gui_icon(list, 0x00184b7cu);
 			mpSamCoverage(widget);
 		}
 		/* Advance to the next flight in state 3 or 4; there must be one. */
@@ -930,14 +930,14 @@ void mpUpdateMap(ef_addr32 widget)
 	if (widget_named(widget, MP_ATC)) {
 		g_planner_mode = 5;
 		open_planner_widget(MP_ATC_SET);
-		list = find_named_or_abort_a46cc(MP_ATC_LIST);
-		activate_widget_a4cb4(EF_U8(list + 0x10u));
-		clear_children_dirty(list);
+		list = find_gui_window(MP_ATC_LIST);
+		open_gui_window(EF_U8(list + 0x10u));
+		unselect_window_icons(list);
 		open_planner_widget(MP_TARGET_VIEW);
 		open_planner_widget(MP_ADD_MISSION);
 		fill_atc_list_4fa64();
 	}
-	refresh_flagged_object_a4b08(find_named_or_abort_a46cc(MP_WARNING));
+	bring_gui_window_to_front(find_gui_window(MP_WARNING));
 }
 
 /* 0x4aa4c: place the flights of a planner record in the world. RECORD

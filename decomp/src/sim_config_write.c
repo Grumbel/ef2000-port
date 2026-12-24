@@ -91,7 +91,7 @@ static uint8_t read_sim_choice(ef_addr32 dialog, const sim_choice *choices,
 {
     unsigned i;
     for (i = 0; i < count; ++i) {
-        ef_addr32 widget = find_widget_checked_a78bc(dialog, choices[i].widget);
+        ef_addr32 widget = find_gui_icon(dialog, choices[i].widget);
         if (widget && (EF_U8(widget + SIM_WIDGET_SELECTED) & 1))
             current = choices[i].value;
     }
@@ -196,9 +196,9 @@ static void finish_simulator_exit(void)
         return;
     }
     g_plane_window_redrawn = 0;
-    loading = find_named_or_abort_a46cc(ADDRESS(g_sim_loading_page));
-    refresh_all_widgets_a4c84();
-    activate_widget_a4cb4(EF_U8(loading + SIM_DIALOG_INDEX));
+    loading = find_gui_window(ADDRESS(g_sim_loading_page));
+    close_all_gui_windows();
+    open_gui_window(EF_U8(loading + SIM_DIALOG_INDEX));
     clear_word_41eeda();
     g_frontend_pending_latch = 100;
 }
@@ -234,8 +234,8 @@ void close_simulator_7d2f8(void)
     if (handle == UINT32_MAX)
         guest_callptr1_x(g_gui_error_hook, ADDRESS(g_sim_create_error));
 
-    dialog = find_named_or_abort_a46cc(ADDRESS(g_sim_custom_dialog));
-    find_widget_checked_a78bc(dialog, ADDRESS(g_sim_guns_yes));
+    dialog = find_gui_window(ADDRESS(g_sim_custom_dialog));
+    find_gui_icon(dialog, ADDRESS(g_sim_guns_yes));
 
     players = g_custom_slot_count[0];
     flights = players > 4 ? 2 : 1;
@@ -248,7 +248,7 @@ void close_simulator_7d2f8(void)
     if (terrain >= sizeof(terrain_options) / sizeof(terrain_options[0]))
         terrain = 0;
     for (i = 0; i < sizeof(terrain_options) / sizeof(terrain_options[0]); ++i) {
-        ef_addr32 widget = find_widget_checked_a78bc(dialog, terrain_options[i].widget);
+        ef_addr32 widget = find_gui_icon(dialog, terrain_options[i].widget);
         if (EF_U8(widget + SIM_WIDGET_SELECTED) & 1)
             terrain = i;
     }

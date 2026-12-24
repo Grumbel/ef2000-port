@@ -21,13 +21,13 @@
 /* Activate the widget named NAME. */
 static void activate_named(ef_addr32 name)
 {
-	activate_widget_a4cb4(EF_U8(find_named_or_abort_a46cc(name) + 0x10u));
+	open_gui_window(EF_U8(find_gui_window(name) + 0x10u));
 }
 
 /* Check the entry NAME of the "custom" dialog DIALOG. */
 static void check_entry(ef_addr32 dialog, ef_addr32 name)
 {
-	enable_widget_a72d8(find_widget_checked_a78bc(dialog, name));
+	select_gui_icon(find_gui_icon(dialog, name));
 }
 
 /* 0x7ccdc, 648 bytes. Activate the "network" widget in network mode and
@@ -51,15 +51,15 @@ void finish_enemy_selection_7ccdc(void)
 	if (g_sim_replay_window_open != 0u)
 		activate_named(0x00187f7cu);                          /* "replaywin" */
 
-	entry = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f88u), 0x00187c98u); /* "enemysel", "1" */
+	entry = find_gui_icon(find_gui_window(0x00187f88u), 0x00187c98u); /* "enemysel", "1" */
 	for (i = 0; i < ENEMY_ENTRIES; ++i) {
 		if (entry == 0u)
 			continue;
-		show_widget_a7588(entry, EF_U32(TYPE_NAMES + (uint32_t)((int32_t)EF_S16(ENEMY_TYPES + (uint32_t)(i * 2)) * 4)));
+		set_icon_text(entry, EF_U32(TYPE_NAMES + (uint32_t)((int32_t)EF_S16(ENEMY_TYPES + (uint32_t)(i * 2)) * 4)));
 		entry = EF_U32(entry + 0x21u);
 	}
 
-	dialog = find_named_or_abort_a46cc(0x00187f94u);              /* "custom" */
+	dialog = find_gui_window(0x00187f94u);              /* "custom" */
 	check_entry(dialog, 0x00187f9cu);                             /* "glacier" */
 	check_entry(dialog, 0x00187fa4u);                             /* "12nm" */
 	check_entry(dialog, 0x00187facu);                             /* "day" */
@@ -71,15 +71,15 @@ void finish_enemy_selection_7ccdc(void)
 
 	guest_sprintf_a4342(ef_guest_address(text), 0x00187fd0u,  /* "1 EF2000 EuroFighter %s %s" */
 	                    FULL_ARMAMENT_TEXT, MEDIUM_ALTITUDE_TEXT);
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00187fc8u), ef_guest_address(text)); /* "slot1" */
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00187fecu), ef_guest_address(text)); /* "slot2" */
+	set_icon_text(find_gui_icon(dialog, 0x00187fc8u), ef_guest_address(text)); /* "slot1" */
+	set_icon_text(find_gui_icon(dialog, 0x00187fecu), ef_guest_address(text)); /* "slot2" */
 	guest_sprintf_a4342(ef_guest_address(text), 0x00187ff4u,  /* "0 EF2000 EuroFighter %s %s" */
 	                    FULL_ARMAMENT_TEXT, MEDIUM_ALTITUDE_TEXT);
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188010u), ef_guest_address(text)); /* "slot3" */
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188018u), ef_guest_address(text)); /* "slot4" */
-	show_widget_a7588(find_widget_checked_a78bc(dialog, 0x00188020u), ef_guest_address(text)); /* "slot5" */
+	set_icon_text(find_gui_icon(dialog, 0x00188010u), ef_guest_address(text)); /* "slot3" */
+	set_icon_text(find_gui_icon(dialog, 0x00188018u), ef_guest_address(text)); /* "slot4" */
+	set_icon_text(find_gui_icon(dialog, 0x00188020u), ef_guest_address(text)); /* "slot5" */
 
-	enable_widget_a72d8(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187f88u), 0x00187c98u)); /* "enemysel", "1" */
+	select_gui_icon(find_gui_icon(find_gui_window(0x00187f88u), 0x00187c98u)); /* "enemysel", "1" */
 	g_enemy_view_page = (uint16_t)load_page(0x00188028u);   /* "efa_glob" */
 	g_enemy_view_detail = 0xdac;
 	g_custom_slot = 0;
@@ -93,7 +93,7 @@ void finish_enemy_selection_7ccdc(void)
 	g_custom_slot_count[0] = 1;
 	if (g_custom_player_mode == 1u)
 		g_custom_slot_count[0] = (uint8_t)g_tactical_lookup_count;
-	simNextFlight(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00188034u), 0x00187fc8u)); /* "Custom", "slot1" */
+	simNextFlight(find_gui_icon(find_gui_window(0x00188034u), 0x00187fc8u)); /* "Custom", "slot1" */
 	memcpy(g_config_file_name, "custom.cfg", 11);
 	g_sim_encounter = 0;
 	CUSTOM_PENDING_A = 0;

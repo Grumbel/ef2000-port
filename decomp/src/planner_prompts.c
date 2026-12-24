@@ -20,7 +20,7 @@ void emit_and_advance_d628(void)
     }
     if (g_campaign_goal_one != 0 || g_campaign_goal_two != 0)
         return;
-    guest_fn_a78bc_name(find_named_or_abort_a46cc(0x00180880u), 0x0018088cu);
+    guest_fn_a78bc_name(find_gui_window(0x00180880u), 0x0018088cu);
     g_performance_value = (uint8_t)(g_performance_value + 0x0au);
     guest_fn_43020();
 }
@@ -28,7 +28,7 @@ void emit_and_advance_d628(void)
 /* 0x4f388, 88 bytes. Bind two values into the named dialog's widgets, then emit its flag and close it. */
 void bind_dialog_values_4f388(ef_addr32 first, ef_addr32 second)
 {
-    ef_addr32 dialog = find_named_or_abort_a46cc(0x00184e18u);
+    ef_addr32 dialog = find_gui_window(0x00184e18u);
     ef_addr32 a = guest_select_dialog_widget(dialog, 0x00184e24u);
     ef_addr32 b = guest_select_dialog_widget(dialog, 0x00184e30u);
 
@@ -63,7 +63,7 @@ int32_t max_difference_50770(void)
 /* 0x507dc, 23 bytes. */
 void refresh_widget_507dc(void)
 {
-    ef_addr32 widget = find_named_or_abort_a46cc(0x00184eccu);
+    ef_addr32 widget = find_gui_window(0x00184eccu);
 
-    activate_widget_a4cb4(EF_U8(widget + 0x10u));
+    open_gui_window(EF_U8(widget + 0x10u));
 }

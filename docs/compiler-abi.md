@@ -10535,7 +10535,7 @@ and full-objects; decomp_status.py check; git diff --check.
 
 ### Widget frame painter (0xa5ca4)
 
-Recover `draw_widget_frame_a5ca4` in decomp/src/widget_frame.c from the
+Recover `draw_window_frame` in decomp/src/widget_frame.c from the
 596-byte original and private export. The stale implicit-EDI blocker is
 incorrect: original saves EDI and clears it before use. Only EAX widget
 is an input; all six non-EAX GPRs preserved, plain RET. Sole direct caller
@@ -10579,7 +10579,7 @@ git diff --check.
 
 ### 2026-11-16: child widget layout (static recovery)
 
-Recover position_widget_child_a6438 (616 original bytes) in widget_layout.c.
+Recover place_system_icon (616 original bytes) in widget_layout.c.
 Review the original switch table and sole caller a66bc: EAX parent, EDX child,
 all six non-EAX GPRs preserved, plain RET; caller keeps ECX/EBX live.
 The CS override selects a constant jump table, requiring no segment operation
@@ -10621,7 +10621,7 @@ or differential execution; no claim that the highlight bug is fixed.
 
 ### 2026-11-16: restore missing title frame painter
 
-Recover draw_widget_frame_a713c (199 original bytes) in widget_title_frame.c.
+Recover draw_title_bar_end (199 original bytes) in widget_title_frame.c.
 The tracker incorrectly assigned it to runtime_helpers32, whose source has
 no definition. Keep its state compiles, correct the module, remove its old
 generic probe reference and retain the historical JSON. Review original
@@ -10648,7 +10648,7 @@ execution; this is not proof of a menu-highlight or crash fix.
 
 ### 2026-11-16: restore missing widget text painter
 
-Recover draw_widget_text_a6c20 (203 original bytes) in widget_text.c.
+Recover draw_icon_text (203 original bytes) in widget_text.c.
 The old compiles entry assigned runtime_helpers32, but no C definition
 exists there. Correct the module, keep compiles and remove the generic
 probe reference while retaining the historical JSON. Original ASM and sole
@@ -10779,7 +10779,7 @@ unverified.
 
 ### 2026-11-16: recover missing widget text setter
 
-Recover set_record_name_a7510 (119 original bytes) in widget_name.c; tracker
+Recover store_icon_text (119 original bytes) in widget_name.c; tracker
 runtime_helpers32 had no definition. ASM and sole caller a758f establish
 EAX widget, EDX text, plain RET, EBX/ECX/ESI/EDI/EBP preserved. Correct EDX
 preservation metadata: final original 9d749 advances it. Caller overwrites
@@ -11913,7 +11913,7 @@ C declaration from void to ef_addr32; no existing guest C callers.
 Preserve network gate, two distinct EAX/EDX binding pairs, signed AX versus
 fresh signed word threshold after max_difference_50770, then widget refresh
 before fixed pending-name scheduling. Fuel-bar resets view first then
-returns apply_a4b80_a4db0(184ec4). Inspect ac9e8/a4db0 original entries to
+returns close_named_gui_window(184ec4). Inspect ac9e8/a4db0 original entries to
 confirm no hidden input and pointer return. Wdis emits the original
 15-byte CALL/MOV/JMP sequence for this body, with relocated call targets.
 Reuse documented network/threshold globals. Add confirmed signatures,

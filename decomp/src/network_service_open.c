@@ -20,9 +20,9 @@ void open_network_service_34140(ef_addr32 selection)
             ui_report_missing_record(0x00182d98u);
     }
     name = 0x00428cf8u + g_selected_network_service * 65u;
-    window = find_named_or_abort_a46cc(0x00182cf4u);
-    widget = find_widget_checked_a78bc(window, 0x00182c40u);
-    show_widget_a7588(widget, name);
+    window = find_gui_window(0x00182cf4u);
+    widget = find_gui_icon(window, 0x00182c40u);
+    set_icon_text(widget, name);
     g_network_provider_selected = 1;
     name = 0x00428cf8u + g_selected_network_service * 65u;
     (void)copy_string_9d749(0x00125937u, name);

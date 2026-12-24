@@ -39,7 +39,7 @@ static void wait_for_edit_key(void)
 }
 
 /* 0xe1958, 956 bytes. Edit the text in a view entry and restore the UI state. */
-void dispatch_extended_view_entry_e1958(ef_addr32 address)
+void edit_icon_text(ef_addr32 address)
 {
     ef_view_entry *entry = ef_guest_memory_ptr(address);
     char original_text[132];
@@ -69,14 +69,14 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
     previous_override = (uint8_t)g_default_entry_override;
     previous_edit_x = entry->edit_x;
     select_video_mode_acac0(ef_guest_address(g_view_edit_overwrite_mode));
-    place_window_element_e59cc(g_widget_pointer_table[entry->owner_id], address);
+    place_window_icon(g_gui_windows[entry->owner_id], address);
 
     g_pointer_y = (int16_t)(g_element_clip_y + entry->edit_y + read_table_e192c(font) - 3);
     origin = g_element_rect_x;
     left = g_element_clip_x;
     right = (int16_t)(left + g_element_clip_w);
     position_edit_caret(entry, origin, left, right, font, (int16_t)caret_index, 0);
-    draw_widget_a6d00(address);
+    draw_gui_icon(address);
 
     do {
         wait_for_edit_key();
@@ -89,15 +89,15 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
             select_video_mode_acac0(ef_guest_address((insert_mode != 0 ?
                                     g_view_edit_insert_mode : g_view_edit_overwrite_mode)));
         }
-        set_title_size(address);
+        measure_icon_text(address);
         if (entry->edit_inner_width < (int32_t)entry->width - 2) {
-            compute_box_padding_a66cc(address, 0);
-            draw_widget_a6d00(address);
+            align_icon_text(address, 0);
+            draw_gui_icon(address);
             g_pointer_x = (int16_t)(origin + entry->edit_x +
                 text_width_e1df0(entry->edit_text, (int16_t)caret_index, font));
         } else {
             position_edit_caret(entry, origin, left, right, font, (int16_t)caret_index, 1);
-            draw_widget_a6d00(address);
+            draw_gui_icon(address);
         }
     } while (status == 0);
 
@@ -105,7 +105,7 @@ void dispatch_extended_view_entry_e1958(ef_addr32 address)
         copy_string_9d749(entry->edit_text, ef_guest_address(original_text));
         entry->edit_x = previous_edit_x;
     }
-    clear_widget_dirty(address);
+    unselect_gui_icon(address);
     poll_pointer_device_ac854();
     g_ui_cursor_x = previous_ui_x;
     g_ui_cursor_y = previous_ui_y;

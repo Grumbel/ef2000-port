@@ -35,7 +35,7 @@ static uint32_t widget_id(ef_addr32 widget)
 
 static ef_addr32 find_child(ef_addr32 parent, ef_addr32 child)
 {
-    return find_widget_checked_a78bc(find_named_or_abort_a46cc(parent), child);
+    return find_gui_icon(find_gui_window(parent), child);
 }
 
 static void prepare_loaded_campaign(void)
@@ -94,14 +94,14 @@ static void refresh_loaded_missions(void)
     show_preview_picture_41314(DEFAULT_MAP_IMAGE);
     memcpy_dc832(ef_guest_address(g_campaign_map_filename), DEFAULT_MAP_IMAGE, 10);
 
-    widget = find_named_or_abort_a46cc(NAME_PICK_OPTION);
+    widget = find_gui_window(NAME_PICK_OPTION);
     height = g_runtime_input_byte_c != 0 ? 0xa4 : 0x90;
-    resize_widget_a520c(widget, EF_S16(widget + WIDGET_Y), height, 0);
+    resize_gui_window(widget, EF_S16(widget + WIDGET_Y), height, 0);
     if (g_runtime_input_byte_c != 0) {
         const ef_war_track_point *last;
 
-        refresh_flagged_object_a4b08(find_named_or_abort_a46cc(NAME_MAP));
-        activate_widget_a4cb4(widget_id(find_named_or_abort_a46cc(NAME_DEBRIEF)));
+        bring_gui_window_to_front(find_gui_window(NAME_MAP));
+        open_gui_window(widget_id(find_gui_window(NAME_DEBRIEF)));
         last = &g_war_track[g_war_track_count - 1];
         g_war_end_minute = last->minute;
         g_war_end_hour = last->hour;
@@ -137,9 +137,9 @@ static void refresh_map_layer_options(void)
         ef_addr32 widget = find_child(NAME_MAP_MODES, layers[i].name);
 
         if (*layers[i].shown != 0)
-            enable_widget_a72d8(widget);
+            select_gui_icon(widget);
         else
-            clear_widget_dirty(widget);
+            unselect_gui_icon(widget);
     }
 }
 
@@ -162,7 +162,7 @@ static int32_t truncate_map_index(double value)
 
 static void save_loaded_map_position(void)
 {
-    ef_addr32 widget = find_named_or_abort_a46cc(NAME_MAP);
+    ef_addr32 widget = find_gui_window(NAME_MAP);
     int16_t i;
 
     EF_U16(ef_guest_address(&g_frontend_selected_pair)) =
@@ -195,26 +195,26 @@ void load_saved_campaign_bfcc(void)
     g_camera_view_keep_target_yaw = 1;
     load_map_sprites();
     if (g_performance_display != 0) {
-        dialog = find_named_or_abort_a46cc(NAME_PERFORMANCE);
-        widget = find_widget_checked_a78bc(dialog, NAME_PERFORMANCE);
+        dialog = find_gui_window(NAME_PERFORMANCE);
+        widget = find_gui_icon(dialog, NAME_PERFORMANCE);
         guest_sprintf_a4342(text, PERCENT_FORMAT, (int32_t)g_performance_value);
-        show_widget_a7588(widget, text);
-        activate_widget_a4cb4(widget_id(dialog));
+        set_icon_text(widget, text);
+        open_gui_window(widget_id(dialog));
     }
 
     refresh_loaded_missions();
     g_frontend_connection_mode = 3;
     guest_sprintf_a4342(ef_guest_address(g_config_file_name), DEFAULT_MISSION);
     refresh_map_layer_options();
-    enable_widget_a72d8(find_child(NAME_MISSION_SELECT, NAME_ONE));
-    enable_widget_a72d8(find_child(NAME_TARGET_ZOOM, NAME_TARGET));
+    select_gui_icon(find_child(NAME_MISSION_SELECT, NAME_ONE));
+    select_gui_icon(find_child(NAME_TARGET_ZOOM, NAME_TARGET));
 
     widget = find_child(NAME_TIME_DISPLAY, NAME_TIME_TEXT);
     guest_sprintf_a4342(text, TIME_FORMAT, 0, (int32_t)g_campaign_hour,
                        (int32_t)g_campaign_minute, 0);
-    show_widget_a7588(widget, text);
-    clear_widget_words_a56f8(find_named_or_abort_a46cc(NAME_MISSION_SELECT));
-    apply_a5ef8_a6018(NAME_MISSION_SELECT);
+    set_icon_text(widget, text);
+    scroll_window_home(find_gui_window(NAME_MISSION_SELECT));
+    draw_named_gui_window(NAME_MISSION_SELECT);
 
     set_word_41eeda();
     release_pointer_b1a3c(ef_guest_address(&g_flight_reports));

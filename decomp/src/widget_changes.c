@@ -8,10 +8,10 @@
 #include "ef_mem.h"
 
 /* 0xa4dd0, 65 bytes. Run a widget modally until its flag 4 is cleared. */
-ef_addr32 run_widget_a4dd0(ef_addr32 widget)
+ef_addr32 run_modal_gui_window(ef_addr32 widget)
 {
-    g_ui_state_byte_41f2de = 1;
-    activate_widget_a4cb4(EF_U8(widget + 0x10u));
+    g_gui_modal = 1;
+    open_gui_window(EF_U8(widget + 0x10u));
     guest_fn_ac9a0(widget);
     if (EF_U8(widget + 0x3bu) & 4u) {
         do {
@@ -19,12 +19,12 @@ ef_addr32 run_widget_a4dd0(ef_addr32 widget)
         } while (EF_U8(widget + 0x3bu) & 4u);
     }
     guest_fn_ac9e8();
-    g_ui_state_byte_41f2de = 0;
+    g_gui_modal = 0;
     return widget;
 }
 
 /* 0xa5484, 106 bytes. Move a widget, clamped to the screen unless flag 0x10 is set. */
-void move_widget_a5484(ef_addr32 widget, int16_t x, int16_t y)
+void move_gui_window(ef_addr32 widget, int16_t x, int16_t y)
 {
     if ((EF_U8(widget + 0x3au) & 0x10u) == 0) {
         int32_t limit;
@@ -42,11 +42,11 @@ void move_widget_a5484(ef_addr32 widget, int16_t x, int16_t y)
     }
     EF_U16(widget + 0x41u) = (uint16_t)x;
     EF_U16(widget + 0x43u) = (uint16_t)y;
-    place_window_close_icon(widget);
+    fit_window_title(widget);
 }
 
 /* 0xa570c, 87 bytes. Toggle the child controls of kinds 5, 6, 0xd, 0xe and 0xf. */
-void toggle_children_a570c(ef_addr32 widget, uint8_t state)
+void enable_window_yscroll(ef_addr32 widget, uint8_t state)
 {
     ef_addr32 child = EF_U32(widget + 0x91u);
 
@@ -61,7 +61,7 @@ void toggle_children_a570c(ef_addr32 widget, uint8_t state)
 }
 
 /* 0xa5b1c, 60 bytes. Store four parameters in a widget and redraw it when visible. */
-void set_widget_params_a5b1c(ef_addr32 widget, uint32_t a, uint16_t b, uint16_t c, uint16_t stack_d)
+void set_window_background_bitmap(ef_addr32 widget, uint32_t a, uint16_t b, uint16_t c, uint16_t stack_d)
 {
     if (widget == 0)
         return;
@@ -70,11 +70,11 @@ void set_widget_params_a5b1c(ef_addr32 widget, uint32_t a, uint16_t b, uint16_t 
     EF_U16(widget + 0x9du) = stack_d;
     EF_U16(widget + 0x9bu) = c;
     if ((EF_U8(widget + 0x3bu) & 4u) && g_title_redraw_pending != 0)
-        redraw_entries_a6038();
+        draw_all_gui_windows();
 }
 
 /* 0xa73cc, 57 bytes. Set bit 6 of the located widget's flags and refresh it. */
-ef_addr32 set_widget_bit6_a73cc(ef_addr32 root, ef_addr32 name, uint8_t flag)
+ef_addr32 disable_named_gui_icon(ef_addr32 root, ef_addr32 name, uint8_t flag)
 {
     ef_addr32 widget = guest_fn_a78bc_x(root, name);
 
@@ -82,39 +82,39 @@ ef_addr32 set_widget_bit6_a73cc(ef_addr32 root, ef_addr32 name, uint8_t flag)
         uint8_t bit = flag & 1u;
 
         EF_U8(widget + 0x1du) = (uint8_t)((EF_U8(widget + 0x1du) & 0xbfu) | (bit << 6));
-        if (g_ui_state_byte_41f2e5 == 0)
-            redraw_item_a5ef8(EF_U8(widget + 0x50u));
+        if (g_gui_in_window_routine == 0)
+            draw_gui_window(EF_U8(widget + 0x50u));
     }
     return widget;
 }
 
 /* 0xa74bc, 83 bytes. Move a widget (negative coordinates clamp to 0) and relayout it. */
-void move_widget_a74bc(ef_addr32 widget, int16_t x, int16_t y)
+void resize_gui_icon(ef_addr32 widget, int16_t x, int16_t y)
 {
     if (widget == 0)
         return;
     EF_U16(widget + 4u) = (uint16_t)(x >= 0 ? (int32_t)x : 0);
     EF_U16(widget + 6u) = (uint16_t)(y >= 0 ? (int32_t)y : 0);
-    clamp_box_to_container_a69d0(EF_U32(widget + 0x51u), widget);
-    compute_box_padding_a66cc(widget, 0);
-    load_object_geometry_a6808(widget);
-    if (g_ui_state_byte_41f2e5 == 0)
-        draw_widget_a6d00(widget);
+    clamp_icon_to_window(EF_U32(widget + 0x51u), widget);
+    align_icon_text(widget, 0);
+    align_icon_sprites(widget);
+    if (g_gui_in_window_routine == 0)
+        draw_gui_icon(widget);
 }
 
 /* 0xa7588, 42 bytes. Set a widget's text (EDX, forwarded to 0xa7510) and show it. */
-void show_widget_a7588(ef_addr32 widget, ef_addr32 text)
+void set_icon_text(ef_addr32 widget, ef_addr32 text)
 {
     if (widget == 0)
         return;
-    set_record_name_a7510(widget, text);
-    compute_box_padding_a66cc(widget, 1);
-    if (g_ui_state_byte_41f2e5 == 0)
-        draw_widget_a6d00(widget);
+    store_icon_text(widget, text);
+    align_icon_text(widget, 1);
+    if (g_gui_in_window_routine == 0)
+        draw_gui_icon(widget);
 }
 
 /* 0xa75cc, 46 bytes. Copy a name of at most 16 characters into an object. */
-void set_object_name_a75cc(ef_addr32 object, ef_addr32 name)
+void set_icon_name(ef_addr32 object, ef_addr32 name)
 {
     if (object != 0) {
         if (guest_string_length(name) > 0x10)
@@ -124,7 +124,7 @@ void set_object_name_a75cc(ef_addr32 object, ef_addr32 name)
 }
 
 /* 0xac9a0, 58 bytes. Redraw the rectangle of a widget and remember it as the active one. */
-void redraw_widget_ac9a0(ef_addr32 widget)
+void confine_pointer_to_window(ef_addr32 widget)
 {
     uint16_t left = EF_U16(widget + 0x41u);
     uint16_t top = EF_U16(widget + 0x43u);
@@ -151,7 +151,7 @@ void set_record_links_ca1c8(ef_addr32 record, uint32_t link, uint16_t word_a, ui
 }
 
 /* 0xf1850, 81 bytes. Copy an entry's name when its kind is 1 and publish the kind. */
-void select_entry_kind_f1850(ef_addr32 entry)
+void request_icon_task(ef_addr32 entry)
 {
     if ((EF_U8(entry + 0x8bu) & 0xfu) == 1) {
         if (guest_string_length(EF_U32(entry + 0x87u)) > 0x20)
@@ -162,27 +162,27 @@ void select_entry_kind_f1850(ef_addr32 entry)
 }
 
 /* 0xa4d90, 29 bytes. */
-ef_addr32 apply_a4cb4_a4d90(ef_addr32 key)
+ef_addr32 open_named_gui_window(ef_addr32 key)
 {
-    ef_addr32 object = find_named_or_abort_a46cc(key);
+    ef_addr32 object = find_gui_window(key);
 
     if (object != 0)
-        activate_widget_a4cb4(EF_U8(object + 0x10u));
+        open_gui_window(EF_U8(object + 0x10u));
     return object;
 }
 
 /* 0xa4db0, 29 bytes. */
-ef_addr32 apply_a4b80_a4db0(ef_addr32 key)
+ef_addr32 close_named_gui_window(ef_addr32 key)
 {
-    ef_addr32 object = find_named_or_abort_a46cc(key);
+    ef_addr32 object = find_gui_window(key);
 
     if (object != 0)
-        close_widget_a4b80(EF_U8(object + 0x10u));
+        close_gui_window(EF_U8(object + 0x10u));
     return object;
 }
 
 /* 0xa5abc, 95 bytes. Run and clear the pending callbacks of every registered widget. */
-void run_pending_callbacks_a5abc(void)
+void run_window_open_routines(void)
 {
     uint32_t i;
 
@@ -199,28 +199,28 @@ void run_pending_callbacks_a5abc(void)
 }
 
 /* 0xa6018, 29 bytes. */
-ef_addr32 apply_a5ef8_a6018(ef_addr32 key)
+ef_addr32 draw_named_gui_window(ef_addr32 key)
 {
-    ef_addr32 object = find_named_or_abort_a46cc(key);
+    ef_addr32 object = find_gui_window(key);
 
     if (object != 0)
-        redraw_item_a5ef8(EF_U8(object + 0x10u));
+        draw_gui_window(EF_U8(object + 0x10u));
     return object;
 }
 
 /* 0xa7318, 15 bytes. Find the widget NAME of ROOT and enable it. */
-ef_addr32 enable_found_widget_a7318(ef_addr32 root, ef_addr32 name)
+ef_addr32 select_named_gui_icon(ef_addr32 root, ef_addr32 name)
 {
-    ef_addr32 widget = find_widget_checked_a78bc(root, name);
+    ef_addr32 widget = find_gui_icon(root, name);
 
-    enable_widget_a72d8(widget);
+    select_gui_icon(widget);
     return widget;
 }
 
 /* 0xa75b4, 23 bytes. Look up a widget and, when found, apply a value to it. */
-ef_addr32 apply_to_widget_a75b4(ef_addr32 root, ef_addr32 name, uint32_t value)
+ef_addr32 set_named_icon_text(ef_addr32 root, ef_addr32 name, uint32_t value)
 {
-    ef_addr32 widget = find_widget_checked_a78bc(root, name);
+    ef_addr32 widget = find_gui_icon(root, name);
 
     if (widget != 0)
         guest_fn_a7588_v(widget, value);
@@ -228,9 +228,9 @@ ef_addr32 apply_to_widget_a75b4(ef_addr32 root, ef_addr32 name, uint32_t value)
 }
 
 /* 0xf13ac, 27 bytes. */
-void refresh_object_f13ac(ef_addr32 object)
+void redraw_scrolled_window(ef_addr32 object)
 {
-    layout_window_scrollbars_a5764(object);
-    walk_children_a66a0(object);
-    redraw_item_a5ef8(EF_U8(object + 0x10u));
+    lay_out_window_components(object);
+    place_system_icons(object);
+    draw_gui_window(EF_U8(object + 0x10u));
 }

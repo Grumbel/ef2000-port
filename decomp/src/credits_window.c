@@ -43,6 +43,6 @@ void load_credits_window_371b0(ef_addr32 widget)
             path, g_credits_text_buffer) == 0)
         ((ef_credits_error)(uintptr_t)g_gui_error_hook)(0x001832fcu, path);
 #endif
-    redraw_widget_ac9a0(widget);
-    wrap_text_lines_e1e6c(widget, g_credits_text_buffer, 0);
+    confine_pointer_to_window(widget);
+    set_window_text(widget, g_credits_text_buffer, 0);
 }

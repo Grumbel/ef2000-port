@@ -53,7 +53,7 @@ uint32_t open_directplay_settings_98bec(void)
 
     clear_war_statistics();
     count_combat_results();
-    root = find_named_or_abort_a46cc(ef_guest_address(g_dead_object_tally_dialog));
+    root = find_gui_window(ef_guest_address(g_dead_object_tally_dialog));
     for (row = 0u; row < 4u; ++row) {
         for (category = 0u; category < 3u; ++category) {
             ef_addr32 widget;
@@ -62,8 +62,8 @@ uint32_t open_directplay_settings_98bec(void)
                                    value_buffer, 10u);
             signed_to_digits_cbd0f((int32_t)(category * 4u + row + 1u),
                                    widget_buffer, 10u);
-            widget = find_widget_checked_a78bc(root, widget_buffer);
-            show_widget_a7588(widget, value_buffer);
+            widget = find_gui_icon(root, widget_buffer);
+            set_icon_text(widget, value_buffer);
         }
     }
     return row;

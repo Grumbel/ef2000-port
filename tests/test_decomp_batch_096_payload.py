@@ -14,7 +14,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SHA256 = "3fd26b189efe289feb9e6ac701d592a5d48d7c1e152527aa00c01611e87e0fdb"
 ENTRIES = {0xF2D74: (86, "gui_options_read_command_f2d74"),
-           0xF6124: (38, "format_global_option_line")}
+           0xF6124: (38, "report_gui_icon_parameter")}
 
 
 class Inventory096(unittest.TestCase):

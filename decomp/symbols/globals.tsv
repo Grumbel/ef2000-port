@@ -301,8 +301,8 @@ addr	size	type	name	evidence	notes
 0x00484466	2	uint16_t	g_data_playback_tick_interval	original eac48 ASM	positive parsed option2 truncated to word; otherwise zero
 0x00484468	2	uint16_t	g_data_playback_pass	original eac48 ASM	initialized to2 after first-frame setup
 0x0048446a	2	uint16_t	g_data_playback_fade_applied	original eac48 ASM	cleared before palette copy; set1 after SLOW_FADE
-0x00484678	2	int16_t	g_vertical_slider_grab	f1678 stores pointer minus thumb start; read as dword 0x484676 shifted 16	vertical scroll slider grab offset
-0x0048467a	2	int16_t	g_horizontal_slider_grab	f1728 stores pointer minus thumb start; read as dword 0x484678 shifted 16	horizontal scroll slider grab offset
+0x00484678	2	int16_t	g_xscroll_slider_grab	f1678 stores pointer minus thumb start; read as dword 0x484676 shifted 16	where the pointer holds the horizontal slider
+0x0048467a	2	int16_t	g_yscroll_slider_grab	f1728 stores pointer minus thumb start; read as dword 0x484678 shifted 16	where the pointer holds the vertical slider
 0x00464580	1	uint8_t	g_data_playback_decoded_block	original eac48 ASM	start of decompression output; capacity not established here
 0x00474360	1	uint8_t	g_data_playback_compressed_block	original eac48 ASM	start of decompression input; capacity not established here
 0x00417250	4	ef_addr32	g_menu_animation_option0	original a8bd4 initialization call	start of seven-pointer playback option vector; entry0 unchanged here
@@ -385,10 +385,10 @@ addr	size	type	name	evidence	notes
 0x0040d150	144	char[144]	g_localized_selected_prefix	original9cf2c/9cfdc ASM	selected prefix copied by9cf2c, built by9cfdc
 0x0040d1e0	4	uint32_t	g_localized_default_prefix_length	original9cf2c/9cfdc ASM	9cf2c loads before compare and reloads on matching prefix
 0x00132b3c	1	uint8_t	g_page_history_value	0xa0f84 passes its address as history values pointer	First byte of default history values used by original160255; capacity not inferred
-0x00137945	1	uint8_t	g_widget_outer_frame_colour	0xa5ca4 reloads before rectangle calls	Palette colour byte; frame role inferred from drawn edges
-0x00137947	1	uint8_t	g_widget_inner_frame_colour	0xa5ca4 reloads before rectangle calls	Palette colour byte; frame role inferred from drawn edges
-0x0013794a	1	uint8_t	g_widget_upper_frame_colour	0xa5ca4 reloads before rectangle calls	Palette colour byte; frame role inferred from drawn edges
-0x0041edfc	164	ef_addr32[41]	g_widget_pointer_table	a667a loads owner indexed by child byte +50	Existing a4e98 clears 41 dwords; child layout copies owner width to +c5
+0x00137945	1	uint8_t	g_window_outer_frame_colour	0xa5ca4 reloads before rectangle calls	Palette colour byte; frame role inferred from drawn edges
+0x00137947	1	uint8_t	g_window_inner_frame_colour	0xa5ca4 reloads before rectangle calls	Palette colour byte; frame role inferred from drawn edges
+0x0013794a	1	uint8_t	g_window_upper_frame_colour	0xa5ca4 reloads before rectangle calls	Palette colour byte; frame role inferred from drawn edges
+0x0041edfc	164	ef_addr32[41]	g_gui_windows	a667a loads owner indexed by child byte +50	windows by number, from 1
 0x0041ec1c	4	ef_addr32	g_selected_title_bitmap	a719b loads before c92e4 call	Title frame bitmap for selected title control
 0x0041ec24	4	ef_addr32	g_unselected_title_bitmap	a71ca loads before c92e4 call	Title frame bitmap for unselected title control
 0x001378d9	1	uint8_t	g_text_style_space_advance	e279a/e27af	First style; subsequent styles have 10-byte stride
@@ -439,12 +439,12 @@ addr	size	type	name	evidence	notes
 0x0041eed4	2	uint16_t	g_cursor_width	aca78 stores table word at +21	width of the mouse pointer picture
 0x0041eec8	2	uint16_t	g_cursor_height	aca7f stores table word at +23	height of the mouse pointer picture
 0x0041eea8	4	ef_addr32	g_ui_style_bitmap_source	ac10d reads before style bitmap store	reset copies into 1378dd
-0x0041eeac	4	uint32_t	g_ui_reset_state	ac123 clears after glyph rebuild	meaning otherwise unestablished
+0x0041eeac	4	uint32_t	g_gui_background_bitmap	ac123 clears after glyph rebuild	picture behind the windows, 0 for none
 0x0013725e	2	int16_t	g_ui_cursor_x	ac133 writes signed width/2 minus one	word-narrowed cursor coordinate
 0x00137260	2	int16_t	g_ui_cursor_y	ac148 writes signed height/2 minus one	word-narrowed cursor coordinate
 0x0041f2e7	1	uint8_t	g_ui_reset_flag	ac152 sets before ac16c	meaning otherwise unestablished
 0x0041f833	1	uint8_t	g_key_scancode	ac15d clears after ac16c	last keyboard scancode, stored by the keyboard interrupt; pollers clear it and wait
-0x0041f2e6	1	uint8_t	g_ui_state_flag_41f2e6	ac163 clears after ac16c	also cleared by ac16c
+0x0041f2e6	1	uint8_t	g_gui_key	ac163 clears after ac16c	key pressed since the last frame
 0x0041eeb6	2	uint16_t	g_gui_windows_defined	ac16c ordered reset or device query	windows defined so far
 0x0041eed8	2	uint16_t	g_gui_windows_counted	ac16c ordered reset or device query	windows found by the counting pass
 0x0041eed0	2	uint16_t	g_gui_entries_counted	ac16c ordered reset or device query	entries found by the counting pass
@@ -455,11 +455,11 @@ addr	size	type	name	evidence	notes
 0x0041eeb0	2	int16_t	g_ui_discarded_motion	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0013725d	1	uint8_t	g_ui_state_byte_13725d	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0013725c	1	uint8_t	g_gui_direct_draw	ac16c ordered reset or device query	1: widgets draw straight to the screen
-0x0041f2e5	1	uint8_t	g_ui_state_byte_41f2e5	ac16c ordered reset or device query	neutral name where meaning unresolved
+0x0041f2e5	1	uint8_t	g_gui_in_window_routine	ac16c ordered reset or device query	1 while the redraw or update routine of a window runs
 0x0041f2e4	1	uint8_t	g_ui_state_byte_41f2e4	ac16c ordered reset or device query	neutral name where meaning unresolved
-0x0041ec18	4	uint32_t	g_ui_state_dword_41ec18	ac16c ordered reset or device query	neutral name where meaning unresolved
-0x0041f2de	1	uint8_t	g_ui_state_byte_41f2de	ac16c ordered reset or device query	neutral name where meaning unresolved
-0x0041f284	89	uint8_t[]	g_ui_state_table_41f284	ac16c ordered reset or device query	neutral name where meaning unresolved
+0x0041ec18	4	uint32_t	g_gui_modal_window	ac16c ordered reset or device query	window that keeps the pointer and the keys, 0 for none
+0x0041f2de	1	uint8_t	g_gui_modal	ac16c ordered reset or device query	1 while run_modal_gui_window waits
+0x0041f284	89	uint8_t[]	g_gui_pointer	ac16c ordered reset or device query	pointer state: what is under it, buttons, drags
 0x0041eeda	2	uint16_t	g_named_entry_enabled	acac0 clears for null name, sets otherwise	word flag; original names remain private
 0x00420a70	1	uint8_t	g_music_mode	98069 requires one; 980ba clears on failure	music now: 0 off, 1 MIDI, 2 CD
 0x0012dd0d	1	uint8_t	g_active_tune	98086 compares; 980cd stores requested slot	tune now playing (0 to 3), 4 = none
@@ -576,12 +576,12 @@ addr	size	type	name	evidence	notes
 0x00125828	18	char[18]	g_config_file_name	7c5d0 copies the row config name	current mission config file
 0x00125839	1	uint8_t	g_custom_player_mode	7e11c compares with 1	selects the first numbered widget of slot 1
 0x001a1506	2	int16_t	g_ground_site_count	427fc/42812 bound the 0x41b98 loop	rows updated per network map update
-0x0041eef6	2	int16_t	g_active_area_x	ab967 reads; e5088 fill origin	active widget area
-0x0041eef8	2	int16_t	g_active_area_y	ab97e reads; e5088 fill origin	active widget area
-0x0041eefa	2	int16_t	g_active_area_width	aba95 reads via dword 0x41eef8 shifted 16	active widget area
+0x0041eef6	2	int16_t	g_window_area_x	ab967 reads; e5088 fill origin	visible contents of the active window on the screen
+0x0041eef8	2	int16_t	g_window_area_y	ab97e reads; e5088 fill origin	visible contents of the active window on the screen
+0x0041eefa	2	int16_t	g_window_area_width	aba95 reads via dword 0x41eef8 shifted 16	visible contents of the active window on the screen
 0x0041eefc	2	int16_t	g_pointer_y	ab9ab reads via dword 0x41eefa shifted 16; hit test stores	pointer position
 0x0041eefe	2	int16_t	g_pointer_x	ab991 reads via dword 0x41eefc shifted 16; hit test stores	pointer position
-0x0041ef00	2	int16_t	g_active_area_height	abad6 reads via dword 0x41eefe shifted 16	active widget area
+0x0041ef00	2	int16_t	g_window_area_height	abad6 reads via dword 0x41eefe shifted 16	visible contents of the active window on the screen
 0x00137210	2	uint16_t	g_magnifier_zoom	ab96d/ab9dd reads	magnifier block size
 0x00425b20	4	ef_addr32	g_sun_flares	db549 reads, db55d stores	ef_sun_flare list head, next at +0xc
 0x00141e08	0x4000	int16_t[0x2000]	g_sine_table	db5f2/db620 reads via dwords at -2 shifted 16	Q15 sine over a full turn; cosine 0x800 entries later
@@ -973,7 +973,7 @@ addr	size	type	name	evidence	notes
 0x00137254	1	uint8_t	g_title_initialized	abf8c original ASM	Guards one-time initialization
 0x00137255	1	uint8_t	g_title_state_flag	abf8c original ASM	Title initialization clears the state byte
 0x0013727d	1	uint8_t	g_title_redraw_pending	abf8c original ASM	Title initialization clears the display state
-0x0041f2e3	1	uint8_t	g_title_selection_flag	abf8c original ASM	Selection state cleared during title initialization
+0x0041f2e3	1	uint8_t	g_help_window_open	abf8c original ASM	1 while the window "Help" is open
 0x00137258	4	uint32_t	g_title_frame_state	abf8c original ASM	Title initialization clears the frame state
 0x0041eeb4	2	int16_t	g_selected_title_width	abf8c original ASM	First frame IFF width
 0x0041eebe	2	int16_t	g_selected_title_height	abf8c original ASM	First frame IFF height
@@ -1279,7 +1279,7 @@ addr	size	type	name	evidence	notes
 0x00420d96	10	ef_gameport_cursor_calibration	g_gameport_cursor_calibration	d6960	signed centers and spans for axes X and Y
 0x00425fcc	1	uint8_t	g_gameport_cursor_primary_button	d6960	GUI cursor primary button state
 0x00425fca	1	uint8_t	g_gameport_cursor_secondary_button	d6960	GUI cursor secondary button state
-0x0041eda8	84	uint16_t[42]	g_widget_display_order	f1aa5 scans entries in reverse	ordered widget IDs
+0x0041eda8	84	uint16_t[42]	g_gui_window_order	f1aa5 scans entries in reverse	numbers of the open windows, the front one last
 0x0041f790	128	uint8_t[128]	g_keyboard_held_keys	cd554 scans indices 1 through 127	per-scancode keyboard hold state
 0x00190850	7	const char[]	g_view_edit_overwrite_mode	e19ee selects this mode	caret mode name at editor entry
 0x00190858	7	const char[]	g_view_edit_insert_mode	e1b45 selects this mode	caret mode name for nonzero editor state
@@ -2351,7 +2351,7 @@ addr	size	type	name	evidence	notes
 0x001a4a00	4	int32_t	g_step_table_batch	42b88, 42d08	tables moved per frame
 0x001a4a04	4	int32_t	g_step_pair_batch	42b88, 42d08	tracked pairs moved per frame
 0x0041f2e2	1	uint8_t	g_gui_section	f80cc	GUI definition section: 1 icon, 2 screen
-0x0041eccc	4	ef_addr32	g_gui_screen	f80cc	screen the GUI parser is filling in
+0x0041eccc	4	ef_addr32	g_gui_icon	f80cc	icon the GUI parser is filling in
 0x0041ecb3	1	uint8_t	g_gui_new_icon_fonts	f80cc	font byte copied to new icons
 0x0041eee0	2	uint16_t	g_gui_sprite_count	ca46c, ca5e4	entries used in g_gui_sprites
 0x0013727e	1625	ef_gui_sprite[65]	g_gui_sprites	ca46c, ca780	named sprite rectangles, empty name ends the list
@@ -2457,7 +2457,7 @@ addr	size	type	name	evidence	notes
 0x004191f8	4	ef_addr32	g_current_menu_strip	0xa98d0, 0xaa228	menu strip being built or stepped
 0x0041ec45	1	uint8_t	g_gui_new_control_flags	0xf7aa0, 0xf7d84	bit 4 editable, bit 5 text length set, bit 6 disabled
 0x0041ed49	4	uint32_t	g_gui_part_routine	0xf6924, 0xf6af4	handler of the window part being defined
-0x0041eed6	2	uint16_t	g_open_widget_count	0xa4b80, 0xa4cb4	entries of the open widget stack 0x41ed84
+0x0041eed6	2	uint16_t	g_open_menu_count	0xa4b80, 0xa4cb4	entries of the open menu stack 0x41ed84
 0x0041f700	4	ef_addr32	g_step_script_values	0xcd150, 0xcd258	word table the step script reads and writes
 0x00420944	4	uint32_t	g_picture_file_handle	0xd1774, 0xd1bec	picture file being written
 0x00420a54	4	uint32_t	g_span_pixel_count	0xd37f4, 0xd3844	pixels drawn or matched by the probe spans

@@ -8,7 +8,7 @@
 /* 0xa6438, 616 bytes. EAX parent, EDX child; all non-EAX GPRs
  * preserved, plain RET. Sole caller a66bc retains ECX parent/EBX child.
  * The CS override only selects a constant jump table in the original. */
-void position_widget_child_a6438(ef_addr32 parent, ef_addr32 child)
+void place_system_icon(ef_addr32 parent, ef_addr32 child)
 {
     uint32_t kind = EF_U8(child + 0x8cu) & 31u;
     uint32_t value, inset, offset;
@@ -96,7 +96,7 @@ void position_widget_child_a6438(ef_addr32 parent, ef_addr32 child)
 }
 
 /* 0xa66cc, 316 bytes. Recompute the left/right and top/bottom padding of a layout box. */
-void compute_box_padding_a66cc(ef_addr32 box, uint8_t grow)
+void align_icon_text(ef_addr32 box, uint8_t grow)
 {
     uint16_t x;
     uint16_t y;
@@ -147,7 +147,7 @@ void compute_box_padding_a66cc(ef_addr32 box, uint8_t grow)
 }
 
 /* 0xa69d0, 145 bytes. Clamp a layout box's origin and size inside the limits of its container. */
-void clamp_box_to_container_a69d0(ef_addr32 container, ef_addr32 box)
+void clamp_icon_to_window(ef_addr32 container, ef_addr32 box)
 {
     uint32_t limit_x;
     uint32_t limit_y;
@@ -171,7 +171,7 @@ void clamp_box_to_container_a69d0(ef_addr32 container, ef_addr32 box)
 }
 
 /* 0xa7204, 90 bytes. Walk a chain of children and tidy each one that is not a basic kind. */
-void tidy_chain_a7204(ef_addr32 object)
+void redraw_updated_window_icons(ef_addr32 object)
 {
     ef_addr32 node = EF_U32(object + 0x91u);
 
@@ -183,7 +183,7 @@ void tidy_chain_a7204(ef_addr32 object)
             EF_U16(EF_U32(node + 0x51u) + 0xdau) == 0)
             skip = 1;
         if (!skip)
-            draw_widget_a6d00(node);
+            draw_gui_icon(node);
         if (EF_U32(node + 0x21u) == 0)
             EF_U16(EF_U32(node + 0x51u) + 0xdau) = 0;
         node = EF_U32(node + 0x21u);
@@ -192,7 +192,7 @@ void tidy_chain_a7204(ef_addr32 object)
 
 /* 0xa63c0, 60 bytes. Set the title's size: its text width plus 8, and the
  * height the font table gives for its font. */
-void set_title_size(ef_addr32 widget)
+void measure_icon_text(ef_addr32 widget)
 {
     uint8_t nibble = (uint8_t)(EF_U8(widget + 0x8bu) >> 4);
 
@@ -203,7 +203,7 @@ void set_title_size(ef_addr32 widget)
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* 0xa5508, 132 bytes. Set a record's offsets from two scaled values and refresh it. */
-void set_record_offsets_a5508(ef_addr32 record, int16_t a, int16_t b)
+void centre_window_view(ef_addr32 record, int16_t a, int16_t b)
 {
     int32_t half;
     double v;
@@ -215,11 +215,11 @@ void set_record_offsets_a5508(ef_addr32 record, int16_t a, int16_t b)
     v = (double)b * EF_F64(record + 0x9fu) - (double)half;
     EF_U16(record + 0x6bu) = (uint16_t)(int32_t)v;
     guest_fn_a558c(record);
-    redraw_item_a5ef8(EF_U8(record + 0x10u));
+    draw_gui_window(EF_U8(record + 0x10u));
 }
 
 /* 0xa56b0, 69 bytes. Store a positive scale factor in a record and redraw it. */
-void set_record_scale_a56b0(ef_addr32 record, double scale)
+void set_window_scale(ef_addr32 record, double scale)
 {
     if (scale > 0.1) {
         EF_F64(record + 0x9fu) = scale;
@@ -228,7 +228,7 @@ void set_record_scale_a56b0(ef_addr32 record, double scale)
 }
 
 /* 0xa5000, 111 bytes. Clamp two word fields so that they fit inside the extents at +0x43 / +0x45. */
-void clamp_extents_a5000(ef_addr32 object)
+void grow_window_work_area(ef_addr32 object)
 {
     int32_t room = (EF_S32(object + 0x43u) >> 16) - (int32_t)(EF_U16(object + 0x61u) + EF_U16(object + 0x63u));
     if ((int32_t)EF_U16(object + 0x65u) < room)
@@ -239,13 +239,13 @@ void clamp_extents_a5000(ef_addr32 object)
 }
 
 /* 0xa54f0, 22 bytes. Place a widget at its own position again (0xa5484). */
-void refresh_widget_position(ef_addr32 widget)
+void clamp_window_position(ef_addr32 widget)
 {
-    move_widget_a5484(widget, EF_S32(widget + 0x3fu) >> 16, EF_S32(widget + 0x41u) >> 16);
+    move_gui_window(widget, EF_S32(widget + 0x3fu) >> 16, EF_S32(widget + 0x41u) >> 16);
 }
 
 /* 0xa56f8, 17 bytes. Clear words +0x69 and +0x6b, tail-call 0xf13ac. */
-void clear_widget_words_a56f8(ef_addr32 widget)
+void scroll_window_home(ef_addr32 widget)
 {
     EF_U16(widget + 0x69u) = 0;
     EF_U16(widget + 0x6bu) = 0;

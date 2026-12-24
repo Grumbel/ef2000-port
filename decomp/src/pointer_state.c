@@ -131,7 +131,7 @@ static uint16_t right_button(ef_addr32 pt, uint16_t events)
 static void notify_widget(ef_addr32 widget)
 {
 	if ((EF_U16(widget + WG_EVENTS) & EF_U16(widget + WG_ENABLE_ON)) != 0u)
-		enable_widget_a72d8(widget);
+		select_gui_icon(widget);
 }
 
 static void notify_widget_rest(ef_addr32 pt, uint32_t field)
@@ -140,10 +140,10 @@ static void notify_widget_rest(ef_addr32 pt, uint32_t field)
 
 	widget = PT(field);
 	if ((EF_U16(widget + WG_EVENTS) & EF_U16(widget + WG_CLEAN_ON)) != 0u)
-		clear_widget_dirty(widget);
+		unselect_gui_icon(widget);
 	widget = PT(field);
 	if ((EF_U16(widget + WG_EVENTS) & EF_U16(widget + WG_TOGGLE_ON)) != 0u)
-		toggle_active_a7328(widget);
+		toggle_gui_icon(widget);
 }
 
 /* 0xacfb8, 1158 bytes. Update the pointer record PT (EAX) for this frame:
@@ -281,7 +281,7 @@ void update_pointer(ef_addr32 pt)
  * held) or search the widget table at 0x41eda8 from the top for the first
  * enabled widget under the pointer (corner 3x3 excluded) and, inside it, for
  * the child (list head at +0x91, next at +0x21) under the pointer. */
-void hit_test_pointer_acbe4(ef_addr32 result)
+void hit_test_pointer(ef_addr32 result)
 {
     int16_t px, py;
     uint8_t hitWidget = 0u;
@@ -390,7 +390,7 @@ done:
 }
 
 /* 0xacb68, 124 bytes. Latch "previous" copies of the fields and shift flag bits 0..2 to 3..5 of byte +0x1e. */
-void latch_previous_acb68(ef_addr32 record)
+void latch_previous_pointer(ef_addr32 record)
 {
     uint8_t flags;
     EF_U32(record + 8u) = EF_U32(record + 4u);

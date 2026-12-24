@@ -61,9 +61,9 @@ static void show_debrief_value(ef_addr32 dialog, ef_addr32 name,
                                ef_addr32 text, ef_addr32 format,
                                const int16_t *value)
 {
-    ef_addr32 field = find_widget_checked_a78bc(dialog, name);
+    ef_addr32 field = find_gui_icon(dialog, name);
     guest_sprintf_a4342(text, format, (int32_t)*value);
-    show_widget_a7588(field, text);
+    set_icon_text(field, text);
 }
 
 /* 0x0000cccc, 1475 bytes. Redraw the selected member's player name,
@@ -79,15 +79,15 @@ uint32_t gpwRedrawRoute(ef_addr32 widget)
     int16_t player;
 
     g_debrief_player_slot = (uint16_t)(g_debrief_first_slot + member);
-    dialog = find_named_or_abort_a46cc(DEBRIEF_DIALOG);
+    dialog = find_gui_window(DEBRIEF_DIALOG);
     if (g_custom_player_mode == 1) {
-        resize_widget_a520c(dialog, EF_S16(dialog + WIDGET_Y_OFFSET), 0xc9, 0);
+        resize_gui_window(dialog, EF_S16(dialog + WIDGET_Y_OFFSET), 0xc9, 0);
         player = g_debrief_custom_player[(int16_t)g_debrief_player_slot];
-        field = find_widget_checked_a78bc(dialog, 0x00180aecu); /* player */
-        show_widget_a7588(field, player == 0 ? 0x0013111bu
+        field = find_gui_icon(dialog, 0x00180aecu); /* player */
+        set_icon_text(field, player == 0 ? 0x0013111bu
                          : ef_guest_address(g_custom_player_names[player - 1]));
     } else {
-        resize_widget_a520c(dialog, EF_S16(dialog + WIDGET_Y_OFFSET), 0xaf, 0);
+        resize_gui_window(dialog, EF_S16(dialog + WIDGET_Y_OFFSET), 0xaf, 0);
     }
 
     group = (int16_t)g_debrief_group;
@@ -125,7 +125,7 @@ uint32_t gpwRedrawRoute(ef_addr32 widget)
 
     if (score > 100)
         score = 100;
-    field = find_widget_checked_a78bc(dialog, 0x00180af4u); /* status */
+    field = find_gui_icon(dialog, 0x00180af4u); /* status */
     if (g_debrief_missing[member] == 1) {
         score = (int16_t)(score - 20);
         guest_sprintf_a4342(text, FORMAT_STRING, STATUS_MISSING);
@@ -138,7 +138,7 @@ uint32_t gpwRedrawRoute(ef_addr32 widget)
         score = (int16_t)(score + 10);
         guest_sprintf_a4342(text, FORMAT_STRING, STATUS_ACTIVE);
     }
-    show_widget_a7588(field, text);
+    set_icon_text(field, text);
 
     if (g_player_has_flown == 0 && is_local_player(member))
         score = 0;
@@ -151,10 +151,10 @@ uint32_t gpwRedrawRoute(ef_addr32 widget)
         && member == 0 && g_debrief_player_group == g_debrief_group) {
         g_performance_value = (uint8_t)truncate_score(
             (g_performance_value * 3.0 + score) * 0.25);
-        field = find_named_or_abort_a46cc(PERFORMANCE);
-        field = find_widget_checked_a78bc(field, PERFORMANCE);
+        field = find_gui_window(PERFORMANCE);
+        field = find_gui_icon(field, PERFORMANCE);
         guest_sprintf_a4342(text, FORMAT_PERCENT, (int32_t)g_performance_value);
-        show_widget_a7588(field, text);
+        set_icon_text(field, text);
         g_debrief_performance_pending = 0;
     }
 
@@ -165,11 +165,11 @@ uint32_t gpwRedrawRoute(ef_addr32 widget)
     show_debrief_value(dialog, 0x00180b14u, text, FORMAT_NUMBER,
                        &g_debrief_additional[member]);
     show_debrief_value(dialog, 0x00180b20u, text, FORMAT_PERCENT, &score);
-    field = find_widget_checked_a78bc(dialog, 0x00180b28u); /* aircraft */
+    field = find_gui_icon(dialog, 0x00180b28u); /* aircraft */
     group = (int16_t)g_debrief_group;
     guest_sprintf_a4342(text, FORMAT_STRING, g_text_strings[g_debrief_aircraft[group]]);
-    show_widget_a7588(field, text);
-    field = find_widget_checked_a78bc(dialog, 0x001805c4u); /* role */
+    set_icon_text(field, text);
+    field = find_gui_icon(dialog, 0x001805c4u); /* role */
     group = (int16_t)g_debrief_group;
     guest_sprintf_a4342(text, g_debrief_role_strings[(int16_t)g_debrief_roles[group]]);
     return show_widget_a7588_r(field, text);

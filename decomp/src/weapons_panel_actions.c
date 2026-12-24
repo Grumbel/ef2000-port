@@ -46,7 +46,7 @@ void gpw_arcade_accepted_69978(ef_addr32 widget)
 /* 0x699d4, 29 bytes: clear selected weapon UI text, not the data record. */
 void gpw_open_big_current_weapon_699d4(ef_addr32 widget)
 {
-    ef_addr32 item = find_widget_checked_a78bc(widget, 0x18630cu);
+    ef_addr32 item = find_gui_icon(widget, 0x18630cu);
     ef_addr32 text = EF_U32(item + 0x27u);
     g_current_weapon = 0u;
     EF_U8(text) = 0u;

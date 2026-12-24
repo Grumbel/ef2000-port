@@ -51,9 +51,9 @@ void set_gui_font(void)
             ((ICON_FONT(g_gui_window) & ~ICON_FONT_MASK) | (font << 1));
         return;
     }
-    SCREEN_FONTS(g_gui_screen) = (uint8_t)((SCREEN_FONTS(g_gui_screen) & FONT_MASK) | (font << 4));
+    SCREEN_FONTS(g_gui_icon) = (uint8_t)((SCREEN_FONTS(g_gui_icon) & FONT_MASK) | (font << 4));
     g_gui_new_icon_fonts = (uint8_t)((g_gui_new_icon_fonts & FONT_MASK) |
-                                     (SCREEN_FONTS(g_gui_screen) & ~FONT_MASK));
+                                     (SCREEN_FONTS(g_gui_icon) & ~FONT_MASK));
 }
 
 /* 0xca46c, 376 bytes. "SpriteDef NAME X Y WIDTH HEIGHT": a named part of the
@@ -89,13 +89,13 @@ void define_gui_sprite(void)
 }
 
 /* 0xf7518, 98 bytes. Merge the pending flag word into the second flag field, or clear it (mode 2 skips the refresh). */
-void merge_pending_flags2_f7518(void)
+void merge_gui_unselect_mask(void)
 {
     ef_addr32 rec;
 
     if (g_gui_section != 2)
         guest_fn_f6124_x();
-    rec = g_gui_screen;
+    rec = g_gui_icon;
     if (g_cfg_value != 0xffffu) {
         uint16_t flags = EF_U16(0x0046438cu);
 
@@ -108,7 +108,7 @@ void merge_pending_flags2_f7518(void)
 }
 
 /* 0xf75e0, 119 bytes. Merge the pending flag word into the active record, or clear it. */
-void merge_pending_flags_f75e0(void)
+void merge_gui_call_mask(void)
 {
     uint8_t mode = g_gui_section;
 
@@ -120,32 +120,32 @@ void merge_pending_flags_f75e0(void)
         return;
     if (g_cfg_value != 0xffffu) {
         uint16_t flags = EF_U16(0x0046438cu);
-        ef_addr32 rec = g_gui_screen;
+        ef_addr32 rec = g_gui_icon;
 
         EF_U16(0x0041ec30u) = (uint16_t)(EF_U16(0x0041ec30u) | flags);
         EF_U16(rec + 8u) = (uint16_t)(EF_U16(rec + 8u) | flags);
         return;
     }
     EF_U16(0x0041ec30u) = 0;
-    EF_U16(g_gui_screen + 8u) = 0;
+    EF_U16(g_gui_icon + 8u) = 0;
 }
 
 /* 0xf79b0, 62 bytes. OR the mask at 0x46438c into the flag words. */
-void or_flag_mask_f79b0(void)
+void merge_gui_open_mask(void)
 {
     uint16_t mask;
     ef_addr32 object;
 
     if (g_gui_section != 2u)
         guest_fn_f6124();
-    object = g_gui_screen;
+    object = g_gui_icon;
     mask = EF_U16(0x0046438cu);
     EF_U16(0x0041ec3cu) = (uint16_t)(EF_U16(0x0041ec3cu) | mask);
     EF_U16(object + 0x14u) = (uint16_t)(EF_U16(object + 0x14u) | mask);
 }
 
 /* 0xf8010, 132 bytes. Merge the two 2-bit fields of the mask at 0x46438c into the object flag bytes. */
-void merge_flag_fields_f8010(void)
+void set_gui_sprite_position(void)
 {
     uint8_t low;
     uint8_t high;
@@ -154,7 +154,7 @@ void merge_flag_fields_f8010(void)
 
     if (g_gui_section != 2u)
         guest_fn_f6124();
-    object = g_gui_screen;
+    object = g_gui_icon;
     low = (uint8_t)((EF_U8(0x0046438cu) & 3u) << 4);
     EF_U8(object + 0x1cu) = (uint8_t)((EF_U8(object + 0x1cu) & 0xcfu) | low);
     high = (uint8_t)(((g_cfg_value & 0xcu) >> 2) & 3u);
@@ -165,7 +165,7 @@ void merge_flag_fields_f8010(void)
 }
 
 /* 0xca5e4, 60 bytes. Clear the flag bytes of records from the start index upward. */
-void clear_record_flags_ca5e4(void)
+void clear_gui_sprites(void)
 {
     uint16_t start = EF_U16(0x000abf20u);
     int32_t offset;

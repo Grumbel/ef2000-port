@@ -38,8 +38,8 @@ uint32_t gpwRedrawPlaneWindow(void)
     }
     if (g_frontend_connection_mode != 3u)
         return g_frontend_connection_mode;
-    return show_widget_a7588_r(find_widget_checked_a78bc(
-                                   find_named_or_abort_a46cc(0x0018635cu), /* "loadingwin2" */
+    return show_widget_a7588_r(find_gui_icon(
+                                   find_gui_window(0x0018635cu), /* "loadingwin2" */
                                    0x00186368u),                      /* "loading" */
                                0x00131102u);
 }
@@ -55,22 +55,22 @@ uint32_t onopenCurrentMission(ef_addr32 root)
 {
     uint32_t result;
 
-    enable_found_widget_a7318(root, g_ground_effects_enabled != 0u ? 0x00187f44u  /* "geffecty" */
+    select_named_gui_icon(root, g_ground_effects_enabled != 0u ? 0x00187f44u  /* "geffecty" */
                                                                  : 0x00187f50u); /* "geffectn" */
-    enable_found_widget_a7318(root, g_detail_level != 0u ? 0x00187eecu  /* "high" */
+    select_named_gui_icon(root, g_detail_level != 0u ? 0x00187eecu  /* "high" */
                                                              : 0x00187ee8u); /* "low" */
-    enable_found_widget_a7318(root, 0x00187f10u);          /* "defweapyes" */
-    result = enable_found_widget_a7318(root, 0x00187f5cu); /* "revweapno" */
+    select_named_gui_icon(root, 0x00187f10u);          /* "defweapyes" */
+    result = select_named_gui_icon(root, 0x00187f5cu); /* "revweapno" */
     if (g_mission_option_word == 0u || g_network_session_ready != 0u) {
-        set_widget_bit6_r(find_widget_checked_a78bc(root, 0x00187f68u), 1u); /* "defweapno" */
-        result = set_widget_bit6_r(find_widget_checked_a78bc(root, 0x00187f04u), 1u); /* "revweapyes" */
+        set_widget_bit6_r(find_gui_icon(root, 0x00187f68u), 1u); /* "defweapno" */
+        result = set_widget_bit6_r(find_gui_icon(root, 0x00187f04u), 1u); /* "revweapyes" */
     }
     return result;
 }
 
 static ef_addr32 params_widget(ef_addr32 name)
 {
-    return find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00187e90u), name); /* "params" */
+    return find_gui_icon(find_gui_window(0x00187e90u), name); /* "params" */
 }
 
 /* 0x7cb70, 199 bytes, click callback of the weapon-choice buttons on
@@ -84,16 +84,16 @@ void gpwTurnXPlane(ef_addr32 widget)
     ef_addr32 name = widget + 0x3fu;
 
     if (g_mission_option_word == 0u || g_network_session_ready != 0u) {
-        enable_widget_a72d8(params_widget(0x00187f5cu)); /* "revweapno" */
-        enable_widget_a72d8(params_widget(0x00187f10u)); /* "defweapyes" */
+        select_gui_icon(params_widget(0x00187f5cu)); /* "revweapno" */
+        select_gui_icon(params_widget(0x00187f10u)); /* "defweapyes" */
         return;
     }
     if (guest_strcmp(name, 0x00187f68u) == 0) {      /* "defweapno" */
-        enable_widget_a72d8(params_widget(0x00187f04u)); /* "revweapyes" */
-        clear_widget_dirty(params_widget(0x00187f5cu));  /* "revweapno" */
+        select_gui_icon(params_widget(0x00187f04u)); /* "revweapyes" */
+        unselect_gui_icon(params_widget(0x00187f5cu));  /* "revweapno" */
     } else if (guest_strcmp(name, 0x00187f5cu) == 0) { /* "revweapno" */
-        enable_widget_a72d8(params_widget(0x00187f10u)); /* "defweapyes" */
-        clear_widget_dirty(params_widget(0x00187f68u));  /* "defweapno" */
+        select_gui_icon(params_widget(0x00187f10u)); /* "defweapyes" */
+        unselect_gui_icon(params_widget(0x00187f68u));  /* "defweapno" */
     }
 }
 
@@ -180,12 +180,12 @@ void gpwRedrawTargetWindow(ef_addr32 name)
         return;
     if (EF_MISSION_FLIGHT(node, g_target_member_index)->targets == 0u)
         return;
-    dialog = find_named_or_abort_a46cc(0x001805f0u);           /* "targetwin" */
-    activate_widget_a4cb4(EF_U8(dialog + 0x10u));
-    refresh_flagged_object_a4b08(dialog);
-    dialog = find_named_or_abort_a46cc(0x001805fcu);           /* "targetzoom" */
-    activate_widget_a4cb4(EF_U8(dialog + 0x10u));
-    refresh_flagged_object_a4b08(dialog);
+    dialog = find_gui_window(0x001805f0u);           /* "targetwin" */
+    open_gui_window(EF_U8(dialog + 0x10u));
+    bring_gui_window_to_front(dialog);
+    dialog = find_gui_window(0x001805fcu);           /* "targetzoom" */
+    open_gui_window(EF_U8(dialog + 0x10u));
+    bring_gui_window_to_front(dialog);
 }
 
 /* 0xa5d8, 292 bytes, accept callback of the numbered campaign target
@@ -223,7 +223,7 @@ void gpwCampAccepted(ef_addr32 widget)
         g_saved_marker_positions[i].x = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->x;
         g_saved_marker_positions[i].y = EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->y;
     }
-    redraw_item_a5ef8(EF_U8(find_named_or_abort_a46cc(0x00180584u) + 0x10u)); /* "missionoverview" */
+    draw_gui_window(EF_U8(find_gui_window(0x00180584u) + 0x10u)); /* "missionoverview" */
 }
 
 /* Draw the image named by NAME (0 = none) into BUFFER and show it in
@@ -234,7 +234,7 @@ static void show_weapon_image(ef_addr32 dialog, ef_addr32 name, ef_addr32 buffer
     if (name == 0u)
         return;
     draw_iff_to_buffer_c36b4(name, 0u, 0u, width, height, buffer);
-    set_widget_params_a5b1c(dialog, buffer, width, height, width);
+    set_window_background_bitmap(dialog, buffer, width, height, width);
 }
 
 /* 0x69bdc, 305 bytes, redraw callback of the weapon list; WIDGET's name
@@ -246,19 +246,19 @@ static void show_weapon_image(ef_addr32 dialog, ef_addr32 name, ef_addr32 buffer
 void gpwRedrawCurrentWeaponWindow(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
-    ef_addr32 title = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00186328u), /* "currentweapon" */
+    ef_addr32 title = find_gui_icon(find_gui_window(0x00186328u), /* "currentweapon" */
                                                 0x0018630cu);                         /* "title" */
 
     ef_addr32 dialog;
 
     g_current_weapon = (int16_t)find_named_record_699f4(name);
     if (title != 0u)
-        show_widget_a7588(title, name);
-    dialog = find_named_or_abort_a46cc(0x00186328u);                        /* "currentweapon" */
+        set_icon_text(title, name);
+    dialog = find_gui_window(0x00186328u);                        /* "currentweapon" */
     if (g_current_weapon != 0)
         show_weapon_image(dialog, g_weapon_records[g_current_weapon].small_image,
                           0x001e74a0u, 0x140u, 0xc8u);
-    dialog = find_named_or_abort_a46cc(0x00186338u);                        /* "bigcurrweapon" */
+    dialog = find_gui_window(0x00186338u);                        /* "bigcurrweapon" */
     if (g_current_weapon != 0)
         show_weapon_image(dialog, g_weapon_records[g_current_weapon].large_image,
                           0x001a8ca0u, 0x280u, 0x190u);
@@ -284,7 +284,7 @@ void gpwClosePilots(void)
 
     if (g_campaign_step_state != 0u)
         return;
-    apply_a4b80_a4db0(0x00184558u);                         /* "menu" */
+    close_named_gui_window(0x00184558u);                         /* "menu" */
     for (i = 0; (int16_t)i < EF_MISSION_FLIGHT_AT(g_current_map_record)->waypoint_count; ++i) {
         EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->x = g_saved_marker_positions[i].x;
         EF_MISSION_WAYPOINT(EF_MISSION_FLIGHT_AT(g_current_map_record), i)->y = g_saved_marker_positions[i].y;
@@ -294,8 +294,8 @@ void gpwClosePilots(void)
     g_combat_results = alloc_campaign_combat_results(ef_guest_address(&g_campaign_mobiles),
         ef_guest_address(&g_combat_result_limit));
     g_campaign_step_state = 1u;
-    apply_a4cb4_a4d90(0x00184550u);                         /* "test" */
-    apply_a4cb4_a4d90(0x001844a4u);                         /* "flightinfo" */
+    open_named_gui_window(0x00184550u);                         /* "test" */
+    open_named_gui_window(0x001844a4u);                         /* "flightinfo" */
     g_flight_window_x = (int16_t)(g_campaign_hour + 8);
     g_flight_window_y = g_campaign_minute;
     if (g_flight_window_x > 0x17)
@@ -307,23 +307,23 @@ void gpwClosePilots(void)
         (int16_t)EF_U16(g_mission_groups + (uint32_t)((int32_t)g_target_group_index * 17) + 1u +
                         (uint32_t)((int32_t)g_target_member_index * 2));
     show_flight_info_421c0();
-    apply_a4b80_a4db0(0x0018457cu);                         /* "timeadjust" */
+    close_named_gui_window(0x0018457cu);                         /* "timeadjust" */
     set_word_41eeda();
     if (g_performance_display == 0u)
         return;
     performance = g_performance_value;
     g_performance_value = (uint8_t)(performance < 10u ? 0u : performance - 10u);
-    widget = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00184588u), /* "performance" */
+    widget = find_gui_icon(find_gui_window(0x00184588u), /* "performance" */
                                        0x00184588u);
     guest_sprintf_a4342(ef_guest_address(text), 0x00184594u, (uint32_t)g_performance_value); /* "%d%%" */
-    show_widget_a7588(widget, ef_guest_address(text));
+    set_icon_text(widget, ef_guest_address(text));
 }
 
 /* Layer-toggle checkbox of the "mapmodeswin" dialog: bit 0 of the
  * widget's +0x1d flags. */
 static int16_t map_layer_checked(ef_addr32 dialog, ef_addr32 name)
 {
-    return (int16_t)((EF_U8(find_widget_checked_a78bc(dialog, name) + 0x1du) & 1u) != 0u);
+    return (int16_t)((EF_U8(find_gui_icon(dialog, name) + 0x1du) & 1u) != 0u);
 }
 
 /* 0xa6fc, 371 bytes (tracker name gpwFlyMission), callback of the map
@@ -347,7 +347,7 @@ void gpwFlyMission(ef_addr32 widget)
         show_preview_picture_41314(0x00180770u);            /* "norjstr.lbm" */
         g_map_mode = 2;
     }
-    dialog = find_named_or_abort_a46cc(0x0018077cu);         /* "mapmodeswin" */
+    dialog = find_gui_window(0x0018077cu);         /* "mapmodeswin" */
     g_map_show_nato = map_layer_checked(dialog, 0x00180788u);
     g_map_show_russian = map_layer_checked(dialog, 0x00180790u);
     g_map_show_neutral = map_layer_checked(dialog, 0x00180798u);
@@ -394,7 +394,7 @@ void gpwOnOpenTargetWindow(ef_addr32 widget)
         g_flightinfo_page = 0u;
         g_flightinfo_mode = 0u;
         g_selected_flight = -1;
-        find_named_or_abort_a46cc(0x001844a4u);             /* "flightinfo" */
+        find_gui_window(0x001844a4u);             /* "flightinfo" */
         return;
     }
     if (guest_strcmp(name, 0x001845a0u) == 0) {          /* "b" */
@@ -504,7 +504,7 @@ void gpwUpdateMap(ef_addr32 widget)
 /* 0xa5bc, 28 bytes. Find a named widget and hand it to 0xc868. */
 void run_named_widget_a5bc(void)
 {
-    guest_fn_c868_w(find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00180728u), 0x00180580u));
+    guest_fn_c868_w(find_gui_icon(find_gui_window(0x00180728u), 0x00180580u));
 }
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
@@ -522,13 +522,13 @@ void open_hiscores_a870(ef_addr32 map)
 
     if ((EF_U8(map + 0xa7u) & 0x10u) != 0) {
         if (EF_F64(map + 0x9fu) < 4.0) {
-            set_record_scale_a56b0(map, EF_F64(map + 0x9fu) + 0.2);
-            set_record_offsets_a5508(map, x, y);
+            set_window_scale(map, EF_F64(map + 0x9fu) + 0.2);
+            centre_window_view(map, x, y);
         }
     } else if ((EF_U8(map + 0xa8u) & 0x10u) != 0) {
         if (1.0 < EF_F64(map + 0x9fu)) {
-            set_record_scale_a56b0(map, EF_F64(map + 0x9fu) - 0.2);
-            set_record_offsets_a5508(map, x, y);
+            set_window_scale(map, EF_F64(map + 0x9fu) - 0.2);
+            centre_window_view(map, x, y);
         }
     }
 
@@ -546,7 +546,7 @@ void open_hiscores_a870(ef_addr32 map)
 void gpw_map_mode_selected_42a98(ef_addr32 root)
 {
     char buf[0x34];
-    ef_addr32 widget = find_widget_checked_a78bc(root, 0x00184510u);
+    ef_addr32 widget = find_gui_icon(root, 0x00184510u);
 
     if (widget != 0u) {
         buf[EF_U16(widget + 0x3du)] = 0;
@@ -555,7 +555,7 @@ void gpw_map_mode_selected_42a98(ef_addr32 root)
                             g_campaign_hour,
                             g_campaign_minute, 0);
         if (buf[EF_U16(widget + 0x3du)] == 0) {
-            show_widget_a7588(widget, ef_guest_address(buf));
+            set_icon_text(widget, ef_guest_address(buf));
         }
     }
 }
@@ -563,25 +563,25 @@ void gpw_map_mode_selected_42a98(ef_addr32 root)
 /* 0x42f7c, 163 bytes. Point the page widgets at the current selection. */
 void bind_page_widgets_42f7c(void)
 {
-    ef_addr32 widget = find_named_or_abort_a46cc(0x00184558u);
+    ef_addr32 widget = find_gui_window(0x00184558u);
     ef_addr32 child;
     uint32_t childName = 0;
 
-    EF_U32(widget + 0x95u) = g_ui_reset_state;
-    child = find_widget_checked_a78bc(widget, 0x00184560u);
-    EF_U32(child + 0x9au) = g_ui_reset_state;
-    redraw_item_a5ef8(EF_U8(widget + 0x10u));
+    EF_U32(widget + 0x95u) = g_gui_background_bitmap;
+    child = find_gui_icon(widget, 0x00184560u);
+    EF_U32(child + 0x9au) = g_gui_background_bitmap;
+    draw_gui_window(EF_U8(widget + 0x10u));
     if (g_campaign_goal_one != 0) {
-        widget = find_named_or_abort_a46cc(0x00184540u);
+        widget = find_gui_window(0x00184540u);
         childName = 0x00184568u;
     } else if (g_campaign_goal_two != 0) {
-        widget = find_named_or_abort_a46cc(0x00184548u);
+        widget = find_gui_window(0x00184548u);
         childName = 0x00184570u;
     }
     if (childName != 0) {
-        EF_U32(widget + 0x95u) = g_ui_reset_state;
-        child = find_widget_checked_a78bc(widget, childName);
-        EF_U32(child + 0x9au) = g_ui_reset_state;
-        redraw_item_a5ef8(EF_U8(widget + 0x10u));
+        EF_U32(widget + 0x95u) = g_gui_background_bitmap;
+        child = find_gui_icon(widget, childName);
+        EF_U32(child + 0x9au) = g_gui_background_bitmap;
+        draw_gui_window(EF_U8(widget + 0x10u));
     }
 }

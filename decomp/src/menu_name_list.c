@@ -13,12 +13,12 @@ void refresh_menu_name_list_347bc(ef_addr32 root)
 {
     char text[16];
     ef_addr32 buffer = ef_guest_address(text);
-    ef_addr32 widget = find_widget_checked_a78bc(root, 0x00182e58u);
+    ef_addr32 widget = find_gui_icon(root, 0x00182e58u);
     uint32_t offset;
     uint32_t value;
 
     (void)guest_sprintf_a4342(buffer, 0x00182e38u, g_menu_name_identifier);
-    show_widget_a7588(widget, buffer);
+    set_icon_text(widget, buffer);
     widget = EF_U32(widget + offsetof(ef_widget_link, next));
     for (offset = 0u; offset < 16u; offset += 4u) {
         if (widget == 0u)
@@ -28,7 +28,7 @@ void refresh_menu_name_list_347bc(ef_addr32 root)
             (void)guest_sprintf_a4342(buffer, 0x00182e38u, value);
         else
             text[0] = 0;
-        show_widget_a7588(widget, buffer);
+        set_icon_text(widget, buffer);
         widget = EF_U32(widget + offsetof(ef_widget_link, next));
     }
 }

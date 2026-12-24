@@ -11,7 +11,7 @@ extern "C" {
 #endif
 
 void gui_options_read_command_f2d74(void);
-void format_global_option_line(void);
+void report_gui_icon_parameter(void);
 
 #ifdef EF_DECOMP_HOST_TEST
 uint32_t gui_options_format_096(ef_addr32 format, uint32_t first,
@@ -19,7 +19,7 @@ uint32_t gui_options_format_096(ef_addr32 format, uint32_t first,
 #endif
 
 #ifdef __WATCOMC__
-#pragma aux format_global_option_line modify [eax ebx ecx]
+#pragma aux report_gui_icon_parameter modify [eax ebx ecx]
 #pragma aux gui_options_read_command_f2d74 modify [eax]
 #endif
 

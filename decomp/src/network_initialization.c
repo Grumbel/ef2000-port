@@ -34,8 +34,8 @@ void initialize_network_dialog_34bcc(void)
         write_settings_file_a2bdc();
         sprintf_value(ef_guest_address(number), 0x00182e38u,
                                g_selected_network_loop);
-        dialog = apply_a4cb4_a4d90(0x00182e40u);
-        apply_to_widget_a75b4(dialog, 0x00182e4cu, ef_guest_address(number));
+        dialog = open_named_gui_window(0x00182e40u);
+        set_named_icon_text(dialog, 0x00182e4cu, ef_guest_address(number));
     } else {
         dispatch_dialog_state_34b2c();
     }

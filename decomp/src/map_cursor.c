@@ -323,8 +323,8 @@ void rebuild_tactical_screen_69fac(void)
 	notify_tactical_action((int32_t)g_object_pair_root_packed >> 16, 5u);
 	guest_fn_68fe0_x(0u, 0u);
 	r = alloc_picture_c3670(0x00186370u, 0u, 0u, 0x1e0u, 0x12cu);
-	widget = find_named_or_abort_a46cc(0x0018637cu);
-	set_widget_params_a5b1c(widget, r, 0x1e0u, 0x12cu, 0x1e0u);
+	widget = find_gui_window(0x0018637cu);
+	set_window_background_bitmap(widget, r, 0x1e0u, 0x12cu, 0x1e0u);
 	for (i = 0; i < 0x14u; i++) {
 		EF_U16(0x001f6eadu + i * 3u) = 0u;
 		EF_U8(0x001f6eacu + i * 3u) = 0u;

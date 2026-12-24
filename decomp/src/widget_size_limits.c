@@ -45,7 +45,7 @@ static void lower_to_content(ef_addr32 widget, ef_addr32 size, uint32_t cells, u
 
 /* Keep a widget's size between its minimum, the size of its content and,
    unless flag 0x10 is set, the screen limits. */
-void limit_widget_size_a5070(ef_addr32 widget)
+void limit_window_size(ef_addr32 widget)
 {
 	raise_to_minimum(widget + WIDGET_WIDTH, widget + WIDGET_MIN_WIDTH);
 	raise_to_minimum(widget + WIDGET_HEIGHT, widget + WIDGET_MIN_HEIGHT);

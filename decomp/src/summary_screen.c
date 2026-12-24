@@ -42,7 +42,7 @@ static void draw_summary_groups(ef_addr32 screen, const struct summary_group *gr
                            (uint32_t)(int32_t)(int16_t)EF_U16(groups[g].count[i]));
         for (i = 0; i < SIDE_COUNT; i++) {
             signed_to_digits_cbd0f((int16_t)EF_U16(groups[g].count[i]), ef_guest_address(text), 10);
-            show_widget_a7588(find_widget_checked_a78bc(screen, groups[g].name[i]),
+            set_icon_text(find_gui_icon(screen, groups[g].name[i]),
                               ef_guest_address(text));
         }
     }
@@ -157,7 +157,7 @@ static double show_percent(ef_addr32 screen, ef_addr32 widget, int16_t degrees, 
     guest_sprintf_a4342(ef_guest_address(text), PERCENT_FORMAT, (double)degrees * PER_DEGREE * PERCENT);
     value = parse_decimal_9d55d(ef_guest_address(text), 0);
     strcat_9ca57(ef_guest_address(text), PERCENT_SUFFIX);
-    show_widget_a7588(find_widget_checked_a78bc(screen, widget), ef_guest_address(text));
+    set_icon_text(find_gui_icon(screen, widget), ef_guest_address(text));
     return value;
 }
 
@@ -189,5 +189,5 @@ void sumgengraph(ef_addr32 screen)
     shown = (float)show_percent(screen, NATO_WIDGET, (int16_t)nato, text);
     shown = (float)(show_percent(screen, NEUTRAL_WIDGET, (int16_t)neutral, text) + (double)shown);
     guest_sprintf_a4342(ef_guest_address(text), REST_FORMAT, PERCENT - (double)shown);
-    show_widget_a7588(find_widget_checked_a78bc(screen, ENEMY_WIDGET), ef_guest_address(text));
+    set_icon_text(find_gui_icon(screen, ENEMY_WIDGET), ef_guest_address(text));
 }

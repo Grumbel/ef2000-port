@@ -41,7 +41,7 @@ static uint32_t glyph_advance(uint32_t font, uint32_t ch)
  * each glyph cell from the 256-pixel-wide sheet; packed fonts (3) copy
  * the glyph from its own offset with its width as the stride. Other
  * formats draw nothing. EDX is clobbered. Caller 0xe2564. */
-void draw_text_node_e2374(ef_addr32 view, ef_addr32 node)
+void draw_window_text_line(ef_addr32 view, ef_addr32 node)
 {
     uint32_t font = (EF_U8(view + 0xcbu) >> 1) & 0x0fu;
     int16_t x = (int16_t)(EF_U16(view + 0x41u) + EF_U16(view + 0x71u) - EF_U16(view + 0x69u) + EF_U16(node));
@@ -84,7 +84,7 @@ void draw_text_node_e2374(ef_addr32 view, ef_addr32 node)
 }
 
 /* 0xe2564, 186 bytes. Walk the node list at obj+0xc7 (next at +0xa) and call 0xe2374 for every node whose position, widened by a per-kind margin from 0x1378d8, overlaps the window starting at 0x41ec0a/0x41ec0e; stops at the first node beyond the object's extent. */
-void visit_overlapping_nodes_e2564(ef_addr32 obj)
+void draw_window_text(ef_addr32 obj)
 {
     uint32_t node = EF_U32(obj + 0xc7u);
     uint32_t kind = (uint8_t)((uint8_t)(EF_U8(obj + 0xcbu) << 3) >> 4);
@@ -102,7 +102,7 @@ void visit_overlapping_nodes_e2564(ef_addr32 obj)
             lim = g_element_clip_y;
             if (sz + (margin + lo) - base > lim) {
                 if (x + lo + sz - base < g_element_clip_h + lim)
-                    draw_text_node_e2374(obj, node);
+                    draw_window_text_line(obj, node);
             }
         }
         node = EF_U32(node + 0xau);

@@ -16,32 +16,32 @@ void show_game_list(void)
 {
     uint32_t w;
     if (guest_strcmp(0x00125937u, 0x00182b34u) == 0u) {
-        w = find_named_or_abort_a46cc(0x00182dd0u);
-        activate_widget_a4cb4(EF_U8(w + 0x10u));
-        redraw_widget_ac9a0(w);
+        w = find_gui_window(0x00182dd0u);
+        open_gui_window(EF_U8(w + 0x10u));
+        confine_pointer_to_window(w);
         return;
     }
     if (g_session_activity_flag != 0u || g_network_service_clear_gate != 0u || g_network_host != 0u)
         return;
     (void)unsupported_query_e1758();
     if ((uint32_t)g_directplay_row_count == 0u) {
-        w = find_named_or_abort_a46cc(0x00182de0u);
-        activate_widget_a4cb4(EF_U8(w + 0x10u));
-        redraw_widget_ac9a0(w);
+        w = find_gui_window(0x00182de0u);
+        open_gui_window(EF_U8(w + 0x10u));
+        confine_pointer_to_window(w);
         return;
     }
-    w = find_named_or_abort_a46cc(0x00182dc4u);
+    w = find_gui_window(0x00182dc4u);
     EF_U16(w + 0x67u) = (uint16_t)(EF_U16(0x00429210u) * 0x14u);
     if (g_directplay_row_count < 5) {
         int16_t h;
-        toggle_children_a570c(w, 0u);
+        enable_window_yscroll(w, 0u);
         h = (int16_t)((int16_t)EF_U16(0x00429210u) * 0x14 + 0x18);
-        resize_widget_a520c(w, 0x11c, (uint32_t)(int32_t)h, 0u);
+        resize_gui_window(w, 0x11c, (uint32_t)(int32_t)h, 0u);
     } else {
-        toggle_children_a570c(w, 1u);
-        resize_widget_a520c(w, 0x12c, 0x7cu, 0u);
+        enable_window_yscroll(w, 1u);
+        resize_gui_window(w, 0x12c, 0x7cu, 0u);
     }
-    activate_widget_a4cb4(EF_U8(w + 0x10u));
+    open_gui_window(EF_U8(w + 0x10u));
 }
 
 /* 0x348e4, 264 bytes. Refresh the 8-row list widget (when byte 0x13578c is set): walk the two parallel widget chains (found under 0xa46cc with the names 0x182e5c / 0x182e60; link dword +0x21) over the 8 entries of the table 0x1368bc; an entry with bit 0 of byte +0x1c set is shown (0xa7588) and both rows are activated with state 0 (counted), the others get state 1. Then resize the list button when its height (signed word +0x47) is below 18 * word 0x1357b0 + 0x1e, and remember the selection (byte 0x1357b0 into 0x19f59b) when the number of active rows equals word 0x1357b0. */
@@ -52,19 +52,19 @@ void refresh_list_widget_348e4(void)
     int32_t limit;
     if (g_comms_initialized == 0u)
         return;
-    root = find_named_or_abort_a46cc(0x00182d48u);
-    a = find_widget_checked_a78bc(root, 0x00182e5cu);
-    b = find_widget_checked_a78bc(root, 0x00182e60u);
+    root = find_gui_window(0x00182d48u);
+    a = find_gui_icon(root, 0x00182e5cu);
+    b = find_gui_icon(root, 0x00182e60u);
     for (i = 0; i < 8u; i++) {
         item = EF_U32(0x001368bcu + i * 4u);
         if (EF_U8(item + 0x1cu) & 1u) {
-            show_widget_a7588(a, item);
-            set_widget_bit6(a, 0u);
-            set_widget_bit6(b, 0u);
+            set_icon_text(a, item);
+            disable_gui_icon(a, 0u);
+            disable_gui_icon(b, 0u);
             active++;
         } else {
-            set_widget_bit6(a, 1u);
-            set_widget_bit6(b, 1u);
+            disable_gui_icon(a, 1u);
+            disable_gui_icon(b, 1u);
         }
         a = EF_U32(a + 0x21u);
         b = EF_U32(b + 0x21u);
@@ -72,7 +72,7 @@ void refresh_list_widget_348e4(void)
     limit = (int32_t)g_tactical_lookup_count * 18 + 0x1e;
     if (((int32_t)EF_U32(root + 0x45u) >> 16) < limit) {
         int16_t h = (int16_t)(g_tactical_lookup_count * 0x12 + 0x1e);
-        resize_widget_a520c(root, (int32_t)EF_U32(root + 0x43u) >> 16, (uint32_t)(int32_t)h, 1u);
+        resize_gui_window(root, (int32_t)EF_U32(root + 0x43u) >> 16, (uint32_t)(int32_t)h, 1u);
     }
     if ((uint16_t)active == (uint16_t)g_tactical_lookup_count)
         g_session_state_byte = EF_U8(0x001357b0u);
@@ -177,8 +177,8 @@ void step_menu_screen_35590(void)
 			break;
 		case 5:
 			clear_word_41eeda();
-			refresh_all_widgets_a4c84();
-			apply_a4cb4_a4d90(g_frontend_connection_mode == 3u ? 0x00182f94u : 0x00182fa0u);
+			close_all_gui_windows();
+			open_named_gui_window(g_frontend_connection_mode == 3u ? 0x00182f94u : 0x00182fa0u);
 			g_frontend_pending_latch = 1u;
 			copy_last_token_abe44(0x00182f2cu);
 			break;
@@ -187,8 +187,8 @@ void step_menu_screen_35590(void)
 		}
 	}
 	if (saved != g_menu_screen_state) {
-		dlg = find_named_or_abort_a46cc(0x00182fb0u);
-		widget = find_widget_checked_a78bc(dlg, 0x00182fa8u);
+		dlg = find_gui_window(0x00182fb0u);
+		widget = find_gui_icon(dlg, 0x00182fa8u);
 		if (widget != 0u) {
 			switch (g_menu_screen_state) {
 			case 1: text = 0x00130f5cu; break;
@@ -228,7 +228,7 @@ void prepare_briefing_file_35cfc(void)
     uint32_t i;
     g_outgoing_transfer_state = 0u;
     g_outgoing_transfer_kind = 0u;
-    apply_a4cb4_a4d90(0x00182f4cu);
+    open_named_gui_window(0x00182f4cu);
     show_status_34a68();
     copy_counts_35bb8();
     poll_device_ready_a42c4();
@@ -254,31 +254,31 @@ void prepare_briefing_file_35cfc(void)
 /* 0x35de0, 136 bytes. Rescale a pair of widgets of the dialog (name chosen by byte 0x1357c8: 0x1830f8 or 0x182fb0). The word at +4 of child 0x183104 times SCALE (stack double, ret 8), rounded, becomes the x position of child 0x18310c (y kept from its high word); finally redraw the item whose id is the byte at +0x10 of the dialog. */
 void rescale_dialog_widgets_35de0(double scale)
 {
-    ef_addr32 root = find_named_or_abort_a46cc(g_network_host != 0u ? 0x001830f8u : 0x00182fb0u);
+    ef_addr32 root = find_gui_window(g_network_host != 0u ? 0x001830f8u : 0x00182fb0u);
     if (root != 0u) {
-        ef_addr32 w = find_widget_checked_a78bc(root, 0x00183104u);
+        ef_addr32 w = find_gui_icon(root, 0x00183104u);
         if (w != 0u) {
             int32_t x = (int32_t)truncate_9d72c((double)EF_U16(w + 4u) * scale);
-            ef_addr32 w2 = find_widget_checked_a78bc(root, 0x0018310cu);
+            ef_addr32 w2 = find_gui_icon(root, 0x0018310cu);
             if (w2 != 0u)
-                move_widget_a74bc(w2, (int16_t)x, (int16_t)((int32_t)EF_U32(w2 + 4u) >> 16));
+                resize_gui_icon(w2, (int16_t)x, (int16_t)((int32_t)EF_U32(w2 + 4u) >> 16));
         }
     }
     /* ORIGINAL BUG: ROOT is dereferenced even when it is NULL. */
-    redraw_item_a5ef8(EF_U8(root + 0x10u));
+    draw_gui_window(EF_U8(root + 0x10u));
 }
 
 /* 0x362c4, 86 bytes. Look up the widget named 0x1830f8 and enable it with a label chosen by the state byte 0x19f5aa (2..7); other states clear the children dirty flags instead. */
 void enable_state_widget_362c4(void)
 {
     static const uint32_t labels[6] = { 0x1831c0u, 0x1831d0u, 0x1831c8u, 0x1831c0u, 0x1831c8u, 0x1831d0u };
-    ef_addr32 widget = find_named_or_abort_a46cc(0x001830f8u);
+    ef_addr32 widget = find_gui_window(0x001830f8u);
     uint8_t idx;
     if (widget == 0u)
         return;
     idx = (uint8_t)(g_outgoing_transfer_state - 2u);
     if (idx > 5u) {
-        clear_children_dirty(widget);
+        unselect_window_icons(widget);
         return;
     }
     guest_fn_a7318_2_x(widget, labels[idx]);
@@ -287,7 +287,7 @@ void enable_state_widget_362c4(void)
 /* 0x36340, 132 bytes. Enable the widget named 0x182fb0 with a label picked from the state byte 0x19f5a9 (2..10): 0x1831dc/0x1831e8 (by 0x19f598), 0x1831f4, or clear the children dirty flags. */
 void enable_state_widget_36340(void)
 {
-    ef_addr32 widget = find_named_or_abort_a46cc(0x00182fb0u);
+    ef_addr32 widget = find_gui_window(0x00182fb0u);
     uint8_t idx;
     if (widget == 0u)
         return;
@@ -304,10 +304,10 @@ void enable_state_widget_36340(void)
             guest_fn_a7318_2_x(widget, 0x001831f4u);
             return;
         }
-        clear_children_dirty(widget);
+        unselect_window_icons(widget);
         return;
     default:
-        clear_children_dirty(widget);
+        unselect_window_icons(widget);
         return;
     }
 }
@@ -439,8 +439,8 @@ void step_setup_screen_36f84(void)
 			break;
 		case 6:
 			clear_word_41eeda();
-			refresh_all_widgets_a4c84();
-			apply_a4cb4_a4d90(g_frontend_connection_mode == 3u ? 0x00182f94u : 0x00182fa0u);
+			close_all_gui_windows();
+			open_named_gui_window(g_frontend_connection_mode == 3u ? 0x00182f94u : 0x00182fa0u);
 			g_frontend_pending_latch = 1u;
 			break;
 		default:
@@ -448,8 +448,8 @@ void step_setup_screen_36f84(void)
 		}
 	}
 	if (saved != g_setup_screen_state) {
-		dlg = find_named_or_abort_a46cc(0x001830f8u);
-		widget = find_widget_checked_a78bc(dlg, 0x00182fa8u);
+		dlg = find_gui_window(0x001830f8u);
+		widget = find_gui_icon(dlg, 0x00182fa8u);
 		if (widget != 0u) {
 			switch (g_setup_screen_state) {
 			case 1: text = 0x00130fdeu; break;

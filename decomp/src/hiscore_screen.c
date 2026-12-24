@@ -67,15 +67,15 @@ void select_first_entry_487c(void)
 	EF_U8(0x001970b8u + (uint32_t)((int32_t)num * 25)) = g_difficulty;
 	guest_fn_40dc_x(0u);
 	guest_fn_42a4_x();
-	apply_a4cb4_a4d90(0x0017f714u);
-	dlg = apply_a4cb4_a4d90(0x0017f648u);
+	open_named_gui_window(0x0017f714u);
+	dlg = open_named_gui_window(0x0017f648u);
 	guest_sprintf_a4342(ef_guest_address(buf), 0x0017f720u, (uint32_t)((int32_t)num + 1));
-	widget = find_widget_checked_a78bc(dlg, ef_guest_address(buf));
-	enable_widget_a72d8(widget);
-	apply_a4b80_a4db0(0x0017f728u);
-	apply_a4b80_a4db0(0x0017f734u);
-	dlg = apply_a4cb4_a4d90(0x0017f740u);
-	widget = find_widget_checked_a78bc(dlg, 0x0017f74cu);
+	widget = find_gui_icon(dlg, ef_guest_address(buf));
+	select_gui_icon(widget);
+	close_named_gui_window(0x0017f728u);
+	close_named_gui_window(0x0017f734u);
+	dlg = open_named_gui_window(0x0017f740u);
+	widget = find_gui_icon(dlg, 0x0017f74cu);
 	guest_bind_dialog_widget(widget, 0x00130bacu);
 }
 
@@ -92,34 +92,34 @@ void enter_hiscore_screen_4e14(void)
 	free_mission_goals();
 	g_hiscore_current = 0u;
 	g_arcade_mission = 1u;
-	apply_a4cb4_a4d90(0x0017f648u);
+	open_named_gui_window(0x0017f648u);
 	switch ((int16_t)g_difficulty_word) {
 	case 1:
-		root = find_named_or_abort_a46cc(0x0017f6acu);
-		widget = find_widget_checked_a78bc(root, 0x0017f6b8u);
+		root = find_gui_window(0x0017f6acu);
+		widget = find_gui_icon(root, 0x0017f6b8u);
 		src = 0x0017f7b8u;
 		break;
 	case 2:
-		root = find_named_or_abort_a46cc(0x0017f6acu);
-		widget = find_widget_checked_a78bc(root, 0x0017f6c0u);
+		root = find_gui_window(0x0017f6acu);
+		widget = find_gui_icon(root, 0x0017f6c0u);
 		src = 0x0017f7c4u;
 		break;
 	default:
-		root = find_named_or_abort_a46cc(0x0017f6acu);
-		widget = find_widget_checked_a78bc(root, 0x0017f6c4u);
+		root = find_gui_window(0x0017f6acu);
+		widget = find_gui_icon(root, 0x0017f6c4u);
 		src = 0x0017f7d0u;
 		break;
 	}
 	for (i = 0; i < 11u; i++)
 		EF_U8(0x001f8fc8u + i) = EF_U8(src + i);
-	enable_widget_a72d8(widget);
-	root = find_named_or_abort_a46cc(0x0017f7e8u);
-	widget = find_widget_checked_a78bc(root, 0x0017f7f4u);
-	enable_widget_a72d8(widget);
+	select_gui_icon(widget);
+	root = find_gui_window(0x0017f7e8u);
+	widget = find_gui_icon(root, 0x0017f7f4u);
+	select_gui_icon(widget);
 	guest_fn_7bee8_x(0x00121e40u);
-	node = find_named_or_abort_a46cc(0x0017f7a4u);
+	node = find_gui_window(0x0017f7a4u);
 	EF_U16(node + 0xd6u) = 0u;
 	set_session_text_7c4fc(g_difficulty_row_pool + 0x28u, node);
-	redraw_item_a5ef8(EF_U8(node + 0x10u));
+	draw_gui_window(EF_U8(node + 0x10u));
 	guest_fn_40dc_x(0u);
 }

@@ -41,9 +41,9 @@ void opengamesell_34218(ef_addr32 widget)
     ef_addr32 list;
 
     g_directplay_selected_game = parse_int(ef_guest_address(&control->number_label)) - 1;
-    apply_a4b80_a4db0(0x00182dc4u);                          /* "gamesell" */
-    list = find_widget_checked_a78bc(find_named_or_abort_a46cc(0x00182cf4u),  /* "DPSettings" */
+    close_named_gui_window(0x00182dc4u);                          /* "gamesell" */
+    list = find_gui_icon(find_gui_window(0x00182cf4u),  /* "DPSettings" */
                                      0x00182c34u);           /* "game_cli" */
-    show_widget_a7588(list, ef_guest_address(g_directplay_rows[g_directplay_selected_game]));
+    set_icon_text(list, ef_guest_address(g_directplay_rows[g_directplay_selected_game]));
     copy_session_title(control);
 }

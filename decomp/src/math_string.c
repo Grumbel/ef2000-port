@@ -177,7 +177,7 @@ uint8_t flag_is_one_15f930(void)
 }
 
 /* 0xe599c, 46 bytes. Copy words +0x41..+0x47 to 0x41ec08..0e. */
-void copy_record_words_e599c(ef_addr32 record)
+void set_clip_to_window(ef_addr32 record)
 {
     g_element_clip_x = EF_U16(record + 0x41u);
     g_element_clip_y = EF_U16(record + 0x43u);
@@ -186,16 +186,16 @@ void copy_record_words_e599c(ef_addr32 record)
 }
 
 /* 0xe5870, 25 bytes. 0xe599c(record), then 0xe52a4(byte +0x10, 1); returns its AL result. */
-uint8_t apply_record_e5870(ef_addr32 record)
+uint8_t clip_window_to_uncovered(ef_addr32 record)
 {
-    copy_record_words_e599c(record);
+    set_clip_to_window(record);
     return clip_against_windows_e52a4(EF_U8(record + 0x10u), 1u);
 }
 
 /* 0xe588c, 25 bytes. As 0xe5870 through 0xe5960. */
-uint8_t apply_record_e588c(ef_addr32 record)
+uint8_t clip_window_view_to_uncovered(ef_addr32 record)
 {
-    compute_rect_e5960(record);
+    set_clip_to_window_view(record);
     return clip_against_windows_e52a4(EF_U8(record + 0x10u), 1u);
 }
 

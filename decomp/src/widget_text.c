@@ -8,7 +8,7 @@
 /* 0xa6c20, 203 bytes. EAX widget, six other GPRs preserved, plain RET.
  * Sole caller a7082 retains ESI widget. The original copies unchecked into
  * a 132-byte stack buffer before drawing; retain that behavior. */
-void draw_widget_text_a6c20(ef_addr32 widget)
+void draw_icon_text(ef_addr32 widget)
 {
     uint8_t text[132];
     int32_t start, clip_start, clip_size;

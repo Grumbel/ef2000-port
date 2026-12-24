@@ -81,7 +81,7 @@ void draw_map_unit_41998(int16_t unit)
 }
 
 /* 0xe5088, 139 bytes. Draw the active unit's marker, then flag it as refreshed. */
-void draw_active_marker_e5088(void)
+void redraw_active_window_background(void)
 {
     ef_addr32 unit = g_gui_window;
 
@@ -90,9 +90,9 @@ void draw_active_marker_e5088(void)
     if (EF_U32(unit + 0x95u) != 0) {
         guest_fn_e4c9c_w(unit);
     } else if (EF_U8(unit + 0xc4u) & 1) {
-        fill_rect_clipped_c91c8(EF_U8(unit + 0xc2u), (uint16_t)g_active_area_x, (uint16_t)g_active_area_y,
-                               (uint16_t)((uint16_t)g_active_area_x + (uint16_t)g_active_area_width),
-                               (uint16_t)((uint16_t)g_active_area_y + (uint16_t)g_active_area_height));
+        fill_rect_clipped_c91c8(EF_U8(unit + 0xc2u), (uint16_t)g_window_area_x, (uint16_t)g_window_area_y,
+                               (uint16_t)((uint16_t)g_window_area_x + (uint16_t)g_window_area_width),
+                               (uint16_t)((uint16_t)g_window_area_y + (uint16_t)g_window_area_height));
     }
     EF_U16(g_gui_window + 0xdau) = 1;
 }
