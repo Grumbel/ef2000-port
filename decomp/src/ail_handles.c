@@ -83,7 +83,7 @@ uint32_t AIL_API_install_DIG_INI(ef_addr32 a0)
 {
     uint8_t b[0x118];
     uint32_t r;
-    if (AIL_read_INI((uint32_t)(uintptr_t)&b[4], 0x00194a1cu) == 0) {
+    if (AIL_read_INI((uint32_t)(uintptr_t)b, 0x00194a1cu) == 0) {
         memcpy(ef_guest_memory_ptr((ef_addr32)0x004dd6b0u), ef_guest_memory_ptr((ef_addr32)0x00194a24u), 29);
         return 1;
     }
@@ -174,7 +174,7 @@ uint32_t AIL_API_install_MDI_INI(ef_addr32 a0)
 {
     uint8_t b[0x118];
     uint32_t r;
-    if (AIL_read_INI((uint32_t)(uintptr_t)&b[4], 0x001954d4u) == 0) {
+    if (AIL_read_INI((uint32_t)(uintptr_t)b, 0x001954d4u) == 0) {
         memcpy(ef_guest_memory_ptr((ef_addr32)0x004dd6b0u), ef_guest_memory_ptr((ef_addr32)0x001954dcu), 29);
         return 1;
     }

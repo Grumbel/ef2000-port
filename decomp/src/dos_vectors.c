@@ -9,6 +9,23 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
+/* As run_dos_int_ex, but with the selector DS instead of the data segment of the program. */
+static void run_dos_int_ds(uint32_t intno, uint32_t eax, uint32_t ebx, uint32_t ecx, uint32_t edx, uint32_t ds, uint32_t *out)
+{
+    uint32_t in[7];
+    uint16_t sregs[6];
+    segread_9be0d((uint32_t)(uintptr_t)sregs);
+    sregs[3] = (uint16_t)ds;
+    in[0] = eax;
+    in[1] = ebx;
+    in[2] = ecx;
+    in[3] = edx;
+    in[4] = 0u;
+    in[5] = 0u;
+    in[6] = 0u;
+    guest_dos_int_x(intno, (uint32_t)(uintptr_t)in, (uint32_t)(uintptr_t)out, (uint32_t)(uintptr_t)sregs);
+}
+
 /* 0x235, 50 bytes through the shared return paths at 0x25d and 0x266. This
  * entry is also the taken target of the JAE at 0x231. Its first compare
  * chooses whether to grow the X-32 break before exchanging the logical break. */
@@ -45,18 +62,20 @@ uint32_t set_timer_vector_23b(uint32_t requested, uint32_t skip, uint32_t *carry
 /* Shared body of the DOS-extender int 21h wrappers at 0x3f8/0x484: fill the register block at 0x196148 and run int 21h with it, storing the results back. */
 static void dosx_call_196148(uint32_t func, uint32_t ecx_in, uint32_t edx_in, uint32_t seg)
 {
+	uint32_t in[7];
 	uint32_t out[7];
+	uint32_t i;
 	g_x32_dos_registers[0] = func;
 	g_x32_dos_registers[2] = ecx_in;
 	g_x32_dos_registers[3] = edx_in;
 	g_x32_dos_segments[3] = (uint16_t)seg;
-	run_dos_int_ex(0x21u, func, g_x32_dos_registers[1], ecx_in, edx_in, out);
-	g_x32_dos_registers[0] = out[0];
-	g_x32_dos_registers[1] = out[1];
-	g_x32_dos_registers[2] = out[2];
-	g_x32_dos_registers[3] = out[3];
-	g_x32_dos_registers[4] = out[4];
-	g_x32_dos_registers[5] = out[5];
+	for (i = 0u; i < 6u; i++)
+		in[i] = g_x32_dos_registers[i];
+	in[6] = 0u;
+	/* DOS runs with the ES and DS of the shared block and updates them. */
+	guest_dos_int_x(0x21u, (uint32_t)(uintptr_t)in, (uint32_t)(uintptr_t)out, ef_guest_address(g_x32_dos_segments));
+	for (i = 0u; i < 6u; i++)
+		g_x32_dos_registers[i] = out[i];
 }
 
 /* 0x3f8, 140 bytes. DOS-extender int 21h AX=2502h (get protected-mode interrupt vector) through the register block at 0x196148. */
@@ -139,7 +158,7 @@ void restore_timer_vector_1110c5(void)
 
 	set_timer_divisor_110f0c(0u);
 	run_dos_int_ex(0x21u, 0x2505u, g_ail_saved_realmode_irq, 8u, 0u, out);
-	run_dos_int_ex(0x21u, 0x2504u, g_ail_saved_irq_selector, 8u, g_ail_saved_irq_offset, out);
+	run_dos_int_ds(0x21u, 0x2504u, g_ail_saved_irq_selector, 8u, g_ail_saved_irq_offset, g_ail_saved_irq_selector, out);
 }
 
 /* 0x111118, 42 bytes. cdecl: look up interrupt INTNO with the DOS extender calls 0x2502 (protected-mode vector, result discarded) and 0x2503 (real-mode vector) and return the real-mode vector held in EBX. */
@@ -185,7 +204,7 @@ void restore_int23_11ce30(void)
         uint32_t dx = EF_U16(0x0017e5e8u);
         uint32_t ebx = (EF_U32(0x0017e5e4u) << 16) | dx;
         run_dos_int_ex(0x21u, 0x2505u, ebx, 0x23u, dx, out);
-        run_dos_int_ex(0x21u, 0x2504u, 0u, 0x23u, EF_U32(0x0017e5f0u), out);
+        run_dos_int_ds(0x21u, 0x2504u, ebx, 0x23u, EF_U32(0x0017e5f0u), EF_U16(0x0017e5f4u), out);
     } else if (dpmi_present_11cda5() == 1u) {
         run_dos_int_ex(0x31u, 0x0201u, 0x23u, EF_U16(0x0017e5e8u), EF_U32(0x0017e5e4u), out);
         run_dos_int_ex(0x31u, 0x0205u, 0x23u, EF_U16(0x0017e5f4u), EF_U32(0x0017e5f0u), out);
@@ -201,9 +220,10 @@ void set_dos_vector_11d614(uint32_t vector, uint32_t offset, uint32_t selector)
 {
 	uint32_t in[7] = {0};
 	uint32_t out[7] = {0};
-	uint8_t sregs[12];
+	uint16_t sregs[6];
 	uint8_t mode = g_dos_extender_mode;
 	segread_9be0d((uint32_t)(uintptr_t)sregs);
+	sregs[3] = (uint16_t)selector; /* DS:EDX is the handler */
 	in[3] = offset;
 	if (mode >= 2u && mode <= 8u) {
 		in[0] = 0x2504u;

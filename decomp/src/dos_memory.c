@@ -56,10 +56,11 @@ uint32_t extender_call_3504_9c2bb(uint32_t addend, uint32_t selector)
 	return ecx + addend;
 }
 
-/* 0x9c2d3, 61 bytes. cdecl (BASE, LENGTH): returns BASE + the dword at 0x120cc6 when BASE+LENGTH stays within 1 MiB; above 1 MiB (BASE itself at or above 1 MiB) int 21h AX=0x350A is run with EBX = BASE and the same sum is returned unless the carry flag is set. Returns -1 on overflow, on a range that starts below 1 MiB but ends above it, and on carry. */
+/* 0x9c2d3, 61 bytes. cdecl (BASE, LENGTH): address of physical memory for the program. Below 1 MiB that is BASE + the dword at 0x120cc6. A range above 1 MiB is mapped first (int 21h AX=0x350A, EBX = BASE, ECX = LENGTH); the extender returns the mapped address in EBX and the same dword is added to it. Returns -1 on overflow, on a range that starts below 1 MiB but ends above it, and when the mapping fails. */
 uint32_t extender_range_9c2d3(uint32_t base, uint32_t length)
 {
 	uint32_t end;
+	uint32_t out[7];
 	end = base + length;
 	if (end < base)
 		return 0xffffffffu;
@@ -67,9 +68,10 @@ uint32_t extender_range_9c2d3(uint32_t base, uint32_t length)
 		return g_runtime_segment_base + base;
 	if (base < 0x100000u)
 		return 0xffffffffu;
-	if (md_int21_regs(0x350au, base, 0u, 0u, 0u, 0) != 0u)
+	run_dos_int_ex(0x21u, 0x350au, base, length, 0u, out);
+	if (out[6] != 0u)
 		return 0xffffffffu;
-	return base + g_runtime_segment_base;
+	return out[1] + g_runtime_segment_base;
 }
 
 /* 0xeb288, 32 bytes. DOS allocate memory (int 21h, AH = 0x48) for PARAGRAPHS (16-bit): returns the segment/selector, or 0 when the allocation failed. Cdecl, one stack argument. */

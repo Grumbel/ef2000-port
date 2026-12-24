@@ -111,11 +111,20 @@ void int386x_core_9c47a(uint32_t intno, uint32_t in, uint32_t out, uint32_t sreg
     guest_dos_int_x(intno, in, out, sregs);
 }
 
-/* 0x1111e1, 4 bytes. Save the flags register and disable interrupts (PUSHF; POP EAX; CLI). The flags image is modelled as 0x202 (interrupts enabled), as the guest runs with them enabled. */
+/* 0x1111e1, 4 bytes. Save the flags register and disable interrupts (PUSHF; POP EAX; CLI). The native build has no interrupt flag and always reports enabled interrupts (0x202). */
+#ifdef __WATCOMC__
+static uint32_t save_flags_and_disable(void);
+#pragma aux save_flags_and_disable = "pushfd" "pop eax" "cli" value [eax] modify exact [eax]
+#endif
+
 uint32_t AIL_API_disable_interrupts(void)
 {
+#ifdef __WATCOMC__
+	return save_flags_and_disable();
+#else
 	disable_interrupts_11f2d3();
 	return 0x202u;
+#endif
 }
 
 /* 0x1111e5, 21 bytes. Restore the interrupt flag from a saved flags image (cdecl FLAGS): interrupts are enabled when bit 9 (0x200) is set, otherwise left disabled. */
