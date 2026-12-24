@@ -245,7 +245,6 @@ void read_tactical_indicator_callback(void) { guest_callptr0_x(EF_U32(0x0015bab8
 void report_buffer_capacity_exceeded(ef_addr32 message) { native_menu_boundary(0x00132a74u); }
 void guest_fn_2a1fc(int32_t a, uint32_t b) { native_menu_boundary(0x0002a1fcu); }
 void guest_fn_dc519_x(uint32_t first, uint32_t second) { patch_rotation_immediates_dc519(first, second); }
-void draw_debug_counters_404bc(void) { native_menu_boundary(0x000404bcu); }
 /* Batch 087's name for sscanf with one guest output address. */
 uint32_t environment_scan_value_087(ef_addr32 source, ef_addr32 format, ef_addr32 output)
 {

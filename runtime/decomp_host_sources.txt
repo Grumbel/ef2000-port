@@ -133,6 +133,7 @@ decomp/src/debrief_route.c
 decomp/src/debrief_status.c
 decomp/src/debrief_widgets.c
 decomp/src/debug_object_page.c
+decomp/src/debug_counters.c
 decomp/src/debug_page_view.c
 decomp/src/debug_text_overlay.c
 decomp/src/decimal_parse.c

@@ -142,6 +142,35 @@ actions**. A full action-by-action description here would be invented without
 the main manual, a working game UI trace or disassembly of the target's input
 dispatch. These remain a specific reverse-engineering task.
 
+## Developer cheat and debug pages
+
+Not in the chart; read from the code (0x1a3cc, 0x175ac, 0x3dd30) and tried in
+the native build. In flight, hold **Alt** and type **TOPSIM**: the game answers
+"CHEAT ACTIVE", and the same again switches it off. With the cheat on:
+
+| Key(s) | Action |
+|---|---|
+| Shift+F11 | next debug page, after the last one none |
+| Shift+D | rearm and refuel (not in network games) |
+| Shift+I | invulnerable on/off |
+| Shift+Z | freeze the attitude on/off (not in network games) |
+
+The keys other than Shift+F11 come from the code only. The debug pages:
+
+| Page | Shows |
+|---|---|
+| 1 | rudder, time to the waypoint, memory, number of planes and ground units |
+| 2 | AI state, flight, damage and fuel of the aircraft in view; outside views (F5, F7, F9) only, mostly in black |
+| 3 | flight of the aircraft: mode, waypoint, fuel, interception |
+| 4 | coefficients of the flight model |
+| 5 | flight model: angles, forces, speed, climb and turn rate |
+| 6 | network players and the aircraft in view |
+| 7 | frame rate |
+| 8 | the palette |
+| 9 | nothing; the game has no such page |
+| 10 | joystick: rudder, throttle and hat |
+| 11 | network packets sent and received |
+
 ## What reaches the current Linux port
 
 - `tools/input_devices.py` converts SDL scancodes to PC/AT set-1 make/break
