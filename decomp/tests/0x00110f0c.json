@@ -1,1 +1,66 @@
-{"address":"0x00110f0c","function_size":48,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0x00110f0c",
+ "function_size": 48,
+ "notes": "The three port writes run with interrupts disabled.",
+ "eflags_mask": "0x200",
+ "cases": [
+  {
+   "name": "divisor0",
+   "registers": {},
+   "stack_args": [
+    "0x00000000"
+   ]
+  },
+  {
+   "name": "divisor1",
+   "registers": {},
+   "stack_args": [
+    "0x00000001"
+   ]
+  },
+  {
+   "name": "divisor2",
+   "registers": {},
+   "stack_args": [
+    "0x000000ff"
+   ]
+  },
+  {
+   "name": "divisor3",
+   "registers": {},
+   "stack_args": [
+    "0x00000100"
+   ]
+  },
+  {
+   "name": "divisor4",
+   "registers": {},
+   "stack_args": [
+    "0x0000ffff"
+   ]
+  },
+  {
+   "name": "divisor5",
+   "registers": {},
+   "stack_args": [
+    "0x12345678"
+   ]
+  },
+  {
+   "name": "divisor6",
+   "registers": {},
+   "stack_args": [
+    "0x0000d68d"
+   ]
+  },
+  {
+   "name": "divisor7",
+   "registers": {},
+   "stack_args": [
+    "0x0080ff00"
+   ]
+  }
+ ]
+}

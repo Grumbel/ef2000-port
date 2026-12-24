@@ -1,1 +1,658 @@
-{"address":"0x000cd414","function_size":27,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0x000cd414",
+ "function_size": 27,
+ "notes": "Port writes are compared with the interrupt flag: the keyboard interrupt must not take the acknowledge.",
+ "eflags_mask": "0x200",
+ "cases": [
+  {
+   "name": "answers0_0",
+   "registers": {
+    "eax": "0xbd69fe29"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers0_2",
+   "registers": {
+    "eax": "0xa6eb8c9e"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers1_1",
+   "registers": {
+    "eax": "0xec1d7da0"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers1_3",
+   "registers": {
+    "eax": "0x87b0b125"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    }
+   ]
+  },
+  {
+   "name": "answers2_0",
+   "registers": {
+    "eax": "0x076ce2ef"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers2_2",
+   "registers": {
+    "eax": "0xd7210dff"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers3_1",
+   "registers": {
+    "eax": "0x77330bdb"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers3_3",
+   "registers": {
+    "eax": "0xc6a53877"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    }
+   ]
+  }
+ ]
+}

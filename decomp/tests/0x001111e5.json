@@ -1,1 +1,82 @@
-{"address":"0x001111e5","function_size":21,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0x001111e5",
+ "function_size": 21,
+ "eflags_mask": "0x200",
+ "notes": "Only the interrupt flag is compared; no caller reads the arithmetic flags.",
+ "cases": [
+  {
+   "name": "flags0",
+   "registers": {
+    "eax": "0x7687a66e"
+   },
+   "stack_args": [
+    "0x00000202"
+   ]
+  },
+  {
+   "name": "flags1",
+   "registers": {
+    "eax": "0x9cfbac6e"
+   },
+   "stack_args": [
+    "0x00000002"
+   ]
+  },
+  {
+   "name": "flags2",
+   "registers": {
+    "eax": "0x5f915ef0"
+   },
+   "stack_args": [
+    "0x00000246"
+   ]
+  },
+  {
+   "name": "flags3",
+   "registers": {
+    "eax": "0x4462ebfc"
+   },
+   "stack_args": [
+    "0x00000046"
+   ]
+  },
+  {
+   "name": "flags4",
+   "registers": {
+    "eax": "0x237751aa"
+   },
+   "stack_args": [
+    "0x00000293"
+   ]
+  },
+  {
+   "name": "flags5",
+   "registers": {
+    "eax": "0x2fa73207"
+   },
+   "stack_args": [
+    "0x00000093"
+   ]
+  },
+  {
+   "name": "flags6",
+   "registers": {
+    "eax": "0xddd6ff55"
+   },
+   "stack_args": [
+    "0x00000ad7"
+   ]
+  },
+  {
+   "name": "flags7",
+   "registers": {
+    "eax": "0xad38835e"
+   },
+   "stack_args": [
+    "0x000008d7"
+   ]
+  }
+ ]
+}

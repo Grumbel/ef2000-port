@@ -155,10 +155,12 @@ void remap_iret_frame_fcc6f(uint32_t ebp)
 void restore_timer_vector_1110c5(void)
 {
 	uint32_t out[7];
+	uint32_t flags = AIL_API_disable_interrupts();
 
 	set_timer_divisor_110f0c(0u);
 	run_dos_int_ex(0x21u, 0x2505u, g_ail_saved_realmode_irq, 8u, 0u, out);
 	run_dos_int_ds(0x21u, 0x2504u, g_ail_saved_irq_selector, 8u, g_ail_saved_irq_offset, g_ail_saved_irq_selector, out);
+	AIL_API_restore_interrupts(flags);
 }
 
 /* 0x111118, 42 bytes. cdecl: look up interrupt INTNO with the DOS extender calls 0x2502 (protected-mode vector, result discarded) and 0x2503 (real-mode vector) and return the real-mode vector held in EBX. */

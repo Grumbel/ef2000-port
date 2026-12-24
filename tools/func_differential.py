@@ -370,7 +370,9 @@ def execute(image, signature, scenario, memory_size, stack, sentinel, budget,
     port_writes = []
 
     def port_write(uc, port, size, value, unused):
-        port_writes.append((port, size, value & ((1 << (8 * size)) - 1)))
+        # With the interrupt flag: device sequences break if a handler runs inside.
+        port_writes.append((port, size, value & ((1 << (8 * size)) - 1),
+                            uc.reg_read(UC_X86_REG_EFLAGS) >> 9 & 1))
 
     cpu.hook_add(_UC_HOOK_INSN, port_write, None, 1, 0, UC_X86_INS_OUT)
     if setup is not None:

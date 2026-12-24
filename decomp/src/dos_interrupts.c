@@ -128,11 +128,19 @@ uint32_t AIL_API_disable_interrupts(void)
 }
 
 /* 0x1111e5, 21 bytes. Restore the interrupt flag from a saved flags image (cdecl FLAGS): interrupts are enabled when bit 9 (0x200) is set, otherwise left disabled. */
+#ifdef __WATCOMC__
+/* STI is explicit because POPF cannot set the flag in user mode. */
+static void restore_flags(uint32_t flags);
+#pragma aux restore_flags = "test ah,2" "cli" "jz short restore" "sti" "restore:" "push eax" "popfd" parm [eax] modify exact []
+#endif
+
 void AIL_API_restore_interrupts(uint32_t flags)
 {
-	disable_interrupts_11f2d3();
-	if (flags & 0x200u)
-		enable_interrupts_11f2d5();
+#ifdef __WATCOMC__
+	restore_flags(flags);
+#else
+	(void)flags;
+#endif
 }
 
 /* 0x117b0c, 10 bytes. outp: write the byte VALUE to the I/O port PORT. */
@@ -195,14 +203,30 @@ void dos_call_3503_c24(int16_t a, uint32_t b)
     guest_fn_2b0(0x00196148u, 0x00196148u);
 }
 
-/* 0x11f2d3, 2 bytes. Disable interrupts (no-op on the host). */
+/* 0x11f2d3, 2 bytes. Disable interrupts (nothing to do in the native build). */
+#ifdef __WATCOMC__
+static void clear_interrupt_flag(void);
+#pragma aux clear_interrupt_flag = "cli" modify exact []
+#endif
+
 void disable_interrupts_11f2d3(void)
 {
+#ifdef __WATCOMC__
+	clear_interrupt_flag();
+#endif
 }
 
-/* 0x11f2d5, 2 bytes. Enable interrupts (no-op on the host). */
+/* 0x11f2d5, 2 bytes. Enable interrupts (nothing to do in the native build). */
+#ifdef __WATCOMC__
+static void set_interrupt_flag(void);
+#pragma aux set_interrupt_flag = "sti" modify exact []
+#endif
+
 void enable_interrupts_11f2d5(void)
 {
+#ifdef __WATCOMC__
+	set_interrupt_flag();
+#endif
 }
 
 /* 0xb04, 72 bytes. */

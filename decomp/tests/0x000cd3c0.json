@@ -1,1 +1,433 @@
-{"address":"0x000cd3c0","function_size":83,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+ "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+ "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+ "address": "0x000cd3c0",
+ "function_size": 83,
+ "notes": "Acknowledge, resend, wrong answers and three failures, with a busy controller and late answers.",
+ "cases": [
+  {
+   "name": "answers0_busy0",
+   "registers": {
+    "eax": "0x9f767c45"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers0_busy2",
+   "registers": {
+    "eax": "0x4164d839"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers1_busy0",
+   "registers": {
+    "eax": "0xbde5c099"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers1_busy2",
+   "registers": {
+    "eax": "0x5bc8fbbc"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers2_busy0",
+   "registers": {
+    "eax": "0xcb91ce37"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers2_busy2",
+   "registers": {
+    "eax": "0xb0c11fde"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfa"
+    }
+   ]
+  },
+  {
+   "name": "answers3_busy0",
+   "registers": {
+    "eax": "0xf1446bea"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    }
+   ]
+  },
+  {
+   "name": "answers3_busy2",
+   "registers": {
+    "eax": "0xd76d4330"
+   },
+   "port_reads": [
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1f"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1c"
+    },
+    {
+     "port": "0x64",
+     "value": "0x1d"
+    },
+    {
+     "port": "0x60",
+     "value": "0xfe"
+    }
+   ]
+  }
+ ]
+}

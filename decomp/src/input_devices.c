@@ -62,8 +62,11 @@ void send_keyboard_byte_cd3c0(uint32_t value)
 /* 0xcd414, 27 bytes. Set the keyboard LEDs: command 0xed followed by the LED mask byte, with interrupts disabled. */
 void set_keyboard_leds_cd414(uint32_t mask)
 {
+    /* Otherwise the keyboard interrupt may take the answer from the port. */
+    disable_interrupts_11f2d3();
     send_keyboard_byte_cd3c0(0xedu);
     send_keyboard_byte_cd3c0(mask & 0xffu);
+    enable_interrupts_11f2d5();
 }
 
 /* 0xd6694, 46 bytes. Poll the game port six times, enough to fill the

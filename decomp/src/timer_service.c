@@ -57,10 +57,13 @@ uint32_t read_hires_timer_fe560(void)
 /* 0x110f0c, 48 bytes. cdecl: program the system timer with the reload value DIVISOR (channel 0, mode 3: command 0x36 to port 0x43, low then high byte to port 0x40) with interrupts disabled, and remember it in dword 0x17d7ae. */
 void set_timer_divisor_110f0c(uint32_t divisor)
 {
+    uint32_t flags = AIL_API_disable_interrupts();
+
     outp_117b0c(0x43u, 0x36u);
     EF_U32(0x0017d7aeu) = divisor;
     outp_117b0c(0x40u, divisor & 0xffu);
     outp_117b0c(0x40u, (divisor >> 8) & 0xffu);
+    AIL_API_restore_interrupts(flags);
 }
 
 /* 0x110f6f, 101 bytes. Under the 0x101e70/0x101e78 lock find the smallest reload value among the active timer slots (0x17d664[i] != 0, value 0x17d6e4[i], 16 slots); when it differs from the cached 0x17d7b2, store it, reprogram the timer with 0x110f3c and clear the 16 dwords at 0x17d6a4. */
