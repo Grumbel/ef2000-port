@@ -82,7 +82,7 @@ void show_main_widgets_7cc5c(void)
 {
     ef_addr32 w;
     g_animation_step_due = 1u;
-    release_parser_buffers();
+    free_mission_goals();
     if (g_custom_player_mode == 1u) {
         w = find_named_or_abort_a46cc(0x00187f74u);
         activate_widget_a4cb4((uint16_t)EF_U8(w + 0x10u));

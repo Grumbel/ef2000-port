@@ -125,12 +125,12 @@ void guest_report_parser_enum_error(ef_addr32 format, ef_addr32 token,
 static void check_release(void)
 {
     reset_test();
-    release_parser_buffers();
+    free_mission_goals();
     assert(release_count == 0);
 
     put32(active_root_at, 0x1d0000);
     put32(0x1d000a, 0x1d0020);
-    release_parser_buffers();
+    free_mission_goals();
     assert(release_count == 2);
     assert(released[0] == 0x1d0020 && released[1] == 0x1d0000);
     assert(get32(active_root_at) == 0);
@@ -138,7 +138,7 @@ static void check_release(void)
     release_count = 0;
     put32(active_root_at, 0x1d0000);
     rewrite_root_on_child = 1;
-    release_parser_buffers();
+    free_mission_goals();
     assert(released[0] == 0x1d0020 && released[1] == 0x1d1000);
     assert(get32(active_root_at) == 0);
 }

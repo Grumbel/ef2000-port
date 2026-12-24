@@ -342,43 +342,43 @@ uint8_t code_if_one_to_four(uint8_t code)
 }
 
 /* 0xcc584, 119 bytes. */
-uint32_t code_in_set_cc584(uint8_t code)
+uint32_t plane_is_fighter(uint8_t code)
 {
     return code <= 0x0f || code == 0x16 || code == 0x17;
 }
 
 /* 0xcc5fc, 44 bytes. AL is 0x10..0x15. */
-uint32_t code_is_10_to_15(uint8_t code)
+uint32_t plane_is_bomber(uint8_t code)
 {
     return code >= 0x10 && code <= 0x15;
 }
 
 /* 0xcc628, 44 bytes. AL is 0x18, 0x19, 0x1a, 0x1b, 0x1d or 0x1e. */
-uint32_t code_is_18_to_1b_1d_1e(uint8_t code)
+uint32_t plane_is_transport(uint8_t code)
 {
     return code == 0x18 || code == 0x19 || code == 0x1a || code == 0x1b || code == 0x1e || code == 0x1d;
 }
 
 /* 0xcc654, 39 bytes. AL is 0x18 or 0x1c..0x1f. */
-uint32_t code_is_18_or_1c_to_1f(uint8_t code)
+uint32_t plane_is_helicopter(uint8_t code)
 {
     return code == 0x18 || code == 0x1c || code == 0x1d || code == 0x1e || code == 0x1f;
 }
 
 /* 0xcc67c, 24 bytes. AL is 0x20 or 0x21. */
-uint32_t code_is_20_or_21(uint8_t code)
+uint32_t plane_is_tanker(uint8_t code)
 {
     return code == 0x20 || code == 0x21;
 }
 
 /* 0xcc694, 24 bytes. AL is 0x23 or 0x24. */
-uint32_t code_is_23_or_24(uint8_t code)
+uint32_t plane_is_awacs(uint8_t code)
 {
     return code == 0x23 || code == 0x24;
 }
 
 /* 0xcc6ac, 17 bytes. AL is 0x22. */
-uint32_t code_is_22(uint8_t code)
+uint32_t plane_is_jstars(uint8_t code)
 {
     return code == 0x22;
 }

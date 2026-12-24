@@ -154,13 +154,13 @@ uint32_t load_data_file_f6a8(ef_addr32 count_a, ef_addr32 owner_a, ef_addr32 cou
 	EF_U16(dst2) = (uint16_t)read_parser_integer();
 	EF_U16(dst3) = (uint16_t)read_parser_integer();
 	read_parser_token();
-	release_parser_buffers();
+	free_mission_goals();
 	if (guest_strcmp(0x00197abeu, 0x00181064u) == 0u) {
 		g_parser_text_allocator = 0x0000e764u;
-		read_header_list_f198();
+		read_mission_goals();
 		g_parser_text_allocator = 0x0000e744u;
 	} else {
-		g_current_mission = 0u;
+		g_mission_goals = 0u;
 	}
 	for (i = 0; (int32_t)i < (int16_t)EF_U16(count_a); i++) {
 		p = guest_callptr_eax_ret_x(g_parser_text_allocator, 0x1bu);

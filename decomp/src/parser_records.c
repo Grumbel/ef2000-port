@@ -50,7 +50,7 @@ static void write32(ef_addr32 address, ef_addr32 value)
 
 /* 0xe710: release an optional +0x0a child, then the root; re-read the
  * root after the first callback because the original does so. */
-void release_parser_buffers(void)
+void free_mission_goals(void)
 {
     ef_addr32 root = read32(parser_active_buffer);
     if (root == 0) { return; }
@@ -244,7 +244,7 @@ uint32_t read_group_list_f08c(ef_addr32 list)
 }
 
 /* 0xf198, 199 bytes. Read a 14-byte header and its list of 44-byte records. */
-uint32_t read_header_list_f198(void)
+uint32_t read_mission_goals(void)
 {
     ef_addr32 header;
     int16_t i = 0;
@@ -252,25 +252,25 @@ uint32_t read_header_list_f198(void)
     read_parser_line();
     read_parser_token();
     header = guest_allocate_parser_text(0xe, 0);
-    g_current_mission = header;
-    EF_U16(g_current_mission) = (uint16_t)read_parser_integer();
-    EF_U16(g_current_mission + 2u) = (uint16_t)read_parser_integer();
-    EF_U16(g_current_mission + 4u) = (uint16_t)read_parser_integer();
-    EF_U16(g_current_mission + 6u) = (uint16_t)read_parser_integer();
-    header = g_current_mission;
+    g_mission_goals = header;
+    EF_U16(g_mission_goals) = (uint16_t)read_parser_integer();
+    EF_U16(g_mission_goals + 2u) = (uint16_t)read_parser_integer();
+    EF_U16(g_mission_goals + 4u) = (uint16_t)read_parser_integer();
+    EF_U16(g_mission_goals + 6u) = (uint16_t)read_parser_integer();
+    header = g_mission_goals;
     EF_U16(header + 8u) = (uint16_t)read_parser_integer();
     if ((int16_t)EF_U16(header + 4u) > 0) {
         int32_t count = (int32_t)EF_U32(header + 2u) >> 16;
 
-        EF_U32(g_current_mission + 0xau) = guest_allocate_parser_text((uint32_t)(count * 44), 0);
+        EF_U32(g_mission_goals + 0xau) = guest_allocate_parser_text((uint32_t)(count * 44), 0);
     } else {
         EF_U32(header + 0xau) = 0;
     }
-    while (i < (int16_t)EF_U16(g_current_mission + 4u)) {
-        ef_addr32 entry = EF_U32(g_current_mission + 0xau) + (uint32_t)((int32_t)i * 0x2c);
+    while (i < (int16_t)EF_U16(g_mission_goals + 4u)) {
+        ef_addr32 entry = EF_U32(g_mission_goals + 0xau) + (uint32_t)((int32_t)i * 0x2c);
 
         i++;
-        read_record_f13c(entry);
+        read_mission_goal(entry);
     }
     return 1;
 }
@@ -381,11 +381,11 @@ uint32_t read_record_efe8(ef_addr32 record)
 }
 
 /* 0xf13c, 91 bytes. */
-void read_record_f13c(ef_addr32 record)
+void read_mission_goal(ef_addr32 record)
 {
     guest_fn_e810();
     guest_fn_e89c();
-    EF_U8(record) = (uint8_t)parse_enum_f0ec();
+    EF_U8(record) = (uint8_t)read_goal_kind();
     if (EF_U8(record) == 4) {
         int16_t i;
         for (i = 0; i < 0x15; ++i)

@@ -18,8 +18,8 @@ uint32_t count_records_at_cell_bfb2c(int16_t x, int16_t y, ef_addr32 head)
             && (int32_t)x == (int32_t)EF_MOBILE(rec)->position.x
             && (int32_t)y == (int32_t)EF_MOBILE(rec)->position.y
             && (uint16_t)guest_fn_bcf18_x(rec) != 0
-            && ((uint16_t)code_in_set_cc584(EF_MOBILE(rec)->type) != 0
-                || (uint16_t)code_is_10_to_15(EF_MOBILE(rec)->type) != 0))
+            && ((uint16_t)plane_is_fighter(EF_MOBILE(rec)->type) != 0
+                || (uint16_t)plane_is_bomber(EF_MOBILE(rec)->type) != 0))
             n++;
         rec = EF_MOBILE(rec)->next;
     }
@@ -255,8 +255,8 @@ uint32_t reactivate_records_at_cell_c10c4(int16_t x, int16_t y, uint32_t count, 
             && (int32_t)x == (int32_t)EF_MOBILE(rec)->position.x
             && (int32_t)y == (int32_t)EF_MOBILE(rec)->position.y
             && EF_MOBILE(rec)->status == EF_STATUS_RESERVED
-            && ((uint16_t)code_in_set_cc584(EF_MOBILE(rec)->type) != 0
-                || (uint16_t)code_is_10_to_15(EF_MOBILE(rec)->type) != 0)) {
+            && ((uint16_t)plane_is_fighter(EF_MOBILE(rec)->type) != 0
+                || (uint16_t)plane_is_bomber(EF_MOBILE(rec)->type) != 0)) {
             EF_MOBILE(rec)->status = EF_STATUS_OK;
             n++;
             EF_MOBILE(rec)->health = 100;

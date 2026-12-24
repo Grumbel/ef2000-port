@@ -137,7 +137,7 @@ uint32_t parse_enum_ef98(void)
 }
 
 /* 0xf0ec, 79 bytes. Parse a token and look it up in the 6-entry table at 0x132d1c. */
-uint32_t parse_enum_f0ec(void)
+uint32_t read_goal_kind(void)
 {
     uint32_t i;
 

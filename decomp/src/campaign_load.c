@@ -55,7 +55,7 @@ static void prepare_loaded_campaign(void)
 
     g_flight_world_active = 0;
     g_campaign_render_flags &= 0x7f;
-    release_parser_buffers();
+    free_mission_goals();
     g_target_view_mode = 0;
     g_campaign_target_refresh_mode = 0;
     g_route_target_slot = -1;

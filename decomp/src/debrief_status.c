@@ -31,8 +31,8 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     ef_addr32 record = 0;
     ef_addr32 screen, status;
 
-    if (g_current_mission != 0)
-        record = EF_U32(g_current_mission + 0xau);
+    if (g_mission_goals != 0)
+        record = EF_U32(g_mission_goals + 0xau);
     member = (int16_t)(parse_int(widget + WIDGET_NUMBER) - 1);
     player = g_sim_debrief_group != 0 ? (int16_t)(member + 4) : member;
 
@@ -58,7 +58,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     score = (int16_t)(kills * 4 + percent);
     if (missing == 1)
         score = (int16_t)(score - 20);
-    if (has_free_entry_117d4())
+    if (landing_goal_unmet())
         score = (int16_t)(score - 15);
     if (score > DEBRIEF_SCORE_MAX)
         score = DEBRIEF_SCORE_MAX;
@@ -66,7 +66,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
         score = 0;
 
     if (record != 0 && (EF_U8(record) == 0 || EF_U8(record) == 1 || EF_U8(record) == 5)
-        && (int16_t)EF_U16(g_current_mission + 4u) == 1)
+        && (int16_t)EF_U16(g_mission_goals + 4u) == 1)
         score = g_tally_member_lost != 0 ? 0 : (int16_t)EF_U8(record + 0x2bu);
 
     screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);

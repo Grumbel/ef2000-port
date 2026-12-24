@@ -34,12 +34,12 @@ struct Function {
 };
 
 constexpr std::array<Function, 8> kFunctions{{
-    {"code_is_10_to_15", 0xcc5fc, 44, false, false},
-    {"code_is_18_to_1b_1d_1e", 0xcc628, 44, false, false},
-    {"code_is_18_or_1c_to_1f", 0xcc654, 39, false, false},
-    {"code_is_20_or_21", 0xcc67c, 24, false, false},
-    {"code_is_23_or_24", 0xcc694, 24, false, false},
-    {"code_is_22", 0xcc6ac, 17, false, false},
+    {"plane_is_bomber", 0xcc5fc, 44, false, false},
+    {"plane_is_transport", 0xcc628, 44, false, false},
+    {"plane_is_helicopter", 0xcc654, 39, false, false},
+    {"plane_is_tanker", 0xcc67c, 24, false, false},
+    {"plane_is_awacs", 0xcc694, 24, false, false},
+    {"plane_is_jstars", 0xcc6ac, 17, false, false},
     {"pair_matches_cc7e8", 0xcc7e8, 52, true, false},
     {"pair_matches_cc81c", 0xcc81c, 34, true, true},
 }};

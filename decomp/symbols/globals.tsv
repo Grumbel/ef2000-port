@@ -194,7 +194,7 @@ addr	size	type	name	evidence	notes
 0x00121eb4	4	uint32_t	g_parser_input_offset	0xe7e7 clears	Token stream cache cursor
 0x00121ebc	4	guest_function_ptr	g_parser_text_allocator	0xe9a7 indirect call	Allocates strlen plus one for parser token
 0x00132f5c	44	ef_addr32[11]	g_parser_enum_names	0xe9cd reads	Eleven candidate text pointers
-0x001379c4	4	ef_addr32	g_current_mission	0xe713 reads 0xe739 clears	mission record: +4 mode, +0xa record pointer
+0x001379c4	4	ef_addr32	g_mission_goals	0xe713 reads 0xe739 clears	ef_mission_goals of the mission file (COMPLETION), 0 without
 0x001976b0	variable	char[]	g_parser_input_text	0xe8ab reads	Command input buffer including whitespace and quote bytes
 0x00197abe	81	char[81]	g_parser_token_text	0xe8f2 writes	Eighty payload bytes plus trailing NUL
 0x00180c08	1	uint8_t	g_parser_initializer_byte	0xe7de reads	Initialization byte for input and token buffers
@@ -2477,7 +2477,7 @@ addr	size	type	name	evidence	notes
 0x00121e97	1	uint8_t	g_briefing_target_window_open	campaign_briefing.c open_target_window, 0x9820, 0xab74	briefing target window open
 0x00121ec1	1	uint8_t	g_mission_clock_restart	0x3cfc0, mission_goals.c time_left, 0x11820	1: take the start time of the goals again
 0x00121ec2	1	uint8_t	g_mission_quota_reported	0x3cfc0, 0x11820	mission quota reported
-0x00121ec3	1	uint8_t	g_mission_landing_allowed	0x3cfc0, 0x11820	mission landing allowed
+0x00121ec3	1	uint8_t	g_mission_refuelling	0x3cfc0, 0x11820	the player has been on the tanker (goal REFUEL)
 0x00121ec4	1	uint8_t	g_mission_target_reported	0x3cfc0, 0x11820	mission target reported
 0x00122883	1	uint8_t	g_cursor_press_state	display_zoom.c press_button, 0x12318	0 held, 1 released, 2 repeating
 0x0012288e	2	uint16_t	g_cursor_display	display_zoom.c move_cursor	cursor display
@@ -3225,7 +3225,7 @@ addr	size	type	name	evidence	notes
 0x0040cfb4	6	uint16_t[]	g_lost_fighters	0x9a8b4	By side: NATO, neutral, enemy
 0x0040cfba	6	uint16_t[]	g_lost_bombers	0x9a8b4	By side: NATO, neutral, enemy
 0x0040cfc0	6	uint16_t[]	g_lost_transport_planes	0x9a8b4	By side: NATO, neutral, enemy
-0x0040cfc6	6	uint16_t[]	g_lost_other_planes	0x9a8b4	By side: NATO, neutral, enemy
+0x0040cfc6	6	uint16_t[]	g_lost_helicopters	0x9a8b4	By side: NATO, neutral, enemy
 0x0040cfcc	6	uint16_t[]	g_lost_tankers	0x9a8b4	By side: NATO, neutral, enemy
 0x0040cfd2	6	uint16_t[]	g_lost_awacs	0x9a8b4	By side: NATO, neutral, enemy
 0x0040d026	2	int16_t	g_ground_history_count	0x9b8a0	last row of g_ground_loss_history

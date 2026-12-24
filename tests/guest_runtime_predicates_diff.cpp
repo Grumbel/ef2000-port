@@ -42,7 +42,7 @@ struct Function {
 
 constexpr std::array<Function, 9> kFunctions{{
     {"reference_clock_reaches", 0x40820, 78, Kind::Clock, 96},
-    {"command_code_is_group_1b", 0x41da4, 79, Kind::Command, 256},
+    {"site_is_ship", 0x41da4, 79, Kind::Command, 256},
     {"clear_tactical_accumulators", 0x49054, 61, Kind::Clear, 40},
     {"reset_tactical_slots", 0x4d8f4, 42, Kind::Reset, 40},
     {"advance_first_tactical_status", 0x4dc98, 61, Kind::Advance, 80},

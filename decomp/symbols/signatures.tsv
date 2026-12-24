@@ -461,7 +461,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000576b4	send_object_code_4b	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Stack bytes 4b AXlow AXhigh, call 0xa3f74 size 3; callers 0x294ec@0x29776/0x86110@0x86574; docs/compiler-abi.md
 0x000576e4	send_object_code_4c	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Stack bytes 4c AXlow AXhigh, call 0xa3f74 size 3; callers 0x294ec@0x29824/0x86110@0x86624; docs/compiler-abi.md
 0x00040820	reference_clock_reaches	EAX:ef_addr32	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x40820 (78 bytes); callers 5437c@543bb/855c8@855f9; Three signed words; lower EAX bytes retained, C AL host draft; docs/compiler-abi.md
-0x00041da4	command_code_is_group_1b	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x41da4 (79 bytes); callers d290@d43a/10a9c@10b51; Inclusive 0x1b..0x27 membership; docs/compiler-abi.md
+0x00041da4	site_is_ship	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x41da4 (79 bytes); callers d290@d43a/10a9c@10b51; Inclusive 0x1b..0x27 membership; docs/compiler-abi.md
 0x00049054	clear_tactical_accumulators			ebx,ecx,edx,esi,edi,ebp	0	Original 0x49054 (61 bytes); callers 3dd30@3ddc8/48e7c@4902a; Seven writes zero selected counters; docs/compiler-abi.md
 0x0004d8f4	reset_tactical_slots			ebx,ecx,edx,esi,edi,ebp	0	Original 0x4d8f4 (42 bytes); callers 4c78c@4c8e0/4c900@4ca68; Slots 0..15 set ff; conditional byte clear; docs/compiler-abi.md
 0x0004dc98	advance_first_tactical_status			ebx,ecx,edx,esi,edi,ebp	0	Original 0x4dc98 (61 bytes); callers 4c78c@4c8db/4c900@4ca63; First status 8 in indices 1..24 becomes 12; docs/compiler-abi.md
@@ -534,7 +534,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008b650	select_validated_ui_record	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx	0	Original 0x8b650 (50 bytes); callback candidate read, conversion, validation; callers 8b7e8@8b860/8bad4@8bb04; docs/compiler-abi.md
 0x0008be3c	update_object_remove_link	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx	0	Original 0x8be3c (23 bytes); call 8f3f4 then 90880 with original args; callers 87a20@87d02/88134@881a4; docs/compiler-abi.md
 0x00092254	prepare_navigation_component	EAX:ef_addr32,EDX:ef_addr32		ebx	0	Original 0x92254 (59 bytes); nonzero gates, callback then NOT words and subtract 400; callers 9457c@945be/94954@94a07; docs/compiler-abi.md
-0x0000e710	release_parser_buffers			ebx,ecx,edx	0	Original 0xe710 (51 bytes); root +0a free then root free; callers 4bf8@4bf9/4e14@4e34; docs/compiler-abi.md
+0x0000e710	free_mission_goals			ebx,ecx,edx	0	Original 0xe710 (51 bytes); root +0a free then root free; callers 4bf8@4bf9/4e14@4e34; docs/compiler-abi.md
 0x0000e7dc	initialize_parser_records			ecx,edx	0	Original 0xe7dc (51 bytes); initialize buffer byte and counters; callers f6a8@f739/fecc@ff2c; docs/compiler-abi.md
 0x0000e89c	read_parser_token		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0xe89c (190 bytes); 80-byte tokenizer and low16 cursor; callers e95c@e95c/e980@e980; docs/compiler-abi.md
 0x0000e980	read_parser_decimal		EAX:uint32_t	ebx,ecx,edx	0	Original 0xe980 (15 bytes), tail 0xcc76d; callers ed80@eda3/ee5c@ee73; docs/compiler-abi.md
@@ -663,11 +663,11 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0003ce04	fill_random_offsets			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003ce04 (37 bytes); 258 dwords at 0x1a3150.. random(0x1ff)-0x100; callers 3cfc0@3d2f0; docs/compiler-abi.md
 0x0003dcb0	step_impacts			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003dcb0 (15 bytes); Apply the pending impact, then step the objects and the round impacts.; callers 3dd30@3e015; docs/compiler-abi.md
 0x000410d0	reset_world_state_410d0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000410d0 (36 bytes); 0x53270, byte 0x125847=0, 0x8bd58(0x1a58b4,0x1a5a1c), 0x49228; callers 43020@430ef; docs/compiler-abi.md
-0x00041df4	code_is_0b_or_0c	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041df4 (24 bytes); AL is 0x0b or 0x0c; callers 9a998@9aa20; docs/compiler-abi.md
-0x00041e0c	code_is_26_or_27	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041e0c (24 bytes); AL is 0x26 or 0x27; callers 41b98@41c78; docs/compiler-abi.md
-0x00041e84	code_is_0_16_or_2	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041e84 (28 bytes); AL is 0, 0x16 or 2; callers 9a998@9aa5c; docs/compiler-abi.md
-0x00041ea0	code_is_0_1_5_6_7	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041ea0 (38 bytes); AL in {0,1,5,6,7}; callers 9a998@9a9fe; docs/compiler-abi.md
-0x00041f00	code_is_2_3_18_19	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041f00 (34 bytes); AL in {2,3,0x18,0x19}; callers 9a998@9a9e0; docs/compiler-abi.md
+0x00041df4	ship_is_supply_ship	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041df4 (24 bytes); AL is 0x0b or 0x0c; callers 9a998@9aa20; docs/compiler-abi.md
+0x00041e0c	site_is_supply_ship	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041e0c (24 bytes); AL is 0x26 or 0x27; callers 41b98@41c78; docs/compiler-abi.md
+0x00041e84	ship_is_carrier	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041e84 (28 bytes); AL is 0, 0x16 or 2; callers 9a998@9aa5c; docs/compiler-abi.md
+0x00041ea0	vehicle_is_truck	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041ea0 (38 bytes); AL in {0,1,5,6,7}; callers 9a998@9a9fe; docs/compiler-abi.md
+0x00041f00	vehicle_is_armour	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041f00 (34 bytes); AL in {2,3,0x18,0x19}; callers 9a998@9a9e0; docs/compiler-abi.md
 0x00047ee4	close_radio_menu			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00047ee4 (22 bytes); Close the radio menu and go back to its first page.; callers 47f48@47f93; docs/compiler-abi.md
 0x00047f9c	sync_scene_marker			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00047f9c (29 bytes); 0x46070; clear byte 0x126655 when high word of 0x12668e is 0xff; callers 47fbc@48015,77c18@77c22; docs/compiler-abi.md
 0x00050d9c	transform_string_1a5968			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00050d9c (41 bytes); map bytes of 0x1a5968 through 0xe7835 until zero; callers 50e84@50ebe; docs/compiler-abi.md
@@ -841,12 +841,12 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000cc164	make_side_hostile	AL:uint8_t,DL:uint8_t,EBX:ef_addr32		ecx,esi,edi,ebp	0	Original 0x000cc164 (36 bytes); In list EBX node number AL, set byte [dword +0xc + DL] * to 0x9c and byte [dword +0x10 + DL] to 0x7f.; callers c0b04@c0eac,c0b04@c0ee1,cb6fc@cb7c2; docs/compiler-abi.md
 0x000cc188	make_side_friendly	AL:uint8_t,DL:uint8_t,EBX:ef_addr32		ecx,esi,edi,ebp	0	Original 0x000cc188 (36 bytes); As 0xcc164 with the value 0x64.; callers c0b04@c0d0a,c0b04@c0d1d,c0b04@c0d52; docs/compiler-abi.md
 0x000cc26c	find_campaign_side	AL:uint8_t,EDX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc26c (25 bytes); Node in the list at *EDX whose byte +0xb equals AL.; callers b059c@b05c3,bed1c@bed3a; docs/compiler-abi.md
-0x000cc5fc	code_is_10_to_15	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc5fc (44 bytes); AL is 0x10..0x15.; callers d68c@df63,d68c@e0a8,d68c@e1b3; docs/compiler-abi.md
-0x000cc628	code_is_18_to_1b_1d_1e	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc628 (44 bytes); AL is 0x18, 0x19, 0x1a, 0x1b, 0x1d or 0x1e.; callers d68c@df8c,d68c@e0d4,d68c@e1df; docs/compiler-abi.md
-0x000cc654	code_is_18_or_1c_to_1f	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc654 (39 bytes); AL is 0x18 or 0x1c..0x1f.; callers d68c@dfb5,d68c@e100,d68c@e20a; docs/compiler-abi.md
-0x000cc67c	code_is_20_or_21	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc67c (24 bytes); AL is 0x20 or 0x21.; callers d68c@dfe0,d68c@e12c,d68c@e236; docs/compiler-abi.md
-0x000cc694	code_is_23_or_24	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc694 (24 bytes); AL is 0x23 or 0x24.; callers d68c@e00b,d68c@e157,d68c@e25f; docs/compiler-abi.md
-0x000cc6ac	code_is_22	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc6ac (17 bytes); AL is 0x22.; callers d68c@e035,d68c@e288,9a8b4@9a97d; docs/compiler-abi.md
+0x000cc5fc	plane_is_bomber	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc5fc (44 bytes); AL is 0x10..0x15.; callers d68c@df63,d68c@e0a8,d68c@e1b3; docs/compiler-abi.md
+0x000cc628	plane_is_transport	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc628 (44 bytes); AL is 0x18, 0x19, 0x1a, 0x1b, 0x1d or 0x1e.; callers d68c@df8c,d68c@e0d4,d68c@e1df; docs/compiler-abi.md
+0x000cc654	plane_is_helicopter	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc654 (39 bytes); AL is 0x18 or 0x1c..0x1f.; callers d68c@dfb5,d68c@e100,d68c@e20a; docs/compiler-abi.md
+0x000cc67c	plane_is_tanker	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc67c (24 bytes); AL is 0x20 or 0x21.; callers d68c@dfe0,d68c@e12c,d68c@e236; docs/compiler-abi.md
+0x000cc694	plane_is_awacs	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc694 (24 bytes); AL is 0x23 or 0x24.; callers d68c@e00b,d68c@e157,d68c@e25f; docs/compiler-abi.md
+0x000cc6ac	plane_is_jstars	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc6ac (17 bytes); AL is 0x22.; callers d68c@e035,d68c@e288,9a8b4@9a97d; docs/compiler-abi.md
 0x000cc7e8	pair_matches_cc7e8	AL:uint8_t,DL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc7e8 (52 bytes); DL in {0x16, 0x17, 0x0e, 0x11, 0x13} and AL is 2.; callers bdeec@be17c,cc90c@cca5f,ccdbc@cce56; docs/compiler-abi.md
 0x000cc81c	pair_matches_cc81c	AL:uint8_t,DL:uint8_t	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x000cc81c (34 bytes); DL is 8 or 0x1a and AL is 2; EDX is scratch (AND EDX,0xff, then possibly DL=original AL), not preserved; callers f918@f946,f918@f9a7,b31f0@b321a; docs/compiler-abi.md
 0x000cd24c	cursor_word_at_2		AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cd24c (10 bytes); Word at +2 of the structure at dword 0x15b628.; callers 1df90@1e04d,56084@5614a,69374@69437; docs/compiler-abi.md
@@ -1047,8 +1047,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000ee0c	read_record_ee0c	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000ee0c (77 bytes); Read a record through the 0xe95c byte/word readers.; callers f260@f2f6; docs/compiler-abi.md
 0x0000eefc	read_record_eefc	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000eefc (94 bytes); ; callers f314@f540; docs/compiler-abi.md
 0x0000efe8	read_record_efe8	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000efe8 (79 bytes); ; callers f038@f078; docs/compiler-abi.md
-0x0000f13c	read_record_f13c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f13c (91 bytes); ; callers f198@f247; docs/compiler-abi.md
-0x000117d4	has_free_entry_117d4		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000117d4 (75 bytes); Is there an entry (0x2c bytes each, count word +4, array dword +0xa) with byte 0 clear * and byte +0x2b not 100?; callers 7bc40@7bd94; docs/compiler-abi.md
+0x0000f13c	read_mission_goal	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f13c (91 bytes); ; callers f198@f247; docs/compiler-abi.md
+0x000117d4	landing_goal_unmet		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000117d4 (75 bytes); Is there an entry (0x2c bytes each, count word +4, array dword +0xa) with byte 0 clear * and byte +0x2b not 100?; callers 7bc40@7bd94; docs/compiler-abi.md
 0x00011820	check_mission_goals			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00011820 (1265 bytes); EAX clobbered; per-frame mission goal check
 0x00012ec8	sync_flag_12ec8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00012ec8 (80 bytes); Mirror byte 0x123790 with the flag at 0x121fb4 + 29*index.; callers 12160@12188; docs/compiler-abi.md
 0x000169b4	unit_in_state_169b4	EAX:int32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000169b4 (79 bytes); ; callers 15af0@15b33,16034@16055; docs/compiler-abi.md
@@ -1083,7 +1083,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00039dc4	init_follow_slots			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00039dc4 (72 bytes); Allocate the table of ten follow slots and mark all as free.; callers 49228@495b7; docs/compiler-abi.md
 0x0003cf08	run_timed_events_3cf08			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003cf08 (137 bytes); Fire due timed events from the 11-byte table at 0x1a57d0.; callers 3dd30@3e36c; docs/compiler-abi.md
 0x0003db9c	run_timed_events_3db9c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003db9c (84 bytes); Fire due events from the 9-byte table at 0x1a5a28.; callers 3dd30@3dfa9; docs/compiler-abi.md
-0x00041e24	code_in_set_41e24	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041e24 (93 bytes); ; callers 9a998@9a9c2; docs/compiler-abi.md
+0x00041e24	vehicle_is_air_defence	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041e24 (93 bytes); ; callers 9a998@9a9c2; docs/compiler-abi.md
 0x000488f8	set_flight_formation	AX:int16_t,DL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000488f8 (99 bytes); Set the formation of a flight and send the matching request.; callers 857bc@85933; docs/compiler-abi.md
 0x0004bc80	update_marker_4bc80	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004bc80 (82 bytes); ; callers 4bc40@4bc51; docs/compiler-abi.md
 0x0004ca90	clear_pending_4ca90			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004ca90 (82 bytes); Clear the pending (==1) entries of the list at 0x1a5510 and refresh if any.; callers 4c900@4ca72; docs/compiler-abi.md
@@ -1173,7 +1173,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c4105	begin_render_queue			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c4105 (98 bytes); Start a new picture: forget the queued and drawn objects and handlers and step the animation words.; callers b69c@b6c0,39744@3979d,3dd30@3e01f; docs/compiler-abi.md
 0x000ca17c	redraw_ca17c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ca17c (74 bytes); ; callers ac5f8@ac621,ac780@ac7a0; docs/compiler-abi.md
 0x000ca7e0	rebuild_tables_ca7e0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ca7e0 (88 bytes); ; callers ba5c@baaf,bfcc@c0c1; docs/compiler-abi.md
-0x000cc584	code_in_set_cc584	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc584 (119 bytes); ; callers d68c@df3a,d68c@e07c,d68c@e187; docs/compiler-abi.md
+0x000cc584	plane_is_fighter	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc584 (119 bytes); ; callers d68c@df3a,d68c@e07c,d68c@e187; docs/compiler-abi.md
 0x000cc76d	parse_int_cc76d	EAX:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc76d (87 bytes); Same as 0x9d4cd.; callers e980@e98a,f3b58@f3b6f; docs/compiler-abi.md
 0x000cc894	pick_variant_cc894	AL:uint8_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cc894 (74 bytes); ; callers afc5c@afca9; docs/compiler-abi.md
 0x000cd150	open_entry_cd150	AX:int16_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000cd150 (113 bytes); ; callers 1e214@1e220,1e28c@1e2c6,1e3c4@1e3f3; docs/compiler-abi.md
@@ -1360,7 +1360,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00035cc8	mark_slot_35cc8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00035cc8 (49 bytes); ; callers 36438@36472,36438@3657e,36438@3669d; docs/compiler-abi.md
 0x0003cd6c	find_tagged_node_3cd6c		EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003cd6c (45 bytes); Find the node with tag 0x2117b0 in the ring starting after the head.; callers 3dd30@3e393; docs/compiler-abi.md
 0x0003ce30	tick_timer_3ce30			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0003ce30 (61 bytes); Count down the timer at 0x1a35ac, firing 151c4 when it runs out.; callers 3dd30@3e37a; docs/compiler-abi.md
-0x00041ec8	is_kind_3_to_10_41ec8	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041ec8 (54 bytes); Is the kind in 3..10?; callers 9a998@9aa3e; docs/compiler-abi.md
+0x00041ec8	ship_is_warship	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041ec8 (54 bytes); Is the kind in 3..10?; callers 9a998@9aa3e; docs/compiler-abi.md
 0x00041f24	clear_slots_41f24			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00041f24 (63 bytes); Clear the 20 seven-byte slots and rebuild the screen buffer.; callers 43020@430ea; docs/compiler-abi.md
 0x00046038	reset_radio_messages			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00046038 (56 bytes); Clear the radio history, the message on screen and the radio menu.; callers 49228@49610,7e8c0@7ea1f; docs/compiler-abi.md
 0x00048020	advance_ticks_48020			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00048020 (68 bytes); Advance the tick counter at 0x126658 by the frame time (a third in slow mode).; callers 77c90@77dc7; docs/compiler-abi.md
@@ -1843,7 +1843,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000ec3c	parse_enum_ec3c		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000ec3c (79 bytes); Parse a token and look it up in the 13-entry table at 0x133304.; callers f314@f3bf; docs/compiler-abi.md
 0x0000eea0	parse_enum_eea0		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000eea0 (92 bytes); Skip three tokens and look the fourth up in the 37-entry table at 0x1335a0.; callers f314@f3e1; docs/compiler-abi.md
 0x0000ef98	parse_enum_ef98		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000ef98 (79 bytes); Parse a token and look it up in the 3-entry table at 0x132cc4.; callers efe8@f028; docs/compiler-abi.md
-0x0000f0ec	parse_enum_f0ec		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f0ec (79 bytes); Parse a token and look it up in the 6-entry table at 0x132d1c.; callers f13c@f14b; docs/compiler-abi.md
+0x0000f0ec	read_goal_kind		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f0ec (79 bytes); Parse a token and look it up in the 6-entry table at 0x132d1c.; callers f13c@f14b; docs/compiler-abi.md
 0x0000f038	read_record_list_f038	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f038 (83 bytes); Read a count and that many 17-byte parser records.; callers f08c@f0d7; docs/compiler-abi.md
 0x0000f08c	read_group_list_f08c	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f08c (95 bytes); Read a count and that many 6-byte groups of 17-byte parser records.; callers f314@f588; docs/compiler-abi.md
 0x00027544	draw_centered_entries_27544	EAX:ef_addr32,DX:int16_t,EBX:int32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00027544 (96 bytes); Draw a null-terminated list of 6-byte text entries, centered at x=160.; callers 275a4@275d2; docs/compiler-abi.md
@@ -1943,7 +1943,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000006b8	finish_request_6b8	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000006b8 (124 bytes); Finish a request slot and return it to the free list.; callers cd554@cd5a1,cd554@cd5ab,118290@1182bd; docs/compiler-abi.md
 0x00000734	start_timer_734	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t,ECX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00000734 (120 bytes); ECX is forwarded as the selector to 0x484; callers 81c@866 (CS),cd4d4@cd529 (CS),117f68@1181a4 (value from 0x117dd8); docs/compiler-abi.md
 0x00006b50	copy_pending_name_6b50			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00006b50 (163 bytes); Copy the pending name into a fresh string slot according to the mode.; callers 5f60@5fba,56d18@56d39; docs/compiler-abi.md
-0x0000f198	read_header_list_f198		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f198 (199 bytes); Read a 14-byte header and its list of 44-byte records.; callers f6a8@f7d9; docs/compiler-abi.md
+0x0000f198	read_mission_goals		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f198 (199 bytes); Read a 14-byte header and its list of 44-byte records.; callers f6a8@f7d9; docs/compiler-abi.md
 0x0000f604	read_record_header_f604	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f604 (163 bytes); Read a record header and its list of 124-byte sub-records.; callers f6a8@f7ff; docs/compiler-abi.md
 0x0000fb10	read_point_list_fb10	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000fb10 (187 bytes); Read a list of 25-byte points and clamp the inner ones into 12..387.; callers fbcc@fc39; docs/compiler-abi.md
 0x0000fbcc	read_polyline_list_fbcc	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000fbcc (136 bytes); Read a header and its list of point lists.; callers fc54@fcd8; docs/compiler-abi.md

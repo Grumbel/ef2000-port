@@ -106,7 +106,7 @@ int32_t write_flight_reports(void)
             continue;
         check_report_count(count);
         site = EF_GROUND_SITE(index);
-        if (command_code_is_group_1b(site->type) == 0)
+        if (site_is_ship(site->type) == 0)
             continue;
         report = EF_FLIGHT_REPORT_AT(g_flight_reports, count);
         report->mission = site->mission;

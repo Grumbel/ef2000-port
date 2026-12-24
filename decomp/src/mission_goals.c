@@ -157,16 +157,16 @@ void check_mission_goals(void)
 	int32_t now;
 
 	player = player_object();
-	if (player == 0u || g_flight_finished != 0u || g_current_mission == 0u)
+	if (player == 0u || g_flight_finished != 0u || g_mission_goals == 0u)
 		return;
 
 	if (g_mission_decided == 0u) {
-		if (EF_S16(g_current_mission + GOAL_MINUTES) > 0 || EF_S16(g_current_mission + GOAL_SECONDS) > 0) {
-			if (time_left(g_current_mission))
+		if (EF_S16(g_mission_goals + GOAL_MINUTES) > 0 || EF_S16(g_mission_goals + GOAL_SECONDS) > 0) {
+			if (time_left(g_mission_goals))
 				complete = 0;
 		}
-		for (i = 0; i < EF_S16(g_current_mission + GOAL_COUNT); i++) {
-			goal = EF_U32(g_current_mission + GOAL_LIST) + (uint32_t)((int32_t)i * GOAL_SIZE);
+		for (i = 0; i < EF_S16(g_mission_goals + GOAL_COUNT); i++) {
+			goal = EF_U32(g_mission_goals + GOAL_LIST) + (uint32_t)((int32_t)i * GOAL_SIZE);
 			switch (EF_U8(goal + GOAL_KIND)) {
 			case KIND_LAND:
 				if (EF_U8(player + OBJECT_GROUNDED) == 0u || g_left_engine_running != 0u || g_right_engine_running != 0u ||
@@ -188,7 +188,7 @@ void check_mission_goals(void)
 				group_percent = (int16_t)(group_percent + EF_U8(goal + GOAL_DONE));
 				break;
 			case KIND_TARGET:
-				if ((int16_t)EF_U8(goal + GOAL_DONE) < EF_S16(g_current_mission + GOAL_PERCENT)) {
+				if ((int16_t)EF_U8(goal + GOAL_DONE) < EF_S16(g_mission_goals + GOAL_PERCENT)) {
 					if (g_frontend_connection_mode != GAME_MODE_CAMPAIGN)
 						complete = 0;
 				} else if (g_mission_target_reported == 0u) {
@@ -201,9 +201,9 @@ void check_mission_goals(void)
 				break;
 			case KIND_TOUCHDOWN:
 				if (EF_U8(player + OBJECT_WHEELS) != 0u) {
-					g_mission_landing_allowed = 1;
+					g_mission_refuelling = 1;
 					complete = 0;
-				} else if (g_mission_landing_allowed != 0u) {
+				} else if (g_mission_refuelling != 0u) {
 					mark_done(goal);
 				} else {
 					complete = 0;
@@ -213,8 +213,8 @@ void check_mission_goals(void)
 		}
 
 		if (groups > 0 && g_mission_quota_reported == 0u) {
-			if (groups_met != 0u || (EF_S16(g_current_mission + GOAL_PERCENT) < 100 &&
-			                         group_percent / groups >= EF_S16(g_current_mission + GOAL_PERCENT))) {
+			if (groups_met != 0u || (EF_S16(g_mission_goals + GOAL_PERCENT) < 100 &&
+			                         group_percent / groups >= EF_S16(g_mission_goals + GOAL_PERCENT))) {
 				configure_navigation_record(TEXT_ENOUGH_KILLS);
 				g_mission_quota_reported = 1;
 			} else {
@@ -241,7 +241,7 @@ void check_mission_goals(void)
 		}
 	}
 
-	if (EF_U16(g_current_mission + GOAL_END) == 0u)
+	if (EF_U16(g_mission_goals + GOAL_END) == 0u)
 		return;
 	now = clock_seconds();
 	if (now < g_mission_decided_at)
@@ -249,7 +249,7 @@ void check_mission_goals(void)
 	if (now - g_mission_decided_at > END_DELAY) {
 		if (g_network_game == 0u) {
 			run_flight_menu_19a80();
-			EF_U16(g_current_mission + GOAL_END) = 0;
+			EF_U16(g_mission_goals + GOAL_END) = 0;
 		} else {
 			announce_ready_56bdc();
 		}
@@ -276,9 +276,9 @@ uint32_t unit_was_destroyed(uint32_t mission, uint32_t flight, uint32_t unit)
 
 /* 0x117d4, 75 bytes. Is there an entry (0x2c bytes each, count word +4, array dword +0xa) with byte 0 clear
  * and byte +0x2b not 100? */
-uint8_t has_free_entry_117d4(void)
+uint8_t landing_goal_unmet(void)
 {
-    ef_addr32 table = g_current_mission;
+    ef_addr32 table = g_mission_goals;
     uint8_t result = 0;
     if (table == 0)
         return 0;
@@ -292,6 +292,6 @@ uint8_t has_free_entry_117d4(void)
             }
         }
     }
-    g_current_mission = table;
+    g_mission_goals = table;
     return result;
 }

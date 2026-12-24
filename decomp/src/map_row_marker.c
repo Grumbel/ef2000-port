@@ -52,8 +52,8 @@ void draw_map_site(int16_t row)
 	(void)truncate_9d72c(((double)EF_S16(rec + ROW_HEADING) * HEADING_SCALE + 1.0)
 		* HEADING_MUL_A * HEADING_MUL_B);
 
-	if (command_code_is_group_1b(EF_U8(rec + ROW_COMMAND)) != 0u) {
-		color = code_is_26_or_27(EF_U8(rec + ROW_COMMAND)) == 0u
+	if (site_is_ship(EF_U8(rec + ROW_COMMAND)) != 0u) {
+		color = site_is_supply_ship(EF_U8(rec + ROW_COMMAND)) == 0u
 			? COLOR_COMMAND_OTHER : COLOR_COMMAND;
 		flags = 0;
 	} else {
@@ -76,7 +76,7 @@ void draw_map_site(int16_t row)
 }
 
 /* 0x41ec8, 54 bytes. Is the kind in 3..10? */
-uint32_t is_kind_3_to_10_41ec8(uint32_t kind)
+uint32_t ship_is_warship(uint32_t kind)
 {
     kind &= 0xffu;
     return kind >= 3 && kind <= 10;
@@ -100,43 +100,43 @@ void clear_slots_41f24(void)
 }
 
 /* 0x41df4, 24 bytes. AL is 0x0b or 0x0c. */
-uint32_t code_is_0b_or_0c(uint8_t code)
+uint32_t ship_is_supply_ship(uint8_t code)
 {
     return code == 0x0b || code == 0x0c;
 }
 
 /* 0x41e0c, 24 bytes. AL is 0x26 or 0x27. */
-uint32_t code_is_26_or_27(uint8_t code)
+uint32_t site_is_supply_ship(uint8_t code)
 {
     return code == 0x26 || code == 0x27;
 }
 
 /* 0x41e84, 28 bytes. AL is 0, 0x16 or 2. */
-uint32_t code_is_0_16_or_2(uint8_t code)
+uint32_t ship_is_carrier(uint8_t code)
 {
     return code == 0 || code == 0x16 || code == 2;
 }
 
 /* 0x41ea0, 38 bytes. AL is 0, 1, 5, 6 or 7. */
-uint32_t code_is_0_1_5_6_7(uint8_t code)
+uint32_t vehicle_is_truck(uint8_t code)
 {
     return code == 0 || code == 1 || code == 5 || code == 6 || code == 7;
 }
 
 /* 0x41f00, 34 bytes. AL is 2, 3, 0x18 or 0x19. */
-uint32_t code_is_2_3_18_19(uint8_t code)
+uint32_t vehicle_is_armour(uint8_t code)
 {
     return code == 3 || code == 0x18 || code == 2 || code == 0x19;
 }
 
 /* 0x41da4, 0x4f bytes. Thirteen consecutive command codes, full EAX result. */
-uint32_t command_code_is_group_1b(uint8_t code)
+uint32_t site_is_ship(uint8_t code)
 {
     return code >= 0x1bu && code <= 0x27u ? 1u : 0u;
 }
 
 /* 0x41e24, 93 bytes. */
-uint32_t code_in_set_41e24(uint32_t code)
+uint32_t vehicle_is_air_defence(uint32_t code)
 {
     code &= 0xffu;
     if (code == 8 || code == 9 || code == 10 || code == 12 || code == 13 || code == 14 || code == 15)

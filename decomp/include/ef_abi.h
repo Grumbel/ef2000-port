@@ -490,7 +490,7 @@ void guest_prepare_navigation_component(ef_addr32 buffer, ef_addr32 predicate,
 
 /* Command-file parser and six-field record decoder; source is the game's
  * global 0x1976b0 buffer, token scratch is 0x197abe (both guest RAM). */
-void release_parser_buffers(void); /* 0xe710 */
+void free_mission_goals(void); /* 0xe710 */
 void initialize_parser_records(void); /* 0xe7dc */
 uint32_t read_parser_token(void); /* 0xe89c -> EAX length */
 uint32_t read_parser_decimal(void); /* 0xe980 -> EAX guest conversion result */
@@ -559,7 +559,7 @@ void guest_report_parser_enum_error(ef_addr32 format, ef_addr32 token,
 
 /* Short clock, tactical state and coordinate helpers (host drafts). */
 uint8_t reference_clock_reaches(ef_addr32 guest_clock); /* 0x40820 EAX -> AL */
-uint32_t command_code_is_group_1b(uint8_t code); /* 0x41da4 AL -> EAX */
+uint32_t site_is_ship(uint8_t code); /* 0x41da4 AL -> EAX */
 uint8_t update_tactical_text_entry(void); /* 0x48e7c */
 #ifdef __WATCOMC__
 #pragma aux update_tactical_text_entry value [al] modify exact [eax]
@@ -927,9 +927,9 @@ uint32_t activate_object_3cb2c(ef_addr32 name); /* 0x3cd40 */
 void fill_random_offsets(void); /* 0x3ce04 */
 void step_impacts(void); /* 0x3dcb0 */
 void reset_world_state_410d0(void); /* 0x410d0 */
-uint32_t code_is_0b_or_0c(uint8_t code); /* 0x41df4 AL -> EAX */
-uint32_t code_is_26_or_27(uint8_t code); /* 0x41e0c AL -> EAX */
-uint32_t code_is_0_16_or_2(uint8_t code); /* 0x41e84 AL -> EAX */
+uint32_t ship_is_supply_ship(uint8_t code); /* 0x41df4 AL -> EAX */
+uint32_t site_is_supply_ship(uint8_t code); /* 0x41e0c AL -> EAX */
+uint32_t ship_is_carrier(uint8_t code); /* 0x41e84 AL -> EAX */
 /* Guest functions called by small helpers. */
 uint32_t guest_random_word(void); /* 0x9c960 -> EAX */
 ef_addr32 guest_lookup_object_8ffe8(int32_t index); /* 0x8ffe8 EAX -> EAX */
@@ -979,8 +979,8 @@ uint32_t guest_fn_cc6c0_3(uint32_t size, ef_addr32 fmt, uint32_t arg); /* 0xcc6c
 #endif
 
 /* Small helpers of the low and middle game code. */
-uint32_t code_is_0_1_5_6_7(uint8_t code); /* 0x41ea0 AL -> EAX */
-uint32_t code_is_2_3_18_19(uint8_t code); /* 0x41f00 AL -> EAX */
+uint32_t vehicle_is_truck(uint8_t code); /* 0x41ea0 AL -> EAX */
+uint32_t vehicle_is_armour(uint8_t code); /* 0x41f00 AL -> EAX */
 void close_radio_menu(void); /* 0x47ee4 */
 void sync_scene_marker(void); /* 0x47f9c */
 void transform_string_1a5968(void); /* 0x50d9c */
@@ -1225,12 +1225,12 @@ void release_pointer_1379c8(void);
 void make_side_hostile(uint8_t index, uint8_t other, ef_addr32 sides);
 void make_side_friendly(uint8_t index, uint8_t other, ef_addr32 sides);
 ef_addr32 find_campaign_side(uint8_t side, ef_addr32 sides);
-uint32_t code_is_10_to_15(uint8_t code);
-uint32_t code_is_18_to_1b_1d_1e(uint8_t code);
-uint32_t code_is_18_or_1c_to_1f(uint8_t code);
-uint32_t code_is_20_or_21(uint8_t code);
-uint32_t code_is_23_or_24(uint8_t code);
-uint32_t code_is_22(uint8_t code);
+uint32_t plane_is_bomber(uint8_t code);
+uint32_t plane_is_transport(uint8_t code);
+uint32_t plane_is_helicopter(uint8_t code);
+uint32_t plane_is_tanker(uint8_t code);
+uint32_t plane_is_awacs(uint8_t code);
+uint32_t plane_is_jstars(uint8_t code);
 uint32_t pair_matches_cc7e8(uint8_t value, uint8_t kind);
 uint32_t pair_matches_cc81c(uint8_t value, uint8_t kind);
 uint16_t cursor_word_at_2(void);
@@ -1569,8 +1569,8 @@ uint8_t read_buffered_char(void);
 uint32_t read_record_ee0c(ef_addr32 record);
 uint32_t read_record_eefc(ef_addr32 record);
 uint32_t read_record_efe8(ef_addr32 record);
-void read_record_f13c(ef_addr32 record);
-uint8_t has_free_entry_117d4(void);
+void read_mission_goal(ef_addr32 record);
+uint8_t landing_goal_unmet(void);
 void sync_flag_12ec8(void);
 uint32_t unit_in_state_169b4(int32_t index);
 uint32_t record_kind_matches_16ab4(uint32_t index);
@@ -1685,7 +1685,7 @@ void guest_fn_e1730(void); /* 0xe1730 */
 /* Game-state helpers. */
 void run_timed_events_3cf08(void);
 void run_timed_events_3db9c(void);
-uint32_t code_in_set_41e24(uint32_t code);
+uint32_t vehicle_is_air_defence(uint32_t code);
 void set_flight_formation(int16_t unit, uint8_t mode);
 void update_marker_4bc80(ef_addr32 object);
 void clear_pending_4ca90(void);
@@ -1826,7 +1826,7 @@ void guest_fn_f8f8(void); /* 0xf8f8 */
 void begin_render_queue(void);
 void redraw_ca17c(void);
 void rebuild_tables_ca7e0(void);
-uint32_t code_in_set_cc584(uint8_t code);
+uint32_t plane_is_fighter(uint8_t code);
 int32_t parse_int_cc76d(ef_addr32 text);
 uint32_t pick_variant_cc894(uint8_t code);
 uint8_t open_entry_cd150(int16_t number);
@@ -2147,7 +2147,7 @@ void start_screen_357a4(void);
 void mark_slot_35cc8(void);
 ef_addr32 find_tagged_node_3cd6c(void);
 void tick_timer_3ce30(void);
-uint32_t is_kind_3_to_10_41ec8(uint32_t kind);
+uint32_t ship_is_warship(uint32_t kind);
 void clear_slots_41f24(void);
 void reset_radio_messages(void);
 void advance_ticks_48020(void);
@@ -2928,7 +2928,7 @@ uint32_t alloc_zero_product_7780(int32_t count, int32_t size);
 uint32_t parse_enum_ec3c(void);
 uint32_t parse_enum_eea0(void);
 uint32_t parse_enum_ef98(void);
-uint32_t parse_enum_f0ec(void);
+uint32_t read_goal_kind(void);
 uint32_t read_record_list_f038(ef_addr32 list);
 uint32_t read_group_list_f08c(ef_addr32 list);
 uint32_t guest_fn_9c2d3(uint32_t name, uint32_t mode); /* 0x9c2d3 cdecl */
@@ -3088,7 +3088,7 @@ void finish_request_6b8(uint32_t index);
 uint32_t start_timer_734(uint32_t source, uint32_t unused_dx, uint32_t flags,
                          uint32_t selector);
 void copy_pending_name_6b50(void);
-uint32_t read_header_list_f198(void);
+uint32_t read_mission_goals(void);
 uint32_t read_record_header_f604(ef_addr32 record);
 uint32_t read_point_list_fb10(ef_addr32 list);
 uint32_t read_polyline_list_fbcc(ef_addr32 record);

@@ -89,7 +89,7 @@ void enter_hiscore_screen_4e14(void)
 	guest_fn_41fc_x();
 	guest_fn_42a4_x();
 	g_flight_world_active = 1u;
-	release_parser_buffers();
+	free_mission_goals();
 	g_hiscore_current = 0u;
 	g_arcade_mission = 1u;
 	apply_a4cb4_a4d90(0x0017f648u);

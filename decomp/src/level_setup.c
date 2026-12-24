@@ -56,7 +56,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     g_key_scancode = 0;
     g_control_failure_kick = 0;
     g_mission_quota_reported = 0;
-    g_mission_landing_allowed = 0;
+    g_mission_refuelling = 0;
     g_mission_target_reported = 0;
     g_mission_decided = 0;
     g_base_contact = 0;

@@ -59,7 +59,7 @@ void draw_mission_clock_78e1c(void)
     if (g_frontend_connection_mode == 1u) {
         uint16_t hour = 0u;
         uint16_t minute = 0u;
-        uint32_t rec = g_current_mission;
+        uint32_t rec = g_mission_goals;
         if (rec != 0u && ((int16_t)EF_U16(rec) > 0 || (int16_t)EF_U16(rec + 2u) > 0)) {
             hour = (uint16_t)(EF_U16(rec) - (g_mission_minute - (uint16_t)g_campaign_minute));
             minute = (uint16_t)(EF_U16(rec + 2u) - g_mission_second);

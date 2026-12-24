@@ -39,7 +39,7 @@ void return_to_campaign_ba5c(void)
     generator = find_named_or_abort_a46cc(NAME_GENERATE_CAMP);
     activate_widget_a4cb4((uint16_t)WIDGET_INDEX(generator));
     present_frame_c9fc4();
-    release_parser_buffers();
+    free_mission_goals();
     rebuild_tables_ca7e0();
     initialize_global_node_state();
 

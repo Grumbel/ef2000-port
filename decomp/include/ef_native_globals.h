@@ -304,7 +304,7 @@
 
 #define g_object_link_record_base EF_U32(0x001f8918u)
 
-#define g_current_mission EF_U32(0x001379c4u)
+#define g_mission_goals EF_U32(0x001379c4u)
 
 #define g_parser_error_context EF_U32(0x00121eacu)
 

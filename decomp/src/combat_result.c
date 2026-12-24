@@ -86,8 +86,8 @@ static void credit_goals(ef_addr32 target)
 	int16_t slot;
 	int32_t share;
 
-	for (i = 0; i < EF_S16(g_current_mission + MISSION_COUNT); i++) {
-		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+	for (i = 0; i < EF_S16(g_mission_goals + MISSION_COUNT); i++) {
+		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if (EF_U8(goal + GOAL_KIND) != KIND_KILL_FLIGHT)
 			continue;
 		mission = EF_U16(goal + GOAL_MISSION);
@@ -100,7 +100,7 @@ static void credit_goals(ef_addr32 target)
 			continue;
 		share = 100 / (int32_t)flight->start_count;
 		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + share);
-		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if ((int32_t)EF_U8(goal + GOAL_DONE) > DONE_NEARLY)
 			EF_U8(goal + GOAL_DONE) = DONE_FULL;
 	}
@@ -160,7 +160,7 @@ void record_plane_result(int16_t unit, int16_t outcome, int16_t damage)
 	result->minute = g_mission_minute;
 	result->weapon = g_hit_weapon;
 
-	if (result->outcome == EF_STATUS_DEAD && g_current_mission != 0u)
+	if (result->outcome == EF_STATUS_DEAD && g_mission_goals != 0u)
 		credit_goals(target);
 
 	if (shooter != 0u) {
@@ -217,12 +217,12 @@ static void credit_target_goals(int16_t outcome, int16_t damage)
 	int16_t i;
 	ef_addr32 goal;
 
-	for (i = 0; i < EF_S16(g_current_mission + MISSION_COUNT); i++) {
-		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+	for (i = 0; i < EF_S16(g_mission_goals + MISSION_COUNT); i++) {
+		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if (EF_U8(goal + GOAL_KIND) != KIND_DESTROY_TARGET)
 			continue;
 		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + (uint8_t)damage);
-		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if (EF_U8(goal + GOAL_DONE) < DONE_FULL)
 			continue;
 		EF_U8(goal + GOAL_DONE) = DONE_FULL;
@@ -308,7 +308,7 @@ void record_area_result(int16_t outcome, int16_t damage)
 		    shooter != 0u)
 			score_team_hit(shooter, x, z);
 		player = lookup_filtered_indexed_object(g_watched_unit);
-		if (player != 0u && hit_in_zone(player, x, z) && g_current_mission != 0u)
+		if (player != 0u && hit_in_zone(player, x, z) && g_mission_goals != 0u)
 			credit_target_goals(outcome, damage);
 	}
 
@@ -328,8 +328,8 @@ static void credit_node_goals(ef_addr32 node)
 	int16_t slot;
 	int32_t share;
 
-	for (i = 0; i < EF_S16(g_current_mission + MISSION_COUNT); i++) {
-		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+	for (i = 0; i < EF_S16(g_mission_goals + MISSION_COUNT); i++) {
+		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if (EF_U8(goal + GOAL_KIND) != KIND_KILL_FLIGHT)
 			continue;
 		slot = EF_S16(goal + GOAL_SLOT);
@@ -343,7 +343,7 @@ static void credit_node_goals(ef_addr32 node)
 		share = 100 / (int32_t)EF_S16(group + GROUP_SIZE) + 1;
 		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + share);
 		next_result()->on_goal = 1;
-		goal = EF_U32(g_current_mission + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
+		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
 		if ((int32_t)EF_U8(goal + GOAL_DONE) > (int32_t)DONE_FULL)
 			EF_U8(goal + GOAL_DONE) = DONE_FULL;
 	}
@@ -375,7 +375,7 @@ void record_ground_unit_result(int16_t node_index, int16_t outcome, int16_t dama
 	result = next_result();
 	result->outcome = outcome;
 	result->damage = damage;
-	if (command_code_is_group_1b(EF_U8(node + NODE_COMMAND)) != 0u)
+	if (site_is_ship(EF_U8(node + NODE_COMMAND)) != 0u)
 		result->target_kind = EF_RESULT_SHIP;
 	else
 		result->target_kind = EF_RESULT_GROUND;
@@ -401,7 +401,7 @@ void record_ground_unit_result(int16_t node_index, int16_t outcome, int16_t dama
 			SCORE(EF_S16(shooter + OBJECT_SIDE)) = (uint16_t)(SCORE(EF_S16(shooter + OBJECT_SIDE)) - NODE_PENALTY);
 		}
 	}
-	if (outcome == EF_STATUS_DEAD && g_current_mission != 0u)
+	if (outcome == EF_STATUS_DEAD && g_mission_goals != 0u)
 		credit_node_goals(node);
 
 	if (shooter != 0u) {

@@ -62,7 +62,7 @@ void count_lost_plane(ef_addr32 result, uint32_t type)
     else if ((uint16_t)guest_fn_cc628_w(type) != 0)
         g_lost_transport_planes[side]++;
     else if ((uint16_t)guest_fn_cc654_w(type) != 0)
-        g_lost_other_planes[side]++;
+        g_lost_helicopters[side]++;
     else if ((uint16_t)guest_fn_cc67c_w(type) != 0)
         g_lost_tankers[side]++;
     else if ((uint16_t)guest_fn_cc694_w(type) != 0 || (uint16_t)guest_fn_cc6ac_w(type) != 0)

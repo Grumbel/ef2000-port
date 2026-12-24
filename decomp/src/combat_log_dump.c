@@ -33,7 +33,7 @@ void clear_loss_statistics(void)
 	CLEAR_LOSSES(g_lost_fighters);
 	CLEAR_LOSSES(g_lost_bombers);
 	CLEAR_LOSSES(g_lost_transport_planes);
-	CLEAR_LOSSES(g_lost_other_planes);
+	CLEAR_LOSSES(g_lost_helicopters);
 	CLEAR_LOSSES(g_lost_tankers);
 	CLEAR_LOSSES(g_lost_awacs);
 	CLEAR_LOSSES(g_lost_air_defences);

@@ -80,14 +80,14 @@ static int16_t group_event_sprite(ef_addr32 group)
     int side = classify_event_side(EF_MISSION(group)->side, 0);
     uint8_t kind = side == SIDE_POSITIVE ? first_unit : EF_MISSION(group)->type;
 
-    if (code_in_set_cc584(kind) || code_is_10_to_15(kind) ||
-        code_is_18_to_1b_1d_1e(kind) || code_is_18_or_1c_to_1f(kind))
+    if (plane_is_fighter(kind) || plane_is_bomber(kind) ||
+        plane_is_transport(kind) || plane_is_helicopter(kind))
         return 0x2e - (side == SIDE_NEGATIVE) + (side == SIDE_NEUTRAL);
-    if (code_is_20_or_21(kind))
+    if (plane_is_tanker(kind))
         return 0x1c - (side == SIDE_NEGATIVE) + (side == SIDE_NEUTRAL);
-    if (code_is_23_or_24(kind))
+    if (plane_is_awacs(kind))
         return 0x2b - (side == SIDE_NEGATIVE) + (side == SIDE_NEUTRAL);
-    if (side != SIDE_NEGATIVE && code_is_22(kind))
+    if (side != SIDE_NEGATIVE && plane_is_jstars(kind))
         return 0x30 + (side == SIDE_NEUTRAL);
     return -1;
 }

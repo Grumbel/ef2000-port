@@ -245,7 +245,7 @@ extern ef_addr32 g_comms_status_message; /* 0x00135790 */
 extern ef_addr32 g_device_event_ids; /* 0x00136b84 */
 extern ef_addr32 g_device_event_count_pointer; /* 0x00136b88 */
 extern ef_addr32 g_combat_results; /* 0x001379bc */
-extern ef_addr32 g_current_mission; /* 0x001379c4 */
+extern ef_addr32 g_mission_goals; /* 0x001379c4 */
 extern ef_addr32 g_texture_shade_page; /* 0x00159084 */
 extern ef_addr32 g_clock_callback; /* 0x0015b620 */
 extern ef_addr32 g_video_present_callback; /* 0x0015b74c */
@@ -834,7 +834,7 @@ extern ef_addr32 g_comms_status_message; /* 0x00135790 */
 extern ef_addr32 g_device_event_ids; /* 0x00136b84 */
 extern ef_addr32 g_device_event_count_pointer; /* 0x00136b88 */
 extern ef_addr32 g_combat_results; /* 0x001379bc */
-extern ef_addr32 g_current_mission; /* 0x001379c4 */
+extern ef_addr32 g_mission_goals; /* 0x001379c4 */
 extern ef_addr32 g_texture_shade_page; /* 0x00159084 */
 extern ef_addr32 g_clock_callback; /* 0x0015b620 */
 extern ef_addr32 g_video_present_callback; /* 0x0015b74c */
@@ -2313,7 +2313,7 @@ extern uint16_t g_lost_battleships[]; /* 0x0040cfae */
 extern uint16_t g_lost_fighters[]; /* 0x0040cfb4 */
 extern uint16_t g_lost_bombers[]; /* 0x0040cfba */
 extern uint16_t g_lost_transport_planes[]; /* 0x0040cfc0 */
-extern uint16_t g_lost_other_planes[]; /* 0x0040cfc6 */
+extern uint16_t g_lost_helicopters[]; /* 0x0040cfc6 */
 extern uint16_t g_lost_tankers[]; /* 0x0040cfcc */
 extern uint16_t g_lost_awacs[]; /* 0x0040cfd2 */
 extern int16_t g_ground_history_count; /* 0x0040d026 */
@@ -2536,7 +2536,7 @@ extern uint16_t g_overview_flight_role; /* 0x00121e90 */
 extern uint8_t g_briefing_target_window_open; /* 0x00121e97 */
 extern uint8_t g_mission_clock_restart; /* 0x00121ec1 */
 extern uint8_t g_mission_quota_reported; /* 0x00121ec2 */
-extern uint8_t g_mission_landing_allowed; /* 0x00121ec3 */
+extern uint8_t g_mission_refuelling; /* 0x00121ec3 */
 extern uint8_t g_mission_target_reported; /* 0x00121ec4 */
 extern uint8_t g_cursor_press_state; /* 0x00122883 */
 extern uint16_t g_cursor_display; /* 0x0012288e */

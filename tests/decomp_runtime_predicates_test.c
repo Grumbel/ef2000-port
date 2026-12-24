@@ -52,7 +52,7 @@ static void test_tactical_reset(void)
 {
     unsigned i;
     for (i = 0; i < 256; ++i) {
-        assert(command_code_is_group_1b((uint8_t)i) ==
+        assert(site_is_ship((uint8_t)i) ==
                (i >= 0x1b && i <= 0x27));
     }
     for (i = 0; i < 3; ++i) { g_tactical_accumulators[i] = 0xffffffffu; }
