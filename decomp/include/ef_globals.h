@@ -1018,6 +1018,8 @@ extern uint8_t g_map_markers_changed; /* 0x12654c */
 #include "ef_structs/campaign_nodes.h"
 #include "ef_structs/campaign_targets.h"
 #include "ef_structs/combat_results.h"
+#include "ef_structs/mission_goals.h"
+#include "ef_structs/unit_names.h"
 extern ef_campaign_target_choice g_campaign_target_choices[]; /* 0x197370 */
 extern ef_saved_marker_position g_saved_marker_positions[]; /* 0x197500 */
 extern int16_t g_selected_flight; /* 0x126574 */

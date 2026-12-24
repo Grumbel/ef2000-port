@@ -12,7 +12,7 @@
 #define ROW_X        0x07   /* int32, 1/2048 map pixels */
 #define ROW_Y        0x0f   /* int32, 1/2048 map pixels, north up */
 #define ROW_HEADING  0x14   /* int16 */
-#define ROW_COMMAND  0x1c   /* uint8 command code */
+#define ROW_TYPE     0x1c   /* uint8, vehicle or ship */
 #define ROW_SIDE     0x1d   /* int16 */
 
 #define MAP_SIZE     400
@@ -52,8 +52,8 @@ void draw_map_site(int16_t row)
 	(void)truncate_9d72c(((double)EF_S16(rec + ROW_HEADING) * HEADING_SCALE + 1.0)
 		* HEADING_MUL_A * HEADING_MUL_B);
 
-	if (site_is_ship(EF_U8(rec + ROW_COMMAND)) != 0u) {
-		color = site_is_supply_ship(EF_U8(rec + ROW_COMMAND)) == 0u
+	if (site_is_ship(EF_U8(rec + ROW_TYPE)) != 0u) {
+		color = site_is_supply_ship(EF_U8(rec + ROW_TYPE)) == 0u
 			? COLOR_COMMAND_OTHER : COLOR_COMMAND;
 		flags = 0;
 	} else {
@@ -75,11 +75,11 @@ void draw_map_site(int16_t row)
 	guest_fn_4110c(color, symbol, x, y, flags);
 }
 
-/* 0x41ec8, 54 bytes. Is the kind in 3..10? */
-uint32_t ship_is_warship(uint32_t kind)
+/* 0x41ec8, 54 bytes. A destroyer, frigate, cruiser or submarine. */
+uint32_t ship_is_warship(uint32_t type)
 {
-    kind &= 0xffu;
-    return kind >= 3 && kind <= 10;
+    type &= 0xffu;
+    return type >= EF_SHIP_TYPE_42 && type <= EF_SHIP_VANGUARD;
 }
 
 /* 0x41f24, 63 bytes. Clear the 20 seven-byte slots and rebuild the screen buffer. */
@@ -99,49 +99,67 @@ void clear_slots_41f24(void)
     guest_fn_413b0();
 }
 
-/* 0x41df4, 24 bytes. AL is 0x0b or 0x0c. */
-uint32_t ship_is_supply_ship(uint8_t code)
+/* 0x41df4, 24 bytes. An oil tanker or supply ship. */
+uint32_t ship_is_supply_ship(uint8_t type)
 {
-    return code == 0x0b || code == 0x0c;
+    return type == EF_SHIP_OIL_TANKER || type == EF_SHIP_SUPPLY_SHIP;
 }
 
-/* 0x41e0c, 24 bytes. AL is 0x26 or 0x27. */
-uint32_t site_is_supply_ship(uint8_t code)
+/* 0x41e0c, 24 bytes. ship_is_supply_ship for the type of a site. */
+uint32_t site_is_supply_ship(uint8_t type)
 {
-    return code == 0x26 || code == 0x27;
+    return type == EF_SITE_SHIPS + EF_SHIP_OIL_TANKER || type == EF_SITE_SHIPS + EF_SHIP_SUPPLY_SHIP;
 }
 
-/* 0x41e84, 28 bytes. AL is 0, 0x16 or 2. */
-uint32_t ship_is_carrier(uint8_t code)
+/* 0x41e84, 28 bytes. A carrier. ORIGINAL: asks for 0x16, which is
+ * no ship, where the Nimitz (1) belongs. */
+uint32_t ship_is_carrier(uint8_t type)
 {
-    return code == 0 || code == 0x16 || code == 2;
+    return type == EF_SHIP_INVINCIBLE || type == 0x16 || type == EF_SHIP_KUZNETSOV;
 }
 
-/* 0x41ea0, 38 bytes. AL is 0, 1, 5, 6 or 7. */
-uint32_t vehicle_is_truck(uint8_t code)
+/* 0x41ea0, 38 bytes. A truck or transporter. */
+uint32_t vehicle_is_truck(uint8_t type)
 {
-    return code == 0 || code == 1 || code == 5 || code == 6 || code == 7;
+    return type == EF_VEHICLE_BEDFORD_1 || type == EF_VEHICLE_BEDFORD_2
+        || type == EF_VEHICLE_JUG_1 || type == EF_VEHICLE_JUG_2 || type == EF_VEHICLE_JUG_3;
 }
 
-/* 0x41f00, 34 bytes. AL is 2, 3, 0x18 or 0x19. */
-uint32_t vehicle_is_armour(uint8_t code)
+/* 0x41f00, 34 bytes. A tank or an armoured carrier. */
+uint32_t vehicle_is_armour(uint8_t type)
 {
-    return code == 3 || code == 0x18 || code == 2 || code == 0x19;
+    return type == EF_VEHICLE_CHALLENGER || type == EF_VEHICLE_T80 || type == EF_VEHICLE_BMP_1
+        || type == EF_VEHICLE_WARRIOR;
 }
 
-/* 0x41da4, 0x4f bytes. Thirteen consecutive command codes, full EAX result. */
-uint32_t site_is_ship(uint8_t code)
+/* 0x41da4, 0x4f bytes. Whether the type of a site is a ship. */
+uint32_t site_is_ship(uint8_t type)
 {
-    return code >= 0x1bu && code <= 0x27u ? 1u : 0u;
+    return type >= EF_SITE_SHIPS + EF_SHIP_INVINCIBLE && type <= EF_SITE_SHIPS + EF_SHIP_SUPPLY_SHIP;
 }
 
-/* 0x41e24, 93 bytes. */
-uint32_t vehicle_is_air_defence(uint32_t code)
+/* 0x41e24, 93 bytes. A gun, a rocket launcher, an air defence system or a
+ * radar. */
+uint32_t vehicle_is_air_defence(uint32_t type)
 {
-    code &= 0xffu;
-    if (code == 8 || code == 9 || code == 10 || code == 12 || code == 13 || code == 14 || code == 15)
+    switch (type & 0xffu) {
+    case EF_VEHICLE_VULCAN:
+    case EF_VEHICLE_M198:
+    case EF_VEHICLE_MLRS:
+    case EF_VEHICLE_M110:
+    case EF_VEHICLE_M1973:
+    case EF_VEHICLE_PATRIOT_1:
+    case EF_VEHICLE_PATRIOT_2:
+    case EF_VEHICLE_RAPIER:
+    case EF_VEHICLE_RM70:
+    case EF_VEHICLE_ROLAND:
+    case EF_VEHICLE_MARCONI_S373:
+    case EF_VEHICLE_MARCONI_S723:
+    case EF_VEHICLE_SA_6:
+    case EF_VEHICLE_SA_11:
+    case EF_VEHICLE_SHILKA:
         return 1;
-    if (code >= 0x11 && code <= 0x17)
-        return 1;
-    return code == 0x1a;
+    default:
+        return 0;
+    }
 }

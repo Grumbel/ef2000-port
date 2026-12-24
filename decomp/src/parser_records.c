@@ -12,8 +12,7 @@ enum {
     parser_error_context = 0x00121eac,
     parser_input = 0x001976b0,
     parser_token = 0x00197abe,
-    parser_enum_table = 0x00132f5c,
-    parser_active_buffer = 0x001379c4
+    parser_enum_table = 0x00132f5c
 };
 
 static uint8_t read8(ef_addr32 address)
@@ -48,16 +47,16 @@ static void write32(ef_addr32 address, ef_addr32 value)
     write16(address + 2u, (uint16_t)(value >> 16));
 }
 
-/* 0xe710: release an optional +0x0a child, then the root; re-read the
- * root after the first callback because the original does so. */
+/* 0xe710, 51 bytes. Free the goals of the last mission. The original reads
+ * g_mission_goals again after the first call. */
 void free_mission_goals(void)
 {
-    ef_addr32 root = read32(parser_active_buffer);
-    if (root == 0) { return; }
-    ef_addr32 child = read32(root + 0x0au);
-    if (child != 0) { guest_release_parser_buffer(child); }
-    guest_release_parser_buffer(read32(parser_active_buffer));
-    write32(parser_active_buffer, 0);
+    if (g_mission_goals == 0)
+        return;
+    if (EF_MISSION_GOALS->goals != 0)
+        guest_release_parser_buffer(EF_MISSION_GOALS->goals);
+    guest_release_parser_buffer(g_mission_goals);
+    g_mission_goals = 0;
 }
 
 /* 0xe7dc: copies the initializer byte (not necessarily a NUL) into
@@ -243,35 +242,27 @@ uint32_t read_group_list_f08c(ef_addr32 list)
     return 1;
 }
 
-/* 0xf198, 199 bytes. Read a 14-byte header and its list of 44-byte records. */
+/* 0xf198, 199 bytes. Read the goals of a mission (COMPLETION) into a new
+ * record at g_mission_goals. */
 uint32_t read_mission_goals(void)
 {
-    ef_addr32 header;
-    int16_t i = 0;
+    int16_t i;
 
     read_parser_line();
     read_parser_token();
-    header = guest_allocate_parser_text(0xe, 0);
-    g_mission_goals = header;
-    EF_U16(g_mission_goals) = (uint16_t)read_parser_integer();
-    EF_U16(g_mission_goals + 2u) = (uint16_t)read_parser_integer();
-    EF_U16(g_mission_goals + 4u) = (uint16_t)read_parser_integer();
-    EF_U16(g_mission_goals + 6u) = (uint16_t)read_parser_integer();
-    header = g_mission_goals;
-    EF_U16(header + 8u) = (uint16_t)read_parser_integer();
-    if ((int16_t)EF_U16(header + 4u) > 0) {
-        int32_t count = (int32_t)EF_U32(header + 2u) >> 16;
-
-        EF_U32(g_mission_goals + 0xau) = guest_allocate_parser_text((uint32_t)(count * 44), 0);
-    } else {
-        EF_U32(header + 0xau) = 0;
-    }
-    while (i < (int16_t)EF_U16(g_mission_goals + 4u)) {
-        ef_addr32 entry = EF_U32(g_mission_goals + 0xau) + (uint32_t)((int32_t)i * 0x2c);
-
-        i++;
-        read_mission_goal(entry);
-    }
+    g_mission_goals = guest_allocate_parser_text(sizeof(ef_mission_goals), 0);
+    EF_MISSION_GOALS->minutes = (int16_t)read_parser_integer();
+    EF_MISSION_GOALS->seconds = (int16_t)read_parser_integer();
+    EF_MISSION_GOALS->count = (int16_t)read_parser_integer();
+    EF_MISSION_GOALS->ends_mission = (uint16_t)read_parser_integer();
+    EF_MISSION_GOALS->percent = (int16_t)read_parser_integer();
+    if (EF_MISSION_GOALS->count > 0)
+        EF_MISSION_GOALS->goals = guest_allocate_parser_text(
+            (uint32_t)(EF_MISSION_GOALS->count * (int32_t)sizeof(ef_mission_goal)), 0);
+    else
+        EF_MISSION_GOALS->goals = 0;
+    for (i = 0; i < EF_MISSION_GOALS->count; i++)
+        read_mission_goal(ef_guest_address(EF_MISSION_GOAL(i)));
     return 1;
 }
 
@@ -380,20 +371,24 @@ uint32_t read_record_efe8(ef_addr32 record)
     return 1;
 }
 
-/* 0xf13c, 91 bytes. */
-void read_mission_goal(ef_addr32 record)
+/* 0xf13c, 91 bytes. Read one goal (CONDITION): the stores of NO_AMMO, or the
+ * mission, the flight and the percentage. */
+void read_mission_goal(ef_addr32 address)
 {
+    ef_mission_goal *goal = (ef_mission_goal *)ef_guest_memory_ptr(address);
+
     guest_fn_e810();
     guest_fn_e89c();
-    EF_U8(record) = (uint8_t)read_goal_kind();
-    if (EF_U8(record) == 4) {
+    goal->kind = (uint8_t)read_goal_kind();
+    if (goal->kind == EF_GOAL_NO_AMMO) {
         int16_t i;
-        for (i = 0; i < 0x15; ++i)
-            EF_U16(record + (uint32_t)(int32_t)i * 2u + 1u) = (uint16_t)read_parser_integer();
+
+        for (i = 0; i < 21; ++i)
+            goal->of.stores[i] = (int16_t)read_parser_integer();
     } else {
-        EF_U16(record + 1u) = (uint16_t)read_parser_integer();
-        EF_U16(record + 3u) = (uint16_t)read_parser_integer();
-        EF_U16(record + 5u) = (uint16_t)read_parser_integer();
+        goal->of.killed.mission = (int16_t)read_parser_integer();
+        goal->of.killed.flight = (int16_t)read_parser_integer();
+        goal->of.killed.percent = (int16_t)read_parser_integer();
     }
-    EF_U8(record + 0x2bu) = 0;
+    goal->done = 0;
 }

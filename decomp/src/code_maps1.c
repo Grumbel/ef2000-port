@@ -341,46 +341,48 @@ uint8_t code_if_one_to_four(uint8_t code)
     return code;
 }
 
-/* 0xcc584, 119 bytes. */
-uint32_t plane_is_fighter(uint8_t code)
+/* 0xcc584, 119 bytes. A fighter or ground attack aircraft. */
+uint32_t plane_is_fighter(uint8_t type)
 {
-    return code <= 0x0f || code == 0x16 || code == 0x17;
+    return type <= EF_PLANE_MIG31 || type == EF_PLANE_A10 || type == EF_PLANE_SU25;
 }
 
-/* 0xcc5fc, 44 bytes. AL is 0x10..0x15. */
-uint32_t plane_is_bomber(uint8_t code)
+/* 0xcc5fc, 44 bytes. A bomber. */
+uint32_t plane_is_bomber(uint8_t type)
 {
-    return code >= 0x10 && code <= 0x15;
+    return type >= EF_PLANE_F117 && type <= EF_PLANE_SU34;
 }
 
-/* 0xcc628, 44 bytes. AL is 0x18, 0x19, 0x1a, 0x1b, 0x1d or 0x1e. */
-uint32_t plane_is_transport(uint8_t code)
+/* 0xcc628, 44 bytes. A transport aircraft or helicopter. */
+uint32_t plane_is_transport(uint8_t type)
 {
-    return code == 0x18 || code == 0x19 || code == 0x1a || code == 0x1b || code == 0x1e || code == 0x1d;
+    return type == EF_PLANE_C130 || type == EF_PLANE_C17 || type == EF_PLANE_AN225
+        || type == EF_PLANE_IL76 || type == EF_PLANE_MI26 || type == EF_PLANE_CH47;
 }
 
-/* 0xcc654, 39 bytes. AL is 0x18 or 0x1c..0x1f. */
-uint32_t plane_is_helicopter(uint8_t code)
+/* 0xcc654, 39 bytes. A helicopter, or the C130. */
+uint32_t plane_is_helicopter(uint8_t type)
 {
-    return code == 0x18 || code == 0x1c || code == 0x1d || code == 0x1e || code == 0x1f;
+    return type == EF_PLANE_C130 || type == EF_PLANE_AH1 || type == EF_PLANE_CH47
+        || type == EF_PLANE_MI26 || type == EF_PLANE_MI24;
 }
 
-/* 0xcc67c, 24 bytes. AL is 0x20 or 0x21. */
-uint32_t plane_is_tanker(uint8_t code)
+/* 0xcc67c, 24 bytes. A tanker. */
+uint32_t plane_is_tanker(uint8_t type)
 {
-    return code == 0x20 || code == 0x21;
+    return type == EF_PLANE_R767 || type == EF_PLANE_IL78M;
 }
 
-/* 0xcc694, 24 bytes. AL is 0x23 or 0x24. */
-uint32_t plane_is_awacs(uint8_t code)
+/* 0xcc694, 24 bytes. An AWACS. */
+uint32_t plane_is_awacs(uint8_t type)
 {
-    return code == 0x23 || code == 0x24;
+    return type == EF_PLANE_E767 || type == EF_PLANE_A50;
 }
 
-/* 0xcc6ac, 17 bytes. AL is 0x22. */
-uint32_t plane_is_jstars(uint8_t code)
+/* 0xcc6ac, 17 bytes. A JSTARS. */
+uint32_t plane_is_jstars(uint8_t type)
 {
-    return code == 0x22;
+    return type == EF_PLANE_J767;
 }
 
 /* 0xcc7e8, 52 bytes. DL in {0x16, 0x17, 0x0e, 0x11, 0x13} and AL is 2. */

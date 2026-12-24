@@ -55,17 +55,17 @@ void count_lost_plane(ef_addr32 result, uint32_t type)
     if (type == 0xff)
         return;
     side = g_loss_side;
-    if ((uint16_t)guest_fn_cc584_w(type) != 0)
+    if (plane_is_fighter((uint8_t)type))
         g_lost_fighters[side]++;
-    else if ((uint16_t)guest_fn_cc5fc_w(type) != 0)
+    else if (plane_is_bomber((uint8_t)type))
         g_lost_bombers[side]++;
-    else if ((uint16_t)guest_fn_cc628_w(type) != 0)
+    else if (plane_is_transport((uint8_t)type))
         g_lost_transport_planes[side]++;
-    else if ((uint16_t)guest_fn_cc654_w(type) != 0)
+    else if (plane_is_helicopter((uint8_t)type))
         g_lost_helicopters[side]++;
-    else if ((uint16_t)guest_fn_cc67c_w(type) != 0)
+    else if (plane_is_tanker((uint8_t)type))
         g_lost_tankers[side]++;
-    else if ((uint16_t)guest_fn_cc694_w(type) != 0 || (uint16_t)guest_fn_cc6ac_w(type) != 0)
+    else if (plane_is_awacs((uint8_t)type) || plane_is_jstars((uint8_t)type))
         g_lost_awacs[side]++;
 }
 
@@ -78,18 +78,18 @@ void count_lost_surface_unit(ef_addr32 result)
     int16_t side = g_loss_side;
 
     if (EF_RESULT_AT(result, 0)->target_kind == EF_RESULT_GROUND) {
-        if (guest_fn_41e24_w(type) != 0)
+        if (vehicle_is_air_defence(type))
             g_lost_air_defences[side]++;
-        else if (guest_fn_41f00_w(type) != 0)
+        else if (vehicle_is_armour((uint8_t)type))
             g_lost_tanks[side]++;
-        else if (guest_fn_41ea0_w(type) != 0)
+        else if (vehicle_is_truck((uint8_t)type))
             g_lost_transporters[side]++;
     } else {
-        if (guest_fn_41df4_w(type) != 0)
+        if (ship_is_supply_ship((uint8_t)type))
             g_lost_supply_ships[side]++;
-        else if (guest_fn_41ec8_w(type) != 0)
+        else if (ship_is_warship(type))
             g_lost_battleships[side]++;
-        else if (guest_fn_41e84_w(type) != 0)
+        else if (ship_is_carrier((uint8_t)type))
             g_lost_carriers[side]++;
     }
 }

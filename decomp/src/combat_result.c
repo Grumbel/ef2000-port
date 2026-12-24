@@ -51,23 +51,9 @@
 
 /* Flight records of 0xca bytes. */
 
-/* Mission objectives: CURRENT_MISSION +4 count, +0xa pointer to 0x2c-byte
- * objectives (byte kind, word mission, word slot, byte +0x2b percent done). */
-#define CURRENT_MISSION EF_U32(0x001379c4u)
-#define MISSION_COUNT   0x04u
-#define MISSION_GOALS   0x0au
-#define GOAL_SIZE       0x2c
-#define GOAL_KIND       0x00u
-#define GOAL_MISSION    0x01u
-#define GOAL_SLOT       0x03u
-#define GOAL_DONE       0x2bu
-#define KIND_KILL_FLIGHT 2u
-#define KIND_DESTROY_TARGET 3u
 #define ADJUST_TARGET   3u
 #define DONE_NEARLY     0x5f
 #define DONE_FULL       100u
-
-#define ROUTE_SIZE      0x11
 
 /* The record that is filled in next. */
 static ef_combat_result *next_result(void)
@@ -75,34 +61,39 @@ static ef_combat_result *next_result(void)
 	return EF_COMBAT_RESULT((int32_t)g_combat_result_count);
 }
 
+/* Flight FLIGHT of mission MISSION. */
+static int16_t mission_flight(int16_t mission, int16_t flight)
+{
+	return ((ef_mission_group *)ef_guest_memory_ptr(g_mission_groups) + mission)->flights[flight];
+}
+
 /* Credit the objectives of the current mission that ask for the target's
  * flight: each aircraft of the flight adds its share of 100 percent. */
 static void credit_goals(ef_addr32 target)
 {
 	int16_t i;
-	ef_addr32 goal;
+	ef_mission_goal *goal;
 	ef_flight_group *flight;
 	uint16_t mission;
 	int16_t slot;
 	int32_t share;
 
-	for (i = 0; i < EF_S16(g_mission_goals + MISSION_COUNT); i++) {
-		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
-		if (EF_U8(goal + GOAL_KIND) != KIND_KILL_FLIGHT)
+	for (i = 0; i < EF_MISSION_GOALS->count; i++) {
+		goal = EF_MISSION_GOAL(i);
+		if (goal->kind != EF_GOAL_KILLED)
 			continue;
-		mission = EF_U16(goal + GOAL_MISSION);
-		slot = EF_S16(goal + GOAL_SLOT);
+		mission = (uint16_t)goal->of.killed.mission;
+		slot = goal->of.killed.flight;
 		flight = EF_FLIGHT_GROUP(EF_S16(target + OBJECT_FLIGHT));
 		if (mission != (uint16_t)flight->mission_group)
 			continue;
-		if (EF_U16(g_mission_groups + (uint32_t)((int16_t)mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
+		if ((uint16_t)mission_flight(mission, slot) !=
 		    EF_U16(target + OBJECT_FLIGHT))
 			continue;
 		share = 100 / (int32_t)flight->start_count;
-		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + share);
-		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
-		if ((int32_t)EF_U8(goal + GOAL_DONE) > DONE_NEARLY)
-			EF_U8(goal + GOAL_DONE) = DONE_FULL;
+		goal->done = (uint8_t)(goal->done + share);
+		if ((int32_t)goal->done > DONE_NEARLY)
+			goal->done = DONE_FULL;
 	}
 }
 
@@ -215,17 +206,16 @@ static void score_team_hit(ef_addr32 shooter, int32_t x, int32_t z)
 static void credit_target_goals(int16_t outcome, int16_t damage)
 {
 	int16_t i;
-	ef_addr32 goal;
+	ef_mission_goal *goal;
 
-	for (i = 0; i < EF_S16(g_mission_goals + MISSION_COUNT); i++) {
-		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
-		if (EF_U8(goal + GOAL_KIND) != KIND_DESTROY_TARGET)
+	for (i = 0; i < EF_MISSION_GOALS->count; i++) {
+		goal = EF_MISSION_GOAL(i);
+		if (goal->kind != EF_GOAL_TARGET)
 			continue;
-		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + (uint8_t)damage);
-		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
-		if (EF_U8(goal + GOAL_DONE) < DONE_FULL)
+		goal->done = (uint8_t)(goal->done + (uint8_t)damage);
+		if (goal->done < DONE_FULL)
 			continue;
-		EF_U8(goal + GOAL_DONE) = DONE_FULL;
+		goal->done = DONE_FULL;
 		if (g_frontend_connection_mode == MODE_SINGLE && outcome == EF_STATUS_DEAD && g_linked_session == 0u)
 			apply_total_adjustment_4430(ADJUST_TARGET, 0u, g_hit_was_unguided, 0u);
 	}
@@ -322,30 +312,29 @@ void record_area_result(int16_t outcome, int16_t damage)
 static void credit_node_goals(ef_addr32 node)
 {
 	int16_t i;
-	ef_addr32 goal;
+	ef_mission_goal *goal;
 	ef_addr32 group;
 	int16_t mission;
 	int16_t slot;
 	int32_t share;
 
-	for (i = 0; i < EF_S16(g_mission_goals + MISSION_COUNT); i++) {
-		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
-		if (EF_U8(goal + GOAL_KIND) != KIND_KILL_FLIGHT)
+	for (i = 0; i < EF_MISSION_GOALS->count; i++) {
+		goal = EF_MISSION_GOAL(i);
+		if (goal->kind != EF_GOAL_KILLED)
 			continue;
-		slot = EF_S16(goal + GOAL_SLOT);
+		slot = goal->of.killed.flight;
 		group = GROUP(EF_S16(node + NODE_GROUP));
-		mission = EF_S16(goal + GOAL_MISSION);
+		mission = goal->of.killed.mission;
 		if ((uint16_t)mission != EF_U16(group + GROUP_MISSION))
 			continue;
-		if (EF_U16(g_mission_groups + (uint32_t)(mission * ROUTE_SIZE) + (uint32_t)(slot * 2) + 1u) !=
+		if ((uint16_t)mission_flight(mission, slot) !=
 		    EF_U16(node + NODE_GROUP))
 			continue;
 		share = 100 / (int32_t)EF_S16(group + GROUP_SIZE) + 1;
-		EF_U8(goal + GOAL_DONE) = (uint8_t)(EF_U8(goal + GOAL_DONE) + share);
+		goal->done = (uint8_t)(goal->done + share);
 		next_result()->on_goal = 1;
-		goal = EF_U32(g_mission_goals + MISSION_GOALS) + (uint32_t)(i * GOAL_SIZE);
-		if ((int32_t)EF_U8(goal + GOAL_DONE) > (int32_t)DONE_FULL)
-			EF_U8(goal + GOAL_DONE) = DONE_FULL;
+		if ((int32_t)goal->done > (int32_t)DONE_FULL)
+			goal->done = DONE_FULL;
 	}
 }
 

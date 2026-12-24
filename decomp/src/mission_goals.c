@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* The goals of a quick-combat mission and the end of the mission once they
+/* The goals of an arcade or quick-combat mission and the end of the mission once they
  * are met (or can no longer be met). */
 
 #include "ef_abi.h"
@@ -11,36 +11,13 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define PLAYER_SELECTOR EF_S32(0x001f71c8u) /* unit index in the high word */
-#define GAME_MODE_CAMPAIGN 1u
+#define GAME_MODE_ARCADE 1u
 
 /* The mission clock (hours, minutes, seconds) and its value when the
  * time limit started. */
 #define DAY_SECONDS 86400
 #define END_DELAY 10
 
-/* Progress of the current mission. */
-
-/* The goal block of the mission. */
-#define GOAL_MINUTES 0x00u /* s16, time to survive */
-#define GOAL_SECONDS 0x02u /* s16 */
-#define GOAL_COUNT 0x04u   /* s16 */
-#define GOAL_END 0x06u     /* u16, end the mission once decided */
-#define GOAL_PERCENT 0x08u /* s16, required share of destroyed targets */
-#define GOAL_LIST 0x0au    /* 0x2c-byte goal records */
-#define GOAL_SIZE 0x2cu
-
-/* Goal record fields. */
-#define GOAL_KIND 0x00u     /* byte */
-#define GOAL_STATIONS 0x01u /* s16 count, then up to 20 s16 station numbers */
-#define GOAL_REQUIRED 0x05u /* s16, required percent of a target group */
-#define GOAL_DONE 0x2bu     /* byte, percent done */
-
-#define KIND_LAND 0u        /* stop on the ground */
-#define KIND_LOW 1u         /* stay airborne below 40 units */
-#define KIND_GROUP 2u       /* destroy part of a group */
-#define KIND_TARGET 3u      /* destroy a target */
-#define KIND_UNARMED 4u     /* fail once the listed stores are spent */
-#define KIND_TOUCHDOWN 5u   /* land after the order */
 #define DONE 100u
 #define MAX_STATIONS 20
 
@@ -48,12 +25,12 @@
 #define OBJECT_SPEED 0x12u    /* int32 */
 #define OBJECT_FLAGS 0x24u    /* byte */
 #define OBJECT_ALTITUDE 0x59u /* double, negative up */
-#define OBJECT_WHEELS 0x18au  /* byte */
+#define OBJECT_ON_TANKER 0x18au /* byte */
 #define OBJECT_GROUNDED 0x18du /* byte */
 #define OBJECT_ROUNDS(station) (0x19cu + (uint32_t)((int32_t)(station) * 3))
 #define FLAG_DYING 0x04u
 #define TAXI_SPEED 6
-#define LOW_ALTITUDE -40.0
+#define SAFE_ALTITUDE -40.0
 
 /* Rounds in flight, linked through +0x34 between the head and the
  * sentinel record. */
@@ -77,7 +54,7 @@ static int32_t clock_seconds(void)
 }
 
 /* Whether the time limit of the mission is still running. */
-static int time_left(ef_addr32 goals)
+static int time_left(void)
 {
 	if (g_mission_clock_restart != 0u) {
 		g_goal_start_hours = g_mission_hour;
@@ -85,36 +62,36 @@ static int time_left(ef_addr32 goals)
 		g_mission_clock_restart = 0;
 		g_goal_start_seconds = g_mission_second;
 	}
-	if ((int16_t)g_mission_minute - g_goal_start_minutes < EF_S16(goals + GOAL_MINUTES))
+	if ((int16_t)g_mission_minute - g_goal_start_minutes < EF_MISSION_GOALS->minutes)
 		return 1;
 	if (g_mission_minute == (uint16_t)g_goal_start_minutes &&
-	    (int16_t)g_mission_second - g_goal_start_seconds < EF_S16(goals + GOAL_SECONDS))
+	    (int16_t)g_mission_second - g_goal_start_seconds < EF_MISSION_GOALS->seconds)
 		return 1;
-	if (g_frontend_connection_mode == GAME_MODE_CAMPAIGN)
+	if (g_frontend_connection_mode == GAME_MODE_ARCADE)
 		g_arcade_mission_won = 1;
 	return 0;
 }
 
-static void mark_done(ef_addr32 goal)
+static void mark_done(ef_mission_goal *goal)
 {
-	if (EF_U8(goal + GOAL_DONE) == 0u)
-		EF_U8(goal + GOAL_DONE) = DONE;
+	if (goal->done == 0u)
+		goal->done = DONE;
 }
 
 /* Whether none of the listed stations has rounds left (the gun counts
  * when it is the only one listed). */
-static int16_t stores_spent(ef_addr32 player, ef_addr32 goal)
+static int16_t stores_spent(ef_addr32 player, const ef_mission_goal *goal)
 {
 	int16_t spent = 1;
 	int16_t i;
 	int32_t station;
 
 	for (i = MAX_STATIONS; i >= 1; i--) {
-		station = EF_S16(goal + GOAL_STATIONS + (uint32_t)((int32_t)i * 2));
+		station = goal->of.stores[i];
 		if (station > -1 && EF_S16(player + OBJECT_ROUNDS(station)) > 0)
 			spent = 0;
 	}
-	if (EF_S16(goal + GOAL_STATIONS) == 1 && g_player_gun_rounds > 0)
+	if (goal->of.stores[0] == 1 && g_player_gun_rounds > 0)
 		spent = 0;
 	return spent;
 }
@@ -134,20 +111,20 @@ static int round_in_flight(void)
 	return found;
 }
 
-/* 0x11820, 1265 bytes. Check the goals of the current mission each frame.
- * Until the mission is decided, every goal must hold: the time limit has
- * run out, the player has stopped on the ground (kind 0), stays below
- * 40 units (1), has destroyed the required share of a group or of all
- * groups (2, GOAL_PERCENT), the target (3) or has touched down after the
- * order (5); goals reaching their mark get 100 percent, and the first
- * destroyed target and quota are announced. Kind 4 fails the mission when
- * the listed stores are spent and no round is in flight. Once decided, the
- * flight menu (or the network handshake 0x56bdc) follows ten seconds
- * later when GOAL_END is set. */
+/* 0x11820, 1265 bytes. Check the goals of the mission each frame. Until the
+ * mission is decided, every goal must hold: the time to survive is over, the
+ * player has landed and stopped, has taken off, has destroyed the required
+ * share of each flight or of all of them, has destroyed the target and has
+ * left the tanker after being on it. Goals that are reached get 100 percent;
+ * the first destroyed target and enough destroyed flights are announced. The
+ * mission fails when the stores of a NO_AMMO goal are spent and no round of
+ * the player is in flight. Once decided, the flight menu (or the network
+ * handshake 0x56bdc) follows ten seconds later when the goals end the
+ * mission. */
 void check_mission_goals(void)
 {
 	ef_addr32 player;
-	ef_addr32 goal;
+	ef_mission_goal *goal;
 	uint8_t complete = 1;
 	uint8_t groups_met = 1;
 	int16_t group_percent = 0;
@@ -161,46 +138,46 @@ void check_mission_goals(void)
 		return;
 
 	if (g_mission_decided == 0u) {
-		if (EF_S16(g_mission_goals + GOAL_MINUTES) > 0 || EF_S16(g_mission_goals + GOAL_SECONDS) > 0) {
-			if (time_left(g_mission_goals))
+		if (EF_MISSION_GOALS->minutes > 0 || EF_MISSION_GOALS->seconds > 0) {
+			if (time_left())
 				complete = 0;
 		}
-		for (i = 0; i < EF_S16(g_mission_goals + GOAL_COUNT); i++) {
-			goal = EF_U32(g_mission_goals + GOAL_LIST) + (uint32_t)((int32_t)i * GOAL_SIZE);
-			switch (EF_U8(goal + GOAL_KIND)) {
-			case KIND_LAND:
+		for (i = 0; i < EF_MISSION_GOALS->count; i++) {
+			goal = EF_MISSION_GOAL(i);
+			switch (goal->kind) {
+			case EF_GOAL_LANDED:
 				if (EF_U8(player + OBJECT_GROUNDED) == 0u || g_left_engine_running != 0u || g_right_engine_running != 0u ||
 				    EF_S32(player + OBJECT_SPEED) >= TAXI_SPEED || (EF_U8(player + OBJECT_FLAGS) & FLAG_DYING) != 0u)
 					complete = 0;
 				else
 					mark_done(goal);
 				break;
-			case KIND_LOW:
-				if (EF_U8(player + OBJECT_GROUNDED) == 1u || EF_F64(player + OBJECT_ALTITUDE) > LOW_ALTITUDE)
+			case EF_GOAL_TAKEN_OFF:
+				if (EF_U8(player + OBJECT_GROUNDED) == 1u || EF_F64(player + OBJECT_ALTITUDE) > SAFE_ALTITUDE)
 					complete = 0;
 				else
 					mark_done(goal);
 				break;
-			case KIND_GROUP:
-				if ((int16_t)EF_U8(goal + GOAL_DONE) < EF_S16(goal + GOAL_REQUIRED))
+			case EF_GOAL_KILLED:
+				if ((int16_t)goal->done < goal->of.killed.percent)
 					groups_met = 0;
 				groups++;
-				group_percent = (int16_t)(group_percent + EF_U8(goal + GOAL_DONE));
+				group_percent = (int16_t)(group_percent + goal->done);
 				break;
-			case KIND_TARGET:
-				if ((int16_t)EF_U8(goal + GOAL_DONE) < EF_S16(g_mission_goals + GOAL_PERCENT)) {
-					if (g_frontend_connection_mode != GAME_MODE_CAMPAIGN)
+			case EF_GOAL_TARGET:
+				if ((int16_t)goal->done < EF_MISSION_GOALS->percent) {
+					if (g_frontend_connection_mode != GAME_MODE_ARCADE)
 						complete = 0;
 				} else if (g_mission_target_reported == 0u) {
 					configure_navigation_record(TEXT_TARGET_DESTROYED);
 					g_mission_target_reported = 1;
 				}
 				break;
-			case KIND_UNARMED:
+			case EF_GOAL_NO_AMMO:
 				spent = stores_spent(player, goal);
 				break;
-			case KIND_TOUCHDOWN:
-				if (EF_U8(player + OBJECT_WHEELS) != 0u) {
+			case EF_GOAL_REFUEL:
+				if (EF_U8(player + OBJECT_ON_TANKER) != 0u) {
 					g_mission_refuelling = 1;
 					complete = 0;
 				} else if (g_mission_refuelling != 0u) {
@@ -213,8 +190,8 @@ void check_mission_goals(void)
 		}
 
 		if (groups > 0 && g_mission_quota_reported == 0u) {
-			if (groups_met != 0u || (EF_S16(g_mission_goals + GOAL_PERCENT) < 100 &&
-			                         group_percent / groups >= EF_S16(g_mission_goals + GOAL_PERCENT))) {
+			if (groups_met != 0u || (EF_MISSION_GOALS->percent < 100 &&
+			                         group_percent / groups >= EF_MISSION_GOALS->percent)) {
 				configure_navigation_record(TEXT_ENOUGH_KILLS);
 				g_mission_quota_reported = 1;
 			} else {
@@ -228,7 +205,7 @@ void check_mission_goals(void)
 	if (g_mission_decided == 0u) {
 		g_mission_decided_at = clock_seconds();
 		if (complete != 0u) {
-			if (g_frontend_connection_mode != GAME_MODE_CAMPAIGN)
+			if (g_frontend_connection_mode != GAME_MODE_ARCADE)
 				configure_navigation_record(TEXT_ORDER_DONE);
 			else if (g_campaign_ended == 0u)
 				configure_navigation_record(TEXT_LEVEL_COMPLETE);
@@ -241,7 +218,7 @@ void check_mission_goals(void)
 		}
 	}
 
-	if (EF_U16(g_mission_goals + GOAL_END) == 0u)
+	if (EF_MISSION_GOALS->ends_mission == 0u)
 		return;
 	now = clock_seconds();
 	if (now < g_mission_decided_at)
@@ -249,7 +226,7 @@ void check_mission_goals(void)
 	if (now - g_mission_decided_at > END_DELAY) {
 		if (g_network_game == 0u) {
 			run_flight_menu_19a80();
-			EF_U16(g_mission_goals + GOAL_END) = 0;
+			EF_MISSION_GOALS->ends_mission = 0;
 		} else {
 			announce_ready_56bdc();
 		}
@@ -274,24 +251,17 @@ uint32_t unit_was_destroyed(uint32_t mission, uint32_t flight, uint32_t unit)
     return 0;
 }
 
-/* 0x117d4, 75 bytes. Is there an entry (0x2c bytes each, count word +4, array dword +0xa) with byte 0 clear
- * and byte +0x2b not 100? */
+/* 0x117d4, 75 bytes. Whether the mission asks for a landing that has not been
+ * done. */
 uint8_t landing_goal_unmet(void)
 {
-    ef_addr32 table = g_mission_goals;
-    uint8_t result = 0;
-    if (table == 0)
+    int16_t i;
+
+    if (g_mission_goals == 0)
         return 0;
-    {
-        int16_t i;
-        for (i = 0; i < (int16_t)EF_U16(table + 4u); ++i) {
-            ef_addr32 entry = EF_U32(table + 0xau) + (uint32_t)(int32_t)i * 0x2cu;
-            if (EF_U8(entry) == 0 && EF_U8(entry + 0x2bu) != 100u) {
-                result = 1;
-                break;
-            }
-        }
+    for (i = 0; i < EF_MISSION_GOALS->count; ++i) {
+        if (EF_MISSION_GOAL(i)->kind == EF_GOAL_LANDED && EF_MISSION_GOAL(i)->done != DONE)
+            return 1;
     }
-    g_mission_goals = table;
-    return result;
+    return 0;
 }

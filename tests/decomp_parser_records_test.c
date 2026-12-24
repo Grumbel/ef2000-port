@@ -12,13 +12,13 @@ static uint8_t memory[0x230000];
 static unsigned release_count, token_converts, int_converts, allocations;
 static unsigned copies, enum_comparisons, enum_errors;
 static ef_addr32 released[3], allocated_source;
+ef_addr32 g_mission_goals;
 static uint32_t allocated_size;
 static int rewrite_root_on_child;
 
 enum {
     cursor_at = 0x121ea8,
     error_context_at = 0x121eac,
-    active_root_at = 0x1379c4,
     input_at = 0x1976b0,
     token_at = 0x197abe,
     enum_table_at = 0x132f5c
@@ -56,6 +56,7 @@ static void put32(ef_addr32 addr, ef_addr32 value)
 static void reset_test(void)
 {
     memset(memory, 0, sizeof(memory));
+    g_mission_goals = 0;
     memset(released, 0, sizeof(released));
     release_count = token_converts = int_converts = allocations = 0;
     copies = enum_comparisons = enum_errors = 0;
@@ -68,7 +69,7 @@ void guest_release_parser_buffer(ef_addr32 buffer)
     assert(release_count < 3);
     released[release_count++] = buffer;
     if (rewrite_root_on_child && release_count == 1) {
-        put32(active_root_at, 0x1d1000);
+        g_mission_goals = 0x1d1000;
     }
 }
 
@@ -128,19 +129,19 @@ static void check_release(void)
     free_mission_goals();
     assert(release_count == 0);
 
-    put32(active_root_at, 0x1d0000);
+    g_mission_goals = 0x1d0000;
     put32(0x1d000a, 0x1d0020);
     free_mission_goals();
     assert(release_count == 2);
     assert(released[0] == 0x1d0020 && released[1] == 0x1d0000);
-    assert(get32(active_root_at) == 0);
+    assert(g_mission_goals == 0);
 
     release_count = 0;
-    put32(active_root_at, 0x1d0000);
+    g_mission_goals = 0x1d0000;
     rewrite_root_on_child = 1;
     free_mission_goals();
     assert(released[0] == 0x1d0020 && released[1] == 0x1d1000);
-    assert(get32(active_root_at) == 0);
+    assert(g_mission_goals == 0);
 }
 
 static void check_initialize(void)

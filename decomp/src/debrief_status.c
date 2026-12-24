@@ -17,8 +17,9 @@
  * widget's number: the player name (custom games) and panel height, then
  * the unit tally of that member. The overall score is four points per
  * kill plus the group's destruction percentage, less 20 when the member
- * is missing and 15 when a free entry remains, clamped to 0..100; some
- * single missions use the mission record's own score instead. */
+ * is missing and 15 without a landing that the mission asks for, clamped to
+ * 0..100. With a single goal to land, take off or refuel, its percentage is
+ * the score. */
 void show_debrief_status_7bc40(ef_addr32 widget)
 {
     char text[40];
@@ -28,11 +29,11 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     int16_t additional = 0;
     int16_t missing = 0;
     int16_t member, player, score;
-    ef_addr32 record = 0;
+    ef_mission_goal *goal = 0;
     ef_addr32 screen, status;
 
     if (g_mission_goals != 0)
-        record = EF_U32(g_mission_goals + 0xau);
+        goal = EF_MISSION_GOALS->goals != 0 ? EF_MISSION_GOAL(0) : 0;
     member = (int16_t)(parse_int(widget + WIDGET_NUMBER) - 1);
     player = g_sim_debrief_group != 0 ? (int16_t)(member + 4) : member;
 
@@ -65,9 +66,9 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     else if (score < 0)
         score = 0;
 
-    if (record != 0 && (EF_U8(record) == 0 || EF_U8(record) == 1 || EF_U8(record) == 5)
-        && (int16_t)EF_U16(g_mission_goals + 4u) == 1)
-        score = g_tally_member_lost != 0 ? 0 : (int16_t)EF_U8(record + 0x2bu);
+    if (goal != 0 && (goal->kind == EF_GOAL_LANDED || goal->kind == EF_GOAL_TAKEN_OFF || goal->kind == EF_GOAL_REFUEL)
+        && EF_MISSION_GOALS->count == 1)
+        score = g_tally_member_lost != 0 ? 0 : (int16_t)goal->done;
 
     screen = find_named_or_abort_a46cc(DEBRIEF_SCREEN);
     status = find_widget_checked_a78bc(screen, 0x00187ca4u); /* "status" */

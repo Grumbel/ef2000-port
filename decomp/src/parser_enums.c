@@ -136,7 +136,7 @@ uint32_t parse_enum_ef98(void)
     return 0;
 }
 
-/* 0xf0ec, 79 bytes. Parse a token and look it up in the 6-entry table at 0x132d1c. */
+/* 0xf0ec, 79 bytes. Read the name of a goal (EF_GOAL_..., table at 0x132d1c). */
 uint32_t read_goal_kind(void)
 {
     uint32_t i;

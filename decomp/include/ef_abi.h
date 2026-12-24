@@ -1569,7 +1569,7 @@ uint8_t read_buffered_char(void);
 uint32_t read_record_ee0c(ef_addr32 record);
 uint32_t read_record_eefc(ef_addr32 record);
 uint32_t read_record_efe8(ef_addr32 record);
-void read_mission_goal(ef_addr32 record);
+void read_mission_goal(ef_addr32 address);
 uint8_t landing_goal_unmet(void);
 void sync_flag_12ec8(void);
 uint32_t unit_in_state_169b4(int32_t index);
@@ -3889,19 +3889,6 @@ void guest_fn_8ca24_w(ef_addr32 unit, int32_t index); /* 0x8ca24 EAX/EDX */
 void guest_fn_86720_w(void); /* 0x86720 */
 void guest_fn_d9ba0_w(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t f); /* 0xd9ba0 EAX/EDX/EBX/ECX/stack */
 ef_addr32 guest_fn_c1b8c_w(int32_t a, ef_addr32 b); /* 0xc1b8c EAX/EDX -> EAX */
-uint16_t guest_fn_cc584_w(uint32_t a); /* 0xcc584 EAX -> AX */
-uint16_t guest_fn_cc5fc_w(uint32_t a); /* 0xcc5fc EAX -> AX */
-uint16_t guest_fn_cc628_w(uint32_t a); /* 0xcc628 EAX -> AX */
-uint16_t guest_fn_cc654_w(uint32_t a); /* 0xcc654 EAX -> AX */
-uint16_t guest_fn_cc67c_w(uint32_t a); /* 0xcc67c EAX -> AX */
-uint16_t guest_fn_cc694_w(uint32_t a); /* 0xcc694 EAX -> AX */
-uint16_t guest_fn_cc6ac_w(uint32_t a); /* 0xcc6ac EAX -> AX */
-uint32_t guest_fn_41e24_w(uint32_t a); /* 0x41e24 EAX -> EAX */
-uint32_t guest_fn_41f00_w(uint32_t a); /* 0x41f00 EAX -> EAX */
-uint32_t guest_fn_41ea0_w(uint32_t a); /* 0x41ea0 EAX -> EAX */
-uint32_t guest_fn_41df4_w(uint32_t a); /* 0x41df4 EAX -> EAX */
-uint32_t guest_fn_41ec8_w(uint32_t a); /* 0x41ec8 EAX -> EAX */
-uint32_t guest_fn_41e84_w(uint32_t a); /* 0x41e84 EAX -> EAX */
 
 /* Scene angle setup, volume bounds test and page switching. */
 void show_campaign_result(void);

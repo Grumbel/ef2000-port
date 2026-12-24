@@ -5,11 +5,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* Parser buffer entries (0x2c bytes at +0x0a, count word +0x04). */
-#define PARSED_ENTRY_SIZE   0x2cu
-#define PARSED_KIND_STATIC    2u
-#define PARSED_STRENGTH     0x2bu
-
 #define CONNECTION_MODE_MAP 3u
 #define MAP_GRID_COLUMNS    0x28
 #define MAP_GRID_COVERED    1u
@@ -33,7 +28,7 @@ static void inc_word(ef_addr32 p)
  * counts the aircraft it shot down, ADDITIONAL the other targets it destroyed
  * that are not a goal of the mission; in the campaign a target area has to be
  * on a marked cell of the map. PERCENT is the damage to the goals, together
- * with the percentages of the mission's goals of kind 2 and averaged over
+ * with the percentages of the mission's KILLED goals and averaged over
  * them, at most 100. KILLS and LOSSES are not cleared first. */
 void tally_pilot_results(int32_t mission_in, int32_t flight_in, int32_t unit_in, ef_addr32 kills,
                          ef_addr32 losses, ef_addr32 percent, ef_addr32 additional, ef_addr32 lost)
@@ -41,7 +36,7 @@ void tally_pilot_results(int32_t mission_in, int32_t flight_in, int32_t unit_in,
     int16_t mission = (int16_t)mission_in;
     int16_t flight = (int16_t)flight_in;
     int16_t unit = (int16_t)unit_in;
-    int16_t parsed = 0;
+    int16_t goals = 0;
     int16_t i;
 
     g_tally_member_lost = 0;
@@ -81,16 +76,14 @@ void tally_pilot_results(int32_t mission_in, int32_t flight_in, int32_t unit_in,
     if (g_mission_goals != 0) {
         int16_t k;
 
-        for (k = 0; k < EF_S16(g_mission_goals + 4u); ++k) {
-            ef_addr32 e = EF_U32(g_mission_goals + 0xau) + (uint32_t)((int32_t)k * (int32_t)PARSED_ENTRY_SIZE);
-
-            if (EF_U8(e) == PARSED_KIND_STATIC) {
-                ++parsed;
-                EF_U16(percent) = (uint16_t)(EF_U16(percent) + EF_U8(e + PARSED_STRENGTH));
+        for (k = 0; k < EF_MISSION_GOALS->count; ++k) {
+            if (EF_MISSION_GOAL(k)->kind == EF_GOAL_KILLED) {
+                ++goals;
+                EF_U16(percent) = (uint16_t)(EF_U16(percent) + EF_MISSION_GOAL(k)->done);
             }
         }
-        if (parsed != 0)
-            EF_U16(percent) = (uint16_t)((int32_t)EF_S16(percent) / (int32_t)parsed);
+        if (goals != 0)
+            EF_U16(percent) = (uint16_t)((int32_t)EF_S16(percent) / (int32_t)goals);
     }
     if (EF_S16(percent) > 100)
         EF_U16(percent) = 100;
