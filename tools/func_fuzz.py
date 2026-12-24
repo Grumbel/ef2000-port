@@ -420,7 +420,13 @@ def _frame_data(left, right):
 
 
 def _ram_difference(original, patched, signature):
-    """Describe the first differing byte the caller could see."""
+    """Describe the first differing byte the caller could see.
+
+    A difference that could be a meaningless one between two floats is reported
+    as such, and only when there is no other: integers beside zero bytes or
+    small negative ones look the same.
+    """
+    doubtful = []
     live_stack = STACK + 4 + signature.stack_bytes
     for region, (base, size) in enumerate(Machine.REGIONS):
         if base == PATCH_ARENA:
@@ -441,11 +447,14 @@ def _ram_difference(original, patched, signature):
                 address = base + begin + index
                 if x == y or (x == z and y == w) or \
                         STACK_BEGIN <= address < live_stack or \
-                        _same_number_near(a, b, index) or \
                         _frame_data(a[max(0, index - 3):index + 4], b[max(0, index - 3):index + 4]):
                     continue
+                if _same_number_near(a, b, index):
+                    doubtful = doubtful or [f'NaN, tiny float or integer at 0x{address:x}: '
+                                            f'original 0x{x:02x}, patched 0x{y:02x}']
+                    continue
                 return [f'guest RAM 0x{address:x}: original 0x{x:02x}, patched 0x{y:02x}']
-    return []
+    return doubtful
 
 
 def _compare(signature, left, right):
