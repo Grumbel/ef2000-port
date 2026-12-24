@@ -635,13 +635,23 @@
       # The untouched game in a real DOS emulator, as the reference for the
       # ports. The caller supplies the installation; it stays unchanged,
       # everything the game writes goes to the overlay in the state directory.
-      dosboxWorkflow = pkgs.writeShellApplication {
-        name = "ef2000-dosbox";
+      dosboxLauncher = name: state: builder: pkgs.writeShellApplication {
+        inherit name;
         runtimeInputs = [ pkgs.coreutils pkgs.dosbox-x ];
-        text = builtins.replaceStrings [ "@conf@" "@flakeGame@" ]
-          [ "${./dev/dosbox-x.conf}" "${ef2000}" ]
+        text = builtins.replaceStrings
+          [ "@conf@" "@flakeGame@" "@name@" "@state@" "@builder@" ]
+          [ "${./dev/dosbox-x.conf}" "${ef2000}" name state (lib.escapeShellArg builder) ]
           (builtins.readFile ./dev/dosbox.sh);
       };
+      dosboxWorkflow = dosboxLauncher "ef2000-dosbox" "dosbox" "";
+      # The recovered C as a DOS program: the OpenWatcom objects are linked
+      # behind the data of the user's executable, which its loader then boots.
+      watcomExe = pkgs.writeShellScriptBin "ef2000-dos-exe" ''
+        set -euo pipefail
+        exec ${pkgs.python3}/bin/python3 ${source}/tools/dos_exe.py \
+          --objects ${decompWatcom}/lib/ef2000/decomp-objects "$@"
+      '';
+      watcomGame = dosboxLauncher "ef2000-watcom" "watcom" "${watcomExe}/bin/ef2000-dos-exe";
       # Native recovered build under GDB: stop at an unrecovered guest
       # boundary (or Ctrl-C on a hang) with a backtrace and keep the prompt.
       # The recovered code runs on a second thread (on the guest stack)
@@ -688,6 +698,8 @@
         ef2000-decomp-watcom = decompWatcom;
         ef2000-hybrid = hybridWorkflow;
         ef2000-dosbox = dosboxWorkflow;
+        ef2000-watcom = watcomGame;
+        ef2000-dos-exe = watcomExe;
         ef2000-startup = package;
         ef2000-ghidra = ghidraWorkflow;
         ef2000-wcc = watcomWorkflow;
@@ -740,6 +752,8 @@
         ef2000-modern = modern;
         ef2000-decomp-watcom = decompDos;
         ef2000-hybrid = hybrid;
+        ef2000-watcom = app "${watcomGame}/bin/ef2000-watcom"
+          "Run the recovered C compiled by OpenWatcom as a DOS game in DOSBox-X";
         ef2000-dosbox = app "${dosboxWorkflow}/bin/ef2000-dosbox"
           "Run the unmodified original EF2000 game in DOSBox-X";
         ef2000-unicorn-py = unicornPy;
@@ -827,6 +841,11 @@
         app-dosbox = pkgs.runCommand "ef2000-dosbox-app-check" {} ''
           ${dosboxWorkflow}/bin/ef2000-dosbox --help > "$out"
           grep -q 'GAME_DIR' "$out"
+        '';
+        app-watcom = pkgs.runCommand "ef2000-watcom-app-check" {} ''
+          ${watcomGame}/bin/ef2000-watcom --help > "$out"
+          grep -q 'OpenWatcom' "$out"
+          ${watcomExe}/bin/ef2000-dos-exe --help | grep -q 'EF2000.EXE'
         '';
         app-unicorn-cpp = pkgs.runCommand "ef2000-unicorn-cpp-app-check" {} ''
           ${package}/bin/ef2000-unicorn-cpp --help > "$out"
@@ -1476,6 +1495,8 @@
           printf '  wdis decomp/build/MODULE.obj    Disassemble OpenWatcom OMF\n\n'
           printf 'Original game in DOSBox-X (reference; leaves the installation unchanged):\n'
           printf '  nix run .#ef2000-dosbox -- /path/to/EF2000 [--cd IMAGE] [--config]\n\n'
+          printf 'Recovered C compiled by OpenWatcom, as a DOS game in DOSBox-X:\n'
+          printf '  nix run .#ef2000-watcom -- /path/to/EF2000\n\n'
           printf 'Standalone decomp bootstraps (not playable yet):\n'
           printf '  nix run .#ef2000-decomp -- /path/to/EF2000 [--dump-frames DIR]\n'
           printf '                                  GCC-built Linux recovered-C executable\n'

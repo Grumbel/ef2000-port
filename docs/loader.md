@@ -60,6 +60,11 @@ The data header at `F=0x551` contains the Watcom startup fields:
 | `0x2` | 2 | `0x128` | Debug hook offset, from startup source structure |
 | `0x4` | 4 | `0x195fb0` | `_edata`, end of initialized application bytes |
 | `0x8` | 4 | `0x4de2f0` | `_end`, end of BSS |
+| `0x13c` | 4 | `0x4de2f0` | Loader's own copy of `_end`; first heap address |
+
+The loader pages the image in on demand. Its page-fault handler (`F=0x4392`)
+reports every address between the heap end and the stack as illegal, so an
+enlarged image must raise the copy at `0x13c` too. `tools/dos_exe.py` does.
 
 ## Protected-mode image
 

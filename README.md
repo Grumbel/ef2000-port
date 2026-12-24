@@ -79,7 +79,8 @@ nix run .#ef2000-decomp -- --probe main ../EF2000/c/EF2000  # other probes: --li
 nix run .#ef2000-decomp -- --self-test   # GCC Linux standalone bootstrap self-test
 nix run .#ef2000-modern -- ../EF2000/c/EF2000          # recovered C with OpenGL; --vr for a headset
 nix run .#ef2000-decomp-gdb -- ../EF2000/c/EF2000      # same under GDB: breaks at guest boundaries, Ctrl-C on hangs, then bt
-nix run .#ef2000-decomp-watcom      # OpenWatcom DOS bootstrap in DOSBox-X
+nix run .#ef2000-decomp-watcom      # OpenWatcom DOS bootstrap (high-score test only) in DOSBox-X
+nix run .#ef2000-watcom -- ../EF2000/c/EF2000          # recovered C compiled by OpenWatcom, as a DOS game in DOSBox-X
 nix run .#ef2000-dosbox -- ../EF2000/c/EF2000          # unmodified original game in DOSBox-X; --help for CD images and setup
 nix develop                    # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
 ```
@@ -282,6 +283,16 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   OpenWatcom OMF and links a 32-bit DOS/CauseWay `EFDECOMP.EXE` from the
   recovered high-score module. `nix run .#ef2000-decomp-watcom` starts that
   executable inside DOSBox-X.
+
+`nix run .#ef2000-watcom -- GAME_DIR` plays the OpenWatcom build under DOS.
+`tools/dos_exe.py` (also `packages.ef2000-dos-exe`) links the recovered C
+behind the data of your `_EF2000.EXE` and writes `EF2000C.EXE`, which the
+game's own X-32 loader boots. Data, extender, and the functions listed in
+`decomp/symbols/hybrid-exclude.tsv` still come from the original file, so the
+result must not be distributed. It needs the German executable. The launcher
+takes the options of `ef2000-dosbox`; the executable is kept in
+`$XDG_CACHE_HOME/ef2000/watcom` and saves go to
+`$XDG_STATE_HOME/ef2000/watcom`.
 
 The Linux build reaches the menu and can fly Quick Fight and simulator
 missions. Some paths still stop at unimplemented guest services. The
