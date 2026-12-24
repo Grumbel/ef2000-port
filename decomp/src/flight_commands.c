@@ -110,7 +110,7 @@ void order_flight_mode(int16_t index, int16_t mode_word)
         command_leader_and_wingmen(peer, 6);
         flight = EF_FLIGHT_GROUP(index);
         link = flight->target;
-        bits.value = wrap_angle_b42f0(report_point_offset_37c0c(ef_guest_address(flight->position),
+        bits.value = wrap_angle_b42f0(bearing_to_site(ef_guest_address(flight->position),
                                                                 (int16_t)link));
         set_flight_attack_heading(index, bits.word[0], bits.word[1]);
     } else if (mode != 0u && mode != 10u && mode != 12u) {
@@ -268,13 +268,13 @@ void set_flight_attack_heading(int16_t owner, uint32_t stack_first, uint32_t sta
 }
 
 /* 0x38674, 97 bytes. Number of live, non-flagged objects in the ten word slots of entry index. */
-int32_t count_live_38674(int16_t index)
+int32_t count_live_site_units(int16_t index)
 {
     ef_addr32 slot;
     uint32_t count = 0;
     uint32_t i;
 
-    if (index >= g_map_row_count)
+    if (index >= g_ground_site_count)
         return 0;
     slot = g_ground_sites + (uint32_t)((int32_t)index * 69) + 0x28u;
     for (i = 0; i < 10; i++, slot += 2u) {

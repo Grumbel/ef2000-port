@@ -61,8 +61,8 @@ def code(length=12):
 
 class OMFSplicerTests(unittest.TestCase):
     def test_resolves_watcom_data_external_leading_underscore(self):
-        globals_ = [{'addr': '0x0019f5b0', 'name': 'g_link_pointer_table'}]
-        self.assertEqual(resolve_symbol('_g_link_pointer_table', [], globals_),
+        globals_ = [{'addr': '0x0019f5b0', 'name': 'g_site_routes'}]
+        self.assertEqual(resolve_symbol('_g_site_routes', [], globals_),
                          0x0019f5b0)
 
     def test_inspect_tracks_code_data_externals_and_both_fixups(self):

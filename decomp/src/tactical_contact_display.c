@@ -209,7 +209,7 @@ static void draw_ground_contact(const tactical_projection *view, ef_addr32 objec
 static void draw_ground_contacts(const tactical_projection *view, ef_addr32 player)
 {
     int16_t row;
-    for (row = 0; row < g_map_row_count; ++row) {
+    for (row = 0; row < g_ground_site_count; ++row) {
         ef_ground_site *location;
         uint32_t i;
         if (row == 0xff)

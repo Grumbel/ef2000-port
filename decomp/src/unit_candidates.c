@@ -320,7 +320,7 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 				rec = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
 				cls = (uint8_t)rec->side;
 				if ((guest_fn_2e910_x(cls, kind) & 0xffu) != 0u) {
-					d = scaled_pair_distance_37bc8(unit + 0x49u, (int16_t)((int32_t)EF_U32(obj + 0x36u) >> 16));
+					d = distance_to_site(unit + 0x49u, (int16_t)((int32_t)EF_U32(obj + 0x36u) >> 16));
 					limit = 36000.0;
 					if (d < limit)
 						found = 1u;
@@ -338,7 +338,7 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 }
 
 /* 0x6abac, 331 bytes. Pick a free object for the unit ID (16-bit) from candidate list K (word index into the 69-byte table at dword 0x1a14f8, ten object IDs at +0x28): the first object that exists, has flags 1 and 2 clear in byte +0x30, no owner (dword +0x1c) is stored in the unit's word +0x16a (the object's word +0x16); in the first pass the choice is undone (word 0xff) when one of the seven peers listed in the 202-byte table at dword 0x19bb58 (indexed by the unit's word +0x28, IDs at +0x50) already uses the same value, and the scan continues; a second pass without the peer check follows when nothing was chosen. Returns 1 when an object was assigned, 0 otherwise (also when the unit does not exist). */
-uint32_t assign_unit_object_6abac(uint32_t id, uint32_t k)
+uint32_t choose_site_unit(uint32_t id, uint32_t k)
 {
     uint32_t unit = lookup_filtered_indexed_object((int16_t)id);
     int16_t i, j;
@@ -441,11 +441,11 @@ void track_closest_link_88574(ef_addr32 rec)
 }
 
 /* 0x90940, 297 bytes. Find the id of the first object near POS (EAX; three dwords): scan the 0x45-byte records (count word 0x1a1506, table at [0x1a14f8], index 0xff skipped) whose byte +0x1c is at least 0x1b and byte +0 is 1, and for each of their ten 2-byte object ids (words from +0x28) look the object up (0x8ffe8); objects without flag 2 in byte +0x30 and within 0x40000 of POS on every axis (|difference| via 0xa28f2) that pass the visibility test 0xd0470 (hull id = high half of dword +0x1e, position >> 8) return their word +0x16. Returns 0 when none qualifies. */
-uint32_t find_object_near_90940(ef_addr32 pos)
+uint32_t ship_hit_at_point(ef_addr32 pos)
 {
     int16_t k;
     int16_t j;
-    for (k = 0; k < g_map_row_count; k++) {
+    for (k = 0; k < g_ground_site_count; k++) {
         ef_addr32 rec;
         if (k == 0xff)
             continue;

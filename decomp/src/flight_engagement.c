@@ -219,7 +219,7 @@ void check_target_range(uint32_t id)
     if (kind == 0xffu)
         return;
     if (kind == 1u)
-        d = scaled_pair_distance_37bc8(ef_guest_address(rec->position), (int16_t)tw);
+        d = distance_to_site(ef_guest_address(rec->position), (int16_t)tw);
     else
         d = guest_fn_2bae0_x(ef_guest_address(rec->position), tw);
     rec = EF_FLIGHT_GROUP(sid);

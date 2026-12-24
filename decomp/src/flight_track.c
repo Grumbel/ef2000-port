@@ -160,7 +160,7 @@ void track_flight_2c778(int16_t index)
 			break;
 		}
 		if (flight->target != 0xff &&
-		    count_live_38674(flight->target) != 0) {
+		    count_live_site_units(flight->target) != 0) {
 			flight->target_kind = EF_TARGET_SITE;
 			order_flight_mode(index, EF_MODE_ATTACK_SITE);
 			break;

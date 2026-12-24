@@ -177,8 +177,8 @@ void guest_fn_7eccc_w(void) { wait_target_count_7eccc(); }
 void guest_fn_8516c_x(int32_t a0) { advance_waypoint_8516c(a0); }
 void guest_fn_86920_w(void) { (void)reset_ui_panel_selection(); }
 ef_addr32 guest_fn_879c4_x(void) { return rotate_ui_record_ring(); }
-uint32_t guest_fn_90438_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { return scan_external_scene_weapons(a0, a1, a2, a3, a4); }
-void guest_fn_90828_w(void) { steer_formation_members(); }
+uint32_t guest_fn_90438_x(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4) { return blast_ground_units(a0, a1, a2, a3, a4); }
+void guest_fn_90828_w(void) { lead_ground_units(); }
 void guest_fn_92ffc_w(void) { step_list_92ffc(); }
 void guest_fn_957c8_w(uint32_t a0) { lookup_entry_957c8(a0); }
 void guest_fn_975f0_x(ef_addr32 a0) { (void)step_scene_script_975f0(a0); }
@@ -294,7 +294,7 @@ int16_t advance_to_nearby_object_x(int16_t a0) { return advance_to_nearby_object
 /* The alias lists EAX, EBX, EDX: the word index arrives second, the value third. */
 void copy_navigation_record(ef_addr32 a0, ef_addr32 a1) { (void)copy_string_9d749(a0, a1); }
 void dispatch_indexed_object_event(int16_t a0, int16_t a1, int32_t a2, int32_t a3, int32_t a4) { draw_object_entries_46168(a0, a1, a2, a3, a4); }
-uint8_t assign_unit_object_x(int16_t a0, int16_t a1) { return assign_unit_object_6abac(a0, a1); }
+uint8_t assign_unit_object_x(int16_t a0, int16_t a1) { return choose_site_unit(a0, a1); }
 void emit_command_packet(const uint8_t * a0, uint32_t a1) { append_packet_a3f74(ef_guest_address(a0), a1); }
 int32_t evaluate_scene_metric(int32_t a0, ef_addr32 a1, ef_addr32 a2) { return cell_distance_at_7b16c(a0, a1, a2); }
 uint8_t network_player_in_flight_x(int16_t a0, uint8_t a1) { return network_player_in_flight(a0, a1); }
@@ -307,7 +307,7 @@ void guest_copy_ui_component(ef_addr32 a0, ef_addr32 a1, uint32_t a2) { (void)me
 void guest_dispatch_event_triple(const uint32_t * a0, int32_t a1) { queue_effect_event_1d5f4(ef_guest_address(a0), a1); }
 void guest_dispatch_object_event_optional(ef_addr32 a0, int16_t a1) { send_vector_55dac(a0, a1); }
 void guest_dispatch_object_event_required(ef_addr32 a0, int16_t a1) { queue_effect_event_1d5f4(ef_guest_address(a0), a1); }
-uint32_t guest_forward_high_word(int32_t a0) { compact_slots_3739c(a0); return 0; }
+uint32_t guest_forward_high_word(int32_t a0) { close_up_site_units(a0); return 0; }
 ef_addr32 guest_lookup_object_8ffe8(int32_t a0) { return lookup_scene_node(a0); }
 uint32_t guest_lookup_value(ef_addr32 a0) { return load_page(a0); }
 void guest_object_apply_unlink(ef_addr32 a0, ef_addr32 a1) { update_nearest_link_90880(a0, a1); }
@@ -336,7 +336,7 @@ void guest_tick_sample(void) { (void)sample_runtime_tick(); }
 void initialize_scene_angle_record(ef_addr32 a0) { set_identity_matrix(a0); }
 void initialize_ui_record_ring(ef_addr32 a0) { release_object_878c8(a0); }
 ef_addr32 lookup_ui_record_template(ef_addr32 a0, int32_t a1) { return lookup_by_word(a0, a1); }
-void notify_scene_owner(int16_t a0) { compact_slots_3739c(a0); }
+void notify_scene_owner(int16_t a0) { close_up_site_units(a0); }
 void notify_tactical_action(int32_t a0, uint32_t a1) { run_page_text_9e508(a0, a1); }
 uint32_t original_record_selection_check(ef_addr32 a0) { return ui_record_current_is_active(a0); }
 void perform_scene_pair_request(int16_t a0, int16_t a1) { select_view_angles_91afc(a0, a1); }

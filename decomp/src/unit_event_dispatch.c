@@ -373,7 +373,7 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
             EF_FLIGHT_GROUP(object_flight_index(dst))->mission != EF_FLIGHT_MISSION_WILD_WEASEL)
             break;
         node = lookup_scene_node(parameter);
-        if (node == 0 || scaled_pair_distance_37bc8(dst + 0x49u, EF_S16(node + 0x38u)) >=
+        if (node == 0 || distance_to_site(dst + 0x49u, EF_S16(node + 0x38u)) >=
                          g_unit_event_node_distance)
             break;
         index = object_flight_index(dst);

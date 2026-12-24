@@ -53,11 +53,11 @@ void prepare_campaign_minute(void)
     reset_radio_messages();
     store_runtime_control_word(CONTROL_SKIP);
     g_step_next_unit = 0;
-    g_step_next_follower = 0;
+    g_step_next_site = 0;
     g_step_next_table = 0;
     g_step_next_pair = 0;
     g_step_unit_batch = batch_size(g_flight_count);
-    g_step_follower_batch = batch_size(g_map_row_count);
+    g_step_site_batch = batch_size(g_ground_site_count);
     g_step_table_batch = batch_size(g_table_slot_count);
     g_step_pair_batch = batch_size(g_tracked_pair_count);
     g_campaign_step_state++;
@@ -93,11 +93,11 @@ void move_campaign_units(void)
             step_flight((int16_t)next, SECONDS_PER_STEP, 1u);
         g_step_next_unit = next;
     }
-    if (g_map_row_count > g_step_next_follower) {
-        end = batch_end(g_step_next_follower, g_step_follower_batch, g_map_row_count);
-        for (next = g_step_next_follower; next < end; next++)
-            update_follower_37eac((int16_t)next, SECONDS_PER_STEP, 1u);
-        g_step_next_follower = next;
+    if (g_ground_site_count > g_step_next_site) {
+        end = batch_end(g_step_next_site, g_step_site_batch, g_ground_site_count);
+        for (next = g_step_next_site; next < end; next++)
+            step_ground_site((int16_t)next, SECONDS_PER_STEP, 1u);
+        g_step_next_site = next;
     }
     if (g_table_slot_count > g_step_next_table) {
         end = batch_end(g_step_next_table, g_step_table_batch, g_table_slot_count);
@@ -111,7 +111,7 @@ void move_campaign_units(void)
             update_tracked_pair_759c(EF_S16(g_tracked_pairs + (uint32_t)(next * TRACKED_PAIR_SIZE) + 1u));
         g_step_next_pair = next;
     }
-    if (g_flight_count <= g_step_next_unit && g_map_row_count <= g_step_next_follower &&
+    if (g_flight_count <= g_step_next_unit && g_ground_site_count <= g_step_next_site &&
         g_table_slot_count <= g_step_next_table && g_tracked_pair_count <= g_step_next_pair)
         finish_campaign_minute();
 }

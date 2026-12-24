@@ -66,12 +66,12 @@ void pick_ground_target_65e10(void)
     target = g_tactical_target;
     if (target != 0u && (EF_U8(target + NODE_FLAGS) & NODE_LOCKED) == 0u &&
         (EF_U8(target + NODE_FLAGS) & NODE_DESTROYED) == 0u &&
-        !(scaled_pair_distance_37bc8(object + OBJECT_POINT, EF_S16(target + NODE_SQUADRON)) >
+        !(distance_to_site(object + OBJECT_POINT, EF_S16(target + NODE_SQUADRON)) >
           EF_F64(PICK_RANGE)) &&
         node_visible(g_tactical_target) != 0u &&
         request_los_66bf4(g_tactical_target) == 0u)
         return;
-    for (index = 0; index < g_map_row_count; index++) {
+    for (index = 0; index < g_ground_site_count; index++) {
         id = index;
         if (id == NO_SQUADRON)
             continue;
@@ -79,7 +79,7 @@ void pick_ground_target_65e10(void)
                 (uint8_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GROUP))->side,
                 EF_U8(g_ground_sites + id * SQUADRON_STRIDE + SQUADRON_EVENT)) == 0u)
             continue;
-        if (scaled_pair_distance_37bc8(object + OBJECT_POINT, (int16_t)id) > EF_F64(PICK_RANGE))
+        if (distance_to_site(object + OBJECT_POINT, (int16_t)id) > EF_F64(PICK_RANGE))
             continue;
         for (member = 0; member < SQUADRON_MEMBER_COUNT; member++) {
             squadron = g_ground_sites + id * SQUADRON_STRIDE + (uint32_t)member * 2u;

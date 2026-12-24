@@ -8,7 +8,7 @@
 #include "ef_mem.h"
 
 /* 0x26744, 539 bytes. Steer the moving record REC (EAX): turn its heading word +0xe towards the target. The owner is entry (signed word +0x38) of the 69-byte table at dword 0x1a14f8 and the mount record M is found as in 0x26960 (0x8ffe8). The turn gain is the word at 0x123811 + 164 * byte +0x3a. With byte +0x3b zero the bearing (0xb3b1c) goes to the point (dwords 0x19b388 / 0x19b390 minus the record's +0 / +8, >> 8); otherwise the bearing is taken in the mount's frame from the clamped (+-0x3fff) offsets to the target (dwords +0x54 / +0x5c, 0x19b380 / 0x19b384) plus M's heading. The turn is (bearing - heading) * gain / 0x7fff, quartered when the new heading would be farther from M's heading than the current one, and zeroed for a controlled owner (dword owner +0x18 byte +0xc) when byte +0x3a is below 0x1b or both offsets are below 10. Word +0x24 receives the turn and word +0xe grows by turn * ticks (word 0x127d92). */
-void steer_record_26744(ef_addr32 rec)
+void steer_ground_unit(ef_addr32 rec)
 {
 	int32_t w = (int32_t)EF_U32(rec + 0x36u) >> 16;
 	uint32_t owner = g_ground_sites + (uint32_t)(w * 69);
@@ -68,7 +68,7 @@ void steer_record_26744(ef_addr32 rec)
 }
 
 /* 0x26960, 483 bytes. Update the speed (dword +0x12) of the moving record REC (EAX) towards its target and advance it. The limit L is the signed word at 0x123813 + 164 * byte +0x3a. Three cases: when the owner's controller (dword owner +0x18, byte +0xc) is set and byte +0x3a is below 0x1b the speed is reduced by ticks * L / 100 (not below 0); when byte +0x3b is zero it grows by ticks * L / 100 up to 3 * L / 5; otherwise the position error to the target (dwords +0x54 - +0, +0x5c - +8, clamped to +-0x3fff) is projected onto the mount record's heading (word +0xe, sine/cosine tables 0x141e08 / 0x142e08), scaled (>> 15, / 64, clamped to +-L) and added to the mount record's speed (dword +0x12) with the result capped at L and floored at 0. Finally the record is advanced by speed * ticks (0xcef3c with +0xc). */
-void update_record_speed(ef_addr32 rec)
+void drive_ground_unit(ef_addr32 rec)
 {
 	uint32_t owner = EF_U32(rec + 0x34u);
 	uint32_t n = EF_U8(rec + 0x3au);
@@ -129,7 +129,7 @@ void update_record_speed(ef_addr32 rec)
 }
 
 /* 0x3739c, 250 bytes. Compact the nine slot words (+0x28, stride 0x45 per group in the table 0x1a14f8) of the group UNIT: a slot is kept when it names a live record (0x8ffe8) without flag 2; an empty or dead slot is replaced by the next nonempty slot, whose record then gets the new slot index in byte +0x3b. */
-void compact_slots_3739c(int32_t unit)
+void close_up_site_units(int32_t unit)
 {
     int16_t u = (int16_t)unit;
     uint32_t tbl = g_ground_sites;
@@ -158,7 +158,7 @@ void compact_slots_3739c(int32_t unit)
 }
 
 /* 0x381a0, 225 bytes. Update the follower record INDEX (AX; 69 byte records at 0x1a14f8): fetch the scene object of the word +0x26 >> 16 (0x8ffe8), copy its position >> 8 into +7, +0xb, +0xf and, if the record has a link (+0x18) with the position at its +0, +4, +8, measure the squared distance (saturated to 0x7fffffff when any axis differs by 0x8000 or more). Within 0x800 the link is refreshed with 0x3856c, except that a link of kind 1 (+0xc) is skipped when its stamp +0xd is -1 or above the clock 0x1a14f0. */
-void update_follower_position(uint32_t index)
+void follow_leading_unit(uint32_t index)
 {
     ef_addr32 rec = g_ground_sites + (uint32_t)((int32_t)(int16_t)index * 69);
     ef_addr32 u = guest_lookup_object_8ffe8((int32_t)EF_U32(rec + 0x26u) >> 16);
@@ -184,14 +184,14 @@ void update_follower_position(uint32_t index)
     link = EF_U32(rec + 0x18u);
     if (EF_U8(link + 0xcu) == 1u) {
         int32_t stamp = (int32_t)EF_U32(link + 0xdu);
-        if (stamp == -1 || stamp > g_follower_clock)
+        if (stamp == -1 || stamp > g_site_clock)
             return;
     }
-    refresh_link_pointer(rec);
+    advance_site_waypoint(rec);
 }
 
 /* 0x385cc, 140 bytes. (ret 8) Append a new 0x19-byte node to the list for slot idx (heads at 0x19f5b0, next at +0x15, previous at +0x11) and fill it from the arguments (+0 ebx, +4 ecx, +0xc byte edx, +8 and +0xd the two stack arguments). Reports an error through 0x132a74 when idx is not below 0x1a1504. */
-void append_list_node_385cc(uint32_t idx, uint32_t byte_val, uint32_t val0, uint32_t val4, uint32_t s0, uint32_t s1)
+void add_site_waypoint(uint32_t idx, uint32_t byte_val, uint32_t val0, uint32_t val4, uint32_t s0, uint32_t s1)
 {
     uint32_t node;
     uint32_t slot;
@@ -277,7 +277,7 @@ void compute_unit_distance_39cb4(uint32_t out, uint32_t out_pct)
 }
 
 /* 0x3a148, 288 bytes. Occasionally (1 in 100, or always in mode 3 of 0x125846) advance the follow slot of the unit A's owner target: the target unit (record word +0x50 of the owner record) must exist and 0x1a1506 be nonzero; its counter word in the table 0x1a1860 (indexed by byte +0x187) is incremented and wraps to 0 at the limit 0x1a1506. For an active entry of the table 0x1a14f8 (byte +0x13) that belongs to another owner (word +0x1d against the owner word +0x15), an entry whose byte +1 is 0xff is taken over through 0x39edc when 0x3a268 allows, otherwise 0x3a000 is called. */
-void advance_follow_slot_3a148(int32_t a)
+void look_for_ground_site(int32_t a)
 {
     int16_t ia = (int16_t)a;
     ef_flight_group *owner = EF_FLIGHT_GROUP(ia);
@@ -286,14 +286,14 @@ void advance_follow_slot_3a148(int32_t a)
     uint32_t cnt;
     uint32_t e;
     int32_t v;
-    if (unit == 0u || (uint16_t)g_map_row_count == 0u)
+    if (unit == 0u || (uint16_t)g_ground_site_count == 0u)
         return;
     r = half_word_9c960() & 0xffffu;
     if (r % 100u == 0u && g_frontend_connection_mode != 3u)
         return;
     cnt = g_slot_pointer_table + (uint32_t)EF_U8(unit + 0x187u) * 4u;
     EF_U16(cnt)++;
-    if (g_map_row_count <= (int16_t)EF_U16(cnt))
+    if (g_ground_site_count <= (int16_t)EF_U16(cnt))
         EF_U16(cnt) = 0u;
     v = (int16_t)EF_U16(cnt);
     e = g_ground_sites + (uint32_t)(v * 0x45);
@@ -305,17 +305,17 @@ void advance_follow_slot_3a148(int32_t a)
         if ((guest_fn_3a268_x((uint32_t)v) & 0xffu) != 0u)
             call_close_support((uint32_t)(int32_t)ia, (uint32_t)v);
     } else {
-        update_external_track(ia, (int16_t)v);
+        report_intercepted_site(ia, (int16_t)v);
     }
 }
 
 /* 0x266f8, 74 bytes. */
-void clear_part_flags_266f8(ef_addr32 object)
+void step_ground_unit(ef_addr32 object)
 {
     uint8_t i;
 
-    steer_record_26744(object);
-    update_record_speed(object);
+    steer_ground_unit(object);
+    drive_ground_unit(object);
     for (i = 0; i < EF_U8(0x00123819u + (uint32_t)EF_U8(object + 0x3au) * 0xa4u); i++) {
         EF_U8(EF_U32(object + 0x48u) + (uint32_t)i * 0x44u + 0x16u) &= 0xfbu;
         update_scene_weapon(EF_S16(object + 0x16u), i);
@@ -329,7 +329,7 @@ uint32_t find_site_at_map_cell(int16_t x, int16_t y)
     uint32_t found = 0xff;
     int16_t i;
 
-    for (i = 0; i < g_map_row_count; i++) {
+    for (i = 0; i < g_ground_site_count; i++) {
         ef_addr32 record = table + (uint32_t)((int32_t)i * 0x45);
 
         if ((int32_t)EF_U32(record + 7u) / 2048 == (int32_t)x && (int32_t)EF_U32(record + 0xbu) / 2048 == (int32_t)y)
@@ -345,7 +345,7 @@ static uint32_t allocate_level_memory(uint32_t bytes, uint32_t flags)
 }
 
 /* 0x372d4, 53 bytes. Allocate and zero a table of count+1 records of 0x45 bytes. */
-void alloc_record_table_372d4(int16_t count)
+void alloc_ground_sites(int16_t count)
 {
     int32_t total = (int32_t)count + 1;
     uint32_t bytes = (uint32_t)total * 0x45u;
@@ -353,13 +353,13 @@ void alloc_record_table_372d4(int16_t count)
     EF_U32(0x001a14f4u) = (uint32_t)total;
     g_ground_sites = allocate_level_memory(bytes, 0);
     guest_fn_b3fb0(g_ground_sites, 0, bytes);
-    g_map_row_count = 0;
+    g_ground_site_count = 0;
 }
 
 /* 0x3730c, 141 bytes. Take the next 69-byte record of the table, linking it to the previous one. */
-uint32_t take_table_record_3730c(void)
+uint32_t take_ground_site(void)
 {
-    int32_t index = g_map_row_count;
+    int32_t index = g_ground_site_count;
     ef_addr32 table;
     ef_addr32 record;
     uint16_t counter;
@@ -368,14 +368,14 @@ uint32_t take_table_record_3730c(void)
         return 0;
     if (g_ground_sites == 0)
         ui_report_missing_record(0x00183334u);
-    index = g_map_row_count;
+    index = g_ground_site_count;
     table = g_ground_sites;
     record = table + (uint32_t)(index * 69);
     EF_U32(record + 0x40u) = 0;
-    if (g_map_row_count > 0)
+    if (g_ground_site_count > 0)
         EF_U32(table + (uint32_t)((index - 1) * 69) + 0x40u) = record;
-    counter = (uint16_t)g_map_row_count;
-    g_map_row_count = (uint16_t)(counter + 1u);
+    counter = (uint16_t)g_ground_site_count;
+    g_ground_site_count = (uint16_t)(counter + 1u);
     return counter;
 }
 

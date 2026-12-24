@@ -20,7 +20,7 @@ static const ef_flight_group *tracked_flight(int16_t node)
 
 /* Keep external node `node`'s track on a flight of flight `unit`'s side: drop
    the track when that flight no longer intercepts this node; otherwise every 550 ticks report its bearing and range. */
-void update_external_track(int16_t unit, int16_t node)
+void report_intercepted_site(int16_t unit, int16_t node)
 {
 	const ef_flight_group *flight = tracked_flight(node);
 	int32_t countdown;
@@ -41,8 +41,8 @@ void update_external_track(int16_t unit, int16_t node)
 		return;
 	g_track_report_countdown = REPORT_INTERVAL;
 
-	bearing = (int16_t)scale_to_angle_45fc4(report_point_offset_37c0c(ef_guest_address(flight->position), node));
-	range = (int16_t)(int32_t)truncate_9d72c(scaled_pair_distance_37bc8(ef_guest_address(tracked_flight(node)->position), node)
+	bearing = (int16_t)scale_to_angle_45fc4(bearing_to_site(ef_guest_address(flight->position), node));
+	range = (int16_t)(int32_t)truncate_9d72c(distance_to_site(ef_guest_address(tracked_flight(node)->position), node)
 	                                         * EF_F64(RANGE_SCALE));
 	dispatch_unit_event_46254((uint32_t)(int32_t)EF_FLIGHT_GROUP(unit)->units[0],
 	                          tracked_flight(node)->units[0], TRACK_EVENT,

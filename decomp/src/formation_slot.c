@@ -20,7 +20,7 @@
  * 0x26670 (and 0x1a1500/0x1a14fc). In a network game the node's position
  * is then sent (0x54720). Nodes of other sides are only detached (0x27348)
  * in a network game. */
-void steer_formation_member_38284(int16_t index)
+void lead_ground_unit(int16_t index)
 {
     ef_addr32 node = lookup_scene_node(index);
     ef_addr32 ctrl;
@@ -90,7 +90,7 @@ void steer_formation_member_38284(int16_t index)
         }
         g_formation_target_x = x;
         g_formation_target_z = z;
-        set_object_target_26670((uint32_t)(int32_t)(int16_t)EF_U16(node + 0x16u), (uint32_t)x, (uint32_t)y,
+        send_ground_unit_to((uint32_t)(int32_t)(int16_t)EF_U16(node + 0x16u), (uint32_t)x, (uint32_t)y,
                                 (uint32_t)z);
     }
     if (g_network_game == 1u && EF_U32(node + 0x12u) != 0u)

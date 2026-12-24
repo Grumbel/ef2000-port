@@ -120,7 +120,7 @@ uint32_t unit_in_state_169b4(int32_t index)
 }
 
 /* 0x16ab4, 87 bytes. Active record whose kind byte +0x1c is one of a fixed set. */
-uint32_t record_kind_matches_16ab4(uint32_t index)
+uint32_t site_can_engage_flights(uint32_t index)
 {
     ef_addr32 record = g_ground_sites + index * 69u;
     uint8_t kind;

@@ -17,24 +17,24 @@
 /* 0x38658, 0x1a bytes, two independent caller functions. EDX optionally
  * carries a candidate record with a 32-bit alternate at +0x15. The table
  * fallback sign-extends AX, without checking bounds or table nullness. */
-ef_addr32 resolve_link_pointer(int16_t index, ef_addr32 candidate)
+ef_addr32 next_site_waypoint(int16_t index, ef_addr32 candidate)
 {
     if (candidate != 0) {
         const ef_link_candidate *entry =
             (const ef_link_candidate *)LINK_GUEST_MEMORY_PTR(candidate);
         if (entry->alternate != 0) { return entry->alternate; }
     }
-    return g_link_pointer_table[index];
+    return g_site_routes[index];
 }
 
 /* 0x3856c, 0x17 bytes, three independent callers. Original code saves
  * EDX/EBX, resolves the record's current link, then writes the result back
  * to the same +0x18 field. EAX retains the new pointer on return. */
-ef_addr32 refresh_link_pointer(ef_addr32 reference)
+ef_addr32 advance_site_waypoint(ef_addr32 reference)
 {
     ef_link_reference *record =
         (ef_link_reference *)LINK_GUEST_MEMORY_PTR(reference);
-    ef_addr32 found = resolve_link_pointer(record->index, record->current);
+    ef_addr32 found = next_site_waypoint(record->index, record->current);
     record->current = found;
     return found;
 }
@@ -60,7 +60,7 @@ void reset_unit_links(int16_t unit_id)
 }
 
 /* 0x38584, 71 bytes. Take the next free slot index of the 2000-slot table. */
-uint32_t take_free_slot_38584(void)
+uint32_t new_site_route(void)
 {
     uint32_t index = 0;
 

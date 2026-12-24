@@ -30,12 +30,12 @@ void replay_elapsed_steps_c630(void)
                 } while (i < g_flight_count);
             }
             i = 0;
-            if (g_map_row_count > 0) {
+            if (g_ground_site_count > 0) {
                 do {
-                    update_follower_37eac((int16_t)i, 60.0, 1u);
+                    step_ground_site((int16_t)i, 60.0, 1u);
                     i++;
                     if (i == 0xff) i++;
-                } while (i < g_map_row_count);
+                } while (i < g_ground_site_count);
             }
             i = 0;
             if (g_table_slot_count > 0) {

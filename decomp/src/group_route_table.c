@@ -155,7 +155,7 @@ void allocate_mission_groups(int16_t rows)
 }
 
 /* 0x82168, 142 bytes. Claim the first free (0xff) slot in a row of eight and link both tables. */
-void claim_slot_82168(int16_t owner, int16_t row, uint8_t kind)
+void join_mission_group(int16_t owner, int16_t row, uint8_t kind)
 {
     uint8_t claimed = 0;
     uint8_t i;

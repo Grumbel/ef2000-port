@@ -125,7 +125,7 @@ static int target_lost(ef_addr32 pu)
 		return 1;
 	if (type->mission != EF_FLIGHT_MISSION_WILD_WEASEL)
 		return 0;
-	return scaled_pair_distance_37bc8(pu + UNIT_TARGET_POS, target) > 30000.0;
+	return distance_to_site(pu + UNIT_TARGET_POS, target) > 30000.0;
 }
 
 /* In flight: leave the current state when its condition ends. */

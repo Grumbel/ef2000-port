@@ -34,37 +34,37 @@ static ef_follower_record *follower(int16_t index)
 }
 
 /* 0x37eac, 309 bytes. Advance follower INDEX by VALUE. The clock in
- * g_follower_clock is first set to the reference time in seconds. Rows of
+ * g_site_clock is first set to the reference time in seconds. Rows of
  * another grid are left alone. An active row is advanced directly
  * (0x37fe4) when IMMEDIATE is set. Otherwise a following row (state 1)
  * is updated (0x381a0) and stops following once every subitem accepts
  * it, and any other row is advanced and starts following (0x37934) once
  * any subitem accepts it. Unless IMMEDIATE is set, the alternate grid
  * mode then runs the high-level hook 0x54b9c. */
-void update_follower_37eac(int16_t index, double value, uint32_t immediate)
+void step_ground_site(int16_t index, double value, uint32_t immediate)
 {
     const int16_t *clock = (const int16_t *)g_reference_clock;
     ef_follower_record *record;
 
-    g_follower_clock = (int32_t)clock[0] * 3600 + (int32_t)clock[1] * 60 + clock[2];
+    g_site_clock = (int32_t)clock[0] * 3600 + (int32_t)clock[1] * 60 + clock[2];
     record = follower(index);
     if (record->marker != g_local_player)
         return;
     if (record->active != 0u) {
         if ((uint8_t)immediate != 0u) {
-            advance_follower_37fe4(index, value);
+            move_ground_site(index, value);
             return;
         }
         if (record->state == 1u) {
-            update_follower_position((uint32_t)(int32_t)index);
-            if (all_accept_37e60(index))
+            follow_leading_unit((uint32_t)(int32_t)index);
+            if (site_far_from_all_players(index))
                 follower(index)->state = 0u;
         } else {
-            advance_follower_37fe4(index, value);
-            if (any_accepts_37d3c(index)) {
+            move_ground_site(index, value);
+            if (site_near_any_player(index)) {
                 record = follower(index);
                 record->state = 1u;
-                refresh_scene_formation_37934(ef_guest_address(record));
+                place_site_units(ef_guest_address(record));
             }
         }
     }
@@ -84,8 +84,8 @@ static int32_t square(int32_t value)
  * and snaps to the target when the step reaches it; the row's heading word
  * is set when it steps. 0x37934 then updates the row. Once the target is
  * reached the link pointer is refreshed (0x3856c), except for a target in
- * timed mode (1) whose time lies outside [0, g_follower_clock). */
-void advance_follower_37fe4(int16_t index, double value)
+ * timed mode (1) whose time lies outside [0, g_site_clock). */
+void move_ground_site(int16_t index, double value)
 {
     ef_addr32 rec = ef_guest_address(follower(index));
     ef_addr32 node, target;
@@ -135,19 +135,19 @@ void advance_follower_37fe4(int16_t index, double value)
             EF_S32(rec + REC_Z) = tz;
             dist_sq = 0;
         }
-        refresh_scene_formation_37934(rec);
+        place_site_units(rec);
     }
 
     if (dist_sq <= ARRIVED_DISTANCE_SQ) {
         ef_addr32 t = EF_U32(rec + REC_TARGET);
 
         if (EF_U8(t + TARGET_MODE) != 1u) {
-            refresh_link_pointer(rec);
+            advance_site_waypoint(rec);
         } else {
             int32_t time = EF_S32(t + TARGET_TIME);
 
-            if (time >= 0 && time < g_follower_clock)
-                refresh_link_pointer(rec);
+            if (time >= 0 && time < g_site_clock)
+                advance_site_waypoint(rec);
         }
     }
 }

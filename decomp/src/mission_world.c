@@ -177,7 +177,7 @@ void setup_mission_world_49228(void)
 		rec = EF_MISSION(rec)->next;
 	}
 	alloc_unit_table_2aef8(own_size);
-	alloc_record_table_372d4(other_size);
+	alloc_ground_sites(other_size);
 	clear_unit_table();
 	reset_awacs_state();
 	reset_radio_messages();

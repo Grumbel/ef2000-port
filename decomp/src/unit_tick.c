@@ -114,7 +114,7 @@ void update_unit_2d488(int16_t n, double rate)
 		break;
 	case EF_FLIGHT_MISSION_JSTARS:
 		if (state == EF_MODE_CRUISE)
-			advance_follow_slot_3a148(n);
+			look_for_ground_site(n);
 		break;
 	case EF_FLIGHT_MISSION_CLOSE_SUPPORT:
 	case EF_FLIGHT_MISSION_BATTLEFIELD:

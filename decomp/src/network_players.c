@@ -15,7 +15,7 @@ void reset_tracked_pairs(void)
 
     g_tracked_pair_cursor = 0;
     EF_U8(0x001a5c20u) = 0;
-    g_map_row_refresh_index = 0;
+    g_next_ground_site = 0;
     g_tracked_pair_refresh_index = 0;
     if (cached == 0)
         EF_U16(0x001a5c1eu) = (uint16_t)load_page(0x00185b9cu);

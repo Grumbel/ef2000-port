@@ -358,7 +358,7 @@ extern double g_child_target_category_one_extent_scale; /* 0x00182049 */
 extern double g_child_target_trace_scale; /* 0x00182051 */
 extern double g_child_target_trace_height_offset; /* 0x00182059 */
 extern ef_addr32 g_ground_sites; /* 0x001a14f8, pointer to 0x45-byte nodes */
-extern int32_t g_follower_clock; /* 0x001a14f0, reference time in seconds */
+extern int32_t g_site_clock; /* 0x001a14f0, reference time in seconds */
 extern int16_t g_player_link_checked; /* 0x00127dc4, set when 0x73210 succeeds, cleared by the grid unit passes */
 extern double g_site_position_scale; /* 0x00182512, integer-to-world conversion */
 extern ef_fuel_capacity g_fuel_capacities[]; /* 0x001285d5, stride 0xe5 */
@@ -454,7 +454,7 @@ extern double g_navigation_vector_scale_b; /* 0x0018aa13, unaligned */
 
 /* 0x3856c/0x38658 link resolution and short state-control cluster. */
 extern uint32_t g_runtime_segment_base; /* 0x00120cc6 */
-extern ef_addr32 g_link_pointer_table[]; /* 0x0019f5b0, raw 4-byte slots */
+extern ef_addr32 g_site_routes[]; /* 0x0019f5b0, raw 4-byte slots */
 extern uint32_t g_runtime_control_word; /* 0x001a35bc */
 extern int16_t g_control_delay; /* 0x001a35ec */
 extern int16_t g_mode_limit_first; /* 0x001a6ce2 */
@@ -1079,7 +1079,7 @@ extern char g_config_file_name[0x12]; /* 0x125828, current mission config name *
 extern uint8_t g_custom_player_mode; /* 0x125839, 1 numbers the first custom slot from 0x1357b0 */
 
 /* Campaign map update, 0x426a4. */
-extern int16_t g_map_row_count; /* 0x1a1506 */
+extern int16_t g_ground_site_count; /* 0x1a1506 */
 
 /* External-grid weapon scan, 0x90438. */
 extern double g_weapon_scan_scale; /* 0x18ab08 */
@@ -2154,11 +2154,11 @@ extern int16_t g_table_slot_count; /* 0x001972e6 */
 extern uint8_t g_tracked_pair_count; /* 0x0019726a */
 extern ef_addr32 g_tracked_pairs; /* 0x00197260 */
 extern int32_t g_step_next_unit; /* 0x001a49fc */
-extern int32_t g_step_next_follower; /* 0x001a49f4 */
+extern int32_t g_step_next_site; /* 0x001a49f4 */
 extern int32_t g_step_next_table; /* 0x001a49e8 */
 extern int32_t g_step_next_pair; /* 0x001a49f0 */
 extern int32_t g_step_unit_batch; /* 0x001a49ec */
-extern int32_t g_step_follower_batch; /* 0x001a49f8 */
+extern int32_t g_step_site_batch; /* 0x001a49f8 */
 extern int32_t g_step_table_batch; /* 0x001a4a00 */
 extern int32_t g_step_pair_batch; /* 0x001a4a04 */
 #include "ef_structs/gui_sprite.h"
@@ -2970,7 +2970,7 @@ extern uint8_t g_planner_tasks_shown; /* 0x001a553a */
 extern uint8_t g_planner_flags_mode; /* 0x001a559e */
 extern uint8_t g_route_point_count; /* 0x001a55a0 */
 extern uint16_t g_tracked_pair_refresh_index; /* 0x001a5c1a */
-extern uint16_t g_map_row_refresh_index; /* 0x001a5c1c */
+extern uint16_t g_next_ground_site; /* 0x001a5c1c */
 extern uint16_t g_player_slot_mask; /* 0x001a662e */
 extern int32_t g_nearest_feature_distance; /* 0x001a6b00 */
 extern int16_t g_feature_scan_index; /* 0x001a6ccc */

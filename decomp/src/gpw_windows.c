@@ -487,7 +487,7 @@ void gpwUpdateMap(ef_addr32 widget)
         }
     }
     if (g_campaign_groups.head != 0u && g_campaign_step_state != 0u) {
-        for (i = 0; i < g_map_row_count; ++i)
+        for (i = 0; i < g_ground_site_count; ++i)
             draw_map_site(i);
         for (i = 0; i < g_flight_count;) {
             draw_map_unit_41998(i);

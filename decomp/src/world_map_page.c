@@ -202,14 +202,14 @@ void draw_map_sites(uint8_t with_routes)
 {
     int16_t i;
 
-    for (i = 0; i < g_map_row_count; i++) {
+    for (i = 0; i < g_ground_site_count; i++) {
         ef_addr32 site;
         uint32_t colour;
         int16_t x;
         int16_t y;
 
         if (with_routes != 0) {
-            ef_addr32 link = resolve_link_pointer(
+            ef_addr32 link = next_site_waypoint(
                 EF_S16(g_ground_sites + (uint32_t)(i * SITE_ROW_SIZE) + SITE_LINK), 0);
 
             reset_spatial_slot_count();
@@ -307,7 +307,7 @@ static void move_player_on_map(int16_t motion_x, int16_t motion_y)
 
         g_simulation_tick_step = 100;
         for (i = 0; i < 6; i++)
-            tick_cycle_list_54274();
+            step_ground_sites();
         g_simulation_tick_step = tick_step;
         if (g_keyboard_held_keys[KEY_I] == 0)
             g_key_scancode = 0;

@@ -81,7 +81,7 @@ uint8_t find_nearest_target_89698(uint32_t obj)
     int16_t g;
     int16_t s;
     EF_U32(obj + 0x5bu) = 0u;
-    for (g = 0; g < g_map_row_count; g++) {
+    for (g = 0; g < g_ground_site_count; g++) {
         uint32_t grp = g_ground_sites + (uint32_t)((int32_t)g * 0x45);
         int32_t dx = (int32_t)(int16_t)EF_U16(obj + 2u) - (EF_S32(grp + 7u) >> 8);
         int32_t dy = (int32_t)(int16_t)EF_U16(obj + 6u) - (EF_S32(grp + 0xbu) >> 8);

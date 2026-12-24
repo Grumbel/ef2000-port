@@ -229,14 +229,14 @@ void init_scene_nodes(void)
 
 /* 0x90828, 88 bytes. Decide whether this is a rare frame (one in twenty per
  * tick) and steer every scene node from 0x2001 on. */
-void steer_formation_members(void)
+void lead_ground_units(void)
 {
     uint32_t random = half_word_9c960() & 0xffffu;
     int16_t i;
     int16_t id = 0x2001;
     g_rare_frame = (int32_t)(random % 20u) < (int32_t)g_simulation_tick_step;
     for (i = 0; i < g_scene_node_count; ++i) {
-        steer_formation_member_38284((int32_t)id);
+        lead_ground_unit((int32_t)id);
         ++id;
     }
 }

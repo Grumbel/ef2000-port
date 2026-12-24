@@ -99,7 +99,7 @@ void advance_projectile_8de9c(int32_t id_in)
 
     hit = 0;
     if (id == g_watched_unit) {
-        hit = (uint8_t)find_object_near_90940(obj);
+        hit = (uint8_t)ship_hit_at_point(obj);
         if (hit == 0)
             hit = (uint8_t)check_position_hit(obj);
     }

@@ -98,7 +98,7 @@ int32_t write_flight_reports(void)
         report->waypoint = flight->waypoint;
         ++count;
     }
-    for (index = 0; index < g_map_row_count; ++index) {
+    for (index = 0; index < g_ground_site_count; ++index) {
         ef_ground_site *site;
         ef_flight_report *report;
 
@@ -114,7 +114,7 @@ int32_t write_flight_reports(void)
         report->position.x = (uint32_t)limit_to_map(site->position_y >> 11);
         report->position.y = (uint32_t)limit_to_map(site->position_x >> 11);
         report->position.height = (uint32_t)(0x190 - (site->position_height >> 11));
-        report->waypoint = (int16_t)node_position_386f8((int16_t)index);
+        report->waypoint = (int16_t)site_waypoint_number((int16_t)index);
         report->state = EF_GROUND_SITE(index)->unit_count != 0 ? EF_FLIGHT_UNDER_WAY : EF_FLIGHT_LOST;
         ++count;
     }

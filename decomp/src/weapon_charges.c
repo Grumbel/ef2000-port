@@ -96,7 +96,7 @@ uint32_t find_slot_kind_17434(int16_t unit_id)
 }
 
 /* 0x17538, 95 bytes. Take one charge from the first of the ten word slots that has one. */
-uint32_t take_charge_17538(int16_t index)
+uint32_t take_site_round(int16_t index)
 {
     ef_addr32 slot = g_ground_sites + (uint32_t)((int32_t)index * 69) + 0x28u;
     uint32_t i;

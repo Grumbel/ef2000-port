@@ -328,8 +328,8 @@ void call_close_support(uint32_t a, uint32_t b)
 		return;
 	row_b = EF_FLIGHT_GROUP(found);
 	EF_U32(0x00126354u) = 0x226u;
-	angle = (uint32_t)scale_to_angle_45fc4(report_point_offset_37c0c(ef_guest_address(row_b->position), (int16_t)ib));
-	dist = scaled_pair_distance_37bc8(ef_guest_address(EF_FLIGHT_GROUP(found)->position), (int16_t)ib);
+	angle = (uint32_t)scale_to_angle_45fc4(bearing_to_site(ef_guest_address(row_b->position), (int16_t)ib));
+	dist = distance_to_site(ef_guest_address(EF_FLIGHT_GROUP(found)->position), (int16_t)ib);
 	d = (int32_t)truncate_9d72c(dist * 0.0005393743257820927);
 	dispatch_unit_event_46254((uint32_t)(row_a->units[0]),
 	               (int32_t)(EF_FLIGHT_GROUP(found)->units[0]), 0x64u, (uint32_t)ib,
@@ -368,15 +368,15 @@ void tick_cycle_list_5414c(void)
 }
 
 /* 0x54274, 180 bytes. Twin of 0x5414c for the second list: count word 0x1a1506 (double 0x185bb4), accumulator byte 0x127da2 and cursor word 0x1a5c1c, calling 0x37eac with the cursor, count * scale and 0 for each step. */
-void tick_cycle_list_54274(void)
+void step_ground_sites(void)
 {
     double scale;
     double c;
     int32_t n;
     int32_t j;
     uint8_t sum;
-    uint16_t pos = g_map_row_refresh_index;
-    int16_t count = g_map_row_count;
+    uint16_t pos = g_next_ground_site;
+    int16_t count = g_ground_site_count;
     c = 0.1;
     scale = (double)count * c;
     if (count == 0)
@@ -389,13 +389,13 @@ void tick_cycle_list_54274(void)
     EF_U8(0x00127da2u) = (uint8_t)(sum - 5u);
     for (j = 1; j <= n; j++) {
         pos = (uint16_t)(pos + 1u);
-        if ((int16_t)pos >= g_map_row_count)
+        if ((int16_t)pos >= g_ground_site_count)
             pos = 0u;
-        g_map_row_refresh_index = pos;
-        update_follower_37eac((int16_t)pos, scale, 0u);
-        pos = g_map_row_refresh_index;
+        g_next_ground_site = pos;
+        step_ground_site((int16_t)pos, scale, 0u);
+        pos = g_next_ground_site;
     }
-    g_map_row_refresh_index = pos;
+    g_next_ground_site = pos;
 }
 
 /* 0x54110, 58 bytes. Store the scaled frame step and refresh the dependent tables. */
@@ -404,7 +404,7 @@ void refresh_frame_tables_54110(void)
     g_control_elapsed = (double)g_simulation_tick_step * 0.02;
     tick_cycle_list_5414c();
     cycle_frame_54210();
-    tick_cycle_list_54274();
+    step_ground_sites();
     step_sequence_54328();
     update_reference_records();
 }

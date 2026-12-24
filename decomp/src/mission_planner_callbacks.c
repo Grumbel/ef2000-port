@@ -1007,7 +1007,7 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 			planned = 0;
 		}
 
-		slot = (int16_t)take_free_slot_38584();
+		slot = (int16_t)new_site_route();
 		for (j = 0; (int16_t)j < flight->waypoint_count; ++j) {
 			const ef_mission_waypoint *wp = EF_MISSION_WAYPOINT(flight, j);
 			uint32_t wx = cell_position(wp->x, wp->offset_x, centre);
@@ -1023,14 +1023,14 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 				timed = 1;
 				time = -1;
 			}
-			append_list_node_385cc((uint32_t)(int32_t)slot, timed, wx, 0, wz, (uint32_t)time);
+			add_site_waypoint((uint32_t)(int32_t)slot, timed, wx, 0, wz, (uint32_t)time);
 		}
 
-		object = (int16_t)make_group_37498(x, 0, z, 0, slot, planned, side,
+		object = (int16_t)make_ground_site(x, 0, z, 0, slot, planned, side,
 			EF_MISSION(record)->side, flight->count, shape,
 			EF_U32(ef_guest_address(flight) + 0x78u), i, owner);
 		for (links = (uint8_t)flight->last_waypoint; links != 0; --links)
-			refresh_link_pointer(g_ground_sites + (uint32_t)((int32_t)object * EXTERNAL_ROW_SIZE));
-		claim_slot_82168(object, owner, 1);
+			advance_site_waypoint(g_ground_sites + (uint32_t)((int32_t)object * EXTERNAL_ROW_SIZE));
+		join_mission_group(object, owner, 1);
 	}
 }

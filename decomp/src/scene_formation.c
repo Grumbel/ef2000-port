@@ -16,7 +16,7 @@ static int32_t formation_offset(const int32_t basis[9],
 }
 
 /* 0x37934, 525 bytes. Refresh the scene nodes in the group's formation. */
-void refresh_scene_formation_37934(ef_addr32 address)
+void place_site_units(ef_addr32 address)
 {
     const ef_scene_formation_group *group;
     const ef_scene_node *previous = NULL;

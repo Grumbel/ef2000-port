@@ -44,7 +44,7 @@ uint8_t flight_near_player(int16_t index)
 }
 
 /* 0x37bc8, 66 bytes. Distance helper over a scaled pair taken from a table entry. */
-double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index)
+double distance_to_site(ef_addr32 out, int16_t index)
 {
     double pair[2];
     ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
@@ -58,7 +58,7 @@ double scaled_pair_distance_37bc8(ef_addr32 out, int16_t index)
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* 0x37c0c, 86 bytes. Return the helper result for the offset between a table point and a position (ST0). */
-double report_point_offset_37c0c(ef_addr32 position, int16_t index)
+double bearing_to_site(ef_addr32 position, int16_t index)
 {
     ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
     double scale = 2.4384;
@@ -69,7 +69,7 @@ double report_point_offset_37c0c(ef_addr32 position, int16_t index)
 }
 
 /* 0x37c64, 117 bytes. True when a table point is close to a unit's position. */
-uint8_t point_near_unit_37c64(int16_t index, uint8_t unit)
+uint8_t site_near_network_player(int16_t index, uint8_t unit)
 {
     double v[3];
     ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
@@ -84,7 +84,7 @@ uint8_t point_near_unit_37c64(int16_t index, uint8_t unit)
 }
 
 /* 0x37cdc, 96 bytes. True when a table point is close to the player. */
-uint8_t point_near_player_37cdc(int16_t index)
+uint8_t site_near_player(int16_t index)
 {
     double v[3];
     ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
@@ -99,7 +99,7 @@ uint8_t point_near_player_37cdc(int16_t index)
 }
 
 /* 0x37d88, 117 bytes. True unless a table point is far from a unit's position. */
-uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
+uint8_t site_far_from_network_player(int16_t index, uint8_t unit)
 {
     double v[3];
     ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
@@ -114,7 +114,7 @@ uint8_t point_not_far_from_unit_37d88(int16_t index, uint8_t unit)
 }
 
 /* 0x37e00, 96 bytes. True unless a table point is far from the player. */
-uint8_t point_not_far_from_player_37e00(int16_t index)
+uint8_t site_far_from_player(int16_t index)
 {
     double v[3];
     ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
@@ -207,13 +207,13 @@ uint8_t object_faces_camera_97534(ef_addr32 object)
 }
 
 /* 0x37d3c, 76 bytes. True when 0x37cdc, or 0x37c64 for any subitem, accepts the index. */
-uint8_t any_accepts_37d3c(int16_t index)
+uint8_t site_near_any_player(int16_t index)
 {
-    uint8_t result = (uint8_t)((uint8_t)point_near_player_37cdc((int32_t)index) != 0);
+    uint8_t result = (uint8_t)((uint8_t)site_near_player((int32_t)index) != 0);
     if (g_network_game != 0) {
         uint8_t i;
         for (i = 0; i < g_network_player_count; ++i) {
-            if ((uint8_t)point_near_unit_37c64((int32_t)index, i) != 0)
+            if ((uint8_t)site_near_network_player((int32_t)index, i) != 0)
                 result = 1;
         }
     }
@@ -221,15 +221,15 @@ uint8_t any_accepts_37d3c(int16_t index)
 }
 
 /* 0x37e60, 76 bytes. True when 0x37e00 and 0x37d88 for every subitem accept the index. */
-uint8_t all_accept_37e60(int16_t index)
+uint8_t site_far_from_all_players(int16_t index)
 {
     uint8_t result = 1;
-    if ((uint8_t)point_not_far_from_player_37e00((int32_t)index) == 0)
+    if ((uint8_t)site_far_from_player((int32_t)index) == 0)
         result = 0;
     if (g_network_game != 0) {
         uint8_t i;
         for (i = 0; i < g_network_player_count; ++i) {
-            if ((uint8_t)point_not_far_from_unit_37d88((int32_t)index, i) == 0)
+            if ((uint8_t)site_far_from_network_player((int32_t)index, i) == 0)
                 result = 0;
         }
     }

@@ -68,9 +68,9 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
                 (double)EF_S32(g_ground_sites + (int32_t)index * SITE_STRIDE + 0x0bu) *
                 EF_F64(HEIGHT_SCALE_SITE));
             range = store_integer(truncate_9d72c(
-                scaled_pair_distance_37bc8(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *
+                distance_to_site(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *
                 EF_F64(RANGE_SCALE_SITE)));
-            bearing = report_point_offset_37c0c(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
+            bearing = bearing_to_site(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
         }
         dispatch_unit_event_46254((uint32_t)(int32_t)unit, other, 0x63u,
                                   (uint32_t)(int32_t)(int16_t)scale_to_angle_45fc4(bearing),

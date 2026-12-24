@@ -9,7 +9,7 @@
 /* 0x00090438  size 0x223. EDX/EBX/ECX are the position, scale and other
  * position; the stack word is the weapon selector. EAX is unused. A failing
  * scaled-range or shifted-scale test returns zero immediately. */
-int32_t scan_external_scene_weapons(uint32_t unused, int32_t x, int32_t scale,
+int32_t blast_ground_units(uint32_t unused, int32_t x, int32_t scale,
                                     int32_t z, int16_t weapon)
 {
     uint8_t checked = 0;
@@ -20,7 +20,7 @@ int32_t scan_external_scene_weapons(uint32_t unused, int32_t x, int32_t scale,
     if ((double)scale * g_weapon_scan_scale * g_weapon_scan_step < g_weapon_scan_floor) {
         return 0;
     }
-    if (g_map_row_count > 0) {
+    if (g_ground_site_count > 0) {
         int32_t z_cell = z >> 8;
         int32_t x_cell = x >> 8;
         int16_t row = 0;
@@ -87,7 +87,7 @@ int32_t scan_external_scene_weapons(uint32_t unused, int32_t x, int32_t scale,
                 }
             }
             ++row;
-            if (row >= g_map_row_count) {
+            if (row >= g_ground_site_count) {
                 break;
             }
         }

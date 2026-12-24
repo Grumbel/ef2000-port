@@ -416,7 +416,7 @@
 
 #define g_ground_sites EF_U32(0x001a14f8u)
 
-#define g_follower_clock EF_S32(0x001a14f0u)
+#define g_site_clock EF_S32(0x001a14f0u)
 
 #define g_weapon_type_records ((ef_weapon_type *)ef_guest_memory_ptr(0x0012bc94u))
 
@@ -694,9 +694,9 @@
 
 #define g_key_view_track_selected ((uint8_t *)ef_guest_memory_ptr(0x0019e5e1u))
 
-#define g_link_pointer_table ((ef_addr32 *)ef_guest_memory_ptr(0x0019f5b0u))
+#define g_site_routes ((ef_addr32 *)ef_guest_memory_ptr(0x0019f5b0u))
 
-#define g_map_row_count EF_S16(0x001a1506u)
+#define g_ground_site_count EF_S16(0x001a1506u)
 
 #define g_match_group_sizes ((uint16_t *)ef_guest_memory_ptr(0x001a53b0u))
 

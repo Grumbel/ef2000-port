@@ -14,14 +14,14 @@
 #define LINK_GUEST_MEMORY_PTR(address) ((void *)(uintptr_t)(address))
 #endif
 
-ef_addr32 resolve_link_pointer(int16_t index, ef_addr32 candidate)
+ef_addr32 next_site_waypoint(int16_t index, ef_addr32 candidate)
 {
     if (candidate != 0) {
         const ef_link_candidate *entry =
             (const ef_link_candidate *)LINK_GUEST_MEMORY_PTR(candidate);
         if (entry->alternate != 0) { return entry->alternate; }
     }
-    return g_link_pointer_table[index];
+    return g_site_routes[index];
 }
 
 #undef LINK_GUEST_MEMORY_PTR

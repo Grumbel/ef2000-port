@@ -417,7 +417,7 @@ int32_t grid_index_ca9fc(int32_t x, int32_t y)
 }
 
 /* 0x386f8, 80 bytes. Position of the entry's node in its list. */
-uint32_t node_position_386f8(int16_t index)
+uint32_t site_waypoint_number(int16_t index)
 {
     ef_addr32 entry = g_ground_sites + (uint32_t)((int32_t)index * 69);
     ef_addr32 node = EF_U32(0x0019f5b0u + (uint32_t)((int32_t)EF_S16(entry + 0x16u) * 4));

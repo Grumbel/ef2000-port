@@ -129,7 +129,7 @@ static void init_parts(ef_addr32 obj, uint8_t site)
  * climbs by the site type's spacing per member. Each member gets the site
  * type's parts and its DATA word (or its index). Returns the 0x3730c
  * result. */
-uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int32_t slot, uint32_t formation,
+uint32_t make_ground_site(int32_t x, int32_t y, int32_t z, uint32_t heading, int32_t slot, uint32_t formation,
                           uint32_t side, uint32_t kind, uint32_t count, uint32_t site, uint32_t data,
                           uint32_t flight, int32_t owner)
 {
@@ -146,13 +146,13 @@ uint32_t make_group_37498(int32_t x, int32_t y, int32_t z, uint32_t heading, int
 	int32_t dz;
 	int16_t i;
 
-	index = take_table_record_3730c();
+	index = take_ground_site();
 	group = g_ground_sites + (uint32_t)((int32_t)(int16_t)index * (int32_t)GROUP_SIZE);
 	if (group == 0u)
 		return index;
 	EF_U8(group + GR_SPAWNED) = 1;
 	EF_U16(group + GR_SLOT) = (uint16_t)slot;
-	EF_U32(group + GR_LINK) = resolve_link_pointer((int16_t)slot, 0);
+	EF_U32(group + GR_LINK) = next_site_waypoint((int16_t)slot, 0);
 	EF_U16(group + GR_SIDE) = (uint16_t)side;
 	EF_U16(group + GR_KIND) = (uint16_t)kind;
 	EF_U16(group + GR_OWNER) = (uint16_t)owner;

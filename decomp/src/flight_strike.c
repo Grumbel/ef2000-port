@@ -346,7 +346,7 @@ static uint8_t group_engages(uint32_t flight, ef_addr32 group, int16_t index)
 		if (!(uint8_t)unit_target_differs_174c8(flight, EF_S16(group + GROUP_OWNER)))
 			return 0;
 	}
-	return count_live_38674(index) > 0;
+	return count_live_site_units(index) > 0;
 }
 
 /* 0x15b7c, 1206 bytes. Fight out the encounters of FLIGHT (EAX) with the
@@ -395,7 +395,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 	index = -1;
 	attacking = (int16_t)unit_kind_b_or_flag_16a74(flight);
 
-	for (j = 0; g_map_row_count > j; j += (j == SKIPPED_GROUP) + 1) {
+	for (j = 0; g_ground_site_count > j; j += (j == SKIPPED_GROUP) + 1) {
 		index++;
 		group = GROUP(index);
 		group_x = EF_S32(group + GROUP_X);
@@ -406,7 +406,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 		dz = distance_to(group_z, z);
 		if (dz > SEARCH_RANGE)
 			continue;
-		if ((uint16_t)record_kind_matches_16ab4((uint32_t)index) == 0u)
+		if ((uint16_t)site_can_engage_flights((uint32_t)index) == 0u)
 			continue;
 		if (!group_engages(flight, group, (int16_t)index))
 			continue;
@@ -428,7 +428,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 			return;
 
 		if (attacking != 0) {
-			shots = count_live_38674((int16_t)index);
+			shots = count_live_site_units((int16_t)index);
 			for (k = 0; k < FLIGHT_SLOTS && shots != 0; k++) {
 				member = (uint16_t)EF_FLIGHT_GROUP(flight)->units[k];
 				if (member == NO_MEMBER)
@@ -455,7 +455,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 		}
 
 		type = tfx2_weapon_type_8ac64(site_weapon);
-		if (count_live_38674((int16_t)index) == 0)
+		if (count_live_site_units((int16_t)index) == 0)
 			continue;
 		if ((uint16_t)roll_code_chance_bbf1c(type) == 0u)
 			continue;
@@ -466,6 +466,6 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 		record_plane_result((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
 		if (g_network_game != 0u)
 			send_packet_2b((int16_t)lost, LOSS_COUNT, LOSS_DAMAGE);
-		take_charge_17538((int16_t)index);
+		take_site_round((int16_t)index);
 	}
 }

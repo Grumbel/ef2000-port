@@ -419,7 +419,7 @@ void update_target_2631c(uint32_t flag)
 }
 
 /* 0x26670, 133 bytes. Set a target position (X = EDX, Y = EBX, Z = ECX) on the scene object INDEX (EAX, signed word, looked up with 0x8ffe8): remember it in dwords 0x19b388/0x19b38c/0x19b390 and in the object (+0x54, +0x58, +0x5c), store the offsets from the object position (X - dword +0, Z - dword +8) in 0x19b380/0x19b384 and, for objects whose byte +0x3b is clear, the heading data (dword +0x12 in 0x19b394, word +0xe in 0x19b39a and its sine/cosine table entries in 0x19b398/0x19b39c). Finally clear the part flags (0x266f8). */
-void set_object_target_26670(uint32_t index, uint32_t x, uint32_t y, uint32_t z)
+void send_ground_unit_to(uint32_t index, uint32_t x, uint32_t y, uint32_t z)
 {
     uint32_t obj = lookup_scene_node((int32_t)(int16_t)index);
     if (obj == 0u)
@@ -439,5 +439,5 @@ void set_object_target_26670(uint32_t index, uint32_t x, uint32_t y, uint32_t z)
         EF_U16(0x0019b398u) = EF_U16(0x00141e08u + (heading >> 3) * 2u);
         EF_U16(0x0019b39cu) = EF_U16(0x00142e08u + (heading >> 3) * 2u);
     }
-    clear_part_flags_266f8(obj);
+    step_ground_unit(obj);
 }

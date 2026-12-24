@@ -88,7 +88,7 @@ addr	size	type	name	evidence	notes
 0x0018a498	8	double	g_scene_scalar_scale	0x88d87 multiplies	Signed scalar conversion
 0x0018aa0b	8	double	g_navigation_vector_scale_a	0x8fa58 loads	Unaligned x87 navigation scale A
 0x0018aa13	8	double	g_navigation_vector_scale_b	0x8fa63 loads	Unaligned x87 navigation scale B
-0x0019f5b0	4 * count	ef_addr32[]	g_link_pointer_table	0x38669 reads signed AX table slot	No original bounds check; raw indexed guest pointers
+0x0019f5b0	4 * count	ef_addr32[]	g_site_routes	0x38669 reads signed AX table slot	No original bounds check; raw indexed guest pointers
 0x001a35bc	4	uint32_t	g_runtime_control_word	0x3cd64 stores full EAX	Short runtime control setter
 0x001a35ec	2	int16_t	g_control_delay	0x3dcc0 stores literal five	frames until the controls work again
 0x001a6ce2	2	int16_t	g_mode_limit_first	0x58d30 stores eight	First mode limit
@@ -575,7 +575,7 @@ addr	size	type	name	evidence	notes
 0x0012b026	2	int16_t	g_training_selection	7c58f/7c5a0 stores; read via dword 0x12b024 shifted 16	0-based training row
 0x00125828	18	char[18]	g_config_file_name	7c5d0 copies the row config name	current mission config file
 0x00125839	1	uint8_t	g_custom_player_mode	7e11c compares with 1	selects the first numbered widget of slot 1
-0x001a1506	2	int16_t	g_map_row_count	427fc/42812 bound the 0x41b98 loop	rows updated per network map update
+0x001a1506	2	int16_t	g_ground_site_count	427fc/42812 bound the 0x41b98 loop	rows updated per network map update
 0x0041eef6	2	int16_t	g_active_area_x	ab967 reads; e5088 fill origin	active widget area
 0x0041eef8	2	int16_t	g_active_area_y	ab97e reads; e5088 fill origin	active widget area
 0x0041eefa	2	int16_t	g_active_area_width	aba95 reads via dword 0x41eef8 shifted 16	active widget area
@@ -749,7 +749,7 @@ addr	size	type	name	evidence	notes
 0x0021449c	2	uint16_t	g_scene_change_pending	0x94a74 original assembly	Set when target selection fails
 0x001a6d1f	1	uint8_t	g_scene_direction_changed	0x94a74 original assembly	Set when either view direction angle is nonzero
 0x00121ec5	1	uint8_t	g_arcade_mission_won	0x1192b 0x3d0dc 0x494c	set by 0x11900 when the arcade mission goal is met
-0x001a14f0	4	int32_t	g_follower_clock	0x37eac stores, 0x381a0 compares link stamps	reference clock hours*3600 + minutes*60 + seconds
+0x001a14f0	4	int32_t	g_site_clock	0x37eac stores, 0x381a0 compares link stamps	reference clock hours*3600 + minutes*60 + seconds
 0x00127dc4	2	int16_t	g_player_link_checked	0x295b5 sets after 0x73210 succeeds, 0x8dd48 clears	set when a unit's weapon scan reaches the player, no reader found
 0x0015b738	4	ef_addr32	g_blit_src_row	0xcd9a6 stores and advances by the stride	packed blit source row
 0x0015b73c	4	ef_addr32	g_blit_dst_row	0xcd9a6 stores and advances by the video width word	packed blit destination row
@@ -2341,11 +2341,11 @@ addr	size	type	name	evidence	notes
 0x0019726a	1	uint8_t	g_tracked_pair_count	42b88, 42d08, 7e8c0	number of tracked pairs
 0x00197260	4	ef_addr32	g_tracked_pairs	42d08, 7e8c0	5-byte records, id at +1
 0x001a49fc	4	int32_t	g_step_next_unit	42b88, 42d08	next unit to move this campaign minute
-0x001a49f4	4	int32_t	g_step_next_follower	42b88, 42d08	next follower to move this campaign minute
+0x001a49f4	4	int32_t	g_step_next_site	42b88, 42d08	next follower to move this campaign minute
 0x001a49e8	4	int32_t	g_step_next_table	42b88, 42d08	next table to move this campaign minute
 0x001a49f0	4	int32_t	g_step_next_pair	42b88, 42d08	next tracked pair to move this campaign minute
 0x001a49ec	4	int32_t	g_step_unit_batch	42b88, 42d08	units moved per frame
-0x001a49f8	4	int32_t	g_step_follower_batch	42b88, 42d08	followers moved per frame
+0x001a49f8	4	int32_t	g_step_site_batch	42b88, 42d08	followers moved per frame
 0x001a4a00	4	int32_t	g_step_table_batch	42b88, 42d08	tables moved per frame
 0x001a4a04	4	int32_t	g_step_pair_batch	42b88, 42d08	tracked pairs moved per frame
 0x0041f2e2	1	uint8_t	g_gui_section	f80cc	GUI definition section: 1 icon, 2 screen
@@ -2908,7 +2908,7 @@ addr	size	type	name	evidence	notes
 0x001a559e	1	uint8_t	g_planner_flags_mode	0x4c3bc, 0x4bec0, 0x4c66c	Three-way state of the planner's flag overlay
 0x001a55a0	1	uint8_t	g_route_point_count	campaign_launch.c prepare_campaign_waypoints, 0xb9c68, 0x4e360	Waypoints of the planned route
 0x001a5c1a	2	uint16_t	g_tracked_pair_refresh_index	0x540d0, 0x54328	Next tracked pair refreshed by the cycle
-0x001a5c1c	2	uint16_t	g_map_row_refresh_index	0x540d0, 0x54274	Next map row refreshed by the cycle
+0x001a5c1c	2	uint16_t	g_next_ground_site	0x540d0, 0x54274	Next map row refreshed by the cycle
 0x001a662e	2	uint16_t	g_player_slot_mask	0x56ccc, 0x58028, 0x1a662e	One bit for each connected network player
 0x001a6b00	4	int32_t	g_nearest_feature_distance	0x5ea64, 0x5eaa4	Squared distance of the nearest feature
 0x001a6ccc	2	int16_t	g_feature_scan_index	0x5ea64, 0x5eaa4	Next feature the nearest-feature scan looks at

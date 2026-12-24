@@ -102,8 +102,8 @@ uint8_t skip_time_7e8c0(int32_t limit)
 
 		for (i = 0; i < g_flight_count; i++)
 			step_flight(i, STEP, 1u);
-		for (i = 0; i < g_map_row_count; i++)
-			update_follower_37eac(i, STEP, 1u);
+		for (i = 0; i < g_ground_site_count; i++)
+			step_ground_site(i, STEP, 1u);
 		for (i = 0; i < g_table_slot_count; i++)
 			update_table_slots_8f4c((uint8_t)i);
 		for (i = 0; i < g_tracked_pair_count; i++)

@@ -9,7 +9,7 @@
 #include <string.h>
 
 static uint8_t guest[0x10000];
-ef_addr32 g_link_pointer_table[32];
+ef_addr32 g_site_routes[32];
 uint32_t g_runtime_control_word;
 int16_t g_control_delay;
 int16_t g_mode_limit_first;
@@ -31,24 +31,24 @@ void *ef_guest_memory_ptr(ef_addr32 address)
 
 static void test_link_resolution(void)
 {
-    g_link_pointer_table[3] = 0x1110;
-    g_link_pointer_table[5] = 0x2220;
-    assert(resolve_link_pointer(3, 0) == 0x1110);
-    assert(resolve_link_pointer(5, 0) == 0x2220);
+    g_site_routes[3] = 0x1110;
+    g_site_routes[5] = 0x2220;
+    assert(next_site_waypoint(3, 0) == 0x1110);
+    assert(next_site_waypoint(5, 0) == 0x2220);
 
     ef_addr32 alternate = 0x3456;
     memcpy(guest + 0x700 + 0x15, &alternate, sizeof(alternate));
-    assert(resolve_link_pointer(3, 0x700) == 0x3456);
+    assert(next_site_waypoint(3, 0x700) == 0x3456);
     alternate = 0;
     memcpy(guest + 0x700 + 0x15, &alternate, sizeof(alternate));
-    assert(resolve_link_pointer(3, 0x700) == 0x1110);
+    assert(next_site_waypoint(3, 0x700) == 0x1110);
 
     ef_link_reference reference;
     memset(&reference, 0xaa, sizeof(reference));
     reference.index = 5;
     reference.current = 0;
     memcpy(guest + 0x500, &reference, sizeof(reference));
-    assert(refresh_link_pointer(0x500) == 0x2220);
+    assert(advance_site_waypoint(0x500) == 0x2220);
     memcpy(&reference, guest + 0x500, sizeof(reference));
     assert(reference.current == 0x2220 && reference.index == 5);
     for (unsigned i = 0; i < 0x16; ++i) {
@@ -59,7 +59,7 @@ static void test_link_resolution(void)
     alternate = 0x9999;
     memcpy(guest + 0x700 + 0x15, &alternate, sizeof(alternate));
     memcpy(guest + 0x500, &reference, sizeof(reference));
-    assert(refresh_link_pointer(0x500) == 0x9999);
+    assert(advance_site_waypoint(0x500) == 0x9999);
     memcpy(&reference, guest + 0x500, sizeof(reference));
     assert(reference.current == 0x9999);
 }

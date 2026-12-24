@@ -234,7 +234,7 @@ void spawn_group_flights_4a210(ef_addr32 group, int16_t index_arg)
 			EF_MISSION(group)->side, flight->pilots, flight->unit_numbers);
 		if ((uint16_t)EF_MISSION(group)->number == (uint16_t)g_player_mission_group && index == g_player_mission_flight)
 			name_formation_units_8fcec(unit);
-		claim_slot_82168(unit, EF_MISSION(group)->number, 0);
+		join_mission_group(unit, EF_MISSION(group)->number, 0);
 		EF_FLIGHT_GROUP(unit)->keep_schedule = 0;
 		if (unit != NO_UNIT) {
 			for (i = 0; (int16_t)i < flight->waypoint_count; ++i) {
