@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_structs/gui.h"
 
 #ifdef __WATCOMC__
 typedef struct arc_vertex {
@@ -51,16 +52,16 @@ void draw_indexed_arc_c9734(uint32_t index, uint32_t y, uint32_t x, uint32_t sta
 {
     arc_stream stream;
     arc_sample sample;
-    ef_addr32 view;
+    ef_addr32 window;
 
     copy_arc_template(&stream, &g_renderer_arc_template);
     if ((int16_t)end < (int16_t)start)
         end += 360u;
 
-    view = g_gui_window;
+    window = g_gui_window;
     stream.index = (uint8_t)index;
-    stream.vertices[0].y = (uint16_t)(y + EF_U16(view + 0x41) + EF_U16(view + 0x71));
-    stream.vertices[0].x = (uint16_t)(x + EF_U16(view + 0x43) + EF_U16(view + 0x73));
+    stream.vertices[0].y = (uint16_t)(y + (uint16_t)EF_WINDOW(window)->x + (uint16_t)EF_WINDOW(window)->view_x);
+    stream.vertices[0].x = (uint16_t)(x + (uint16_t)EF_WINDOW(window)->y + (uint16_t)EF_WINDOW(window)->view_y);
     stream.vertices[14] = stream.vertices[0];
 
     sample.y_radius = (int16_t)y_radius;
@@ -72,12 +73,12 @@ void draw_indexed_arc_c9734(uint32_t index, uint32_t y, uint32_t x, uint32_t sta
             reached_end = (int16_t)start == (int16_t)end;
             sample.angle = (int16_t)start;
             sample_arc(&sample, &arc_radians_per_degree, &g_renderer_arc_x_scale);
-            view = g_gui_window;
+            window = g_gui_window;
             ++vertex;
             stream.vertices[vertex].y =
-                (uint16_t)(y + (uint16_t)sample.y + EF_U16(view + 0x41) + EF_U16(view + 0x71));
+                (uint16_t)(y + (uint16_t)sample.y + (uint16_t)EF_WINDOW(window)->x + (uint16_t)EF_WINDOW(window)->view_x);
             stream.vertices[vertex].x =
-                (uint16_t)(x + (uint16_t)sample.x + EF_U16(view + 0x43) + EF_U16(view + 0x73));
+                (uint16_t)(x + (uint16_t)sample.x + (uint16_t)EF_WINDOW(window)->y + (uint16_t)EF_WINDOW(window)->view_y);
 
             /* A full stream leaves this angle for the next stream to reuse. */
             if (vertex == 13)

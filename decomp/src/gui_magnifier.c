@@ -14,13 +14,13 @@
  * inside the screen. Each source pixel of the framebuffer is drawn as a
  * ZOOM x ZOOM block into the active widget area, for as many whole
  * blocks as fit. */
-void guiUpdateMemoryUse(ef_addr32 widget)
+void guiUpdateMemoryUse(ef_addr32 window)
 {
     int32_t zoom = (int32_t)g_magnifier_zoom;
-    int32_t view_w = (int32_t)(int16_t)EF_U16(widget + 0x75u) / zoom;
-    int32_t view_h = (int32_t)(int16_t)EF_U16(widget + 0x77u) / zoom;
-    int16_t src_x = (int16_t)(g_pointer_x - (int16_t)EF_U16(widget + 0x75u) / (2 * zoom));
-    int16_t src_y = (int16_t)(g_pointer_y - (int16_t)EF_U16(widget + 0x77u) / (2 * zoom));
+    int32_t view_w = (int32_t)EF_WINDOW(window)->view_width / zoom;
+    int32_t view_h = (int32_t)EF_WINDOW(window)->view_height / zoom;
+    int16_t src_x = (int16_t)(g_pointer_x - EF_WINDOW(window)->view_width / (2 * zoom));
+    int16_t src_y = (int16_t)(g_pointer_y - EF_WINDOW(window)->view_height / (2 * zoom));
     ef_addr32 src_row;
     uint16_t dest_y = (uint16_t)g_window_area_y;
     int16_t row;
@@ -51,7 +51,7 @@ void guiUpdateMemoryUse(ef_addr32 widget)
 }
 
 /* 0xabb00, 294 bytes. Compute a clipped view window from record p into the word block at 0x41eee2..0x41ef00 and scale two of its extents by 1/(double at p+0x9f), truncated toward zero. Registers are preserved. */
-void set_active_window_area(ef_addr32 p)
+void set_active_window_area(ef_addr32 window)
 {
 	int16_t si, cx, dx;
 	int32_t i1, i2;
@@ -62,23 +62,23 @@ void set_active_window_area(ef_addr32 p)
 	g_window_area_y = (uint16_t)g_element_clip_y;
 	g_window_area_width = (uint16_t)g_element_clip_w;
 	g_window_area_height = (uint16_t)g_element_clip_h;
-	si = (int16_t)(EF_U16(p + 0x41u) + EF_U16(p + 0x71u));
-	cx = (int16_t)(EF_U16(p + 0x73u) + EF_U16(p + 0x43u));
-	EF_U16(0x0041eeeau) = EF_U16(p + 0x75u);
-	EF_U16(0x0041eeecu) = EF_U16(p + 0x77u);
-	dx = (int16_t)(si - (int16_t)EF_U16(p + 0x69u));
+	si = (int16_t)((uint16_t)EF_WINDOW(window)->x + (uint16_t)EF_WINDOW(window)->view_x);
+	cx = (int16_t)((uint16_t)EF_WINDOW(window)->view_y + (uint16_t)EF_WINDOW(window)->y);
+	EF_U16(0x0041eeeau) = (uint16_t)EF_WINDOW(window)->view_width;
+	EF_U16(0x0041eeecu) = (uint16_t)EF_WINDOW(window)->view_height;
+	dx = (int16_t)(si - EF_WINDOW(window)->scroll_x);
 	g_map_marker_y_offset = (uint16_t)dx;
-	dx = (int16_t)(cx - (int16_t)EF_U16(p + 0x6bu));
+	dx = (int16_t)(cx - EF_WINDOW(window)->scroll_y);
 	g_map_marker_x_offset = (uint16_t)dx;
-	EF_U16(0x0041eee4u) = EF_U16(p + 0x65u);
-	EF_U16(0x0041eee2u) = EF_U16(p + 0x67u);
-	i1 = g_pointer_x - (int32_t)si + ((int32_t)EF_U32(p + 0x67u) >> 16);
+	EF_U16(0x0041eee4u) = EF_WINDOW(window)->work_width;
+	EF_U16(0x0041eee2u) = EF_WINDOW(window)->work_height;
+	i1 = g_pointer_x - (int32_t)si + EF_WINDOW(window)->scroll_x;
 	double d;
-	memcpy(&d, ef_guest_memory_ptr(p + 0x9fu), sizeof d);
+	memcpy(&d, ef_guest_memory_ptr(window + 0x9fu), sizeof d);
 	inv = 1.0 / d;
 	t = EF_U32(0x0041eefau);
 	g_gui_cursor_x = (uint16_t)(int32_t)truncate_9d72c((double)i1 * inv);
-	i2 = ((int32_t)t >> 16) - (int32_t)cx + ((int32_t)EF_U32(p + 0x69u) >> 16);
+	i2 = ((int32_t)t >> 16) - (int32_t)cx + EF_WINDOW(window)->scroll_y;
 	EF_U16(0x0041eef0u) = (uint16_t)si;
 	g_gui_cursor_y = (uint16_t)(int32_t)truncate_9d72c(inv * (double)i2);
 	EF_U16(0x0041eeeeu) = (uint16_t)cx;
@@ -93,49 +93,50 @@ void gnInitSettingsWindow(ef_addr32 root)
 	set_named_icon_text(root, 0x0018da78u, (uint32_t)(uintptr_t)buf);
 }
 
-/* 0xabc34, 98 bytes. Re-label the named widget when its owner record changed. */
+/* 0xabc34, 98 bytes. Show the help text of the icon or window under the
+ * pointer. */
 void update_help_window(void)
 {
-    ef_addr32 owner = 0x0041f284u;
-    ef_addr32 widget;
+    ef_addr32 owner = ef_guest_address(&g_gui_pointer);
+    ef_addr32 window;
 
-    if (EF_U16(0x0041f290u) != 0 && EF_U32(EF_U32(0x0041f294u) + 0x95u) != 0) {
-        owner = EF_U32(EF_U32(0x0041f294u) + 0x95u);
+    if (g_gui_pointer.icon_number != 0 && EF_ICON(g_gui_pointer.icon)->help != 0) {
+        owner = EF_ICON(g_gui_pointer.icon)->help;
     } else if (EF_U16(owner) != 0) {
         owner = EF_U32(EF_U32(owner + 4u) + 0xccu);
     } else {
         owner = 0;
     }
-    if (owner == EF_U32(0x0041ed7cu))
+    if (owner == g_help_shown)
         return;
-    EF_U32(0x0041ed7cu) = owner;
-    widget = find_gui_window(0x0018da8cu);
-    if (widget != 0)
-        guest_fn_e1e6c_3(widget, owner, 4);
+    g_help_shown = owner;
+    window = find_gui_window(0x0018da8cu);
+    if (window != 0)
+        guest_fn_e1e6c_3(window, owner, 4);
 }
 
-/* 0xabc98, 78 bytes. Draw the named widget's label and activate its page. */
+/* 0xabc98, 78 bytes. Open the window "Help". */
 void open_help_window(void)
 {
-    ef_addr32 widget = find_gui_window(0x0018da8cu);
+    ef_addr32 window = find_gui_window(0x0018da8cu);
 
-    if (widget == 0) {
+    if (window == 0) {
         g_help_window_open = 0;
         return;
     }
     g_help_window_open = 1;
-    guest_fn_e1e6c_3(widget, 0, (uint32_t)((uint8_t)(EF_U8(widget + 0xcbu) << 3) >> 4));
-    open_gui_window(EF_U8(widget + 0x10u));
+    guest_fn_e1e6c_3(window, 0, (uint32_t)((uint8_t)(EF_WINDOW(window)->text_font << 3) >> 4));
+    open_gui_window(EF_WINDOW(window)->number);
 }
 
-/* 0xabce8, 66 bytes. Refresh the named widget's page and draw its label. */
+/* 0xabce8, 66 bytes. Close the window "Help". */
 void close_help_window(void)
 {
-    ef_addr32 widget = find_gui_window(0x0018da8cu);
+    ef_addr32 window = find_gui_window(0x0018da8cu);
 
-    if (widget == 0)
+    if (window == 0)
         return;
     g_help_window_open = 0;
-    close_gui_window(EF_U8(widget + 0x10u));
-    guest_fn_e1e6c_3(widget, 0, (uint32_t)((uint8_t)(EF_U8(widget + 0xcbu) << 3) >> 4));
+    close_gui_window(EF_WINDOW(window)->number);
+    guest_fn_e1e6c_3(window, 0, (uint32_t)((uint8_t)(EF_WINDOW(window)->text_font << 3) >> 4));
 }

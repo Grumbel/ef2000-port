@@ -4,13 +4,12 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
-#include "ef_structs/widget_links.h"
 
 /* 0x344bc, 206 bytes. EAX=widget; validate only the first three characters.
  * Parser success is tested through AL before the signed full-width range. */
 void change_network_channel_344bc(ef_addr32 widget)
 {
-    ef_addr32 text = EF_U32(widget + offsetof(ef_widget_link, text));
+    ef_addr32 text = EF_ICON(widget)->text;
     uint32_t offset;
     int32_t parsed;
     uint8_t valid = 1;
@@ -25,11 +24,11 @@ void change_network_channel_344bc(ef_addr32 widget)
         if ((classification & 0x22u) == 0)
             valid = 0;
     }
-    text = EF_U32(widget + offsetof(ef_widget_link, text));
+    text = EF_ICON(widget)->text;
     if (EF_U8(text) == 0)
         valid = 0;
     if (valid != 0 &&
-        (uint8_t)guest_fn_df26f_x(EF_U32(widget + offsetof(ef_widget_link, text)),
+        (uint8_t)guest_fn_df26f_x(EF_ICON(widget)->text,
                                 0x00182bbcu, ef_guest_address(&parsed)) == 1u &&
         parsed > 0 && parsed < 256 && parsed != g_network_channel_number) {
         clear_session_34ea4();

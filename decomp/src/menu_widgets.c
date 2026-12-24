@@ -63,16 +63,16 @@ uint32_t run_choice_prompt_7a194(void)
  * 0x4c-byte row of the pool for each icon; surplus icons are hidden. */
 void fill_training_mission_list(void)
 {
-    uint32_t node = find_gui_icon(find_gui_window(0x00187f38u), 0x00187dfcu);
+    uint32_t icon = find_gui_icon(find_gui_window(0x00187f38u), 0x00187dfcu);
     uint32_t i = 0u;
     uint32_t off = 0u;
-    while (node != 0u) {
+    while (icon != 0u) {
         if ((int32_t)i < g_mission_list_count)
-            set_icon_text(node, g_training_row_pool + off);
+            set_icon_text(icon, g_training_row_pool + off);
         else
-            disable_gui_icon(node, 1u);
+            disable_gui_icon(icon, 1u);
         off += 0x4cu;
-        node = EF_U32(node + 0x21u);
+        icon = EF_ICON(icon)->next;
         i++;
     }
 }
@@ -80,17 +80,17 @@ void fill_training_mission_list(void)
 /* 0x7cc5c, 114 bytes. Show the main widget set: release the parser buffers, activate the widget stored at "0x187f74" when the mode byte at 0x125839 is 1, run 0x7bee8 on 0x1f8f74, position the "0x187f38" widget at row 0x18 + 20 * [0x12b056] and refresh the widget chain. */
 void show_main_widgets_7cc5c(void)
 {
-    ef_addr32 w;
+    ef_addr32 window;
     g_animation_step_due = 1u;
     free_mission_goals();
     if (g_custom_player_mode == 1u) {
-        w = find_gui_window(0x00187f74u);
-        open_gui_window((uint16_t)EF_U8(w + 0x10u));
+        window = find_gui_window(0x00187f74u);
+        open_gui_window((uint16_t)EF_WINDOW(window)->number);
     }
     g_flight_world_active = 1u;
     guest_fn_7bee8_x(0x001f8f74u);
-    w = find_gui_window(0x00187f38u);
-    resize_gui_window(w, (int16_t)EF_U16(w + 0x45u), (uint32_t)(int16_t)((uint16_t)g_mission_list_count * 0x14u + 0x18u), 0u);
+    window = find_gui_window(0x00187f38u);
+    resize_gui_window(window, EF_WINDOW(window)->width, (uint32_t)(int16_t)((uint16_t)g_mission_list_count * 0x14u + 0x18u), 0u);
     fill_training_mission_list();
 }
 

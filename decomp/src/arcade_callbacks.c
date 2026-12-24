@@ -7,7 +7,6 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/widget_links.h"
 
 /* 0x4c50, 162 bytes. Accept the high-score name: copy the text of
  * "nametext" in the "entername" dialog into the name of the new entry
@@ -116,8 +115,7 @@ void select_kots_team_4f18(void)
         }
 
         for (column = 0; column < COLUMN_COUNT; ++column) {
-            const ef_widget_link *widget = ef_guest_memory_ptr(columns[column]);
-            columns[column] = widget->next;
+            columns[column] = EF_ICON(columns[column])->next;
         }
     }
 }
@@ -187,10 +185,10 @@ void kotsAccept(ef_addr32 widget)
                                            : g_kots_side_labels[side]);
         if (mode == 3u)
             set_icon_text(abase, g_kots_side_bases[side].name);
-        team = EF_U32(team + 0x21u);
-        ateam = EF_U32(ateam + 0x21u);
-        base = EF_U32(base + 0x21u);
-        abase = EF_U32(abase + 0x21u);
+        team = EF_ICON(team)->next;
+        ateam = EF_ICON(ateam)->next;
+        base = EF_ICON(base)->next;
+        abase = EF_ICON(abase)->next;
     }
     g_kots_mode = mode;
 }
@@ -249,11 +247,11 @@ void show_next_arcade_mission(void)
 
     load_ui_mission_list_7bee8(ef_guest_address(&g_difficulty_row_pool));
     summary = open_named_gui_window(0x0017f7a4u);  /* "summary" */
-    ((ef_widget_link *)ef_guest_memory_ptr(summary))->summary_state = 0;
+    EF_WINDOW(summary)->text_indent = 0;
     set_session_text_7c4fc(g_difficulty_row_pool + 0x28u +
                         (uint32_t)(((int32_t)g_arcade_mission - 1) * 76),
                         summary);
-    draw_gui_window(((ef_widget_link *)ef_guest_memory_ptr(summary))->id);
+    draw_gui_window(EF_WINDOW(summary)->number);
     open_named_gui_window(0x0017f734u);  /* "Arcadewin" */
     mission_text = find_gui_icon(open_named_gui_window(0x0017f728u),
                                             0x0017f7acu);  /* "missiontext" */
@@ -287,9 +285,7 @@ void show_next_arcade_mission(void)
 /* 0x4a90, 16 bytes. Close the endgame dialog, then continue at 0x4aa0. */
 void arcEndgameAccept(ef_addr32 widget)
 {
-    const ef_widget_link *button = ef_guest_memory_ptr(widget);
-    const ef_widget_link *dialog = ef_guest_memory_ptr(button->parent);
-    close_gui_window(dialog->id);
+    close_gui_window(EF_WINDOW(EF_ICON(widget)->window)->number);
     show_next_arcade_mission();
 }
 

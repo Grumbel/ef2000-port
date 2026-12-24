@@ -113,19 +113,19 @@ void refresh_weapon_widgets_69b70(void)
 {
     int16_t index = 2;
     uint32_t offset = 0x122u;
-    ef_addr32 widget = find_gui_icon(find_gui_window(0x00186314u), 0x00186320u);
+    ef_addr32 icon = find_gui_icon(find_gui_window(0x00186314u), 0x00186320u);
 
-    if (widget == 0)
+    if (icon == 0)
         return;
     while (EF_U32(offset + 0x0012bc68u) != 0) {
         if (weapon_flags_any_69a40(index) != 0) {
-            guest_fn_a7588_v(widget, EF_U32(offset + 0x0012bc68u));
-            set_icon_name(widget, EF_U32(offset + 0x0012bc68u));
-            widget = EF_U32(widget + 0x21u);
+            guest_fn_a7588_v(icon, EF_U32(offset + 0x0012bc68u));
+            set_icon_name(icon, EF_U32(offset + 0x0012bc68u));
+            icon = EF_ICON(icon)->next;
         }
         offset += 0x91u;
         index++;
-        if (widget == 0)
+        if (icon == 0)
             break;
     }
 }
@@ -150,28 +150,28 @@ uint32_t page_row_85c90(int16_t index)
 /* 0xa4eec, 274 bytes. Work out the smallest size of a window from its scroll
  * bar and title flags (+0x3a, +0x3b), 15 for each bar, and raise the minimum
  * sizes at +0x4b and +0x49 to it. */
-void update_window_minimum_size(ef_addr32 rec)
+void update_window_minimum_size(ef_addr32 window)
 {
-    uint8_t f = EF_U8(rec + 0x3au);
-    uint8_t g = EF_U8(rec + 0x3bu);
+    uint8_t f = EF_WINDOW(window)->parts;
+    uint8_t g = EF_WINDOW(window)->state;
     uint32_t a = ((f & 0x20u) || (f & 0x40u) || (f & 0x80u) || (f & 4u)) ? 1u : 0u;
     uint32_t b = ((f & 8u) || (g & 1u)) ? 1u : 0u;
     uint32_t c = (f & 4u) ? 1u : 0u;
     uint32_t t = a + b + c;
-    uint16_t cur = (uint16_t)(EF_U16(rec + 0x5fu) + EF_U16(rec + 0x5du) + t * 15u);
+    uint16_t cur = (uint16_t)(EF_WINDOW(window)->margin_bottom + EF_WINDOW(window)->margin_top + t * 15u);
     uint16_t peak;
 
     if (f & 1u) {
-        peak = (uint16_t)(EF_U16(rec + 0x61u) + 0x61u);
+        peak = (uint16_t)(EF_WINDOW(window)->margin_left + 0x61u);
     } else {
         uint32_t count = ((f & 0x20u) ? 1u : 0u) + ((f & 0x40u) ? 1u : 0u) + ((f & 0x80u) ? 1u : 0u) + ((f & 4u) ? 1u : 0u);
         uint32_t d = ((f & 8u) ? 2u : 0u) + (((g & 1u) || (f & 4u)) ? 1u : 0u);
         uint32_t m = (count & 0xffffu) >= (d & 0xffffu) ? (count & 0xffffu) : (d & 0xffffu);
 
-        peak = (uint16_t)(m * 15u + EF_U16(rec + 0x61u) + EF_U16(rec + 0x63u));
+        peak = (uint16_t)(m * 15u + EF_WINDOW(window)->margin_left + EF_WINDOW(window)->margin_right);
     }
-    if (cur > EF_U16(rec + 0x4bu))
-        EF_U16(rec + 0x4bu) = cur;
-    if (peak > EF_U16(rec + 0x49u))
-        EF_U16(rec + 0x49u) = peak;
+    if (cur > EF_WINDOW(window)->minimum_height)
+        EF_WINDOW(window)->minimum_height = cur;
+    if (peak > EF_WINDOW(window)->minimum_width)
+        EF_WINDOW(window)->minimum_width = peak;
 }

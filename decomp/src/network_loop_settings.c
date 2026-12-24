@@ -4,7 +4,6 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
-#include "ef_structs/widget_links.h"
 
 
 /* 0x345e8, 450 bytes. EAX=widget. Decimal slot and hexadecimal loop value.
@@ -24,13 +23,13 @@ void change_network_loop_345e8(ef_addr32 widget)
 
     if (g_comms_initialized == 0)
         return;
-    if (guest_fn_df26f_x(widget + offsetof(ef_widget_link, number_label),
+    if (guest_fn_df26f_x(EF_ICON_NAME(widget),
                         0x00182bbcu, ef_guest_address(&slot)) != 1 ||
         slot < 1 || slot > 4) {
         guest_callptr2_x(g_gui_error_hook,
-            0x00182e18u, widget + offsetof(ef_widget_link, number_label));
+            0x00182e18u, EF_ICON_NAME(widget));
     }
-    text = EF_U32(widget + offsetof(ef_widget_link, text));
+    text = EF_ICON(widget)->text;
     for (offset = 0; offset < 8u; ++offset) {
         character = EF_U8(text + offset);
         if (character == 0)
@@ -40,7 +39,7 @@ void change_network_loop_345e8(ef_addr32 widget)
             valid = 0;
     }
     if (valid != 0) {
-        if (guest_fn_df26f_x(EF_U32(widget + offsetof(ef_widget_link, text)),
+        if (guest_fn_df26f_x(EF_ICON(widget)->text,
                             0x00182e2cu, ef_guest_address(&value)) != 1)
             value = 0;
         clear_session_34ea4();
@@ -74,5 +73,5 @@ void change_network_loop_345e8(ef_addr32 widget)
         }
     }
     guest_fn_33630();
-    refresh_menu_name_list_347bc(EF_U32(widget + offsetof(ef_widget_link, parent)));
+    refresh_menu_name_list_347bc(EF_ICON(widget)->window);
 }

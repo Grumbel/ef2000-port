@@ -14,47 +14,47 @@
  * else lay out the list "gamesell", with a scroll bar from five games on. */
 void show_game_list(void)
 {
-    uint32_t w;
+    uint32_t window;
     if (guest_strcmp(0x00125937u, 0x00182b34u) == 0u) {
-        w = find_gui_window(0x00182dd0u);
-        open_gui_window(EF_U8(w + 0x10u));
-        confine_pointer_to_window(w);
+        window = find_gui_window(0x00182dd0u);
+        open_gui_window(EF_WINDOW(window)->number);
+        confine_pointer_to_window(window);
         return;
     }
     if (g_session_activity_flag != 0u || g_network_service_clear_gate != 0u || g_network_host != 0u)
         return;
     (void)unsupported_query_e1758();
     if ((uint32_t)g_directplay_row_count == 0u) {
-        w = find_gui_window(0x00182de0u);
-        open_gui_window(EF_U8(w + 0x10u));
-        confine_pointer_to_window(w);
+        window = find_gui_window(0x00182de0u);
+        open_gui_window(EF_WINDOW(window)->number);
+        confine_pointer_to_window(window);
         return;
     }
-    w = find_gui_window(0x00182dc4u);
-    EF_U16(w + 0x67u) = (uint16_t)(EF_U16(0x00429210u) * 0x14u);
+    window = find_gui_window(0x00182dc4u);
+    EF_WINDOW(window)->work_height = (uint16_t)(EF_U16(0x00429210u) * 0x14u);
     if (g_directplay_row_count < 5) {
         int16_t h;
-        enable_window_yscroll(w, 0u);
+        enable_window_yscroll(window, 0u);
         h = (int16_t)((int16_t)EF_U16(0x00429210u) * 0x14 + 0x18);
-        resize_gui_window(w, 0x11c, (uint32_t)(int32_t)h, 0u);
+        resize_gui_window(window, 0x11c, (uint32_t)(int32_t)h, 0u);
     } else {
-        enable_window_yscroll(w, 1u);
-        resize_gui_window(w, 0x12c, 0x7cu, 0u);
+        enable_window_yscroll(window, 1u);
+        resize_gui_window(window, 0x12c, 0x7cu, 0u);
     }
-    open_gui_window(EF_U8(w + 0x10u));
+    open_gui_window(EF_WINDOW(window)->number);
 }
 
 /* 0x348e4, 264 bytes. Refresh the 8-row list widget (when byte 0x13578c is set): walk the two parallel widget chains (found under 0xa46cc with the names 0x182e5c / 0x182e60; link dword +0x21) over the 8 entries of the table 0x1368bc; an entry with bit 0 of byte +0x1c set is shown (0xa7588) and both rows are activated with state 0 (counted), the others get state 1. Then resize the list button when its height (signed word +0x47) is below 18 * word 0x1357b0 + 0x1e, and remember the selection (byte 0x1357b0 into 0x19f59b) when the number of active rows equals word 0x1357b0. */
 void refresh_list_widget_348e4(void)
 {
-    uint32_t root, a, b, item, i;
+    uint32_t window, a, b, item, i;
     uint8_t active = 0u;
     int32_t limit;
     if (g_comms_initialized == 0u)
         return;
-    root = find_gui_window(0x00182d48u);
-    a = find_gui_icon(root, 0x00182e5cu);
-    b = find_gui_icon(root, 0x00182e60u);
+    window = find_gui_window(0x00182d48u);
+    a = find_gui_icon(window, 0x00182e5cu);
+    b = find_gui_icon(window, 0x00182e60u);
     for (i = 0; i < 8u; i++) {
         item = EF_U32(0x001368bcu + i * 4u);
         if (EF_U8(item + 0x1cu) & 1u) {
@@ -66,13 +66,13 @@ void refresh_list_widget_348e4(void)
             disable_gui_icon(a, 1u);
             disable_gui_icon(b, 1u);
         }
-        a = EF_U32(a + 0x21u);
-        b = EF_U32(b + 0x21u);
+        a = EF_ICON(a)->next;
+        b = EF_ICON(b)->next;
     }
     limit = (int32_t)g_tactical_lookup_count * 18 + 0x1e;
-    if (((int32_t)EF_U32(root + 0x45u) >> 16) < limit) {
+    if (EF_WINDOW(window)->height < limit) {
         int16_t h = (int16_t)(g_tactical_lookup_count * 0x12 + 0x1e);
-        resize_gui_window(root, (int32_t)EF_U32(root + 0x43u) >> 16, (uint32_t)(int32_t)h, 1u);
+        resize_gui_window(window, EF_WINDOW(window)->width, (uint32_t)(int32_t)h, 1u);
     }
     if ((uint16_t)active == (uint16_t)g_tactical_lookup_count)
         g_session_state_byte = EF_U8(0x001357b0u);

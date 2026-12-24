@@ -39,7 +39,7 @@ void hiscore_generate_defaults_4050(void)
 void hiscore_refresh_display_40dc(ef_addr32 window)
 {
     char score[12];
-    ef_addr32 widget;
+    ef_addr32 icon;
     int16_t row;
 
     if (window == 0u) {
@@ -47,39 +47,39 @@ void hiscore_refresh_display_40dc(ef_addr32 window)
         if (window == 0u)
             return;
     }
-    widget = find_gui_icon(window, 0x0017f654u);    /* "name1" */
-    for (row = 0; row < HISCORE_ROWS && widget != 0u; ++row) {
-        set_icon_text(widget, ef_guest_address(g_hiscore_table[row].name));
-        widget = EF_U32(widget + 0x21u);
+    icon = find_gui_icon(window, 0x0017f654u);    /* "name1" */
+    for (row = 0; row < HISCORE_ROWS && icon != 0u; ++row) {
+        set_icon_text(icon, ef_guest_address(g_hiscore_table[row].name));
+        icon = EF_ICON(icon)->next;
     }
 
-    widget = find_gui_icon(find_gui_window(HISCORE_WINDOW),
+    icon = find_gui_icon(find_gui_window(HISCORE_WINDOW),
                                        0x0017f65cu);          /* "level1" */
-    for (row = 0; row < HISCORE_ROWS && widget != 0u; ++row) {
+    for (row = 0; row < HISCORE_ROWS && icon != 0u; ++row) {
         switch (g_hiscore_table[row].difficulty) {
         case 1:
-            set_icon_text(widget, 0x0012f631u);           /* "Rookie" */
+            set_icon_text(icon, 0x0012f631u);           /* "Rookie" */
             break;
         case 2:
-            set_icon_text(widget, 0x0012f638u);           /* "Profi" */
+            set_icon_text(icon, 0x0012f638u);           /* "Profi" */
             break;
         case 3:
-            set_icon_text(widget, 0x0012f63eu);           /* "Topgun" */
+            set_icon_text(icon, 0x0012f63eu);           /* "Topgun" */
             break;
         default:
             guest_callptr1_x(g_gui_error_hook, 0x0017f664u);  /* "Invalid difficulty level in arcade!" */
             break;
         }
-        widget = EF_U32(widget + 0x21u);
+        icon = EF_ICON(icon)->next;
     }
 
-    widget = find_gui_icon(find_gui_window(HISCORE_WINDOW),
+    icon = find_gui_icon(find_gui_window(HISCORE_WINDOW),
                                        0x0017f688u);          /* "score1" */
-    for (row = 0; row < HISCORE_ROWS && widget != 0u; ++row) {
+    for (row = 0; row < HISCORE_ROWS && icon != 0u; ++row) {
         guest_sprintf_a4342(ef_guest_address(score), 0x0017f690u,  /* "%d" */
                             g_hiscore_table[row].score);
-        set_icon_text(widget, ef_guest_address(score));
-        widget = EF_U32(widget + 0x21u);
+        set_icon_text(icon, ef_guest_address(score));
+        icon = EF_ICON(icon)->next;
     }
 }
 

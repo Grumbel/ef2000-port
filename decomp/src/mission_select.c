@@ -22,11 +22,11 @@
 void fill_mission_list_94fc(void)
 {
     char line[60];
-    ef_addr32 list = find_gui_window(0x00180550u /* "missionsel" */);
+    ef_addr32 window = find_gui_window(0x00180550u /* "missionsel" */);
     ef_addr32 mission;
     ef_addr32 group;
     const ef_mission_flight *flight;
-    ef_addr32 item;
+    ef_addr32 icon;
     int16_t count = 0;
     int16_t kind2 = 0;
     int16_t mission_index = 0;
@@ -38,7 +38,7 @@ void fill_mission_list_94fc(void)
     int16_t i;
 
     if (g_campaign_groups.head == 0u)
-        guest_callptr1_x(g_gui_error_hook, 0x0018055cu /* "Null mission list ptr in setmisssel" */);
+        guest_callptr1_x(g_gui_error_hook, 0x0018055cu /* "Null mission window ptr in setmisssel" */);
     mission = find_group_node_b4aec(ef_guest_address(&g_campaign_bases),
         ef_guest_address(&g_campaign_bases.tail), 0u, ef_guest_address(&g_campaign_sides));
     for (i = 0; i < 10; ++i)
@@ -84,23 +84,23 @@ void fill_mission_list_94fc(void)
             ef_guest_address(&g_campaign_sides));
     }
 
-    EF_U16(list + 0x67u) = (uint16_t)(count * 0x14);
-    resize_gui_window(list, (uint32_t)(int32_t)(int16_t)EF_U16(list + 0x45u),
+    EF_WINDOW(window)->work_height = (uint16_t)(count * 0x14);
+    resize_gui_window(window, (uint32_t)(int32_t)EF_WINDOW(window)->width,
                         count > 5 ? 0x7cu : (uint32_t)(int32_t)(int16_t)(count * 0x14 + 0x18), 0u);
     if (count == 1 || count == 0)
-        close_gui_window(EF_U8(list + 0x10u));
+        close_gui_window(EF_WINDOW(window)->number);
     else
-        open_gui_window(EF_U8(list + 0x10u));
+        open_gui_window(EF_WINDOW(window)->number);
     g_target_window_open = (uint16_t)count;
     sort_pairs_946c();
-    item = find_gui_icon(list, 0x00180580u /* "1" */);
+    icon = find_gui_icon(window, 0x00180580u /* "1" */);
     for (i = 0; i < (int16_t)(uint16_t)g_target_window_open; ++i) {
         guest_sprintf_a4342(ef_guest_address(line), 0x0012f682u /* "Einsatz  %d,   Gruppe#  %d" */,
                             (int32_t)(int16_t)EF_U16(PAIRS + (uint32_t)(int32_t)i * 4u) + 1,
                             (int32_t)(int16_t)EF_U16(PAIRS + 2u + (uint32_t)(int32_t)i * 4u) + 1);
-        if (item != 0u) {
-            set_icon_text(item, ef_guest_address(line));
-            item = EF_U32(item + 0x21u);
+        if (icon != 0u) {
+            set_icon_text(icon, ef_guest_address(line));
+            icon = EF_ICON(icon)->next;
         }
     }
 }

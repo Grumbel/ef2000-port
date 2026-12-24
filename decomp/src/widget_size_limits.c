@@ -8,7 +8,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Widget fields (words). */
-#define WIDGET_FLAGS 0x3a
 #define WIDGET_NO_SCREEN_CLAMP 0x10
 #define WIDGET_WIDTH 0x45
 #define WIDGET_HEIGHT 0x47
@@ -45,17 +44,17 @@ static void lower_to_content(ef_addr32 widget, ef_addr32 size, uint32_t cells, u
 
 /* Keep a widget's size between its minimum, the size of its content and,
    unless flag 0x10 is set, the screen limits. */
-void limit_window_size(ef_addr32 widget)
+void limit_window_size(ef_addr32 window)
 {
-	raise_to_minimum(widget + WIDGET_WIDTH, widget + WIDGET_MIN_WIDTH);
-	raise_to_minimum(widget + WIDGET_HEIGHT, widget + WIDGET_MIN_HEIGHT);
-	lower_to_content(widget, widget + WIDGET_WIDTH, WIDGET_COLUMNS, WIDGET_PAD_LEFT, WIDGET_PAD_RIGHT);
-	lower_to_content(widget, widget + WIDGET_HEIGHT, WIDGET_ROWS, WIDGET_PAD_TOP, WIDGET_PAD_BOTTOM);
+	raise_to_minimum(window + WIDGET_WIDTH, window + WIDGET_MIN_WIDTH);
+	raise_to_minimum(window + WIDGET_HEIGHT, window + WIDGET_MIN_HEIGHT);
+	lower_to_content(window, window + WIDGET_WIDTH, WIDGET_COLUMNS, WIDGET_PAD_LEFT, WIDGET_PAD_RIGHT);
+	lower_to_content(window, window + WIDGET_HEIGHT, WIDGET_ROWS, WIDGET_PAD_TOP, WIDGET_PAD_BOTTOM);
 
-	if ((EF_U8(widget + WIDGET_FLAGS) & WIDGET_NO_SCREEN_CLAMP) == 0) {
-		if ((int32_t)EF_S16(widget + WIDGET_WIDTH) > (int32_t)g_video_width)
-			EF_U16(widget + WIDGET_WIDTH) = EF_U16(SCREEN_MAX_WIDTH);
-		if ((int32_t)EF_S16(widget + WIDGET_HEIGHT) > (int32_t)g_video_height)
-			EF_U16(widget + WIDGET_HEIGHT) = EF_U16(SCREEN_MAX_HEIGHT);
+	if ((EF_WINDOW(window)->parts & WIDGET_NO_SCREEN_CLAMP) == 0) {
+		if ((int32_t)EF_WINDOW(window)->width > (int32_t)g_video_width)
+			EF_WINDOW(window)->width = EF_U16(SCREEN_MAX_WIDTH);
+		if ((int32_t)EF_WINDOW(window)->height > (int32_t)g_video_height)
+			EF_WINDOW(window)->height = EF_U16(SCREEN_MAX_HEIGHT);
 	}
 }

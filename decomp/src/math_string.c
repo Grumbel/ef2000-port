@@ -177,26 +177,26 @@ uint8_t flag_is_one_15f930(void)
 }
 
 /* 0xe599c, 46 bytes. Copy words +0x41..+0x47 to 0x41ec08..0e. */
-void set_clip_to_window(ef_addr32 record)
+void set_clip_to_window(ef_addr32 window)
 {
-    g_element_clip_x = EF_U16(record + 0x41u);
-    g_element_clip_y = EF_U16(record + 0x43u);
-    g_element_clip_w = EF_U16(record + 0x45u);
-    g_element_clip_h = EF_U16(record + 0x47u);
+    g_element_clip_x = (uint16_t)EF_WINDOW(window)->x;
+    g_element_clip_y = (uint16_t)EF_WINDOW(window)->y;
+    g_element_clip_w = (uint16_t)EF_WINDOW(window)->width;
+    g_element_clip_h = (uint16_t)EF_WINDOW(window)->height;
 }
 
 /* 0xe5870, 25 bytes. 0xe599c(record), then 0xe52a4(byte +0x10, 1); returns its AL result. */
-uint8_t clip_window_to_uncovered(ef_addr32 record)
+uint8_t clip_window_to_uncovered(ef_addr32 window)
 {
-    set_clip_to_window(record);
-    return clip_against_windows_e52a4(EF_U8(record + 0x10u), 1u);
+    set_clip_to_window(window);
+    return clip_against_windows_e52a4(EF_WINDOW(window)->number, 1u);
 }
 
 /* 0xe588c, 25 bytes. As 0xe5870 through 0xe5960. */
-uint8_t clip_window_view_to_uncovered(ef_addr32 record)
+uint8_t clip_window_view_to_uncovered(ef_addr32 window)
 {
-    set_clip_to_window_view(record);
-    return clip_against_windows_e52a4(EF_U8(record + 0x10u), 1u);
+    set_clip_to_window_view(window);
+    return clip_against_windows_e52a4(EF_WINDOW(window)->number, 1u);
 }
 
 /* 0xe6800, 23 bytes. 0xe67a0(EAX, signed DX, signed BX+DX, signed CX); returns EAX. */

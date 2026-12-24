@@ -34,5 +34,5 @@ void clear_ui_state_ac16c(void)
     g_gui_modal = 0u;
     g_key_scancode = 0u;
     g_gui_key = 0u;
-    fill_bytes_b3fb0(0x0041f284u, 0u, 0x59u);
+    fill_bytes_b3fb0(ef_guest_address(&g_gui_pointer), 0u, (uint32_t)sizeof(g_gui_pointer));
 }

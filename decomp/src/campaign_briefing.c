@@ -276,8 +276,8 @@ static void open_target_window(ef_addr32 group)
 
 	g_briefing_target_window_open = 1u;
 	window = find_gui_window(0x001805f0u /* "targetwin" */);
-	if ((EF_U8(window + 0x3bu) & WINDOW_OPEN) == 0u) {
-		open_gui_window(EF_U8(window + WINDOW_ID));
+	if ((EF_WINDOW(window)->state & WINDOW_OPEN) == 0u) {
+		open_gui_window(EF_WINDOW(window)->number);
 		open_gui_window(EF_U8(find_gui_window(0x001805fcu /* "targetzoom" */) + WINDOW_ID));
 	}
 

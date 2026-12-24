@@ -82,7 +82,7 @@ void select_first_entry_487c(void)
 /* 0x4e14, 260 bytes. Enter the high-score screen: load the table, pick the arcade text file for the difficulty and enable the summary widgets. */
 void enter_hiscore_screen_4e14(void)
 {
-	ef_addr32 root, widget, src, node;
+	ef_addr32 root, widget, src, window;
 	uint32_t i;
 
 	g_animation_step_due = 1u;
@@ -117,9 +117,9 @@ void enter_hiscore_screen_4e14(void)
 	widget = find_gui_icon(root, 0x0017f7f4u);
 	select_gui_icon(widget);
 	guest_fn_7bee8_x(0x00121e40u);
-	node = find_gui_window(0x0017f7a4u);
-	EF_U16(node + 0xd6u) = 0u;
-	set_session_text_7c4fc(g_difficulty_row_pool + 0x28u, node);
-	draw_gui_window(EF_U8(node + 0x10u));
+	window = find_gui_window(0x0017f7a4u);
+	EF_WINDOW(window)->text_indent = 0u;
+	set_session_text_7c4fc(g_difficulty_row_pool + 0x28u, window);
+	draw_gui_window(EF_WINDOW(window)->number);
 	guest_fn_40dc_x(0u);
 }

@@ -4,7 +4,6 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
-#include "ef_structs/widget_links.h"
 
 /* 0x347bc, 136 bytes. EAX=root; saved EBX/ECX/EDX/ESI, callees preserve
  * EDI/EBP. Format the first identifier, then at most four sibling values.
@@ -19,7 +18,7 @@ void refresh_menu_name_list_347bc(ef_addr32 root)
 
     (void)guest_sprintf_a4342(buffer, 0x00182e38u, g_menu_name_identifier);
     set_icon_text(widget, buffer);
-    widget = EF_U32(widget + offsetof(ef_widget_link, next));
+    widget = EF_ICON(widget)->next;
     for (offset = 0u; offset < 16u; offset += 4u) {
         if (widget == 0u)
             return;
@@ -29,6 +28,6 @@ void refresh_menu_name_list_347bc(ef_addr32 root)
         else
             text[0] = 0;
         set_icon_text(widget, buffer);
-        widget = EF_U32(widget + offsetof(ef_widget_link, next));
+        widget = EF_ICON(widget)->next;
     }
 }

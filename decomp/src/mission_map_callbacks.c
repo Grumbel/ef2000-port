@@ -149,30 +149,28 @@ void check_flags_4be88(ef_addr32 object)
     guest_fn_4ce4c(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_targets));
 }
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-
 /* 0x4c6a0, 119 bytes. Zoom the active map widget out by 0.2 while below 4.0
  * and publish the resulting zoom level as a float. */
 void mp_zoom_out_map_4c6a0(void)
 {
-    ef_addr32 map = find_gui_window(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
+    ef_addr32 window = find_gui_window(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
-    if (EF_F64(map + 0x9fu) < 4.0) {
-        set_window_scale(map, EF_F64(map + 0x9fu) + 0.2);
-        centre_window_view(map, 0xc8, 0xc8);
+    if (EF_WINDOW(window)->scale < 4.0) {
+        set_window_scale(window, EF_WINDOW(window)->scale + 0.2);
+        centre_window_view(window, 0xc8, 0xc8);
     }
-    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + (-1.0)) * 0.5 + 1.0);
+    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_WINDOW(window)->scale + (-1.0)) * 0.5 + 1.0);
 }
 
 /* 0x4c718, 115 bytes. Zoom the active map widget in by 0.2 while above 1.0
  * and publish the resulting zoom level as a float. */
 void mp_strike_list_selected_4c718(void)
 {
-    ef_addr32 map = find_gui_window(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
+    ef_addr32 window = find_gui_window(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
-    if (1.0 < EF_F64(map + 0x9fu)) {
-        set_window_scale(map, EF_F64(map + 0x9fu) + (-0.2));
-        centre_window_view(map, 0xc8, 0xc8);
+    if (1.0 < EF_WINDOW(window)->scale) {
+        set_window_scale(window, EF_WINDOW(window)->scale + (-0.2));
+        centre_window_view(window, 0xc8, 0xc8);
     }
-    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_F64(map + 0x9fu) + (-1.0)) * 0.5 + 1.0);
+    *(float *)ef_guest_memory_ptr(0x001a53dfu) = (float)((EF_WINDOW(window)->scale + (-1.0)) * 0.5 + 1.0);
 }

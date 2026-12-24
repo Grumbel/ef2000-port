@@ -4,7 +4,6 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
-#include "ef_structs/widget_links.h"
 
 /* 0x340a4, 153 bytes. EAX=root, all other GPRs preserved.
  * Count is signed and reread for each row; next links are read after show. */
@@ -23,9 +22,9 @@ void show_network_service_list_340a4(ef_addr32 root)
         set_icon_text(widget, text);
         ++index;
         text += 0x41u;
-        widget = EF_U32(widget + offsetof(ef_widget_link, next));
+        widget = EF_ICON(widget)->next;
     }
-    EF_U16(root + offsetof(ef_widget_link, content_height)) =
+    EF_WINDOW(root)->work_height =
         (uint16_t)(EF_U16(0x00428cf4u) * 20u);
     if (count < 5) {
         height = (uint32_t)(int32_t)(int16_t)(EF_U16(0x00428cf4u) * 20u + 24u);

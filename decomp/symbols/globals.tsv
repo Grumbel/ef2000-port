@@ -459,7 +459,7 @@ addr	size	type	name	evidence	notes
 0x0041f2e4	1	uint8_t	g_ui_state_byte_41f2e4	ac16c ordered reset or device query	neutral name where meaning unresolved
 0x0041ec18	4	uint32_t	g_gui_modal_window	ac16c ordered reset or device query	window that keeps the pointer and the keys, 0 for none
 0x0041f2de	1	uint8_t	g_gui_modal	ac16c ordered reset or device query	1 while run_modal_gui_window waits
-0x0041f284	89	uint8_t[]	g_gui_pointer	ac16c ordered reset or device query	pointer state: what is under it, buttons, drags
+0x0041f284	89	ef_gui_pointer	g_gui_pointer	ac16c ordered reset or device query	pointer state: what is under it, buttons, drags
 0x0041eeda	2	uint16_t	g_named_entry_enabled	acac0 clears for null name, sets otherwise	word flag; original names remain private
 0x00420a70	1	uint8_t	g_music_mode	98069 requires one; 980ba clears on failure	music now: 0 off, 1 MIDI, 2 CD
 0x0012dd0d	1	uint8_t	g_active_tune	98086 compares; 980cd stores requested slot	tune now playing (0 to 3), 4 = none
@@ -2352,7 +2352,6 @@ addr	size	type	name	evidence	notes
 0x001a4a04	4	int32_t	g_step_pair_batch	42b88, 42d08	tracked pairs moved per frame
 0x0041f2e2	1	uint8_t	g_gui_section	f80cc	GUI definition section: 1 icon, 2 screen
 0x0041eccc	4	ef_addr32	g_gui_icon	f80cc	icon the GUI parser is filling in
-0x0041ecb3	1	uint8_t	g_gui_new_icon_fonts	f80cc	font byte copied to new icons
 0x0041eee0	2	uint16_t	g_gui_sprite_count	ca46c, ca5e4	entries used in g_gui_sprites
 0x0013727e	1625	ef_gui_sprite[65]	g_gui_sprites	ca46c, ca780	named sprite rectangles, empty name ends the list
 0x00122c5d	1	uint8_t	g_frame_paused	0x198f4, 0x3dd30	this frame does not move the simulation
@@ -2455,8 +2454,6 @@ addr	size	type	name	evidence	notes
 0x0040d1f4	4	ef_addr32	g_archive_second	0x9cb20, 0x9cc28	second archive searched for resources
 0x00417178	4	uint32_t	g_page_text_handler	0x9e494, 0x9e508, 0x9e7bc	routine that receives page text
 0x004191f8	4	ef_addr32	g_current_menu_strip	0xa98d0, 0xaa228	menu strip being built or stepped
-0x0041ec45	1	uint8_t	g_gui_new_control_flags	0xf7aa0, 0xf7d84	bit 4 editable, bit 5 text length set, bit 6 disabled
-0x0041ed49	4	uint32_t	g_gui_part_routine	0xf6924, 0xf6af4	handler of the window part being defined
 0x0041eed6	2	uint16_t	g_open_menu_count	0xa4b80, 0xa4cb4	entries of the open menu stack 0x41ed84
 0x0041f700	4	ef_addr32	g_step_script_values	0xcd150, 0xcd258	word table the step script reads and writes
 0x00420944	4	uint32_t	g_picture_file_handle	0xd1774, 0xd1bec	picture file being written
@@ -2746,7 +2743,6 @@ addr	size	type	name	evidence	notes
 0x00417248	2	int16_t	g_page_script_equal_skip	0x9e7bc	page script equal skip
 0x0041724a	2	int16_t	g_page_script_unequal_skip	0x9e7bc	page script unequal skip
 0x004191fc	4	uint32_t	g_flow_list_head	0xaaa50, 0xaa1e4, 0xaa3dc	flow list head
-0x0041ed64	1	uint8_t	g_gui_icon_template_kind	0xa7604, gui_definition_read.c start_gui_system_icon, gui_definition_read.c name_gui_system_icon	low 5 bits
 0x0041eea4	4	uint32_t	g_gui_clock	0xac5f8, 0xacfb8	centiseconds
 0x0041eeb2	2	uint16_t	g_gui_drag_start_x	0xacfb8	gui drag start x
 0x0041eec6	2	uint16_t	g_gui_icon_number	0xa6b28, 0xa61ec	gui icon number
@@ -2938,8 +2934,6 @@ addr	size	type	name	evidence	notes
 0x0040d1ec	4	uint32_t	g_unpacked_read_cursor	0x9ccb8, 0x9cde8	Read position in the unpacked resource
 0x004191d4	4	uint32_t	g_script_branch_target	0xa9490, 0xa9e70, 0xab060	Script instruction taken when the branch countdown ends
 0x0041955f	1	uint8_t	g_script_branch_countdown	0xa9490, 0xa9e70, 0xab060	Steps until the script jumps to g_script_branch_target
-0x0041ec4f	4	uint32_t	g_gui_text_buffer	0xa7794	Text buffer of the control being defined
-0x0041ec65	2	uint16_t	g_gui_text_length	0xa7794, 0xf7d84, 0xf7e88	Text length of the control being defined
 0x0041ecd4	4	uint32_t	g_ui_pool_size	0xab8c4, 0xab8e0	Size of the UI pool
 0x0041eec4	2	uint16_t	g_gui_include_count	0xf7cb8, 0xac240	Include files queued by the page
 0x0041eed2	2	uint16_t	g_status_text_pending	0xac7a8, 0xac5f8, 0xac780	Set when a status text waits to be shown
@@ -3233,3 +3227,8 @@ addr	size	type	name	evidence	notes
 0x0040d026	2	int16_t	g_ground_history_count	0x9b8a0	last row of g_ground_loss_history
 0x0040d02c	2	int16_t	g_plane_history_count	0x9b8a0	last row of g_plane_loss_history
 0x0040d02e	2	int16_t	g_area_history_count	0x9b8a0	last row of g_area_loss_history
+0x0041ec28	164	ef_gui_icon	g_gui_icon_defaults	0xa7794, 0xa786c	values that new icons of the window begin with
+0x0041ecd8	164	ef_gui_icon	g_gui_icon_template	0xa6ab4, 0xa6b28	icon that append_gui_icon_a6b28 copies
+0x0041ed84	32	uint16_t[16]	g_open_menus	0xa4b80, 0xa4cb4	numbers of the open menus, g_open_menu_count of them
+0x0041f2e0	1	uint8_t	g_gui_menu_open	0xa4cb4, 0xacbe4	1 while a menu is open; only menus get the pointer then
+0x0041ed7c	4	ef_addr32	g_help_shown	0xabc34	help text in the window "Help"

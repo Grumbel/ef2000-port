@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* The front end's pointer state: which window and widget lie under the
+/* The front end's pointer state: which window and icon lie under the
  * pointer, button edges, double clicks, auto-repeat and drags. */
 
 #include "ef_abi.h"
@@ -9,283 +9,200 @@
 #include "ef_globals.h"
 
 
-/* Pointer record fields. */
-#define PT_IN_WINDOW 0x00u      /* word */
-#define PT_WINDOW 0x04u         /* dword */
-#define PT_LAST_WINDOW 0x08u
-#define PT_ON_WIDGET 0x0cu      /* word */
-#define PT_WIDGET 0x10u
-#define PT_LAST_WIDGET 0x14u
-#define PT_X 0x18u              /* word */
-#define PT_Y 0x1au
-#define PT_BUTTONS 0x1eu        /* byte */
-#define PT_WIDGET_EVENTS 0x1fu  /* word */
-#define PT_DRAG_MODE 0x21u      /* word */
-#define PT_WINDOW_EVENTS 0x23u  /* word */
-#define PT_BUTTON_EVENTS 0x27u  /* word */
-#define PT_CLICK_WIDGET 0x29u
-#define PT_PREV_CLICK_WIDGET 0x2du
-#define PT_CLICK_WINDOW 0x31u
-#define PT_PREV_CLICK_WINDOW 0x35u
-#define PT_REPEAT_TIME 0x39u
-#define PT_DOUBLE_TIME 0x3du
-#define PT_DRAG_TIME 0x41u
-#define PT_DRAG_WINDOW 0x45u
-#define PT_DRAG_WIDGET 0x49u
-#define PT_DRAG_IN_WINDOW 0x4du /* word */
-#define PT_DRAG_ON_WIDGET 0x4fu /* word */
-#define PT_DRAG_WIDGET_DX 0x51u /* words */
-#define PT_DRAG_WIDGET_DY 0x53u
-#define PT_DRAG_WINDOW_DX 0x55u
-#define PT_DRAG_WINDOW_DY 0x57u
+/* The masks that make an icon take part in drags. */
+#define DRAGGABLE (EF_GUI_DRAG | EF_GUI_DRAG_ON | EF_GUI_DRAG_OFF)
 
-#define BTN_LEFT 0x01u
-#define BTN_RIGHT 0x02u
-#define BTN_LEFT_HELD 0x08u     /* down in the previous frame */
-#define BTN_RIGHT_HELD 0x10u
-
-/* Event bits. */
-#define EV_HOVER 0x0001u
-#define EV_ENTERED 0x0002u
-#define EV_LEFT_DOWN 0x0008u
-#define EV_LEFT_PRESSED 0x0010u
-#define EV_LEFT_RELEASED 0x0020u
-#define EV_DRAG 0x0040u
-#define EV_DRAG_START 0x0080u
-#define EV_DOUBLE_CLICK 0x0200u
-#define EV_LEFT_REPEAT 0x0400u
-#define EV_RIGHT_DOWN 0x0800u
-#define EV_RIGHT_PRESSED 0x1000u
-#define EV_RIGHT_RELEASED 0x2000u
-#define EV_RIGHT_REPEAT 0x4000u
-#define EV_LEFT 0x0004u
-#define EV_LEFT_ACTIVE 0x0100u
-
-#define DRAGGABLE 0x01c0u
-#define NO_DRAG 0x0040u
-
-/* Window fields. */
-#define WIN_X 0x41u
-#define WIN_Y 0x43u
-#define WIN_EVENTS 0xa7u
-#define WIN_MASK 0xa9u
-#define WIN_ACTIVE 0xabu
-
-/* Widget fields. */
-#define WG_X 0x00u
-#define WG_Y 0x02u
-#define WG_MASK 0x08u
-#define WG_EVENTS 0x0au
-#define WG_ACTIVE 0x0cu
-#define WG_ENABLE_ON 0x0eu
-#define WG_CLEAN_ON 0x10u
-#define WG_TOGGLE_ON 0x12u
-#define WG_MASK2 0x14u
-#define WG_MASK3 0x16u
-#define WG_ACTIVE2 0x18u
-#define WG_ACTIVE3 0x1au
-
-#define PT(f) EF_U32(pt + (f))
-#define PT16(f) EF_U16(pt + (f))
-#define BUTTONS EF_U8(pt + PT_BUTTONS)
-
-/* A fresh press of the left button on TARGET, remembered in the click slot
- * CLICK (with its previous value at CLICK + 4): start the repeat and drag
+/* A fresh press of the left button on TARGET, remembered in CLICKS:
+ * start the repeat and drag
  * timers and recognise a double click. */
-static uint16_t press_left(ef_addr32 pt, uint32_t now, uint32_t click, ef_addr32 target, uint16_t events)
+static uint16_t press_left(ef_gui_pointer *pt, uint32_t now, ef_gui_clicks *clicks, ef_addr32 target, uint16_t events)
 {
-	PT(click + 4u) = PT(click);
-	PT(click) = target;
-	PT(PT_REPEAT_TIME) = now + 8u;
-	PT(PT_DRAG_TIME) = now + 6u;
-	events |= EV_LEFT_PRESSED;
-	if (PT(click + 4u) == PT(click) && PT(PT_DOUBLE_TIME) > now)
-		events |= EV_DOUBLE_CLICK;
-	PT(PT_DOUBLE_TIME) = now + 0x14u;
+	clicks->previous = clicks->target;
+	clicks->target = target;
+	pt->repeat_time = now + 8u;
+	pt->drag_time = now + 6u;
+	events |= EF_GUI_CLICK;
+	if (clicks->previous == clicks->target && pt->double_time > now)
+		events |= EF_GUI_DOUBLE;
+	pt->double_time = now + 0x14u;
 	return events;
 }
 
 /* Auto-repeat while the button stays down on the clicked target. */
-static uint16_t repeat(ef_addr32 pt, uint32_t now, uint16_t mask, uint16_t bit, ef_addr32 target, uint32_t click,
+static uint16_t repeat(ef_gui_pointer *pt, uint32_t now, uint16_t mask, uint16_t bit, ef_addr32 target, ef_gui_clicks *clicks,
                        uint16_t events)
 {
-	if ((mask & bit) != 0u && target == PT(click) && PT(PT_REPEAT_TIME) < now) {
+	if ((mask & bit) != 0u && target == clicks->target && pt->repeat_time < now) {
 		events |= bit;
-		PT(PT_REPEAT_TIME) = now + 8u;
+		pt->repeat_time = now + 8u;
 	}
 	return events;
 }
 
-static uint16_t right_button(ef_addr32 pt, uint16_t events)
+static uint16_t right_button(ef_gui_pointer *pt, uint16_t events)
 {
-	if ((BUTTONS & BTN_RIGHT) != 0u) {
-		events |= EV_RIGHT_DOWN;
-		if ((BUTTONS & BTN_RIGHT_HELD) == 0u)
-			events |= EV_RIGHT_PRESSED;
-	} else if ((BUTTONS & BTN_RIGHT_HELD) != 0u) {
-		events |= EV_RIGHT_RELEASED;
+	if ((pt->buttons & EF_POINTER_RIGHT) != 0u) {
+		events |= EF_GUI_RIGHT_PRESSED;
+		if ((pt->buttons & EF_POINTER_RIGHT_WAS) == 0u)
+			events |= EF_GUI_RIGHT_CLICK;
+	} else if ((pt->buttons & EF_POINTER_RIGHT_WAS) != 0u) {
+		events |= EF_GUI_RIGHT_RELEASE;
 	}
 	return events;
 }
 
-static void notify_widget(ef_addr32 widget)
+/* Select, unselect or toggle the icon under the pointer, or the last one. */
+static void change_selection(const ef_gui_pointer *pt, int last)
 {
-	if ((EF_U16(widget + WG_EVENTS) & EF_U16(widget + WG_ENABLE_ON)) != 0u)
-		select_gui_icon(widget);
+	ef_addr32 icon = last ? pt->last_icon : pt->icon;
+
+	if ((EF_ICON(icon)->events & EF_ICON(icon)->select_mask) != 0u)
+		select_gui_icon(icon);
+	icon = last ? pt->last_icon : pt->icon;
+	if ((EF_ICON(icon)->events & EF_ICON(icon)->unselect_mask) != 0u)
+		unselect_gui_icon(icon);
+	icon = last ? pt->last_icon : pt->icon;
+	if ((EF_ICON(icon)->events & EF_ICON(icon)->toggle_mask) != 0u)
+		toggle_gui_icon(icon);
 }
 
-static void notify_widget_rest(ef_addr32 pt, uint32_t field)
-{
-	ef_addr32 widget;
-
-	widget = PT(field);
-	if ((EF_U16(widget + WG_EVENTS) & EF_U16(widget + WG_CLEAN_ON)) != 0u)
-		unselect_gui_icon(widget);
-	widget = PT(field);
-	if ((EF_U16(widget + WG_EVENTS) & EF_U16(widget + WG_TOGGLE_ON)) != 0u)
-		toggle_gui_icon(widget);
-}
-
-/* 0xacfb8, 1158 bytes. Update the pointer record PT (EAX) for this frame:
- * the button events, the events of the window under the pointer (hover,
- * entered, presses, releases, double clicks within 0.2 s, auto-repeat every
- * 0.08 s) and the same for the widget under it, which may also start a
- * drag after 0.06 s; the last window and widget are told they were left,
- * and the widgets' event handlers run. The pointer's offset from the drag
+/* 0xacfb8, 1158 bytes. Update the pointer record (EAX) for this frame:
+ * the events of the buttons, of the window under the pointer and of the icon
+ * under it, and of the window and icon it left. A second click within 0.2 s
+ * is a double click, a held button repeats every 0.08 s and starts to drag
+ * after 0.06 s. Icons change their selection as their masks say. The pointer's offset from the drag
  * start goes to 0x41ef04/0x41ef02. */
-void update_pointer(ef_addr32 pt)
+void update_pointer(ef_addr32 address)
 {
+	ef_gui_pointer *pt = EF_POINTER(address);
 	uint32_t now = g_gui_clock;
-	uint16_t x = PT16(PT_X);
-	uint16_t y = PT16(PT_Y);
+	uint16_t x = pt->x;
+	uint16_t y = pt->y;
 	uint16_t events;
 	ef_addr32 target;
 
-	if ((BUTTONS & BTN_LEFT) != 0u)
-		events = (BUTTONS & BTN_LEFT_HELD) != 0u ? 0x09u : 0x19u;
+	if ((pt->buttons & EF_POINTER_LEFT) != 0u)
+		events = (pt->buttons & EF_POINTER_LEFT_WAS) != 0u ? EF_GUI_OVER | EF_GUI_PRESSED
+		                                                : EF_GUI_OVER | EF_GUI_PRESSED | EF_GUI_CLICK;
 	else
-		events = (BUTTONS & BTN_LEFT_HELD) != 0u ? 0x21u : 0x01u;
-	PT16(PT_BUTTON_EVENTS) = events;
+		events = (pt->buttons & EF_POINTER_LEFT_WAS) != 0u ? EF_GUI_OVER | EF_GUI_RELEASE : EF_GUI_OVER;
+	pt->button_events = events;
 
-	if (PT16(PT_IN_WINDOW) != 0u) {
-		events = PT(PT_WINDOW) == PT(PT_LAST_WINDOW) ? EV_HOVER : EV_HOVER | EV_ENTERED;
-		if ((BUTTONS & BTN_LEFT) != 0u) {
-			events |= EV_LEFT_DOWN;
-			if ((BUTTONS & BTN_LEFT_HELD) == 0u)
-				events = press_left(pt, now, PT_CLICK_WINDOW, PT(PT_WINDOW), events);
-			target = PT(PT_WINDOW);
-			events = repeat(pt, now, EF_U16(target + WIN_MASK), EV_LEFT_REPEAT, target, PT_CLICK_WINDOW, events);
-		} else if ((BUTTONS & BTN_LEFT_HELD) != 0u) {
-			events |= EV_LEFT_RELEASED;
+	if (pt->window_number != 0u) {
+		events = pt->window == pt->last_window ? EF_GUI_OVER : EF_GUI_OVER | EF_GUI_ENTERING;
+		if ((pt->buttons & EF_POINTER_LEFT) != 0u) {
+			events |= EF_GUI_PRESSED;
+			if ((pt->buttons & EF_POINTER_LEFT_WAS) == 0u)
+				events = press_left(pt, now, &pt->window_clicks, pt->window, events);
+			target = pt->window;
+			events = repeat(pt, now, EF_WINDOW(target)->call_mask, EF_GUI_REPEAT, target, &pt->window_clicks, events);
+		} else if ((pt->buttons & EF_POINTER_LEFT_WAS) != 0u) {
+			events |= EF_GUI_RELEASE;
 		}
 		events = right_button(pt, events);
-		EF_U16(PT(PT_WINDOW) + WIN_EVENTS) = events;
-		target = PT(PT_WINDOW);
-		EF_U16(target + WIN_ACTIVE) = EF_U16(target + WIN_MASK) & events;
-		PT16(PT_WINDOW_EVENTS) = events;
+		EF_WINDOW(pt->window)->events = events;
+		target = pt->window;
+		EF_WINDOW(target)->call_events = EF_WINDOW(target)->call_mask & events;
+		pt->window_events = events;
 	} else {
-		PT(PT_CLICK_WINDOW) = 0;
-		PT(PT_DOUBLE_TIME) = 0;
+		pt->window_clicks.target = 0;
+		pt->double_time = 0;
 	}
 
-	target = PT(PT_LAST_WINDOW);
-	if (target != 0u && target != PT(PT_WINDOW)) {
-		EF_U16(target + WIN_EVENTS) = EV_LEFT;
-		target = PT(PT_LAST_WINDOW);
-		EF_U16(target + WIN_ACTIVE) = EF_U16(target + WIN_MASK) & EV_LEFT;
+	target = pt->last_window;
+	if (target != 0u && target != pt->window) {
+		EF_WINDOW(target)->events = EF_GUI_LEAVING;
+		target = pt->last_window;
+		EF_WINDOW(target)->call_events = EF_WINDOW(target)->call_mask & EF_GUI_LEAVING;
 	}
 
-	if (PT16(PT_ON_WIDGET) != 0u) {
-		events = PT(PT_WIDGET) == PT(PT_LAST_WIDGET) ? EV_HOVER : EV_HOVER | EV_ENTERED;
-		if ((BUTTONS & BTN_LEFT) != 0u) {
-			events |= EV_LEFT_DOWN;
-			if ((BUTTONS & BTN_LEFT_HELD) == 0u)
-				events = press_left(pt, now, PT_CLICK_WIDGET, PT(PT_WIDGET), events);
-			target = PT(PT_WIDGET);
-			events = repeat(pt, now, EF_U16(target + WG_MASK), EV_LEFT_REPEAT, target, PT_CLICK_WIDGET, events);
-			target = PT(PT_WIDGET);
-			if (PT(PT_CLICK_WIDGET) == target && (EF_U16(target + WG_MASK) & DRAGGABLE) != 0u &&
-			    PT(PT_DRAG_TIME) < now) {
-				events |= EV_DRAG;
-				if ((PT16(PT_DRAG_MODE) & NO_DRAG) == 0u) {
-					PT(PT_DRAG_WINDOW) = PT(PT_WINDOW);
-					PT16(PT_DRAG_ON_WIDGET) = PT16(PT_ON_WIDGET);
-					PT16(PT_DRAG_IN_WINDOW) = PT16(PT_IN_WINDOW);
-					PT(PT_DRAG_WIDGET) = target;
-					PT16(PT_DRAG_WINDOW_DX) = (uint16_t)(EF_U16(PT(PT_WINDOW) + WIN_X) - x);
-					PT16(PT_DRAG_WINDOW_DY) = (uint16_t)(EF_U16(PT(PT_WINDOW) + WIN_Y) - y);
-					PT16(PT_DRAG_WIDGET_DX) = (uint16_t)(EF_U16(PT(PT_WIDGET) + WG_X) - x);
-					events |= EV_DRAG_START;
+	if (pt->icon_number != 0u) {
+		events = pt->icon == pt->last_icon ? EF_GUI_OVER : EF_GUI_OVER | EF_GUI_ENTERING;
+		if ((pt->buttons & EF_POINTER_LEFT) != 0u) {
+			events |= EF_GUI_PRESSED;
+			if ((pt->buttons & EF_POINTER_LEFT_WAS) == 0u)
+				events = press_left(pt, now, &pt->icon_clicks, pt->icon, events);
+			target = pt->icon;
+			events = repeat(pt, now, EF_ICON(target)->call_mask, EF_GUI_REPEAT, target, &pt->icon_clicks, events);
+			target = pt->icon;
+			if (pt->icon_clicks.target == target && (EF_ICON(target)->call_mask & DRAGGABLE) != 0u &&
+			    pt->drag_time < now) {
+				events |= EF_GUI_DRAG;
+				if ((pt->last_icon_events & EF_GUI_DRAG) == 0u) {
+					pt->drag_window = pt->window;
+					pt->drag_icon_number = pt->icon_number;
+					pt->drag_window_number = pt->window_number;
+					pt->drag_icon = target;
+					pt->drag_window_dx = (uint16_t)(EF_WINDOW(pt->window)->x - x);
+					pt->drag_window_dy = (uint16_t)(EF_WINDOW(pt->window)->y - y);
+					pt->drag_icon_dx = (uint16_t)(EF_ICON(pt->icon)->x - x);
+					events |= EF_GUI_DRAG_ON;
 					g_gui_drag_start_x = x;
 					g_gui_drag_start_y = y;
-					PT16(PT_DRAG_WIDGET_DY) = (uint16_t)(EF_U16(PT(PT_WIDGET) + WG_Y) - y);
+					pt->drag_icon_dy = (uint16_t)(EF_ICON(pt->icon)->y - y);
 				}
 			}
-		} else if ((BUTTONS & BTN_LEFT_HELD) != 0u) {
-			events |= EV_LEFT_RELEASED;
+		} else if ((pt->buttons & EF_POINTER_LEFT_WAS) != 0u) {
+			events |= EF_GUI_RELEASE;
 		}
-		if ((BUTTONS & BTN_RIGHT) != 0u) {
-			events |= EV_RIGHT_DOWN;
-			if ((BUTTONS & BTN_RIGHT_HELD) == 0u) {
-				PT(PT_PREV_CLICK_WIDGET) = PT(PT_CLICK_WIDGET);
-				PT(PT_CLICK_WIDGET) = PT(PT_WIDGET);
-				events |= EV_RIGHT_PRESSED;
-				PT(PT_REPEAT_TIME) = now + 8u;
+		if ((pt->buttons & EF_POINTER_RIGHT) != 0u) {
+			events |= EF_GUI_RIGHT_PRESSED;
+			if ((pt->buttons & EF_POINTER_RIGHT_WAS) == 0u) {
+				pt->icon_clicks.previous = pt->icon_clicks.target;
+				pt->icon_clicks.target = pt->icon;
+				events |= EF_GUI_RIGHT_CLICK;
+				pt->repeat_time = now + 8u;
 			}
-			target = PT(PT_WIDGET);
-			events = repeat(pt, now, EF_U16(target + WG_MASK), EV_RIGHT_REPEAT, target, PT_CLICK_WIDGET, events);
-		} else if ((BUTTONS & BTN_RIGHT_HELD) != 0u) {
-			events |= EV_RIGHT_RELEASED;
+			target = pt->icon;
+			events = repeat(pt, now, EF_ICON(target)->call_mask, EF_GUI_RIGHT_REPEAT, target, &pt->icon_clicks, events);
+		} else if ((pt->buttons & EF_POINTER_RIGHT_WAS) != 0u) {
+			events |= EF_GUI_RIGHT_RELEASE;
 		}
-		target = PT(PT_WIDGET);
-		PT16(PT_WIDGET_EVENTS) = events;
-		EF_U16(target + WG_EVENTS) = events;
-		target = PT(PT_WIDGET);
-		EF_U16(target + WG_ACTIVE) = EF_U16(target + WG_MASK) & events;
-		target = PT(PT_WIDGET);
-		EF_U16(target + WG_ACTIVE2) = EF_U16(target + WG_MASK2) & events;
-		target = PT(PT_WIDGET);
-		EF_U16(target + WG_ACTIVE3) = EF_U16(target + WG_MASK3) & events;
+		target = pt->icon;
+		pt->icon_events = events;
+		EF_ICON(target)->events = events;
+		target = pt->icon;
+		EF_ICON(target)->call_events = EF_ICON(target)->call_mask & events;
+		target = pt->icon;
+		EF_ICON(target)->open_events = EF_ICON(target)->open_mask & events;
+		target = pt->icon;
+		EF_ICON(target)->close_events = EF_ICON(target)->close_mask & events;
 	} else {
-		PT(PT_CLICK_WIDGET) = 0;
-		PT(PT_DOUBLE_TIME) = 0;
+		pt->icon_clicks.target = 0;
+		pt->double_time = 0;
 	}
 
-	target = PT(PT_LAST_WIDGET);
-	if (target != 0u && target != PT(PT_WIDGET)) {
-		events = (EF_U8(target + WG_EVENTS) & 0x40u) != 0u ? EV_LEFT | EV_LEFT_ACTIVE : EV_LEFT;
-		EF_U16(PT(PT_LAST_WIDGET) + WG_EVENTS) = events;
-		target = PT(PT_LAST_WIDGET);
-		EF_U16(target + WG_ACTIVE) = events & EF_U16(target + WG_MASK);
-		notify_widget(PT(PT_LAST_WIDGET));
-		notify_widget_rest(pt, PT_LAST_WIDGET);
+	target = pt->last_icon;
+	if (target != 0u && target != pt->icon) {
+		events = (EF_ICON(target)->events & EF_GUI_DRAG) != 0u ? EF_GUI_LEAVING | EF_GUI_DRAG_OFF : EF_GUI_LEAVING;
+		EF_ICON(pt->last_icon)->events = events;
+		target = pt->last_icon;
+		EF_ICON(target)->call_events = events & EF_ICON(target)->call_mask;
+		change_selection(pt, 1);
 	}
-	if (PT16(PT_ON_WIDGET) != 0u) {
-		notify_widget(PT(PT_WIDGET));
-		notify_widget_rest(pt, PT_WIDGET);
+	if (pt->icon_number != 0u) {
+		change_selection(pt, 0);
 	}
 
-	if ((BUTTONS & BTN_LEFT) == 0u && (BUTTONS & BTN_LEFT_HELD) != 0u) {
-		PT16(PT_DRAG_IN_WINDOW) = 0;
-		PT(PT_DRAG_WINDOW) = 0;
-		PT16(PT_DRAG_ON_WIDGET) = 0;
-		PT(PT_DRAG_WIDGET) = 0;
+	if ((pt->buttons & EF_POINTER_LEFT) == 0u && (pt->buttons & EF_POINTER_LEFT_WAS) != 0u) {
+		pt->drag_window_number = 0;
+		pt->drag_window = 0;
+		pt->drag_icon_number = 0;
+		pt->drag_icon = 0;
 	}
 	g_gui_drag_dx = (uint16_t)(x - g_gui_drag_start_x);
 	g_gui_drag_dy = (uint16_t)(y - (uint16_t)g_gui_drag_start_y);
 }
 
-/* Original 0xacbe4 (980 bytes). Pointer hit test: poll the pointer device
- * (0xac854), store the position/button state in RESULT (+0x18..+0x1e), then
- * either keep the captured target at RESULT+0x45/0x49 (when its button bit is
- * held) or search the widget table at 0x41eda8 from the top for the first
- * enabled widget under the pointer (corner 3x3 excluded) and, inside it, for
- * the child (list head at +0x91, next at +0x21) under the pointer. */
+/* 0xacbe4, 980 bytes. Read the pointer device and find the window and the icon
+ * under the pointer. During a drag they stay those that are dragged. The
+ * windows are searched from the front; the 3 by 3 corner of a window does not
+ * count, and while a menu is open only menus do. */
 void hit_test_pointer(ef_addr32 result)
 {
     int16_t px, py;
-    uint8_t hitWidget = 0u;
-    uint8_t hitInner = 0u;
+    uint8_t in_window = 0u;
+    uint8_t in_contents = 0u;
     int16_t i;
     ef_addr32 obj = 0u;
     ef_addr32 child;
@@ -294,94 +211,94 @@ void hit_test_pointer(ef_addr32 result)
     poll_pointer_device_ac854();
     px = g_ui_cursor_x;
     py = g_ui_cursor_y;
-    EF_U16(result + 0x18u) = (uint16_t)px;
-    EF_U16(result + 0x1au) = (uint16_t)py;
-    EF_U8(result + 0x1cu) = EF_U8(0x0041f2f1u);
-    EF_U8(result + 0x1eu) = (uint8_t)((EF_U8(result + 0x1eu) & 0xfeu) | (EF_U8(0x0041f2f2u) != 0u));
-    EF_U8(result + 0x1eu) = (uint8_t)((EF_U8(result + 0x1eu) & 0xfdu) |
+    EF_POINTER(result)->x = (uint16_t)px;
+    EF_POINTER(result)->y = (uint16_t)py;
+    EF_POINTER(result)->reserved_1c = EF_U8(0x0041f2f1u);
+    EF_POINTER(result)->buttons = (uint8_t)((EF_POINTER(result)->buttons & 0xfeu) | (EF_U8(0x0041f2f2u) != 0u));
+    EF_POINTER(result)->buttons = (uint8_t)((EF_POINTER(result)->buttons & 0xfdu) |
                                       ((EF_U8(0x0041f2f0u) != 0u) << 1));
-    EF_U8(result + 0x1eu) = (uint8_t)((EF_U8(result + 0x1eu) & 0xfbu) |
+    EF_POINTER(result)->buttons = (uint8_t)((EF_POINTER(result)->buttons & 0xfbu) |
                                       ((EF_U8(0x0041f2f3u) != 0u) << 2));
-    if (EF_U32(result + 0x49u) != 0u && (EF_U8(result + 0x1eu) & 1u) != 0u) {
-        EF_U16(result) = EF_U16(result + 0x4du);
-        EF_U32(result + 4u) = EF_U32(result + 0x45u);
-        EF_U16(result + 0xcu) = EF_U16(result + 0x4fu);
-        EF_U32(result + 0x10u) = EF_U32(result + 0x49u);
+    if (EF_POINTER(result)->drag_icon != 0u && (EF_POINTER(result)->buttons & EF_POINTER_LEFT) != 0u) {
+        EF_POINTER(result)->window_number = EF_POINTER(result)->drag_window_number;
+        EF_POINTER(result)->window = EF_POINTER(result)->drag_window;
+        EF_POINTER(result)->icon_number = EF_POINTER(result)->drag_icon_number;
+        EF_POINTER(result)->icon = EF_POINTER(result)->drag_icon;
         goto done;
     }
-    for (i = (int16_t)(g_gui_windows_counted - 1u); i >= 0 && hitWidget == 0u; i--) {
-        uint16_t id = EF_U16(0x0041eda8u + (uint32_t)(int32_t)i * 2u);
+    for (i = (int16_t)(g_gui_windows_counted - 1u); i >= 0 && in_window == 0u; i--) {
+        uint16_t id = g_gui_window_order[i];
         int32_t x, y, w, h;
 
         if (id == 0u)
             continue;
-        obj = EF_U32(0x0041edfcu + (uint32_t)id * 4u);
-        if ((EF_U8(obj + 0x3bu) & 4u) == 0u)
+        obj = g_gui_windows[id];
+        if ((EF_WINDOW(obj)->state & EF_WINDOW_OPEN) == 0u)
             continue;
-        if (EF_U8(obj + 0xc1u) < EF_U8(0x0041f2e0u))
+        if (EF_WINDOW(obj)->is_menu < g_gui_menu_open)
             continue;
-        x = EF_S16(obj + 0x41u);
-        y = EF_S16(obj + 0x43u);
-        w = EF_S16(obj + 0x45u);
-        h = EF_S16(obj + 0x47u);
+        x = EF_WINDOW(obj)->x;
+        y = EF_WINDOW(obj)->y;
+        w = EF_WINDOW(obj)->width;
+        h = EF_WINDOW(obj)->height;
         if (px < x || x + w <= px || py < y || y + h <= py)
             continue;
         if (!(px >= x + 3 || py >= y + 3))
             continue;
-        hitWidget = 1u;
-        EF_U32(result + 4u) = obj;
-        EF_U16(result) = id;
+        in_window = 1u;
+        EF_POINTER(result)->window = obj;
+        EF_POINTER(result)->window_number = id;
         {
-            int32_t e = EF_S16(obj + 0x71u), g = EF_S16(obj + 0x73u);
-            int32_t f = EF_S16(obj + 0x75u), hh = EF_S16(obj + 0x77u);
+            int32_t e = EF_WINDOW(obj)->view_x, g = EF_WINDOW(obj)->view_y;
+            int32_t f = EF_WINDOW(obj)->view_width, hh = EF_WINDOW(obj)->view_height;
 
             if (px < x + e || px >= x + e + f)
                 continue;
             if (py < y + g || py >= y + g + hh)
                 continue;
-            hitInner = 1u;
+            in_contents = 1u;
         }
     }
-    if (hitWidget == 0u) {
-        EF_U16(result) = 0u;
-        EF_U32(result + 4u) = 0u;
-        EF_U16(result + 0xcu) = 0u;
-        EF_U32(result + 0x10u) = 0u;
+    if (in_window == 0u) {
+        EF_POINTER(result)->window_number = 0u;
+        EF_POINTER(result)->window = 0u;
+        EF_POINTER(result)->icon_number = 0u;
+        EF_POINTER(result)->icon = 0u;
         goto done;
     }
-    EF_U16(result + 0xcu) = 0u;
-    EF_U32(result + 0x10u) = 0u;
+    EF_POINTER(result)->icon_number = 0u;
+    EF_POINTER(result)->icon = 0u;
     slot = 1;
-    child = EF_U32(obj + 0x91u);
+    child = EF_WINDOW(obj)->icons;
     while (child != 0u) {
-        int32_t cx = EF_S16(child);
-        int32_t cy = EF_S16(child + 2u);
-        int32_t cw = EF_U16(child + 4u);
-        int32_t ch = EF_U16(child + 6u);
-        int32_t ox = EF_S16(obj + 0x41u);
-        int32_t oy = EF_S16(obj + 0x43u);
+        int32_t cx = EF_ICON(child)->x;
+        int32_t cy = EF_ICON(child)->y;
+        int32_t cw = EF_ICON(child)->width;
+        int32_t ch = EF_ICON(child)->height;
+        int32_t ox = EF_WINDOW(obj)->x;
+        int32_t oy = EF_WINDOW(obj)->y;
         int32_t lo, top;
 
-        if ((EF_U8(child + 0x1du) & 0x40u) == 0u) {
-            if ((EF_U8(child + 0x8cu) & 0x1fu) != 0u) {
+        if ((EF_ICON(child)->flags & EF_ICON_DISABLED) == 0u) {
+            if (EF_ICON_KIND(child) != 0u) {
                 lo = ox + cx;
                 top = oy + cy;
                 if (px >= lo && px < lo + cw && py >= top && py < top + ch) {
-                    EF_U32(result + 0x10u) = child;
-                    EF_U16(result + 0xcu) = (uint16_t)slot;
+                    EF_POINTER(result)->icon = child;
+                    EF_POINTER(result)->icon_number = (uint16_t)slot;
                     break;
                 }
-            } else if (hitInner != 0u) {
-                lo = EF_S16(obj + 0x71u) + ox - EF_S16(obj + 0x69u) + cx;
-                top = EF_S16(obj + 0x73u) + oy - EF_S16(obj + 0x6bu) + cy;
+            } else if (in_contents != 0u) {
+                lo = EF_WINDOW(obj)->view_x + ox - EF_WINDOW(obj)->scroll_x + cx;
+                top = EF_WINDOW(obj)->view_y + oy - EF_WINDOW(obj)->scroll_y + cy;
                 if (lo <= px && lo + cw > px && top <= py && top + ch > py) {
-                    EF_U32(result + 0x10u) = child;
-                    EF_U16(result + 0xcu) = (uint16_t)slot;
+                    EF_POINTER(result)->icon = child;
+                    EF_POINTER(result)->icon_number = (uint16_t)slot;
                     break;
                 }
             }
         }
-        child = EF_U32(child + 0x21u);
+        child = EF_ICON(child)->next;
         slot++;
     }
 done:
@@ -389,20 +306,21 @@ done:
     g_pointer_y = (uint16_t)py;
 }
 
-/* 0xacb68, 124 bytes. Latch "previous" copies of the fields and shift flag bits 0..2 to 3..5 of byte +0x1e. */
+/* 0xacb68, 124 bytes. Keep the state of this frame as
+ * that of the last one. */
 void latch_previous_pointer(ef_addr32 record)
 {
     uint8_t flags;
-    EF_U32(record + 8u) = EF_U32(record + 4u);
-    EF_U16(record + 2u) = EF_U16(record);
-    EF_U32(record + 0x14u) = EF_U32(record + 0x10u);
-    EF_U16(record + 0xeu) = EF_U16(record + 0xcu);
-    EF_U8(record + 0x1du) = EF_U8(record + 0x1cu);
-    flags = EF_U8(record + 0x1eu);
+    EF_POINTER(record)->last_window = EF_POINTER(record)->window;
+    EF_POINTER(record)->last_window_number = EF_POINTER(record)->window_number;
+    EF_POINTER(record)->last_icon = EF_POINTER(record)->icon;
+    EF_POINTER(record)->last_icon_number = EF_POINTER(record)->icon_number;
+    EF_POINTER(record)->last_reserved_1c = EF_POINTER(record)->reserved_1c;
+    flags = EF_POINTER(record)->buttons;
     flags = (uint8_t)((flags & 0xf7u) | ((flags & 1u) << 3));
     flags = (uint8_t)((flags & 0xefu) | (((flags >> 1) & 1u) << 4));
     flags = (uint8_t)((flags & 0xdfu) | (((flags >> 2) & 1u) << 5));
-    EF_U8(record + 0x1eu) = flags;
-    EF_U16(record + 0x21u) = EF_U16(record + 0x1fu);
-    EF_U16(record + 0x25u) = EF_U16(record + 0x23u);
+    EF_POINTER(record)->buttons = flags;
+    EF_POINTER(record)->last_icon_events = EF_POINTER(record)->icon_events;
+    EF_POINTER(record)->last_window_events = EF_POINTER(record)->window_events;
 }

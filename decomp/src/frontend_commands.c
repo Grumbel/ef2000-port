@@ -423,10 +423,10 @@ void show_text_ac408(ef_addr32 text)
 	g_title_redraw_pending = 1u;
 	g_gui_window = 0u;
 	set_whole_screen_clip();
-	fill_bytes_b3fb0(0x0041f284u, 0u, 0x59u);
+	fill_bytes_b3fb0(ef_guest_address(&g_gui_pointer), 0u, (uint32_t)sizeof(g_gui_pointer));
 	g_pointer_motion_level = 0u;
 	use_whole_screen_view();
-	EF_U8(0x0041f2e0u) = 0u;
+	g_gui_menu_open = 0u;
 	if (g_help_window_open != 0u)
 		open_help_window();
 	g_key_scancode = 0u;
@@ -460,12 +460,12 @@ uint32_t run_frame_step_ac5f8(uint32_t al)
 		result = 0u;
 		g_status_text_pending = 0u;
 		if (g_named_entry_enabled != 0u) {
-			latch_previous_pointer(0x0041f284u);
+			latch_previous_pointer(ef_guest_address(&g_gui_pointer));
 			g_gui_clock = elapsed_centiseconds();
-			guest_fn_acbe4_x(0x0041f284u);
-			guest_fn_acfb8_x(0x0041f284u);
-			dispatch_window_events(0x0041f284u);
-			result = guest_fn_f18a4_x(0x0041f284u);
+			guest_fn_acbe4_x(ef_guest_address(&g_gui_pointer));
+			guest_fn_acfb8_x(ef_guest_address(&g_gui_pointer));
+			dispatch_window_events(ef_guest_address(&g_gui_pointer));
+			result = guest_fn_f18a4_x(ef_guest_address(&g_gui_pointer));
 		}
 		if (g_gui_key != 0u) {
 			if (g_gui_key == 0x58u && ((g_keyboard_held_keys[42] | g_keyboard_held_keys[54]) != 0u))

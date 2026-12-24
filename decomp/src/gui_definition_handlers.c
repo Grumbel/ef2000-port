@@ -23,8 +23,6 @@ enum {
     SOURCE_PICTURE_SIZE = 256
 };
 
-#define ICON_FONT(icon)         EF_U8((icon) + 0xcbu)
-#define SCREEN_FONTS(screen)    EF_U8((screen) + 0x8bu)
 
 #define SPRITE_FORMAT           0x0018f160u /* "%s %d %d %d %d" */
 #define TOO_MANY_SPRITES        0x0018f108u
@@ -47,13 +45,13 @@ void set_gui_font(void)
     if (!loaded)
         font = 0;
     if (g_gui_section == SECTION_ICON) {
-        ICON_FONT(g_gui_window) = (uint8_t)
-            ((ICON_FONT(g_gui_window) & ~ICON_FONT_MASK) | (font << 1));
+        EF_WINDOW(g_gui_window)->text_font = (uint8_t)
+            ((EF_WINDOW(g_gui_window)->text_font & ~ICON_FONT_MASK) | (font << 1));
         return;
     }
-    SCREEN_FONTS(g_gui_icon) = (uint8_t)((SCREEN_FONTS(g_gui_icon) & FONT_MASK) | (font << 4));
-    g_gui_new_icon_fonts = (uint8_t)((g_gui_new_icon_fonts & FONT_MASK) |
-                                     (SCREEN_FONTS(g_gui_icon) & ~FONT_MASK));
+    EF_ICON(g_gui_icon)->task_font = (uint8_t)((EF_ICON(g_gui_icon)->task_font & FONT_MASK) | (font << 4));
+    g_gui_icon_defaults.task_font = (uint8_t)((g_gui_icon_defaults.task_font & FONT_MASK) |
+                                     (EF_ICON(g_gui_icon)->task_font & ~FONT_MASK));
 }
 
 /* 0xca46c, 376 bytes. "SpriteDef NAME X Y WIDTH HEIGHT": a named part of the
@@ -99,12 +97,12 @@ void merge_gui_unselect_mask(void)
     if (g_cfg_value != 0xffffu) {
         uint16_t flags = EF_U16(0x0046438cu);
 
-        EF_U16(0x0041ec38u) = (uint16_t)(EF_U16(0x0041ec38u) | flags);
-        EF_U16(rec + 0x10u) = (uint16_t)(EF_U16(rec + 0x10u) | flags);
+        g_gui_icon_defaults.unselect_mask = (uint16_t)(g_gui_icon_defaults.unselect_mask | flags);
+        EF_ICON(rec)->unselect_mask = (uint16_t)(EF_ICON(rec)->unselect_mask | flags);
         return;
     }
-    EF_U16(0x0041ec38u) = 0;
-    EF_U16(rec + 0x10u) = 0;
+    g_gui_icon_defaults.unselect_mask = 0;
+    EF_ICON(rec)->unselect_mask = 0;
 }
 
 /* 0xf75e0, 119 bytes. Merge the pending flag word into the active record, or clear it. */
@@ -113,7 +111,7 @@ void merge_gui_call_mask(void)
     uint8_t mode = g_gui_section;
 
     if (mode == 1) {
-        EF_U16(g_gui_window + 0xa9u) = (uint16_t)(EF_U16(g_gui_window + 0xa9u) | EF_U16(0x0046438cu));
+        EF_WINDOW(g_gui_window)->call_mask = (uint16_t)(EF_WINDOW(g_gui_window)->call_mask | EF_U16(0x0046438cu));
         return;
     }
     if (mode != 2)
@@ -122,12 +120,12 @@ void merge_gui_call_mask(void)
         uint16_t flags = EF_U16(0x0046438cu);
         ef_addr32 rec = g_gui_icon;
 
-        EF_U16(0x0041ec30u) = (uint16_t)(EF_U16(0x0041ec30u) | flags);
-        EF_U16(rec + 8u) = (uint16_t)(EF_U16(rec + 8u) | flags);
+        g_gui_icon_defaults.call_mask = (uint16_t)(g_gui_icon_defaults.call_mask | flags);
+        EF_ICON(rec)->call_mask = (uint16_t)(EF_ICON(rec)->call_mask | flags);
         return;
     }
-    EF_U16(0x0041ec30u) = 0;
-    EF_U16(g_gui_icon + 8u) = 0;
+    g_gui_icon_defaults.call_mask = 0;
+    EF_ICON(g_gui_icon)->call_mask = 0;
 }
 
 /* 0xf79b0, 62 bytes. OR the mask at 0x46438c into the flag words. */
@@ -140,8 +138,8 @@ void merge_gui_open_mask(void)
         guest_fn_f6124();
     object = g_gui_icon;
     mask = EF_U16(0x0046438cu);
-    EF_U16(0x0041ec3cu) = (uint16_t)(EF_U16(0x0041ec3cu) | mask);
-    EF_U16(object + 0x14u) = (uint16_t)(EF_U16(object + 0x14u) | mask);
+    g_gui_icon_defaults.open_mask = (uint16_t)(g_gui_icon_defaults.open_mask | mask);
+    EF_ICON(object)->open_mask = (uint16_t)(EF_ICON(object)->open_mask | mask);
 }
 
 /* 0xf8010, 132 bytes. Merge the two 2-bit fields of the mask at 0x46438c into the object flag bytes. */
@@ -156,12 +154,12 @@ void set_gui_sprite_position(void)
         guest_fn_f6124();
     object = g_gui_icon;
     low = (uint8_t)((EF_U8(0x0046438cu) & 3u) << 4);
-    EF_U8(object + 0x1cu) = (uint8_t)((EF_U8(object + 0x1cu) & 0xcfu) | low);
+    EF_ICON(object)->align = (uint8_t)((EF_ICON(object)->align & 0xcfu) | low);
     high = (uint8_t)(((g_cfg_value & 0xcu) >> 2) & 3u);
     high = (uint8_t)(high << 6);
-    EF_U8(object + 0x1cu) = (uint8_t)((EF_U8(object + 0x1cu) & 0x3fu) | high);
-    value = (uint8_t)((EF_U8(0x0041ec44u) & 0xcfu) | low);
-    EF_U8(0x0041ec44u) = (uint8_t)((value & 0x3fu) | high);
+    EF_ICON(object)->align = (uint8_t)((EF_ICON(object)->align & 0x3fu) | high);
+    value = (uint8_t)((g_gui_icon_defaults.align & 0xcfu) | low);
+    g_gui_icon_defaults.align = (uint8_t)((value & 0x3fu) | high);
 }
 
 /* 0xca5e4, 60 bytes. Clear the flag bytes of records from the start index upward. */

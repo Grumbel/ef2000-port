@@ -8,37 +8,37 @@
 /* 0xa6c20, 203 bytes. EAX widget, six other GPRs preserved, plain RET.
  * Sole caller a7082 retains ESI widget. The original copies unchecked into
  * a 132-byte stack buffer before drawing; retain that behavior. */
-void draw_icon_text(ef_addr32 widget)
+void draw_icon_text(ef_addr32 icon)
 {
     uint8_t text[132];
     int32_t start, clip_start, clip_size;
     uint32_t x, y, style;
 
-    start = (int32_t)EF_U32(widget + 0x2bu) >> 16;
+    start = (int16_t)EF_ICON(icon)->text_y;
     start += g_element_rect_y;
     clip_size = g_element_clip_h;
     clip_start = g_element_clip_y;
     if (start >= clip_start + clip_size)
         return;
-    start += EF_U16(widget + 0x31u);
+    start += EF_ICON(icon)->text_height;
     if (start < clip_start)
         return;
-    start = (int32_t)EF_U32(widget + 0x29u) >> 16;
+    start = (int16_t)EF_ICON(icon)->text_x;
     start += g_element_rect_x;
     clip_size = g_element_clip_w;
     clip_start = g_element_clip_x;
     if (start >= clip_start + clip_size)
         return;
-    start += EF_U16(widget + 0x2fu);
+    start += EF_ICON(icon)->text_width;
     if (start < clip_start)
         return;
 
-    copy_string_9d749(ef_guest_address(text), EF_U32(widget + 0x27u));
+    copy_string_9d749(ef_guest_address(text), EF_ICON(icon)->text);
     x = (uint16_t)g_element_rect_x;
     y = (uint16_t)g_element_rect_y;
-    x += EF_U16(widget + 0x2bu);
-    y += EF_U16(widget + 0x2du);
-    style = EF_U8(widget + 0x8bu) >> 4;
+    x += EF_ICON(icon)->text_x;
+    y += EF_ICON(icon)->text_y;
+    style = EF_ICON(icon)->task_font >> 4;
     draw_styled_text_e26bc(0, (int16_t)x, (int16_t)y,
                   ef_guest_address(text), style);
 }

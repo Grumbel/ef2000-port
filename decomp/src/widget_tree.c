@@ -8,7 +8,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0xa46f0, 38 bytes. Implicit-register fragment (ESI = destination pair, EAX = name, EDX = widget key; params in that order): look up NAME (aborting if missing), look up the widget KEY inside it, store both pointers at DST[0], DST[1] and return DST. */
+/* 0xa46f0, 38 bytes. Find the window NAME and in it the icon KEY, and store both
+ * at DST (ESI). Neither may be missing. */
 ef_addr32 find_gui_window_and_icon(ef_addr32 dst, ef_addr32 name, ef_addr32 key)
 {
     ef_addr32 root = find_gui_window(name);
@@ -18,7 +19,7 @@ ef_addr32 find_gui_window_and_icon(ef_addr32 dst, ef_addr32 name, ef_addr32 key)
     return dst;
 }
 
-/* 0xa48ac, 237 bytes. Mark the item ID (1..count in 0x41eed8, flag 8 set in byte +0x3b of its record in the table 0x41edfc) as ordered with flag 4. When ID is already in the id list 0x41eda8 only the flag is set; otherwise, if the list contains AFTER, ID is inserted behind it and the tail is shifted right by one word (the last entry drops out). */
+/* 0xa48ac, 237 bytes. Show the window ID just in front of the window AFTER. */
 void show_gui_window_above(uint32_t id, uint32_t after)
 {
     uint16_t count = g_gui_windows_counted;
@@ -28,213 +29,220 @@ void show_gui_window_above(uint32_t id, uint32_t after)
     uint16_t id16 = (uint16_t)id;
     if (id16 == 0u || id16 > count)
         return;
-    if ((EF_U8(EF_U32(0x0041edfcu + (uint32_t)id16 * 4u) + 0x3bu) & 8u) == 0u)
+    if ((EF_WINDOW(g_gui_windows[id16])->state & EF_WINDOW_DEFINED) == 0u)
         return;
     for (i = 0; i < count; i++) {
-        uint16_t e = EF_U16(0x0041eda8u + (uint32_t)i * 2u);
+        uint16_t e = g_gui_window_order[i];
         if (id16 == e) {
-            EF_U8(EF_U32(0x0041edfcu + (uint32_t)e * 4u) + 0x3bu) |= 4u;
+            EF_WINDOW(g_gui_windows[e])->state |= EF_WINDOW_OPEN;
             return;
         }
     }
     i = 0;
     while (i < count && !found) {
-        if ((uint16_t)after == EF_U16(0x0041eda8u + (uint32_t)i * 2u))
+        if ((uint16_t)after == g_gui_window_order[i])
             found = 1u;
         i++;
     }
     if (!found)
         return;
-    EF_U8(EF_U32(0x0041edfcu + (uint32_t)id16 * 4u) + 0x3bu) |= 4u;
+    EF_WINDOW(g_gui_windows[id16])->state |= EF_WINDOW_OPEN;
     j = (uint16_t)(count - 1u);
     while (j > i) {
-        EF_U16(0x0041eda8u + (uint32_t)j * 2u) = EF_U16(0x0041eda6u + (uint32_t)j * 2u);
+        g_gui_window_order[j] = g_gui_window_order[j - 1];
         j--;
     }
-    EF_U16(0x0041eda8u + (uint32_t)i * 2u) = id16;
+    g_gui_window_order[i] = id16;
 }
 
-/* 0xa499c, 130 bytes. Variant of 0xa4a94 that appends the entry (0xa479c) and rewrites every entry owned by id via 0xa48ac, then refreshes the entities unless flag 2 is set. */
+/* 0xa499c, 130 bytes. Show the window ID in front of all others,
+ * and in front of it the windows that move with it. */
 void show_window_family_in_front(uint32_t id)
 {
     uint32_t i;
-    uint32_t rec;
+    uint32_t window;
     id &= 0xffffu;
     if (id == 0u || id > g_gui_windows_counted)
         return;
-    rec = EF_U32(0x0041edfcu + id * 4u);
-    if (rec == 0u || (EF_U8(rec + 0x3bu) & 8u) == 0u)
+    window = g_gui_windows[id];
+    if (window == 0u || (EF_WINDOW(window)->state & EF_WINDOW_DEFINED) == 0u)
         return;
     show_gui_window_in_front((uint16_t)id);
     for (i = 1u; (int32_t)i <= (int32_t)g_gui_windows_counted; i++) {
-        if (EF_U8(EF_U32(0x0041edfcu + i * 4u) + 0x11u) == id)
+        if (EF_WINDOW(g_gui_windows[i])->parent == id)
             show_gui_window_above(i & 0xffffu, id);
     }
-    if ((EF_U8(rec + 0x3bu) & 2u) == 0u)
+    if ((EF_WINDOW(window)->state & EF_WINDOW_NO_OVERLAP) == 0u)
         restack_no_overlap_windows();
 }
 
-/* 0xa4b80, 259 bytes. Close the widget ID (AX; valid 1..word 0x41eed8 in the pointer table 0x41edfc, only when flag 4 of its byte +0x3b is set): remove it with its children (0xa4a94), run its close hook (dword +0xbd, called with the widget in EAX and EDX), and for widgets whose byte +0xc1 is 1 find it in the open-stack words at 0x41ed84 (count word 0x41eed6), close every later entry and truncate the stack to it; an empty stack clears byte 0x41f2e0. Finally redraw (0xa6038). */
+/* 0xa4b80, 259 bytes. Close the window ID with the windows that move with it and run
+ * its "OnClose" routine. Closing a menu closes the menus opened after it too. */
 void close_gui_window(uint32_t id)
 {
     uint32_t w = id & 0xffffu;
-    ef_addr32 obj;
+    ef_addr32 window;
     int32_t idx;
     int32_t k;
     if (w == 0u || (uint16_t)w > g_gui_windows_counted)
         return;
-    obj = EF_U32(0x0041edfcu + w * 4u);
-    if ((EF_U8(obj + 0x3bu) & 4u) == 0u)
+    window = g_gui_windows[w];
+    if ((EF_WINDOW(window)->state & EF_WINDOW_OPEN) == 0u)
         return;
     hide_window_family(w);
-    obj = EF_U32(0x0041edfcu + w * 4u);
-    if (EF_U32(obj + 0xbdu) != 0u)
-        guest_callptr_eaxedx_x(EF_U32(obj + 0xbdu), obj, obj);
-    if (EF_U8(EF_U32(0x0041edfcu + w * 4u) + 0xc1u) == 1u) {
+    window = g_gui_windows[w];
+    if (EF_WINDOW(window)->close_routine != 0u)
+        guest_callptr_eaxedx_x(EF_WINDOW(window)->close_routine, window, window);
+    if (EF_WINDOW(g_gui_windows[w])->is_menu == 1u) {
         idx = -1;
         for (k = 0; k < (int32_t)g_open_menu_count && idx == -1; k++) {
-            if ((uint16_t)w == EF_U16(0x0041ed84u + (uint32_t)k * 2u))
+            if ((uint16_t)w == g_open_menus[k])
                 idx = k;
         }
         if (idx >= 0) {
             if (idx < (int32_t)g_open_menu_count - 1) {
                 for (k = idx + 1; k < (int32_t)g_open_menu_count; k++)
-                    hide_window_family(EF_U16(0x0041ed84u + (uint32_t)k * 2u));
+                    hide_window_family(g_open_menus[k]);
             }
             g_open_menu_count = (uint16_t)idx;
         }
         if (g_open_menu_count == 0u)
-            EF_U8(0x0041f2e0u) = 0u;
+            g_gui_menu_open = 0u;
     }
     draw_all_gui_windows();
 }
 
-/* 0xa520c, 281 bytes. Resize widget OBJ (EAX) to the given width DX and height BX (16-bit, negative values become 0; stored at +0x45 / +0x47), refresh it (0xa5070, 0xa558c) and, unless flag bit 0x10 of byte +0x3a is set, clamp it to the screen limits (words 0x15b744 / 0x15b748; origin words +0x41 / +0x43): without CL the size is shortened to fit, with CL non-zero the widget is moved instead (0xa5484). Finally update children and redraw (0xa51dc, 0xa5764, 0xa66a0, 0xa6038). */
-void resize_gui_window(ef_addr32 obj, uint32_t dx, uint32_t bx, uint32_t cl)
+/* 0xa520c, 281 bytes. Resize a window. One that has to stay on the screen is cut off
+ * at its edge, or moved when CL is set. */
+void resize_gui_window(ef_addr32 window, uint32_t dx, uint32_t bx, uint32_t cl)
 {
 	int16_t w = (int16_t)dx;
 	int16_t h = (int16_t)bx;
 	int32_t ox, oy, ow, oh;
 
-	EF_U16(obj + 0x45u) = (uint16_t)(w > 0 ? (int32_t)w : 0);
-	EF_U16(obj + 0x47u) = (uint16_t)(h > 0 ? (int32_t)h : 0);
-	limit_window_size(obj);
-	limit_window_scroll(obj);
-	if ((EF_U8(obj + 0x3au) & 0x10u) == 0u) {
+	EF_WINDOW(window)->width = (uint16_t)(w > 0 ? (int32_t)w : 0);
+	EF_WINDOW(window)->height = (uint16_t)(h > 0 ? (int32_t)h : 0);
+	limit_window_size(window);
+	limit_window_scroll(window);
+	if ((EF_WINDOW(window)->parts & EF_WINDOW_OFFSCREEN) == 0u) {
 		if ((uint8_t)cl == 0u) {
-			ox = (int16_t)EF_U16(obj + 0x41u);
-			ow = (int16_t)EF_U16(obj + 0x45u);
+			ox = EF_WINDOW(window)->x;
+			ow = EF_WINDOW(window)->width;
 			if (ox + ow >= (int32_t)g_video_width)
-				EF_U16(obj + 0x45u) = (uint16_t)((uint16_t)g_video_width - EF_U16(obj + 0x41u));
-			oy = (int16_t)EF_U16(obj + 0x43u);
-			oh = (int16_t)EF_U16(obj + 0x47u);
+				EF_WINDOW(window)->width = (uint16_t)((uint16_t)g_video_width - (uint16_t)EF_WINDOW(window)->x);
+			oy = EF_WINDOW(window)->y;
+			oh = EF_WINDOW(window)->height;
 			if (oy + oh >= (int32_t)g_video_height)
-				EF_U16(obj + 0x47u) = (uint16_t)((uint16_t)g_video_height - EF_U16(obj + 0x43u));
+				EF_WINDOW(window)->height = (uint16_t)((uint16_t)g_video_height - (uint16_t)EF_WINDOW(window)->y);
 		} else {
-			ox = (int16_t)EF_U16(obj + 0x41u);
-			ow = (int16_t)EF_U16(obj + 0x45u);
+			ox = EF_WINDOW(window)->x;
+			ow = EF_WINDOW(window)->width;
 			if (ox + ow >= (int32_t)g_video_width)
-				move_gui_window(obj, (int16_t)((uint16_t)g_video_width - EF_U16(obj + 0x45u)), (int16_t)EF_U16(obj + 0x43u));
-			oy = (int16_t)EF_U16(obj + 0x43u);
-			oh = (int16_t)EF_U16(obj + 0x47u);
+				move_gui_window(window, (int16_t)((uint16_t)g_video_width - (uint16_t)EF_WINDOW(window)->width), EF_WINDOW(window)->y);
+			oy = EF_WINDOW(window)->y;
+			oh = EF_WINDOW(window)->height;
 			if (oy + oh >= (int32_t)g_video_height)
-				move_gui_window(obj, (int16_t)EF_U16(obj + 0x41u), (int16_t)((uint16_t)g_video_height - EF_U16(obj + 0x47u)));
+				move_gui_window(window, EF_WINDOW(window)->x, (int16_t)((uint16_t)g_video_height - (uint16_t)EF_WINDOW(window)->height));
 		}
 	}
-	fit_window_title(obj);
-	lay_out_window_components(obj);
-	place_system_icons(obj);
+	fit_window_title(window);
+	lay_out_window_components(window);
+	place_system_icons(window);
 	draw_all_gui_windows();
 }
 
-/* 0xa558c, 292 bytes. Recompute the scroll extent words of widget OBJ (EAX) along both axes. Horizontally N = word +0x45 + word +0x69 - word +0x61 - word +0x63 is compared with the visible size word +0x65 scaled by the double +0x9f; when N exceeds it the word +0x69 becomes trunc(size * scale - word +0x45 + word +0x63 + word +0x61) (0x9d72c). Vertically the same is done with words +0x47, +0x6b, +0x5d, +0x5f and +0x67 for word +0x6b. Both result words are clamped to non-negative values. */
-void limit_window_scroll(ef_addr32 obj)
+/* 0xa558c, 292 bytes. Keep the scroll position between 0 and the end of the
+ * zoomed contents. */
+void limit_window_scroll(ef_addr32 window)
 {
 	int32_t n, w;
 	double p, scale;
 
-	memcpy(&scale, ef_guest_memory_ptr(obj + 0x9fu), 8);
-	n = (int32_t)(int16_t)EF_U16(obj + 0x45u) + ((int32_t)EF_U32(obj + 0x67u) >> 16) - (int32_t)EF_U16(obj + 0x61u) -
-	    (int32_t)EF_U16(obj + 0x63u);
-	w = (int32_t)EF_U16(obj + 0x65u);
+	memcpy(&scale, ef_guest_memory_ptr(window + 0x9fu), 8);
+	n = (int32_t)EF_WINDOW(window)->width + EF_WINDOW(window)->scroll_x - (int32_t)EF_WINDOW(window)->margin_left -
+	    (int32_t)EF_WINDOW(window)->margin_right;
+	w = (int32_t)EF_WINDOW(window)->work_width;
 	p = (double)w * scale;
 	if ((double)n > p) {
-		p = p - (double)(int32_t)(int16_t)EF_U16(obj + 0x45u) + (double)(int32_t)EF_U16(obj + 0x63u) +
-		    (double)(int32_t)EF_U16(obj + 0x61u);
-		EF_U16(obj + 0x69u) = (uint16_t)(int32_t)truncate_9d72c(p);
+		p = p - (double)(int32_t)EF_WINDOW(window)->width + (double)(int32_t)EF_WINDOW(window)->margin_right +
+		    (double)(int32_t)EF_WINDOW(window)->margin_left;
+		EF_WINDOW(window)->scroll_x = (uint16_t)(int32_t)truncate_9d72c(p);
 	}
-	if ((int16_t)EF_U16(obj + 0x69u) < 0)
-		EF_U16(obj + 0x69u) = 0u;
-	n = ((int32_t)EF_U32(obj + 0x45u) >> 16) + ((int32_t)EF_U32(obj + 0x69u) >> 16) - (int32_t)EF_U16(obj + 0x5du) -
-	    (int32_t)EF_U16(obj + 0x5fu);
-	w = (int32_t)EF_U16(obj + 0x67u);
+	if (EF_WINDOW(window)->scroll_x < 0)
+		EF_WINDOW(window)->scroll_x = 0u;
+	n = EF_WINDOW(window)->height + EF_WINDOW(window)->scroll_y - (int32_t)EF_WINDOW(window)->margin_top -
+	    (int32_t)EF_WINDOW(window)->margin_bottom;
+	w = (int32_t)EF_WINDOW(window)->work_height;
 	p = (double)w * scale;
 	if ((double)n > p) {
-		p = p - (double)(int32_t)(int16_t)EF_U16(obj + 0x47u) + (double)(int32_t)EF_U16(obj + 0x5du) +
-		    (double)(int32_t)EF_U16(obj + 0x5fu);
-		EF_U16(obj + 0x6bu) = (uint16_t)(int32_t)truncate_9d72c(p);
+		p = p - (double)(int32_t)EF_WINDOW(window)->height + (double)(int32_t)EF_WINDOW(window)->margin_top +
+		    (double)(int32_t)EF_WINDOW(window)->margin_bottom;
+		EF_WINDOW(window)->scroll_y = (uint16_t)(int32_t)truncate_9d72c(p);
 	}
-	if ((int16_t)EF_U16(obj + 0x6bu) < 0)
-		EF_U16(obj + 0x6bu) = 0u;
+	if (EF_WINDOW(window)->scroll_y < 0)
+		EF_WINDOW(window)->scroll_y = 0u;
 }
 
-/* 0xa5b70, 306 bytes. Draw the widget W (EAX) when it is visible: its size words +0x75/+0x77 must be positive and its rectangle (position high halves +0x3f/+0x41 plus offsets +0x6f/+0x71, extents +0x73/+0x75) must lie inside the screen (dwords 0x15b744, 0x15b748). With flag 1 of byte +0xc4 it first fills the rectangle 0x41ec08.. (colour byte +0xc2, 0xc91c8); then runs the unit hook +0x95 (0xe4c9c), the overlap visit (0xe2564, flag 1 of +0xcb and pointer +0xc7) and the draw callback +0xb1: set up the view (0xabb00, 0xc9f28), raise byte 0x41f2e5 and the current widget 0x41eea0 around the call, then restore the view corners (0xc9ecc). */
-void draw_window_contents(ef_addr32 w)
+/* 0xa5b70, 306 bytes. Draw the contents of a window that lies on the screen: the
+ * background colour, the background bitmap, the text and what its "Redraw"
+ * routine draws. The icons come later. */
+void draw_window_contents(ef_addr32 window)
 {
     int32_t x;
     int32_t y;
-    if ((int16_t)EF_U16(w + 0x75u) <= 0 || (int16_t)EF_U16(w + 0x77u) <= 0)
+    if (EF_WINDOW(window)->view_width <= 0 || EF_WINDOW(window)->view_height <= 0)
         return;
-    x = ((int32_t)EF_U32(w + 0x3fu) >> 16) + ((int32_t)EF_U32(w + 0x6fu) >> 16);
+    x = EF_WINDOW(window)->x + EF_WINDOW(window)->view_x;
     if (x >= (int32_t)g_video_width)
         return;
-    x += (int32_t)EF_U32(w + 0x73u) >> 16;
+    x += EF_WINDOW(window)->view_width;
     if (x <= 0)
         return;
-    y = ((int32_t)EF_U32(w + 0x41u) >> 16) + ((int32_t)EF_U32(w + 0x71u) >> 16);
+    y = EF_WINDOW(window)->y + EF_WINDOW(window)->view_y;
     if (y >= (int32_t)g_video_height)
         return;
-    y += (int32_t)EF_U32(w + 0x75u) >> 16;
+    y += EF_WINDOW(window)->view_height;
     if (y <= 0)
         return;
-    if ((EF_U8(w + 0xc4u) & 1u) != 0u) {
+    if ((EF_WINDOW(window)->fill & EF_WINDOW_FILLED) != 0u) {
         uint16_t x1 = (uint16_t)((uint16_t)g_element_clip_x + (uint16_t)g_element_clip_w);
         uint16_t y1 = (uint16_t)((uint16_t)g_element_clip_y + (uint16_t)g_element_clip_h);
-        fill_rect_clipped_c91c8(EF_U8(w + 0xc2u), (uint16_t)g_element_clip_x, (uint16_t)g_element_clip_y, x1, y1);
+        fill_rect_clipped_c91c8(EF_WINDOW(window)->background_colour, (uint16_t)g_element_clip_x, (uint16_t)g_element_clip_y, x1, y1);
     }
-    if (EF_U32(w + 0x95u) != 0u)
-        guest_fn_e4c9c_w(w);
-    if ((EF_U8(w + 0xcbu) & 1u) != 0u && EF_U32(w + 0xc7u) != 0u)
-        draw_window_text(w);
-    if (EF_U32(w + 0xb1u) != 0u) {
-        set_active_window_area(w);
-        set_view_rect_c9f28(w);
+    if (EF_WINDOW(window)->background_bitmap != 0u)
+        guest_fn_e4c9c_w(window);
+    if ((EF_WINDOW(window)->text_font & 1u) != 0u && EF_WINDOW(window)->text_lines != 0u)
+        draw_window_text(window);
+    if (EF_WINDOW(window)->redraw_routine != 0u) {
+        set_active_window_area(window);
+        set_view_rect_c9f28(window);
         g_gui_in_window_routine = 1u;
-        g_gui_window = w;
-        guest_callptr_eax_x(EF_U32(w + 0xb1u), w);
+        g_gui_window = window;
+        guest_callptr_eax_x(EF_WINDOW(window)->redraw_routine, window);
         g_gui_in_window_routine = 0u;
         g_gui_window = 0u;
         set_whole_screen_clip();
     }
 }
 
-/* 0xa5ef8, 285 bytes. Redraw the item ID (1..count, flag 4 set in byte +0x3b of its record): outside a draw (byte 0x13725c clear) the state is set to 2 and 0xe5870 decides (1: save the rect list, 2: abort and clear the state again, 0: proceed); then the record is rendered through 0xe5960, 0xe58a8, 0xa5b70, 0xa7260, 0xe599c, 0xe58a8 and 0xa5ca4, flushing with 0xab954 after the two passes when 0x137268 or 0x13725d is set. A started draw restores the rect list (0xe516c, when 0xe5870 returned 1) and clears the state. Reports error 0x18d03c when called while 0x41f2e5 is 1. */
+/* 0xa5ef8, 285 bytes. Draw the window ID if it is open: contents, icons, then the
+ * frame. If other windows cover a part of it, only the rest is drawn. */
 void draw_gui_window(uint32_t id)
 {
-    uint32_t rec;
+    uint32_t window;
     uint8_t bl = 0u;
     uint8_t outer;
     if ((uint16_t)id == 0u || (uint16_t)id > g_gui_windows_counted)
         return;
     if (g_gui_in_window_routine == 1u)
-        guest_callptr3_x(g_gui_error_hook, 0x0018d03cu, EF_U32(0x0041edfcu + (uint32_t)(uint16_t)id * 4u), g_gui_window);
-    rec = EF_U32(0x0041edfcu + (uint32_t)(uint16_t)id * 4u);
-    if ((EF_U8(rec + 0x3bu) & 4u) == 0u)
+        guest_callptr3_x(g_gui_error_hook, 0x0018d03cu, g_gui_windows[(uint16_t)id], g_gui_window);
+    window = g_gui_windows[(uint16_t)id];
+    if ((EF_WINDOW(window)->state & EF_WINDOW_OPEN) == 0u)
         return;
     outer = g_gui_direct_draw;
     if (outer == 0u) {
         g_gui_direct_draw = 2u;
-        bl = (uint8_t)guest_fn_e5870_x(rec);
+        bl = (uint8_t)guest_fn_e5870_x(window);
         if (bl == 1u) {
             save_rect_list_e5114();
         } else if (bl == 2u) {
@@ -242,15 +250,15 @@ void draw_gui_window(uint32_t id)
             return;
         }
     }
-    set_clip_to_window_view(rec);
+    set_clip_to_window_view(window);
     clip_rect_to_screen_e58a8();
-    draw_window_contents(rec);
+    draw_window_contents(window);
     if (EF_U8(0x00137268u) != 0u || g_ui_state_byte_13725d != 0u)
         gui_present_frame(0u);
-    draw_window_icons(rec);
-    set_clip_to_window(rec);
+    draw_window_icons(window);
+    set_clip_to_window(window);
     clip_rect_to_screen_e58a8();
-    guest_fn_a5ca4_x(rec);
+    guest_fn_a5ca4_x(window);
     if (EF_U8(0x00137268u) != 0u || g_ui_state_byte_13725d != 0u)
         gui_present_frame(0u);
     if (g_gui_direct_draw == 2u) {
@@ -260,7 +268,8 @@ void draw_gui_window(uint32_t id)
     }
 }
 
-/* 0xa6038, 111 bytes. Redraw: when a backdrop (0x41eeac) is active draw it over the screen rectangle, otherwise run 0xc9ec4; then re-apply each entry of the word list at 0x41eda8 (count 0x41eed8) through 0xa5ef8. */
+/* 0xa6038, 111 bytes. Draw the background picture, or clear the
+ * screen, and draw all open windows from back to front. */
 void draw_all_gui_windows(void)
 {
     uint16_t i;
@@ -273,90 +282,93 @@ void draw_all_gui_windows(void)
     if (count != 0u) {
         i = 0u;
         do {
-            draw_gui_window((uint32_t)EF_U16(0x0041eda8u + (uint32_t)i * 2u));
+            draw_gui_window((uint32_t)g_gui_window_order[i]);
             i++;
         } while (i < g_gui_windows_counted);
     }
 }
 
-/* 0xa60a8, 262 bytes. Redraw the widget OBJ (EAX): the mode byte comes from 0xe588c (0 when flag 2 of byte +0x3b is set); mode 1 saves the rectangle list first and mode 2 does nothing at all. Refresh the object (0xabb00, view rect 0xc9f28), draw its background (0xe4c9c when dword +0x95 is set, else a filled rectangle from the rectangle words 0x41eef6/0x41eef8/0x41eefa/0x41ef00 in colour byte +0xc2 when flag 1 of byte +0xc4 is set; both only if flag 1 of byte +0x3c), then call its draw hook (dword +0xb5) with the draw-in-progress markers 0x41eea0 / 0x41f2e5 set, rebuild the view corners (0xc9ecc), tidy the chain (0xa7204) with byte 0x13725c forced to 1 and, for mode 1, restore the rectangle list. */
-void update_gui_window(uint32_t obj)
+/* 0xa60a8, 262 bytes. Run the "Update" routine of a window, over a fresh background
+ * if it is a 3D one, and draw its sliders again. */
+void update_gui_window(uint32_t window)
 {
     uint8_t mode, saved;
-    if (EF_U8(obj + 0x3bu) & 2u)
+    if (EF_WINDOW(window)->state & EF_WINDOW_NO_OVERLAP)
         mode = 0u;
     else
-        mode = (uint8_t)(guest_fn_e588c_ret_x(obj) & 0xffu);
+        mode = (uint8_t)(guest_fn_e588c_ret_x(window) & 0xffu);
     if (mode == 2u)
         return;
     if (mode == 1u)
         save_rect_list_e5114();
-    set_active_window_area(obj);
-    set_view_rect_c9f28(obj);
-    if (EF_U8(obj + 0x3cu) & 1u) {
-        if (EF_U32(obj + 0x95u) != 0u) {
-            guest_fn_e4c9c_w(obj);
-        } else if (EF_U8(obj + 0xc4u) & 1u) {
+    set_active_window_area(window);
+    set_view_rect_c9f28(window);
+    if (EF_WINDOW(window)->style & EF_WINDOW_3D) {
+        if (EF_WINDOW(window)->background_bitmap != 0u) {
+            guest_fn_e4c9c_w(window);
+        } else if (EF_WINDOW(window)->fill & EF_WINDOW_FILLED) {
             uint32_t x0 = (uint16_t)g_window_area_x, y0 = (uint16_t)g_window_area_y;
             uint32_t x1 = (uint16_t)((uint16_t)g_window_area_x + (uint16_t)g_window_area_width);
             uint32_t y1 = (uint16_t)((uint16_t)g_window_area_y + (uint16_t)g_window_area_height);
-            fill_rect_clipped_c91c8(EF_U8(obj + 0xc2u), x0, y0, x1, y1);
+            fill_rect_clipped_c91c8(EF_WINDOW(window)->background_colour, x0, y0, x1, y1);
         }
     }
-    g_gui_window = obj;
+    g_gui_window = window;
     g_gui_in_window_routine = 1u;
-    guest_callptr_eax_ret_x(EF_U32(obj + 0xb5u), obj);
+    guest_callptr_eax_ret_x(EF_WINDOW(window)->update_routine, window);
     g_gui_window = 0u;
     g_gui_in_window_routine = 0u;
     set_whole_screen_clip();
     saved = g_gui_direct_draw;
     g_gui_direct_draw = 1u;
-    redraw_updated_window_icons(obj);
+    redraw_updated_window_icons(window);
     g_gui_direct_draw = saved;
     if (mode == 1u)
         restore_rect_list_e516c();
 }
 
-/* 0xa6808, 309 bytes. Load the per-object geometry for REC from two 25-byte table entries at 0x13727e indexed by words +0x55 and +0x57 (nothing if both are 0): copy A's words +0x15/+0x17 to REC +0x37/+0x39, compute the two data pointers REC +0x8d/+0x91 (base 0x41eea8 + word +0x11 + (word +0x13 << 8)), set word +0x3b = 0x100, and derive the deltas +0x33 (x) and +0x35 (y) from the mode bits of byte +0x1c: 0 half the difference, 1 zero, 2 the full difference, 3 unchanged. X uses bits 4..5, Y bits 6..7. */
-void align_icon_sprites(uint32_t rec)
+/* 0xa6808, 309 bytes. Look up the two sprites of an icon and align them in it (bits
+ * 4-7 of align). */
+void align_icon_sprites(uint32_t icon)
 {
-    uint32_t ia = EF_U16(rec + 0x55u);
-    uint32_t ib = EF_U16(rec + 0x57u);
+    uint32_t ia = EF_ICON(icon)->off_sprite;
+    uint32_t ib = EF_ICON(icon)->on_sprite;
     uint32_t a, b, base, m;
     int32_t d;
     if (ia == 0u && ib == 0u)
         return;
     a = 0x0013727eu + ia * 25u;
     b = 0x0013727eu + ib * 25u;
-    EF_U16(rec + 0x37u) = EF_U16(a + 0x15u);
-    EF_U16(rec + 0x39u) = EF_U16(a + 0x17u);
+    EF_ICON(icon)->sprite_width = EF_U16(a + 0x15u);
+    EF_ICON(icon)->sprite_height = EF_U16(a + 0x17u);
     base = g_ui_style_bitmap_source;
-    EF_U32(rec + 0x8du) = base + EF_U16(a + 0x11u) + (EF_U16(a + 0x13u) << 8);
-    EF_U32(rec + 0x91u) = base + EF_U16(b + 0x11u) + (EF_U16(b + 0x13u) << 8);
-    EF_U16(rec + 0x3bu) = 0x100u;
-    m = (EF_U8(rec + 0x1cu) >> 4) & 3u;
+    EF_ICON(icon)->off_bitmap = base + EF_U16(a + 0x11u) + (EF_U16(a + 0x13u) << 8);
+    EF_ICON(icon)->on_bitmap = base + EF_U16(b + 0x11u) + (EF_U16(b + 0x13u) << 8);
+    EF_ICON(icon)->sprite_stride = 0x100u;
+    m = (EF_ICON(icon)->align >> 4) & 3u;
     if (m == 0u) {
-        d = (int32_t)EF_U16(rec + 4u) - (int32_t)EF_U16(rec + 0x37u);
+        d = (int32_t)EF_ICON(icon)->width - (int32_t)EF_ICON(icon)->sprite_width;
         d -= (d >> 31);
-        EF_U16(rec + 0x33u) = (uint16_t)(d >> 1);
+        EF_ICON(icon)->sprite_x = (uint16_t)(d >> 1);
     } else if (m == 1u) {
-        EF_U16(rec + 0x33u) = 0u;
+        EF_ICON(icon)->sprite_x = 0u;
     } else if (m == 2u) {
-        EF_U16(rec + 0x33u) = (uint16_t)(EF_U16(rec + 4u) - EF_U16(rec + 0x37u));
+        EF_ICON(icon)->sprite_x = (uint16_t)(EF_ICON(icon)->width - EF_ICON(icon)->sprite_width);
     }
-    m = EF_U8(rec + 0x1cu) >> 6;
+    m = EF_ICON(icon)->align >> 6;
     if (m == 0u) {
-        d = (int32_t)EF_U16(rec + 6u) - (int32_t)EF_U16(rec + 0x39u);
+        d = (int32_t)EF_ICON(icon)->height - (int32_t)EF_ICON(icon)->sprite_height;
         d -= (d >> 31);
-        EF_U16(rec + 0x35u) = (uint16_t)(d >> 1);
+        EF_ICON(icon)->sprite_y = (uint16_t)(d >> 1);
     } else if (m == 1u) {
-        EF_U16(rec + 0x35u) = 0u;
+        EF_ICON(icon)->sprite_y = 0u;
     } else if (m == 2u) {
-        EF_U16(rec + 0x35u) = (uint16_t)(EF_U16(rec + 6u) - EF_U16(rec + 0x39u));
+        EF_ICON(icon)->sprite_y = (uint16_t)(EF_ICON(icon)->height - EF_ICON(icon)->sprite_height);
     }
 }
 
-/* 0xa4a20, 116 bytes. Variant of 0xa4a94: if entry id has flag 8, push it to the front and rewrite every entry whose owner byte is id via 0xa48ac. */
+/* 0xa4a20, 116 bytes. Show the window ID behind all others,
+ * with the windows that move with it. */
 void show_window_family_at_back(uint32_t id)
 {
     uint16_t i;
@@ -364,18 +376,19 @@ void show_window_family_at_back(uint32_t id)
     if (id == 0u || id > g_gui_windows_counted)
         return;
     {
-        uint32_t rec = EF_U32(0x0041edfcu + id * 4u);
-        if (rec == 0u || (EF_U8(rec + 0x3bu) & 8u) == 0u)
+        uint32_t window = g_gui_windows[id];
+        if (window == 0u || (EF_WINDOW(window)->state & EF_WINDOW_DEFINED) == 0u)
             return;
     }
     show_gui_window_at_back((uint16_t)id);
     for (i = 1; i <= g_gui_windows_counted; i++) {
-        if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
+        if (EF_WINDOW(g_gui_windows[i])->parent == id)
             show_gui_window_above(i, id);
     }
 }
 
-/* 0xa4a94, 114 bytes. If entry id has flag 8 set, remove it and every entry whose owner byte (+0x11) is id. */
+/* 0xa4a94, 114 bytes. Take the window ID and those that move with it out of
+ * the order. */
 void hide_window_family(uint32_t id)
 {
     uint16_t i;
@@ -383,94 +396,95 @@ void hide_window_family(uint32_t id)
     if (id == 0u || id > g_gui_windows_counted)
         return;
     {
-        uint32_t rec = EF_U32(0x0041edfcu + id * 4u);
-        if (rec == 0u || (EF_U8(rec + 0x3bu) & 8u) == 0u)
+        uint32_t window = g_gui_windows[id];
+        if (window == 0u || (EF_WINDOW(window)->state & EF_WINDOW_DEFINED) == 0u)
             return;
     }
     hide_gui_window((uint16_t)id);
     for (i = 1; i <= g_gui_windows_counted; i++) {
-        if (EF_U8(EF_U32(0x0041edfcu + (uint32_t)i * 4u) + 0x11u) == id)
+        if (EF_WINDOW(g_gui_windows[i])->parent == id)
             hide_gui_window(i);
     }
 }
 
-/* 0xa51dc, 48 bytes. For widgets with flag 1, look up the child with 0xa78bc
- * (name 0x18cff8) and set its word +4 to word +0x45 (minus 0x44 with flag 0x40). */
-void fit_window_title(ef_addr32 widget)
+/* 0xa51dc, 48 bytes. Fit the title bar to the width of the window. */
+void fit_window_title(ef_addr32 window)
 {
-    if (EF_U8(widget + 0x3au) & 1u) {
-        ef_addr32 child = guest_select_dialog_widget(widget, 0x0018cff8u);
-        uint16_t value = EF_U16(widget + 0x45u);
-        if (EF_U8(widget + 0x3au) & 0x40u)
+    if (EF_WINDOW(window)->parts & EF_WINDOW_TITLE) {
+        ef_addr32 icon = guest_select_dialog_widget(window, 0x0018cff8u);
+        uint16_t value = (uint16_t)EF_WINDOW(window)->width;
+        if (EF_WINDOW(window)->parts & EF_WINDOW_CLOSE)
             value = (uint16_t)(value - 0x44u);
-        EF_U16(child + 4u) = value;
+        EF_ICON(icon)->width = value;
     }
 }
 
-/* 0xa59ac, 41 bytes. Without flag 2 on byte +0x3a, find the child via 0xa788c
- * (name 0x18cff8) and clear its words +0xe, +0x10 and +0x12. */
-void disable_fixed_window_title(ef_addr32 widget)
+/* 0xa59ac, 41 bytes. The title bar of a window that cannot be moved does not
+ * get selected. */
+void disable_fixed_window_title(ef_addr32 window)
 {
-    if ((EF_U8(widget + 0x3au) & 2u) == 0) {
-        ef_addr32 child = lookup_gui_icon(widget, 0x0018cff8u);
-        if (child != 0) {
-            EF_U16(child + 0xeu) = 0;
-            EF_U16(child + 0x10u) = 0;
-            EF_U16(child + 0x12u) = 0;
+    if ((EF_WINDOW(window)->parts & EF_WINDOW_MOVEABLE) == 0) {
+        ef_addr32 icon = lookup_gui_icon(window, 0x0018cff8u);
+        if (icon != 0) {
+            EF_ICON(icon)->select_mask = 0;
+            EF_ICON(icon)->unselect_mask = 0;
+            EF_ICON(icon)->toggle_mask = 0;
         }
     }
 }
 
-/* 0xa66a0, 44 bytes. Walk the child list (head +0x91, next +0x21); for
- * children with any of the low five bits of byte +0x8c call 0xa6438(parent, child). */
-void place_system_icons(ef_addr32 parent)
+/* 0xa66a0, 44 bytes. Place the icons of the frame. */
+void place_system_icons(ef_addr32 window)
 {
-    ef_addr32 child = EF_U32(parent + 0x91u);
-    while (child != 0) {
-        if (EF_U8(child + 0x8cu) & 0x1fu)
-            place_system_icon(parent, child);
-        child = EF_U32(child + 0x21u);
+    ef_addr32 icon = EF_WINDOW(window)->icons;
+    while (icon != 0) {
+        if (EF_ICON_KIND(icon))
+            place_system_icon(window, icon);
+        icon = EF_ICON(icon)->next;
     }
 }
 
-/* 0xa6940, 86 bytes. Walk the child list at +0x91 (next at +0x21) and default the timers at +0x14 / +0x16. */
-void default_icon_window_masks(ef_addr32 object)
+/* 0xa6940, 86 bytes. An icon that opens or closes windows does so on the events that
+ * run its routine, or on a click, unless the definition says otherwise. */
+void default_icon_window_masks(ef_addr32 window)
 {
-    ef_addr32 child = EF_U32(object + 0x91u);
-    while (child != 0) {
-        if (EF_U16(child + 0x59u) != 0 && EF_U16(child + 0x14u) == 0) {
-            EF_U16(child + 0x14u) = EF_U16(child + 8u);
-            if (EF_U16(child + 0x14u) == 0)
-                EF_U16(child + 0x14u) = 0x10;
+    ef_addr32 icon = EF_WINDOW(window)->icons;
+    while (icon != 0) {
+        if (EF_ICON(icon)->open_windows[0] != 0 && EF_ICON(icon)->open_mask == 0) {
+            EF_ICON(icon)->open_mask = EF_ICON(icon)->call_mask;
+            if (EF_ICON(icon)->open_mask == 0)
+                EF_ICON(icon)->open_mask = EF_GUI_CLICK;
         }
-        if (EF_U16(child + 0x63u) != 0 && EF_U16(child + 0x16u) == 0) {
-            EF_U16(child + 0x16u) = EF_U16(child + 8u);
-            if (EF_U16(child + 0x16u) == 0)
-                EF_U16(child + 0x16u) = 0x10;
+        if (EF_ICON(icon)->close_windows[0] != 0 && EF_ICON(icon)->close_mask == 0) {
+            EF_ICON(icon)->close_mask = EF_ICON(icon)->call_mask;
+            if (EF_ICON(icon)->close_mask == 0)
+                EF_ICON(icon)->close_mask = EF_GUI_CLICK;
         }
-        child = EF_U32(child + 0x21u);
+        icon = EF_ICON(icon)->next;
     }
 }
 
-/* 0xa6998, 53 bytes. Refresh every child of a widget that is not of kind 9. */
-void align_window_icons(ef_addr32 widget)
+/* 0xa6998, 53 bytes. Align the texts and sprites of all icons; the title bar
+ * keeps its text. */
+void align_window_icons(ef_addr32 window)
 {
-    ef_addr32 child;
+    ef_addr32 icon;
 
-    for (child = EF_U32(widget + 0x91u); child != 0; child = EF_U32(child + 0x21u)) {
-        if ((EF_U8(child + 0x8cu) & 0x1fu) != 9u)
-            align_icon_text(child, 1);
-        align_icon_sprites(child);
+    for (icon = EF_WINDOW(window)->icons; icon != 0; icon = EF_ICON(icon)->next) {
+        if (EF_ICON_KIND(icon) != EF_ICON_TITLE)
+            align_icon_text(icon, 1);
+        align_icon_sprites(icon);
     }
 }
 
-/* 0xa6a64, 44 bytes. As 0xa66a0 for children without those bits, via 0xa69d0. */
-void clamp_window_icons(ef_addr32 parent)
+/* 0xa6a64, 44 bytes. Move the icons of the definition file into the contents
+ * of the window. */
+void clamp_window_icons(ef_addr32 window)
 {
-    ef_addr32 child = EF_U32(parent + 0x91u);
-    while (child != 0) {
-        if ((EF_U8(child + 0x8cu) & 0x1fu) == 0)
-            clamp_icon_to_window(parent, child);
-        child = EF_U32(child + 0x21u);
+    ef_addr32 icon = EF_WINDOW(window)->icons;
+    while (icon != 0) {
+        if (EF_ICON_KIND(icon) == 0)
+            clamp_icon_to_window(window, icon);
+        icon = EF_ICON(icon)->next;
     }
 }

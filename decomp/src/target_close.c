@@ -9,7 +9,7 @@
 void gui_close_target_view_b574(ef_addr32 widget)
 {
     ef_addr32 text = widget + 0x3fu;
-    ef_addr32 target;
+    ef_addr32 window;
 
     /* ORIGINAL BUG: both calls compare the exact same two strings.
      * Keep the second call and the nominal mode-one branch. */
@@ -19,8 +19,8 @@ void gui_close_target_view_b574(ef_addr32 widget)
         g_target_view_mode = 1u;
     else
         g_target_view_mode = 0u;
-    target = find_gui_window(0x001805f0u);
-    draw_gui_window(EF_U8(target + 0x10u));
+    window = find_gui_window(0x001805f0u);
+    draw_gui_window(EF_WINDOW(window)->number);
 }
 
 /* 0xb544, 46 bytes. */

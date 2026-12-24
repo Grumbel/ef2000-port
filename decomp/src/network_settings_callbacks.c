@@ -4,16 +4,15 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
-#include "ef_structs/widget_links.h"
 
 /* 0x335c0, 89 bytes. EAX=widget; both setup calls preserve its saved EDX.
  * Read the text after shutdown. Rejected input deliberately stores 0xff. */
-void net_new_baud_335c0(ef_addr32 widget)
+void net_new_baud_335c0(ef_addr32 icon)
 {
     int32_t parsed;
     clear_session_34ea4();
     shutdown_device_a3da0();
-    if (guest_fn_df26f_x(EF_U32(widget + 0x27u), 0x00182bbcu,
+    if (guest_fn_df26f_x(EF_ICON(icon)->text, 0x00182bbcu,
                         ef_guest_address(&parsed)) != 1 ||
         parsed < 1 || parsed > 4)
         parsed = 0;

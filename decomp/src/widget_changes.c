@@ -1,199 +1,203 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Moving, showing and redrawing widgets. */
+/* Moving, opening and drawing windows, and the texts of icons. */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0xa4dd0, 65 bytes. Run a widget modally until its flag 4 is cleared. */
-ef_addr32 run_modal_gui_window(ef_addr32 widget)
+/* 0xa4dd0, 65 bytes. Open a window and run the menus until it is closed. */
+ef_addr32 run_modal_gui_window(ef_addr32 window)
 {
     g_gui_modal = 1;
-    open_gui_window(EF_U8(widget + 0x10u));
-    guest_fn_ac9a0(widget);
-    if (EF_U8(widget + 0x3bu) & 4u) {
+    open_gui_window(EF_WINDOW(window)->number);
+    guest_fn_ac9a0(window);
+    if (EF_WINDOW(window)->state & EF_WINDOW_OPEN) {
         do {
             guest_fn_ac5f8(0);
-        } while (EF_U8(widget + 0x3bu) & 4u);
+        } while (EF_WINDOW(window)->state & EF_WINDOW_OPEN);
     }
     guest_fn_ac9e8();
     g_gui_modal = 0;
-    return widget;
+    return window;
 }
 
-/* 0xa5484, 106 bytes. Move a widget, clamped to the screen unless flag 0x10 is set. */
-void move_gui_window(ef_addr32 widget, int16_t x, int16_t y)
+/* 0xa5484, 106 bytes. Move a window; most stay on the screen. */
+void move_gui_window(ef_addr32 window, int16_t x, int16_t y)
 {
-    if ((EF_U8(widget + 0x3au) & 0x10u) == 0) {
+    if ((EF_WINDOW(window)->parts & EF_WINDOW_OFFSCREEN) == 0) {
         int32_t limit;
 
         if (x < 0)
             x = 0;
         if (y < 0)
             y = 0;
-        limit = (int32_t)g_video_width - (int32_t)(int16_t)EF_U16(widget + 0x45u);
+        limit = (int32_t)g_video_width - (int32_t)EF_WINDOW(window)->width;
         if ((int32_t)x >= limit)
-            x = (int16_t)(EF_U16(0x0015b744u) - EF_U16(widget + 0x45u));
-        limit = (int32_t)g_video_height - (int32_t)(int16_t)EF_U16(widget + 0x47u);
+            x = (int16_t)(EF_U16(0x0015b744u) - (uint16_t)EF_WINDOW(window)->width);
+        limit = (int32_t)g_video_height - (int32_t)EF_WINDOW(window)->height;
         if ((int32_t)y >= limit)
-            y = (int16_t)(EF_U16(0x0015b748u) - EF_U16(widget + 0x47u));
+            y = (int16_t)(EF_U16(0x0015b748u) - (uint16_t)EF_WINDOW(window)->height);
     }
-    EF_U16(widget + 0x41u) = (uint16_t)x;
-    EF_U16(widget + 0x43u) = (uint16_t)y;
-    fit_window_title(widget);
+    EF_WINDOW(window)->x = (uint16_t)x;
+    EF_WINDOW(window)->y = (uint16_t)y;
+    fit_window_title(window);
 }
 
 /* 0xa570c, 87 bytes. Toggle the child controls of kinds 5, 6, 0xd, 0xe and 0xf. */
-void enable_window_yscroll(ef_addr32 widget, uint8_t state)
+void enable_window_yscroll(ef_addr32 window, uint8_t state)
 {
-    ef_addr32 child = EF_U32(widget + 0x91u);
+    ef_addr32 icon = EF_WINDOW(window)->icons;
 
-    while (child != 0) {
-        uint8_t kind = EF_U8(child + 0x8cu) & 0x1fu;
+    while (icon != 0) {
+        uint8_t kind = EF_ICON(icon)->kind & 0x1fu;
 
         if (kind == 5 || kind == 6 || kind == 0xd || kind == 0xe || kind == 0xf)
-            guest_fn_a739c(child, (uint8_t)(state ^ 1u));
-        child = EF_U32(child + 0x21u);
+            guest_fn_a739c(icon, (uint8_t)(state ^ 1u));
+        icon = EF_ICON(icon)->next;
     }
-    guest_fn_a56f8(widget);
+    guest_fn_a56f8(window);
 }
 
-/* 0xa5b1c, 60 bytes. Store four parameters in a widget and redraw it when visible. */
-void set_window_background_bitmap(ef_addr32 widget, uint32_t a, uint16_t b, uint16_t c, uint16_t stack_d)
+/* 0xa5b1c, 60 bytes. Set the background bitmap of a window: pixels, width,
+ * height and stride. */
+void set_window_background_bitmap(ef_addr32 window, uint32_t a, uint16_t b, uint16_t c, uint16_t stack_d)
 {
-    if (widget == 0)
+    if (window == 0)
         return;
-    EF_U32(widget + 0x95u) = a;
-    EF_U16(widget + 0x99u) = b;
-    EF_U16(widget + 0x9du) = stack_d;
-    EF_U16(widget + 0x9bu) = c;
-    if ((EF_U8(widget + 0x3bu) & 4u) && g_title_redraw_pending != 0)
+    EF_WINDOW(window)->background_bitmap = a;
+    EF_WINDOW(window)->background_width = b;
+    EF_WINDOW(window)->background_stride = stack_d;
+    EF_WINDOW(window)->background_height = c;
+    if ((EF_WINDOW(window)->state & EF_WINDOW_OPEN) && g_title_redraw_pending != 0)
         draw_all_gui_windows();
 }
 
-/* 0xa73cc, 57 bytes. Set bit 6 of the located widget's flags and refresh it. */
+/* 0xa73cc, 57 bytes. Disable or enable the icon NAME. */
 ef_addr32 disable_named_gui_icon(ef_addr32 root, ef_addr32 name, uint8_t flag)
 {
-    ef_addr32 widget = guest_fn_a78bc_x(root, name);
+    ef_addr32 icon = guest_fn_a78bc_x(root, name);
 
-    if (widget != 0) {
+    if (icon != 0) {
         uint8_t bit = flag & 1u;
 
-        EF_U8(widget + 0x1du) = (uint8_t)((EF_U8(widget + 0x1du) & 0xbfu) | (bit << 6));
+        EF_ICON(icon)->flags = (uint8_t)((EF_ICON(icon)->flags & 0xbfu) | (bit << 6));
         if (g_gui_in_window_routine == 0)
-            draw_gui_window(EF_U8(widget + 0x50u));
+            draw_gui_window(EF_ICON(icon)->window_number);
     }
-    return widget;
+    return icon;
 }
 
-/* 0xa74bc, 83 bytes. Move a widget (negative coordinates clamp to 0) and relayout it. */
-void resize_gui_icon(ef_addr32 widget, int16_t x, int16_t y)
+/* 0xa74bc, 83 bytes. Set the size of an icon. */
+void resize_gui_icon(ef_addr32 icon, int16_t x, int16_t y)
 {
-    if (widget == 0)
+    if (icon == 0)
         return;
-    EF_U16(widget + 4u) = (uint16_t)(x >= 0 ? (int32_t)x : 0);
-    EF_U16(widget + 6u) = (uint16_t)(y >= 0 ? (int32_t)y : 0);
-    clamp_icon_to_window(EF_U32(widget + 0x51u), widget);
-    align_icon_text(widget, 0);
-    align_icon_sprites(widget);
+    EF_ICON(icon)->width = (uint16_t)(x >= 0 ? (int32_t)x : 0);
+    EF_ICON(icon)->height = (uint16_t)(y >= 0 ? (int32_t)y : 0);
+    clamp_icon_to_window(EF_ICON(icon)->window, icon);
+    align_icon_text(icon, 0);
+    align_icon_sprites(icon);
     if (g_gui_in_window_routine == 0)
-        draw_gui_icon(widget);
+        draw_gui_icon(icon);
 }
 
-/* 0xa7588, 42 bytes. Set a widget's text (EDX, forwarded to 0xa7510) and show it. */
-void set_icon_text(ef_addr32 widget, ef_addr32 text)
+/* 0xa7588, 42 bytes. Set the text of an icon and draw it. */
+void set_icon_text(ef_addr32 icon, ef_addr32 text)
 {
-    if (widget == 0)
+    if (icon == 0)
         return;
-    store_icon_text(widget, text);
-    align_icon_text(widget, 1);
+    store_icon_text(icon, text);
+    align_icon_text(icon, 1);
     if (g_gui_in_window_routine == 0)
-        draw_gui_icon(widget);
+        draw_gui_icon(icon);
 }
 
-/* 0xa75cc, 46 bytes. Copy a name of at most 16 characters into an object. */
-void set_icon_name(ef_addr32 object, ef_addr32 name)
+/* 0xa75cc, 46 bytes. Set the name of an icon, at most 16 characters. */
+void set_icon_name(ef_addr32 icon, ef_addr32 name)
 {
-    if (object != 0) {
+    if (icon != 0) {
         if (guest_string_length(name) > 0x10)
             guest_report_parser_enum_error(0x0018d290u, name, 0x10u);
-        copy_string_9d749(object + 0x3fu, name);
+        copy_string_9d749(EF_ICON_NAME(icon), name);
     }
 }
 
-/* 0xac9a0, 58 bytes. Redraw the rectangle of a widget and remember it as the active one. */
-void confine_pointer_to_window(ef_addr32 widget)
+/* 0xac9a0, 58 bytes. Keep the pointer in a window that everything else waits
+ * for. */
+void confine_pointer_to_window(ef_addr32 window)
 {
-    uint16_t left = EF_U16(widget + 0x41u);
-    uint16_t top = EF_U16(widget + 0x43u);
-    int16_t right = (int16_t)(left + EF_U16(widget + 0x45u));
-    int16_t bottom = (int16_t)(top + EF_U16(widget + 0x47u));
+    uint16_t left = (uint16_t)EF_WINDOW(window)->x;
+    uint16_t top = (uint16_t)EF_WINDOW(window)->y;
+    int16_t right = (int16_t)(left + (uint16_t)EF_WINDOW(window)->width);
+    int16_t bottom = (int16_t)(top + (uint16_t)EF_WINDOW(window)->height);
 
     guest_fn_ac980((int16_t)left, (int16_t)top, right, bottom);
-    EF_U32(0x0041ec18u) = widget;
+    EF_U32(0x0041ec18u) = window;
 }
 
-/* 0xca1c8, 53 bytes. Store position words and optionally the two link pointers in a record. */
-void set_record_links_ca1c8(ef_addr32 record, uint32_t link, uint16_t word_a, uint16_t word_b,
+/* 0xca1c8, 53 bytes. Set the sprites of an icon, not selected and selected, and their
+ * size. */
+void set_record_links_ca1c8(ef_addr32 icon, uint32_t link, uint16_t word_a, uint16_t word_b,
                             uint32_t stack_word_c, uint8_t stack_set_first, uint8_t stack_set_second)
 {
-    if (record == 0)
+    if (icon == 0)
         return;
     if (stack_set_first != 0)
-        EF_U32(record + 0x8du) = link;
+        EF_ICON(icon)->off_bitmap = link;
     if (stack_set_second != 0)
-        EF_U32(record + 0x91u) = link;
-    EF_U16(record + 0x37u) = word_a;
-    EF_U16(record + 0x39u) = word_b;
-    EF_U16(record + 0x3bu) = (uint16_t)stack_word_c;
+        EF_ICON(icon)->on_bitmap = link;
+    EF_ICON(icon)->sprite_width = word_a;
+    EF_ICON(icon)->sprite_height = word_b;
+    EF_ICON(icon)->sprite_stride = (uint16_t)stack_word_c;
 }
 
-/* 0xf1850, 81 bytes. Copy an entry's name when its kind is 1 and publish the kind. */
-void request_icon_task(ef_addr32 entry)
+/* 0xf1850, 81 bytes. Request the task or the screen that an icon names. */
+void request_icon_task(ef_addr32 icon)
 {
-    if ((EF_U8(entry + 0x8bu) & 0xfu) == 1) {
-        if (guest_string_length(EF_U32(entry + 0x87u)) > 0x20)
+    if ((EF_ICON(icon)->task_font & 0xfu) == 1) {
+        if (guest_string_length(EF_ICON(icon)->data) > 0x20)
             ui_report_missing_record(0x00191888u);
-        copy_string_9d749(0x0041f262u, EF_U32(entry + 0x87u));
+        copy_string_9d749(0x0041f262u, EF_ICON(icon)->data);
     }
-    g_status_text_pending = (uint16_t)(EF_U8(entry + 0x8bu) & 0xfu);
+    g_status_text_pending = (uint16_t)(EF_ICON(icon)->task_font & 0xfu);
 }
 
 /* 0xa4d90, 29 bytes. */
 ef_addr32 open_named_gui_window(ef_addr32 key)
 {
-    ef_addr32 object = find_gui_window(key);
+    ef_addr32 window = find_gui_window(key);
 
-    if (object != 0)
-        open_gui_window(EF_U8(object + 0x10u));
-    return object;
+    if (window != 0)
+        open_gui_window(EF_WINDOW(window)->number);
+    return window;
 }
 
 /* 0xa4db0, 29 bytes. */
 ef_addr32 close_named_gui_window(ef_addr32 key)
 {
-    ef_addr32 object = find_gui_window(key);
+    ef_addr32 window = find_gui_window(key);
 
-    if (object != 0)
-        close_gui_window(EF_U8(object + 0x10u));
-    return object;
+    if (window != 0)
+        close_gui_window(EF_WINDOW(window)->number);
+    return window;
 }
 
-/* 0xa5abc, 95 bytes. Run and clear the pending callbacks of every registered widget. */
+/* 0xa5abc, 95 bytes. Run the "OnOpen" routines of the windows that are open
+ * from the start. */
 void run_window_open_routines(void)
 {
     uint32_t i;
 
     for (i = 1; i <= g_gui_windows_counted; i++) {
-        ef_addr32 widget = EF_U32(0x0041edfcu + i * 4u);
+        ef_addr32 window = g_gui_windows[i];
 
-        if (EF_U8(widget + 0x3bu) & 0x80) {
-            if ((EF_U8(widget + 0x3bu) & 4) && EF_U32(widget + 0xb9u) != 0)
-                guest_callptr_eax_x(EF_U32(widget + 0xb9u), widget);
-            widget = EF_U32(0x0041edfcu + i * 4u);
-            EF_U8(widget + 0x3bu) = (uint8_t)(EF_U8(widget + 0x3bu) & 0x7f);
+        if (EF_WINDOW(window)->state & EF_WINDOW_LAID_OUT) {
+            if ((EF_WINDOW(window)->state & EF_WINDOW_OPEN) && EF_WINDOW(window)->open_routine != 0)
+                guest_callptr_eax_x(EF_WINDOW(window)->open_routine, window);
+            window = g_gui_windows[i];
+            EF_WINDOW(window)->state = (uint8_t)(EF_WINDOW(window)->state & ~EF_WINDOW_LAID_OUT);
         }
     }
 }
@@ -201,36 +205,36 @@ void run_window_open_routines(void)
 /* 0xa6018, 29 bytes. */
 ef_addr32 draw_named_gui_window(ef_addr32 key)
 {
-    ef_addr32 object = find_gui_window(key);
+    ef_addr32 window = find_gui_window(key);
 
-    if (object != 0)
-        draw_gui_window(EF_U8(object + 0x10u));
-    return object;
+    if (window != 0)
+        draw_gui_window(EF_WINDOW(window)->number);
+    return window;
 }
 
-/* 0xa7318, 15 bytes. Find the widget NAME of ROOT and enable it. */
+/* 0xa7318, 15 bytes. Select the icon NAME. */
 ef_addr32 select_named_gui_icon(ef_addr32 root, ef_addr32 name)
 {
-    ef_addr32 widget = find_gui_icon(root, name);
+    ef_addr32 icon = find_gui_icon(root, name);
 
-    select_gui_icon(widget);
-    return widget;
+    select_gui_icon(icon);
+    return icon;
 }
 
-/* 0xa75b4, 23 bytes. Look up a widget and, when found, apply a value to it. */
+/* 0xa75b4, 23 bytes. Set the text of the icon NAME. */
 ef_addr32 set_named_icon_text(ef_addr32 root, ef_addr32 name, uint32_t value)
 {
-    ef_addr32 widget = find_gui_icon(root, name);
+    ef_addr32 icon = find_gui_icon(root, name);
 
-    if (widget != 0)
-        guest_fn_a7588_v(widget, value);
-    return widget;
+    if (icon != 0)
+        guest_fn_a7588_v(icon, value);
+    return icon;
 }
 
 /* 0xf13ac, 27 bytes. */
-void redraw_scrolled_window(ef_addr32 object)
+void redraw_scrolled_window(ef_addr32 window)
 {
-    lay_out_window_components(object);
-    place_system_icons(object);
-    draw_gui_window(EF_U8(object + 0x10u));
+    lay_out_window_components(window);
+    place_system_icons(window);
+    draw_gui_window(EF_WINDOW(window)->number);
 }

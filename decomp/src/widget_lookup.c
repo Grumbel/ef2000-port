@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Finding widgets by name. */
+/* Finding windows and icons by name. */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
@@ -13,7 +13,7 @@ ef_addr32 lookup_gui_window(ef_addr32 key)
     uint16_t i;
 
     for (i = 1; i <= g_gui_windows_counted; i++) {
-        ef_addr32 entry = EF_U32(0x0041edfcu + (uint32_t)i * 4u);
+        ef_addr32 entry = g_gui_windows[i];
 
         if (entry != 0 && (uint32_t)ascii_stricmp_9d524(entry, key) == 0)
             return entry;
@@ -21,7 +21,8 @@ ef_addr32 lookup_gui_window(ef_addr32 key)
     return 0;
 }
 
-/* 0xa46cc, 35 bytes. Look up a named object or abort. */
+/* 0xa46cc, 35 bytes. Find a window by name; it is an error if there is none.
+ * */
 ef_addr32 find_gui_window(ef_addr32 name)
 {
     ef_addr32 object = lookup_gui_window(name);
@@ -31,20 +32,21 @@ ef_addr32 find_gui_window(ef_addr32 name)
     return object;
 }
 
-/* 0xa788c, 45 bytes. Find the child control of a widget whose name equals key. */
-ef_addr32 lookup_gui_icon(ef_addr32 widget, ef_addr32 key)
+/* 0xa788c, 45 bytes. Find an icon of a window by name, 0 if there is none. */
+ef_addr32 lookup_gui_icon(ef_addr32 window, ef_addr32 key)
 {
-    ef_addr32 child = EF_U32(widget + 0x91u);
+    ef_addr32 icon = EF_WINDOW(window)->icons;
 
-    while (child != 0) {
-        if ((uint32_t)ascii_stricmp_9d524(child + 0x3fu, key) == 0)
-            return child;
-        child = EF_U32(child + 0x21u);
+    while (icon != 0) {
+        if ((uint32_t)ascii_stricmp_9d524(EF_ICON_NAME(icon), key) == 0)
+            return icon;
+        icon = EF_ICON(icon)->next;
     }
     return 0;
 }
 
-/* 0xa78bc, 61 bytes. Find a widget by name in a root or abort. */
+/* 0xa78bc, 61 bytes. Find an icon of a window by name; it is an error if
+ * there is none. */
 ef_addr32 find_gui_icon(ef_addr32 root, ef_addr32 name)
 {
     ef_addr32 widget;
@@ -58,9 +60,9 @@ ef_addr32 find_gui_icon(ef_addr32 root, ef_addr32 name)
 }
 
 /* 0xa75fc, 8 bytes. */
-uint32_t get_icon_text(ef_addr32 object)
+uint32_t get_icon_text(ef_addr32 icon)
 {
-    if (object == 0)
-        return object;
-    return EF_U32(object + 0x27u);
+    if (icon == 0)
+        return icon;
+    return EF_ICON(icon)->text;
 }

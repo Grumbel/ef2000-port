@@ -103,18 +103,18 @@ uint8_t clip_against_windows_e52a4(uint32_t id, uint8_t record)
         return 2u;
     clip_rect_to_screen_e58a8();
     slot = (uint8_t)find_window_order_index((uint16_t)id);
-    if (EF_U16(0x0041edaau + (uint32_t)slot * 2u) == 0u)
+    if (g_gui_window_order[slot + 1] == 0u)
         return 0u;
     di = (uint16_t)((uint16_t)slot + 1u);
     g_dirty_rect_index = 0u;
     if (di >= g_gui_windows_counted)
         return g_dirty_rect_added;
     for (;;) {
-        uint16_t entry = EF_U16(0x0041eda8u + (uint32_t)di * 2u);
+        uint16_t entry = g_gui_window_order[di];
 
         if (entry == 0u)
             break;
-        win = EF_U32(0x0041edfcu + (uint32_t)entry * 4u);
+        win = g_gui_windows[entry];
         if (win == 0u)
             break;
         /* re-read the (possibly clipped) rectangle for every window */
@@ -122,7 +122,7 @@ uint8_t clip_against_windows_e52a4(uint32_t id, uint8_t record)
         ry = E52A4_S16(0x0041ec0au);
         rw = E52A4_S16(0x0041ec0cu);
         rh = E52A4_S16(0x0041ec0eu);
-        if (EF_U8(win + 0x10u) != (uint16_t)id) {
+        if (EF_WINDOW(win)->number != (uint16_t)id) {
             px = E52A4_S16(win + 0x41u);
             py = E52A4_S16(win + 0x43u);
             pw = E52A4_S16(win + 0x45u);
@@ -139,8 +139,8 @@ uint8_t clip_against_windows_e52a4(uint32_t id, uint8_t record)
                 EF_U16(0x00433ea8u) = (uint16_t)g8;
                 lim_c = (uint16_t)(px + 2);
                 cx = (int16_t)(py + 1);
-                if (EF_U16(win + 0xc5u) != 0u) {
-                    bx = (int16_t)(px + EF_U16(win + 0xc5u) + 4);
+                if (EF_WINDOW(win)->title_width != 0u) {
+                    bx = (int16_t)(px + EF_WINDOW(win)->title_width + 4);
                     dx = (int16_t)(py + 0x11);
                 } else {
                     bx = (int16_t)(px + pw);
@@ -174,12 +174,12 @@ uint8_t clip_against_windows_e52a4(uint32_t id, uint8_t record)
                     g_dirty_rect_added = 1u;
                     goto next;
                 }
-                if (EF_U16(win + 0xc5u) != 0u) {
+                if (EF_WINDOW(win)->title_width != 0u) {
                     add_dirty_rect_e51c4(E52A4_X(px + 3), E52A4_X(py),
-                                         E52A4_X(px + EF_U16(win + 0xc5u) + 4),
+                                         E52A4_X(px + EF_WINDOW(win)->title_width + 4),
                                          E52A4_X(py + 3), record);
                     add_dirty_rect_e51c4(E52A4_X(px), E52A4_X(py + 3),
-                                         E52A4_X(px + 3 + EF_U16(win + 0xc5u) + 1),
+                                         E52A4_X(px + 3 + EF_WINDOW(win)->title_width + 1),
                                          E52A4_X(py + 0x12), record);
                     add_dirty_rect_e51c4(E52A4_X(px), E52A4_X(py + 0x12), E52A4_X(px + pw),
                                          E52A4_X(py + ph - 3), record);
@@ -203,22 +203,23 @@ next:
 
 /* 0xe5830, 62 bytes. Return AL from window clipping; sole caller
  * a6d49 branches on 0/1/2 to save, skip or restore dirty rectangles. */
-uint8_t clip_icon_to_uncovered(ef_addr32 object)
+uint8_t clip_icon_to_uncovered(ef_addr32 icon)
 {
     uint8_t flag = g_gui_direct_draw != 2u;
 
-    place_window_icon(EF_U32(0x0041edfcu + (uint32_t)EF_U8(object + 0x50u) * 4u), object);
-    return clip_against_windows_e52a4(EF_U8(object + 0x50u), flag);
+    place_window_icon(g_gui_windows[EF_ICON(icon)->window_number], icon);
+    return clip_against_windows_e52a4(EF_ICON(icon)->window_number, flag);
 }
 
-/* 0xe5960, 58 bytes. Compute the rectangle of a record into 0x41ec08..0x41ec0e. */
-void set_clip_to_window_view(ef_addr32 record)
+/* 0xe5960, 58 bytes. Compute the visible part of a window in g_element_clip.
+ * */
+void set_clip_to_window_view(ef_addr32 window)
 {
-    uint16_t x = (uint16_t)(EF_U16(record + 0x41u) + EF_U16(record + 0x71u));
-    uint32_t y = EF_U16(record + 0x43u) + (uint32_t)EF_U16(record + 0x73u);
+    uint16_t x = (uint16_t)((uint16_t)EF_WINDOW(window)->x + (uint16_t)EF_WINDOW(window)->view_x);
+    uint32_t y = (uint16_t)EF_WINDOW(window)->y + (uint32_t)(uint16_t)EF_WINDOW(window)->view_y;
 
     g_element_clip_x = x;
     g_element_clip_y = (uint16_t)y;
-    g_element_clip_w = EF_U16(record + 0x75u);
-    g_element_clip_h = EF_U16(record + 0x77u);
+    g_element_clip_w = (uint16_t)EF_WINDOW(window)->view_width;
+    g_element_clip_h = (uint16_t)EF_WINDOW(window)->view_height;
 }

@@ -8,8 +8,7 @@
 #include "ef_mem.h"
 
 /* Original 0xe1e6c (1257 bytes). Word-wrap the NUL-terminated text TEXT for
- * font FONT into the line-node chain hanging off OBJ+0xc7 (each 0x12-byte node:
- * +0 x, +2 y, +4 char count, +6 text start, +0xa next, +0xe prev), handling
+ * font FONT into the line-node chain hanging off the window (ef_gui_text_line), handling
  * spaces, newlines (0xd) and tabs (9), then flag the object and redraw it. */
 #define E1E6C_NEXT_NODE(node, obj)                                         \
     do {                                                                   \
@@ -25,7 +24,7 @@
         }                                                                  \
     } while (0)
 
-void set_window_text(ef_addr32 obj, ef_addr32 text, uint8_t font)
+void set_window_text(ef_addr32 window, ef_addr32 text, uint8_t font)
 {
     ef_addr32 node, old;
     uint16_t cdx, x0, xs, y, n, cnt9, savedX, savedN;
@@ -34,32 +33,32 @@ void set_window_text(ef_addr32 obj, ef_addr32 text, uint8_t font)
     uint32_t t10, c;
     int32_t xv;
 
-    if (obj == 0u || font >= 10u || EF_U8(0x00419adau + ((uint32_t)font << 11)) == 0u)
+    if (window == 0u || font >= 10u || EF_U8(0x00419adau + ((uint32_t)font << 11)) == 0u)
         return;
     t10 = (uint32_t)font * 10u;
-    EF_U8(obj + 0xcbu) = (uint8_t)((EF_U8(obj + 0xcbu) & 0xe1u) | (uint8_t)(((uint32_t)font & 0xfu) * 2u));
+    EF_WINDOW(window)->text_font = (uint8_t)((EF_WINDOW(window)->text_font & 0xe1u) | (uint8_t)(((uint32_t)font & 0xfu) * 2u));
     if (text == 0u) {
-        EF_U8(obj + 0xcbu) = (uint8_t)(EF_U8(obj + 0xcbu) & 0xfeu);
+        EF_WINDOW(window)->text_font = (uint8_t)(EF_WINDOW(window)->text_font & 0xfeu);
         if (g_gui_in_window_routine != 0u)
             return;
-        draw_gui_window(EF_U8(obj + 0x10u));
+        draw_gui_window(EF_WINDOW(window)->number);
         return;
     }
-    node = EF_U32(obj + 0xc7u);
+    node = EF_WINDOW(window)->text_lines;
     if (node == 0u) {
         node = alloc_zeroed_ab840(0x12u);
         if (node == 0u)
-            fatal_with_arg_e1948(obj);
-        EF_U32(obj + 0xc7u) = node;
+            fatal_with_arg_e1948(window);
+        EF_WINDOW(window)->text_lines = node;
     }
-    maxX = (int16_t)(EF_U16(obj + 0x65u) - EF_U16(obj + 0xd0u));
-    x0 = EF_U16(obj + 0xd2u);
+    maxX = (int16_t)(EF_WINDOW(window)->work_width - EF_WINDOW(window)->text_margin_right);
+    x0 = EF_WINDOW(window)->text_margin_left;
     cdx = x0;
     xs = x0;
-    y = EF_U16(obj + 0xd4u);
-    EF_U32(node + 6u) = text;
-    EF_U16(node) = cdx;
-    EF_U16(node + 2u) = y;
+    y = EF_WINDOW(window)->text_margin_top;
+    EF_TEXT_LINE(node)->text = text;
+    EF_TEXT_LINE(node)->x = cdx;
+    EF_TEXT_LINE(node)->y = y;
     n = 0u;
     cnt9 = 0u;
     savedT = 0u;
@@ -74,8 +73,8 @@ main_loop:
         if ((int16_t)cdx < maxX) {
             text++;
             if (n == 0u) {
-                EF_U16(node) = cdx;
-                EF_U32(node + 6u) = text;
+                EF_TEXT_LINE(node)->x = cdx;
+                EF_TEXT_LINE(node)->text = text;
                 goto check;
             }
             n++;
@@ -87,26 +86,26 @@ main_loop:
     if (c == 0xdu) {
         if (n != 0u) {
             old = node;
-            E1E6C_NEXT_NODE(node, obj);
-            EF_U16(old + 4u) = n;
+            E1E6C_NEXT_NODE(node, window);
+            EF_TEXT_LINE(old)->length = n;
         }
         text++;
         n = 0u;
         cnt9 = 0u;
-        EF_U16(node) = x0;
+        EF_TEXT_LINE(node)->x = x0;
         y = (uint16_t)(y + EF_U8(0x001378dbu + t10));
-        EF_U32(node + 6u) = text;
+        EF_TEXT_LINE(node)->text = text;
         xs = x0;
         cdx = x0;
-        EF_U16(node + 2u) = y;
+        EF_TEXT_LINE(node)->y = y;
         goto check;
     }
     if (c == 9u) {
         if (cnt9 == 0u) {
-            int32_t lim = (int32_t)(int16_t)EF_U16(obj + 0xd8u) + (int32_t)(int16_t)x0;
+            int32_t lim = (int32_t)EF_WINDOW(window)->text_first_tab + (int32_t)(int16_t)x0;
 
             if (lim > (int32_t)(int16_t)cdx)
-                cdx = (uint16_t)(x0 + EF_U16(obj + 0xd8u));
+                cdx = (uint16_t)(x0 + (uint16_t)EF_WINDOW(window)->text_first_tab);
         } else {
             int32_t tw = (int32_t)EF_U8(0x001378dcu + t10);
             int32_t q = ((int32_t)(int16_t)cdx - (int32_t)(int16_t)x0) / tw;
@@ -120,18 +119,18 @@ main_loop:
         }
         if (n == 0u) {
             text++;
-            EF_U16(node) = cdx;
-            EF_U32(node + 6u) = text;
+            EF_TEXT_LINE(node)->x = cdx;
+            EF_TEXT_LINE(node)->text = text;
             goto check;
         }
         old = node;
-        EF_U16(node + 4u) = n;
-        E1E6C_NEXT_NODE(node, obj);
-        EF_U16(node) = cdx;
+        EF_TEXT_LINE(node)->length = n;
+        E1E6C_NEXT_NODE(node, window);
+        EF_TEXT_LINE(node)->x = cdx;
         text++;
-        EF_U16(node + 2u) = y;
+        EF_TEXT_LINE(node)->y = y;
         n = 0u;
-        EF_U32(node + 6u) = text;
+        EF_TEXT_LINE(node)->text = text;
         goto check;
     }
     if (EF_U8(0x004198d2u + ((uint32_t)font << 11) + c * 8u) == 0u) {
@@ -158,20 +157,20 @@ inner:
         goto inner_tail;
     }
     if ((int32_t)(int16_t)savedX == (int32_t)xs) {
-        EF_U16(node + 4u) = n;
-        E1E6C_NEXT_NODE(node, obj);
+        EF_TEXT_LINE(node)->length = n;
+        E1E6C_NEXT_NODE(node, window);
         xv = (int32_t)(int16_t)x0;
-        if ((int32_t)(int16_t)EF_U16(obj + 0xd6u) + xv < (int32_t)maxX - 0xc)
-            xv += (int32_t)(int16_t)EF_U16(obj + 0xd6u);
+        if ((int32_t)EF_WINDOW(window)->text_indent + xv < (int32_t)maxX - 0xc)
+            xv += (int32_t)EF_WINDOW(window)->text_indent;
         cdx = (uint16_t)xv;
         xs = (uint16_t)xv;
         y = (uint16_t)(y + EF_U8(0x001378dbu + t10));
         savedX = cdx;
         savedT = text;
-        EF_U16(node) = cdx;
-        EF_U16(node + 2u) = y;
+        EF_TEXT_LINE(node)->x = cdx;
+        EF_TEXT_LINE(node)->y = y;
         n = 0u;
-        EF_U32(node + 6u) = text;
+        EF_TEXT_LINE(node)->text = text;
         savedN = 0u;
         if (EF_U8(text) != 0u)
             goto inner;
@@ -179,22 +178,22 @@ inner:
     }
     if (savedN != 0u) {
         old = node;
-        EF_U16(node + 4u) = savedN;
-        E1E6C_NEXT_NODE(node, obj);
+        EF_TEXT_LINE(node)->length = savedN;
+        E1E6C_NEXT_NODE(node, window);
         (void)old;
     }
     xv = (int32_t)(int16_t)x0;
-    if ((int32_t)(int16_t)EF_U16(obj + 0xd6u) + xv < (int32_t)maxX - 0xc)
-        xv += (int32_t)(int16_t)EF_U16(obj + 0xd6u);
+    if ((int32_t)EF_WINDOW(window)->text_indent + xv < (int32_t)maxX - 0xc)
+        xv += (int32_t)EF_WINDOW(window)->text_indent;
     cdx = (uint16_t)xv;
     xs = (uint16_t)xv;
     y = (uint16_t)(y + EF_U8(0x001378dbu + t10));
     savedX = cdx;
     text = savedT;
     n = 0u;
-    EF_U16(node + 2u) = y;
-    EF_U16(node) = cdx;
-    EF_U32(node + 6u) = text;
+    EF_TEXT_LINE(node)->y = y;
+    EF_TEXT_LINE(node)->x = cdx;
+    EF_TEXT_LINE(node)->text = text;
     savedN = 0u;
 inner_tail:
     if (EF_U8(text) != 0u)
@@ -205,23 +204,23 @@ check:
 post:
     if (n != 0u) {
         old = node;
-        EF_U16(node + 4u) = n;
-        E1E6C_NEXT_NODE(node, obj);
+        EF_TEXT_LINE(node)->length = n;
+        E1E6C_NEXT_NODE(node, window);
         (void)old;
     }
-    EF_U16(node) = 0u;
-    EF_U16(node + 2u) = 0u;
-    EF_U16(node + 4u) = 0u;
-    EF_U8(obj + 0xcbu) = (uint8_t)(EF_U8(obj + 0xcbu) | 1u);
-    old = EF_U32(obj + 0xc7u);
-    node = EF_U32(old + 0xau);
-    EF_U32(old + 0xeu) = 0u;
+    EF_TEXT_LINE(node)->x = 0u;
+    EF_TEXT_LINE(node)->y = 0u;
+    EF_TEXT_LINE(node)->length = 0u;
+    EF_WINDOW(window)->text_font = (uint8_t)(EF_WINDOW(window)->text_font | 1u);
+    old = EF_WINDOW(window)->text_lines;
+    node = EF_TEXT_LINE(old)->next;
+    EF_TEXT_LINE(old)->previous = 0u;
     while (node != 0u) {
-        EF_U32(node + 0xeu) = old;
+        EF_TEXT_LINE(node)->previous = old;
         old = node;
-        node = EF_U32(node + 0xau);
+        node = EF_TEXT_LINE(node)->next;
     }
     if (g_gui_in_window_routine != 0u)
         return;
-    draw_gui_window(EF_U8(obj + 0x10u));
+    draw_gui_window(EF_WINDOW(window)->number);
 }

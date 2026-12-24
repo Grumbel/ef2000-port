@@ -41,13 +41,13 @@ static uint32_t glyph_advance(uint32_t font, uint32_t ch)
  * each glyph cell from the 256-pixel-wide sheet; packed fonts (3) copy
  * the glyph from its own offset with its width as the stride. Other
  * formats draw nothing. EDX is clobbered. Caller 0xe2564. */
-void draw_window_text_line(ef_addr32 view, ef_addr32 node)
+void draw_window_text_line(ef_addr32 window, ef_addr32 node)
 {
-    uint32_t font = (EF_U8(view + 0xcbu) >> 1) & 0x0fu;
-    int16_t x = (int16_t)(EF_U16(view + 0x41u) + EF_U16(view + 0x71u) - EF_U16(view + 0x69u) + EF_U16(node));
-    int16_t y = (int16_t)(EF_U16(view + 0x43u) + EF_U16(view + 0x73u) - EF_U16(view + 0x6bu) + EF_U16(node + 2u));
-    uint8_t count = EF_U8(node + 4u);
-    ef_addr32 text = EF_U32(node + 6u);
+    uint32_t font = (EF_WINDOW(window)->text_font >> 1) & 0x0fu;
+    int16_t x = (int16_t)((uint16_t)EF_WINDOW(window)->x + (uint16_t)EF_WINDOW(window)->view_x - (uint16_t)EF_WINDOW(window)->scroll_x + (uint16_t)EF_TEXT_LINE(node)->x);
+    int16_t y = (int16_t)((uint16_t)EF_WINDOW(window)->y + (uint16_t)EF_WINDOW(window)->view_y - (uint16_t)EF_WINDOW(window)->scroll_y + (uint16_t)EF_TEXT_LINE(node)->y);
+    uint8_t count = (uint8_t)EF_TEXT_LINE(node)->length;
+    ef_addr32 text = EF_TEXT_LINE(node)->text;
     ef_addr32 font_bitmap;
     uint8_t format;
     int packed;
@@ -84,27 +84,27 @@ void draw_window_text_line(ef_addr32 view, ef_addr32 node)
 }
 
 /* 0xe2564, 186 bytes. Walk the node list at obj+0xc7 (next at +0xa) and call 0xe2374 for every node whose position, widened by a per-kind margin from 0x1378d8, overlaps the window starting at 0x41ec0a/0x41ec0e; stops at the first node beyond the object's extent. */
-void draw_window_text(ef_addr32 obj)
+void draw_window_text(ef_addr32 window)
 {
-    uint32_t node = EF_U32(obj + 0xc7u);
-    uint32_t kind = (uint8_t)((uint8_t)(EF_U8(obj + 0xcbu) << 3) >> 4);
-    while (node != 0u && EF_U16(node + 4u) != 0u) {
-        int32_t x = EF_S16(node + 2u);
+    uint32_t node = EF_WINDOW(window)->text_lines;
+    uint32_t kind = (uint8_t)((uint8_t)(EF_WINDOW(window)->text_font << 3) >> 4);
+    while (node != 0u && EF_TEXT_LINE(node)->length != 0u) {
+        int32_t x = EF_TEXT_LINE(node)->y;
         int32_t margin = EF_U8(0x001378d8u + kind * 10u) + x;
-        int32_t base = EF_S16(obj + 0x6bu);
+        int32_t base = EF_WINDOW(window)->scroll_y;
         if (margin > base) {
-            int32_t ext = EF_S16(obj + 0x77u) + base;
+            int32_t ext = EF_WINDOW(window)->view_height + base;
             int32_t lo, sz, lim;
             if (x > ext)
                 break;
-            lo = EF_S16(obj + 0x43u);
-            sz = EF_S16(obj + 0x73u);
+            lo = EF_WINDOW(window)->y;
+            sz = EF_WINDOW(window)->view_y;
             lim = g_element_clip_y;
             if (sz + (margin + lo) - base > lim) {
                 if (x + lo + sz - base < g_element_clip_h + lim)
-                    draw_window_text_line(obj, node);
+                    draw_window_text_line(window, node);
             }
         }
-        node = EF_U32(node + 0xau);
+        node = EF_TEXT_LINE(node)->next;
     }
 }

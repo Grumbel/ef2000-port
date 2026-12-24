@@ -8,6 +8,7 @@
 #include "ef_structs/clump.h"
 #include "ef_structs/title.h"
 #include "ef_structs/options_page.h"
+#include "ef_structs/gui.h"
 
 extern int32_t g_pool_handle_config; /* 0x001264dc */
 extern uint32_t g_pool_size_config; /* 0x001264d8 */
@@ -2166,7 +2167,6 @@ extern int32_t g_step_pair_batch; /* 0x001a4a04 */
 #include "ef_structs/gui_sprite.h"
 extern uint8_t g_gui_section; /* 0x0041f2e2 */
 extern ef_addr32 g_gui_icon; /* 0x0041eccc */
-extern uint8_t g_gui_new_icon_fonts; /* 0x0041ecb3 */
 extern uint16_t g_gui_sprite_count; /* 0x0041eee0 */
 extern ef_gui_sprite g_gui_sprites[65]; /* 0x0013727e */
 
@@ -2363,7 +2363,12 @@ extern uint16_t g_cursor_height; /* 0x0041eec8 */
 extern uint16_t g_gui_entries_defined; /* 0x0041eece */
 extern uint16_t g_gui_entries_counted; /* 0x0041eed0 */
 extern uint16_t g_cursor_index; /* 0x0041eedc */
-extern uint8_t g_gui_pointer[]; /* 0x0041f284 */
+extern ef_gui_pointer g_gui_pointer; /* 0x0041f284 */
+extern ef_gui_icon g_gui_icon_defaults; /* 0x0041ec28 */
+extern ef_gui_icon g_gui_icon_template; /* 0x0041ecd8 */
+extern uint16_t g_open_menus[16]; /* 0x0041ed84 */
+extern uint8_t g_gui_menu_open; /* 0x0041f2e0 */
+extern ef_addr32 g_help_shown; /* 0x0041ed7c */
 extern int32_t g_view_minimum_plane_distance; /* 0x004208a8 */
 extern int32_t g_render_clip_max_y; /* 0x004208b4 */
 extern int32_t g_render_clip_max_x; /* 0x004208b8 */
@@ -2484,8 +2489,6 @@ extern ef_addr32 g_archive_first; /* 0x0040d1f0 */
 extern ef_addr32 g_archive_second; /* 0x0040d1f4 */
 extern uint32_t g_page_text_handler; /* 0x00417178 */
 extern ef_addr32 g_current_menu_strip; /* 0x004191f8 */
-extern uint8_t g_gui_new_control_flags; /* 0x0041ec45 */
-extern uint32_t g_gui_part_routine; /* 0x0041ed49 */
 extern uint16_t g_open_menu_count; /* 0x0041eed6 */
 extern ef_addr32 g_step_script_values; /* 0x0041f700 */
 extern uint32_t g_picture_file_handle; /* 0x00420944 */
@@ -2807,7 +2810,6 @@ extern uint32_t g_page_script_last_slot; /* 0x00417234 */
 extern int16_t g_page_script_equal_skip; /* 0x00417248 */
 extern int16_t g_page_script_unequal_skip; /* 0x0041724a */
 extern uint32_t g_flow_list_head; /* 0x004191fc */
-extern uint8_t g_gui_icon_template_kind; /* 0x0041ed64 */
 extern uint32_t g_gui_clock; /* 0x0041eea4 */
 extern uint16_t g_gui_drag_start_x; /* 0x0041eeb2 */
 extern uint16_t g_gui_icon_number; /* 0x0041eec6 */
@@ -3000,8 +3002,6 @@ extern uint32_t g_unpacked_read_end; /* 0x0040d1e4 */
 extern uint32_t g_unpacked_read_cursor; /* 0x0040d1ec */
 extern uint32_t g_script_branch_target; /* 0x004191d4 */
 extern uint8_t g_script_branch_countdown; /* 0x0041955f */
-extern uint32_t g_gui_text_buffer; /* 0x0041ec4f */
-extern uint16_t g_gui_text_length; /* 0x0041ec65 */
 extern uint32_t g_ui_pool_size; /* 0x0041ecd4 */
 extern uint16_t g_gui_include_count; /* 0x0041eec4 */
 extern uint16_t g_status_text_pending; /* 0x0041eed2 */

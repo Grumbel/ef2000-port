@@ -4,7 +4,6 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
-#include "ef_structs/widget_links.h"
 
 /* 0x3396c, 361 bytes. EAX=root. Initialize provider/session controls.
  * ORIGINAL BUG: the leading-character scan sign-extends AX each iteration,
@@ -33,7 +32,7 @@ void initialize_network_service_window_3396c(ef_addr32 root)
     if (g_network_host != 0) {
         index = 0;
         for (;;) {
-            source = EF_U32(name + offsetof(ef_widget_link, text)) +
+            source = EF_ICON(name)->text +
                 (uint32_t)(int32_t)(int16_t)(uint16_t)index;
             character = (uint8_t)(EF_U8(source) + 1u);
             if ((EF_U8(0x00195af0u + character) & 2u) == 0)

@@ -3,21 +3,21 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
-#include "ef_structs/widget_links.h"
+#include "ef_structs/gui.h"
 
 /* 0x34844, 160 bytes. EAX=widget. Original saves EBX/EDX/ESI.
  * The validator is called even for empty text and preserves EDX. */
 void accept_network_mission_name_34844(ef_addr32 widget)
 {
-    uint8_t nonempty = EF_U8(EF_U32(widget + offsetof(ef_widget_link, text))) != 0;
-    uint8_t valid = string_short_enough(EF_U32(widget + offsetof(ef_widget_link, text)));
+    uint8_t nonempty = EF_U8(EF_ICON(widget)->text) != 0;
+    uint8_t valid = string_short_enough(EF_ICON(widget)->text);
     uint32_t offset;
     ef_addr32 source;
 
     if (nonempty != 0 && valid != 0) {
         offset = 0;
         do {
-            source = EF_U32(widget + offsetof(ef_widget_link, text)) + offset;
+            source = EF_ICON(widget)->text + offset;
             if ((EF_U8(0x00195af0u + (uint8_t)(EF_U8(source) + 1u)) & 2u) == 0)
                 break;
             ++offset;

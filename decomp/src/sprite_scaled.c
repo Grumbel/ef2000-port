@@ -5,7 +5,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define SPRITE_CLIP_RECT 0x0041ec08u
 
 /* 0xca620, 349 bytes. Draw the WIDTH x HEIGHT bitmap at (X, Y) scaled into
@@ -19,9 +18,9 @@
  * blitter's CX (0x4d24c's caller reads it as a default count). RET 8. */
 uint16_t draw_scaled_sprite_ca620(ef_addr32 bitmap, uint32_t x, uint32_t y, uint32_t width, uint32_t height, uint32_t stride)
 {
-    ef_addr32 view = g_gui_window;
-    int16_t origin_x = (int16_t)(EF_U16(view + 0x41u) + EF_U16(view + 0x71u) - EF_U16(view + 0x69u));
-    int16_t origin_y = (int16_t)(EF_U16(view + 0x43u) + EF_U16(view + 0x73u) - EF_U16(view + 0x6bu));
+    ef_addr32 window = g_gui_window;
+    int16_t origin_x = (int16_t)((uint16_t)EF_WINDOW(window)->x + (uint16_t)EF_WINDOW(window)->view_x - (uint16_t)EF_WINDOW(window)->scroll_x);
+    int16_t origin_y = (int16_t)((uint16_t)EF_WINDOW(window)->y + (uint16_t)EF_WINDOW(window)->view_y - (uint16_t)EF_WINDOW(window)->scroll_y);
     int32_t w = (int16_t)width;
     int32_t h = (int16_t)height;
     double scale, factor;
@@ -30,7 +29,7 @@ uint16_t draw_scaled_sprite_ca620(ef_addr32 bitmap, uint32_t x, uint32_t y, uint
 
     if (g_gui_in_window_routine == 0u)
         return (uint16_t)origin_y;
-    scale = EF_F64(view + 0x9fu);
+    scale = EF_WINDOW(window)->scale;
     factor = 0.5;
     sx = (int16_t)(int32_t)truncate_9d72c((double)(2 * (int32_t)(int16_t)x + w) * scale * factor
                                           - (double)(w / 2) + (double)origin_x);

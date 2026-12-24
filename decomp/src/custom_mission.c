@@ -29,14 +29,14 @@ void simSyncSlots(ef_addr32 widget)
     entry = find_gui_icon(find_gui_window(0x00187f94u), /* "custom" */
                                       0x00187fc8u);                          /* "slot1" */
     if (widget != 0u) {
-        while ((EF_U8(entry + 0x1du) & 1u) == 0u) {
+        while ((EF_ICON(entry)->flags & EF_ICON_SELECTED) == 0u) {
             g_custom_slot++;
-            entry = EF_U32(entry + 0x21u);
+            entry = EF_ICON(entry)->next;
         }
     }
-    name = widget + 0x3fu;
+    name = EF_ICON_NAME(widget);
     if (strlen_ds(name) <= 2u) {
-        if (guest_strcmp(EF_U32(widget + 0x51u), 0x00187f94u) == 0)     /* "custom" */
+        if (guest_strcmp(EF_ICON(widget)->window, 0x00187f94u) == 0)     /* "custom" */
             g_custom_slot_count[g_custom_slot] = (uint8_t)parse_int(name);
         else if (g_custom_slot != 0)
             g_custom_slot_type[g_custom_slot] = (int16_t)(parse_int(name) - 1);

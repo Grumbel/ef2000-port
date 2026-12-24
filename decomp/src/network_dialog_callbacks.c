@@ -4,7 +4,6 @@
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
-#include "ef_structs/widget_links.h"
 
 /* 0x345d4, 19 bytes. The disabled branch shares the preceding RET. */
 void net_new_end_string_345d4(void)

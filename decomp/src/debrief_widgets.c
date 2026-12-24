@@ -71,27 +71,27 @@ void rebuild_page_c868(void)
 void refresh_status_widgets_d550(void)
 {
     uint32_t w1;
-    uint32_t w;
+    uint32_t window;
     uint32_t child;
     int32_t idx;
     if (g_player_has_flown == 0u || g_campaign_step_state != 0u)
         return;
     w1 = find_gui_window(0x00180850u);
     bring_gui_window_to_front(w1);
-    w = find_gui_window(0x00180728u);
+    window = find_gui_window(0x00180728u);
     if (g_custom_player_mode == 1u) {
-        resize_gui_window(w, (int32_t)EF_U32(w + 0x43u) >> 16, 0xa1u, 0u);
+        resize_gui_window(window, EF_WINDOW(window)->width, 0xa1u, 0u);
         idx = (int16_t)g_debrief_player_slot;
-        child = find_gui_icon(w, 0x00180aecu);
+        child = find_gui_icon(window, 0x00180aecu);
         if (idx <= (int32_t)g_network_player_count - 1)
             set_icon_text(child, 0x001a62f0u + (uint32_t)(idx * 17));
         else
             set_icon_text(child, 0x0013111bu);
     } else {
-        resize_gui_window(w, (int32_t)EF_U32(w + 0x43u) >> 16, 0x83u, 0u);
+        resize_gui_window(window, EF_WINDOW(window)->width, 0x83u, 0u);
     }
-    open_gui_window(EF_U8(w + 0x10u));
-    bring_gui_window_to_front(w);
+    open_gui_window(EF_WINDOW(window)->number);
+    bring_gui_window_to_front(window);
 }
 
 /* Original 0xbc38: fill the named dialog with the strings and numbers of the

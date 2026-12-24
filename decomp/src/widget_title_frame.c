@@ -8,36 +8,36 @@
 /* 0xa713c, 199 bytes. EAX widget, all six other GPRs preserved.
  * Sole direct caller a70be retains ESI widget. The checked lookup finds
  * the title control, whose selected state chooses the source bitmap. */
-void draw_title_bar_end(ef_addr32 widget)
+void draw_title_bar_end(ef_addr32 window)
 {
     int32_t x, width, y, height, stride;
     int32_t left, extent;
     uint32_t bitmap;
-    ef_addr32 title;
+    ef_addr32 icon;
 
-    if ((EF_U8(widget + 0x3au) & 0x40u) == 0u)
+    if ((EF_WINDOW(window)->parts & EF_WINDOW_CLOSE) == 0u)
         return;
-    if ((EF_U8(widget + 0x3au) & 1u) == 0u)
+    if ((EF_WINDOW(window)->parts & EF_WINDOW_TITLE) == 0u)
         return;
-    left = (int32_t)EF_U32(widget + 0x3fu) >> 16;
-    extent = (int32_t)EF_U32(widget + 0x43u) >> 16;
+    left = EF_WINDOW(window)->x;
+    extent = EF_WINDOW(window)->width;
     if (left + extent > (int32_t)g_video_width)
         return;
 
-    title = find_gui_icon(widget, 0x0018d1ecu);
-    x = EF_U16(widget + 0x41u);
-    x += EF_U16(title + 4u);
-    width = EF_U16(widget + 0x45u);
-    width += EF_U16(widget + 0x41u);
+    icon = find_gui_icon(window, 0x0018d1ecu);
+    x = (uint16_t)EF_WINDOW(window)->x;
+    x += EF_ICON(icon)->width;
+    width = (uint16_t)EF_WINDOW(window)->width;
+    width += (uint16_t)EF_WINDOW(window)->x;
     width -= x;
-    if ((EF_U8(title + 0x1du) & 1u) != 0u) {
+    if ((EF_ICON(icon)->flags & EF_ICON_SELECTED) != 0u) {
         bitmap = g_selected_title_bitmap;
     } else {
         bitmap = g_unselected_title_bitmap;
         width--;
     }
-    y = (int16_t)(EF_U16(widget + 0x43u) + 1u);
-    height = (int32_t)EF_U32(title + 4u) >> 16;
+    y = (int16_t)((uint16_t)EF_WINDOW(window)->y + 1u);
+    height = (int16_t)EF_ICON(icon)->height;
     x = (int16_t)x;
     stride = EF_S16(0x0015b744u);
     width = (int16_t)width;

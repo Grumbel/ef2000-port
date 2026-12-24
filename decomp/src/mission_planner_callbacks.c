@@ -611,7 +611,7 @@ static ef_addr32 target_kind_shape(uint8_t kind)
  * rows, at most 200 pixels. */
 void fill_target_list_4d668(void)
 {
-	ef_addr32 list = find_gui_window(MP_TARGET_LIST);
+	ef_addr32 window = find_gui_window(MP_TARGET_LIST);
 	ef_addr32 shape;
 	ef_addr32 row;
 	int16_t i;
@@ -647,13 +647,13 @@ void fill_target_list_4d668(void)
 			++g_planner_target_count;
 			signed_to_digits_cbd0f(g_planner_target_count,
 				ef_guest_address(number), 10);
-			row = find_gui_icon(list, ef_guest_address(number));
+			row = find_gui_icon(window, ef_guest_address(number));
 			code = EF_AREA_PART(g_assignment_selected_record, i)->kind;
 			set_icon_text(row, EF_U32(TARGET_KIND_NAMES + 4u * code));
 		}
 	} else {
 		g_planner_target_count = 1;
-		row = find_gui_icon(list, 0x00184b7cu); /* "1" */
+		row = find_gui_icon(window, 0x00184b7cu); /* "1" */
 		switch (g_planner_target_kind) {
 		case 1:
 		case 2:
@@ -672,12 +672,12 @@ void fill_target_list_4d668(void)
 		}
 	}
 
-	EF_U16(list + 0x67u) = (uint16_t)(g_planner_target_count * 20u);
+	EF_WINDOW(window)->work_height = (uint16_t)(g_planner_target_count * 20u);
 	if (g_planner_target_count < 10u)
-		resize_gui_window(list, (uint32_t)(int32_t)EF_S16(list + 0x45u),
+		resize_gui_window(window, (uint32_t)(int32_t)EF_WINDOW(window)->width,
 			(uint32_t)(int32_t)(int16_t)(g_planner_target_count * 20u + 5u), 0);
 	else
-		resize_gui_window(list, (uint32_t)(int32_t)EF_S16(list + 0x45u), 200, 0);
+		resize_gui_window(window, (uint32_t)(int32_t)EF_WINDOW(window)->width, 200, 0);
 }
 
 #define ATC_SLOT_TIMES       0x001a5736u /* 10 entries of 9 bytes: 0, hour, minute */

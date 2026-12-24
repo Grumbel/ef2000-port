@@ -4,13 +4,12 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/widget_links.h"
 
 /* Copy the widget's text after its leading class-2 characters into
  * g_network_session_title.
  * ORIGINAL BUG: after 32768 skipped bytes the signed word index wraps
  * behind the string. Reload the widget text pointer on every iteration. */
-static ef_addr32 copy_session_title(const ef_widget_link *control)
+static ef_addr32 copy_session_title(const ef_gui_icon *control)
 {
     uint32_t index = 0;
     ef_addr32 source;
@@ -28,7 +27,7 @@ static ef_addr32 copy_session_title(const ef_widget_link *control)
  * 0x12bbb0; EAX=widget, EAX=resulting title address. */
 ef_addr32 accept_network_session_title_3444c(ef_addr32 widget)
 {
-    return copy_session_title((const ef_widget_link *)ef_guest_memory_ptr(widget));
+    return copy_session_title(EF_ICON(widget));
 }
 
 /* 0x34218, 125 bytes, GUI callback "opengamesell". The widget's number
@@ -37,10 +36,10 @@ ef_addr32 accept_network_session_title_3444c(ef_addr32 widget)
  * text as the session title. */
 void opengamesell_34218(ef_addr32 widget)
 {
-    const ef_widget_link *control = (const ef_widget_link *)ef_guest_memory_ptr(widget);
+    const ef_gui_icon *control = EF_ICON(widget);
     ef_addr32 list;
 
-    g_directplay_selected_game = parse_int(ef_guest_address(&control->number_label)) - 1;
+    g_directplay_selected_game = parse_int(ef_guest_address(control->name)) - 1;
     close_named_gui_window(0x00182dc4u);                          /* "gamesell" */
     list = find_gui_icon(find_gui_window(0x00182cf4u),  /* "DPSettings" */
                                      0x00182c34u);           /* "game_cli" */

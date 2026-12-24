@@ -42,7 +42,7 @@ static void check_entry(ef_addr32 dialog, ef_addr32 name)
 void finish_enemy_selection_7ccdc(void)
 {
 	char text[0x44];
-	ef_addr32 dialog, entry;
+	ef_addr32 dialog, icon;
 	int16_t i;
 
 	g_animation_step_due = 1;
@@ -51,12 +51,12 @@ void finish_enemy_selection_7ccdc(void)
 	if (g_sim_replay_window_open != 0u)
 		activate_named(0x00187f7cu);                          /* "replaywin" */
 
-	entry = find_gui_icon(find_gui_window(0x00187f88u), 0x00187c98u); /* "enemysel", "1" */
+	icon = find_gui_icon(find_gui_window(0x00187f88u), 0x00187c98u); /* "enemysel", "1" */
 	for (i = 0; i < ENEMY_ENTRIES; ++i) {
-		if (entry == 0u)
+		if (icon == 0u)
 			continue;
-		set_icon_text(entry, EF_U32(TYPE_NAMES + (uint32_t)((int32_t)EF_S16(ENEMY_TYPES + (uint32_t)(i * 2)) * 4)));
-		entry = EF_U32(entry + 0x21u);
+		set_icon_text(icon, EF_U32(TYPE_NAMES + (uint32_t)((int32_t)EF_S16(ENEMY_TYPES + (uint32_t)(i * 2)) * 4)));
+		icon = EF_ICON(icon)->next;
 	}
 
 	dialog = find_gui_window(0x00187f94u);              /* "custom" */

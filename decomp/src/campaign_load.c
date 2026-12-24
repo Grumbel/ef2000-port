@@ -5,7 +5,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 #include "ef_structs/campaign_targets.h"
-#include "ef_structs/widget_links.h"
 
 #define NAME_MISSION_SELECT 0x00180550u
 #define NAME_ONE            0x00180580u
@@ -30,7 +29,7 @@
 
 static uint32_t widget_id(ef_addr32 widget)
 {
-    return EF_U8(widget + offsetof(ef_widget_link, id));
+    return EF_WINDOW(widget)->number;
 }
 
 static ef_addr32 find_child(ef_addr32 parent, ef_addr32 child)

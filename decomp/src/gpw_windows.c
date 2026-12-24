@@ -442,7 +442,7 @@ void gpwOnOpenTargetWindow(ef_addr32 widget)
  * selection while the network is active. In network mode the per-row
  * and per-unit updates (unit 0xff skipped) run before the map nodes are
  * rebuilt. */
-void gpwUpdateMap(ef_addr32 widget)
+void gpwUpdateMap(ef_addr32 window)
 {
     ef_addr32 node;
     ef_addr32 member;
@@ -450,7 +450,7 @@ void gpwUpdateMap(ef_addr32 widget)
     int16_t slot;
     int16_t i;
 
-    EF_U8(widget + 0xc4u) &= 0xf9u;
+    EF_WINDOW(window)->fill &= 0xf9u;
     if (g_campaign_groups.head != 0u) {
         if (g_runtime_input_byte_c == 0u)
             draw_map_layers(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_targets),
@@ -563,25 +563,25 @@ void gpw_map_mode_selected_42a98(ef_addr32 root)
 /* 0x42f7c, 163 bytes. Point the page widgets at the current selection. */
 void bind_page_widgets_42f7c(void)
 {
-    ef_addr32 widget = find_gui_window(0x00184558u);
-    ef_addr32 child;
+    ef_addr32 window = find_gui_window(0x00184558u);
+    ef_addr32 icon;
     uint32_t childName = 0;
 
-    EF_U32(widget + 0x95u) = g_gui_background_bitmap;
-    child = find_gui_icon(widget, 0x00184560u);
-    EF_U32(child + 0x9au) = g_gui_background_bitmap;
-    draw_gui_window(EF_U8(widget + 0x10u));
+    EF_WINDOW(window)->background_bitmap = g_gui_background_bitmap;
+    icon = find_gui_icon(window, 0x00184560u);
+    EF_ICON(icon)->background_bitmap = g_gui_background_bitmap;
+    draw_gui_window(EF_WINDOW(window)->number);
     if (g_campaign_goal_one != 0) {
-        widget = find_gui_window(0x00184540u);
+        window = find_gui_window(0x00184540u);
         childName = 0x00184568u;
     } else if (g_campaign_goal_two != 0) {
-        widget = find_gui_window(0x00184548u);
+        window = find_gui_window(0x00184548u);
         childName = 0x00184570u;
     }
     if (childName != 0) {
-        EF_U32(widget + 0x95u) = g_gui_background_bitmap;
-        child = find_gui_icon(widget, childName);
-        EF_U32(child + 0x9au) = g_gui_background_bitmap;
-        draw_gui_window(EF_U8(widget + 0x10u));
+        EF_WINDOW(window)->background_bitmap = g_gui_background_bitmap;
+        icon = find_gui_icon(window, childName);
+        EF_ICON(icon)->background_bitmap = g_gui_background_bitmap;
+        draw_gui_window(EF_WINDOW(window)->number);
     }
 }
