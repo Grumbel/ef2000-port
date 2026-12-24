@@ -202,7 +202,7 @@ static void test_map_modes(void)
 
     calls_only();
     EF_U8(0x1a54f3u) = 1;
-    mp_redraw_map_4bec0(0x1234u);
+    mp_redraw_map_4bec0();
     assert(count == 3);
     expected(0, 0xe5088u, 0, 0);
     expected(1, 0x4bf1cu, 0x137980u, 0x137988u);
@@ -210,10 +210,10 @@ static void test_map_modes(void)
     assert(EF_U8(0x1a54f3u) == 0);
     calls_only();
     EF_U8(0x1a53dcu) = 1;
-    mp_redraw_map_4bec0(0u);
+    mp_redraw_map_4bec0();
     assert(count == 0);
     EF_U8(0x1a559eu) = 1;
-    mp_redraw_map_4bec0(0u);
+    mp_redraw_map_4bec0();
     assert(count == 2);
 
     clear();

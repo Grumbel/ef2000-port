@@ -9,7 +9,6 @@ import csv
 import hashlib
 import os
 from pathlib import Path
-import re
 import shutil
 import struct
 import subprocess
@@ -18,7 +17,25 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 PAYLOAD_SHA = "3fd26b189efe289feb9e6ac701d592a5d48d7c1e152527aa00c01611e87e0fdb"
-JUMP_PATTERN = re.compile(r"\bX\(\s*(\w+)\s*,\s*([0-9a-f]{5})\s*,\s*([0-9a-f]{4,5})\s*\)")
+# Original address of each five-byte JMP -> its target.
+JUMPS = {
+    0x84AFC: 0xABC98, 0x84B04: 0xABCE8, 0x84B0C: 0x34F94,
+    0x84B14: 0x34CA4, 0x84B1C: 0x34E18, 0x84B24: 0x33750,
+    0x84B2C: 0x35144, 0x84B34: 0x35590, 0x84B3C: 0x357A4,
+    0x84B44: 0x35CFC, 0x84B4C: 0x36F84, 0x84B54: 0x3711C,
+    0x84B5C: 0x69FAC, 0x84B64: 0x689F0, 0x84B6C: 0x40E20,
+    0x84B74: 0x41028, 0x84B7C: 0x7CC5C, 0x84B84: 0x7CC38,
+    0x84B8C: 0x7CCDC, 0x84B94: 0x7D2F8, 0x84B9C: 0x7CCD0,
+    0x84BA4: 0x7C770, 0x84BAC: 0x04738, 0x84BB4: 0x04BF8,
+    0x84BBC: 0x0494C, 0x84BC4: 0x04E14, 0x84BCC: 0x04F18,
+    0x84BD4: 0x05630, 0x84BDC: 0x0BFCC, 0x84BE4: 0x0A9A4,
+    0x84BEC: 0x0B1E0, 0x84BF4: 0x0C594, 0x84BFC: 0x0B544,
+    0x84C04: 0x0D550, 0x84C0C: 0x0D628, 0x84C14: 0x0E48C,
+    0x84C1C: 0x42E8C, 0x84C24: 0x98BEC, 0x84C2C: 0x99EE4,
+    0x84C34: 0x99FE0, 0x84C3C: 0x9A0DC, 0x84C44: 0x9A1D8,
+    0x84C54: 0x9BBA4, 0x84C5C: 0x34298, 0x84C64: 0x34390,
+    0x84C6C: 0x7BC00, 0x84C74: 0x42F7C, 0x84C7C: 0x7E2A8,
+}
 
 ADDITIONAL_BODIES = {
     0x4B54: (39, ("call   0xa4b80", "call   0x432c")),
@@ -38,9 +55,10 @@ ADDITIONAL_BODIES = {
 
 
 def mapping():
-    header = (ROOT / "decomp/include/ef_ui_thunks_089.h").read_text()
-    return [(name, int(address, 16), int(target, 16))
-            for name, address, target in JUMP_PATTERN.findall(header)]
+    with (ROOT / "decomp/symbols/functions.tsv").open(newline="") as stream:
+        names = {int(row["addr"], 16): row["name"]
+                 for row in csv.DictReader(stream, delimiter="\t")}
+    return [(names[address], address, target) for address, target in JUMPS.items()]
 
 
 class ThunkTableStructureTest(unittest.TestCase):
@@ -51,10 +69,10 @@ class ThunkTableStructureTest(unittest.TestCase):
         with (ROOT / "decomp/symbols/functions.tsv").open(newline="") as stream:
             tracked = {int(row["addr"], 16): row
                        for row in csv.DictReader(stream, delimiter="\t")}
-        for name, address, target in expected:
+        for _, address, target in expected:
             with self.subTest(address=hex(address)):
                 self.assertEqual(tracked[address]["size"], "5")
-                self.assertEqual(tracked[address]["name"], name)
+                self.assertEqual(tracked[address]["module"], "gui_jump_thunks_089")
                 self.assertNotEqual(address, target)
         # An adjacent, still-uncatalogued JMP should not silently be counted.
         self.assertNotIn(0x84C4C, {address for _, address, _ in expected})

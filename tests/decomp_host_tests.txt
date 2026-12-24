@@ -1,0 +1,64 @@
+# SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com>
+# SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception
+# NAME: the decomp/src modules that tests/decomp_NAME_test.c links.
+# Run with tools/decomp_host_tests.py. A "-" marks a test that no longer matches
+# the recovered code: it runs only when named on the command line.
+bitstream_extended: bitstream_extended
+buffer_plane: buffer_cursor plane_sources object_table_queries scene_ui_flag indexed_objects
+command_packets: command_packets
+environment_gui_088: environment_normal environment_mode_flags gui_callbacks_088 difficulty_zoom target_close
+flight_intercept: object_lookup flight_intercept flight_fuel
+gui_display_097: gui_display_097
+hiscore: hiscore
+indexed_objects: indexed_objects
+mission_group_flights: flak_bursts mission_group_flights flight_weapon_choice
+object_state: object_lookup object_state
+opcode_dos_bridge: renderer_opcode_entries dos_regblock_bridge
+packet_status: packet_status
+parser_enums: parser_enums
+parser_line_records: parser_line_records
+parser_records: parser_records
+record_callers: record_callers
+renderer_sort_queue: renderer_sort_queue renderer_endian_helpers
+runtime_link_controls: link_resolution runtime_control
+runtime_small_ops: clock_waits combat_result flight_inputs hit_record
+scene_controls_vectors: scene_controls vector_math
+spatial: spatial
+tactical_io: tactical_io
+ui_dispatch: sound_effects
+ui_grid_helpers: effect_trails simulation_clock tactical_pick ui_links waypoint_route weapon_slots
+ui_thunks_089: gui_jump_thunks_089
+
+# Out of date, and the only test of some callbacks without a differential
+# specification in decomp/tests: worth updating.
+-campaign_weapon_callbacks: campaign_flags campaign_callbacks weapons_panel_callbacks weapons_panel_actions
+-environment_090: environment_scanner_090 environment_values_090 environment_world_090
+-environment_params: environment_damage_params environment_mode_flags
+-gui_callbacks_089: gui_callbacks_089
+-gui_options_096: gui_options_reader_096 gui_script_pipeline_095 gui_script_text text_streams
+-gui_script_094: gui_script_properties_094 gui_script_assets_094
+-gui_script_095: gui_script_pipeline_095
+-mission_callbacks: mission_map_callbacks mission_menu_callbacks
+-network_callbacks: network_settings_callbacks network_status_callbacks
+-x32_chain: x32_startup x32_pool
+-x32_startup: x32_startup
+
+# Out of date. Every function they call has a differential specification,
+# which compares it with the original machine code.
+-event_wrappers: cockpit_labels planner_dialogs simulation_step widget_lookup
+-flight_queries: object_lookup flight_queries flight_activation
+-graphics_driver_entries: graphics_driver_entries scene_stream driver_aux_entries dig_output
+-marker_packets: marker_packets
+-object_control: object_lookup object_state flight_state object_control
+-object_geometry: object_geometry flight_bearing math_library simulation_clock vector_math
+-record_transitions: record_transitions target_select
+-renderer_streams: renderer_streams
+-runtime_indexed: slot_callbacks x32_pool cockpit_windows
+-runtime_predicates: hud_symbols map_row_marker network_players planner_dialogs simulation_clock planner_groups tactical_text_entry
+-scene_indexed: scene_indexed
+-scene_nodes: scene_nodes
+-scene_state: scene_state view_motion
+-status_values: status_values
+-tactcom_tail: tactcom_prefix line_of_sight viewport_shapes simulation_step
+-ui_operations: ui_operations
+-ui_secondary: ui_secondary

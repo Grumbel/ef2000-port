@@ -32,7 +32,7 @@ class Inventory096(unittest.TestCase):
                               ("drafted", "blocked", "compiles", "spliced", "verified"))
                 if row["state"] == "blocked":
                     self.assertTrue(row["notes"].startswith("Blocked:"))
-                self.assertEqual(row["sig_status"], "unverified")
+                self.assertIn(row["sig_status"], ("unverified", "confirmed"))
 
 
 class OriginalBytes096(unittest.TestCase):

@@ -3,7 +3,7 @@
 version = 1
 
 [[annotations]]
-path = [".gitignore", "README.md", "TODO.md", "VERSION", "flake.lock", "docs/**"]
+path = [".gitignore", "EF2000-DOS-*.md", "nix/no-game/README", "README.md", "TODO.md", "VERSION", "flake.lock", "docs/**"]
 SPDX-FileCopyrightText = "2026 Ingo Ruhnke <grumbel@gmail.com>"
 SPDX-License-Identifier = "GPL-3.0-or-later WITH GPL-3.0-linking-exception"
 

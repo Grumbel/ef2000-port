@@ -1,12 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception
 
-"""The Linux decomp bootstrap must actually link and execute recovered C."""
+"""The Linux decomp bootstrap must actually link and execute recovered C.
 
+tests/decomp_startup_test.c needs the resolved callback table; the
+ef2000-decomp package builds and runs it.
+"""
+
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -16,6 +22,9 @@ HOST_SOURCES = [str(ROOT / line) for line in
                 (ROOT / 'runtime/decomp_host_sources.txt').read_text().splitlines()
                 if line and not line.startswith('#')]
 
+RUNTIME_SOURCES = ['decomp_image.c', 'decomp_startup.c', 'decomp_files.c',
+                   'decomp_did.c', 'decomp_wrappers.c', 'decomp_boundaries.c']
+
 
 class DecompStandaloneTests(unittest.TestCase):
     @classmethod
@@ -23,19 +32,29 @@ class DecompStandaloneTests(unittest.TestCase):
         if not shutil.which('gcc'):
             return
         # Mirror the Nix build. Compile the recovered modules once with
-        # native guest RAM, then link both probes against the same objects.
+        # native guest RAM, then link against these objects.
         directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(directory.cleanup)
-        result = subprocess.run([
-            'gcc', '-std=c11', '-O2', '-DEF_DECOMP_NATIVE=1',
-            '-fno-strict-aliasing', '-fwrapv', '-ffunction-sections',
-            '-fdata-sections', '-I' + str(ROOT / 'decomp/include'),
-            '-c', *HOST_SOURCES,
-        ], cwd=directory.name, capture_output=True, text=True)
-        if result.returncode:
-            raise RuntimeError(result.stderr)
-        cls.objects = [str(Path(directory.name) / (Path(src).stem + '.o'))
-                       for src in HOST_SOURCES]
+        callbacks = Path(directory.name) / 'decomp_callbacks.c'
+        subprocess.run([sys.executable, str(ROOT / 'tools/gen_native_callbacks.py'),
+                        '--empty', str(callbacks)], check=True, capture_output=True)
+        sources = [*HOST_SOURCES, str(callbacks),
+                   *(str(ROOT / 'runtime' / name) for name in RUNTIME_SOURCES)]
+
+        def compile_module(source):
+            result = subprocess.run([
+                'gcc', '-std=c11', '-O2', '-DEF_DECOMP_NATIVE=1',
+                '-fno-strict-aliasing', '-fwrapv', '-ffunction-sections',
+                '-fdata-sections', '-I' + str(ROOT / 'decomp/include'),
+                '-I' + str(ROOT / 'runtime'), '-c', source,
+            ], cwd=directory.name, capture_output=True, text=True)
+            if result.returncode:
+                raise RuntimeError(result.stderr)
+            return str(Path(directory.name) / (Path(source).stem + '.o'))
+
+        jobs = int(os.environ.get('NIX_BUILD_CORES') or 0) or os.cpu_count()
+        with ThreadPoolExecutor(jobs) as pool:
+            cls.objects = list(pool.map(compile_module, sources))
 
     def test_host_source_manifest_excludes_dos_call_trampolines(self):
         names = {Path(path).name for path in HOST_SOURCES}
@@ -59,11 +78,7 @@ class DecompStandaloneTests(unittest.TestCase):
                 '-I' + str(ROOT / 'runtime'),
                 str(ROOT / 'decomp/standalone/main.c'),
                 *self.objects,
-                str(ROOT / 'runtime/decomp_image.c'),
-                str(ROOT / 'runtime/decomp_startup.c'),
-                str(ROOT / 'runtime/decomp_files.c'),
-                str(ROOT / 'runtime/decomp_did.c'),
-                '-lcrypto', '-Wl,--gc-sections',
+                '-lcrypto', '-lm', '-Wl,--gc-sections',
                 '-o', str(executable),
             ], capture_output=True, text=True)
             self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
@@ -577,32 +592,6 @@ class DecompStandaloneTests(unittest.TestCase):
                 '-o', str(executable),
             ], check=True, capture_output=True)
             subprocess.run([str(executable)], capture_output=True, check=True)
-
-    @unittest.skipUnless(shutil.which('gcc'), 'requires GCC')
-    def test_first_recovered_game_startup_stage(self):
-        with tempfile.TemporaryDirectory() as directory:
-            executable = Path(directory) / 'decomp-startup-test'
-            build = subprocess.run([
-                'gcc', '-std=c11', '-O2', '-Wall', '-Wextra', '-Werror',
-                '-DEF_DECOMP_NATIVE=1', '-fno-strict-aliasing', '-fwrapv',
-                '-ffunction-sections', '-fdata-sections',
-                '-Wno-error=int-to-pointer-cast', '-Wno-error=parentheses',
-                '-I' + str(ROOT / 'decomp/include'),
-                '-I' + str(ROOT / 'runtime'),
-                str(ROOT / 'tests/decomp_startup_test.c'),
-                *self.objects,
-                str(ROOT / 'runtime/decomp_image.c'),
-                str(ROOT / 'runtime/decomp_startup.c'),
-                str(ROOT / 'runtime/decomp_files.c'),
-                str(ROOT / 'runtime/decomp_did.c'),
-                '-lcrypto', '-Wl,--gc-sections', '-o', str(executable),
-            ], capture_output=True, text=True)
-            self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
-            result = subprocess.run([str(executable)], capture_output=True)
-            self.assertEqual(result.returncode, 0,
-                             result.stdout.decode(errors='replace') +
-                             result.stderr.decode(errors='replace'))
-            self.assertIn(b'Memory: 60,415K', result.stdout)
 
 
 if __name__ == '__main__':

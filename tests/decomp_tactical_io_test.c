@@ -74,7 +74,7 @@ static void test_ring(void)
     assert(g_tactical_ring_cursor == 0);
     assert(g_tactical_ring[19].enabled == 1);
     assert(g_tactical_ring[19].x == -123 && g_tactical_ring[19].y == 456);
-    assert(g_tactical_ring[19].kind == 0xc3 && g_tactical_ring[19].reserved == 0);
+    assert(g_tactical_ring[19].kind == 0xc3 && g_tactical_ring[19].frame == 0);
     append_tactical_ring_event(7, -9, 12);
     assert(g_tactical_ring_cursor == 1);
     assert(g_tactical_ring[0].x == 7 && g_tactical_ring[0].y == -9);

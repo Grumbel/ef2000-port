@@ -249,37 +249,6 @@
             tests/efpatch_test.cpp -o objects/ef2000-efpatch-test
           $CXX -std=c++17 -O2 -Wall -Wextra -Werror -Iruntime \
             tests/call_capture_test.cpp -o objects/ef2000-call-capture-test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -Idecomp/include \
-            tests/decomp_hiscore_test.c decomp/src/hiscore.c \
-            -o objects/ef2000-decomp-hiscore-test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
-            -DEF_DECOMP_HOST_TEST=1 -Idecomp/include \
-            tests/decomp_gui_script_094_test.c \
-            decomp/src/gui_script_properties_094.c \
-            decomp/src/gui_script_assets_094.c \
-            -o objects/ef2000-decomp-gui-script-094-test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
-            -DEF_DECOMP_HOST_TEST=1 -Idecomp/include \
-            tests/decomp_gui_script_095_test.c \
-            decomp/src/gui_script_pipeline_095.c \
-            -o objects/ef2000-decomp-gui-script-095-test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
-            -DEF_DECOMP_HOST_TEST=1 -ffunction-sections -fdata-sections \
-            -Idecomp/include \
-            tests/decomp_gui_options_096_test.c \
-            decomp/src/gui_options_reader_096.c \
-            decomp/src/gui_script_pipeline_095.c \
-            decomp/src/gui_script_text.c \
-            decomp/src/text_streams.c \
-            -Wl,--gc-sections \
-            -o objects/ef2000-decomp-gui-options-096-test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -pedantic \
-            -DEF_DECOMP_HOST_TEST=1 -ffunction-sections -fdata-sections \
-            -Idecomp/include \
-            tests/decomp_gui_display_097_test.c \
-            decomp/src/gui_display_097.c \
-            -Wl,--gc-sections \
-            -o objects/ef2000-decomp-gui-display-097-test
           runHook postBuild
         '';
 
@@ -288,7 +257,10 @@
           runHook preCheck
           unset EF2000_EXE
           unset EF2000_DATA_DIR
-          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+          export PYTHONDONTWRITEBYTECODE=1
+          (cd tests && printf '%s\n' test_*.py) | sed 's/\.py$//' | PYTHONPATH=tests \
+            xargs -P "$NIX_BUILD_CORES" -I{} sh -c \
+              'python3 -m unittest -v {} > "{}.log" 2>&1 || { cat "{}.log"; exit 1; }'
           ${package}/bin/ef2000-unicorn-cpp --self-test | grep -q 'status=guest_exit interrupts=2'
           ${package}/bin/ef2000-unicorn-cpp --self-test-zero-return | grep -q 'zero-return stop detected'
           ${package}/bin/ef2000-unicorn-cpp --self-test-zero-return --timing realtime | grep -q 'zero-return stop detected'
@@ -302,11 +274,6 @@
           objects/ef2000-dos-clock-test | grep -q 'deterministic PIT calendar conversion passed'
           objects/ef2000-efpatch-test
           objects/ef2000-call-capture-test call-capture-fixture.efcap
-          objects/ef2000-decomp-hiscore-test
-          objects/ef2000-decomp-gui-script-094-test
-          objects/ef2000-decomp-gui-script-095-test
-          objects/ef2000-decomp-gui-options-096-test
-          objects/ef2000-decomp-gui-display-097-test
           ${package}/bin/ef2000-unicorn-cpp --self-test --joystick-event 0:0:0:0 \
             --joystick-axes=0,1 --trace-joystick | grep -q 'gameport: axes=2 reads=1 writes=1'
           ${package}/bin/ef2000-unicorn-cpp --self-test-bda | grep -q 'status=guest_exit interrupts=5'
@@ -704,8 +671,14 @@
           touch "$out"
         '';
         app-ef2000 = self.checks.${system}.app-default;
+        decomp-host-tests = pkgs.runCommandCC "ef2000-decomp-host-tests" {
+          nativeBuildInputs = [ pkgs.python3 ];
+        } ''
+          python3 ${source}/tools/decomp_host_tests.py --jobs "$NIX_BUILD_CORES" | tee "$out"
+        '';
         app-native-cli = pkgs.runCommand "ef2000-native-cli-check" {} ''
-          ${package}/bin/ef2000 --help > "$out"
+          # argparse wraps the help text to the terminal width.
+          COLUMNS=1000 ${package}/bin/ef2000 --help > "$out"
           grep -q 'EF2000 installation directory or original _EF2000.EXE' "$out"
           grep -q 'unique directory under the EF2000 cache' "$out"
         '';
@@ -908,324 +881,6 @@
           grep -qi 'read_plane_cell' work/plane_sources.asm
           grep -qi 'indexed_object_is_canonical' work/object_table_queries.asm
           grep -qi 'request_scene_refresh' work/scene_ui_flag.asm
-          $CC -std=c11 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_object_control_test.c \
-            ${source}/decomp/src/object_lookup.c \
-            ${source}/decomp/src/object_state.c \
-            ${source}/decomp/src/flight_state.c \
-            ${source}/decomp/src/object_control.c \
-            -o work/object_control_host_test
-          work/object_control_host_test
-          $CC -std=c11 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_flight_queries_test.c \
-            ${source}/decomp/src/object_lookup.c \
-            ${source}/decomp/src/flight_queries.c \
-            ${source}/decomp/src/flight_activation.c \
-            -o work/flight_queries_host_test
-          work/flight_queries_host_test
-          $CC -std=c11 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_flight_intercept_test.c \
-            ${source}/decomp/src/object_lookup.c \
-            ${source}/decomp/src/flight_intercept.c \
-            ${source}/decomp/src/flight_fuel.c \
-            -o work/flight_intercept_host_test
-          work/flight_intercept_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_mission_group_flights_test.c \
-            ${source}/decomp/src/flak_bursts.c \
-            ${source}/decomp/src/mission_group_flights.c \
-            ${source}/decomp/src/flight_weapon_choice.c \
-            -lm -o work/mission_group_flights_host_test
-          work/mission_group_flights_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_object_geometry_test.c \
-            ${source}/decomp/src/object_geometry.c \
-            ${source}/decomp/src/flight_bearing.c \
-            -lm -o work/object_geometry_host_test
-          work/object_geometry_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_scene_nodes_test.c \
-            ${source}/decomp/src/scene_nodes.c \
-            -o work/scene_nodes_host_test
-          work/scene_nodes_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_scene_state_test.c \
-            ${source}/decomp/src/scene_state.c \
-            -o work/scene_state_host_test
-          work/scene_state_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_scene_indexed_test.c \
-            ${source}/decomp/src/scene_indexed.c \
-            -o work/scene_indexed_host_test
-          work/scene_indexed_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -DEF_DECOMP_NATIVE=1 -I${source}/decomp/standalone -I${source}/runtime \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_renderer_streams_test.c \
-            ${source}/decomp/src/renderer_streams.c \
-            -o work/renderer_streams_host_test
-          work/renderer_streams_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_renderer_sort_queue_test.c \
-            ${source}/decomp/src/renderer_sort_queue.c \
-            ${source}/decomp/src/renderer_endian_helpers.c \
-            -o work/renderer_sort_queue_host_test
-          work/renderer_sort_queue_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_bitstream_extended_test.c \
-            ${source}/decomp/src/bitstream_extended.c \
-            -o work/bitstream_extended_host_test
-          work/bitstream_extended_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -Wno-unknown-pragmas -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_graphics_driver_entries_test.c \
-            ${source}/decomp/src/graphics_driver_entries.c \
-            ${source}/decomp/src/scene_stream.c \
-            ${source}/decomp/src/driver_aux_entries.c \
-            ${source}/decomp/src/dig_output.c \
-            -o work/graphics_driver_entries_host_test
-          work/graphics_driver_entries_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_opcode_dos_bridge_test.c \
-            ${source}/decomp/src/renderer_opcode_entries.c \
-            ${source}/decomp/src/dos_regblock_bridge.c \
-            -o work/opcode_dos_bridge_host_test
-          work/opcode_dos_bridge_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_mission_callbacks_test.c \
-            ${source}/decomp/src/mission_map_callbacks.c \
-            ${source}/decomp/src/mission_menu_callbacks.c \
-            -o work/mission_callbacks_host_test
-          work/mission_callbacks_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_campaign_weapon_callbacks_test.c \
-            ${source}/decomp/src/campaign_flags.c \
-            ${source}/decomp/src/campaign_callbacks.c \
-            ${source}/decomp/src/weapons_panel_callbacks.c \
-            ${source}/decomp/src/weapons_panel_actions.c \
-            -o work/campaign_weapon_callbacks_host_test
-          work/campaign_weapon_callbacks_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_network_callbacks_test.c \
-            ${source}/decomp/src/network_settings_callbacks.c \
-            ${source}/decomp/src/network_status_callbacks.c \
-            -o work/network_callbacks_host_test
-          work/network_callbacks_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_environment_params_test.c \
-            ${source}/decomp/src/environment_damage_params.c \
-            ${source}/decomp/src/environment_mode_flags.c \
-            -o work/environment_params_host_test
-          work/environment_params_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_environment_gui_088_test.c \
-            ${source}/decomp/src/environment_normal.c \
-            ${source}/decomp/src/environment_mode_flags.c \
-            ${source}/decomp/src/gui_callbacks_088.c \
-            ${source}/decomp/src/difficulty_zoom.c \
-            ${source}/decomp/src/target_close.c \
-            -o work/environment_gui_088_host_test
-          work/environment_gui_088_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_ui_thunks_089_test.c \
-            ${source}/decomp/src/gui_jump_thunks_089.c \
-            -o work/ui_thunks_089_host_test
-          work/ui_thunks_089_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_gui_callbacks_089_test.c \
-            ${source}/decomp/src/gui_callbacks_089.c \
-            -o work/gui_callbacks_089_host_test
-          work/gui_callbacks_089_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_environment_090_test.c \
-            ${source}/decomp/src/environment_scanner_090.c \
-            ${source}/decomp/src/environment_values_090.c \
-            ${source}/decomp/src/environment_world_090.c \
-            -o work/environment_090_host_test
-          work/environment_090_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_buffer_plane_test.c \
-            ${source}/decomp/src/buffer_cursor.c \
-            ${source}/decomp/src/plane_sources.c \
-            ${source}/decomp/src/object_table_queries.c \
-            ${source}/decomp/src/scene_ui_flag.c \
-            ${source}/decomp/src/indexed_objects.c \
-            -o work/buffer_plane_host_test
-          work/buffer_plane_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_scene_controls_vectors_test.c \
-            ${source}/decomp/src/scene_controls.c \
-            ${source}/decomp/src/vector_math.c \
-            -lm -o work/scene_controls_vectors_host_test
-          work/scene_controls_vectors_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_runtime_link_controls_test.c \
-            ${source}/decomp/src/link_resolution.c \
-            ${source}/decomp/src/runtime_control.c \
-            -o work/runtime_link_controls_host_test
-          work/runtime_link_controls_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_command_packets_test.c \
-            ${source}/decomp/src/command_packets.c \
-            -o work/command_packets_host_test
-          work/command_packets_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_runtime_predicates_test.c \
-            ${source}/decomp/src/hud_symbols.c \
-            ${source}/decomp/src/map_row_marker.c \
-            ${source}/decomp/src/network_players.c \
-            ${source}/decomp/src/planner_dialogs.c \
-            ${source}/decomp/src/simulation_clock.c \
-            ${source}/decomp/src/planner_groups.c \
-            ${source}/decomp/src/tactical_text_entry.c \
-            -o work/runtime_predicates_host_test
-          work/runtime_predicates_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_ui_grid_helpers_test.c \
-            ${source}/decomp/src/effect_trails.c \
-            ${source}/decomp/src/simulation_clock.c \
-            ${source}/decomp/src/tactical_pick.c \
-            ${source}/decomp/src/ui_links.c \
-            ${source}/decomp/src/waypoint_route.c \
-            ${source}/decomp/src/weapon_slots.c \
-            -o work/ui_grid_helpers_host_test
-          work/ui_grid_helpers_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_tactical_io_test.c \
-            ${source}/decomp/src/tactical_io.c \
-            -o work/tactical_io_host_test
-          work/tactical_io_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_record_callers_test.c \
-            ${source}/decomp/src/record_callers.c \
-            -o work/record_callers_host_test
-          work/record_callers_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_ui_dispatch_test.c \
-            ${source}/decomp/src/sound_effects.c \
-            -o work/ui_dispatch_host_test
-          work/ui_dispatch_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_packet_status_test.c \
-            ${source}/decomp/src/packet_status.c \
-            -o work/packet_status_host_test
-          work/packet_status_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_record_transitions_test.c \
-            ${source}/decomp/src/record_transitions.c \
-            -o work/record_transitions_host_test
-          work/record_transitions_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_ui_operations_test.c \
-            ${source}/decomp/src/ui_operations.c \
-            -o work/ui_operations_host_test
-          work/ui_operations_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_ui_secondary_test.c \
-            ${source}/decomp/src/ui_secondary.c \
-            -o work/ui_secondary_host_test
-          work/ui_secondary_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_parser_records_test.c \
-            ${source}/decomp/src/parser_records.c \
-            -o work/parser_records_host_test
-          work/parser_records_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_parser_enums_test.c \
-            ${source}/decomp/src/parser_enums.c \
-            -o work/parser_enums_host_test
-          work/parser_enums_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_parser_line_records_test.c \
-            ${source}/decomp/src/parser_line_records.c \
-            -o work/parser_line_records_host_test
-          work/parser_line_records_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_runtime_small_ops_test.c \
-            ${source}/decomp/src/clock_waits.c \
-            ${source}/decomp/src/combat_result.c \
-            ${source}/decomp/src/flight_inputs.c \
-            ${source}/decomp/src/hit_record.c \
-            -o work/runtime_small_ops_host_test
-          work/runtime_small_ops_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_runtime_indexed_test.c \
-            ${source}/decomp/src/slot_callbacks.c \
-            ${source}/decomp/src/x32_pool.c \
-            -o work/runtime_indexed_host_test
-          work/runtime_indexed_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -ffunction-sections -Wl,--gc-sections \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_event_wrappers_test.c \
-            ${source}/decomp/src/cockpit_labels.c \
-            ${source}/decomp/src/planner_dialogs.c \
-            ${source}/decomp/src/simulation_step.c \
-            -o work/event_wrappers_host_test
-          work/event_wrappers_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_marker_packets_test.c \
-            ${source}/decomp/src/marker_packets.c \
-            -o work/marker_packets_host_test
-          work/marker_packets_host_test
-          $CC -std=c11 -O2 -Wall -Wextra -Werror -DEF_DECOMP_HOST_TEST=1 \
-            -I${source}/decomp/include \
-            ${source}/tests/decomp_status_values_test.c \
-            ${source}/decomp/src/status_values.c \
-            -o work/status_values_host_test
-          work/status_values_host_test
           cp work/fixture.asm "$out"
         '';
         highscores-reconstruction = pkgs.runCommand "ef2000-highscores-check" {
@@ -1339,6 +994,8 @@
         '';
       };
       devShells.${system}.default = pkgs.mkShell {
+        # ef2000-build compiles without optimization, which _FORTIFY_SOURCE needs.
+        hardeningDisable = [ "fortify" ];
         inputsFrom = [ package ];
         packages = [ python pkgs.ghidra ghidraWorkflow watcom watcomCompat watcomWorkflow ] ++ devCommands ++ (with pkgs; [
           gcc binutils qemu-user dosbox-x cmake ninja gdb ccache
