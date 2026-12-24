@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 #include <stdint.h>
 
 /* 0x00090438  size 0x223. EDX/EBX/ECX are the position, scale and other

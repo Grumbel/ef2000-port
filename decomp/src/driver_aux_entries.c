@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 
 /* 0xe0bcc. Drop and reassert DTR when the modem reports a carrier.
  * If the carrier survives the reset, enter command mode and reopen the connection. */

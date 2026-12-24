@@ -161,7 +161,6 @@ addr	reason
 0x00081864	entry slot is shorter than the five-byte rel32 jump
 0x00084ff0	stack arguments need a stack-aware trampoline
 0x000866d4	entry slot is shorter than the five-byte rel32 jump
-0x00089924	module link failed: unresolved external 'guest_read_candidate_record_'
 0x0008f3c0	entry slot is shorter than the five-byte rel32 jump
 0x0009be0c	entry slot is shorter than the five-byte rel32 jump
 0x0009c220	stack arguments need a stack-aware trampoline

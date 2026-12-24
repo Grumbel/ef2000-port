@@ -5,6 +5,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_mem.h"
 
 
 void dos_interrupt_with_segments(ef_addr32 registers, ef_addr32 segments);
