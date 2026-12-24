@@ -119,15 +119,15 @@ uint32_t unit_in_state_169b4(int32_t index)
     return state == EF_FLIGHT_MISSION_SCRAMBLE || state == EF_FLIGHT_MISSION_ESCORT || state == EF_FLIGHT_MISSION_SEARCH_AND_DESTROY || state == EF_FLIGHT_MISSION_WILD_WEASEL || state == EF_FLIGHT_MISSION_ECM_ESCORT || state == EF_FLIGHT_MISSION_HUNT_SUPPORT;
 }
 
-/* 0x16ab4, 87 bytes. Active record whose kind byte +0x1c is one of a fixed set. */
+/* 0x16ab4, 87 bytes. Whether a ground site has units with weapons against aircraft. */
 uint32_t site_can_engage_flights(uint32_t index)
 {
-    ef_addr32 record = g_ground_sites + index * 69u;
-    uint8_t kind;
-    if (EF_U8(record + 0x13u) == 0)
+    const ef_ground_site *site = EF_GROUND_SITE(index);
+    uint8_t type;
+    if (site->active == 0)
         return 0;
-    kind = EF_U8(record + 0x1cu);
-    if (kind == 8 || kind == 0x0e || kind == 0x11 || kind == 0x16 || kind == 0x17 || kind == 0x1a)
+    type = site->type;
+    if (type == 8 || type == 0x0e || type == 0x11 || type == 0x16 || type == 0x17 || type == 0x1a)
         return 1;
-    return kind >= 0x21 && kind <= 0x25;
+    return type >= 0x21 && type <= 0x25;
 }

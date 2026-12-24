@@ -307,7 +307,7 @@ double flight_fuel_flow(uint32_t sel, uint32_t idx, double a, double b)
  * 0x64 with bearing and distance. */
 void call_close_support(uint32_t a, uint32_t b)
 {
-	ef_addr32 entry;
+	const ef_ground_site *site;
 	ef_flight_group *row_b;
 	ef_flight_group *row_a;
 	double pos[3], k = 2.4384, dist;
@@ -315,10 +315,10 @@ void call_close_support(uint32_t a, uint32_t b)
 	int32_t d;
 	int32_t ia = (int32_t)(int16_t)a, ib = (int32_t)(int16_t)b;
 
-	entry = g_ground_sites + (uint32_t)(ib * 69);
-	pos[0] = (double)(int32_t)EF_U32(entry + 0xfu) * k;
-	pos[1] = (double)(int32_t)EF_U32(entry + 7u) * k;
-	pos[2] = (double)(int32_t)EF_U32(entry + 0xbu) * k;
+	site = EF_GROUND_SITE(ib);
+	pos[0] = (double)site->position_x * k;
+	pos[1] = (double)site->position_y * k;
+	pos[2] = (double)site->position_height * k;
 	row_a = EF_FLIGHT_GROUP(ia);
 	found = (uint32_t)(int32_t)(int16_t)find_nearest_flight((uint32_t)(uintptr_t)pos, (uint32_t)(row_a->side), 6u, 1u);
 	if (found == 0xffu)

@@ -18,12 +18,6 @@
 #define TYPE_SPECIAL 7u
 #define NO_TARGET 0xff
 
-/* Target groups of 0x45 bytes at *0x1a14f8 with ten scene node ids. */
-#define GROUP_ELEMENTS(group) (EF_U32(0x001a14f8u) + (uint32_t)((int32_t)(group) * 0x45) + 0x28u)
-#define GROUP_SIZE 10
-#define NODE_FLAGS 0x30u
-#define NODE_DESTROYED 0x01u
-#define NODE_DAMAGED 0x02u
 
 #define TO_GAME_UNITS EF_F64(0x001817ebu) /* 1 / 2.4384 */
 #define STRIKE_DAMAGE 100
@@ -68,7 +62,7 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 	ef_addr32 node;
 	int16_t target;
 	int16_t element;
-	int16_t elements[GROUP_SIZE];
+	int16_t elements[EF_SITE_UNITS];
 	int32_t count;
 	int32_t share;
 	int32_t left;
@@ -98,14 +92,14 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 
 	set_flight_mode((uint32_t)(int32_t)(int16_t)flight, EF_MODE_CRUISE);
 	count = 0;
-	for (k = 0; k < GROUP_SIZE; k++) {
-		element = EF_S16(GROUP_ELEMENTS(target) + (uint32_t)(k * 2));
+	for (k = 0; k < EF_SITE_UNITS; k++) {
+		element = EF_GROUND_SITE(target)->units[k];
 		if (element == 0)
 			continue;
 		node = lookup_scene_node(element);
-		if ((EF_U8(node + NODE_FLAGS) & NODE_DESTROYED) != 0u)
+		if ((EF_SCENE_NODE(node)->flags & EF_SCENE_NODE_DESTROYED) != 0u)
 			continue;
-		if ((EF_U8(node + NODE_FLAGS) & NODE_DAMAGED) != 0u)
+		if ((EF_SCENE_NODE(node)->flags & EF_SCENE_NODE_GONE) != 0u)
 			continue;
 		elements[count++] = element;
 	}
@@ -284,20 +278,10 @@ void resolve_waypoint_strike_161d4(uint32_t flight, uint8_t quiet)
 	clear_missile_slots_16c7c(flight);
 }
 
-/* Target groups: position dwords, the site type and two s16 owners. */
-#define GROUP(index) (EF_U32(0x001a14f8u) + (uint32_t)((int32_t)(index) * 0x45))
-#define GROUP_X 0x07u
-#define GROUP_ALTITUDE 0x0bu
-#define GROUP_Z 0x0fu
-#define GROUP_SITE 0x1cu      /* byte */
-#define GROUP_OWNER 0x1du     /* s16 */
-#define GROUP_CAMPAIGN_OWNER 0x1fu /* s16 */
-#define GROUP_LIST 0x28u      /* ten scene node ids */
-#define GROUP_LIST_LAST 10
-#define SKIPPED_GROUP 0xff
+#define SKIPPED_SITE 0xff
 
-/* Site types of 0xa4 bytes at 0x12380c with their weapon type. */
-#define SITE_WEAPON(site) EF_U8(0x0012380cu + (uint32_t)(site) * 0xa4u + 0x0eu)
+/* The first weapon of a type of ground unit. */
+#define SITE_WEAPON(type) EF_GROUND_UNIT_TYPE(type)->turrets[0].weapon
 #define WEAPON_RANGE(type) EF_S32(0x0012bc94u + (uint32_t)(type) * 0x91u + 0x0fu)
 
 #define TO_UNITS EF_F64(0x001817cbu) /* 1 / 2.4384 */
@@ -319,31 +303,31 @@ static int32_t distance_to(int32_t from, int32_t to)
 	return (int32_t)abs_cf94a(from - to);
 }
 
-/* First nonzero element of GROUP's list; complains once past its end. */
-static int16_t first_element(ef_addr32 group)
+/* The first unit SITE has left; complains once past its end. */
+static int16_t first_unit(const ef_ground_site *site)
 {
 	int32_t k;
 	int16_t element;
 
 	k = 0;
-	element = EF_S16(group + GROUP_LIST);
+	element = site->units[0];
 	while (element == 0) {
 		k++;
-		if (k > GROUP_LIST_LAST)
+		if (k > EF_SITE_UNITS)
 			guest_callptr1_x(g_gui_error_hook, NOT_ENOUGH_UNITS);
-		element = EF_S16(group + GROUP_LIST + (uint32_t)(k * 2));
+		element = site->units[k];
 	}
 	return element;
 }
 
-/* Is GROUP hostile to FLIGHT and still has units to fight with? */
-static uint8_t group_engages(uint32_t flight, ef_addr32 group, int16_t index)
+/* Is SITE hostile to FLIGHT and still has units to fight with? */
+static uint8_t site_engages(uint32_t flight, const ef_ground_site *site, int16_t index)
 {
 	if (g_frontend_connection_mode == CAMPAIGN_MODE) {
-		if (!(uint8_t)can_strike_flight(flight, EF_S16(group + GROUP_CAMPAIGN_OWNER)))
+		if (!(uint8_t)can_strike_flight(flight, site->campaign_side))
 			return 0;
 	} else {
-		if (!(uint8_t)unit_target_differs_174c8(flight, EF_S16(group + GROUP_OWNER)))
+		if (!(uint8_t)unit_target_differs_174c8(flight, site->side))
 			return 0;
 	}
 	return count_live_site_units(index) > 0;
@@ -363,14 +347,14 @@ static uint8_t group_engages(uint32_t flight, ef_addr32 group, int16_t index)
  * charge. */
 void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 {
-	ef_addr32 group;
+	const ef_ground_site *site;
 	ef_addr32 object;
 	ef_flight_group *wing;
 	int32_t altitude;
 	int32_t x;
 	int32_t z;
-	int32_t group_x;
-	int32_t group_z;
+	int32_t site_x;
+	int32_t site_z;
 	int32_t dx;
 	int32_t dy;
 	int32_t dz;
@@ -395,25 +379,25 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 	index = -1;
 	attacking = (int16_t)unit_kind_b_or_flag_16a74(flight);
 
-	for (j = 0; g_ground_site_count > j; j += (j == SKIPPED_GROUP) + 1) {
+	for (j = 0; g_ground_site_count > j; j += (j == SKIPPED_SITE) + 1) {
 		index++;
-		group = GROUP(index);
-		group_x = EF_S32(group + GROUP_X);
-		dx = distance_to(group_x, x);
+		site = EF_GROUND_SITE(index);
+		site_x = site->position_y;
+		dx = distance_to(site_x, x);
 		if (dx > SEARCH_RANGE)
 			continue;
-		group_z = EF_S32(group + GROUP_Z);
-		dz = distance_to(group_z, z);
+		site_z = site->position_x;
+		dz = distance_to(site_z, z);
 		if (dz > SEARCH_RANGE)
 			continue;
 		if ((uint16_t)site_can_engage_flights((uint32_t)index) == 0u)
 			continue;
-		if (!group_engages(flight, group, (int16_t)index))
+		if (!site_engages(flight, site, (int16_t)index))
 			continue;
 
-		group = GROUP(index);
-		dy = distance_to(EF_S32(group + GROUP_ALTITUDE), altitude);
-		site_weapon = SITE_WEAPON(EF_U8(group + GROUP_SITE));
+		site = EF_GROUND_SITE(index);
+		dy = distance_to(site->position_height, altitude);
+		site_weapon = SITE_WEAPON(site->type);
 		range = WEAPON_RANGE(site_weapon);
 		if (dx >= range || dy >= range || dz >= range)
 			continue;
@@ -438,8 +422,8 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 					continue;
 				type = tfx2_weapon_type_8ac64((int16_t)kind);
 				if ((uint16_t)roll_code_chance_bbf1c(type) != 0u) {
-					element = first_element(GROUP(index));
-					pack_runtime_position((int16_t)member, group_x, group_z, type);
+					element = first_unit(EF_GROUND_SITE(index));
+					pack_runtime_position((int16_t)member, site_x, site_z, type);
 					apply_slot_result_90124(element, KILL_DAMAGE, type);
 					shots--;
 				}

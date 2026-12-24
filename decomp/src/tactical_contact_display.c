@@ -174,11 +174,11 @@ static void draw_ground_contact(const tactical_projection *view, ef_addr32 objec
         return;
     location = contact_external_cell(EF_S16(object + 0x38u));
     side = EF_U16(object + 0x3eu);
-    if (side != (uint16_t)view->side && location->unknown_02[0] == 0 &&
+    if (side != (uint16_t)view->side && location->known == 0 &&
         g_tactical_full_picture == 0)
         return;
 
-    if (location->unknown_00 == 1) {
+    if (location->in_scene == 1) {
         east = EF_S32(object) >> 8;
         north = EF_S32(object + 8u) >> 8;
     } else {
@@ -186,7 +186,7 @@ static void draw_ground_contact(const tactical_projection *view, ef_addr32 objec
         north = location->position_x;
     }
     contact_screen_position(view, east, north, 0, &screen);
-    if (g_debug_page == 1 && location->unknown_00 != 1)
+    if (g_debug_page == 1 && location->in_scene != 1)
         fill_clipped_diamond_e2c40(13, (int16_t)screen.x, (int16_t)screen.y, 2);
 
     switch (side) {
@@ -228,7 +228,7 @@ static void draw_ground_contacts(const tactical_projection *view, ef_addr32 play
         }
 
         for (i = 0; i < 10; ++i) {
-            const int16_t *ids = (const int16_t *)((const uint8_t *)contact_external_cell(row) + 0x28u);
+            const int16_t *ids = contact_external_cell(row)->units;
             if (ids[i] != 0)
                 draw_ground_contact(view, lookup_scene_node(ids[i]));
         }

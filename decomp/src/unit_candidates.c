@@ -28,12 +28,11 @@ void scan_nodes_near_unit_18a68(void)
             left--;
             g_scene_scan_cursor = 0x2001u;
         } else {
-            uint32_t base = g_ground_sites;
-            uint32_t rec = base + (uint32_t)((int32_t)(int16_t)EF_U16(node + 0x38u) * 0x45);
+            const ef_ground_site *site = EF_GROUND_SITE(EF_SCENE_NODE(node)->site);
             double k = 2.4384;
-            pos[0] = (double)(int32_t)EF_U32(rec + 0xfu) * k;
-            pos[1] = (double)(int32_t)EF_U32(rec + 0x7u) * k;
-            pos[2] = (double)(int32_t)EF_U32(rec + 0xbu) * k;
+            pos[0] = (double)site->position_x * k;
+            pos[1] = (double)site->position_y * k;
+            pos[2] = (double)site->position_height * k;
             if (distance_2d_b415c((uint32_t)(uintptr_t)pos, unit) < 140000.0)
                 found = 1u;
             else
@@ -316,11 +315,11 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 		if (cur != 0xff) {
 			obj = guest_lookup_object_8ffe8(cur);
 			if (obj != 0u) {
-				kind = EF_U8(g_ground_sites + (uint32_t)(((int32_t)EF_U32(obj + 0x36u) >> 16) * 0x45) + 0x1du);
+				kind = (uint8_t)EF_GROUND_SITE(EF_SCENE_NODE(obj)->site)->side;
 				rec = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
 				cls = (uint8_t)rec->side;
 				if ((guest_fn_2e910_x(cls, kind) & 0xffu) != 0u) {
-					d = distance_to_site(unit + 0x49u, (int16_t)((int32_t)EF_U32(obj + 0x36u) >> 16));
+					d = distance_to_site(unit + 0x49u, EF_SCENE_NODE(obj)->site);
 					limit = 36000.0;
 					if (d < limit)
 						found = 1u;
@@ -337,7 +336,9 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 	return ((int32_t)EF_U32(unit + 0x168u) >> 16) == 0xff ? 0u : 1u;
 }
 
-/* 0x6abac, 331 bytes. Pick a free object for the unit ID (16-bit) from candidate list K (word index into the 69-byte table at dword 0x1a14f8, ten object IDs at +0x28): the first object that exists, has flags 1 and 2 clear in byte +0x30, no owner (dword +0x1c) is stored in the unit's word +0x16a (the object's word +0x16); in the first pass the choice is undone (word 0xff) when one of the seven peers listed in the 202-byte table at dword 0x19bb58 (indexed by the unit's word +0x28, IDs at +0x50) already uses the same value, and the scan continues; a second pass without the peer check follows when nothing was chosen. Returns 1 when an object was assigned, 0 otherwise (also when the unit does not exist). */
+/* 0x6abac, 331 bytes. Let aircraft ID attack a unit of ground site K: the first
+ * one that is not destroyed, that nobody attacks and that no other aircraft of
+ * the flight has chosen, else the first one that nobody attacks. */
 uint32_t choose_site_unit(uint32_t id, uint32_t k)
 {
     uint32_t unit = lookup_filtered_indexed_object((int16_t)id);
@@ -346,20 +347,19 @@ uint32_t choose_site_unit(uint32_t id, uint32_t k)
     if (unit == 0u)
         return 0u;
     for (i = 0; i < 10; i++) {
-        uint32_t tbl = g_ground_sites + (uint32_t)((int32_t)(int16_t)k * 0x45);
-        uint32_t p = guest_lookup_object_8ffe8((int16_t)EF_U16(tbl + 0x28u + (uint32_t)i * 2u));
+        uint32_t p = guest_lookup_object_8ffe8(EF_GROUND_SITE((int16_t)k)->units[i]);
         if (p == 0u)
             continue;
-        if ((EF_U8(p + 0x30u) & 1u) || (EF_U8(p + 0x30u) & 2u))
+        if ((EF_SCENE_NODE(p)->flags & EF_SCENE_NODE_DESTROYED) || (EF_SCENE_NODE(p)->flags & EF_SCENE_NODE_GONE))
             continue;
-        if (EF_U32(p + 0x1cu) != 0u || found != 0u)
+        if (EF_SCENE_NODE(p)->attacker != 0u || found != 0u)
             continue;
         found = 1u;
-        EF_U16(unit + 0x16au) = EF_U16(p + 0x16u);
+        EF_S16(unit + 0x16au) = EF_SCENE_NODE(p)->number;
         for (j = 0; j < 7; j++) {
             ef_flight_group *t2 = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
             uint32_t peer = lookup_filtered_indexed_object(t2->units[j]);
-            if (peer != 0u && peer != unit && EF_U16(peer + 0x16au) == EF_U16(p + 0x16u)) {
+            if (peer != 0u && peer != unit && EF_S16(peer + 0x16au) == EF_SCENE_NODE(p)->number) {
                 EF_U16(unit + 0x16au) = 0xffu;
                 found = 0u;
             }
@@ -367,15 +367,14 @@ uint32_t choose_site_unit(uint32_t id, uint32_t k)
     }
     if (found == 0u) {
         for (i = 0; i < 10; i++) {
-            uint32_t tbl = g_ground_sites + (uint32_t)((int32_t)(int16_t)k * 0x45);
-            uint32_t p = guest_lookup_object_8ffe8((int16_t)EF_U16(tbl + 0x28u + (uint32_t)i * 2u));
+            uint32_t p = guest_lookup_object_8ffe8(EF_GROUND_SITE((int16_t)k)->units[i]);
             if (p == 0u)
                 continue;
-            if ((EF_U8(p + 0x30u) & 1u) || (EF_U8(p + 0x30u) & 2u))
+            if ((EF_SCENE_NODE(p)->flags & EF_SCENE_NODE_DESTROYED) || (EF_SCENE_NODE(p)->flags & EF_SCENE_NODE_GONE))
                 continue;
-            if (EF_U32(p + 0x1cu) != 0u || found != 0u)
+            if (EF_SCENE_NODE(p)->attacker != 0u || found != 0u)
                 continue;
-            EF_U16(unit + 0x16au) = EF_U16(p + 0x16u);
+            EF_S16(unit + 0x16au) = EF_SCENE_NODE(p)->number;
             found = 1u;
         }
     }
@@ -440,39 +439,43 @@ void track_closest_link_88574(ef_addr32 rec)
         g_followed_weapon = rec;
 }
 
-/* 0x90940, 297 bytes. Find the id of the first object near POS (EAX; three dwords): scan the 0x45-byte records (count word 0x1a1506, table at [0x1a14f8], index 0xff skipped) whose byte +0x1c is at least 0x1b and byte +0 is 1, and for each of their ten 2-byte object ids (words from +0x28) look the object up (0x8ffe8); objects without flag 2 in byte +0x30 and within 0x40000 of POS on every axis (|difference| via 0xa28f2) that pass the visibility test 0xd0470 (hull id = high half of dword +0x1e, position >> 8) return their word +0x16. Returns 0 when none qualifies. */
-uint32_t ship_hit_at_point(ef_addr32 pos)
+/* 0x90940, 297 bytes. The number of the ship that the point at POS hits, or 0:
+ * less than 0x40000 away on each axis and inside its shape. */
+uint16_t ship_hit_at_point(ef_addr32 pos)
 {
+    const int32_t *point = ef_guest_memory_ptr(pos);
     int16_t k;
     int16_t j;
     for (k = 0; k < g_ground_site_count; k++) {
-        ef_addr32 rec;
+        const ef_ground_site *site;
         if (k == 0xff)
             continue;
-        rec = g_ground_sites + (uint32_t)((int32_t)k * 0x45);
-        if ((int32_t)EF_U8(rec + 0x1cu) < 0x1b)
+        site = EF_GROUND_SITE(k);
+        if (site->type < EF_SITE_SHIPS)
             continue;
-        if (EF_U8(rec) != 1u)
+        if (site->in_scene != 1u)
             continue;
-        for (j = 0; j < 10; j++) {
-            ef_addr32 ent = g_ground_sites + (uint32_t)((int32_t)k * 0x45) + (uint32_t)((int32_t)j * 2);
-            ef_addr32 obj;
-            if (EF_U16(ent + 0x28u) == 0u)
+        for (j = 0; j < EF_SITE_UNITS; j++) {
+            int16_t number = EF_GROUND_SITE(k)->units[j];
+            ef_addr32 found;
+            const ef_scene_node *ship;
+            if (number == 0)
                 continue;
-            obj = lookup_scene_node((int16_t)EF_U16(ent + 0x28u));
-            if (obj == 0u)
+            found = lookup_scene_node(number);
+            if (found == 0u)
                 continue;
-            if ((EF_U8(obj + 0x30u) & 2u) != 0u)
+            ship = EF_SCENE_NODE(found);
+            if ((ship->flags & EF_SCENE_NODE_GONE) != 0u)
                 continue;
-            if ((int32_t)abs_a28f2(EF_U32(obj) - EF_U32(pos)) >= 0x40000)
+            if ((int32_t)abs_a28f2(ship->position[0] - point[0]) >= 0x40000)
                 continue;
-            if ((int32_t)abs_a28f2(EF_U32(obj + 4u) - EF_U32(pos + 4u)) >= 0x40000)
+            if ((int32_t)abs_a28f2(ship->position[1] - point[1]) >= 0x40000)
                 continue;
-            if ((int32_t)abs_a28f2(EF_U32(obj + 8u) - EF_U32(pos + 8u)) >= 0x40000)
+            if ((int32_t)abs_a28f2(ship->position[2] - point[2]) >= 0x40000)
                 continue;
-            if (segment_hits_object_d0470((int32_t)EF_U32(obj + 0x1eu) >> 16, (int32_t)EF_U32(obj) >> 8,
-                               (int32_t)EF_U32(obj + 4u) >> 8, (int32_t)EF_U32(obj + 8u) >> 8) != 0u)
-                return EF_U16(obj + 0x16u);
+            if (segment_hits_object_d0470(ship->shape, ship->position[0] >> 8,
+                                          ship->position[1] >> 8, ship->position[2] >> 8) != 0u)
+                return (uint16_t)ship->number;
         }
     }
     return 0u;

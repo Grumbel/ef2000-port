@@ -29,13 +29,6 @@ enum {
     SITE_ROUTE_TAG = 6,
     NO_GROUP = 0xff,
 
-    SITE_ROW_SIZE = 0x45,
-    SITE_X = 0x07,
-    SITE_Y = 0x0f,
-    SITE_LINK = 0x16,
-    SITE_ID = 0x1d,
-    LINK_NEXT = 0x15,
-
     KEY_ESCAPE = 0x01,
     KEY_I = 0x17,
     KEY_CONTROL = 0x1d,
@@ -203,34 +196,33 @@ void draw_map_sites(uint8_t with_routes)
     int16_t i;
 
     for (i = 0; i < g_ground_site_count; i++) {
-        ef_addr32 site;
+        const ef_ground_site *site;
         uint32_t colour;
         int16_t x;
         int16_t y;
 
         if (with_routes != 0) {
-            ef_addr32 link = next_site_waypoint(
-                EF_S16(g_ground_sites + (uint32_t)(i * SITE_ROW_SIZE) + SITE_LINK), 0);
+            ef_addr32 waypoint = next_site_waypoint(EF_GROUND_SITE(i)->route, 0);
 
             reset_spatial_slot_count();
-            while (link != 0) {
-                append_spatial_slot((int16_t)((EF_S32(link) >> MAP_CELL_SHIFT) + MAP_LEFT),
-                                    (int16_t)((MAP_CELLS - 1 - EF_S32(link + 8u)) >>
+            while (waypoint != 0) {
+                append_spatial_slot((int16_t)((EF_SITE_WAYPOINT(waypoint)->y >> MAP_CELL_SHIFT) + MAP_LEFT),
+                                    (int16_t)((MAP_CELLS - 1 - EF_SITE_WAYPOINT(waypoint)->x) >>
                                               MAP_CELL_SHIFT),
                                     SITE_ROUTE_TAG);
-                link = EF_U32(link + LINK_NEXT);
+                waypoint = EF_SITE_WAYPOINT(waypoint)->next;
             }
             draw_spatial_route_26424(0, 0);
         }
 
-        site = g_ground_sites + (uint32_t)(i * SITE_ROW_SIZE);
-        colour = map_marker_colour(EF_U16(site + SITE_ID));
-        x = (int16_t)((EF_S32(site + SITE_X) >> MAP_CELL_SHIFT) + MAP_LEFT);
-        y = (int16_t)(MAP_CELLS - 1 - (EF_S32(site + SITE_Y) >> MAP_CELL_SHIFT));
+        site = EF_GROUND_SITE(i);
+        colour = map_marker_colour((uint16_t)site->side);
+        x = (int16_t)((site->position_y >> MAP_CELL_SHIFT) + MAP_LEFT);
+        y = (int16_t)(MAP_CELLS - 1 - (site->position_x >> MAP_CELL_SHIFT));
         if (with_routes == 0) {
             draw_tactical_line(y, x + 2, y, x - 2, colour);
             draw_tactical_line(y + 2, x, y - 2, x, colour);
-        } else if (EF_U8(site) == 1) {
+        } else if (site->in_scene == 1) {
             fill_rect_clipped_cec00(colour, x - 1, y - 1, x + 1, y + 1);
         } else {
             fill_rect_clipped_cec00(colour, x, y, x + 1, y + 1);

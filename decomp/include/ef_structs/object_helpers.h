@@ -87,49 +87,67 @@ EF_STATIC_ASSERT(ef_motion_object_limit_off, offsetof(ef_motion_object, fuel) ==
 EF_STATIC_ASSERT(ef_motion_object_target_route_feature_off, offsetof(ef_motion_object, target_route_feature) == 0x1d7);
 EF_STATIC_ASSERT(ef_motion_object_target_route_step_off, offsetof(ef_motion_object, target_route_step) == 0x1e4);
 
-/* Linked scene records and 0x44-byte child slots. */
+/* A ground unit in the scene, a vehicle or a ship. The nodes are numbered from
+ * 0x2001 on and linked from g_scene_head. */
 typedef struct EF_PACKED ef_scene_node {
-    uint32_t position[3];
-    uint8_t unknown_0c[2];
-    uint16_t formation_heading;
-    uint8_t unknown_10[4];
-    int32_t index_packed;             /* +0x14 */
-    uint16_t subkind;                 /* +0x18 */
-    uint8_t unknown_1a[6];
-    int16_t segment_id;               /* +0x20, passed to the segment test */
-    uint16_t event_state;             /* +0x22 */
-    uint8_t unknown_24[0x0c];
-    uint8_t state_bits;               /* +0x30 */
-    uint8_t unknown_31[5];
-    int32_t owner_packed;             /* +0x36 */
-    uint8_t kind;                     /* +0x3a */
-    uint8_t unknown_3b[0x0d];
-    ef_addr32 child_slots;            /* +0x48 */
-    uint8_t unknown_4c[4];
-    ef_addr32 next;                   /* +0x50 */
+    int32_t position[3];             /* 256 for a map unit of 8 feet */
+    int16_t pitch;                   /* +0x0c */
+    uint16_t heading;                /* +0x0e */
+    int16_t roll;                    /* +0x10 */
+    int32_t speed;                   /* +0x12 */
+    int16_t number;                  /* +0x16 */
+    uint16_t owner;                  /* +0x18, player whose machine runs it */
+    uint8_t unknown_1a[2];
+    ef_addr32 attacker;              /* +0x1c */
+    int16_t shape;                   /* +0x20, page of its shape */
+    uint16_t event_state;            /* +0x22 */
+    int16_t turn;                    /* +0x24, change of the heading per tick */
+    int16_t hits;                    /* +0x26 */
+    uint8_t unknown_28[8];
+    uint8_t flags;                   /* +0x30, EF_SCENE_NODE_* */
+    uint8_t unknown_31;
+    int16_t campaign_unit;           /* +0x32 */
+    ef_addr32 site_record;           /* +0x34, its ef_ground_site */
+    int16_t site;                    /* +0x38, number of that site */
+    uint8_t type;                    /* +0x3a, index into the ground unit types */
+    uint8_t place;                   /* +0x3b, place in the site */
+    uint8_t fired;                   /* +0x3c */
+    uint8_t unknown_3d;
+    int16_t side;                    /* +0x3e */
+    uint8_t unknown_40[8];
+    ef_addr32 turrets;               /* +0x48, ef_scene_child */
+    ef_addr32 previous;              /* +0x4c */
+    ef_addr32 next;                  /* +0x50 */
+    int32_t place_offset[3];         /* +0x54, from the unit it follows */
 } ef_scene_node;
-EF_STATIC_ASSERT(ef_scene_position_off, offsetof(ef_scene_node, position) == 0);
-EF_STATIC_ASSERT(ef_scene_formation_heading_off, offsetof(ef_scene_node, formation_heading) == 0x0e);
-EF_STATIC_ASSERT(ef_scene_index_off, offsetof(ef_scene_node, index_packed) == 0x14);
-EF_STATIC_ASSERT(ef_scene_subkind_off, offsetof(ef_scene_node, subkind) == 0x18);
-EF_STATIC_ASSERT(ef_scene_segment_id_off, offsetof(ef_scene_node, segment_id) == 0x20);
-EF_STATIC_ASSERT(ef_scene_state_off, offsetof(ef_scene_node, event_state) == 0x22);
-EF_STATIC_ASSERT(ef_scene_bits_off, offsetof(ef_scene_node, state_bits) == 0x30);
-EF_STATIC_ASSERT(ef_scene_owner_off, offsetof(ef_scene_node, owner_packed) == 0x36);
-EF_STATIC_ASSERT(ef_scene_kind_off, offsetof(ef_scene_node, kind) == 0x3a);
-EF_STATIC_ASSERT(ef_scene_children_off, offsetof(ef_scene_node, child_slots) == 0x48);
+#define EF_SCENE_NODE_DESTROYED 0x01u
+#define EF_SCENE_NODE_GONE      0x02u
+EF_STATIC_ASSERT(ef_scene_heading_off, offsetof(ef_scene_node, heading) == 0x0e);
+EF_STATIC_ASSERT(ef_scene_number_off, offsetof(ef_scene_node, number) == 0x16);
+EF_STATIC_ASSERT(ef_scene_attacker_off, offsetof(ef_scene_node, attacker) == 0x1c);
+EF_STATIC_ASSERT(ef_scene_shape_off, offsetof(ef_scene_node, shape) == 0x20);
+EF_STATIC_ASSERT(ef_scene_flags_off, offsetof(ef_scene_node, flags) == 0x30);
+EF_STATIC_ASSERT(ef_scene_site_off, offsetof(ef_scene_node, site) == 0x38);
+EF_STATIC_ASSERT(ef_scene_side_off, offsetof(ef_scene_node, side) == 0x3e);
+EF_STATIC_ASSERT(ef_scene_turrets_off, offsetof(ef_scene_node, turrets) == 0x48);
 EF_STATIC_ASSERT(ef_scene_next_off, offsetof(ef_scene_node, next) == 0x50);
+EF_STATIC_ASSERT(ef_scene_node_size, sizeof(ef_scene_node) == 0x60);
 
+#define EF_SCENE_NODE(address) ((ef_scene_node *)ef_guest_memory_ptr(address))
+
+/* A turret or launcher of a ground unit. */
 typedef struct EF_PACKED ef_scene_child {
     uint8_t unknown_00[0x16];
     uint8_t flags;                    /* +0x16 */
     uint8_t unknown_17[2];
-    uint8_t category;                /* +0x19 */
-    uint8_t unknown_1a[0x26];
+    uint8_t weapon;                  /* +0x19, weapon type */
+    uint8_t unknown_1a[2];
+    int16_t rounds;                  /* +0x1c */
+    uint8_t unknown_1e[0x22];
     uint16_t unknown_40;
     int16_t target_index;             /* +0x42 */
 } ef_scene_child;
-EF_STATIC_ASSERT(ef_scene_child_category_off, offsetof(ef_scene_child, category) == 0x19);
+EF_STATIC_ASSERT(ef_scene_child_weapon_off, offsetof(ef_scene_child, weapon) == 0x19);
 EF_STATIC_ASSERT(ef_scene_child_size, sizeof(ef_scene_child) == 0x44);
 EF_STATIC_ASSERT(ef_scene_child_flags_off, offsetof(ef_scene_child, flags) == 0x16);
 EF_STATIC_ASSERT(ef_scene_child_index_off, offsetof(ef_scene_child, target_index) == 0x42);

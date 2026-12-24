@@ -86,7 +86,7 @@ uint8_t sides_are_enemies(uint8_t side, uint8_t other)
 
 static ef_scene_child *scene_target_child(const ef_scene_node *node, uint8_t child_index)
 {
-    return ef_guest_memory_ptr(node->child_slots + (uint32_t)child_index * sizeof(ef_scene_child));
+    return ef_guest_memory_ptr(node->turrets + (uint32_t)child_index * sizeof(ef_scene_child));
 }
 
 static uint8_t scene_child_trace_blocked(const ef_scene_node *node, const ef_motion_object *unit)
@@ -109,7 +109,7 @@ void select_scene_child_target(int16_t scene_index, uint8_t child_index)
     ef_addr32 node_address = lookup_scene_node(scene_index);
     const ef_scene_node *node = ef_guest_memory_ptr(node_address);
     ef_scene_child *child = scene_target_child(node, child_index);
-    uint8_t category = child->category;
+    uint8_t category = child->weapon;
     double radius = g_weapon_type_records[category].range * g_child_target_map_scale;
     volatile double range = radius;
     volatile double extent = radius * (category == 1 ? g_child_target_category_one_extent_scale :
@@ -128,9 +128,8 @@ void select_scene_child_target(int16_t scene_index, uint8_t child_index)
             fabs(flight->position[0] - x) > extent ||
             fabs(flight->position[1] - y) > extent)
             continue;
-        site = ef_guest_memory_ptr(g_ground_sites +
-            (node->owner_packed >> 16) * (int32_t)sizeof(ef_ground_site));
-        if (sides_are_enemies((uint8_t)flight->side, site->side) == 0)
+        site = EF_GROUND_SITE(node->site);
+        if (sides_are_enemies((uint8_t)flight->side, (uint8_t)site->side) == 0)
             continue;
 
         for (slot = 0; slot < 6; ++slot) {
@@ -142,7 +141,7 @@ void select_scene_child_target(int16_t scene_index, uint8_t child_index)
                 continue;
             unit = ef_guest_memory_ptr(unit_address);
             if ((unit->flags & 0x0cu) != 0 ||
-                (unit->association != 0 && scene_target_child(node, child_index)->category != 1))
+                (unit->association != 0 && scene_target_child(node, child_index)->weapon != 1))
                 continue;
             if ((double)unit_vector_distance_8bf58(index, node_address) >= range ||
                 scene_child_trace_blocked(node, unit) != 0)

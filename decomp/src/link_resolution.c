@@ -8,38 +8,25 @@
 #endif
 #include "ef_mem.h"
 
-#if defined(EF_DECOMP_HOST_TEST) || defined(EF_DECOMP_NATIVE)
-#define LINK_GUEST_MEMORY_PTR(address) ef_guest_memory_ptr(address)
-#else
-#define LINK_GUEST_MEMORY_PTR(address) ((void *)(uintptr_t)(address))
-#endif
-
-/* 0x38658, 0x1a bytes, two independent caller functions. EDX optionally
- * carries a candidate record with a 32-bit alternate at +0x15. The table
- * fallback sign-extends AX, without checking bounds or table nullness. */
-ef_addr32 next_site_waypoint(int16_t index, ef_addr32 candidate)
+/* 0x38658, 0x1a bytes. The waypoint after CURRENT, or the first one of ROUTE when
+ * CURRENT is zero or the last one: a site drives its route in a circle. */
+ef_addr32 next_site_waypoint(int16_t route, ef_addr32 current)
 {
-    if (candidate != 0) {
-        const ef_link_candidate *entry =
-            (const ef_link_candidate *)LINK_GUEST_MEMORY_PTR(candidate);
-        if (entry->alternate != 0) { return entry->alternate; }
+    if (current != 0) {
+        const ef_site_waypoint *waypoint = EF_SITE_WAYPOINT(current);
+        if (waypoint->next != 0) { return waypoint->next; }
     }
-    return g_site_routes[index];
+    return g_site_routes[route];
 }
 
-/* 0x3856c, 0x17 bytes, three independent callers. Original code saves
- * EDX/EBX, resolves the record's current link, then writes the result back
- * to the same +0x18 field. EAX retains the new pointer on return. */
-ef_addr32 advance_site_waypoint(ef_addr32 reference)
+/* 0x3856c, 0x17 bytes. Send the ground site at ADDRESS to its next waypoint. */
+ef_addr32 advance_site_waypoint(ef_addr32 address)
 {
-    ef_link_reference *record =
-        (ef_link_reference *)LINK_GUEST_MEMORY_PTR(reference);
-    ef_addr32 found = next_site_waypoint(record->index, record->current);
-    record->current = found;
+    ef_ground_site *site = ef_guest_memory_ptr(address);
+    ef_addr32 found = next_site_waypoint(site->route, site->waypoint);
+    site->waypoint = found;
     return found;
 }
-
-#undef LINK_GUEST_MEMORY_PTR
 
 /* 0x8ccec, 90 bytes. Reset a unit's link slots to 0xff. */
 void reset_unit_links(int16_t unit_id)
@@ -64,10 +51,10 @@ uint32_t new_site_route(void)
 {
     uint32_t index = 0;
 
-    if (EF_S16(0x001a1504u) < 0x7d0) {
-        index = EF_U16(0x001a1504u);
+    if (g_site_route_count < 0x7d0) {
+        index = (uint16_t)g_site_route_count;
         EF_U32(0x0019f5b0u + (uint32_t)((int32_t)(int16_t)index * 4)) = 0;
-        EF_U16(0x001a1504u) = (uint16_t)(index + 1u);
+        g_site_route_count = (int16_t)(index + 1u);
         return index;
     }
     ui_report_missing_record(0x00183434u);

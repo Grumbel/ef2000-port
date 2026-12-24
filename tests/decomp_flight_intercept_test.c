@@ -37,7 +37,8 @@ static unsigned state_calls;
 void *ef_guest_memory_ptr(ef_addr32 address)
 {
     if (address >= GRID_ADDR && address < GRID_ADDR + sizeof(grid)) return (uint8_t *)grid + (address - GRID_ADDR);
-    if (address == EXTERNAL_ADDR) return external;
+    if (address >= EXTERNAL_ADDR && address < EXTERNAL_ADDR + sizeof(external))
+        return (uint8_t *)external + (address - EXTERNAL_ADDR);
     if (address == OBJECT1_ADDR) return object1;
     if (address == OBJECT2_ADDR) return object2;
     assert(0 && "unmapped guest address");

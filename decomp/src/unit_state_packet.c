@@ -81,13 +81,13 @@ void send_unit_state_packet_54c10(uint32_t index)
     emit_command_packet(bytes, UNIT_STATE_SIZE);
 }
 
-/* 0x54ba0, 109 bytes. Packet 0x25: copy three dwords and a byte into the
- * ground site in word +1. */
+/* 0x54ba0, 109 bytes. Packet 0x25: the position of a ground site and
+ * whether it has units left. */
 void receive_ground_site_position(ef_addr32 message)
 {
-    ef_addr32 record = g_ground_sites + (uint32_t)(int32_t)(int16_t)EF_U16(message + 1u) * 69u;
-    EF_U32(record + 7u) = EF_U32(message + 3u);
-    EF_U32(record + 0xbu) = EF_U32(message + 7u);
-    EF_U32(record + 0xfu) = EF_U32(message + 0xbu);
-    EF_U8(record + 0x13u) = EF_U8(message + 0xfu);
+    ef_ground_site *site = EF_GROUND_SITE(EF_S16(message + 1u));
+    site->position_y = EF_S32(message + 3u);
+    site->position_height = EF_S32(message + 7u);
+    site->position_x = EF_S32(message + 0xbu);
+    site->active = EF_U8(message + 0xfu);
 }

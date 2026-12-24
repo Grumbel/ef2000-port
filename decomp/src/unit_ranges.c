@@ -43,87 +43,87 @@ uint8_t flight_near_player(int16_t index)
     return result;
 }
 
-/* 0x37bc8, 66 bytes. Distance helper over a scaled pair taken from a table entry. */
+/* 0x37bc8, 66 bytes. Distance from a position to a ground site in metres. */
 double distance_to_site(ef_addr32 out, int16_t index)
 {
     double pair[2];
-    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
+    const ef_ground_site *site = EF_GROUND_SITE(index);
     double scale = 2.4384;
 
-    pair[0] = (double)EF_S32(entry + 0xfu) * scale;
-    pair[1] = (double)EF_S32(entry + 7u) * scale;
+    pair[0] = (double)site->position_x * scale;
+    pair[1] = (double)site->position_y * scale;
     return distance_2d_b415c(out, ef_guest_address(pair));
 }
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-/* 0x37c0c, 86 bytes. Return the helper result for the offset between a table point and a position (ST0). */
+/* 0x37c0c, 86 bytes. Bearing from a position to a ground site. */
 double bearing_to_site(ef_addr32 position, int16_t index)
 {
-    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
+    const ef_ground_site *site = EF_GROUND_SITE(index);
     double scale = 2.4384;
-    double a = (double)EF_S32(entry + 0xfu) * scale;
-    double b = (double)EF_S32(entry + 7u) * scale;
+    double a = (double)site->position_x * scale;
+    double b = (double)site->position_y * scale;
 
     return atan2_b4620(b - EF_F64(position + 8u), a - EF_F64(position));
 }
 
-/* 0x37c64, 117 bytes. True when a table point is close to a unit's position. */
+/* 0x37c64, 117 bytes. Whether a ground site is within 120 km of a network player. */
 uint8_t site_near_network_player(int16_t index, uint8_t unit)
 {
     double v[3];
-    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
+    const ef_ground_site *site = EF_GROUND_SITE(index);
     double scale = 2.4384;
     double d;
 
-    v[0] = (double)EF_S32(entry + 0xfu) * scale;
-    v[1] = (double)EF_S32(entry + 7u) * scale;
-    v[2] = (double)EF_S32(entry + 0xbu) * scale;
+    v[0] = (double)site->position_x * scale;
+    v[1] = (double)site->position_y * scale;
+    v[2] = (double)site->position_height * scale;
     d = distance_2d_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
     return !(d >= 120000.0);
 }
 
-/* 0x37cdc, 96 bytes. True when a table point is close to the player. */
+/* 0x37cdc, 96 bytes. Whether a ground site is within 120 km of the player. */
 uint8_t site_near_player(int16_t index)
 {
     double v[3];
-    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
+    const ef_ground_site *site = EF_GROUND_SITE(index);
     double scale = 2.4384;
     double d;
 
-    v[0] = (double)EF_S32(entry + 0xfu) * scale;
-    v[1] = (double)EF_S32(entry + 7u) * scale;
-    v[2] = (double)EF_S32(entry + 0xbu) * scale;
+    v[0] = (double)site->position_x * scale;
+    v[1] = (double)site->position_y * scale;
+    v[2] = (double)site->position_height * scale;
     d = distance_2d_b415c(ef_guest_address(g_player_position), ef_guest_address(v));
     return !(d >= 120000.0);
 }
 
-/* 0x37d88, 117 bytes. True unless a table point is far from a unit's position. */
+/* 0x37d88, 117 bytes. Whether a ground site is 140 km or more from a network player. */
 uint8_t site_far_from_network_player(int16_t index, uint8_t unit)
 {
     double v[3];
-    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
+    const ef_ground_site *site = EF_GROUND_SITE(index);
     double scale = 2.4384;
     double d;
 
-    v[0] = (double)EF_S32(entry + 0xfu) * scale;
-    v[1] = (double)EF_S32(entry + 7u) * scale;
-    v[2] = (double)EF_S32(entry + 0xbu) * scale;
+    v[0] = (double)site->position_x * scale;
+    v[1] = (double)site->position_y * scale;
+    v[2] = (double)site->position_height * scale;
     d = distance_2d_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
     return d >= 140000.0;
 }
 
-/* 0x37e00, 96 bytes. True unless a table point is far from the player. */
+/* 0x37e00, 96 bytes. Whether a ground site is 140 km or more from the player. */
 uint8_t site_far_from_player(int16_t index)
 {
     double v[3];
-    ef_addr32 entry = g_ground_sites + (uint32_t)(int32_t)index * 69u;
+    const ef_ground_site *site = EF_GROUND_SITE(index);
     double scale = 2.4384;
     double d;
 
-    v[0] = (double)EF_S32(entry + 0xfu) * scale;
-    v[1] = (double)EF_S32(entry + 7u) * scale;
-    v[2] = (double)EF_S32(entry + 0xbu) * scale;
+    v[0] = (double)site->position_x * scale;
+    v[1] = (double)site->position_y * scale;
+    v[2] = (double)site->position_height * scale;
     d = distance_2d_b415c(ef_guest_address(g_player_position), ef_guest_address(v));
     return d >= 140000.0;
 }

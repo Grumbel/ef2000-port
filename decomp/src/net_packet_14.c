@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define EXTERNAL_STRIDE 0x45
 #define UNIT_LINKS 7
 
 #define POSITION_SCALE 0x185c0cu  /* 2.4384: packet units to world units */
@@ -52,7 +51,7 @@ void net_packet_14_554b0(ef_addr32 data)
 			EF_FLIGHT_GROUP(target)->intercepted_by = EF_U16(data + 1);
 	} else if (side == 1) {
 		if (target != 0xff && g_ground_site_count > EF_S16(data + 0x20))
-			EF_U8(g_ground_sites + target * EXTERNAL_STRIDE + 1) = EF_U8(data + 1);
+			EF_GROUND_SITE(target)->intercepted_by = EF_U8(data + 1);
 	}
 
 	EF_FLIGHT_GROUP(EF_S16(data + 1))->target = EF_U16(data + 0x23);

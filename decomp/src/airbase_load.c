@@ -15,10 +15,6 @@
 /* Nonzero when the airbase layouts come from the world data; otherwise
  * every airbase gets the default layout. */
 
-/* The ground records, 0x45 bytes each, with their scene node. */
-#define GROUND_RECORD_SIZE 0x45u
-#define GROUND_NODE 0x28u /* word */
-#define NODE_LAYOUT 0x20u /* word, the layout key */
 #define NO_RECORD 0xff
 
 /* The named layout values, looked up by the layout key. */
@@ -111,10 +107,9 @@ static uint16_t layout_key(ef_addr32 base, int16_t x, int16_t y)
 	record = (int16_t)find_site_at_map_cell(y, x);
 	if (record == NO_RECORD)
 		return key;
-	node = lookup_scene_node(EF_S16(g_ground_sites + (uint32_t)((int32_t)record * (int32_t)GROUND_RECORD_SIZE) +
-	                             GROUND_NODE));
+	node = lookup_scene_node(EF_GROUND_SITE(record)->units[0]);
 	if (node != 0u)
-		key = EF_U16(node + NODE_LAYOUT);
+		key = (uint16_t)EF_SCENE_NODE(node)->shape;
 	return key;
 }
 

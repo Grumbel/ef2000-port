@@ -8,12 +8,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U8(a)  (*(uint8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define ROW_STRIDE   0x45
-#define ROW_X        0x07   /* int32, 1/2048 map pixels */
-#define ROW_Y        0x0f   /* int32, 1/2048 map pixels, north up */
-#define ROW_HEADING  0x14   /* int16 */
-#define ROW_TYPE     0x1c   /* uint8, vehicle or ship */
-#define ROW_SIDE     0x1d   /* int16 */
 
 #define MAP_SIZE     400
 
@@ -41,19 +35,19 @@ static int16_t clamp_map(int16_t value)
  * whether it carries a group command, the symbol its side. */
 void draw_map_site(int16_t row)
 {
-	ef_addr32 rec = g_ground_sites + (uint32_t)((int32_t)row * ROW_STRIDE);
-	int16_t x = clamp_map((int16_t)(EF_S32(rec + ROW_X) >> 11));
-	int16_t y = clamp_map((int16_t)(MAP_SIZE - (EF_S32(rec + ROW_Y) >> 11)));
+	const ef_ground_site *site = EF_GROUND_SITE(row);
+	int16_t x = clamp_map((int16_t)(site->position_y >> 11));
+	int16_t y = clamp_map((int16_t)(MAP_SIZE - (site->position_x >> 11)));
 	int16_t symbol;
 	int32_t color;
 	uint32_t flags;
 
 	/* ORIGINAL: the heading is converted and then never used. */
-	(void)truncate_9d72c(((double)EF_S16(rec + ROW_HEADING) * HEADING_SCALE + 1.0)
+	(void)truncate_9d72c(((double)(int16_t)site->heading * HEADING_SCALE + 1.0)
 		* HEADING_MUL_A * HEADING_MUL_B);
 
-	if (site_is_ship(EF_U8(rec + ROW_TYPE)) != 0u) {
-		color = site_is_supply_ship(EF_U8(rec + ROW_TYPE)) == 0u
+	if (site_is_ship(site->type) != 0u) {
+		color = site_is_supply_ship(site->type) == 0u
 			? COLOR_COMMAND_OTHER : COLOR_COMMAND;
 		flags = 0;
 	} else {
@@ -61,7 +55,7 @@ void draw_map_site(int16_t row)
 		flags = IDLE_FLAGS;
 	}
 
-	switch (EF_S16(rec + ROW_SIDE)) {
+	switch (site->side) {
 	case 1:
 		symbol = 3;
 		break;

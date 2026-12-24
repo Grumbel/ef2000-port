@@ -82,27 +82,26 @@ uint8_t find_nearest_target_89698(uint32_t obj)
     int16_t s;
     EF_U32(obj + 0x5bu) = 0u;
     for (g = 0; g < g_ground_site_count; g++) {
-        uint32_t grp = g_ground_sites + (uint32_t)((int32_t)g * 0x45);
-        int32_t dx = (int32_t)(int16_t)EF_U16(obj + 2u) - (EF_S32(grp + 7u) >> 8);
-        int32_t dy = (int32_t)(int16_t)EF_U16(obj + 6u) - (EF_S32(grp + 0xbu) >> 8);
-        int32_t dz = (int32_t)(int16_t)EF_U16(obj + 0xau) - (EF_S32(grp + 0xfu) >> 8);
+        const ef_ground_site *site = EF_GROUND_SITE(g);
+        int32_t dx = (int32_t)(int16_t)EF_U16(obj + 2u) - (site->position_y >> 8);
+        int32_t dy = (int32_t)(int16_t)EF_U16(obj + 6u) - (site->position_height >> 8);
+        int32_t dz = (int32_t)(int16_t)EF_U16(obj + 0xau) - (site->position_x >> 8);
         int32_t d2 = dx * dx + dy * dy + dz * dz;
         int32_t range = EF_S32(0x0012bca3u + (uint32_t)EF_U8(obj + 0x18u) * 0x91u) >> 8;
         if (g == 0xff)
             continue;
         if (d2 >= range * range)
             continue;
-        for (s = 0; s < 10; s++) {
-            uint32_t slot = grp + (uint32_t)(int32_t)s * 2u;
+        for (s = 0; s < EF_SITE_UNITS; s++) {
             uint32_t unit;
-            if (EF_U16(slot + 0x28u) == 0u)
+            if (site->units[s] == 0)
                 continue;
-            unit = guest_lookup_object_8ffe8((int32_t)(int16_t)EF_U16(slot + 0x28u));
+            unit = guest_lookup_object_8ffe8(site->units[s]);
             if (unit == 0u)
                 continue;
-            if ((guest_fn_906b4_x((uint32_t)(int32_t)(int16_t)EF_U16(unit + 0x16u)) & 0xffu) == 0u)
+            if ((guest_fn_906b4_x((uint32_t)(int32_t)EF_SCENE_NODE(unit)->number) & 0xffu) == 0u)
                 continue;
-            if ((EF_U8(unit + 0x30u) & 2u) != 0u)
+            if ((EF_SCENE_NODE(unit)->flags & EF_SCENE_NODE_GONE) != 0u)
                 continue;
             if (d2 >= EF_S32(obj + 0x63u))
                 continue;

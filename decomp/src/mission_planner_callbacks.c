@@ -946,7 +946,6 @@ void mpUpdateMap(ef_addr32 widget)
  * array (+0x13, 0x7c bytes each). Each flight becomes an object at its
  * start cell with a route of 0x19-byte waypoints; in connection mode 3 the
  * positions move to the cell centre. */
-#define EXTERNAL_ROW_SIZE   0x45u
 #define CELL_CENTRE         0x400
 
 /* Side of the record: from the group flags in connection mode 3, by kind
@@ -1030,7 +1029,7 @@ void spawn_record_flights_4aa4c(ef_addr32 record)
 			EF_MISSION(record)->side, flight->count, shape,
 			EF_U32(ef_guest_address(flight) + 0x78u), i, owner);
 		for (links = (uint8_t)flight->last_waypoint; links != 0; --links)
-			advance_site_waypoint(g_ground_sites + (uint32_t)((int32_t)object * EXTERNAL_ROW_SIZE));
+			advance_site_waypoint(ef_guest_address(EF_GROUND_SITE(object)));
 		join_mission_group(object, owner, 1);
 	}
 }

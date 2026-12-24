@@ -75,7 +75,7 @@ int main(void)
     assert(read_plane_cell(0, 0, 0) == 0x1234);
 
     ef_scene_node *node = (ef_scene_node *)(guest + 0x700);
-    node->index_packed = 2 << 16;
+    node->number = 2;
     g_indexed_object_count = 4;
     g_indexed_object_table[2] = 0x700;
     g_indexed_object_table[3] = 0x880;

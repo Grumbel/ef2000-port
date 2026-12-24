@@ -1447,7 +1447,7 @@
 #define g_shown_target_unit (*(int16_t *)ef_guest_memory_ptr(0x001a8236u))
 #define g_scene_display_entries ((ef_scene_display_entry *)ef_guest_memory_ptr(0x00125ad0u))
 #define g_scene_event_counters (*(ef_scene_event_counter *)ef_guest_memory_ptr(0x002144aau))
-#define g_scene_formation_slots ((ef_scene_formation_slot (*)[EF_SCENE_FORMATION_MEMBERS])ef_guest_memory_ptr(0x00125990u))
+#define g_scene_formation_slots ((ef_scene_formation_slot (*)[EF_SITE_UNITS])ef_guest_memory_ptr(0x00125990u))
 #define g_scene_formation_type_error ((const char *)ef_guest_memory_ptr(0x00183374u))
 #define g_scene_input_high (*(ef_scene_triplet_high *)ef_guest_memory_ptr(0x00159094u))
 #define g_scene_requested_mode (*(uint16_t *)ef_guest_memory_ptr(0x00122c9cu))

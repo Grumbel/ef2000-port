@@ -9,27 +9,18 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define SQUADRON_STRIDE 0x45u
-#define SQUADRON_EVENT 0x1du
-#define SQUADRON_MEMBERS 0x28u
-#define SQUADRON_MEMBER_COUNT 10
 #define OBJECT_GROUP 0x28u
 #define OBJECT_POINT 0x49u
-#define NODE_FLAGS 0x30u
-#define NODE_SQUADRON 0x38u
-#define NODE_PARENT 0x16u
-#define NODE_LOCKED 0x01u
-#define NODE_DESTROYED 0x02u
 #define PICK_RANGE 0x00186114u
-#define NO_SQUADRON 0xff
+#define NO_SITE 0xff
 
 static uint32_t node_visible(ef_addr32 node)
 {
     uint32_t screen[2];
 
-    return project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(EF_S32(node + 8u) >> 8),
-                                              (uint32_t)(int32_t)(int16_t)(EF_S32(node + 4u) >> 8),
-                                              (uint32_t)(int32_t)(int16_t)(EF_S32(node) >> 8),
+    return project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(EF_SCENE_NODE(node)->position[2] >> 8),
+                                              (uint32_t)(int32_t)(int16_t)(EF_SCENE_NODE(node)->position[1] >> 8),
+                                              (uint32_t)(int32_t)(int16_t)(EF_SCENE_NODE(node)->position[0] >> 8),
                                               ef_guest_address(screen));
 }
 
@@ -42,17 +33,15 @@ static void clear_targets(void)
 
 /* 0x00065e10, 673 bytes. Keep or replace the current ground target
  * (0x1a820c) of the player's object. A current target that is neither
- * locked nor destroyed, within range, on screen and with line of sight
- * (0x66bf4 returns 0) is kept. Otherwise every squadron whose event
- * matches the player's group and that lies within range offers its ten
- * member nodes: a live node with active children becomes the target when
+ * destroyed nor gone, within range, on screen and with line of sight
+ * (0x66bf4 returns 0) is kept. Otherwise every ground site of the
+ * enemy within range offers its ten units: a live node with active children becomes the target when
  * there is none, or when it is closer in both x and z, on screen and in
  * sight. A destroyed target, or one without line of sight, is dropped. */
 void pick_ground_target_65e10(void)
 {
     ef_addr32 object;
     ef_addr32 target;
-    ef_addr32 squadron;
     ef_addr32 node;
     int16_t index;
     int16_t member;
@@ -64,40 +53,39 @@ void pick_ground_target_65e10(void)
         return;
     }
     target = g_tactical_target;
-    if (target != 0u && (EF_U8(target + NODE_FLAGS) & NODE_LOCKED) == 0u &&
-        (EF_U8(target + NODE_FLAGS) & NODE_DESTROYED) == 0u &&
-        !(distance_to_site(object + OBJECT_POINT, EF_S16(target + NODE_SQUADRON)) >
+    if (target != 0u && (EF_SCENE_NODE(target)->flags & EF_SCENE_NODE_DESTROYED) == 0u &&
+        (EF_SCENE_NODE(target)->flags & EF_SCENE_NODE_GONE) == 0u &&
+        !(distance_to_site(object + OBJECT_POINT, EF_SCENE_NODE(target)->site) >
           EF_F64(PICK_RANGE)) &&
         node_visible(g_tactical_target) != 0u &&
         request_los_66bf4(g_tactical_target) == 0u)
         return;
     for (index = 0; index < g_ground_site_count; index++) {
         id = index;
-        if (id == NO_SQUADRON)
+        if (id == NO_SITE)
             continue;
         if (sides_are_enemies(
                 (uint8_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GROUP))->side,
-                EF_U8(g_ground_sites + id * SQUADRON_STRIDE + SQUADRON_EVENT)) == 0u)
+                (uint8_t)EF_GROUND_SITE(id)->side) == 0u)
             continue;
         if (distance_to_site(object + OBJECT_POINT, (int16_t)id) > EF_F64(PICK_RANGE))
             continue;
-        for (member = 0; member < SQUADRON_MEMBER_COUNT; member++) {
-            squadron = g_ground_sites + id * SQUADRON_STRIDE + (uint32_t)member * 2u;
-            if (EF_S16(squadron + SQUADRON_MEMBERS) == 0)
+        for (member = 0; member < EF_SITE_UNITS; member++) {
+            if (EF_GROUND_SITE(id)->units[member] == 0)
                 continue;
-            node = lookup_scene_node(EF_S16(squadron + SQUADRON_MEMBERS));
+            node = lookup_scene_node(EF_GROUND_SITE(id)->units[member]);
             if (node == 0u)
                 continue;
-            if (scene_node_has_active_children(EF_S16(node + NODE_PARENT)) == 0u)
+            if (scene_node_has_active_children(EF_SCENE_NODE(node)->number) == 0u)
                 continue;
-            if ((EF_U8(node + NODE_FLAGS) & NODE_DESTROYED) != 0u)
+            if ((EF_SCENE_NODE(node)->flags & EF_SCENE_NODE_GONE) != 0u)
                 continue;
             g_ground_target_candidate = node;
             if (g_tactical_target == 0u) {
                 g_tactical_target = node;
                 continue;
             }
-            if ((int32_t)abs_a28f2(EF_S32(node) - EF_S32(object)) >=
+            if ((int32_t)abs_a28f2(EF_SCENE_NODE(node)->position[0] - EF_S32(object)) >=
                 (int32_t)abs_a28f2(EF_S32(g_tactical_target) - EF_S32(object)))
                 continue;
             if ((int32_t)abs_a28f2(EF_S32(g_ground_target_candidate + 8u) - EF_S32(object + 8u)) >=
@@ -111,7 +99,7 @@ void pick_ground_target_65e10(void)
         }
     }
     target = g_tactical_target;
-    if (target != 0u && (EF_U8(target + NODE_FLAGS) & NODE_DESTROYED) != 0u)
+    if (target != 0u && (EF_SCENE_NODE(target)->flags & EF_SCENE_NODE_GONE) != 0u)
         clear_targets();
     target = g_tactical_target;
     if (target != 0u && request_los_66bf4(target) != 0u)

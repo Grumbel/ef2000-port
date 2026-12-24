@@ -26,17 +26,14 @@ int32_t blast_ground_units(uint32_t unused, int32_t x, int32_t scale,
         int16_t row = 0;
         for (;;) {
             if (row != 0xff) {
-                uint8_t *record = (uint8_t *)ef_guest_memory_ptr(g_ground_sites) +
-                    (int32_t)row * 0x45;
-                if (record[0] == 1) {
+                const ef_ground_site *site = EF_GROUND_SITE(row);
+                if (site->in_scene == 1) {
                     int16_t slot;
-                    for (slot = 0; slot < 10; ++slot) {
-                        uint32_t slot_off = 0x28u + (uint32_t)slot * 2u;
-                        int16_t link = (int16_t)((uint16_t)record[slot_off] |
-                            (uint16_t)((uint16_t)record[slot_off + 1u] << 8));
+                    for (slot = 0; slot < EF_SITE_UNITS; ++slot) {
+                        int16_t link = site->units[slot];
                         ef_addr32 node_addr;
                         ef_scene_node *node;
-                        uint8_t kind;
+                        uint8_t type;
                         uint8_t group;
                         if (link == 0) {
                             continue;
@@ -46,11 +43,11 @@ int32_t blast_ground_units(uint32_t unused, int32_t x, int32_t scale,
                             continue;
                         }
                         node = (ef_scene_node *)ef_guest_memory_ptr(node_addr);
-                        kind = node->kind;
+                        type = node->type;
                         group = 2;
-                        if (kind >= 0x1b) {
+                        if (type >= EF_SITE_SHIPS) {
                             group = 1;
-                            kind = (uint8_t)(kind - 0x1b);
+                            type = (uint8_t)(type - EF_SITE_SHIPS);
                         }
                         if ((int32_t)abs_cf94a((int32_t)node->position[0] - x) > 0x80000) {
                             continue;
@@ -58,7 +55,7 @@ int32_t blast_ground_units(uint32_t unused, int32_t x, int32_t scale,
                         if ((int32_t)abs_cf94a((int32_t)node->position[2] - z) > 0x80000) {
                             continue;
                         }
-                        if ((node->state_bits & 0x01) != 0 || (node->state_bits & 0x02) != 0) {
+                        if ((node->flags & EF_SCENE_NODE_DESTROYED) != 0 || (node->flags & EF_SCENE_NODE_GONE) != 0) {
                             continue;
                         }
                         if (node_addr == g_current_scene_node) {
@@ -72,7 +69,7 @@ int32_t blast_ground_units(uint32_t unused, int32_t x, int32_t scale,
                             }
                             checked = 1;
                         }
-                        if (segment_hits_object_d0470(node->segment_id,
+                        if (segment_hits_object_d0470(node->shape,
                                                       (int32_t)node->position[0] >> 8,
                                                       (int32_t)node->position[1] >> 8,
                                                       (int32_t)node->position[2] >> 8) == 0) {
@@ -80,9 +77,9 @@ int32_t blast_ground_units(uint32_t unused, int32_t x, int32_t scale,
                         }
                         ++hits;
                         dispatch_scene_node_event(
-                            (int16_t)((uint32_t)node->index_packed >> 16),
+                            node->number,
                             (int16_t)weapon_code,
-                            (uint8_t)lookup_mapped_code_bbdc4(group, kind, weapon_code));
+                            (uint8_t)lookup_mapped_code_bbdc4(group, type, weapon_code));
                     }
                 }
             }

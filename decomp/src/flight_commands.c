@@ -267,24 +267,24 @@ void set_flight_attack_heading(int16_t owner, uint32_t stack_first, uint32_t sta
     choose_attack_weapon((int32_t)owner);
 }
 
-/* 0x38674, 97 bytes. Number of live, non-flagged objects in the ten word slots of entry index. */
+/* 0x38674, 97 bytes. Number of units a ground site has left. */
 int32_t count_live_site_units(int16_t index)
 {
-    ef_addr32 slot;
+    const int16_t *units;
     uint32_t count = 0;
     uint32_t i;
 
     if (index >= g_ground_site_count)
         return 0;
-    slot = g_ground_sites + (uint32_t)((int32_t)index * 69) + 0x28u;
-    for (i = 0; i < 10; i++, slot += 2u) {
-        uint16_t id = EF_U16(slot);
+    units = EF_GROUND_SITE(index)->units;
+    for (i = 0; i < EF_SITE_UNITS; i++, units++) {
+        int16_t id = *units;
         ef_addr32 object;
 
         if (id == 0)
             continue;
-        object = guest_lookup_object_8ffe8((int16_t)id);
-        if (object != 0 && (EF_U8(object + 0x30u) & 2u) == 0)
+        object = guest_lookup_object_8ffe8(id);
+        if (object != 0 && (EF_SCENE_NODE(object)->flags & EF_SCENE_NODE_GONE) == 0)
             count++;
     }
     return (int16_t)count;

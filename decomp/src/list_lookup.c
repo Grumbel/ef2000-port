@@ -416,18 +416,18 @@ int32_t grid_index_ca9fc(int32_t x, int32_t y)
     return x / 40 + 10 * (y / 40);
 }
 
-/* 0x386f8, 80 bytes. Position of the entry's node in its list. */
+/* 0x386f8, 80 bytes. Number of the waypoint a ground site goes to. */
 uint32_t site_waypoint_number(int16_t index)
 {
-    ef_addr32 entry = g_ground_sites + (uint32_t)((int32_t)index * 69);
-    ef_addr32 node = EF_U32(0x0019f5b0u + (uint32_t)((int32_t)EF_S16(entry + 0x16u) * 4));
-    uint32_t position = 0;
+    const ef_ground_site *site = EF_GROUND_SITE(index);
+    ef_addr32 waypoint = g_site_routes[site->route];
+    uint32_t number = 0;
 
-    while (node != EF_U32(entry + 0x18u)) {
-        position++;
-        node = EF_U32(node + 0x15u);
+    while (waypoint != site->waypoint) {
+        number++;
+        waypoint = EF_SITE_WAYPOINT(waypoint)->next;
     }
-    return position;
+    return number;
 }
 
 /* 0xbc421, 47 bytes. Find the list node with the given key and open it; -1 when absent. */

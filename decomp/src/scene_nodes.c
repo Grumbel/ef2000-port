@@ -23,7 +23,7 @@ uint8_t scene_node_is_registered(ef_addr32 node)
     if (node == 0) {
         return 0;
     }
-    return (uint8_t)(node == lookup_scene_node(high_word(scene_node(node)->index_packed)));
+    return (uint8_t)(node == lookup_scene_node(scene_node(node)->number));
 }
 
 /* 0x00090074, size 0x4a. Callers 0x56890 and 0x90124; mark parent
@@ -34,26 +34,26 @@ void clear_scene_node_children(int16_t index)
     ef_addr32 address = lookup_scene_node(index);
     if (address != 0) {
         ef_scene_node *node = scene_node(address);
-        uint8_t count = g_scene_kind_child_counts[(uint32_t)node->kind * 0xa4u];
-        ef_scene_child *children = (ef_scene_child *)ef_guest_memory_ptr(node->child_slots);
+        uint8_t count = g_scene_kind_child_counts[(uint32_t)node->type * 0xa4u];
+        ef_scene_child *children = (ef_scene_child *)ef_guest_memory_ptr(node->turrets);
         uint16_t i;
-        node->state_bits |= 3;
+        node->flags |= 3;
         for (i = 0; i < count; ++i) {
             children[i].flags &= (uint8_t)~4u;
         }
-        notify_scene_owner(high_word(node->owner_packed));
+        notify_scene_owner(node->site);
     }
 }
 
 /* 0x000900c0, size 0x61, independent caller functions 0x566b4 and
- * 0x90438. In the alternate mode, a mismatched +0x18 subkind chooses
+ * 0x90438. In the alternate mode, a mismatched owner chooses
  * the external dispatch. Only the direct path sets +0x22 to five. */
 void dispatch_scene_node_event(int16_t index, int16_t event, uint8_t code)
 {
     ef_addr32 address = lookup_scene_node(index);
     if (address != 0) {
         ef_scene_node *node = scene_node(address);
-        if (g_network_game != 0 && node->subkind != g_local_player) {
+        if (g_network_game != 0 && node->owner != g_local_player) {
             send_object_params_55e1c(index, code, (uint16_t)event);
         } else {
             apply_slot_result_90124(index, code, (uint16_t)event);
@@ -70,7 +70,7 @@ void visit_all_scene_nodes(void)
     ef_addr32 current = g_scene_head;
     while (current != 0) {
         ef_scene_node *node = scene_node(current);
-        if (node->kind < 0x1b) {
+        if (node->type < EF_SITE_SHIPS) {
             visit_scene_node_standard(current);
         } else {
             visit_scene_node_extended(current);
@@ -95,8 +95,8 @@ uint8_t scene_node_has_active_children(int16_t index)
     if (address != 0) {
         const ef_scene_node *node = scene_node(address);
         const ef_scene_child *children =
-            (const ef_scene_child *)ef_guest_memory_ptr(node->child_slots);
-        uint8_t count = g_scene_kind_child_counts[(uint32_t)node->kind * 0xa4u];
+            (const ef_scene_child *)ef_guest_memory_ptr(node->turrets);
+        uint8_t count = g_scene_kind_child_counts[(uint32_t)node->type * 0xa4u];
         uint16_t i;
         for (i = 0; i < count; ++i) {
             if (lookup_filtered_indexed_object(children[i].target_index) != 0) {
@@ -115,7 +115,7 @@ ef_addr32 next_scene_node_with_active_children(ef_addr32 node)
 {
     ef_addr32 current = next_scene_node(node);
     while (current != 0) {
-        if (scene_node_has_active_children(high_word(scene_node(current)->index_packed))) {
+        if (scene_node_has_active_children(scene_node(current)->number)) {
             return current;
         }
         current = scene_node(current)->next;
@@ -220,7 +220,7 @@ static uint32_t allocate_level_memory(uint32_t bytes, uint32_t flags)
 void init_scene_nodes(void)
 {
     g_scene_head = 0;
-    EF_U16(0x001a1504u) = 0;
+    g_site_route_count = 0;
     g_scene_scan_cursor = 0;
     g_scene_node_count = 0;
     g_next_scene_node = 1;

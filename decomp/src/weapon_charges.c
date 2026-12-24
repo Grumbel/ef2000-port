@@ -95,25 +95,21 @@ uint32_t find_slot_kind_17434(int16_t unit_id)
     return 0;
 }
 
-/* 0x17538, 95 bytes. Take one charge from the first of the ten word slots that has one. */
+/* 0x17538, 95 bytes. Take one round from the first unit of a ground site that has one. */
 uint32_t take_site_round(int16_t index)
 {
-    ef_addr32 slot = g_ground_sites + (uint32_t)((int32_t)index * 69) + 0x28u;
+    const int16_t *units = EF_GROUND_SITE(index)->units;
     uint32_t i;
 
-    for (i = 0; i < 10; i++, slot += 2u) {
-        uint16_t id = EF_U16(slot);
-        ef_addr32 object;
-        ef_addr32 state;
-        uint16_t charges;
+    for (i = 0; i < EF_SITE_UNITS; i++, units++) {
+        int16_t id = *units;
+        ef_scene_child *turret;
 
         if (id == 0)
             continue;
-        object = guest_lookup_object_8ffe8((int16_t)id);
-        state = EF_U32(object + 0x48u);
-        charges = EF_U16(state + 0x1cu);
-        if (charges != 0) {
-            EF_U16(state + 0x1cu) = (uint16_t)(charges - 1u);
+        turret = ef_guest_memory_ptr(EF_SCENE_NODE(guest_lookup_object_8ffe8(id))->turrets);
+        if (turret->rounds != 0) {
+            turret->rounds--;
             return 1;
         }
     }

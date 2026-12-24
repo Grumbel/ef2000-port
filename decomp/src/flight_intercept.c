@@ -5,12 +5,6 @@
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
 
-static ef_ground_site *ground_site(int16_t index)
-{
-    return (ef_ground_site *)((uint8_t *)ef_guest_memory_ptr(g_ground_sites)
-                               + (int32_t)index * 0x45);
-}
-
 /* 0x2afcc. Before flight INDEX changes to NEXT_MODE: a flight that stops
  * intercepting another one lets go of it. A close support flight that leaves
  * its attack forgets the target, unless it is the player's flight. No target
@@ -46,8 +40,8 @@ void intercept_site(int16_t index, int16_t site)
     flight->intercept_kind = EF_TARGET_SITE;
     flight->intercept_target = site;
     if (g_network_game == 0 ||
-        ground_site(site)->owner == g_local_player) {
-        ground_site(site)->intercepted_by = (uint8_t)index;
+        EF_GROUND_SITE(site)->owner == g_local_player) {
+        EF_GROUND_SITE(site)->intercepted_by = (uint8_t)index;
     }
     order_flight_mode(index, EF_MODE_INTERCEPT);
     copy_intercepted_site_position(index);
@@ -69,7 +63,7 @@ void copy_intercepted_flight_position(int16_t index)
 void copy_intercepted_site_position(int16_t index)
 {
     ef_flight_group *flight = EF_FLIGHT_GROUP(index);
-    ef_ground_site *source = ground_site(flight->intercept_target);
+    ef_ground_site *source = EF_GROUND_SITE(flight->intercept_target);
     flight->intercept_position[0] = (double)((long double)source->position_x *
                                           (long double)g_site_position_scale);
     flight->intercept_position[1] = (double)((long double)source->position_y *

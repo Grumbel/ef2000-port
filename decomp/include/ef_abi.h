@@ -6620,7 +6620,7 @@ ef_addr32 create_slot_record_fc0ec(uint32_t a, uint32_t b);
 
 void build_glyph_runs_e17f8(void);
 
-uint32_t ship_hit_at_point(ef_addr32 pos);
+uint16_t ship_hit_at_point(ef_addr32 pos);
 
 void refresh_unit_roster_76e2c(uint32_t a, uint32_t b);
 

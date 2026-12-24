@@ -115,7 +115,7 @@ int32_t write_flight_reports(void)
         report->position.y = (uint32_t)limit_to_map(site->position_x >> 11);
         report->position.height = (uint32_t)(0x190 - (site->position_height >> 11));
         report->waypoint = (int16_t)site_waypoint_number((int16_t)index);
-        report->state = EF_GROUND_SITE(index)->unit_count != 0 ? EF_FLIGHT_UNDER_WAY : EF_FLIGHT_LOST;
+        report->state = EF_GROUND_SITE(index)->active != 0 ? EF_FLIGHT_UNDER_WAY : EF_FLIGHT_LOST;
         ++count;
     }
     g_flight_report_count = (uint32_t)count;

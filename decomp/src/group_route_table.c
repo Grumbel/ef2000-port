@@ -170,7 +170,7 @@ void join_mission_group(int16_t owner, int16_t row, uint8_t kind)
             if (kind == 0)
                 EF_FLIGHT_GROUP(owner)->mission_group = (uint16_t)row;
             else
-                EF_U16(g_ground_sites + (uint32_t)((int32_t)owner * 0x45) + 0x21u) = (uint16_t)row;
+                EF_GROUND_SITE(owner)->mission = row;
             claimed = 1;
         }
     }

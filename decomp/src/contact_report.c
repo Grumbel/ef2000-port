@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define SITE_STRIDE 0x45u
 #define RANGE_SCALE_TRACK 0x00184716u
 #define RANGE_SCALE_SITE 0x0018470eu
 #define HEIGHT_SCALE_SITE 0x00184706u
@@ -65,7 +64,7 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
             bearing = bearing_to_flight(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
         } else {
             height = scale_to_byte_4600c(
-                (double)EF_S32(g_ground_sites + (int32_t)index * SITE_STRIDE + 0x0bu) *
+                (double)EF_GROUND_SITE(index)->position_height *
                 EF_F64(HEIGHT_SCALE_SITE));
             range = store_integer(truncate_9d72c(
                 distance_to_site(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *

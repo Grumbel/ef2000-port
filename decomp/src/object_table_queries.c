@@ -12,7 +12,7 @@ uint8_t indexed_object_is_canonical(ef_addr32 object)
 {
     if (object == 0) { return 0; }
     const ef_scene_node *node = (const ef_scene_node *)ef_guest_memory_ptr(object);
-    int16_t index = (int16_t)((uint32_t)node->index_packed >> 16);
+    int16_t index = node->number;
     return (uint8_t)(lookup_indexed_object(index) == object);
 }
 

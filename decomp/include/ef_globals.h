@@ -52,12 +52,12 @@ extern char g_network_session_title[]; /* 0x19f566, only minimum extent known */
 #include "ef_structs/hiscore.h"
 #include "ef_structs/spatial.h"
 #include "ef_structs/flights.h"
+#include "ef_structs/ground_sites.h"
 #include "ef_structs/mission_flights.h"
 #include "ef_structs/object_helpers.h"
 #include "ef_structs/scene_state.h"
 #include "ef_structs/object_links.h"
 #include "ef_structs/buffer_state.h"
-#include "ef_structs/link_resolution.h"
 #include "ef_structs/tactical_records.h"
 #include "ef_structs/tactical_text_entry.h"
 #include "ef_structs/clip_geometry.h"
@@ -338,7 +338,7 @@ extern uint32_t g_view_latched_height; /* 0x0015b770 */
 extern uint8_t g_network_game; /* 0x00127da9, gates alternate grid lookup */
 extern uint8_t g_local_player; /* 0x001a666b, compares neighboring rows */
 #include "ef_structs/scene_formation.h"
-extern ef_scene_formation_slot g_scene_formation_slots[][EF_SCENE_FORMATION_MEMBERS];
+extern ef_scene_formation_slot g_scene_formation_slots[][EF_SITE_UNITS];
 extern const char g_scene_formation_type_error[];
 extern int16_t g_menu_ring_points[0x8c]; /* 0x1a6670, x/y pairs at the ring radius */
 extern int16_t g_menu_ring_inner[0x8c]; /* 0x1a6788, x/y pairs at radius - width */
@@ -359,6 +359,8 @@ extern double g_child_target_trace_scale; /* 0x00182051 */
 extern double g_child_target_trace_height_offset; /* 0x00182059 */
 extern ef_addr32 g_ground_sites; /* 0x001a14f8, pointer to 0x45-byte nodes */
 extern int32_t g_site_clock; /* 0x001a14f0, reference time in seconds */
+extern int32_t g_ground_site_limit; /* 0x001a14f4, records in g_ground_sites */
+extern int16_t g_site_route_count; /* 0x001a1504, routes in g_site_routes, 2000 at most */
 extern int16_t g_player_link_checked; /* 0x00127dc4, set when 0x73210 succeeds, cleared by the grid unit passes */
 extern double g_site_position_scale; /* 0x00182512, integer-to-world conversion */
 extern ef_fuel_capacity g_fuel_capacities[]; /* 0x001285d5, stride 0xe5 */

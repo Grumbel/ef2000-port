@@ -3,6 +3,7 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_structs/link_resolution.h"
 
 #include <assert.h>
 #include <stdint.h>

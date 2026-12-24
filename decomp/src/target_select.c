@@ -16,9 +16,6 @@
 #define UNIT_NO_LOS_CHECK    0x18du  /* byte */
 #define UNIT_TARGET_A        0x150u  /* dword */
 #define UNIT_TARGET_B        0x154u  /* dword */
-#define OBJECT_RECORD        0x38u   /* int16: index into the 0x45-byte records */
-#define RECORD_SIZE          0x45
-#define RECORD_SIDE          0x1du   /* word */
 
 #define MIN_LOCK_ALTITUDE    0x2800
 #define ENTRY_BLOCK          EF_U32(0x000831a0u)
@@ -40,12 +37,9 @@ static void refresh_quietly(void)
 /* Objects of the player's own side cannot be locked. */
 static void drop_friendly_lock(uint8_t side)
 {
-	ef_addr32 record;
-
 	if (g_tactical_cursor_lock == 0u)
 		return;
-	record = g_ground_sites + (uint32_t)((int32_t)EF_S16(g_tactical_cursor_lock + OBJECT_RECORD) * RECORD_SIZE);
-	if (EF_U16(record + RECORD_SIDE) == side)
+	if ((uint16_t)EF_GROUND_SITE(EF_SCENE_NODE(g_tactical_cursor_lock)->site)->side == side)
 		g_tactical_cursor_lock = 0;
 }
 
