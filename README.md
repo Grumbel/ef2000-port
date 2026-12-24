@@ -80,7 +80,7 @@ nix run .#ef2000-decomp -- --self-test   # GCC Linux standalone bootstrap self-t
 nix run .#ef2000-modern -- ../EF2000/c/EF2000          # recovered C with OpenGL; --vr for a headset
 nix run .#ef2000-decomp-gdb -- ../EF2000/c/EF2000      # same under GDB: breaks at guest boundaries, Ctrl-C on hangs, then bt
 nix run .#ef2000-decomp-watcom      # OpenWatcom DOS bootstrap (high-score test only) in DOSBox-X
-nix run .#ef2000-watcom -- ../EF2000/c/EF2000          # recovered C compiled by OpenWatcom, as a DOS game in DOSBox-X
+NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-watcom -- ../EF2000/c/EF2000  # recovered C compiled by OpenWatcom, as a DOS game in DOSBox-X
 nix run .#ef2000-dosbox -- ../EF2000/c/EF2000          # unmodified original game in DOSBox-X; --help for CD images and setup
 nix develop                    # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
 ```
@@ -284,7 +284,13 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   recovered high-score module. `nix run .#ef2000-decomp-watcom` starts that
   executable inside DOSBox-X.
 
-`nix run .#ef2000-watcom -- GAME_DIR` plays the OpenWatcom build under DOS.
+This plays the OpenWatcom build under DOS. Nixpkgs marks OpenWatcom as
+unfree, so Nix asks for an explicit opt-in:
+
+```bash
+NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-watcom -- ../EF2000/c/EF2000
+```
+
 `tools/dos_exe.py` (also `packages.ef2000-dos-exe`) links the recovered C
 behind the data of your `_EF2000.EXE` and writes `EF2000C.EXE`, which the
 game's own X-32 loader boots. Data, extender, and the functions listed in

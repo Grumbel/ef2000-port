@@ -1496,7 +1496,7 @@
           printf 'Original game in DOSBox-X (reference; leaves the installation unchanged):\n'
           printf '  nix run .#ef2000-dosbox -- /path/to/EF2000 [--cd IMAGE] [--config]\n\n'
           printf 'Recovered C compiled by OpenWatcom, as a DOS game in DOSBox-X:\n'
-          printf '  nix run .#ef2000-watcom -- /path/to/EF2000\n\n'
+          printf '  NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-watcom -- /path/to/EF2000\n\n'
           printf 'Standalone decomp bootstraps (not playable yet):\n'
           printf '  nix run .#ef2000-decomp -- /path/to/EF2000 [--dump-frames DIR]\n'
           printf '                                  GCC-built Linux recovered-C executable\n'
