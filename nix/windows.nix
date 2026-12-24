@@ -1,13 +1,17 @@
 # SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception
 
-# Cross-compile the C++ Unicorn/SDL3 runner, not the Linux-only native64/QEMU
-# harness or the Python probes. No original EF2000 data is redistributed.
+# Cross-compile the recovered game (ef2000-decomp) with SDL3 for Windows. No
+# original EF2000 data is redistributed. linuxBuild supplies the table of
+# indirect calls that its two-stage link resolved.
 # Based on the cross-build layout used by Grumbel/sdl-jstest.
-{ pkgs, crossPkgs, target, version, source }:
+{ pkgs, crossPkgs, target, version, source, linuxBuild }:
 
 let
   lib = pkgs.lib;
+  # The recovered floating point is verified with the SSE arithmetic of
+  # x86-64; the i686 default of x87 would round differently.
+  flags32 = "-msse2 -mfpmath=sse";
   stdenv = crossPkgs.stdenv;
 
   # nixpkgs' SDL3 derivation pulls in host-specific Unix dependencies when
@@ -26,69 +30,63 @@ let
     ];
   };
 
-  # The nixpkgs Unicorn package is marked Unix-only, but upstream supports
-  # MinGW. Restrict its backends to x86 (the original guest is 32-bit x86).
-  unicorn = stdenv.mkDerivation {
-    pname = "ef2000-unicorn-${target}";
-    inherit (pkgs.unicorn) src version;
-    nativeBuildInputs = [ pkgs.cmake pkgs.ninja pkgs.pkg-config ];
-    # Unicorn's MinGW build still compiles QEMU's POSIX thread backend and
-    # links -lpthread. The default MinGW toolchain's mcfgthreads does not
-    # provide pthread.h; winpthreads must be an explicit target dependency.
-    buildInputs = [ crossPkgs.windows.pthreads ];
-    cmakeFlags = [
-      "-DCMAKE_BUILD_TYPE=Release"
-      "-DBUILD_SHARED_LIBS=ON"
-      "-DUNICORN_BUILD_TESTS=OFF"
-      "-DUNICORN_INSTALL=ON"
-      "-DUNICORN_LEGACY_STATIC_ARCHIVE=OFF"
-      "-DUNICORN_ARCH=x86"
-    ];
-    # Upstream's pkg-config file contains cross-host absolute paths that are
-    # not used by this project (CMake links the import library directly).
-    postInstall = ''
-      rm -f "$out/lib/pkgconfig/unicorn.pc"
-    '';
-  };
-
   build = stdenv.mkDerivation {
-    pname = "ef2000-${target}-build";
+    pname = "ef2000-decomp-${target}-build";
     inherit version;
     src = source;
-    nativeBuildInputs = [ pkgs.cmake pkgs.ninja ];
-    cmakeFlags = [
-      "-DCMAKE_BUILD_TYPE=Release"
-      "-DUNICORN_INCLUDE_DIR=${unicorn}/include"
-      "-DUNICORN_LIBRARY=${unicorn}/lib/libunicorn.dll.a"
-      "-DSDL3_DIR=${sdl3}/lib/cmake/SDL3"
-    ];
-    # The other CMake targets are synthetic Linux harnesses and diagnostics.
+    buildInputs = [ sdl3 ];
+    dontConfigure = true;
+    # Unused functions refer to DOS services that exist only in the original.
+    # --gc-sections drops them, unless unwind tables keep them alive.
     buildPhase = ''
       runHook preBuild
-      cmake --build . --target ef2000-unicorn-cpp
+      mkdir objects
+      cflags="-std=gnu11 -O2 -DEF_DECOMP_NATIVE=1 -DEF_DECOMP_SDL=1 \
+        -D__USE_MINGW_ANSI_STDIO=1 -D__USE_MINGW_SETJMP_NON_SEH=1 \
+        -mno-ms-bitfields -fno-strict-aliasing -fwrapv \
+        -ffunction-sections -fdata-sections \
+        -fno-asynchronous-unwind-tables -fno-unwind-tables \
+        -Idecomp/include -Iruntime"
+      if [ "${target}" = win32 ]; then
+        cflags="$cflags ${flags32}"
+      fi
+      sed 's/ __attribute__((weak));/;/' \
+        ${linuxBuild}/lib/ef2000/decomp_callbacks.c > runtime/decomp_callbacks.c
+      warnings="-Wall -Wextra -Werror -Wno-error=int-to-pointer-cast -Wno-error=parentheses"
+      export cflags warnings
+      # Recovered modules are checked for warnings by the Linux build.
+      grep -v '^#' runtime/decomp_host_sources.txt | grep . |
+        xargs -P "$NIX_BUILD_CORES" -I{} sh -c \
+          '$CC $cflags -w -c {} -o "objects/$(basename {} .c).o"'
+      printf '%s\n' decomp/standalone/main.c runtime/windows/posix_windows.c \
+        runtime/decomp_{image,files,did,wrappers,boundaries,callbacks,startup,sdl,video_sdl}.c |
+        xargs -P "$NIX_BUILD_CORES" -I{} sh -c \
+          '$CC $cflags $warnings -c {} -o "objects/$(basename {} .c).o"'
+      $WINDRES runtime/windows/ef2000-decomp.rc objects/resources.o
+      $CC objects/*.o -static-libgcc -lSDL3 -lbcrypt -lm -Wl,--gc-sections \
+        -o ef2000-decomp.exe
       runHook postBuild
     '';
     installPhase = ''
       runHook preInstall
-      mkdir -p "$out/bin"
-      cp ef2000-unicorn-cpp.exe "$out/bin/"
+      install -Dm755 ef2000-decomp.exe -t "$out/bin"
       runHook postInstall
     '';
   };
 
-  dirName = "ef2000-${version}-${target}";
+  dirName = "ef2000-decomp-${version}-${target}";
   objdump = "${stdenv.cc.bintools.bintools}/bin/${stdenv.cc.targetPrefix}objdump";
 
-  dist = pkgs.runCommand "ef2000-${version}-${target}" { } ''
+  dist = pkgs.runCommand "ef2000-decomp-${version}-${target}" { } ''
     d="$out/${dirName}"
     mkdir -p "$d"
-    cp ${build}/bin/ef2000-unicorn-cpp.exe "$d/"
-    cp ${sdl3}/bin/*.dll ${unicorn}/bin/*.dll "$d/"
+    cp ${build}/bin/ef2000-decomp.exe "$d/"
+    cp ${sdl3}/bin/*.dll "$d/"
 
-    # Bundle MinGW runtime libraries (libstdc++, libgcc, winpthreads, ...)
-    # imported by the executable or its SDL3/Unicorn DLLs. Windows system
+    # Bundle MinGW runtime libraries (libgcc, mcfgthread, ...) imported by
+    # the executable or SDL3. Windows system
     # DLLs are supplied by the OS and are not redistributed.
-    # Re-scan imports after copying libraries: libstdc++/libgcc can themselves
+    # Re-scan imports after copying libraries: they can themselves
     # depend on another MinGW runtime DLL that the executable doesn't name.
     for pass in 1 2 3 4; do
       for dll in $(${objdump} -p "$d"/*.exe "$d"/*.dll 2>/dev/null \
@@ -106,13 +104,14 @@ let
 
     cp ${../LICENSES/GPL-3.0-or-later.txt} "$d/LICENSE.txt"
     cp ${../LICENSES/GPL-3.0-linking-exception.txt} "$d/LICENSE-EXCEPTION.txt"
-    cp ${pkgs.unicorn.src}/COPYING "$d/LICENSE-unicorn.txt"
+    cp ${../LICENSES/LicenseRef-EF2000-Derived.txt} "$d/LicenseRef-EF2000-Derived.txt"
+    cp ${../decomp/LICENSE-NOTE.md} "$d/LICENSE-NOTE.md"
     cp ${pkgs.sdl3.src}/LICENSE.txt "$d/LICENSE-SDL3.txt"
     cp ${../README.md} "$d/README.md"
     cp ${../docs/windows.md} "$d/WINDOWS.md"
   '';
 
-  zip = pkgs.runCommand "ef2000-${version}-${target}-zip" {
+  zip = pkgs.runCommand "ef2000-decomp-${version}-${target}-zip" {
     nativeBuildInputs = [ pkgs.zip ];
   } ''
     mkdir -p "$out"
@@ -120,5 +119,5 @@ let
     zip -r -9 "$out/${dirName}.zip" "${dirName}"
   '';
 in {
-  inherit sdl3 unicorn build dist zip;
+  inherit sdl3 build dist zip;
 }

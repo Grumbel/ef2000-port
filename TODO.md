@@ -115,8 +115,7 @@ the plan (such as deferring the mission parser), the plan wins.
    deflection, with all 9,089 IRQ0 deliveries matched between runs. Next,
    validate **pitch/throttle effects and two-axis compatibility**, longer
    flight, and exit/pause handling, refine
-   instruction-paced timers and VGA retrace pacing, and validate the Windows
-   C++ Unicorn launcher on Windows or Wine. SDL3 window behavior is currently checked with an injected
+   instruction-paced timers and VGA retrace pacing. SDL3 window behavior is currently checked with an injected
    display; real GUI tests must run in a private Xvfb instance.
 
 ### Deferred decompilation and data-format work

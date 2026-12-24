@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception */
 
-/* Read-only Linux bindings for the original game's five file-handle slots.
+/* Read-only host bindings for the original game's five file-handle slots.
  * DOS paths are resolved under an explicit data root; guest pointers never
  * become native pointers, and no original game asset can be modified here.
  * Files the game writes live in an in-memory overlay for the session, and
@@ -15,17 +15,21 @@
 #include "ef_mem.h"
 
 #include <ctype.h>
-#include <dirent.h>
 #include <errno.h>
-#include <fcntl.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <time.h>
+#if defined(_WIN32)
+#include "windows/posix_windows.h"
+#else
+#include <dirent.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 enum { MAX_DOS_PATH = 512, FILE_SLOTS = 5, OVERLAY_FILES = 32 };
 
@@ -38,7 +42,9 @@ typedef struct overlay_file {
 
 static int root_fd = -1;
 static FILE *streams[FILE_SLOTS];
+/* An archive member open in a slot is read from memory, without a stream. */
 static uint8_t *members[FILE_SLOTS];
+static uint32_t member_sizes[FILE_SLOTS], member_positions[FILE_SLOTS];
 static char write_names[FILE_SLOTS][MAX_DOS_PATH];
 static int archives_enabled;
 static overlay_file overlay[OVERLAY_FILES];
@@ -128,9 +134,10 @@ static int open_component(int directory, const char *name, int last)
 {
     const int flags = O_RDONLY | O_CLOEXEC | O_NOFOLLOW |
                       (last ? O_NONBLOCK : O_DIRECTORY);
+    int result = openat(directory, name, flags);
+#if !defined(_WIN32) /* where opening a file ignores case already */
     DIR *entries;
     struct dirent *entry;
-    int result = openat(directory, name, flags);
     if (result >= 0)
         return result;
 
@@ -146,6 +153,7 @@ static int open_component(int directory, const char *name, int last)
         }
     }
     closedir(entries);
+#endif
     return result;
 }
 
@@ -651,9 +659,17 @@ static uint8_t *archive_member(const char *path, uint32_t *size)
     return NULL;
 }
 
+static int free_slot(void)
+{
+    int i;
+    for (i = 0; i < FILE_SLOTS && (streams[i] || members[i]); i++) {}
+    return i;
+}
+
+/* The stream of an open slot, NULL for an archive member. */
 static FILE *get_stream(uint32_t id)
 {
-    if (id == 0 || id > FILE_SLOTS || !streams[id - 1])
+    if (id == 0 || id > FILE_SLOTS || (!streams[id - 1] && !members[id - 1]))
         invalid_file_service("unknown stream handle");
     return streams[id - 1];
 }
@@ -694,7 +710,8 @@ static int read_exact(uint32_t name, uint32_t dest, uint32_t length, int packed)
         (!packed && header_length == 2 && header[0] == 'R' && header[1] == 'A'))
         goto done;
     while (read_total < length) {
-        ssize_t n = read(fd, (uint8_t *)data + read_total, length - read_total);
+        ssize_t n = pread(fd, (uint8_t *)data + read_total, length - read_total,
+                          (off_t)read_total);
         if (n <= 0)
             goto done;
         read_total += (size_t)n;
@@ -724,22 +741,21 @@ int ef_decomp_files_read_raw(uint32_t name, uint32_t dest, uint32_t length)
 uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
 {
     const char *dos_path, *access;
-    unsigned int i;
-    int fd;
+    int fd, i;
     FILE *stream;
     if (root_fd >= 0 && mode != 0x0018d52cu) {
         access = ef_decomp_memory_string(mode, 8u);
         if (!access || !ef_decomp_memory_string(name, MAX_DOS_PATH))
             invalid_file_service("invalid DOS filename or open mode");
         if (mode == 0x0018d530u && strcmp(access, "wb") == 0) {
-            for (i = 0; i < FILE_SLOTS && streams[i]; i++) {}
+            i = free_slot();
             if (i == FILE_SLOTS || !overlay_key(ef_decomp_memory_string(name, MAX_DOS_PATH), write_names[i]) ||
                 !(streams[i] = tmpfile())) {
                 if (i < FILE_SLOTS)
                     write_names[i][0] = 0;
                 return 0;
             }
-            return i + 1u;
+            return (uint32_t)i + 1u;
         }
         if (strchr("wa", access[0]) || strchr(access, '+'))
             return 0;
@@ -751,29 +767,22 @@ uint32_t guest_fn_bc36a_w(uint32_t name, uint32_t mode)
     if (!access || memcmp(access, "rb", 3) != 0 || !dos_path)
         invalid_file_service("invalid DOS filename or open mode");
 
-    for (i = 0; i < FILE_SLOTS && streams[i]; i++) {}
+    i = free_slot();
     if (i == FILE_SLOTS)
         return 0;
     fd = open_dos_path(dos_path);
     if (fd < 0) {
-        uint32_t bytes;
-        members[i] = archive_member(dos_path, &bytes);
-        if (!members[i])
-            return 0;
-        stream = fmemopen(members[i], bytes, "rb");
-        if (!stream) {
-            close_stream(i, 0);
-            return 0;
-        }
-    } else {
-        stream = fdopen(fd, "rb");
-        if (!stream) {
-            close(fd);
-            return 0;
-        }
+        members[i] = archive_member(dos_path, &member_sizes[i]);
+        member_positions[i] = 0;
+        return members[i] ? (uint32_t)i + 1u : 0u;
+    }
+    stream = fdopen(fd, "rb");
+    if (!stream) {
+        close(fd);
+        return 0;
     }
     streams[i] = stream;
-    return i + 1u;
+    return (uint32_t)i + 1u;
 }
 
 uint32_t guest_fn_f1d90(uint32_t dest, uint32_t size, uint32_t count, uint32_t stream)
@@ -787,6 +796,14 @@ uint32_t guest_fn_f1d90(uint32_t dest, uint32_t size, uint32_t count, uint32_t s
     buffer = ef_decomp_memory_span(dest, bytes);
     if (!buffer)
         invalid_file_service("read outside guest memory");
+    if (!input) {
+        uint32_t rest = member_sizes[stream - 1] - member_positions[stream - 1];
+        if (bytes > rest)
+            bytes = rest;
+        memcpy(buffer, members[stream - 1] + member_positions[stream - 1], bytes);
+        member_positions[stream - 1] += (uint32_t)bytes;
+        return size ? (uint32_t)(bytes / size) : 0u;
+    }
     return (uint32_t)fread(buffer, size, count, input);
 }
 
@@ -803,6 +820,8 @@ uint32_t guest_fn_f1f5a(uint32_t source, uint32_t size, uint32_t count, uint32_t
     buffer = ef_decomp_memory_span(source, bytes);
     if (!buffer)
         invalid_file_service("write outside guest memory");
+    if (!output)
+        return 0;
     return (uint32_t)fwrite(buffer, size, count, output);
 }
 
@@ -811,11 +830,23 @@ uint32_t guest_fn_a7a64_r(uint32_t offset, uint32_t origin, uint32_t handle)
 {
     FILE *input;
     long position;
+    uint32_t stream;
     /* a7a64 takes a game handle (100..104), not its backing stream ID. */
     if (handle < 100u || handle >= 100u + FILE_SLOTS ||
         EF_U32(0x001371a4u + (handle - 100u) * 4u) == 0)
         invalid_file_service("seek outside game file slots");
-    input = get_stream(EF_U32(0x001371a4u + (handle - 100u) * 4u));
+    stream = EF_U32(0x001371a4u + (handle - 100u) * 4u);
+    input = get_stream(stream);
+    if (!input) {
+        int64_t target = (int32_t)offset;
+        if (origin == SEEK_CUR)
+            target += member_positions[stream - 1];
+        else if (origin == SEEK_END)
+            target += member_sizes[stream - 1];
+        if (origin > 2 || target < 0 || target > member_sizes[stream - 1])
+            return UINT32_MAX;
+        return member_positions[stream - 1] = (uint32_t)target;
+    }
     if (origin > 2 || fseek(input, (int32_t)offset, (int)origin) != 0 ||
         (position = ftell(input)) < 0 || (unsigned long)position > UINT32_MAX)
         return UINT32_MAX;

@@ -43,7 +43,9 @@ static int native_callback(ef_addr32 fn, unsigned available, uint32_t a, uint32_
 #include "ef_native_menu.h"
 #include "ef_structs/clump.h"
 
+#if !defined(_WIN32)
 #include <iconv.h>
+#endif
 #include <math.h>
 #include <setjmp.h>
 #include <stdarg.h>
@@ -185,6 +187,7 @@ static void fatal_unexpected(const char *service)
  * Only the host output is converted; guest RAM retains the original bytes. */
 static void report_dos_message(const char *message)
 {
+#if !defined(_WIN32)
     iconv_t converter = iconv_open("UTF-8", "CP437");
     char utf8[1024];
     char *src = (char *)message;
@@ -200,6 +203,7 @@ static void report_dos_message(const char *message)
         }
         iconv_close(converter);
     }
+#endif
     fputs("TACTCOM diagnostic: ", stderr);
     while (*message) {
         unsigned char c = (unsigned char)*message++;

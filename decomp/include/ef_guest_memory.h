@@ -34,6 +34,8 @@ ef_addr32 ef_guest_pointer_address(const void *pointer);
         unsigned int: (ef_addr32)(uintptr_t)(object), \
         long: (ef_addr32)(uintptr_t)(object), \
         unsigned long: (ef_addr32)(uintptr_t)(object), \
+        long long: (ef_addr32)(uintptr_t)(object), \
+        unsigned long long: (ef_addr32)(uintptr_t)(object), \
         default: ef_guest_pointer_address((const void *)(uintptr_t)(object)))
 #else
 #define ef_guest_address(pointer) ((ef_addr32)(uintptr_t)(pointer))

@@ -15,7 +15,11 @@
  * The original is a flat 32-bit program whose functions pass the addresses
  * of their stack locals as data pointers; recovered C keeps those as
  * (ef_addr32)(uintptr_t)&local, which is exact inside this window. */
+#if defined(_WIN32) && !defined(_WIN64)
+#define EF_DECOMP_STACK_BASE 0x40000000u /* below the system DLLs */
+#else
 #define EF_DECOMP_STACK_BASE 0x70000000u
+#endif
 #define EF_DECOMP_STACK_SIZE (8u * 1024u * 1024u)
 
 typedef struct ef_decomp_image_info {

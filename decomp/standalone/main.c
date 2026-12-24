@@ -14,11 +14,15 @@
 #include <stdlib.h>
 #include <string.h>
 #if !defined(__WATCOMC__)
-#include <dirent.h>
 #include <errno.h>
 #include <strings.h>
+#if defined(_WIN32)
+#include "windows/posix_windows.h"
+#else
+#include <dirent.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 #endif
 
 #include "ef_abi.h"
@@ -39,6 +43,8 @@ ef_hiscore_entry g_hiscore_table[10];
 
 #if defined(__WATCOMC__)
 #define EF_BUILD_PLATFORM "DOS / OpenWatcom"
+#elif defined(_WIN32)
+#define EF_BUILD_PLATFORM "Windows / GCC"
 #else
 #define EF_BUILD_PLATFORM "Linux / GCC"
 #endif
@@ -213,7 +219,11 @@ static void print_usage(FILE *out)
           "                       a window). Music is disabled.\n"
           "  --state-dir DIR      keep saved games, settings, custom missions and high\n"
           "                       scores in DIR/saves (default in a window:\n"
+#if defined(_WIN32)
+          "                       %LOCALAPPDATA%\\ef2000)\n"
+#else
           "                       $XDG_STATE_HOME/ef2000, else ~/.local/state/ef2000)\n"
+#endif
           "  --no-save            keep them only until the game ends\n"
           "  --original-config    probe the original driver setup with EF2000.CFG\n"
           "                       unchanged; saves only with --state-dir\n"
@@ -357,10 +367,13 @@ static int rewrite_settings(const char *text, size_t size, long (*value_of)(size
                             char **result, size_t *length)
 {
     size_t i, line, copied = 0;
-    int changed = 0, failed;
-    FILE *output = open_memstream(result, length);
+    int changed = 0;
+    /* A setting takes at least seven bytes and its new value adds at most
+     * twenty. */
+    char *output = (char *)malloc(size * 4 + 1);
     if (!output)
         return -1;
+    *result = output;
     for (line = 0; line < size; ) {
         for (i = 0; i < DEVICE_KEYS; ++i) {
             size_t n = strlen(device_keys[i]);
@@ -381,8 +394,10 @@ static int rewrite_settings(const char *text, size_t size, long (*value_of)(size
                 break;
             value = value_of(i, old);
             if (old != value) {
-                fwrite(text + copied, 1, (size_t)(start - text) - copied, output);
-                fprintf(output, "%ld", value);
+                size_t kept = (size_t)(start - text) - copied;
+                memcpy(output, text + copied, kept);
+                output += kept;
+                output += sprintf(output, "%ld", value);
                 copied = (size_t)(end - text);
                 changed = 1;
             }
@@ -390,12 +405,8 @@ static int rewrite_settings(const char *text, size_t size, long (*value_of)(size
         }
         line += strcspn(text + line, "\r\n") + 1;
     }
-    fwrite(text + copied, 1, size - copied, output);
-    failed = ferror(output);
-    if (fclose(output) || failed) {
-        free(*result);
-        return -1;
-    }
+    memcpy(output, text + copied, size - copied);
+    *length = (size_t)(output - *result) + size - copied;
     if (!changed)
         free(*result);
     return changed;
@@ -457,6 +468,56 @@ static int configure_devices(const char *data_dir, const char *saves_dir, int ax
     return changed;
 }
 
+#if defined(_WIN32)
+#define NO_STATE_HOME "no LOCALAPPDATA directory"
+
+/* STATE_DIR/saves, by default %LOCALAPPDATA%/ef2000/saves. */
+static char *saves_directory(const char *state_dir)
+{
+    const char *parent = state_dir ? state_dir : getenv("LOCALAPPDATA");
+    const char *middle = state_dir ? "" : "/ef2000";
+    size_t size;
+    char *path, *p;
+    if (!parent || !parent[0])
+        return NULL;
+    size = strlen(parent) + strlen(middle) + sizeof("/saves");
+    if ((path = (char *)malloc(size)) != NULL)
+        snprintf(path, size, "%s%s/saves", parent, middle);
+    for (p = path; p && *p; p++)
+        if (*p == '\\')
+            *p = '/';
+    return path;
+}
+
+/* Whether PATH, which need not exist yet, is DIR or lies below it. */
+static int is_inside(const char *path, const char *dir)
+{
+    char *copy = strdup(path), *root = realpath(dir, NULL), *real, *slash;
+    size_t length;
+    int inside = 0;
+    if (!copy || !root) {
+        free(copy);
+        free(root);
+        return 0;
+    }
+    while (!(real = realpath(copy, NULL)) && (slash = strrchr(copy, '/')) != NULL)
+        *slash = 0;
+    if (!real)
+        real = realpath(".", NULL);
+    length = strlen(root);
+    while (length && root[length - 1] == '/')
+        length--;
+    if (real)
+        inside = _strnicmp(real, root, length) == 0 &&
+                 (real[length] == 0 || real[length] == '/');
+    free(copy);
+    free(root);
+    free(real);
+    return inside;
+}
+#else
+#define NO_STATE_HOME "no absolute XDG_STATE_HOME or HOME"
+
 /* STATE_DIR/saves, by default under $XDG_STATE_HOME/ef2000. The other
  * runners keep their own files beside it. NULL if there is no home. */
 static char *saves_directory(const char *state_dir)
@@ -504,6 +565,7 @@ static int is_inside(const char *path, const char *dir)
     free(real);
     return inside;
 }
+#endif
 
 static int standalone_main(int argc, char **argv)
 {
@@ -521,8 +583,18 @@ static int standalone_main(int argc, char **argv)
     const char *replay_ram = NULL, *replay_out = NULL;
 
     if (argc == 1) {
-        print_usage(stderr);
-        return 2;
+#if defined(_WIN32)
+        /* Started from the Explorer inside the game directory. */
+        if ((found_image = find_dos_file(".", "_EF2000.EXE")) != NULL) {
+            free(found_image);
+            found_image = NULL;
+            game_path = ".";
+        } else
+#endif
+        {
+            print_usage(stderr);
+            return 2;
+        }
     }
     for (i = 1; i < argc; i++) {
         const char *arg = argv[i];
@@ -774,7 +846,7 @@ static int standalone_main(int argc, char **argv)
         if (startup_run && !no_save && (state_dir || (!headless && !original_config))) {
             const char *problem = NULL;
             if (!(saves_dir = saves_directory(state_dir)))
-                problem = "no absolute XDG_STATE_HOME or HOME";
+                problem = NO_STATE_HOME;
             else if (is_inside(saves_dir, data_dir ? data_dir : image_dir))
                 problem = "the directory is inside the game directory";
             else if (ef_decomp_files_saves(saves_dir, filter_save) != 0)
@@ -1187,7 +1259,15 @@ static int standalone_main(int argc, char **argv)
 
 int main(int argc, char **argv)
 {
-    int result = ef_decomp_run_on_guest_stack(standalone_main, argc, argv);
+    int result;
+#if defined(_WIN32)
+    /* Every path below uses '/', which Windows accepts too. */
+    for (int i = 1; i < argc; i++)
+        for (char *p = argv[i]; *p; p++)
+            if (*p == '\\')
+                *p = '/';
+#endif
+    result = ef_decomp_run_on_guest_stack(standalone_main, argc, argv);
     return result < 0 ? 1 : result;
 }
 #endif

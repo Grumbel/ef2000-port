@@ -5,10 +5,14 @@
 #include "decomp_image.h"
 #include "ef_guest_memory.h"
 
-#include <openssl/sha.h>
 #include <errno.h>
+#if defined(_WIN32)
+#include "windows/posix_windows.h"
+#else
+#include <openssl/sha.h>
 #include <pthread.h>
 #include <sys/mman.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -86,6 +90,29 @@ typedef struct guest_stack_call {
     int result;
 } guest_stack_call;
 
+#if defined(_WIN32)
+static void run_guest_stack_call(void *data)
+{
+    guest_stack_call *call = (guest_stack_call *)data;
+    call->result = call->fn(call->argc, call->argv);
+}
+
+int ef_decomp_run_on_guest_stack(int (*fn)(int, char **), int argc, char **argv)
+{
+    guest_stack_call call = { fn, argc, argv, -1 };
+    void *stack = ef_win_map_fixed(EF_DECOMP_STACK_BASE, EF_DECOMP_STACK_SIZE);
+    if (!stack) {
+        fprintf(stderr, "ef2000-decomp: cannot map the guest stack at 0x%08x\n",
+                EF_DECOMP_STACK_BASE);
+        return -1;
+    }
+    guest_stack_mapped = 1;
+    ef_win_call_on_stack(stack, EF_DECOMP_STACK_SIZE, run_guest_stack_call, &call);
+    guest_stack_mapped = 0;
+    ef_win_unmap(stack);
+    return call.result;
+}
+#else
 static void *run_guest_stack_call(void *data)
 {
     guest_stack_call *call = (guest_stack_call *)data;
@@ -126,6 +153,7 @@ int ef_decomp_run_on_guest_stack(int (*fn)(int, char **), int argc, char **argv)
     }
     return call.result;
 }
+#endif
 
 void *ef_decomp_memory_span(uint32_t address, size_t length)
 {
@@ -208,6 +236,17 @@ void *ef_guest_memory_ptr(ef_addr32 address)
     return pointer;
 }
 
+enum { DIGEST_LENGTH = 32 };
+
+static int sha256(const uint8_t *bytes, size_t size, unsigned char *digest)
+{
+#if defined(_WIN32)
+    return ef_win_sha256(bytes, size, digest);
+#else
+    return SHA256(bytes, size, digest) ? 0 : -1;
+#endif
+}
+
 static void set_reason(char *reason, size_t capacity, const char *message)
 {
     if (reason && capacity)
@@ -222,8 +261,8 @@ int ef_decomp_load_executable(const char *path, ef_decomp_image_info *info,
     FILE *input;
     long file_size;
     uint8_t *bytes;
-    unsigned char digest[SHA256_DIGEST_LENGTH];
-    char actual_digest[SHA256_DIGEST_LENGTH * 2 + 1];
+    unsigned char digest[DIGEST_LENGTH];
+    char actual_digest[DIGEST_LENGTH * 2 + 1];
     ef_decomp_image_info layout;
     int result = -1;
     unsigned int i;
@@ -256,8 +295,11 @@ int ef_decomp_load_executable(const char *path, ef_decomp_image_info *info,
         set_reason(reason, reason_capacity, "cannot read original executable");
         goto finish;
     }
-    SHA256(bytes, (size_t)file_size, digest);
-    for (i = 0; i < SHA256_DIGEST_LENGTH; ++i)
+    if (sha256(bytes, (size_t)file_size, digest) != 0) {
+        set_reason(reason, reason_capacity, "cannot compute the executable's SHA-256");
+        goto finish;
+    }
+    for (i = 0; i < DIGEST_LENGTH; ++i)
         snprintf(actual_digest + i * 2, 3, "%02x", digest[i]);
     if (strcmp(actual_digest, expected_digest) != 0) {
         if (reason && reason_capacity)

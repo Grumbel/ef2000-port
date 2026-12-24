@@ -49,6 +49,7 @@
       };
       windowsFor = target: crossPkgs: import ./nix/windows.nix {
         inherit pkgs crossPkgs target version source;
+        linuxBuild = decompLinux;
       };
       win64 = windowsFor "win64" pkgs.pkgsCross.mingwW64;
       win32 = windowsFor "win32" pkgs.pkgsCross.mingw32;
@@ -466,6 +467,8 @@
           mkdir -p "$out/bin" "$out/lib/ef2000" "$out/share/licenses/ef2000"
           cp ef2000-decomp "$out/bin/"
           ln -s ${decompObjects}/lib/ef2000/{libef2000-decomp.a,gcc-objects} "$out/lib/ef2000/"
+          # The Windows build reuses the resolved table (nix/windows.nix).
+          cp decomp_callbacks.c "$out/lib/ef2000/"
           cp LICENSES/LicenseRef-EF2000-Derived.txt \
             "$out/share/licenses/ef2000/LicenseRef-EF2000-Derived.txt"
           cp decomp/LICENSE-NOTE.md "$out/share/licenses/ef2000/"
@@ -650,8 +653,8 @@
         ef2000-watcom = watcomGame;
         ef2000-hybrid = hybridWorkflow;
         ef2000-dosbox = dosboxWorkflow;
-        ef2000-win64-zip = win64.zip;
-        ef2000-win32-zip = win32.zip;
+        ef2000-decomp-win64-zip = win64.zip;
+        ef2000-decomp-win32-zip = win32.zip;
       };
       # Compiled objects of the recovered C, inputs of the development tools:
       # `nix build .#NAME` finds them, `nix flake show` does not list them.
@@ -1256,19 +1259,24 @@
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_gui_assets -q
         '';
         windows-layout = pkgs.runCommand "ef2000-windows-layout-check" {
-          nativeBuildInputs = [ pkgs.file ];
+          nativeBuildInputs = [ pkgs.file pkgs.wineWow64Packages.stable ];
         } ''
+          export HOME="$PWD" WINEPREFIX="$PWD/wine" WINEDEBUG=-all
+          export WINEDLLOVERRIDES="mscoree,mshtml="
           for target in win64 win32; do
             case "$target" in
               win64) dist=${win64.dist} ;;
               win32) dist=${win32.dist} ;;
             esac
-            dir="$dist/ef2000-${version}-$target"
-            test -s "$dir/ef2000-unicorn-cpp.exe"
+            dir="$dist/ef2000-decomp-${version}-$target"
             test -s "$dir/SDL3.dll"
-            test -n "$(find "$dir" -maxdepth 1 -iname '*unicorn*.dll' -print -quit)"
-            file "$dir/ef2000-unicorn-cpp.exe" | grep -q 'PE32'
+            test -s "$dir/LicenseRef-EF2000-Derived.txt"
+            file "$dir/ef2000-decomp.exe" | grep -q 'PE32'
+            wine "$dir/ef2000-decomp.exe" --self-test | tee self-test.log
+            grep -q 'Windows / GCC' self-test.log
+            grep -q 'passed' self-test.log
           done
+          wineserver -k || true
           touch "$out"
         '';
         help = pkgs.runCommand "ef2000-help-check" {} ''
@@ -1361,8 +1369,8 @@
           printf '  ef2000-unicorn-probe /path/to/_EF2000.EXE\n'
           printf '                                  Run bounded headless startup diagnostics\n\n'
           printf 'Windows MinGW cross-builds (original game assets are not included):\n'
-          printf '  nix build .#ef2000-win64-zip    Windows x64 executable plus SDL3/Unicorn DLLs\n'
-          printf '  nix build .#ef2000-win32-zip    Windows x86 executable plus SDL3/Unicorn DLLs\n\n'
+          printf '  nix build .#ef2000-decomp-win64-zip    Windows x64 archive of the recovered game\n'
+          printf '  nix build .#ef2000-decomp-win32-zip    Windows x86 archive of the recovered game\n\n'
           printf 'Ghidra reverse engineering (original executable stays external):\n'
           printf '  ef2000-ghidra import /path/to/_EF2000.EXE\n'
           printf '                                  Import SHA-pinned X-32 image once\n'

@@ -12,8 +12,12 @@
 
 #include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+#include "windows/posix_windows.h"
+#else
 #include <sys/stat.h>
 #include <unistd.h>
+#endif
 
 /* Private guest frames below the startup probe's stack. The directory
  * needs at most 65535 name bytes, 510 terminators, 510 pointers and
@@ -59,13 +63,13 @@ static int load_directory(int fd)
     exts = header[4] | header[5] << 8;
     bytes = header[6] | header[7] << 8;
     if (!count || count > 16384 || dirs > 255 || exts > 255 ||
-        (off_t)start + 8 + bytes + count * 12 != st.st_size)
+        (uint64_t)start + 8 + bytes + count * 12 != (uint64_t)st.st_size)
         return 0;
 
     names = malloc(bytes + 1);
     if (!names)
         return 0;
-    if (pread(fd, names, bytes, (off_t)start + 8) != bytes)
+    if (pread(fd, names, bytes, (off_t)start + 8) != (ssize_t)bytes)
         goto done;
     for (uint32_t i = 0; i < dirs + exts; ++i) {
         uint32_t length;
@@ -81,7 +85,7 @@ static int load_directory(int fd)
         dest += length + 1;
     }
     if (cursor != bytes ||
-        pread(fd, ef_guest_memory_ptr(INDEX), count * 12, (off_t)start + 8 + bytes) != count * 12)
+        pread(fd, ef_guest_memory_ptr(INDEX), count * 12, (off_t)start + 8 + bytes) != (ssize_t)(count * 12))
         goto done;
     for (uint32_t i = 0; i < count; ++i) {
         uint32_t offset = entries[i].position;
@@ -130,7 +134,7 @@ uint8_t *ef_decomp_did_member(int fd, const char *path, uint32_t *size)
     if (!length || length > EF_DECOMP_RAM_SIZE)
         return NULL;
     data = malloc(length);
-    if (!data || pread(fd, data, length, member->position) != length) {
+    if (!data || pread(fd, data, length, member->position) != (ssize_t)length) {
         free(data);
         return NULL;
     }
