@@ -79,11 +79,12 @@ uint32_t process_name_table_7a738(void)
 	return 0u;
 }
 
-/* 0x8b6e0, 262 bytes. Fetch the next token of a word list into OUT (ECX): with MODE (EAX, signed word) 1 the list file is (re)loaded first (default path + 0x18a854, sized with the hook 0x132ab4, read with 0x132ab8 into a fresh arena block kept in 0x20f424, NUL terminated) and the read cursor 0x20f42c is rewound to it. Then OUT = PREFIX (EDX) followed by the next characters up to the next separator (ctype table 0x195af0, bit 2 of entry byte + 1), the following separators are skipped and the cursor stored. Returns 1 when a token was produced; returns 0 with OUT empty at the end of the data (the block is freed) or when nothing is loaded. */
-uint32_t next_list_token_8b6e0(uint32_t mode, uint32_t prefix, uint32_t out)
+/* 0x8b6e0, 262 bytes. Fetch the next token of a word list into OUT (ECX): with MODE (EAX, signed word) 1 the list file is (re)loaded first (default path + 0x18a854, sized with the hook 0x132ab4, read with 0x132ab8 into a fresh arena block kept in 0x20f424, NUL terminated) and the read cursor 0x20f42c is rewound to it. Then OUT = PREFIX (EDX) followed by the next characters up to the next separator (ctype table 0x195af0, bit 2 of entry byte + 1), the following separators are skipped and the cursor stored. Returns 1 when a token was produced; returns 0 with OUT empty at the end of the data (the block is freed) or when nothing is loaded. PATTERN (EBX) is only used by the directory scanner 0x8b684, which takes the same arguments. */
+uint32_t next_list_token_8b6e0(uint32_t mode, uint32_t prefix, uint32_t pattern, uint32_t out)
 {
     uint32_t cur = g_token_cursor;
     uint32_t size, blk;
+    (void)pattern;
     if ((int32_t)(int16_t)mode == 1) {
         build_default_path_9c980(out);
         cur = 0u;

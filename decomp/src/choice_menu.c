@@ -90,7 +90,7 @@ uint16_t run_choice_menu_27d18(ef_addr32 menu)
 		g_key_scancode = 0;
 		draw_pointer();
 		do {
-			hide_pointer_and_poll_mouse();
+			update_mouse_pointer();
 			buttons = (uint8_t)(mouse_read_buttons_ce064() & 1u);
 			wait_vsync_dc2e0();
 		} while (g_key_scancode == 0u && buttons == 0u && waiting != 0);

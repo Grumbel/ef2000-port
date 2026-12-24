@@ -3884,7 +3884,7 @@ uint32_t guest_callptr4_ret_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, 
     case 0x00101370u: return (uint32_t)setup_depth_edge_101370(a, b, c, d);
     /* UI record scans (0x20f428): EAX mode, EDX path, EBX suffix, ECX out. */
     case 0x0008b684u: return scan_directory_entry_8b684((int16_t)a, b, c, d);
-    case 0x0008b6e0u: return next_list_token_8b6e0(a, b, d);
+    case 0x0008b6e0u: return next_list_token_8b6e0(a, b, c, d);
     default: {
         uint32_t result;
         if (native_callback(fn, 4u, a, b, c, d, &result))

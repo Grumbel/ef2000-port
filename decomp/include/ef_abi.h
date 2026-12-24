@@ -2183,7 +2183,7 @@ void add_to_rwr_65030(uint8_t kind, int16_t id, uint8_t emitter);
 void guest_fn_e7c50(int32_t a, int32_t b, uint32_t c); /* 0xe7c50 EAX/EDX/EBX */
 
 /* Unit-record, string-pool and UI-state helpers. */
-void refresh_all_624f4(void);
+void collect_and_show_contacts(void);
 uint32_t unit_slot_value_7556c(int16_t unit_id);
 void expand_table_7632c(void);
 void pool_append_7a51c(ef_addr32 text);
@@ -3514,7 +3514,7 @@ uint16_t guest_fn_cc22c(uint32_t a, uint32_t b, uint32_t c); /* 0xcc22c EAX/EDX/
 /* Tiny wrappers, tail jumps and leaf helpers (each under 25 bytes). */
 ef_addr32 log_alloc_e764(uint32_t a);
 void build_marker_rects_f918(ef_addr32 head);
-uint32_t constant_44_35218(void);
+void send_request_44_35218(void);
 uint32_t store_word_39300(ef_addr32 name);
 double scale_float_52eb0(float value);
 void run_mode_one_56c7c(uint32_t a);
@@ -3544,7 +3544,7 @@ uint32_t swap_dword_c53df(ef_addr32 ptr);
 #endif
 void write_picture_byte(uint32_t value);
 uint32_t stack_used_dcb74(void);
-void hide_pointer_and_poll_mouse(void);
+void update_mouse_pointer(void);
 uint32_t format_to_buffer_e3022(ef_addr32 buffer, ef_addr32 format, ef_addr32 args);
 void set_scratch_name_e3ffc(ef_addr32 name);
 uint32_t flush_stream_or_all(uint32_t value);
@@ -6433,7 +6433,7 @@ void guest_fn_a7588_x(ef_addr32 a, ef_addr32 b); /* 0xa7588 EAX/EDX */
 
 void draw_table_sprite_440f4(uint32_t sel, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t esi_in, uint32_t s0, uint32_t s1);
 
-uint32_t next_list_token_8b6e0(uint32_t mode, uint32_t prefix, uint32_t out);
+uint32_t next_list_token_8b6e0(uint32_t mode, uint32_t prefix, uint32_t pattern, uint32_t out);
 
 void update_gui_window(uint32_t obj);
 uint32_t guest_fn_e588c_ret_x(ef_addr32 record); /* 0xe588c EAX -> EAX */

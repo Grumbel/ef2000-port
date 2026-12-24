@@ -145,12 +145,13 @@ void update_flight(void)
     process_entries_62504();
 }
 
-/* 0x624f4, 16 bytes. */
-void refresh_all_624f4(void)
+/* 0x624f4, 16 bytes. Collect the contacts and add them to the warning display. The original runs on into 0x62504. */
+void collect_and_show_contacts(void)
 {
     apply_runtime_word_forward();
     collect_node_contacts_62edc();
     collect_view_contacts_62b84();
+    process_entries_62504();
 }
 
 /* 0x62504, 67 bytes. Process every entry of the 0x17-byte table at 0x1a7d32. */

@@ -158,10 +158,12 @@ void flush_pending_bytes_a3f30(void)
     EF_U8(0x00136bd2u) = 0;
 }
 
-/* 0xa4104, 8 bytes. Poll the device. */
+/* 0xa4104, 8 bytes. Poll the device and handle its events. The original runs
+ * on into 0xa410c. */
 void poll_device_a4104(void)
 {
     guest_fn_a3fe0_p();
+    pump_device_events_a410c();
 }
 
 /* 0xa41c8, 8 bytes. From now on players who ask to join get state 2

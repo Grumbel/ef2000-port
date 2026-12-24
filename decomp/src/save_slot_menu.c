@@ -102,7 +102,7 @@ uint16_t choose_save_slot_278c0(uint8_t load)
         draw_to_video_frame();
         draw_pointer();
         do {
-            hide_pointer_and_poll_mouse();
+            update_mouse_pointer();
             buttons = mouse_read_buttons_ce064() & PRIMARY_BUTTON;
             wait_vsync_dc2e0();
         } while (g_key_scancode == 0 && buttons == 0);

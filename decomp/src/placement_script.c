@@ -225,17 +225,17 @@ void read_line_3c558(void)
     int32_t remaining = EF_S32(0x001a2e70u);
     ef_addr32 destination = 0x001a2df0u;
 
-    while (remaining != 0) {
-        uint8_t c;
+    /* Text without a line break at its end leaves -1 behind, not 0. The
+     * next line is then read from past the end. */
+    if (remaining != 0) {
+        while (--remaining != -1) {
+            uint8_t c = EF_U8(source);
 
-        remaining--;
-        if (remaining == -1)
-            break;
-        c = EF_U8(source);
-        if (c == 0xd)
-            break;
-        EF_U8(destination++) = c;
-        source++;
+            if (c == 0xd)
+                break;
+            EF_U8(destination++) = c;
+            source++;
+        }
     }
     if (EF_U8(source) == 0xd)
         source++;

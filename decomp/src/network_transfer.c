@@ -39,7 +39,7 @@ void process_packets_3527c(void)
 		pay = EF_U32(0x0013587cu + idx * 32u);
 		type = EF_U16(hdr + 7u);
 		if (type == 5u) {
-			constant_44_35218();
+			send_request_44_35218();
 			continue;
 		}
 		if (type == 7u) {

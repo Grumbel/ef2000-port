@@ -24,12 +24,14 @@ void show_pointer(void)
         draw_pointer();
 }
 
-/* 0xdd8d0, 12 bytes. Take the mouse pointer off the screen and read the
- * mouse. */
-void hide_pointer_and_poll_mouse(void)
+/* 0xdd8d0, 12 bytes. Take the mouse pointer off the screen, read the mouse
+ * and draw the pointer at its new place. The original runs on into 0xdd8dc
+ * for the last step. */
+void update_mouse_pointer(void)
 {
     guest_fn_dd870_s();
     guest_fn_ddae0_s();
+    draw_pointer();
 }
 
 /* 0xeb050, 94 bytes. Copy a packed buffer of rows to the framebuffer at (x, y). */

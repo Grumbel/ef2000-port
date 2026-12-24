@@ -93,7 +93,7 @@ void update_cockpit_frame(void)
         if (g_radar_surface_mode == 0u)
             update_flight();
         else
-            refresh_all_624f4();
+            collect_and_show_contacts();
     }
     update_rwr_contacts();
     rank_air_contacts_633ac();

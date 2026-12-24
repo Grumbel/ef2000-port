@@ -1,1 +1,24 @@
-{"address":"0x00035218","function_size":8,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "notes": "The routine at 0x35220 is replaced by a stub which stores the key at 0x2d0004.",
+  "address": "0x00035218",
+  "function_size": 8,
+  "max_instructions": 1000,
+  "cases": [
+    {
+      "name": "callees_in_order",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0x35220",
+          "hex": "a204002d00c3"
+        },
+        {
+          "address": "0x2d0000",
+          "hex": "0000000000000000"
+        }
+      ]
+    }
+  ]
+}

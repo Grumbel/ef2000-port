@@ -1,1 +1,32 @@
-{"address":"0x000dd8d0","function_size":12,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "notes": "The callees are replaced by stubs which log their number at 0x2d0000, so that a missing call shows.",
+  "address": "0x000dd8d0",
+  "function_size": 12,
+  "max_instructions": 1000,
+  "cases": [
+    {
+      "name": "callees_in_order",
+      "registers": {},
+      "memory": [
+        {
+          "address": "0xdd870",
+          "hex": "c12500002d0004830d00002d0001c3"
+        },
+        {
+          "address": "0xddae0",
+          "hex": "c12500002d0004830d00002d0002c3"
+        },
+        {
+          "address": "0xdd8dc",
+          "hex": "c12500002d0004830d00002d0003c3"
+        },
+        {
+          "address": "0x2d0000",
+          "hex": "0000000000000000"
+        }
+      ]
+    }
+  ]
+}

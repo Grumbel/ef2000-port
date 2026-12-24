@@ -16,10 +16,11 @@ void nop_151c4(void)
 {
 }
 
-/* 0x35218, 8 bytes. Constant 0x44. */
-uint32_t constant_44_35218(void)
+/* 0x35218, 8 bytes. Send the request with key 0x44. The original loads the
+ * key and runs on into 0x35220. */
+void send_request_44_35218(void)
 {
-    return 0x44;
+    send_key_request_35220(0x44u);
 }
 
 /* 0x392fc, 1 bytes. Empty stub (single ret). */

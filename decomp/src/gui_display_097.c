@@ -76,7 +76,7 @@ void gui_options_display_f3f84(void)
             if (EF_U16(X_POS) != EF_U16(0x1616eeu) ||
                 EF_U16(Y_POS) != EF_U16(0x1616f0u)) {
                 wait_vsync_dc2e0();
-                hide_pointer_and_poll_mouse();
+                update_mouse_pointer();
             }
             EF_U16(0x1616eeu) = EF_U16(X_POS);
             EF_U16(0x1616f0u) = EF_U16(Y_POS);
