@@ -67,23 +67,25 @@ On x86-64 Linux, build and run with Nix:
 
 ```sh
 nix build -L .                 # Build the port without running tests
-nix flake check                # Unit tests, app/help/version checks, REUSE
+NIXPKGS_ALLOW_UNFREE=1 nix flake check --impure  # Unit tests, app/help/version checks, REUSE
 nix build -L .#checks.x86_64-linux.unit  # Run only the unit suite
 nix run .#ef2000-native -- ../EF2000/c/EF2000
 nix run .#ef2000-unicorn -- ../EF2000/c/EF2000
 nix build .#ef2000-decomp-objects   # GCC archive and individual objects
-nix run .#ef2000-decomp-image-test  # synthetic memory, stream and glyph tests
 nix run .#ef2000-decomp -- ../EF2000/c/EF2000          # run recovered C until it stops
 nix run .#ef2000-decomp -- --dump-frames /tmp/frames ../EF2000/c/EF2000  # save frames as PPM
 nix run .#ef2000-decomp -- --probe main ../EF2000/c/EF2000  # other probes: --list-probes
 nix run .#ef2000-decomp -- --self-test   # GCC Linux standalone bootstrap self-test
 nix run .#ef2000-modern -- ../EF2000/c/EF2000          # recovered C with OpenGL; --vr for a headset
-nix run .#ef2000-decomp-gdb -- ../EF2000/c/EF2000      # same under GDB: breaks at guest boundaries, Ctrl-C on hangs, then bt
-nix run .#ef2000-decomp-watcom      # OpenWatcom DOS bootstrap (high-score test only) in DOSBox-X
 NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-watcom -- ../EF2000/c/EF2000  # recovered C compiled by OpenWatcom, as a DOS game in DOSBox-X
 nix run .#ef2000-dosbox -- ../EF2000/c/EF2000          # unmodified original game in DOSBox-X; --help for CD images and setup
-nix develop                    # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
+NIXPKGS_ALLOW_UNFREE=1 nix develop --impure  # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
 ```
+
+The development shell contains OpenWatcom, which Nixpkgs marks as unfree.
+Set `NIXPKGS_ALLOW_UNFREE=1` and pass `--impure` to every `nix develop`
+command in this documentation. The tools for work on the port are commands of
+this shell; `nix flake show` lists only what is needed to play or package.
 
 Inside `nix develop`, the following development commands are available:
 
@@ -92,6 +94,7 @@ ef2000-configure                       # CMake/Ninja Debug harness in /tmp/ef200
 ef2000-build                           # configure if missing/moved, then build objects
 ef2000-run /path/to/_EF2000.EXE        # build then run, using those objects
 ef2000-run-gdb /path/to/_EF2000.EXE    # build then debug native startup.elf in GDB
+ef2000-decomp-gdb /path/to/EF2000      # recovered C under GDB: breaks at guest boundaries, Ctrl-C on hangs, then bt
 nix develop -c ef2000-build            # also works without an interactive shell
 nix build .#ef2000-win64-zip           # Windows x64 archive (C++ Unicorn/SDL3)
 nix build .#ef2000-win32-zip           # Windows x86 archive
@@ -116,11 +119,11 @@ ef2000-gui-assets extract /path/to/EF2000 --all-images --gallery \
   --out local/gui-contact-gallery # open gallery.html locally
 ef2000-gui-assets font /path/to/EF2000 --out local/ef2000-menu-font
 python3 tools/gfxplus_probe.py /path/to/Tactpat.exe # examine GFX+ updater (read-only)
-ghidra                                  # GUI (also: nix run .#ghidra)
+ghidra                                  # GUI
 ```
 
 Without entering the shell, use
-`nix run .#ghidra-ef2000 -- import /path/to/_EF2000.EXE`
+`nix develop -c ef2000-ghidra import /path/to/_EF2000.EXE`
 (or another subcommand). These Nix wrappers default
 to the writable `./local/ghidra` directory and keep Ghidra outside the
 main game package. Set `EF2000_GHIDRA_WORKSPACE` or pass `--workspace`
@@ -128,8 +131,8 @@ to choose a different project. `nix flake check` also runs the asset-free
 Ghidra workflow tests; the original executable is never included in Nix
 builds.
 
-High-score differential replay is also available without the shell via
-`nix run .#highscores-differential -- /path/to/_EF2000.EXE`. It runs selected
+High-score differential replay also runs without entering the shell, via
+`nix develop -c ef2000-highscores-differential /path/to/_EF2000.EXE`. It runs selected
 original routines in isolated Unicorn guest memory with controlled file and
 random-number services, comparing their state and file bytes against the
 typed native C++ reconstruction. This workflow requires the caller's original
@@ -140,8 +143,8 @@ addresses, behavior and remaining decompilation work.
 The original menus also have extractable artwork and declarative layouts:
 `DID.DAT` and `DID1ST.DAT` contain hashed game resources, including ILBM/PBM,
 PCX and indexed BMP graphics, `.gui` window/icon scripts, and sprites. Run
-`nix run .#gui-assets -- inventory /path/to/EF2000` to inspect an installation
-or `nix run .#gui-assets -- extract ...` to export PNGs and JSON menu
+`nix develop -c ef2000-gui-assets inventory /path/to/EF2000` to inspect an installation
+or `nix develop -c ef2000-gui-assets extract ...` to export PNGs and JSON menu
 structures. The original files stay untouched, and `nix flake check` uses
 only synthetic fixtures. See [GUI resource research](docs/gui-assets.md).
 
@@ -234,10 +237,10 @@ one back.
 
 The *standalone decomp builds* now have distinct compilers, binaries, and apps:
 
-- `packages.ef2000-decomp-objects` builds the recovered GCC archive and
+- `nix build .#ef2000-decomp-objects` builds the recovered GCC archive and
   individual objects for every C module under `decomp/src`. The standalone
   startup probe links only the modules listed in `runtime/decomp_host_sources.txt`.
-  `nix run .#ef2000-decomp-image-test` links the archive into a native test
+  `nix build .#checks.x86_64-linux.decomp-image-test` links the archive into a native test
   binary and exercises guest RAM, stream reads and glyph rendering using
   synthetic data. A successful run exits silently.
 - `packages.ef2000-decomp` runs the recovered game code on Linux. With
@@ -279,10 +282,9 @@ The *standalone decomp builds* now have distinct compilers, binaries, and apps:
   bypasses the virtual configuration and native audio driver for diagnosis.
   With the shipped sound settings this stops at DOS driver lookup
   (`0x106514`). Music setup alone stops at `0x97f90`.
-- `packages.ef2000-decomp-watcom` compiles all recovered C modules to
+- `nix build .#ef2000-decomp-watcom` compiles all recovered C modules to
   OpenWatcom OMF and links a 32-bit DOS/CauseWay `EFDECOMP.EXE` from the
-  recovered high-score module. `nix run .#ef2000-decomp-watcom` starts that
-  executable inside DOSBox-X.
+  recovered high-score module. The game itself is `.#ef2000-watcom`:
 
 This plays the OpenWatcom build under DOS. Nixpkgs marks OpenWatcom as
 unfree, so Nix asks for an explicit opt-in:
@@ -291,7 +293,7 @@ unfree, so Nix asks for an explicit opt-in:
 NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-watcom -- ../EF2000/c/EF2000
 ```
 
-`tools/dos_exe.py` (also `packages.ef2000-dos-exe`) links the recovered C
+`tools/dos_exe.py` (`ef2000-dos-exe` in `nix develop`) links the recovered C
 behind the data of your `_EF2000.EXE` and writes `EF2000C.EXE`, which the
 game's own X-32 loader boots. Data, extender, and the functions listed in
 `decomp/symbols/hybrid-exclude.tsv` still come from the original file, so the
@@ -400,13 +402,13 @@ headless diagnostic probe:
 ```sh
 # Launch the original menu/flight with the deprecated, slow Python frontend
 # (use `nix run .#ef2000-unicorn`, the C++ frontend, for normal play):
-nix run .#ef2000-unicorn-py -- /path/to/EF2000
+nix develop -c ef2000-unicorn-py /path/to/EF2000
 # Continue without a window for a limited diagnostic run:
-nix run .#ef2000-unicorn-py -- --data-dir /path/to/EF2000 --headless --instruction-limit 30000000
+nix develop -c ef2000-unicorn-py --data-dir /path/to/EF2000 --headless --instruction-limit 30000000
 # Low-level headless probe, unchanged:
-nix run .#unicorn-probe -- /path/to/_EF2000.EXE
+nix develop -c ef2000-unicorn-probe /path/to/_EF2000.EXE
 # The probe can still show a window explicitly:
-nix run .#unicorn-probe -- /path/to/_EF2000.EXE --windowed --geometry 1280x960
+nix develop -c ef2000-unicorn-probe /path/to/_EF2000.EXE --windowed --geometry 1280x960
 # Direct Python runner on Windows with `pip install unicorn`:
 python tools/unicorn_backend.py C:\EF2000\_EF2000.EXE --report startup.json --overlay-dir C:\EF2000-user\drive --cd-dir D:\
 # Deterministic headless mouse press/release while probing the VGA menu:
@@ -576,7 +578,7 @@ identified as **screen-coordinate crops** of full-screen textures. To use
 these in the movable F12 overlay, keeping original copyrighted assets local:
 
 ```sh
-nix run .#gui-assets -- skin /path/to/EF2000 --out local/gui-skin
+nix develop -c ef2000-gui-assets skin /path/to/EF2000 --out local/gui-skin
 nix run .#ef2000-unicorn -- /path/to/_EF2000.EXE --windowed \
   --overlay-skin-dir local/gui-skin
 ```
@@ -599,7 +601,7 @@ shadow shifted left/down, matching the captured TACTCOM windows. See
 for exact archive hashes and the transparency index caveat.
 
 ```sh
-nix run .#gui-assets -- extract /path/to/EF2000 \
+nix develop -c ef2000-gui-assets extract /path/to/EF2000 \
   --all-images --gallery --out local/gui-art
 # Open local/gui-art/gallery.html in a browser (no JavaScript or network).
 ```
@@ -612,7 +614,7 @@ To generate a proportional, native-resolution font atlas privately from your
 original archives:
 
 ```sh
-nix run .#gui-assets -- font /path/to/EF2000 --out local/menu-font
+nix develop -c ef2000-gui-assets font /path/to/EF2000 --out local/menu-font
 nix run .#ef2000-unicorn -- /path/to/_EF2000.EXE --windowed \
   --overlay-font-bmp local/menu-font/menu-font.bmp
 ```
@@ -641,7 +643,7 @@ To use these original shapes in the movable overlay's window buttons without
 the complete skin:
 
 ```sh
-nix run .#gui-assets -- symbols /path/to/EF2000 --out local/menu-symbols
+nix develop -c ef2000-gui-assets symbols /path/to/EF2000 --out local/menu-symbols
 nix run .#ef2000-unicorn -- /path/to/_EF2000.EXE --windowed \
   --overlay-symbols-bmp local/menu-symbols/menu-symbols.bmp
 ```
@@ -818,7 +820,7 @@ for the Python app. Real SDL3 window/gamepad operation has not been exercised
 in this build environment, and real-device sound playback, original-driver
 integration beyond the tested path, additional DOS calls and
 extensive flight-control/playability validation remain open. The working
-Python backend remains available at `nix run .#ef2000-unicorn-py` for comparison.
+Python backend remains available at `nix develop -c ef2000-unicorn-py` for comparison.
 
 The original `_EF2000.EXE` remains external and SHA-256 validated. The Python probe
 implements the observed X-32 stack/heap allocator, selectors, vector services,

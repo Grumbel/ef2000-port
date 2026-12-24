@@ -159,7 +159,7 @@ table through the original `0x4050` path and match native reinitialization.
 Run the optional guest replay when you have the game installed:
 
 ```sh
-nix run .#highscores-differential -- /path/to/_EF2000.EXE --random-cases 300
+nix develop -c ef2000-highscores-differential /path/to/_EF2000.EXE --random-cases 300
 # Or from nix develop:
 ef2000-highscores-differential /path/to/_EF2000.EXE --random-cases 300
 ```

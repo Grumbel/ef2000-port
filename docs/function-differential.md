@@ -9,7 +9,7 @@ guests. The fixture is drawn from the SHA-pinned original executable. It
 never writes game data to the repository, and it cannot run an arena patch.
 
 ~~~sh
-nix run -L .#func-differential -- 0x0000432c \
+nix develop -c ef2000-func-differential 0x0000432c \
   --executable ../EF2000/c/EF2000/_EF2000.EXE \
   --patch local/patches/hiscore.efpatch \
   --spec decomp/tests/0x000432c.json
@@ -73,7 +73,7 @@ After a replacement has been compiled, reviewed and packed, replay the
 original call and patched equivalent from the same captured state:
 
 ~~~sh
-nix run -L .#func-differential -- 0x432c \
+nix develop -c ef2000-func-differential 0x432c \
   --executable ../EF2000/c/EF2000/_EF2000.EXE \
   --patch local/patches/hiscore.efpatch \
   --captured local/function-captures/0x000432c-0000.efcap \

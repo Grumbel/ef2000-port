@@ -64,7 +64,7 @@ chains; rev 5 Stream B):
 There is no standalone **playable game** build yet. The flake now produces
 two executable bootstraps from `standalone/main.c` and recovered
 `src/hiscore.c`: `.#ef2000-decomp` (native GCC/Linux) and
-`.#ef2000-decomp-watcom` (OpenWatcom/CauseWay DOS, launched via DOSBox-X).
+`.#ef2000-decomp-watcom` (OpenWatcom/CauseWay DOS, `EFDECOMP.EXE`).
 The native flake also collects the GCC-compatible recovered modules into
 `libef2000-decomp.a`, an **inventory**, not yet a safely linkable complete
 game. The Linux bootstrap links the specific source modules listed in

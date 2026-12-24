@@ -32,7 +32,7 @@ SHA-bound `EFPATCH1` file directly:
 
 ~~~sh
 ef2000-wcc decomp/src/hiscore.c
-nix run -L .#omf-inplace -- decomp/build/hiscore.obj \
+nix develop -c ef2000-omf-inplace decomp/build/hiscore.obj \
   --executable ../EF2000/c/EF2000/_EF2000.EXE \
   --reviewed-flow 0x432c \
   -o local/patches/0x000432c.efpatch
@@ -50,7 +50,7 @@ state, and fully resolved relocations. It refuses any code growth beyond
 the original function, private initialized data, patch arena or redirect.
 It rejects unknown or ambiguous globals, writes **only** the patch file,
 and refuses to overwrite an existing output. With an accepted object, test
-it using `nix run -L .#func-differential -- 0x432c --executable ...
+it using `nix develop -c ef2000-func-differential 0x432c --executable ...
 --patch local/patches/0x000432c.efpatch` before attempting a game replay.
 
 Synthetic tests exercise the complete OMF → relocated in-place code →

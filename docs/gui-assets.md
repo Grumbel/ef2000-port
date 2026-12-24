@@ -30,7 +30,7 @@ identified.
 Extract the original textures from a local copy of the DOS game:
 
 ```sh
-nix run .#gui-assets -- skin /path/to/EF2000 --out local/gui-skin
+nix develop -c ef2000-gui-assets skin /path/to/EF2000 --out local/gui-skin
 nix run .#ef2000-unicorn -- /path/to/_EF2000.EXE --windowed \
   --overlay-skin-dir local/gui-skin
 ```
@@ -289,7 +289,7 @@ callback or button definition; the command below records only the actual
 pixels, plausible visual names, and coordinates.
 
 ```sh
-nix run .#gui-assets -- symbols /path/to/EF2000 --out local/menu-symbols
+nix develop -c ef2000-gui-assets symbols /path/to/EF2000 --out local/menu-symbols
 nix run .#ef2000-unicorn -- /path/to/_EF2000.EXE --windowed \
   --overlay-symbols-bmp local/menu-symbols/menu-symbols.bmp
 ```
@@ -328,10 +328,10 @@ are deliberately created without overwriting existing output files.
 
 ```sh
 # Asset inventory (read-only):
-nix run .#gui-assets -- inventory /path/to/EF2000
+nix develop -c ef2000-gui-assets inventory /path/to/EF2000
 
 # Named image and GUI script extraction:
-nix run .#gui-assets -- extract /path/to/EF2000 \
+nix develop -c ef2000-gui-assets extract /path/to/EF2000 \
   gui/mainmenu.gui gui/archigh.gui spr/pitfont.spr \
   iff/256/newgui03.lbm iff/256/mainselc.lbm \
   --out local/gui-assets

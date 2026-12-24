@@ -23,20 +23,20 @@ to replace an existing output directory.
 
 ## Invocation
 
-First build an EFPATCH1 using `nix run .#omf-inplace` as described in
+First build an EFPATCH1 using `ef2000-omf-inplace` in `nix develop` as described in
 [`omf-splicer.md`](omf-splicer.md). It must be based on the supported
 `_EF2000.EXE` payload SHA-256; patches with another payload digest are
 rejected before the game starts.
 
 ~~~sh
-nix run .#replay-suite -- \
+nix develop -c ef2000-replay-suite \
   --executable ../EF2000/c/EF2000/_EF2000.EXE \
   --patch local/patches/hiscore.efpatch \
   --manifest local/replay-manifest.json \
   --output local/replay-results/run-001
 ~~~
 
-The Nix app supplies the matching `ef2000-unicorn-cpp` executable. Outside
+The command of the development shell builds and supplies the matching `ef2000-unicorn-cpp` executable. Outside
 Nix, call `python3 tools/replay_suite.py` and supply `--runner` explicitly.
 `--cd-dir /path/to/data` supplies optional CD files. `--timeout N` defaults
 to 300 **host** seconds per run; `--baseline-repeats 1` is only a speed-up

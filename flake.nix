@@ -557,11 +557,27 @@
         set -euo pipefail
         exec ${pkgs.bash}/bin/bash ${script} "$@"
       '';
+      # Tools for work on the port: commands of the development shell that run
+      # the script in the working tree, not flake outputs.
+      devTool = name: script: pkgs.writeShellScriptBin name ''
+        set -euo pipefail
+        : "''${EF2000_SOURCE:?EF2000_SOURCE is unset; enter the shell with: nix develop}"
+        exec ${python}/bin/python3 "$EF2000_SOURCE/tools/${script}" "$@"
+      '';
       devCommands = [
         (devCommand "ef2000-configure" ./dev/configure.sh)
         (devCommand "ef2000-build" ./dev/build.sh)
         (devCommand "ef2000-run" ./dev/run.sh)
         (devCommand "ef2000-run-gdb" ./dev/run-gdb.sh)
+        (devCommand "ef2000-decomp-gdb" ./dev/decomp-gdb.sh)
+        (devCommand "ef2000-replay-suite" ./dev/replay-suite.sh)
+        (devTool "ef2000-highscores-differential" "highscores_differential.py")
+        (devTool "ef2000-func-differential" "func_differential.py")
+        (devTool "ef2000-omf-inplace" "omf_inplace.py")
+        (devTool "ef2000-gui-assets" "ef2000_gui_assets.py")
+        (devTool "ef2000-dos-exe" "dos_exe.py")
+        (devTool "ef2000-unicorn-py" "unicorn_app.py")
+        (devTool "ef2000-unicorn-probe" "unicorn_backend.py")
       ];
       # The headless workflow is a separate tool: keep Ghidra's large runtime
       # out of the main game package closure. Its scripts are read from the
@@ -584,33 +600,6 @@
         exec ${pkgs.python3}/bin/python3 ${source}/tools/ef2000_wcc.py \
           --compiler ${watcom}/bin/wcc386 "$@"
       '';
-      # The original executable is supplied by the caller, never fetched or
-      # included in Nix inputs. The replay compiles the test-only native ABI
-      # into a temporary directory and runs original guest code in Unicorn.
-      highscoresDifferential = pkgs.writeShellScriptBin "ef2000-highscores-differential" ''
-        set -euo pipefail
-        exec ${python}/bin/python3 ${source}/tools/highscores_differential.py \
-          --compiler ${pkgs.stdenv.cc}/bin/g++ "$@"
-      '';
-      funcDifferential = pkgs.writeShellScriptBin "ef2000-func-differential" ''
-        set -euo pipefail
-        exec ${python}/bin/python3 ${source}/tools/func_differential.py "$@"
-      '';
-      omfInplace = pkgs.writeShellScriptBin "ef2000-omf-inplace" ''
-        set -euo pipefail
-        exec ${pkgs.python3}/bin/python3 ${source}/tools/omf_inplace.py "$@"
-      '';
-      replaySuite = pkgs.writeShellScriptBin "ef2000-replay-suite" ''
-        set -euo pipefail
-        exec ${pkgs.python3}/bin/python3 ${source}/tools/replay_suite.py \
-          --runner ${package}/bin/ef2000-unicorn-cpp "$@"
-      '';
-      # Asset decoding is pure Python; users supply DID archives and select a
-      # writable output directory. Nothing proprietary enters the Nix store.
-      guiAssetsWorkflow = pkgs.writeShellScriptBin "ef2000-gui-assets" ''
-        set -euo pipefail
-        exec ${pkgs.python3}/bin/python3 ${source}/tools/ef2000_gui_assets.py "$@"
-      '';
       # Until all game code and data are recovered, keep the original-byte
       # hybrid as a separate tool; neither standalone bootstrap runs gameplay.
       hybridWorkflow = pkgs.writeShellScriptBin "ef2000-hybrid" ''
@@ -625,12 +614,6 @@
         fi
         exec ${python}/bin/python3 ${package}/libexec/ef2000/tools/decomp_app.py \
           --launcher ${package}/bin/ef2000 "$@"
-      '';
-      dosDecompWorkflow = pkgs.writeShellScriptBin "ef2000-decomp-watcom" ''
-        set -euo pipefail
-        exec ${pkgs.dosbox-x}/bin/dosbox-x \
-          -c "mount c ${decompWatcom}/share/ef2000/dos" \
-          -c "c:" -c "EFDECOMP.EXE" "$@"
       '';
       # The untouched game in a real DOS emulator, as the reference for the
       # ports. The caller supplies the installation; it stays unchanged,
@@ -652,66 +635,29 @@
           --objects ${decompWatcom}/lib/ef2000/decomp-objects "$@"
       '';
       watcomGame = dosboxLauncher "ef2000-watcom" "watcom" "${watcomExe}/bin/ef2000-dos-exe";
-      # Native recovered build under GDB: stop at an unrecovered guest
-      # boundary (or Ctrl-C on a hang) with a backtrace and keep the prompt.
-      # The recovered code runs on a second thread (on the guest stack)
-      # while the main thread waits in pthread_join; select that thread
-      # whenever the program stops, so Ctrl-C followed by bt shows it.
-      decompGdbInit = pkgs.writeText "ef2000-decomp.gdb" ''
-        set pagination off
-        set confirm off
-        python
-        import gdb
-        def _ef2000_select_game_thread(event):
-            inferior = gdb.selected_inferior()
-            threads = sorted(inferior.threads(), key=lambda t: t.num)
-            if len(threads) > 1 and gdb.selected_thread().num == threads[0].num:
-                threads[1].switch()
-        gdb.events.stop.connect(_ef2000_select_game_thread)
-        end
-      '';
-      decompGdbWorkflow = pkgs.writeShellScriptBin "ef2000-decomp-gdb" ''
-        set -euo pipefail
-        exec ${pkgs.gdb}/bin/gdb -q \
-          -x ${decompGdbInit} \
-          -ex 'directory ${source}' \
-          -ex 'set substitute-path /build/source ${source}' \
-          -ex 'break stop_at_guest_boundary' \
-          -ex 'run' \
-          -ex 'bt' \
-          --args ${decompLinux}/bin/ef2000-decomp "$@"
-      '';
       nativeSb16Workflow = pkgs.writeShellScriptBin "ef2000-native-sb16" ''
         set -euo pipefail
         exec ${package}/bin/ef2000 --sound sb16 "$@"
       '';
     in {
+      # What a player runs or installs. Tools for work on the port are commands
+      # of the development shell.
       packages.${system} = {
         default = package;
         ef2000 = package;
-        ef2000-native = package;
-        ef2000-unicorn = package;
         ef2000-decomp = decompLinux;
         ef2000-modern = modernLinux;
-        ef2000-decomp-objects = decompObjects;
-        ef2000-decomp-image-test = decompImageTest;
-        ef2000-decomp-watcom = decompWatcom;
+        ef2000-watcom = watcomGame;
         ef2000-hybrid = hybridWorkflow;
         ef2000-dosbox = dosboxWorkflow;
-        ef2000-watcom = watcomGame;
-        ef2000-dos-exe = watcomExe;
-        ef2000-startup = package;
-        ef2000-ghidra = ghidraWorkflow;
-        ef2000-wcc = watcomWorkflow;
-        ef2000-highscores-differential = highscoresDifferential;
-        ef2000-func-differential = funcDifferential;
-        ef2000-omf-inplace = omfInplace;
-        ef2000-replay-suite = replaySuite;
-        ef2000-gui-assets = guiAssetsWorkflow;
-        ef2000-win64 = win64.dist;
         ef2000-win64-zip = win64.zip;
-        ef2000-win32 = win32.dist;
         ef2000-win32-zip = win32.zip;
+      };
+      # Compiled objects of the recovered C, inputs of the development tools:
+      # `nix build .#NAME` finds them, `nix flake show` does not list them.
+      legacyPackages.${system} = {
+        ef2000-decomp-objects = decompObjects;
+        ef2000-decomp-watcom = decompWatcom;
       };
       apps.${system} = let
         app = program: description: {
@@ -725,18 +671,10 @@
           "Run the original EF2000 game with SB16 digital audio enabled";
         unicornCpp = app "${package}/bin/ef2000-unicorn"
           "Run EF2000 in the native C++ Unicorn and SDL3 backend";
-        unicornPy = app "${package}/bin/ef2000-unicorn-py"
-          "Run EF2000 with the slow, deprecated Python Unicorn and SDL3 backend";
-        ghidra = app "${pkgs.ghidra}/bin/ghidra"
-          "Open Ghidra to inspect the extracted EF2000 X-32 image";
         decomp = app "${decompLinux}/bin/ef2000-decomp"
           "Run recovered EF2000 C natively against a game directory until it stops";
         modern = app "${modernLinux}/bin/ef2000-modern"
           "Run the recovered EF2000 C code with the OpenGL renderer";
-        decompGdb = app "${decompGdbWorkflow}/bin/ef2000-decomp-gdb"
-          "Run recovered EF2000 C natively under GDB, stopping at guest boundaries";
-        decompDos = app "${dosDecompWorkflow}/bin/ef2000-decomp-watcom"
-          "Run the OpenWatcom recovered-code DOS bootstrap in DOSBox-X";
         hybrid = app "${hybridWorkflow}/bin/ef2000-hybrid"
           "Run the original EF2000 game with recovered C hybrid patches";
       in {
@@ -748,59 +686,16 @@
         ef2000-native = nativeSb16;
         ef2000-unicorn = unicornCpp;
         ef2000-decomp = decomp;
-        ef2000-decomp-gdb = decompGdb;
         ef2000-modern = modern;
-        ef2000-decomp-watcom = decompDos;
         ef2000-hybrid = hybrid;
         ef2000-watcom = app "${watcomGame}/bin/ef2000-watcom"
           "Run the recovered C compiled by OpenWatcom as a DOS game in DOSBox-X";
         ef2000-dosbox = app "${dosboxWorkflow}/bin/ef2000-dosbox"
           "Run the unmodified original EF2000 game in DOSBox-X";
-        ef2000-unicorn-py = unicornPy;
-        ghidra = ghidra;
-        ghidra-ef2000 = {
-          type = "app";
-          program = "${ghidraWorkflow}/bin/ef2000-ghidra";
-          meta.description = "Import, audit, repair, and export the EF2000 Ghidra project";
-        };
-        highscores-differential = {
-          type = "app";
-          program = "${highscoresDifferential}/bin/ef2000-highscores-differential";
-          meta.description = "Compare original high-score guest routines with native C++ reconstruction";
-        };
-        func-differential = {
-          type = "app";
-          program = "${funcDifferential}/bin/ef2000-func-differential";
-          meta.description = "Compare an original EF2000 function with its in-place EFPATCH1 replacement";
-        };
-        omf-inplace = {
-          type = "app";
-          program = "${omfInplace}/bin/ef2000-omf-inplace";
-          meta.description = "Build a reviewed in-place EFPATCH1 from a compiled OpenWatcom OMF object";
-        };
-        replay-suite = {
-          type = "app";
-          program = "${replaySuite}/bin/ef2000-replay-suite";
-          meta.description = "Compare original and patched bounded guest game replays";
-        };
-        gui-assets = {
-          type = "app";
-          program = "${guiAssetsWorkflow}/bin/ef2000-gui-assets";
-          meta.description = "Inventory and extract original EF2000 menu artwork and GUI scripts";
-        };
-        ghidra-headless = {
-          type = "app";
-          program = "${ghidraHome}/support/analyzeHeadless";
-          meta.description = "Run the Ghidra headless analyzer";
-        };
-        unicorn-probe = {
-          type = "app";
-          program = "${package}/bin/ef2000-unicorn-probe";
-          meta.description = "Probe the original EF2000 executable with portable Unicorn emulation";
-        };
       };
-      checks.${system} = self.packages.${system} // {
+      checks.${system} = self.packages.${system} // self.legacyPackages.${system} // {
         unit = unitTests;
+        decomp-image-test = decompImageTest;
         app-default = pkgs.runCommand "ef2000-app-check" {} ''
           test -x ${package}/bin/ef2000
           touch "$out"
@@ -1343,7 +1238,7 @@
         highscores-differential = pkgs.runCommand "ef2000-highscores-differential-check" {
           nativeBuildInputs = [ pkgs.python3 ];
         } ''
-          ${highscoresDifferential}/bin/ef2000-highscores-differential --help > "$out"
+          python3 ${source}/tools/highscores_differential.py --help > "$out"
           grep -q -- '--random-cases' "$out"
           cd ${source}
           unset EF2000_EXE
@@ -1353,7 +1248,7 @@
         gui-assets = pkgs.runCommand "ef2000-gui-assets-check" {
           nativeBuildInputs = [ pkgs.python3 ];
         } ''
-          ${guiAssetsWorkflow}/bin/ef2000-gui-assets --help > "$out"
+          python3 ${source}/tools/ef2000_gui_assets.py --help > "$out"
           grep -q 'inventory' "$out"
           grep -q 'extract' "$out"
           cd ${source}
@@ -1416,11 +1311,10 @@
           reuse lint
           touch "$out"
         '';
-      };
         func-differential = pkgs.runCommand "ef2000-func-differential-check" {
           nativeBuildInputs = [ python ];
         } ''
-          ${funcDifferential}/bin/ef2000-func-differential --help > "$out"
+          python3 ${source}/tools/func_differential.py --help > "$out"
           grep -q -- '--patch' "$out"
           cd ${source}
           PYTHONDONTWRITEBYTECODE=1 ${python}/bin/python3 -m unittest \
@@ -1429,15 +1323,16 @@
         replay-suite = pkgs.runCommand "ef2000-replay-suite-check" {
           nativeBuildInputs = [ pkgs.python3 ];
         } ''
-          ${replaySuite}/bin/ef2000-replay-suite --help > "$out"
+          python3 ${source}/tools/replay_suite.py --help > "$out"
           grep -q -- '--baseline-repeats' "$out"
           cd ${source}
           PYTHONDONTWRITEBYTECODE=1 python3 -m unittest \
             tests.test_replay_suite -q
         '';
+      };
       devShells.${system}.default = pkgs.mkShell {
         inputsFrom = [ package ];
-        packages = [ python pkgs.ghidra ghidraWorkflow watcom watcomCompat watcomWorkflow highscoresDifferential omfInplace guiAssetsWorkflow ] ++ devCommands ++ (with pkgs; [
+        packages = [ python pkgs.ghidra ghidraWorkflow watcom watcomCompat watcomWorkflow ] ++ devCommands ++ (with pkgs; [
           gcc binutils qemu-user dosbox-x cmake ninja gdb ccache
         ]);
         GHIDRA_HOME = ghidraHome;
@@ -1461,15 +1356,13 @@
           printf 'Portable original-code emulator (experimental, slower than native):\n'
           printf '  nix run .#ef2000-unicorn -- /path/to/EF2000\n'
           printf '                                  Native C++ Unicorn/SDL3 menu and flight frontend\n'
-          printf '  nix run .#ef2000-unicorn-py -- --data-dir /path/to/EF2000\n'
+          printf '  ef2000-unicorn-py --data-dir /path/to/EF2000\n'
           printf '                                  Deprecated slow Python frontend\n'
-          printf '  nix run .#unicorn-probe -- /path/to/_EF2000.EXE\n'
+          printf '  ef2000-unicorn-probe /path/to/_EF2000.EXE\n'
           printf '                                  Run bounded headless startup diagnostics\n\n'
           printf 'Windows MinGW cross-builds (original game assets are not included):\n'
           printf '  nix build .#ef2000-win64-zip    Windows x64 executable plus SDL3/Unicorn DLLs\n'
           printf '  nix build .#ef2000-win32-zip    Windows x86 executable plus SDL3/Unicorn DLLs\n\n'
-          printf '  python tools/unicorn_backend.py /path/to/_EF2000.EXE --windowed\n'
-          printf '                                  Direct Unicorn backend for development\n\n'
           printf 'Ghidra reverse engineering (original executable stays external):\n'
           printf '  ef2000-ghidra import /path/to/_EF2000.EXE\n'
           printf '                                  Import SHA-pinned X-32 image once\n'
@@ -1487,8 +1380,6 @@
           printf '                                  Inspect disconnected function-body spans\n'
           printf '  ef2000-ghidra repair-boundaries\n'
           printf '                                  Audit nine pinned function-body repairs (read-only)\n'
-          printf '  nix run .#ghidra-ef2000 -- --help\n'
-          printf '                                  Same workflow without entering the dev shell\n'
           printf '  ghidra                          Open Ghidra GUI\n\n'
           printf 'OpenWatcom (v2 default, 1.9 available for comparison):\n'
           printf '  ef2000-wcc decomp/src/MODULE.c  Compile recovered C to decomp/build/MODULE.obj\n'
@@ -1497,18 +1388,22 @@
           printf '  nix run .#ef2000-dosbox -- /path/to/EF2000 [--cd IMAGE] [--config]\n\n'
           printf 'Recovered C compiled by OpenWatcom, as a DOS game in DOSBox-X:\n'
           printf '  NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-watcom -- /path/to/EF2000\n\n'
-          printf 'Standalone decomp bootstraps (not playable yet):\n'
+          printf 'Recovered C on Linux and in the original game:\n'
           printf '  nix run .#ef2000-decomp -- /path/to/EF2000 [--dump-frames DIR]\n'
           printf '                                  GCC-built Linux recovered-C executable\n'
-          printf '  nix run .#ef2000-decomp-watcom OpenWatcom DOS executable in DOSBox-X\n'
+          printf '  ef2000-decomp-gdb /path/to/EF2000\n'
+          printf '                                  Same under GDB, stopping at guest boundaries\n'
           printf '  nix run .#ef2000-hybrid -- /path/to/EF2000 --objects DIR\n'
           printf '                                  Original-game hybrid with recovered OMF\n'
           printf '                                  (--override-input ef2000 path:/path/to/EF2000 for no args)\n\n'
-          printf '  ef2000-omf-inplace --help       Pack a reviewed, in-place-only OMF patch\n\n'
+          printf 'Comparison and patch tools (each has --help):\n'
+          printf '  ef2000-func-differential        Compare an original function with its patch\n'
+          printf '  ef2000-replay-suite             Compare original and patched game replays\n'
+          printf '  ef2000-omf-inplace              Pack a reviewed, in-place-only OMF patch\n'
+          printf '  ef2000-dos-exe                  Link the recovered C into a DOS executable\n\n'
           printf 'Original/native high-score differential replay (requires your EF2000.EXE):\n'
           printf '  ef2000-highscores-differential /path/to/_EF2000.EXE --random-cases 300\n'
-          printf '                                  Compare guest routines to reconstructed C++\n'
-          printf '  nix run .#highscores-differential -- /path/to/_EF2000.EXE\n\n'
+          printf '                                  Compare guest routines to reconstructed C++\n\n'
           printf 'GUI archaeology (requires original DID archives):\n'
           printf '  ef2000-gui-assets inventory /path/to/EF2000\n'
           printf '  ef2000-gui-assets extract /path/to/EF2000 gui/mainmenu.gui iff/256/newgui03.lbm --out local/gui-assets\n'

@@ -69,7 +69,7 @@ current standalone build before assigning a cause.
 1. Reproduce each failure with the same German game data, mission, inputs,
    view and detail settings in `.#ef2000-decomp` and `.#ef2000-native`. Use
    private Xvfb for automated runs. Start with crashes and memory corruption
-   that might also explain bad frames. Use `.#ef2000-decomp-gdb` to trace
+   that might also explain bad frames. Use `ef2000-decomp-gdb` in `nix develop` to trace
    the first invalid access or unexpected stop.
 2. Compare cockpit and external views at the original resolution. Check
    terrain, horizon, object clipping, palette, HUD and instruments. Match

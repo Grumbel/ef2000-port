@@ -80,11 +80,11 @@ the plan (such as deferring the mission parser), the plan wins.
    editor or write-back workflow yet. See
    `docs/existing-tools-and-releases.md`.
 7. Validate **portable Unicorn flight controls and longer gameplay**. The
-   flake exposes `nix run .#ef2000-unicorn-py` (deprecated Python frontend;
+   flake exposes `nix develop -c ef2000-unicorn-py` (deprecated Python frontend;
    `.#ef2000-unicorn` is the C++ frontend) as a separate experimental windowed
    launcher with standard game-data discovery and a writable state overlay;
    it is **not** the native default or a real-time-playability claim.
-   `.#unicorn-probe` remains the bounded headless diagnostic interface. The
+   `ef2000-unicorn-probe` remains the bounded headless diagnostic interface. The
    opt-in `--fast-execution` batches guest instructions and watches IRQ return
    addresses; an 820M original-asset run reaches the cockpit in 38.3 seconds
    with 8,090 IRQ0 deliveries. Its intra-batch timing is approximate; compare
@@ -315,7 +315,7 @@ Sound discovery has an independent DOSBox-X probe and captured reference values.
   installation and physical audio device; improve
   streaming latency if required and port remaining OS services before
   switching to C++ (done: `.#ef2000-unicorn` is the C++ frontend;
-  the Python one is `.#ef2000-unicorn-py`, slated for removal).
+  the Python one is `ef2000-unicorn-py` in `nix develop`, slated for removal).
 `--sound sb16` runs the unchanged SB16.DIG against the implemented DSP/PIC/DMA
 model and plays captured digital PCM through SDL. FM music remains disabled in
 this mode. Failed real-mode calls retain mutated memory and CPU state for

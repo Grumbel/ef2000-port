@@ -23,17 +23,17 @@ ef2000-ghidra import \
   ../EF2000/c/EF2000/_EF2000.EXE
 ```
 
-Outside the development shell, `nix run .#ghidra` opens the GUI and
-`nix run .#ghidra-headless -- ...` runs the headless analyzer. The full
-EF2000 import/recovery/decompilation tool is also available outside the
-development shell, without making Ghidra a game-runtime dependency:
+In the shell, `ghidra` opens the GUI and
+`"$GHIDRA_HOME/support/analyzeHeadless"` runs the headless analyzer. Single
+commands also work without entering the shell; Ghidra is not a dependency of
+the game packages:
 
 ```sh
-nix run .#ghidra-ef2000 -- import ../EF2000/c/EF2000/_EF2000.EXE
-nix run .#ghidra-ef2000 -- inventory
-nix run .#ghidra-ef2000 -- audit-flow-gaps
-nix run .#ghidra-ef2000 -- repair-boundaries # report only unless --apply
-nix run .#ghidra-ef2000 -- export-all --custom-storage-fallback
+nix develop -c ef2000-ghidra import ../EF2000/c/EF2000/_EF2000.EXE
+nix develop -c ef2000-ghidra inventory
+nix develop -c ef2000-ghidra audit-flow-gaps
+nix develop -c ef2000-ghidra repair-boundaries # report only unless --apply
+nix develop -c ef2000-ghidra export-all --custom-storage-fallback
 ```
 
 The Nix wrapper writes to **the current directory's `local/ghidra`**, even
