@@ -159,7 +159,7 @@ The keys other than Shift+F11 come from the code only. The debug pages:
 
 | Page | Shows |
 |---|---|
-| 1 | rudder, time to the waypoint, memory, number of planes and ground units |
+| 1 | rudder, time to the waypoint, memory, number of planes and ground units; in the scene, dotted yellow outlines of the terrain tiles that the line-of-sight and impact tests look at |
 | 2 | AI state, flight, damage and fuel of the aircraft in view; outside views (F5, F7, F9) only, mostly in black |
 | 3 | flight of the aircraft: mode, waypoint, fuel, interception |
 | 4 | coefficients of the flight model |

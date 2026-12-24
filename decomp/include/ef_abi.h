@@ -5270,6 +5270,7 @@ uint32_t read_ring_bytes_106cb0(ef_addr32 rec, ef_addr32 buf, uint32_t count, ui
 void guest_callptr0_x(ef_addr32 fn); /* indirect call, no arguments */
 void guest_callptr_point_x(ef_addr32 fn, uint32_t x, uint32_t y, uint8_t colour); /* EBX, ESI, CH */
 void shape_stream_run(ef_addr32 cursor); /* native shape bytecode loop */
+void run_placed_stream(ef_addr32 cursor); /* the same, with its overflow exit */
 #ifdef EF_DECOMP_NATIVE
 /* Shape units per world unit during a native object stream. */
 float ef_shape_scale(void);

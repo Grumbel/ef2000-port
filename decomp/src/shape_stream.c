@@ -332,13 +332,14 @@ static void write_vertex(ef_addr32 *cursor, unsigned axes, int delta, int named)
     next_vertex += 0x30u;
 }
 
-/* 0xc8b30: a list of offsets written from a named vertex, then translated. */
-static void write_vertex_list(ef_addr32 *cursor)
+/* 0xc8b33 and 0xc7e38: a list of offsets written from a named vertex, then
+ * translated. In the first form a word that is not used follows every
+ * offset. */
+static void write_vertex_list(ef_addr32 *cursor, uint32_t padding)
 {
     uint32_t count, i;
     ef_addr32 first;
 
-    *cursor += 2u;
     count = EF_U16(*cursor);
     *cursor += 2u;
     first = next_vertex = vertex(EF_U16(*cursor));
@@ -347,7 +348,7 @@ static void write_vertex_list(ef_addr32 *cursor)
         int32_t v[3];
 
         rotate_offset(cursor, 7u, v);
-        *cursor += 2u;
+        *cursor += padding;
         EF_U32(next_vertex + 0x0cu) = (uint32_t)v[0];
         EF_U32(next_vertex + 0x10u) = (uint32_t)v[1];
         EF_U32(next_vertex + 0x14u) = (uint32_t)v[2];
@@ -1120,7 +1121,12 @@ void shape_stream_run(ef_addr32 cursor)
         case 0x000c7b80u: write_vertex(&cursor, 3u, 1, 1); break; /* 0x6e */
         case 0x000c7c94u: write_vertex(&cursor, 5u, 1, 1); break; /* 0x6f */
         case 0x000c7da8u: write_vertex(&cursor, 6u, 1, 1); break; /* 0x70 */
-        case 0x000c8b30u: write_vertex_list(&cursor); break;       /* 0x7f */
+        case 0x000c8b30u: /* 0x7f, an unused word first */
+            cursor += 2u;
+            write_vertex_list(&cursor, 2u);
+            break;
+        case 0x000c8b33u: write_vertex_list(&cursor, 2u); break;   /* 0x2c */
+        case 0x000c7e38u: write_vertex_list(&cursor, 0u); break;   /* 0x1d */
 
         case 0x000c65b9u: draw_polygon(&cursor, 3u, POLYGON_SPAN | POLYGON_COLOUR); break; /* 0x1a */
         case 0x000c65ecu: draw_polygon(&cursor, 3u, POLYGON_COLOUR); break;              /* 0x02 */
@@ -1487,6 +1493,12 @@ void shape_stream_run(ef_addr32 cursor)
             return;
         }
     }
+}
+
+/* The jump at the end of 0xc4565: run a stream that belongs to no object. */
+void run_placed_stream(ef_addr32 cursor)
+{
+    run_object_stream_guarded(cursor, shape_stream_run);
 }
 
 /* 0xc4824: store the object position into the immediates of the handlers

@@ -436,7 +436,11 @@ uint32_t rotate_project_15c0ea(uint32_t a, uint32_t b, uint32_t c, ef_addr32 out
     return project_point_15c071((uint32_t)r[2], r[0], r[1], outp);
 }
 
-/* 0x16000c, 80 bytes. Store six words and two more into the rotation input block, then call setup_rotation_c4565. */
+/* 0x16000c, 80 bytes. Draw a line between two points, given as words in world
+ * coordinates, with a colour (A20) and a dot pattern or second colour (A24):
+ * fill in the two-vertex shape at 0x16005c, set up its transform and run it.
+ * The original's 0xc4565 ends in a jump into the shape interpreter. The C form
+ * only returns the handler, so the native build starts the stream here. */
 void setup_rotation_args_16000c(uint32_t a8, uint32_t ac, uint32_t a10, uint32_t a14,
 	uint32_t a18, uint32_t a1c, uint32_t a20, uint32_t a24)
 {
@@ -450,6 +454,9 @@ void setup_rotation_args_16000c(uint32_t a8, uint32_t ac, uint32_t a10, uint32_t
 	EF_U16(0x160072) = (uint16_t)a24;
 	EF_U16(0x160070) = (uint16_t)a20;
 	setup_rotation_c4565(&esi);
+#ifdef EF_DECOMP_NATIVE
+	run_placed_stream(0x16005cu);
+#endif
 }
 
 /* 0x1600c4, 74 bytes. Implicit-register fragment (ESI, EDI, EBP = signed 16.16 vector components; ESI and EBP are updated through the pointers): length of the vector. Each component is made absolute, rounded to an integer part (+0x8000 >> 16) and squared; the integer square root of the sum is stored in ESI, and in EBP with the sign of the original EBP. */
