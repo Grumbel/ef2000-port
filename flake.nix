@@ -632,6 +632,16 @@
           -c "mount c ${decompWatcom}/share/ef2000/dos" \
           -c "c:" -c "EFDECOMP.EXE" "$@"
       '';
+      # The untouched game in a real DOS emulator, as the reference for the
+      # ports. The caller supplies the installation; it stays unchanged,
+      # everything the game writes goes to the overlay in the state directory.
+      dosboxWorkflow = pkgs.writeShellApplication {
+        name = "ef2000-dosbox";
+        runtimeInputs = [ pkgs.coreutils pkgs.dosbox-x ];
+        text = builtins.replaceStrings [ "@conf@" "@flakeGame@" ]
+          [ "${./dev/dosbox-x.conf}" "${ef2000}" ]
+          (builtins.readFile ./dev/dosbox.sh);
+      };
       # Native recovered build under GDB: stop at an unrecovered guest
       # boundary (or Ctrl-C on a hang) with a backtrace and keep the prompt.
       # The recovered code runs on a second thread (on the guest stack)
@@ -677,6 +687,7 @@
         ef2000-decomp-image-test = decompImageTest;
         ef2000-decomp-watcom = decompWatcom;
         ef2000-hybrid = hybridWorkflow;
+        ef2000-dosbox = dosboxWorkflow;
         ef2000-startup = package;
         ef2000-ghidra = ghidraWorkflow;
         ef2000-wcc = watcomWorkflow;
@@ -729,6 +740,8 @@
         ef2000-modern = modern;
         ef2000-decomp-watcom = decompDos;
         ef2000-hybrid = hybrid;
+        ef2000-dosbox = app "${dosboxWorkflow}/bin/ef2000-dosbox"
+          "Run the unmodified original EF2000 game in DOSBox-X";
         ef2000-unicorn-py = unicornPy;
         ghidra = ghidra;
         ghidra-ef2000 = {
@@ -810,6 +823,10 @@
           grep -q 'EF2000 installation directory or original _EF2000.EXE' "$out"
           grep -q -- '--objects OBJECTS' "$out"
           test -s ${package}/libexec/ef2000/decomp/symbols/signatures.tsv
+        '';
+        app-dosbox = pkgs.runCommand "ef2000-dosbox-app-check" {} ''
+          ${dosboxWorkflow}/bin/ef2000-dosbox --help > "$out"
+          grep -q 'GAME_DIR' "$out"
         '';
         app-unicorn-cpp = pkgs.runCommand "ef2000-unicorn-cpp-app-check" {} ''
           ${package}/bin/ef2000-unicorn-cpp --help > "$out"
@@ -1457,6 +1474,8 @@
           printf 'OpenWatcom (v2 default, 1.9 available for comparison):\n'
           printf '  ef2000-wcc decomp/src/MODULE.c  Compile recovered C to decomp/build/MODULE.obj\n'
           printf '  wdis decomp/build/MODULE.obj    Disassemble OpenWatcom OMF\n\n'
+          printf 'Original game in DOSBox-X (reference; leaves the installation unchanged):\n'
+          printf '  nix run .#ef2000-dosbox -- /path/to/EF2000 [--cd IMAGE] [--config]\n\n'
           printf 'Standalone decomp bootstraps (not playable yet):\n'
           printf '  nix run .#ef2000-decomp -- /path/to/EF2000 [--dump-frames DIR]\n'
           printf '                                  GCC-built Linux recovered-C executable\n'

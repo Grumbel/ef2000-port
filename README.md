@@ -80,6 +80,7 @@ nix run .#ef2000-decomp -- --self-test   # GCC Linux standalone bootstrap self-t
 nix run .#ef2000-modern -- ../EF2000/c/EF2000          # recovered C with OpenGL; --vr for a headset
 nix run .#ef2000-decomp-gdb -- ../EF2000/c/EF2000      # same under GDB: breaks at guest boundaries, Ctrl-C on hangs, then bt
 nix run .#ef2000-decomp-watcom      # OpenWatcom DOS bootstrap in DOSBox-X
+nix run .#ef2000-dosbox -- ../EF2000/c/EF2000          # unmodified original game in DOSBox-X; --help for CD images and setup
 nix develop                    # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
 ```
 
