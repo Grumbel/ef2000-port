@@ -22,6 +22,7 @@
 #include "efpatch.hpp"
 #include "call_capture.hpp"
 #include "call_capture_unicorn.hpp"
+#include "lockstep.hpp"
 #include <unicorn/unicorn.h>
 #include <unicorn/x86.h>
 #ifdef _WIN32
@@ -68,6 +69,7 @@ constexpr uint32_t IMAGE_SIZE = 0x4000000;
 constexpr uint32_t INITIAL_SP = IMAGE_SIZE - 0x1000;
 constexpr uint32_t ENTRY = 0x86;
 constexpr uint32_t DOS_BASE = 0x05000000;
+constexpr uint32_t DOS_RAM_SIZE = 0x100000;
 constexpr uint32_t PSP_BASE = 0x05200000;
 constexpr uint32_t ENV_BASE = PSP_BASE + 0x1000;
 constexpr uint32_t EXTENDER_BASE = PSP_BASE + 0x2000;
@@ -1366,6 +1368,17 @@ public:
         capture_after_tick_ = after_tick;
     }
 
+#ifndef _WIN32
+    void enable_lockstep(ef2000::LockstepOptions options) {
+        const uint32_t sync = options.sync;
+        lockstep_ = std::make_unique<ef2000::Lockstep>(std::move(options), image_size_,
+                                                       IMAGE_SIZE + DOS_RAM_SIZE);
+        uc_hook hook{};
+        check(uc_hook_add(cpu_, &hook, UC_HOOK_CODE, (void*)on_lockstep_sync, this,
+                          sync, sync), "install lockstep hook");
+    }
+#endif
+
     void set_capture_memory_ranges(std::vector<std::pair<uint32_t, uint32_t>> ranges) {
         capture_memory_ranges_ = std::move(ranges);
     }
@@ -1422,6 +1435,12 @@ public:
             vga_retrace_.start_slice();
             const auto guest_started = performance_.profile ? std::chrono::steady_clock::now() :
                                        std::chrono::steady_clock::time_point{};
+#ifndef _WIN32
+            if (lockstep_ && lockstep_reached_) {
+                run_lockstep();
+                break;
+            }
+#endif
             if (realtime) {
                 // Stop at a translated basic-block boundary every ~10 ms.
                 // Unlike Unicorn's instruction-counted emulation this only
@@ -1562,6 +1581,9 @@ public:
                 }
                 throw std::runtime_error(message.str() + block_tail_diagnostic());
             }
+#ifndef _WIN32
+            if (lockstep_reached_) continue; // stopped early, no tick is due
+#endif
             if (pending_copy_) finish_fast_copy();
             if (performance_.profile)
                 perf_stats_.guest_time += std::chrono::steady_clock::now() - guest_started;
@@ -1802,6 +1824,12 @@ private:
     uint64_t cd_blocks_{};
     uint64_t gameport_reads_{}, gameport_writes_{};
     uint64_t ticks_{}, irq0_{}, irq1_{};
+#ifndef _WIN32
+    std::unique_ptr<ef2000::Lockstep> lockstep_;
+    bool lockstep_running_{}, lockstep_pass_{};
+    uint32_t lockstep_entries_{}, lockstep_blocks_{}, lockstep_spare_ticks_{};
+#endif
+    bool lockstep_reached_{};
     uint32_t pit_divisor_ = 65536, pit_low_{}, bios_accumulator_{};
     bool guest_dos_clock_{};
     bool guest_vga_clock_{};
@@ -2684,6 +2712,122 @@ private:
         if (performance_.profile)
             perf_stats_.cd_time += std::chrono::steady_clock::now() - started;
     }
+#ifndef _WIN32
+    static void on_lockstep_sync(uc_engine* cpu, uint64_t, uint32_t, void* user) {
+        auto* machine = static_cast<Machine*>(user);
+        if (machine->lockstep_pass_) { // the entry itself, when the frame starts
+            machine->lockstep_pass_ = false;
+            return;
+        }
+        if (!machine->lockstep_running_) {
+            const auto& options = machine->lockstep_->options();
+            // A frame that an interrupt has stopped cannot take its ticks.
+            if (machine->irq_in_service_ || machine->ticks_ < options.after_tick ||
+                machine->lockstep_entries_++ < options.skip) return;
+        }
+        machine->lockstep_reached_ = true;
+        uc_emu_stop(cpu);
+    }
+    static void on_lockstep_block(uc_engine* cpu, uint64_t, uint32_t, void* user) {
+        auto* machine = static_cast<Machine*>(user);
+        if (++machine->lockstep_blocks_ < machine->lockstep_->options().max_blocks) return;
+        machine->lockstep_blocks_ = 0;
+        uc_emu_stop(cpu);
+    }
+    // Run until the sync function is entered again. When the game waits for
+    // the clock instead, it gets spare ticks.
+    void lockstep_execute() {
+        lockstep_reached_ = false;
+        lockstep_blocks_ = 0; // counted per frame, so that both sides agree
+        const uint32_t spare_before = lockstep_spare_ticks_;
+        while (status_ == "instruction_limit") {
+            vga_retrace_.start_slice();
+            const uc_err result = uc_emu_start(cpu_, ip_at_cpu(), 0, 0, 0);
+            if (!trace_error_.empty()) throw std::runtime_error(trace_error_);
+            if (result != UC_ERR_OK || ip_at_cpu() == 0) {
+                std::ostringstream message;
+                message << "lockstep " << (lockstep_->hybrid() ? "hybrid" : "original") << ": "
+                        << uc_strerror(result) << " ip=0x" << std::hex << read_regs().ip
+                        << " fault=" << invalid_memory_;
+                throw std::runtime_error(message.str());
+            }
+            if (lockstep_reached_) return;
+            if (irq_in_service_ && eoi_seen_ && read_regs().sp >= irq_return_sp_) {
+                irq_in_service_ = false;
+                eoi_seen_ = false;
+            }
+            if (++lockstep_spare_ticks_ - spare_before > 200) {
+                std::ostringstream message;
+                message << "lockstep " << (lockstep_->hybrid() ? "hybrid" : "original")
+                        << ": the sync function is not entered any more, ip=0x" << std::hex
+                        << ip_at_cpu() << std::dec << " tick=" << ticks_ << " stack=" << std::hex;
+                const uint32_t top = read_regs().sp;
+                for (uint32_t word = 0; word < 48; ++word)
+                    message << (word ? "," : "") << read_value<uint32_t>(top + 4 * word);
+                throw std::runtime_error(message.str());
+            }
+            deliver_tick(ip_at_cpu());
+        }
+    }
+    void run_lockstep() {
+        const auto& options = lockstep_->options();
+        lockstep_running_ = true;
+        if (eoi_hook_) {
+            check(uc_hook_del(cpu_, eoi_hook_), "remove IRQ return hook");
+            eoi_hook_ = 0;
+        }
+        uc_hook hook{};
+        check(uc_hook_add(cpu_, &hook, UC_HOOK_BLOCK, (void*)on_lockstep_block, this, 1, 0),
+              "install lockstep block hook");
+        std::cout << "lockstep: starts at tick " << ticks_ << std::endl;
+        if (lockstep_->fork_hybrid()) {
+            for (const auto& write : options.writes) {
+                this->write(write.offset, write.bytes.data(), write.bytes.size());
+                check(uc_ctl_remove_cache(cpu_, write.offset,
+                                          write.offset + uint32_t(write.bytes.size())),
+                      "invalidate patched code");
+            }
+            if (options.sync < image_size_)
+                check(uc_ctl_remove_cache(cpu_, options.sync, options.sync + 16),
+                      "invalidate the sync function");
+        }
+        try {
+            for (uint32_t frame = 0; frame <= options.frames && status_ == "instruction_limit"; ++frame) {
+                const uint32_t sp = read_regs().sp;
+                check(uc_mem_read(cpu_, 0, lockstep_->own_ram(), IMAGE_SIZE), "read lockstep RAM");
+                check(uc_mem_read(cpu_, DOS_BASE, lockstep_->own_ram() + IMAGE_SIZE, DOS_RAM_SIZE),
+                      "read lockstep DOS RAM");
+                const auto ranges = lockstep_->meet(frame, sp, lockstep_spare_ticks_);
+                if (lockstep_->hybrid())
+                    for (const auto& [begin, end] : ranges)
+                        this->write(begin < IMAGE_SIZE ? begin : begin - IMAGE_SIZE + DOS_BASE,
+                                    lockstep_->original_ram() + begin, end - begin);
+                if (frame == options.frames) break;
+                for (uint32_t tick = 0; tick < options.ticks; ++tick) {
+                    const uint32_t entry = ip_at_cpu();
+                    deliver_tick(entry);
+                    if (!irq_in_service_) continue;
+                    // The handler returns to the sync function.
+                    lockstep_execute();
+                    if (read_regs().sp != sp)
+                        throw std::runtime_error("lockstep: the interrupt has not returned");
+                    irq_in_service_ = false;
+                    eoi_seen_ = false;
+                }
+                lockstep_pass_ = true;
+                lockstep_execute();
+            }
+        } catch (const std::exception& error) {
+            std::cerr << "ef2000-unicorn-cpp: " << error.what() << std::endl;
+            if (lockstep_->hybrid()) _exit(1);
+            status_ = "lockstep_error";
+        }
+        if (lockstep_->hybrid()) _exit(0);
+        lockstep_->finish();
+        std::cout << lockstep_->summary() << '\n';
+        if (status_ == "instruction_limit") status_ = "lockstep_done";
+    }
+#endif
     void deliver_tick(uint32_t next_ip) {
         ++ticks_;
         scripted_mouse();
@@ -3403,6 +3547,9 @@ void usage(const char* program) {
               << "       Capture address 0 records an unexpected emulation stop at zero.\n"
               << "       [--capture-memory ADDR:LENGTH] (repeatable selected-memory sidecars at captured calls)\n"
               << "       [--capture-x87] (EFCAP002 raw x87, all selectors and descriptor-table context)\n"
+              << "       [--lockstep PATCH --lockstep-sync ADDR --lockstep-report TSV] (compare the\n"
+              << "       original with a hybrid per frame; --lockstep-after-tick N, --lockstep-skip N,\n"
+              << "       --lockstep-frames N, --lockstep-ticks N, --lockstep-blocks N, --lockstep-resync)\n"
               << "       --cd-cue FILE enables MSCDEX Red Book music from read-only CUE/BIN\n"
               << "       --cd-dir DIR provides DOS disc files only; it does not enable music\n"
               << "       --overlay-dir writes only to a separate copy-on-write DOS drive\n"
@@ -3423,6 +3570,8 @@ int main(int argc, char** argv) {
         std::string path;
         std::string game_dir, cd_dir, cd_cue, overlay_dir;
         uint64_t limit = 30000000;
+        ef2000::LockstepOptions lockstep;
+        std::string lockstep_patch;
         bool explicit_limit = false;
         bool headless = false, explicit_window = false;
         uint64_t timer_interval = 250000;
@@ -3583,6 +3732,24 @@ int main(int argc, char** argv) {
                 timer_interval = std::stoull(value, &end);
                 if (end != value.size() || !timer_interval)
                     throw std::runtime_error("invalid timer interval");
+            } else if (!std::strcmp(argv[i], "--lockstep") && i + 1 < argc) {
+                lockstep_patch = argv[++i];
+            } else if (!std::strcmp(argv[i], "--lockstep-sync") && i + 1 < argc) {
+                lockstep.sync = uint32_t(std::stoul(argv[++i], nullptr, 0));
+            } else if (!std::strcmp(argv[i], "--lockstep-skip") && i + 1 < argc) {
+                lockstep.skip = uint32_t(std::stoul(argv[++i], nullptr, 0));
+            } else if (!std::strcmp(argv[i], "--lockstep-after-tick") && i + 1 < argc) {
+                lockstep.after_tick = std::stoull(argv[++i], nullptr, 0);
+            } else if (!std::strcmp(argv[i], "--lockstep-frames") && i + 1 < argc) {
+                lockstep.frames = uint32_t(std::stoul(argv[++i], nullptr, 0));
+            } else if (!std::strcmp(argv[i], "--lockstep-ticks") && i + 1 < argc) {
+                lockstep.ticks = uint32_t(std::stoul(argv[++i], nullptr, 0));
+            } else if (!std::strcmp(argv[i], "--lockstep-blocks") && i + 1 < argc) {
+                lockstep.max_blocks = uint32_t(std::stoul(argv[++i], nullptr, 0));
+            } else if (!std::strcmp(argv[i], "--lockstep-resync")) {
+                lockstep.resync = true;
+            } else if (!std::strcmp(argv[i], "--lockstep-report") && i + 1 < argc) {
+                lockstep.report = argv[++i];
             } else if (!std::strcmp(argv[i], "--timing") && i + 1 < argc) {
                 const std::string choice = argv[++i];
                 if (choice == "auto") timing = ExecutionTiming::Auto;
@@ -4114,6 +4281,23 @@ int main(int argc, char** argv) {
             std::cout << "patches: applied " << patch_paths.size()
                       << " in-place EFPATCH1 file(s), " << writes.size() << " writes\n";
         }
+        if (!lockstep_patch.empty()) {
+            if (!patch_paths.empty() || !lockstep.sync || lockstep.report.empty() || realtime)
+                throw std::runtime_error("--lockstep needs --lockstep-sync, --lockstep-report and "
+                                         "instruction timing, and excludes --patch");
+            lockstep.writes = ef2000::load_efpatch(lockstep_patch, sha256_bytes(image),
+                                                   original_image_size, IMAGE_SIZE);
+            ef2000::validate_patch_writes(lockstep.writes, original_image_size, IMAGE_SIZE);
+            // The original must not use the memory of the arena either.
+            for (const auto& write : lockstep.writes)
+                if (write.offset >= original_image_size) {
+                    if (!reserved_arena.second) reserved_arena.first = write.offset;
+                    reserved_arena.first = std::min(reserved_arena.first, write.offset);
+                    reserved_arena.second = std::max(reserved_arena.second,
+                                                     write.offset + uint32_t(write.bytes.size()));
+                }
+            if (image.size() < reserved_arena.second) image.resize(reserved_arena.second);
+        }
         if (!trace_patch_entries.empty())
             patch_entries = trace_patch_entries;
         if (game_dir.empty()) game_dir = fs::path(path).parent_path().string();
@@ -4142,6 +4326,13 @@ int main(int argc, char** argv) {
         if (!capture_targets.empty())
             machine.enable_call_capture(capture_targets, capture_dir, sha256_bytes(image), capture_x87);
         if (trace_archive_lookups) machine.enable_archive_lookup_trace();
+        if (!lockstep_patch.empty()) {
+#ifndef _WIN32
+            machine.enable_lockstep(std::move(lockstep));
+#else
+            throw std::runtime_error("--lockstep is not available on Windows");
+#endif
+        }
         return machine.run(limit, window, timer_interval, framebuffer, wav_directory,
                            realtime, wall_seconds, performance);
     } catch (const std::exception& error) {
