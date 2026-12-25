@@ -14,7 +14,6 @@
 #define SKILL_SCALE 0x001824bcu
 #define AIR_SCALE 0x001824b4u
 #define GROUND_SCALE 0x001824acu
-#define OBJECT_TARGET 0x1cu
 #define OBJECT_SHOTS 0x1dau
 #define TARGET_KIND 0x18u
 #define KIND_AIRCRAFT 0x13u
@@ -69,9 +68,9 @@ void unit_attack_tick_29b14(int32_t index)
     } else {
         factor = 1.0;
     }
-    target = EF_U32(object + OBJECT_TARGET);
+    target = EF_UNIT(object)->missile;
     if (target == 0u) {
-        if (EF_U16(object + OBJECT_SHOTS) != 0u) {
+        if ((uint16_t)EF_UNIT(object)->flares != 0u) {
             unit_event_886d0(object, 0u);
             EF_U16(object + OBJECT_SHOTS)--;
         } else if (g_key_scancode == COCKPIT_SCREEN) {
@@ -79,15 +78,15 @@ void unit_attack_tick_29b14(int32_t index)
         }
         return;
     }
-    if (EF_U16(object + OBJECT_SHOTS) == 0u)
+    if ((uint16_t)EF_UNIT(object)->flares == 0u)
         return;
-    if ((int32_t)abs_cf94a(EF_S32(target) - EF_S32(object)) >
-        (int32_t)abs_cf94a(EF_S32(target + 8u) - EF_S32(object + 8u))) {
-        if ((int32_t)abs_cf94a(EF_S32(target) - EF_S32(object)) > MAX_RANGE) {
+    if ((int32_t)abs_cf94a(EF_S32(target) - EF_UNIT(object)->x) >
+        (int32_t)abs_cf94a(EF_S32(target + 8u) - EF_UNIT(object)->z)) {
+        if ((int32_t)abs_cf94a(EF_S32(target) - EF_UNIT(object)->x) > MAX_RANGE) {
             unit_event_886d0(object, 0u);
             return;
         }
-    } else if ((int32_t)abs_cf94a(EF_S32(target + 8u) - EF_S32(object + 8u)) > MAX_RANGE) {
+    } else if ((int32_t)abs_cf94a(EF_S32(target + 8u) - EF_UNIT(object)->z) > MAX_RANGE) {
         unit_event_886d0(object, 0u);
         return;
     }

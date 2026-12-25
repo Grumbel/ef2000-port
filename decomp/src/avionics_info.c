@@ -71,7 +71,7 @@ void get_standard_info_6460(void)
         if (g_linked_session != 0 && g_kots_mode == 1)
             g_watched_side = 0xffff;
         else
-            g_watched_side = (uint16_t)EF_FLIGHT_GROUP((int16_t)(EF_S16(unit + 0x28)))->side;
+            g_watched_side = (uint16_t)EF_FLIGHT_GROUP((int16_t)(EF_UNIT(unit)->flight))->side;
         if (g_info_waypoint_num == WAYPOINT_INVALID)
             guest_callptr1_x(g_gui_error_hook, MSG_INVALID_WP_NUM);
         rec = EF_FLIGHT_GROUP(g_active_group);

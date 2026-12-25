@@ -8,7 +8,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define UNIT_ROLE_INDEX      0x1d7u   /* int8: entry of the role table, 0x14 = none */
 #define UNIT_ROLES           0x19bu   /* 3-byte entries, int8 role first */
 #define ROLE_NONE            0x14     /* its entry would alias the index byte (role 0x14) */
 #define UNIT_WAYPOINT        0x2au    /* byte */
@@ -83,7 +82,7 @@ void load_object_view_92c28(ef_addr32 object)
 	int16_t role = 0;
 
 	if (unit != 0u) {
-		int32_t index = (int32_t)(int8_t)EF_U8(unit + UNIT_ROLE_INDEX);
+		int32_t index = (int32_t)EF_UNIT(unit)->selected_store;
 
 		if (index != ROLE_NONE)
 			role = (int16_t)(int8_t)EF_U8(unit + UNIT_ROLES + (uint32_t)(index * 3));

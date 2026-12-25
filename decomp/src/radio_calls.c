@@ -20,19 +20,19 @@ void bind_object_slot_6e74(uint32_t id)
         i = 0u;
         do {
             uint32_t e = table + (uint32_t)i * 5u;
-            if ((int16_t)EF_U16(e + 1u) == 0xff && EF_U8(obj + 0x187u) == 0xffu) {
+            if ((int16_t)EF_U16(e + 1u) == 0xff && EF_UNIT(obj)->tanker_row == 0xffu) {
                 EF_U8(e) = 0u;
                 EF_U16(e + 3u) = 0u;
                 EF_U16(e + 1u) = (uint16_t)id;
-                EF_U8(obj + 0x187u) = i;
+                EF_UNIT(obj)->tanker_row = i;
             }
             i++;
         } while (i < g_tracked_pair_capacity);
     }
-    if (EF_U8(obj + 0x187u) == 0xffu)
+    if (EF_UNIT(obj)->tanker_row == 0xffu)
         guest_callptr1_x(g_gui_error_hook, 0x0018038cu);
     g_tracked_pair_count = (uint8_t)(g_tracked_pair_count + 1u);
-    EF_U8(0x001fcc63u + (uint32_t)(int32_t)EF_FLIGHT_GROUP(EF_S16(obj + 0x28u))->side) = 1u;
+    EF_U8(0x001fcc63u + (uint32_t)(int32_t)EF_FLIGHT_GROUP(EF_UNIT(obj)->flight)->side) = 1u;
 }
 
 /* 0x6f48, 229 bytes. Maybe fire a radio call from unit A (EAX) in answer to B (EDX): B's owner record is the one named by the high word of B+0x20 (nothing when missing); it must have the same side word (+0x15) as A. If the word 0x197264 differs from its word +0x24 or its byte +0x26 is set, B's word +0x22 is set to 0xff and nothing is sent. Otherwise, with probability 1/byte(0x197269), send message 0x3c with 0x46254(A's id, owner's id, 0x3c, angle from the distance 0x2bab0, the rounded value 0x2bae0 * double 0x18039c, the byte derived from the double at B+0x71). */
@@ -179,19 +179,19 @@ void hail_next_unit_73c38(uint32_t unit)
     int16_t cursor;
     if (obj == 0u)
         return;
-    EF_U8(obj + 0x142u) = (uint8_t)(EF_U8(obj + 0x142u) + 1u);
-    cursor = (int16_t)EF_U8(obj + 0x142u);
+    EF_UNIT(obj)->ecm_cursor = (uint8_t)(EF_UNIT(obj)->ecm_cursor + 1u);
+    cursor = (int16_t)EF_UNIT(obj)->ecm_cursor;
     if (cursor >= (int16_t)g_indexed_object_count)
-        EF_U8(obj + 0x142u) = 0u;
-    other = lookup_filtered_indexed_object((int32_t)EF_U8(obj + 0x142u));
+        EF_UNIT(obj)->ecm_cursor = 0u;
+    other = lookup_filtered_indexed_object((int32_t)EF_UNIT(obj)->ecm_cursor);
     if (other == 0u)
         return;
-    if ((uint8_t)guest_fn_2e910_x((uint8_t)EF_FLIGHT_GROUP(EF_S16(other + 0x28u))->side,
-                                  (uint8_t)EF_FLIGHT_GROUP(EF_S16(obj + 0x28u))->side) == 0u)
+    if ((uint8_t)guest_fn_2e910_x((uint8_t)EF_FLIGHT_GROUP(EF_UNIT(other)->flight)->side,
+                                  (uint8_t)EF_FLIGHT_GROUP(EF_UNIT(obj)->flight)->side) == 0u)
         return;
-    if (!(guest_fn_6a5f0_x(sid, (int32_t)EF_U8(obj + 0x142u)) < (double)(int32_t)((uint32_t)EF_U8(obj + 0x140u) * 0x9c40u)))
+    if (!(guest_fn_6a5f0_x(sid, (int32_t)EF_UNIT(obj)->ecm_cursor) < (double)(int32_t)((uint32_t)EF_UNIT(obj)->ecm_power * 0x9c40u)))
         return;
-    dispatch_unit_event_46254((uint32_t)sid, (int32_t)EF_U8(obj + 0x142u), 0x72u, EF_U8(obj + 0x140u), 0u, 0u);
+    dispatch_unit_event_46254((uint32_t)sid, (int32_t)EF_UNIT(obj)->ecm_cursor, 0x72u, EF_UNIT(obj)->ecm_power, 0u, 0u);
 }
 
 /* 0x78848, 235 bytes. Number radio commands starting at one, with

@@ -170,7 +170,7 @@ uint32_t classify_entry_48ae8(int16_t unit_id, int16_t entry)
     unit = lookup_filtered_indexed_object((int32_t)unit_id);
     if (unit == 0)
         return 0;
-    record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    record = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
     if (EF_FLIGHT_MEMBER_IS(record, 0, unit_id))
         return 0;
     return 1;

@@ -16,22 +16,15 @@
 #define WEAPON_KIND_SIZE 0x91u
 #define SCENE_TAKEOVER 0x12
 
-#define OBJ_OWNER 0x18u
-#define OBJ_FLAGS 0x24u
-#define OBJ_GROUP 0x28u
 #define OBJ_POSITION 0x49u
 #define OBJ_ANGLES 0x61u
-#define OBJ_ACCEL_SCALE 0x91u
-#define OBJ_FUEL 0x177u
-#define OBJ_TRIMMED 0x18du
-#define OBJ_SLOT 0x1d7u
 #define OBJ_STORES 0x19bu
 #define OBJ_DEAD 0x08u
 #define OBJ_GEAR_DOWN 0x40u
 
 static const ef_flight_group *flight_of(ef_addr32 aircraft)
 {
-    return EF_FLIGHT_GROUP(EF_S16(aircraft + OBJ_GROUP));
+    return EF_FLIGHT_GROUP(EF_UNIT(aircraft)->flight);
 }
 
 /* The flight's leader is OBJECT and it belongs to another player. */
@@ -57,10 +50,10 @@ void take_control_8f644(int16_t object)
     if (object == NO_OBJECT) {
         previous = lookup_filtered_indexed_object(g_watched_unit);
         if (previous != 0u) {
-            if ((EF_U8(previous + OBJ_FLAGS) & OBJ_DEAD) != 0u)
-                EF_U16(previous + OBJ_OWNER) = NO_OBJECT;
+            if ((EF_UNIT(previous)->flags & OBJ_DEAD) != 0u)
+                EF_UNIT(previous)->owner = NO_OBJECT;
             else
-                EF_U16(previous + OBJ_OWNER) = 0u;
+                EF_UNIT(previous)->owner = 0u;
         }
         g_watched_unit = NO_OBJECT;
         g_active_group = NO_OBJECT;
@@ -70,49 +63,49 @@ void take_control_8f644(int16_t object)
         return;
     }
     aircraft = lookup_filtered_indexed_object(object);
-    if (aircraft == 0u || (EF_U8(aircraft + OBJ_FLAGS) & OBJ_DEAD) != 0u)
+    if (aircraft == 0u || (EF_UNIT(aircraft)->flags & OBJ_DEAD) != 0u)
         return;
     if (g_takeover_pending == 1) {
-        if ((EF_S16(aircraft + OBJ_OWNER) != NO_OBJECT &&
-             EF_U16(aircraft + OBJ_OWNER) != (uint16_t)g_local_player) ||
+        if (((int16_t)EF_UNIT(aircraft)->owner != NO_OBJECT &&
+             EF_UNIT(aircraft)->owner != (uint16_t)g_local_player) ||
             led_by_other_player(flight_of(aircraft), object)) {
             send_unit_takeover_packet(object, 1u);
             if (led_by_other_player(flight_of(aircraft), object))
-                send_flight_state_request(EF_S16(aircraft + OBJ_GROUP));
+                send_flight_state_request(EF_UNIT(aircraft)->flight);
             return;
         }
     }
     g_takeover_pending = 0u;
     previous = lookup_filtered_indexed_object(g_watched_unit);
     if (previous != 0u)
-        EF_U16(previous + OBJ_OWNER) = NO_OBJECT;
+        EF_UNIT(previous)->owner = NO_OBJECT;
     aircraft = lookup_filtered_indexed_object(object);
-    g_active_group = EF_U16(aircraft + OBJ_GROUP);
-    g_watched_group = EF_U16(aircraft + OBJ_GROUP);
+    g_active_group = (uint16_t)EF_UNIT(aircraft)->flight;
+    g_watched_group = (uint16_t)EF_UNIT(aircraft)->flight;
     slot = SLOT_TABLE + (uint32_t)g_local_player * SLOT_SIZE;
     EF_U8(slot + 2u) = 1u;
     EF_U16(slot) = (uint16_t)object;
-    g_landing_gear_down = (EF_U8(aircraft + OBJ_FLAGS) & OBJ_GEAR_DOWN) != 0u ? 1u : 0u;
-    EF_U16(aircraft + OBJ_OWNER) = g_local_player;
+    g_landing_gear_down = (EF_UNIT(aircraft)->flags & OBJ_GEAR_DOWN) != 0u ? 1u : 0u;
+    EF_UNIT(aircraft)->owner = g_local_player;
     g_watched_unit = (uint16_t)object;
-    airborne_mode = 1.0 > EF_F64(aircraft + OBJ_ACCEL_SCALE) ? 0u : 1u;
+    airborne_mode = 1.0 > EF_UNIT(aircraft)->speed ? 0u : 1u;
     clear_flight_model_state();
-    start_flight_79d18(aircraft + OBJ_POSITION, EF_F64(aircraft + OBJ_ANGLES),
+    start_flight_79d18(aircraft + OBJ_POSITION, EF_UNIT(aircraft)->heading,
                        EF_F64(aircraft + OBJ_ANGLES + 8u), EF_F64(aircraft + OBJ_ANGLES + 16u),
-                       EF_F64(aircraft + OBJ_ACCEL_SCALE), EF_F64(aircraft + OBJ_FUEL),
-                       EF_U8(aircraft + OBJ_TRIMMED), airborne_mode, 0u);
+                       EF_UNIT(aircraft)->speed, EF_UNIT(aircraft)->fuel,
+                       EF_UNIT(aircraft)->on_ground, airborne_mode, 0u);
     publish_entry_position_8f930();
     g_pending_view_entry_timer = 50u;
     g_pending_view_entry_count = 0u;
     if (g_weapons_armed != 0u)
         refresh_weapon_state_8cb60();
-    g_fuel_remaining = EF_F64(aircraft + OBJ_FUEL);
+    g_fuel_remaining = EF_UNIT(aircraft)->fuel;
     g_drag_chute_open = 0u;
     g_drag_chute_released = 0u;
     g_player_damage = 0.0;
     g_player_object = lookup_filtered_indexed_object(g_watched_unit);
-    EF_U8(aircraft + OBJ_SLOT) = first_nonignored_activity_slot(object);
-    store = EF_S8(aircraft + OBJ_STORES + (uint32_t)((int32_t)EF_S8(aircraft + OBJ_SLOT) * 3));
+    EF_UNIT(aircraft)->selected_store = first_nonignored_activity_slot(object);
+    store = EF_S8(aircraft + OBJ_STORES + (uint32_t)((int32_t)EF_UNIT(aircraft)->selected_store * 3));
     g_cockpit_mode =
         (uint8_t)((EF_U8(WEAPON_KINDS + (uint32_t)((int32_t)store * WEAPON_KIND_SIZE)) != 1u ? 1u : 0u) + 3u);
     if (g_network_game != 0u)
@@ -132,9 +125,9 @@ void publish_entry_position_8f930(void)
     }
     block = g_active_entry_block;
     EF_U8(block + 0x23u) = (uint8_t)(EF_U8(block + 0x23u) | 0x10u);
-    owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    owner = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
     EF_U32(block + 4u) = 0;
     EF_U32(block) = (uint32_t)EF_CURRENT_WAYPOINT(owner)->y << 8;
-    owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    owner = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
     EF_U32(block + 8u) = (uint32_t)EF_CURRENT_WAYPOINT(owner)->x << 8;
 }

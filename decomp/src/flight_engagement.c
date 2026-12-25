@@ -79,9 +79,9 @@ void clear_missile_slots_16c7c(uint32_t a)
                     continue;
             }
             if (g_flight_world_active != 0u && t != 9 && t != 0x14) {
-                update_station_part((int16_t)((int32_t)EF_U32(obj + 0x14u) >> 16), (uint8_t)counter);
+                update_station_part(EF_UNIT(obj)->id, (uint8_t)counter);
                 if (g_network_game != 0u)
-                    guest_fn_56f0c_x((int32_t)EF_U32(obj + 0x14u) >> 16, (uint32_t)(uint8_t)counter);
+                    guest_fn_56f0c_x(EF_UNIT(obj)->id, (uint32_t)(uint8_t)counter);
             }
             EF_U16(p + 1u) = 0u;
         }
@@ -106,8 +106,8 @@ uint32_t release_pending_item_172b4(uint32_t id)
     obj = lookup_filtered_indexed_object(sitem);
     if (obj == 0u)
         return 0xffu;
-    if ((EF_U8(obj + 0x24u) & 8u) == 0u) {
-        EF_U8(obj + 0x24u) = (uint8_t)(EF_U8(obj + 0x24u) | 8u);
+    if ((EF_UNIT(obj)->flags & EF_UNIT_FREE) == 0u) {
+        EF_UNIT(obj)->flags = (uint8_t)(EF_UNIT(obj)->flags | 8u);
         transition_indexed_object_state(sitem, 0u);
         guest_fn_741f0(obj);
         if (g_network_game != 0u)

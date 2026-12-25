@@ -19,7 +19,6 @@
 
 /* Where the ground hit of the marker line lies. */
 
-#define OBJECT_PAGE 0x1d4u /* page index in the top byte */
 
 #define NO_POINT 0xff9cu /* -100 */
 
@@ -74,7 +73,7 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 	position[0] = (int32_t)((uint32_t)g_player_x << 8);
 	position[1] = (int32_t)((uint32_t)g_player_height << 8);
 	position[2] = (int32_t)((uint32_t)g_player_y << 8);
-	rotate_add_words_e9b38(page_row_85c90((int16_t)(EF_S32(object + OBJECT_PAGE) >> 24)),
+	rotate_add_words_e9b38(page_row_85c90((int16_t)EF_UNIT(object)->selected_store),
 	                       (uint32_t)(int32_t)g_view_roll, (uint32_t)(int32_t)g_view_heading,
 	                       (uint32_t)(int32_t)g_view_pitch, ef_guest_address(position));
 	init_round_record(PROBE, (uint32_t)position[0], (uint32_t)position[1], (uint32_t)position[2],

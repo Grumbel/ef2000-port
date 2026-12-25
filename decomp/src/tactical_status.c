@@ -15,7 +15,6 @@
 #define STORE_GUIDANCE      0x0012bc97u
 
 /* Player object fields. */
-#define OBJECT_STATION      0x1d7u /* signed byte */
 #define OBJECT_STATIONS     0x198u /* 3-byte entries, store at +3 */
 #define STATION_GUN         0x13
 #define STATION_NONE        0x14
@@ -55,7 +54,7 @@ void draw_tactical_status_5aa64(uint8_t marker)
     object = lookup_filtered_indexed_object(g_watched_unit);
     if (object == 0)
         return;
-    station = (int8_t)EF_U8(object + OBJECT_STATION);
+    station = EF_UNIT(object)->selected_store;
     if (station == STATION_NONE)
         return;
     f.y = (int16_t)(3 * EF_S16(VIEW_TABLE + row + 6u) / 6);
@@ -91,7 +90,7 @@ void draw_tactical_status_5aa64(uint8_t marker)
                                   (uint32_t)(uintptr_t)f.text);
     }
 
-    store = station_store(object, (int8_t)EF_U8(object + OBJECT_STATION));
+    store = station_store(object, EF_UNIT(object)->selected_store);
     if (store != -1 && EF_U8(STORE_GUIDANCE + STORE_RECORD_SIZE * (uint32_t)store) == 2
         && g_radar_page_enabled == 0)
         return;

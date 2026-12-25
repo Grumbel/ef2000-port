@@ -4,7 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_guest_memory.h"
-#include "ef_structs/object_relation.h"
+#include "ef_structs/units.h"
 #include "ef_mem.h"
 
 /* 0x0002541c  size 0x4d  drafted. AX is a signed slot, DL the mode.
@@ -32,9 +32,9 @@ void set_indexed_object_mode(int16_t index, uint8_t mode)
 void sync_current_object_slot(void)
 {
     if (check_current_object_relation() != 0) {
-        ef_object_relation_fields *object =
-            (ef_object_relation_fields *)ef_guest_memory_ptr(g_current_object);
-        object->active_slot = object->pending_slot;
+        ef_unit *object =
+            (ef_unit *)ef_guest_memory_ptr(g_current_object);
+        object->target = object->threat;
     }
 }
 
@@ -48,8 +48,8 @@ void show_ai_airbrake(int16_t unit)
     if (record == 0)
         return;
     bit = (uint16_t)(EF_U16(record + 0x24u) >> 15);
-    EF_U8(record + 0x26u) = (uint8_t)(EF_U8(record + 0x26u) & 0xfeu);
+    EF_UNIT(record)->flags3 = (uint8_t)(EF_UNIT(record)->flags3 & 0xfeu);
     EF_U16(record + 0x26u) = (uint16_t)(EF_U16(record + 0x26u) | bit);
     if (g_flight_world_active != 0)
-        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 1u) == 0) + 7u);
+        run_page_text_9e508(EF_UNIT(record)->page, ((EF_UNIT(record)->flags3 & 1u) == 0) + 7u);
 }

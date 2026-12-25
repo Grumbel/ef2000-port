@@ -135,7 +135,7 @@ double unit_offset_value_6a5ac(ef_addr32 position, int16_t unit)
 
     if (u == 0)
         return 0.0;
-    return atan2_b4620(EF_F64(u + 0x51u) - EF_F64(position + 8u), EF_F64(u + 0x49u) - EF_F64(position));
+    return atan2_b4620(EF_UNIT(u)->position[1] - EF_F64(position + 8u), EF_UNIT(u)->position[0] - EF_F64(position));
 }
 
 /* 0x6a66c, 121 bytes. Distance between two units, or 0.0 when either is missing. */
@@ -148,9 +148,9 @@ double unit_distance_6a66c(int16_t first, int16_t second)
 
     if (a == 0 || b == 0)
         return 0.0;
-    v[0] = EF_F64(a + 0x49u) - EF_F64(b + 0x49u);
-    v[1] = EF_F64(a + 0x51u) - EF_F64(b + 0x51u);
-    v[2] = EF_F64(a + 0x59u) - EF_F64(b + 0x59u);
+    v[0] = EF_UNIT(a)->position[0] - EF_UNIT(b)->position[0];
+    v[1] = EF_UNIT(a)->position[1] - EF_UNIT(b)->position[1];
+    v[2] = EF_UNIT(a)->position[2] - EF_UNIT(b)->position[2];
     w[0] = 0.0;
     w[1] = 0.0;
     w[2] = 0.0;
@@ -165,9 +165,9 @@ void unit_axis_difference_6a6e8(ef_addr32 out, int16_t first, int16_t second)
 
     if (a == 0 || b == 0)
         return;
-    EF_F64(out) = EF_F64(b + 0x91u) * EF_F64(b + 0xa1u) - EF_F64(a + 0x91u) * EF_F64(a + 0xa1u);
-    EF_F64(out + 8u) = EF_F64(b + 0x91u) * EF_F64(b + 0xb9u) - EF_F64(a + 0x91u) * EF_F64(a + 0xb9u);
-    EF_F64(out + 0x10u) = EF_F64(b + 0x91u) * EF_F64(b + 0xd1u) - EF_F64(a + 0x91u) * EF_F64(a + 0xd1u);
+    EF_F64(out) = EF_UNIT(b)->speed * EF_UNIT(b)->matrix[0][0] - EF_UNIT(a)->speed * EF_UNIT(a)->matrix[0][0];
+    EF_F64(out + 8u) = EF_UNIT(b)->speed * EF_UNIT(b)->matrix[1][0] - EF_UNIT(a)->speed * EF_UNIT(a)->matrix[1][0];
+    EF_F64(out + 0x10u) = EF_UNIT(b)->speed * EF_UNIT(b)->matrix[2][0] - EF_UNIT(a)->speed * EF_UNIT(a)->matrix[2][0];
 }
 
 /* 0x8bf58, 91 bytes. Scaled distance from a unit to an integer vector, truncated; 0 if the unit is missing. */

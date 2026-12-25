@@ -315,17 +315,17 @@ void load_camera_92e30(uint32_t unit)
         g_view_mode = g_previous_view_mode;
         return;
     }
-    g_scene_camera_position[0] = EF_U32(obj);
-    g_scene_camera_position[1] = EF_U32(obj + 4u);
-    g_scene_camera_position[2] = EF_U32(obj + 8u);
-    if (EF_U8(obj + 0xe9u) == 0u)
+    g_scene_camera_position[0] = (uint32_t)EF_UNIT(obj)->x;
+    g_scene_camera_position[1] = (uint32_t)EF_UNIT(obj)->y;
+    g_scene_camera_position[2] = (uint32_t)EF_UNIT(obj)->z;
+    if (EF_UNIT(obj)->aircraft == 0u)
         apply_rotated_offset_95bf4();
-    update_scene_angle_first(0x00214378u, EF_U16(obj + 0xeu));
+    update_scene_angle_first(0x00214378u, EF_UNIT(obj)->heading_word);
     if (EF_U8(0x0021454bu) != 0u)
-        update_scene_angle_second(0x00214378u, EF_U16(obj + 0xcu));
-    update_scene_angle_third(0x00214378u, EF_U16(obj + 0x10u));
-    if ((uint16_t)scene_lookup_named_word((int32_t)EF_U32(obj + 0x1eu) >> 16) != 0u)
-        g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(obj + 0x1eu) >> 16);
+        update_scene_angle_second(0x00214378u, EF_UNIT(obj)->pitch_word);
+    update_scene_angle_third(0x00214378u, EF_UNIT(obj)->roll_word);
+    if ((uint16_t)scene_lookup_named_word(EF_UNIT(obj)->page) != 0u)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_UNIT(obj)->page);
     update_chase_camera();
 }
 
@@ -445,8 +445,8 @@ void update_view_94880(ef_addr32 argument)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
-    if (((uint32_t)scene_lookup_named_word(EF_S16(unit + 0x20u)) & 0xffffu) != 0)
-        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S16(unit + 0x20u));
+    if (((uint32_t)scene_lookup_named_word(EF_UNIT(unit)->page) & 0xffffu) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_UNIT(unit)->page);
     update_scene_camera(unit, argument);
 }
 
@@ -457,14 +457,14 @@ void pair_with_target_948c4(int16_t target_id)
     ef_addr32 target = lookup_filtered_indexed_object((int32_t)target_id);
     uint16_t word;
 
-    if (target == 0 || target_id == 0xff || self == 0 || EF_U16(self + 0x20u) == 0) {
+    if (target == 0 || target_id == 0xff || self == 0 || (uint16_t)EF_UNIT(self)->page == 0) {
         g_scene_change_pending = 1;
         g_view_mode = g_previous_view_mode;
         return;
     }
-    word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
+    word = (uint16_t)scene_lookup_named_word(EF_UNIT(self)->page);
     if (word != 0)
-        g_view_data_word = (uint16_t)scene_lookup_named_word((int32_t)EF_U32(self + 0x1eu) >> 16);
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_UNIT(self)->page);
     update_scene_camera(self, target);
 }
 
@@ -477,14 +477,14 @@ void update_navigation_target(int16_t unit_id)
     g_view_data_word = 0x14;
     if (unit == 0)
         return;
-    if (EF_U8(unit + 0x16cu) == 6) {
-        target = guest_lookup_object_8ffe8((int32_t)EF_U32(unit + 0x168u) >> 16);
+    if (EF_UNIT(unit)->mode == EF_MODE_ATTACK_SITE) {
+        target = guest_lookup_object_8ffe8(EF_UNIT(unit)->ground_target);
         if (target == 0)
             return;
         if (guest_lookup_object_8ffe8((int32_t)EF_U32(target + 0x14u) >> 16) == target)
             prepare_navigation_component(unit, target);
     } else {
-        target = lookup_filtered_indexed_object((int32_t)EF_U32(unit + 0x144u) >> 16);
+        target = lookup_filtered_indexed_object(EF_UNIT(unit)->target);
         if (target == 0 || (EF_U8(target + 0x24u) & 8u) != 0)
             return;
         if (scene_lookup_named_word((int32_t)EF_U32(target + 0x1eu) >> 16) != 0)

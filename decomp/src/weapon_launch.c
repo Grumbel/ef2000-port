@@ -21,10 +21,6 @@
 #define WEAPON_MIN_RANGE 0x0au      /* s16 */
 #define WEAPON_MAX_RANGE 0x0cu      /* s32 */
 
-#define OBJ_UNIT 0x16u
-#define OBJ_MODEL 0xe9u
-#define OBJ_EVADING 0x13fu
-#define OBJ_TARGET 0x146u           /* s16, 0xff none */
 #define NO_TARGET 0xffu
 
 #define KIND_HEAT_SEEKER 1u
@@ -70,13 +66,13 @@ uint8_t should_fire_weapon_28ed8(uint8_t weapon)
     if ((double)EF_S16(record + WEAPON_MIN_RANGE) * EF_F64(RANGE_UNIT) > g_target_route_range)
         return 0;
     shooter = g_current_object;
-    if (filtered_object_has_link(EF_S16(shooter + OBJ_TARGET)) != 0u &&
+    if (filtered_object_has_link(EF_UNIT(shooter)->target) != 0u &&
         random_below(100) != 0 && weapon != WEAPON_GUN)
         return 0;
     shooter = g_current_object;
     bearing = abs_double_b427c(unit_bearing_6a3e4((uint32_t)(int32_t)g_current_unit_index,
-                                                  (uint32_t)(int32_t)EF_S16(shooter + OBJ_TARGET)));
-    if (is_dogfighter(EF_U8(g_current_object + OBJ_MODEL)) &&
+                                                  (uint32_t)(int32_t)EF_UNIT(shooter)->target));
+    if (is_dogfighter(EF_UNIT(g_current_object)->aircraft) &&
         (weapon == WEAPON_SHORT_A || weapon == WEAPON_SHORT_B)) {
         if ((double)(random_below(50) + 51) * EF_F64(PERCENT) * EF_F64(DEGREES) < bearing)
             return 0;
@@ -91,19 +87,19 @@ uint8_t should_fire_weapon_28ed8(uint8_t weapon)
             if (g_tactical_target_angle > EF_F64(LOW_TARGET_HEIGHT))
                 return 0;
         } else if (kind == KIND_RADAR) {
-            if (EF_U8(g_current_object + OBJ_EVADING) != 0u && random_below(5) != 0)
+            if (EF_UNIT(g_current_object)->jammed != 0u && random_below(5) != 0)
                 return 0;
             if (g_tactical_target_angle > EF_F64(LOW_TARGET_HEIGHT))
                 return 0;
         }
     }
     shooter = g_current_object;
-    if (EF_U16(shooter + OBJ_TARGET) == NO_TARGET)
+    if ((uint16_t)EF_UNIT(shooter)->target == NO_TARGET)
         return 0;
-    target = lookup_filtered_indexed_object(EF_S16(shooter + OBJ_TARGET));
+    target = lookup_filtered_indexed_object(EF_UNIT(shooter)->target);
     if (target != 0u && setup_line_query_28aa8(target, g_current_object, weapon) != 0u)
         return 0;
-    if (weapon_effective_range_28b80(EF_S16(g_current_object + OBJ_UNIT), (int16_t)weapon) < g_target_route_range)
+    if (weapon_effective_range_28b80(EF_UNIT(g_current_object)->id, (int16_t)weapon) < g_target_route_range)
         return 0;
     return 1;
 }

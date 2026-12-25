@@ -250,7 +250,7 @@ static void position_bin_view(void)
 			const ef_flight_group *flight = EF_FLIGHT_GROUP(subject_field_id(object, 0x26u));
 
 			if (flight->active == 0u ||
-			    (EF_U8(object + 0x24u) & 0x08u) != 0u)
+			    (EF_UNIT(object)->flags & EF_UNIT_FREE) != 0u)
 				update_position_bin();
 		}
 	}
@@ -275,7 +275,7 @@ static void position_bin_navigation_view(void)
 			const ef_flight_group *flight = EF_FLIGHT_GROUP(subject_field_id(object, 0x26u));
 
 			navigate = flight->active != 0u &&
-			           (EF_U8(object + 0x24u) & 0x08u) == 0u &&
+			           (EF_UNIT(object)->flags & EF_UNIT_FREE) == 0u &&
 			           EF_U16(object + 0x146u) != NO_UNIT;
 		}
 	}
@@ -296,7 +296,7 @@ static void tracked_navigation_view(void)
 	if (unit == NO_UNIT)
 		goto fallback;
 	object = lookup_filtered_indexed_object(high_word(TRACKED_UNIT));
-	if (object == 0u || EF_U16(object + 0x146u) == NO_UNIT)
+	if (object == 0u || (uint16_t)EF_UNIT(object)->target == NO_UNIT)
 		goto fallback;
 	if (lookup_filtered_indexed_object(subject_field_id(object, 0x144u)) == 0u)
 		goto fallback;
@@ -741,7 +741,7 @@ void start_selected_scene_transition(void)
     case SCENE_MODE_TRACKED:
         g_view_distance = 20;
         if (watched != 0)
-            g_view_distance = (uint16_t)scene_lookup_named_word(EF_S16(watched + 0x20u));
+            g_view_distance = (uint16_t)scene_lookup_named_word(EF_UNIT(watched)->page);
         if (g_view_distance == 0)
             g_view_distance = 20;
         delay = g_view_distance;

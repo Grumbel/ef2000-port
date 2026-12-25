@@ -14,12 +14,9 @@
 #define OBJ_HEADING         0x0cu    /* angle words for 0xcef3c */
 #define OBJ_TARGET          0x12u    /* dword, cleared on impact */
 #define OBJ_OWNER           0x18u    /* int16: player slot, or 0xff when unowned */
-#define OBJ_FLAGS           0x24u
 #define OBJ_FLAG_GHOST      0x04u    /* passes through everything */
 #define OBJ_FLAG_GONE       0x08u
-#define OBJ_DELAY           0x59u    /* double: positive holds the object */
 #define OBJ_SPEED           0x91u    /* double */
-#define OBJ_NEEDS_SPEED     0x18du   /* byte: a zero speed stops the update */
 
 #define UNIT_NONE           0xff
 #define SPEED_SCALE         0x0018a8f3u /* double 0.41010498687664 */
@@ -68,28 +65,28 @@ void advance_projectile_8de9c(int32_t id_in)
 
     if (obj == 0)
         return;
-    if (EF_U16(obj + OBJ_OWNER) != (uint16_t)g_local_player && EF_S16(obj + OBJ_OWNER) != UNIT_NONE)
+    if (EF_UNIT(obj)->owner != (uint16_t)g_local_player && EF_S16(obj + OBJ_OWNER) != UNIT_NONE)
         return;
-    if (EF_U8(obj + OBJ_FLAGS) & OBJ_FLAG_GONE)
+    if (EF_UNIT(obj)->flags & OBJ_FLAG_GONE)
         return;
-    if (EF_U8(obj + OBJ_NEEDS_SPEED) != 0 && speed_is_zero(obj))
+    if (EF_UNIT(obj)->on_ground != 0 && speed_is_zero(obj))
         return;
-    if (!(EF_F64(obj + OBJ_DELAY) <= 0.0)) {
+    if (!(EF_UNIT(obj)->position[2] <= 0.0)) {
         reset_object_position(id);
         return;
     }
 
     load_position(pos, obj);
     advance_position_cef3c((uint32_t)(uintptr_t)pos, obj + OBJ_HEADING,
-                           (uint32_t)(int32_t)truncate_9d72c(EF_F64(obj + OBJ_SPEED) * EF_F64(SPEED_SCALE) *
+                           (uint32_t)(int32_t)truncate_9d72c(EF_UNIT(obj)->speed * EF_F64(SPEED_SCALE) *
                                                              (double)(int32_t)g_simulation_tick_step *
                                                              EF_F64(STEP_SCALE)));
     g_projectile_new_x = pos[0];
     g_projectile_new_y = pos[1];
     g_projectile_new_z = pos[2];
-    g_projectile_old_x = EF_S32(obj + OBJ_X) >> 8;
-    g_projectile_old_y = EF_S32(obj + OBJ_Y) >> 8;
-    g_projectile_old_z = EF_S32(obj + OBJ_Z) >> 8;
+    g_projectile_old_x = EF_UNIT(obj)->x >> 8;
+    g_projectile_old_y = EF_UNIT(obj)->y >> 8;
+    g_projectile_old_z = EF_UNIT(obj)->z >> 8;
     g_projectile_segment[0] = (int16_t)pos[0];
     g_projectile_segment[1] = (int16_t)pos[1];
     g_projectile_segment[2] = (int16_t)pos[2];
@@ -103,7 +100,7 @@ void advance_projectile_8de9c(int32_t id_in)
         if (hit == 0)
             hit = (uint8_t)check_position_hit(obj);
     }
-    if (EF_U8(obj + OBJ_FLAGS) & OBJ_FLAG_GHOST)
+    if (EF_UNIT(obj)->flags & OBJ_FLAG_GHOST)
         return;
     if (hit != 0) {
         destroy_unit_8cf10(id);
@@ -116,6 +113,6 @@ void advance_projectile_8de9c(int32_t id_in)
         impact(id, obj, g_projectile_ground_event);
         return;
     }
-    if (lookup_plane_cell_7ae88(0, EF_S32(obj + OBJ_X) >> 8, 0, EF_S32(obj + OBJ_Z) >> 8) != 0)
+    if (lookup_plane_cell_7ae88(0, EF_UNIT(obj)->x >> 8, 0, EF_UNIT(obj)->z >> 8) != 0)
         impact(id, obj, g_projectile_cell_event);
 }

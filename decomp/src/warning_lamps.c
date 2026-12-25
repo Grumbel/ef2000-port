@@ -101,9 +101,9 @@ void update_warning_lamps(ef_addr32 previous_unit)
         set_warning_lamp(11, 2);
     }
 
-    if (EF_U8(watched + 0x192u) != 0u || EF_U8(watched + 0x193u) != 0u)
-        EF_U8(watched + 0x192u) = 50;
-    if ((EF_U8(watched + 0x24u) & 2u) != 0u && g_unit_warning_latched == 0u) {
+    if (EF_UNIT(watched)->damage[4] != 0u || EF_UNIT(watched)->damage[5] != 0u)
+        EF_UNIT(watched)->damage[4] = 50;
+    if ((EF_UNIT(watched)->flags & EF_UNIT_CRIPPLED) != 0u && g_unit_warning_latched == 0u) {
         play_voice_warning(63);
         g_unit_warning_latched = 1;
     }

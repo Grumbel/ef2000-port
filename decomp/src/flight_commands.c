@@ -18,7 +18,7 @@ void send_unit_command_7ae4(int16_t unit_id, uint8_t a, uint8_t b, uint8_t kind)
     if ((uint32_t)kind == 0xa)
         extra = 0xff;
     else
-        extra = EF_U8(unit + 0x20bu);
+        extra = EF_UNIT(unit)->apron;
     assign_roster_slot_740e4((int32_t)unit_id, a, b, kind, extra);
     transition_indexed_object_state((int32_t)unit_id, 0xb);
 }
@@ -134,7 +134,7 @@ void command_flight_units(int16_t owner, uint8_t kind)
 
         if (unit == 0)
             continue;
-        if (EF_U8(unit + 0x18du) == 0 || kind == 1 || kind == 7)
+        if (EF_UNIT(unit)->on_ground == 0 || kind == 1 || kind == 7)
             transition_indexed_object_state((int32_t)id, kind);
     }
 }
@@ -151,13 +151,13 @@ void command_leader_and_wingmen(int16_t unit_id, uint8_t kind)
         return;
     transition_indexed_object_state((int32_t)unit_id, kind);
     for (i = 0; i < 7; i++) {
-        ef_flight_group *record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+        ef_flight_group *record = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
         int16_t peer_id = record->units[i];
         ef_addr32 peer = lookup_filtered_indexed_object((int32_t)peer_id);
 
         if (peer == 0 || peer == unit)
             continue;
-        if (EF_U8(peer + 0x18du) == 0 || kind == 1 || kind == 7)
+        if (EF_UNIT(peer)->on_ground == 0 || kind == 1 || kind == 7)
             report_unit_contact_474b8((int32_t)unit_id, (int32_t)peer_id, kind);
     }
 }
@@ -210,13 +210,13 @@ uint8_t flight_attacks_its_target(int16_t owner)
             return 0;
         unit = lookup_filtered_indexed_object((int32_t)record->units[i]);
         if (unit != 0) {
-            target = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(unit + 0x146u));
+            target = lookup_filtered_indexed_object((int32_t)EF_UNIT(unit)->target);
             if (target != 0) {
-                ef_flight_group *unit_owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
-                ef_flight_group *target_owner = EF_FLIGHT_GROUP(EF_S16(target + 0x28u));
+                ef_flight_group *unit_owner = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
+                ef_flight_group *target_owner = EF_FLIGHT_GROUP(EF_UNIT(target)->flight);
 
                 if ((uint16_t)unit_owner->side != (uint16_t)target_owner->side &&
-                    (uint16_t)record->target == EF_U16(target + 0x28u))
+                    (uint16_t)record->target == (uint16_t)EF_UNIT(target)->flight)
                     return 1;
             }
         }
@@ -296,10 +296,10 @@ static void copy_link_if_enemy(ef_addr32 source, ef_addr32 dest, ef_addr32 linke
 
     if (linked == 0)
         return;
-    if ((uint16_t)EF_FLIGHT_GROUP(EF_S16(linked + 0x28u))->side ==
-        (uint16_t)EF_FLIGHT_GROUP(EF_S16(source + 0x28u))->side)
+    if ((uint16_t)EF_FLIGHT_GROUP(EF_UNIT(linked)->flight)->side ==
+        (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(source)->flight)->side)
         return;
-    EF_U16(dest + 0x146u) = EF_U16(source + 0x146u);
+    EF_UNIT(dest)->target = (uint16_t)EF_UNIT(source)->target;
 }
 
 /* 0x48798, 175 bytes. Set the target mode and share the link with an enemy-owned linked unit. */
@@ -307,7 +307,7 @@ void share_link_48798(int16_t first, int16_t second, uint8_t mode)
 {
     ef_addr32 source = lookup_filtered_indexed_object((int32_t)first);
     ef_addr32 dest = lookup_filtered_indexed_object((int32_t)second);
-    ef_addr32 linked = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(source + 0x146u));
+    ef_addr32 linked = lookup_filtered_indexed_object((int32_t)EF_UNIT(source)->target);
 
     if (mode == 1)
         set_indexed_object_mode(second, 4);
@@ -315,7 +315,7 @@ void share_link_48798(int16_t first, int16_t second, uint8_t mode)
         set_indexed_object_mode(second, 5);
     if (linked == 0)
         return;
-    if ((EF_U8(linked + 0x24u) & 4u) != 0 || (EF_U8(linked + 0x24u) & 8u) != 0)
+    if ((EF_UNIT(linked)->flags & EF_UNIT_DYING) != 0 || (EF_UNIT(linked)->flags & EF_UNIT_FREE) != 0)
         return;
     copy_link_if_enemy(source, dest, linked);
 }
@@ -325,7 +325,7 @@ void share_link_48848(int16_t first, int16_t second, uint8_t mode)
 {
     ef_addr32 source = lookup_filtered_indexed_object((int32_t)first);
     ef_addr32 dest = lookup_filtered_indexed_object((int32_t)second);
-    ef_addr32 linked = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(source + 0x146u));
+    ef_addr32 linked = lookup_filtered_indexed_object((int32_t)EF_UNIT(source)->target);
 
     if (mode == 1)
         set_indexed_object_mode(second, 6);
@@ -333,7 +333,7 @@ void share_link_48848(int16_t first, int16_t second, uint8_t mode)
         set_indexed_object_mode(second, 7);
     if (linked == 0)
         return;
-    if ((EF_U8(linked + 0x24u) & 4u) != 0 || (EF_U8(linked + 0x24u) & 8u) != 0)
+    if ((EF_UNIT(linked)->flags & EF_UNIT_DYING) != 0 || (EF_UNIT(linked)->flags & EF_UNIT_FREE) != 0)
         return;
     copy_link_if_enemy(source, dest, linked);
 }

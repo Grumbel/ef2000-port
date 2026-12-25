@@ -6,18 +6,13 @@
 #include "ef_mem.h"
 
 /* Object record fields. */
-#define OBJECT_FLAGS       0x24u
-#define OBJECT_GRID_CELL   0x28u
-#define OBJECT_ANCHOR      0x16u
-#define OBJECT_SELECTOR    0x146u
-#define OBJECT_TARGET      0x158u
 #define OBJECT_FLAG_ANCHOR 0x02u
 #define OBJECT_FLAG_4      0x04u
 #define OBJECT_FLAG_8      0x08u
 
 static uint16_t grid_cell_key(ef_addr32 object)
 {
-    return (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GRID_CELL))->side;
+    return (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->side;
 }
 
 /* 0x23800, 160 bytes. True when the current object's target is a live
@@ -26,19 +21,19 @@ static uint16_t grid_cell_key(ef_addr32 object)
    the secondary grid. */
 uint8_t check_current_object_relation(void)
 {
-    ef_addr32 target = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET));
+    ef_addr32 target = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->threat);
     uint8_t flags;
 
     if (target == 0)
         return 0;
-    if ((int32_t)EF_U16(target + OBJECT_SELECTOR) != g_current_unit_index)
+    if ((int32_t)EF_UNIT_ID(target, target) != g_current_unit_index)
         return 0;
     if (grid_cell_key(target) == grid_cell_key(g_current_object))
         return 0;
-    flags = EF_U8(target + OBJECT_FLAGS);
+    flags = EF_UNIT(target)->flags;
     if ((flags & (OBJECT_FLAG_4 | OBJECT_FLAG_8)) != 0)
         return 0;
-    if ((flags & OBJECT_FLAG_ANCHOR) != 0 && unit_is_a_players(EF_S16(target + OBJECT_ANCHOR)) == 0)
+    if ((flags & OBJECT_FLAG_ANCHOR) != 0 && unit_is_a_players(EF_UNIT(target)->id) == 0)
         return 0;
     return 1;
 }

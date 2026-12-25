@@ -33,7 +33,7 @@ uint32_t step_scene_script_975f0(ef_addr32 record)
 		record_scene_event(0x41);
 		unit = lookup_filtered_indexed_object(EF_S16(record + 0x4cu));
 		if (unit != 0)
-			run_page_text_9e508(EF_S16(unit + 0x20u), 0x0bu);
+			run_page_text_9e508(EF_UNIT(unit)->page, 0x0bu);
 		break;
 	case 1:
 		record_scene_event(0x24);

@@ -25,11 +25,11 @@ void update_trigger_hold(void)
     obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj == 0)
         return;
-    if ((EF_U8(obj + 0x24u) & 4u) != 0 || (EF_U8(obj + 0x24u) & 8u) != 0)
+    if ((EF_UNIT(obj)->flags & EF_UNIT_DYING) != 0 || (EF_UNIT(obj)->flags & EF_UNIT_FREE) != 0)
         return;
     if (player_blocked_17754() || g_player_on_ground != 0 || g_cockpit_mode == 6)
         return;
-    slot = obj + (uint32_t)(EF_S32(obj + 0x1d4u) >> 24) * 3u;
+    slot = obj + (uint32_t)EF_UNIT(obj)->selected_store * 3u;
     if (EF_U16(slot + 0x19cu) == 0)
         return;
     if ((EF_S32(slot + 0x198u) >> 24) == 1 && g_gun_burst_ticks <= 0xaa && g_gun_trigger_frames != 0) {
@@ -37,9 +37,9 @@ void update_trigger_hold(void)
         return;
     }
     g_gun_burst_ticks = 0;
-    if ((EF_S32(slot + 0x198u) >> 24) == 1 && EF_U8(obj + 0xe9u) == 0) {
+    if ((EF_S32(slot + 0x198u) >> 24) == 1 && EF_UNIT(obj)->aircraft == 0) {
         if (g_gun_trigger_frames == 0)
-            notify_tactical_action(EF_S32(obj + 0x1eu) >> 16, 0xf);
+            notify_tactical_action(EF_UNIT(obj)->page, 0xf);
         g_gun_trigger_frames = 2;
     }
     player = g_player_object;
@@ -94,7 +94,7 @@ void try_fire_selected_weapon_1abbc(void)
     int32_t kindIndex;
     uint8_t kind;
 
-    if (unit == 0 || (EF_U8(unit + 0x24u) & 4) || (EF_U8(unit + 0x24u) & 8) || g_campaign_ended != 0
+    if (unit == 0 || (EF_UNIT(unit)->flags & EF_UNIT_DYING) || (EF_UNIT(unit)->flags & EF_UNIT_FREE) || g_campaign_ended != 0
         || g_flight_frozen != 0 || g_flight_input_blocked != 0 || g_player_lost != 0
         || g_frame_paused != 0)
         return;
@@ -116,7 +116,7 @@ void select_cursor_mode_6697c(void)
     g_seeker_tone_wanted = 0;
     if (obj == 0)
         return;
-    slot = EF_S32(obj + 0x1d4u) >> 24;
+    slot = EF_UNIT(obj)->selected_store;
     g_radar_surface_mode = 0;
     kind = (int16_t)(int8_t)EF_U8(obj + (uint32_t)slot * 3u + 0x19bu);
     switch (g_cockpit_mode) {
@@ -175,14 +175,14 @@ void refresh_weapon_state_8cb60(void)
     if (g_plane_window_redrawn != 0)
         guest_fn_8cae8_w(unit);
     else
-        guest_fn_8ca24_w(unit, EF_S32(unit + 0x26u) >> 16);
+        guest_fn_8ca24_w(unit, EF_UNIT(unit)->flight);
     if (g_linked_session != 0)
         g_plane_window_redrawn = 0;
-    EF_U8(unit + 0x1d7u) = first_nonignored_activity_slot((int16_t)(EF_S32(unit + 0x14u) >> 16));
-    slot = EF_S32(unit + 0x1d4u) >> 24;
+    EF_UNIT(unit)->selected_store = first_nonignored_activity_slot(EF_UNIT(unit)->id);
+    slot = EF_UNIT(unit)->selected_store;
     kindIndex = EF_S32(unit + (uint32_t)(slot * 3) + 0x198u) >> 24;
     g_cockpit_mode = (uint8_t)((EF_U8((uint32_t)(kindIndex * 145) + 0x0012bc94u) != 1) + 3);
-    refuel_unit((int16_t)(EF_S32(unit + 0x14u) >> 16));
+    refuel_unit(EF_UNIT(unit)->id);
     g_fuel_remaining = *(double *)ef_guest_memory_ptr(unit + 0x177u);
     g_drag_chute_open = 0;
     g_drag_chute_released = 0;

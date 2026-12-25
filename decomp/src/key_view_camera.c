@@ -89,7 +89,7 @@ void jitter_offset_322ac(void)
     if (g_key_view_orbit_mode == 1u || EF_U8(0x0019e5deu) == 0u)
         return;
     obj = lookup_filtered_indexed_object(g_watched_unit);
-    if (obj == 0u || EF_U8(obj + 0x18du) == 0u)
+    if (obj == 0u || EF_UNIT(obj)->on_ground == 0u)
         return;
     a = g_player_ground_speed;
     b = 0.005555555555555555;
@@ -98,7 +98,7 @@ void jitter_offset_322ac(void)
     w = (uint16_t)amp;
     if (g_brakes_forced != 0u)
         w = (uint16_t)(amp + 0x3c);
-    if ((EF_U8(obj + 0x24u) & 0x20u) != 0u)
+    if ((EF_UNIT(obj)->flags & 0x20u) != 0u)
         w = (uint16_t)(w + 0x3c);
     if (w == 0u)
         return;

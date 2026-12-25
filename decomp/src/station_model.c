@@ -11,8 +11,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define OBJECT_PAGE          0x20u  /* int16 shape page */
-#define OBJECT_NO_STATIONS   0xe9u  /* nonzero: object type without visible stores */
 #define OBJECT_STATIONS      0x19bu /* 20 entries of three bytes */
 #define STATION_SIZE         3u
 
@@ -50,8 +48,8 @@ void update_station_part(int16_t unit, uint8_t slot)
 
 	if (object == 0 || slot >= STATION_COUNT)
 		return;
-	page = (int16_t)EF_U16(object + OBJECT_PAGE);
-	if (EF_U8(object + OBJECT_NO_STATIONS) != 0) {
+	page = EF_UNIT(object)->page;
+	if (EF_UNIT(object)->aircraft != 0) {
 		set_page_word_e7c50(page, PART_HIDDEN, slot);
 		return;
 	}

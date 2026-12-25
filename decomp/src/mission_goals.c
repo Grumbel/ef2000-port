@@ -8,7 +8,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define PLAYER_SELECTOR EF_S32(0x001f71c8u) /* unit index in the high word */
 #define GAME_MODE_ARCADE 1u
@@ -22,11 +21,6 @@
 #define MAX_STATIONS 20
 
 /* Player object fields. */
-#define OBJECT_SPEED 0x12u    /* int32 */
-#define OBJECT_FLAGS 0x24u    /* byte */
-#define OBJECT_ALTITUDE 0x59u /* double, negative up */
-#define OBJECT_ON_TANKER 0x18au /* byte */
-#define OBJECT_GROUNDED 0x18du /* byte */
 #define OBJECT_ROUNDS(station) (0x19cu + (uint32_t)((int32_t)(station) * 3))
 #define FLAG_DYING 0x04u
 #define TAXI_SPEED 6
@@ -146,14 +140,14 @@ void check_mission_goals(void)
 			goal = EF_MISSION_GOAL(i);
 			switch (goal->kind) {
 			case EF_GOAL_LANDED:
-				if (EF_U8(player + OBJECT_GROUNDED) == 0u || g_left_engine_running != 0u || g_right_engine_running != 0u ||
-				    EF_S32(player + OBJECT_SPEED) >= TAXI_SPEED || (EF_U8(player + OBJECT_FLAGS) & FLAG_DYING) != 0u)
+				if (EF_UNIT(player)->on_ground == 0u || g_left_engine_running != 0u || g_right_engine_running != 0u ||
+				    EF_UNIT(player)->speed_word >= TAXI_SPEED || (EF_UNIT(player)->flags & FLAG_DYING) != 0u)
 					complete = 0;
 				else
 					mark_done(goal);
 				break;
 			case EF_GOAL_TAKEN_OFF:
-				if (EF_U8(player + OBJECT_GROUNDED) == 1u || EF_F64(player + OBJECT_ALTITUDE) > SAFE_ALTITUDE)
+				if (EF_UNIT(player)->on_ground == 1u || EF_UNIT(player)->position[2] > SAFE_ALTITUDE)
 					complete = 0;
 				else
 					mark_done(goal);
@@ -177,7 +171,7 @@ void check_mission_goals(void)
 				spent = stores_spent(player, goal);
 				break;
 			case EF_GOAL_REFUEL:
-				if (EF_U8(player + OBJECT_ON_TANKER) != 0u) {
+				if (EF_UNIT(player)->attached != 0u) {
 					g_mission_refuelling = 1;
 					complete = 0;
 				} else if (g_mission_refuelling != 0u) {

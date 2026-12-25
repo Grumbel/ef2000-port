@@ -47,29 +47,29 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
 
     switch ((uint8_t)(kind - 1u)) {
     case 0:
-        report(unit, other, EF_U8(target + 0x16c) == 2u ? 0x0fu : 0x71u);
+        report(unit, other, EF_UNIT(target)->mode == EF_MODE_DOGFIGHT ? 0x0fu : 0x71u);
         return;
     case 1:
         report(unit, other, 0x0eu);
         return;
     case 2:
-        group = EF_FLIGHT_GROUP(EF_S16(object + 0x28));
+        group = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
         position = target + 0x49u;
         index = group->intercept_target;
         if (group->intercept_kind == EF_TARGET_FLIGHT) {
             height = scale_to_byte_4600c(EF_FLIGHT_GROUP(index)->position[2]);
             range = store_integer(truncate_9d72c(
-                distance_to_flight_km(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *
+                distance_to_flight_km(position, EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->intercept_target) *
                 EF_F64(RANGE_SCALE_TRACK)));
-            bearing = bearing_to_flight(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
+            bearing = bearing_to_flight(position, EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->intercept_target);
         } else {
             height = scale_to_byte_4600c(
                 (double)EF_GROUND_SITE(index)->position_height *
                 EF_F64(HEIGHT_SCALE_SITE));
             range = store_integer(truncate_9d72c(
-                distance_to_site(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target) *
+                distance_to_site(position, EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->intercept_target) *
                 EF_F64(RANGE_SCALE_SITE)));
-            bearing = bearing_to_site(position, EF_FLIGHT_GROUP(EF_S16(object + 0x28))->intercept_target);
+            bearing = bearing_to_site(position, EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->intercept_target);
         }
         dispatch_unit_event_46254((uint32_t)(int32_t)unit, other, 0x63u,
                                   (uint32_t)(int32_t)(int16_t)scale_to_angle_45fc4(bearing),
@@ -79,7 +79,7 @@ void report_unit_contact_474b8(int16_t unit, int16_t other, uint8_t kind)
         report(unit, other, 0x70u);
         return;
     case 4:
-        group = EF_FLIGHT_GROUP(EF_S16(object + 0x28));
+        group = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
         if (EF_CURRENT_WAYPOINT(group)->kind == EF_WAYPOINT_INGRESS)
             report(unit, other, 0x62u);
         report(unit, other, 0x60u);

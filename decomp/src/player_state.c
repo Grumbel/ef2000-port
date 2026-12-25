@@ -8,10 +8,6 @@
 #define PLAYER_SLOT          ((int16_t)EF_U16(0x001f71c8u))
 
 #define UNIT_TYPE            0x28u   /* int16, index into the type table */
-#define UNIT_KIND            0xe9u   /* byte, index into g_object_kind_modes */
-#define UNIT_TARGET          0x146u  /* int16 object index */
-#define UNIT_STATE           0x16cu  /* byte */
-#define UNIT_ON_GROUND        0x18du  /* byte */
 
 #define KIND_MODE_SIZE       0xe5u
 #define KIND_MODE_FLAG_39    0x39u   /* byte flag: states 7 and 9 use the first handler */
@@ -23,7 +19,7 @@ enum {
 
 static int kind_flag_39_6c488(ef_addr32 unit)
 {
-    return g_object_kind_modes[(uint32_t)EF_U8(unit + UNIT_KIND) * KIND_MODE_SIZE + KIND_MODE_FLAG_39] != 0u;
+    return g_object_kind_modes[(uint32_t)EF_UNIT(unit)->aircraft * KIND_MODE_SIZE + KIND_MODE_FLAG_39] != 0u;
 }
 
 /* States 7 and 9 pick their handler by the kind mode's flag 0x39. */
@@ -45,7 +41,7 @@ static void run_state_9(ef_addr32 unit)
 
 static int state_may_hand_over(void)
 {
-    uint8_t state = EF_U8(g_current_object + UNIT_STATE);
+    uint8_t state = EF_UNIT(g_current_object)->mode;
 
     return state == 1u || state == 3u || state == 4u;
 }
@@ -63,8 +59,8 @@ void run_ai_state_6c488(void)
     ef_addr32 unit = g_current_object;
     ef_flight_group *type;
 
-    if (EF_U8(unit + UNIT_ON_GROUND) != 0u) {
-        switch (EF_U8(unit + UNIT_STATE)) {
+    if (EF_UNIT(unit)->on_ground != 0u) {
+        switch (EF_UNIT(unit)->mode) {
         case 7:
             run_state_7(unit);
             break;
@@ -83,7 +79,7 @@ void run_ai_state_6c488(void)
 
     scan_ai_contacts_6c8e0();
     unit = g_current_object;
-    switch (EF_U8(unit + UNIT_STATE)) {
+    switch (EF_UNIT(unit)->mode) {
     case 1:
         fly_to_waypoint_6e59c();
         break;
@@ -116,7 +112,7 @@ void run_ai_state_6c488(void)
         break;
     }
 
-    switch (EF_FLIGHT_GROUP(EF_S16(g_current_object + UNIT_TYPE))->mission) {
+    switch (EF_FLIGHT_GROUP(EF_UNIT(g_current_object)->flight)->mission) {
     case CLASS_RANDOM_0:
     case CLASS_RANDOM_2:
     case CLASS_RANDOM_13:
@@ -128,9 +124,9 @@ void run_ai_state_6c488(void)
         break;
     case CLASS_TARGET_TYPE:
         if (state_may_hand_over() && choose_fighter_target_6aeb4(PLAYER_SLOT)) {
-            ef_addr32 target = lookup_filtered_indexed_object((int16_t)EF_U16(g_current_object + UNIT_TARGET));
+            ef_addr32 target = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->target);
 
-            type = EF_FLIGHT_GROUP(EF_S16(g_current_object + UNIT_TYPE));
+            type = EF_FLIGHT_GROUP(EF_UNIT(g_current_object)->flight);
             if (type->target_kind == EF_TARGET_FLIGHT
                 && EF_U16(target + UNIT_TYPE) == (uint16_t)type->target)
                 unit_owner_update_6b344((uint32_t)(int32_t)PLAYER_SLOT);
@@ -213,7 +209,7 @@ void take_off_712e8(void)
 void update_linked_unit_slots(int16_t unit_index)
 {
     ef_addr32 unit_address = lookup_filtered_indexed_object(unit_index);
-    const ef_linked_object *unit;
+    const ef_unit *unit;
     ef_addr32 record_address;
     const ef_object_link_record *record;
     uint8_t count;
@@ -224,14 +220,14 @@ void update_linked_unit_slots(int16_t unit_index)
 
     unit = ef_guest_memory_ptr(unit_address);
     record_address = g_object_link_record_base +
-        (uint32_t)unit->link_owner_slot * sizeof(ef_object_link_record);
+        (uint32_t)unit->tanker_row * sizeof(ef_object_link_record);
     record = ef_guest_memory_ptr(record_address);
     count = g_object_link_profiles[record->profile].slot_count;
     for (slot = 0; slot < count; ++slot) {
         int16_t linked_index = EF_S16(record_address + offsetof(ef_object_link_record, slots) +
                                      (uint32_t)slot * sizeof(int16_t));
         ef_addr32 linked_address = lookup_filtered_indexed_object(linked_index);
-        const ef_linked_object *linked;
+        const ef_unit *linked;
         const ef_flight_group *flight;
 
         if (linked_address == 0) {
@@ -239,12 +235,12 @@ void update_linked_unit_slots(int16_t unit_index)
             continue;
         }
         linked = ef_guest_memory_ptr(linked_address);
-        flight = EF_FLIGHT_GROUP(linked->flight_packed >> 16);
+        flight = EF_FLIGHT_GROUP(linked->flight);
         if (flight->active != 1) {
             assign_slot_77088(unit_address, slot);
             continue;
         }
-        if (linked->linked_state == 0)
+        if (linked->attached == 0)
             continue;
 
         if ((uint16_t)half_word_9c960() % 10u == 0u &&
@@ -254,14 +250,14 @@ void update_linked_unit_slots(int16_t unit_index)
             dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x4bu, 0u, 0u, 0u);
             dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x46u, 0u, 0u, 0u);
             selected = g_watched_unit;
-            if (selected == linked->parent_identifier && linked->state == 0x0e &&
+            if (selected == linked->id && linked->mode == 0x0e &&
                 !(g_engine_power >= g_linked_unit_transition_gauge))
                 transition_indexed_object_state(selected, 1u);
         }
 
-        if (unit->state == 2)
+        if (unit->mode == 2)
             dispatch_unit_event_46254((uint32_t)(int32_t)unit_index, linked_index, 0x4cu, 0u, 0u, 0u);
-        if (linked->state != 0x0e) {
+        if (linked->mode != 0x0e) {
             release_unit_link((uint32_t)(int32_t)unit_index, (uint32_t)(int32_t)linked_index);
             assign_slot_77088(unit_address, slot);
         }

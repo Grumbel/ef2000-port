@@ -15,9 +15,6 @@
 
 /* Object record fields. */
 #define OBJECT_POSITION 0x49u /* three doubles */
-#define OBJECT_HEADING 0x61u  /* double */
-#define OBJECT_SPEED 0x91u    /* double */
-#define OBJECT_LANDED 0x18du  /* byte, nonzero when down */
 
 /* The object of member I of FLIGHT, 0 when the slot is empty. */
 static ef_addr32 member_object(const ef_flight_group *flight, int16_t i)
@@ -40,7 +37,7 @@ static void check_flight_done(int16_t index, const ef_flight_group *flight)
 		object = member_object(flight, i);
 		if (object == 0u)
 			continue;
-		if (EF_U8(object + OBJECT_LANDED) == 0u ||
+		if (EF_UNIT(object)->on_ground == 0u ||
 		    (uint8_t)apply_slot_7dec(flight->units[i],
 		                             flight->base, flight->runway) != 0u)
 			busy = 1u;
@@ -91,10 +88,10 @@ void track_flight_2c778(int16_t index)
 		object = member_object(flight, i);
 		if (object == 0u)
 			continue;
-		sum[0] += EF_F64(object + OBJECT_POSITION);
+		sum[0] += EF_UNIT(object)->position[0];
 		sum[1] += EF_F64(object + OBJECT_POSITION + 8u);
 		sum[2] += EF_F64(object + OBJECT_POSITION + 16u);
-		speed += EF_F64(object + OBJECT_SPEED);
+		speed += EF_UNIT(object)->speed;
 		count = 1.0 + count;
 	}
 	if (count == 0.0)
@@ -112,11 +109,11 @@ void track_flight_2c778(int16_t index)
 	flight->speed = speed;
 	object = member_object(flight, 0);
 	if (object != 0u) {
-		flight->position[0] = EF_F64(object + OBJECT_POSITION);
+		flight->position[0] = EF_UNIT(object)->position[0];
 		flight->position[1] = EF_F64(object + OBJECT_POSITION + 8u);
 		flight->position[2] = EF_F64(object + OBJECT_POSITION + 16u);
-		flight->speed = EF_F64(object + OBJECT_SPEED);
-		flight->heading = EF_F64(object + OBJECT_HEADING);
+		flight->speed = EF_UNIT(object)->speed;
+		flight->heading = EF_UNIT(object)->heading;
 	}
 	(void)distance_2d_b415c(ef_guest_address(sum), ef_guest_address(goal));
 

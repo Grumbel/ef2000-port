@@ -70,8 +70,8 @@ void apply_unit_message_54f4c(ef_addr32 message)
 
     if (unit == 0 || g_time_skip_running != 0)
         return;
-    id = (int16_t)EF_U16(unit + 0x16u);
-    owner = (int16_t)EF_U16(unit + 0x18u);
+    id = EF_UNIT(unit)->id;
+    owner = (int16_t)EF_UNIT(unit)->owner;
     if ((uint16_t)g_local_player == (uint16_t)owner && EF_U8(message + 4u) == 0) {
         send_word_byte_packet_24(id, EF_U8(message + 3u));
         return;
@@ -121,8 +121,8 @@ void release_slot_55784(ef_addr32 message)
     if (unit == 0)
         return;
     flight = EF_FLIGHT_GROUP(EF_S16(message + 1u));
-    member = EF_U8(unit + 0x2au);
-    target = EF_S16(unit + 0x16u);
+    member = EF_UNIT(unit)->member;
+    target = EF_UNIT(unit)->id;
     if (!EF_FLIGHT_MEMBER_IS(flight, member, target))
         return;
     flight->units[member] = 0xff;
@@ -187,30 +187,30 @@ void apply_unit_status_packet_5674c(ef_addr32 packet)
 	flags = EF_U8(packet + 0x0fu);
 	EF_U8(unit + 0x19au) = (uint8_t)(flags & 1u);
 
-	open_entry_cd150(EF_S16(unit + 0x20u));
+	open_entry_cd150(EF_UNIT(unit)->page);
 	cursor = cursor_table_word();
 	add_progress_cd2e8((uint32_t)(int32_t)(int16_t)(EF_U16(packet + 0x10u) - cursor));
 	switch ((uint8_t)classify_object_percentage((uint8_t)cursor_table_word())) {
 	case 1:
-		EF_U8(unit + 0x24u) |= 0x10u;
+		EF_UNIT(unit)->flags |= EF_UNIT_EXPLODED;
 		release_object_74584(EF_S16(packet + 1u));
 		break;
 	case 2:
-		if (EF_U8(unit + 0xe9u) == 0)
-			run_page_text_9e508(EF_S16(unit + 0x20u), (flags & 1u) ? 0x29u : 0x2cu);
+		if (EF_UNIT(unit)->aircraft == 0)
+			run_page_text_9e508(EF_UNIT(unit)->page, (flags & 1u) ? 0x29u : 0x2cu);
 		destroy_unit_74718((uint32_t)(int32_t)EF_S16(packet + 1u));
 		break;
 	case 3:
-		if (EF_U8(unit + 0xe9u) == 0)
-			run_page_text_9e508(EF_S16(unit + 0x20u), (flags & 1u) ? 0x28u : 0x2bu);
+		if (EF_UNIT(unit)->aircraft == 0)
+			run_page_text_9e508(EF_UNIT(unit)->page, (flags & 1u) ? 0x28u : 0x2bu);
 		break;
 	case 4:
-		if (EF_U8(unit + 0xe9u) == 0)
-			run_page_text_9e508(EF_S16(unit + 0x20u), (flags & 1u) ? 0x27u : 0x2au);
+		if (EF_UNIT(unit)->aircraft == 0)
+			run_page_text_9e508(EF_UNIT(unit)->page, (flags & 1u) ? 0x27u : 0x2au);
 		break;
 	}
 	if (EF_U8(packet + 0x0fu) & 8u)
-		EF_U8(unit + 0x24u) |= 8u;
+		EF_UNIT(unit)->flags |= EF_UNIT_FREE;
 }
 
 /* 0x569b4, 96 bytes. Apply a queued position record to its unit and forward the update. */
@@ -221,9 +221,9 @@ void apply_position_record_569b4(ef_addr32 rec)
     if (obj == 0)
         return;
     if ((EF_S32(rec + 3u) >> 16) == 1)
-        EF_U8(obj + 0x24u) = (uint8_t)(EF_U8(obj + 0x24u) | 0x10u);
-    guest_fn_106b0_x((uint32_t)(EF_S32(rec + 5u) >> 16), (uint32_t)(EF_S32(obj) >> 8),
-                     (uint32_t)(EF_S32(obj + 4u) >> 8), (uint32_t)(EF_S32(obj + 8u) >> 8), EF_U8(rec + 9u));
+        EF_UNIT(obj)->flags = (uint8_t)(EF_UNIT(obj)->flags | 0x10u);
+    guest_fn_106b0_x((uint32_t)(EF_S32(rec + 5u) >> 16), (uint32_t)(EF_UNIT(obj)->x >> 8),
+                     (uint32_t)(EF_UNIT(obj)->y >> 8), (uint32_t)(EF_UNIT(obj)->z >> 8), EF_U8(rec + 9u));
     record_plane_result((int16_t)EF_U16(rec + 1u), EF_S32(rec + 3u) >> 16, EF_S32(rec + 1u) >> 16);
 }
 
@@ -274,9 +274,9 @@ void handle_owner_message_57218(ef_addr32 message)
     unit = lookup_filtered_indexed_object(EF_S16(message + 2u));
     if (unit == 0)
         return;
-    record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    record = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
     record->unknown_c9 = EF_U8(message + 4u);
-    draw_object_entries_46168(EF_S16(unit + 0x16u), 0x23, record->unknown_c9, 0, 0);
+    draw_object_entries_46168(EF_UNIT(unit)->id, 0x23, record->unknown_c9, 0, 0);
 }
 
 /* 0x572b4, 148 bytes. Forward a command message as packet 0x48/0x49/0x47 plus a closing 0x4a. */
@@ -289,7 +289,7 @@ void forward_command_message_572b4(ef_addr32 message)
 
     if (unit == 0)
         return;
-    if ((uint16_t)g_local_player != EF_U16(unit + 0x18u) && (int16_t)EF_U16(unit + 0x18u) != 0xff)
+    if ((uint16_t)g_local_player != EF_UNIT(unit)->owner && (int16_t)EF_UNIT(unit)->owner != 0xff)
         return;
     kind = EF_U8(message + 5u);
     if (kind == 0)
@@ -309,9 +309,9 @@ void clear_owner_slot_5736c(ef_addr32 message)
 
     if (unit == 0)
         return;
-    if ((uint16_t)g_local_player != EF_U16(unit + 0x18u) && EF_S16(unit + 0x18u) != 0xff)
+    if ((uint16_t)g_local_player != EF_UNIT(unit)->owner && EF_S16(unit + 0x18u) != 0xff)
         return;
-    EF_U16(g_object_link_record_base + (uint32_t)EF_U8(unit + 0x187u) * 25u + (uint32_t)slot * 2u + 0x13u) = 0xff;
+    EF_U16(g_object_link_record_base + (uint32_t)EF_UNIT(unit)->tanker_row * 25u + (uint32_t)slot * 2u + 0x13u) = 0xff;
 }
 
 /* 0x57480, 380 bytes. Packet 0x3f: copy a map entry into the table 0x211af0
@@ -395,7 +395,7 @@ void mark_filtered_object(ef_addr32 record)
 {
     ef_addr32 object = lookup_filtered_indexed_object(EF_S16(record + 1u));
     if (object != 0 && g_local_player == EF_U8(record + 3u))
-        EF_U16(object + 0x18u) = g_local_player;
+        EF_UNIT(object)->owner = g_local_player;
 }
 
 /* 0x5511c, 38 bytes. Marshal record fields to 0x46454 (callee pops the two

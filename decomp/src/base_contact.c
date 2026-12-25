@@ -29,14 +29,14 @@ void check_base_contact_9114(void)
     obj = lookup_filtered_indexed_object((int16_t)g_watched_unit);
     if (obj == 0u)
         return;
-    if (EF_U8(obj + 0x18du) == 0u || (EF_U8(obj + 0x24u) & 0x0cu) != 0u) {
+    if (EF_UNIT(obj)->on_ground == 0u || (EF_UNIT(obj)->flags & (EF_UNIT_DYING | EF_UNIT_FREE)) != 0u) {
         g_base_contact_latched = 0u;
         return;
     }
     area = find_entry_in_range_5ee80();
     if (area == 0u)
         return;
-    if (EF_S32(obj + 0x12u) >= 6) {
+    if (EF_UNIT(obj)->speed_word >= 6) {
         g_base_contact_blocked = 1u;
         return;
     }
@@ -71,8 +71,8 @@ void check_base_contact_9114(void)
     if (g_network_game != 0u)
         return;
     g_flight_finished = 1u;
-    pack_runtime_position(-1, EF_S32(obj) >> 8, EF_S32(obj + 8u) >> 8, 0u);
-    record_plane_result(EF_S32(obj + 0x14u) >> 16, 1, 0x64);
+    pack_runtime_position(-1, EF_UNIT(obj)->x >> 8, EF_UNIT(obj)->z >> 8, 0u);
+    record_plane_result(EF_UNIT(obj)->id, 1, 0x64);
 }
 
 /* 0x92f0, 69 bytes. Clear five 8-entry word tables. */

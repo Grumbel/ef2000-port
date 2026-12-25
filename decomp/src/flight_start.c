@@ -14,13 +14,9 @@
 #define MODEL_KIND_3 3u
 
 /* Unit fields. */
-#define OBJ_FLAGS 0x24u
 #define FLAG_GEAR_DOWN 0x40u
-#define OBJ_FLAGS2 0x25u
 #define FLAG2_AIRBRAKE 0x01u
 #define FLAG2_DRAG_CHUTE 0x20u
-#define OBJ_TYPE 0xe9u
-#define OBJ_FUEL 0x177u
 
 #define THROTTLE_IN_FLIGHT 0.85
 #define THROTTLE_ON_GROUND 0.6
@@ -82,20 +78,20 @@ void start_flight_79d18(ef_addr32 position, double heading, double pitch, double
     g_flight_start.model_kind = MODEL_DEFAULT;
     aircraft = lookup_filtered_indexed_object(g_watched_unit);
     if (aircraft != 0u) {
-        type = EF_U8(aircraft + OBJ_TYPE);
+        type = EF_UNIT(aircraft)->aircraft;
         if (type == 0u)
             g_flight_start.model_kind = MODEL_DEFAULT;
         else if (type == 0x20u || type == 0x22u || type == 0x23u)
             g_flight_start.model_kind = MODEL_KIND_3;
-        g_fuel_remaining = EF_F64(aircraft + OBJ_FUEL);
-        if ((EF_U8(aircraft + OBJ_FLAGS2) & FLAG2_DRAG_CHUTE) != 0u) {
+        g_fuel_remaining = EF_UNIT(aircraft)->fuel;
+        if ((EF_UNIT(aircraft)->flags2 & FLAG2_DRAG_CHUTE) != 0u) {
             g_drag_chute_fitted = 1u;
             g_drag_chute_released = 0u;
         } else {
             g_drag_chute_fitted = 0u;
         }
-        g_player_airbrake_out = (EF_U8(aircraft + OBJ_FLAGS2) & FLAG2_AIRBRAKE) != 0u ? 1u : 0u;
-        g_landing_gear_down = (EF_U8(aircraft + OBJ_FLAGS) & FLAG_GEAR_DOWN) != 0u ? 1u : 0u;
+        g_player_airbrake_out = (EF_UNIT(aircraft)->flags2 & FLAG2_AIRBRAKE) != 0u ? 1u : 0u;
+        g_landing_gear_down = (EF_UNIT(aircraft)->flags & FLAG_GEAR_DOWN) != 0u ? 1u : 0u;
     }
     publish_view_799d4();
     for (i = 0; i < 3u; ++i) {

@@ -41,7 +41,7 @@ void step_flight(int32_t flight_index, double rate, uint32_t immediate)
     if (g_network_game != 0u && flight->owner != g_local_player) {
         obj = lookup_filtered_indexed_object(
             flight->units[0]);
-        if (obj != 0u && EF_U16(obj + 0x18u) == (uint16_t)g_local_player)
+        if (obj != 0u && EF_UNIT(obj)->owner == (uint16_t)g_local_player)
             send_flight_state_request(index);
         return;
     }

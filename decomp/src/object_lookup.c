@@ -79,7 +79,7 @@ uint8_t filtered_object_has_link(int16_t index)
     ef_addr32 object = lookup_filtered_indexed_object(index);
     if (object == 0)
         return 0;
-    return (uint8_t)(EF_U32(object + 0x1cu) != 0);
+    return (uint8_t)(EF_UNIT(object)->missile != 0);
 }
 
 /* 0x28a8c, 25 bytes. As 0x28a70 through the 0x8ffe8 lookup. */

@@ -13,7 +13,6 @@
 #define FLIGHT_WAYPOINTS 0x18   /* int16 x, y, z offsets, 6 bytes each */
 #define WAYPOINT_SIZE 6
 #define OBJ_CELL 0x26           /* cell index in the high half */
-#define OBJ_WAYPOINT 0x2a
 #define WAYPOINT_SCALE 0x18678au /* 2.4384 */
 #define NULL_FLIGHT_MESSAGE 0x186774u /* "Null Target Flight %d" */
 
@@ -33,14 +32,14 @@ void fly_to_target_waypoint_6f504(void)
 	double scale;
 
 	if (current_flight()->target_points == 0)
-		guest_fatal_arg(NULL_FLIGHT_MESSAGE, (uint32_t)(EF_S32(g_current_object + OBJ_CELL) >> 16));
+		guest_fatal_arg(NULL_FLIGHT_MESSAGE, (uint32_t)EF_UNIT(g_current_object)->flight);
 
 	flight = current_flight()->target_points;
 	point[0] = word_to_scaled_b4230(EF_S16(flight));
 	point[1] = word_to_scaled_b4230(EF_S16(flight + 2));
 	point[2] = 0.0;
 
-	waypoint = flight + FLIGHT_WAYPOINTS + (uint32_t)EF_U8(g_current_object + OBJ_WAYPOINT) * WAYPOINT_SIZE;
+	waypoint = flight + FLIGHT_WAYPOINTS + (uint32_t)EF_UNIT(g_current_object)->member * WAYPOINT_SIZE;
 	scale = EF_F64(WAYPOINT_SCALE);
 	point[0] = EF_S16(waypoint) * scale + point[0];
 	point[1] = EF_S16(waypoint + 2) * scale + point[1];
@@ -160,12 +159,12 @@ static void steer_flight_step(flight_step_record *record, ef_addr32 address)
     ef_addr32 target = record->target;
     uint8_t mode;
 
-    if (indexed_object_is_canonical(target) && EF_U8(target + 0x141u) != 0 &&
+    if (indexed_object_is_canonical(target) && EF_UNIT(target)->ecm_on != 0 &&
         guest_random_word() % (600 / g_simulation_tick_step + 1) == 6 &&
-        EF_S16(target + 0x28u) == g_active_group)
+        EF_UNIT(target)->flight == g_active_group)
         record->suppress_steering = 1;
 
-    if ((EF_U8(target + 0x24u) & 8u) != 0 || record->target == 0 ||
+    if ((EF_UNIT(target)->flags & EF_UNIT_FREE) != 0 || record->target == 0 ||
         record->suppress_steering != 0 ||
         (indexed_object_is_canonical(record->target) && record->target_index == 0xff)) {
         project_aim_vector_89f50();

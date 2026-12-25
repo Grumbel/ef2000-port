@@ -19,13 +19,7 @@
 
 #define OBJ_POSITION 0x49u
 #define OBJ_ANGLES 0x61u
-#define OBJ_SPEED 0x91u
 #define OBJ_MATRIX 0xa1u
-#define OBJ_FUEL 0x177u
-#define OBJ_TANKER 0x188u
-#define OBJ_LINK_RECORD 0x187u
-#define OBJ_DROGUE 0x18bu
-#define OBJ_TYPE 0xe9u
 
 /* 0x000725dc, 787 bytes. Hold aircraft OBJECT at the drogue of its tanker:
  * the drogue's place on the tanker's class minus the probe's place on the
@@ -47,26 +41,26 @@ void refuel_from_tanker_725dc(int16_t object)
     aircraft = lookup_filtered_indexed_object(object);
     if (aircraft == 0u)
         return;
-    tanker = lookup_filtered_indexed_object(EF_S16(aircraft + OBJ_TANKER));
+    tanker = lookup_filtered_indexed_object(EF_UNIT(aircraft)->tanker);
     if (tanker == 0u)
         return;
     g_ai_frame_seconds = (double)(int32_t)g_simulation_tick_step * EF_F64(TICK_SECONDS);
     drogue = DROGUES +
            (uint32_t)EF_U8(g_object_link_record_base +
-                           (uint32_t)EF_U8(tanker + OBJ_LINK_RECORD) * LINK_RECORD_SIZE) *
+                           (uint32_t)EF_UNIT(tanker)->tanker_row * LINK_RECORD_SIZE) *
                DROGUE_CLASS_SIZE +
-           (uint32_t)EF_U8(aircraft + OBJ_DROGUE) * 24u;
-    probe = PROBE_POSITIONS + (uint32_t)EF_U8(aircraft + OBJ_TYPE) * TYPE_SIZE;
+           (uint32_t)EF_UNIT(aircraft)->hose * 24u;
+    probe = PROBE_POSITIONS + (uint32_t)EF_UNIT(aircraft)->aircraft * TYPE_SIZE;
     for (i = 0; i < 3u; ++i)
         offset[i] = EF_F64(drogue + i * 8u) - EF_F64(probe + i * 8u);
     mul_object_matrix_vector(ef_guest_address(position), ef_guest_address(offset),
-                             EF_S16(aircraft + OBJ_TANKER));
+                             EF_UNIT(aircraft)->tanker);
     for (i = 0; i < 3u; ++i)
         position[i] += EF_F64(tanker + OBJ_POSITION + i * 8u);
-    place_object_6d38c(object, ef_guest_address(position), EF_F64(tanker + OBJ_ANGLES),
+    place_object_6d38c(object, ef_guest_address(position), EF_UNIT(tanker)->heading,
                    EF_F64(tanker + OBJ_ANGLES + 8u), EF_F64(tanker + OBJ_ANGLES + 16u),
-                   EF_F64(tanker + OBJ_SPEED),
-                   g_ai_frame_seconds * EF_F64(FUEL_PER_SECOND) + EF_F64(aircraft + OBJ_FUEL),
+                   EF_UNIT(tanker)->speed,
+                   g_ai_frame_seconds * EF_F64(FUEL_PER_SECOND) + EF_UNIT(aircraft)->fuel,
                    0u);
     if (object != g_watched_unit)
         return;
@@ -81,7 +75,7 @@ void refuel_from_tanker_725dc(int16_t object)
     g_player_attitude_20 = attitude[6];
     g_player_attitude_21 = attitude[7];
     g_player_attitude_22 = attitude[8];
-    g_player_heading_angle = EF_F64(aircraft + OBJ_ANGLES);
+    g_player_heading_angle = EF_UNIT(aircraft)->heading;
     g_player_pitch_angle = EF_F64(aircraft + OBJ_ANGLES + 8u);
     g_player_roll_angle = EF_F64(aircraft + OBJ_ANGLES + 16u);
     publish_view_799d4();
@@ -92,9 +86,9 @@ void maybe_retarget_8d554(int16_t unit_id)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(unit_id);
 
-    if (unit == 0 || EF_U8(unit + 0x16cu) != 0xe)
+    if (unit == 0 || EF_UNIT(unit)->mode != EF_MODE_REFUEL)
         return;
-    if (EF_U16(unit + 0x18u) != (uint16_t)g_local_player && EF_S16(unit + 0x18u) != 0xff)
+    if (EF_UNIT(unit)->owner != (uint16_t)g_local_player && EF_S16(unit + 0x18u) != 0xff)
         return;
     refuel_from_tanker_725dc(unit_id);
 }

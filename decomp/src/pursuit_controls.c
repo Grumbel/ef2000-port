@@ -4,14 +4,14 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/object_relation.h"
+#include "ef_structs/units.h"
 
 static ef_motion_object *pursuit_object(void)
 {
     return ef_guest_memory_ptr(g_current_object);
 }
 
-static ef_object_relation_fields *pursuit_relation(void)
+static ef_unit *pursuit_relation(void)
 {
     return ef_guest_memory_ptr(g_current_object);
 }
@@ -50,8 +50,8 @@ static double bank_for_heading(void)
 
 static void follow_heading(ef_addr32 target)
 {
-    if (pursuit_relation()->maneuver_enabled == 1)
-        pursuit_relation()->maneuver = 0;
+    if (pursuit_relation()->dogfight_mode == 1)
+        pursuit_relation()->stage = 0;
 
     if (!(abs_double_b427c(g_ai_heading_error) >= g_pursuit_heading_limit))
         g_ai_bank_target = bank_for_heading();
@@ -76,11 +76,11 @@ static void follow_heading(ef_addr32 target)
 
 static void apply_maneuver(void)
 {
-    if (pursuit_relation()->maneuver == 0)
-        pursuit_relation()->maneuver = (uint16_t)half_word_9c960() % 5;
+    if (pursuit_relation()->stage == 0)
+        pursuit_relation()->stage = (uint16_t)half_word_9c960() % 5;
 
     g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
-    switch (pursuit_relation()->maneuver) {
+    switch (pursuit_relation()->stage) {
     case 1:
         g_ai_bank_target = 0.0;
         break;
@@ -100,7 +100,7 @@ static void apply_maneuver(void)
         break;
     }
     if ((uint16_t)half_word_9c960() % (300 / g_simulation_tick_step) == 0)
-        pursuit_relation()->maneuver = 0;
+        pursuit_relation()->stage = 0;
 }
 
 static void settle_pursuit_bank(void)
@@ -118,17 +118,17 @@ static void settle_pursuit_bank(void)
           (g_ai_speed * g_pursuit_prediction_scale / g_pursuit_prediction_divisor) *
           sin_b45ac(obj->pitch_angle) >= obj->position[2])) {
         g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
-        pursuit_relation()->maneuver = 0;
+        pursuit_relation()->stage = 0;
         g_ai_bank_target = 0.0;
     } else if (!(g_ai_ground_ahead + g_pursuit_deep_margin >= obj->position[2])) {
         if (terrain_pitch_limit_82478(g_current_unit_index, -50.0) > obj->pitch_angle) {
             g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
             g_ai_bank_target = 0.0;
-            pursuit_relation()->maneuver = 0;
+            pursuit_relation()->stage = 0;
         }
     } else if (!(g_ai_ground_ahead + g_pursuit_shallow_margin >= obj->position[2])) {
         g_ai_pitch_rate_demand = g_ai_pitch_rate_limit;
-        pursuit_relation()->maneuver = 0;
+        pursuit_relation()->stage = 0;
         g_ai_bank_target = 0.0;
     }
 }
@@ -144,14 +144,14 @@ void update_pursuit_controls(void)
     if (g_ai_speed < 1.0)
         return;
     if (!set_pursuit_geometry_2479c(g_current_unit_index,
-                                    (int16_t)pursuit_relation()->active_slot, 1))
+                                    pursuit_relation()->target, 1))
         return;
     if (in_maneuver_state() &&
         !set_pursuit_geometry_2479c(g_current_unit_index,
-                                    (int16_t)pursuit_relation()->active_slot, 0))
+                                    pursuit_relation()->target, 0))
         return;
 
-    target = lookup_indexed_object((int16_t)pursuit_relation()->active_slot);
+    target = lookup_indexed_object(pursuit_relation()->target);
     g_pursuit_skill_weight = (10 - (int32_t)g_combat_skill_level) / 20;
     obj = pursuit_object();
     displacement_x = g_pursuit_target_x - obj->position[0];
@@ -183,7 +183,7 @@ void update_pursuit_controls(void)
 
         if (in_maneuver_state() &&
             !(abs_double_b427c(pursuit_object()->pitch_angle) >= g_pursuit_maneuver_pitch_limit) &&
-            g_combat_skill_level >= 6 && pursuit_relation()->maneuver_enabled == 1 &&
+            g_combat_skill_level >= 6 && pursuit_relation()->dogfight_mode == 1 &&
             object_kind_is_eligible(pursuit_object_type()) &&
             !record_mode_is_four(pursuit_object_type()))
             apply_maneuver();

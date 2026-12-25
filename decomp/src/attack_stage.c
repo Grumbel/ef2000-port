@@ -10,25 +10,17 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Object record fields. */
-#define OBJECT_FLAGS 0x24u
-#define OBJECT_GRID_CELL 0x28u
-#define OBJECT_TARGET 0x43u
 #define OBJECT_POSITION 0x49u
-#define OBJECT_LEADER 0x146u
-#define OBJECT_CLOSING 0x150u /* double */
-#define OBJECT_SLOT 0x158u
 #define OBJECT_HEADING 0x162u /* double */
-#define OBJECT_MODE 0x16du
-#define OBJECT_STAGE 0x16eu
 
 static uint16_t grid_key(ef_addr32 object)
 {
-    return (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GRID_CELL))->side;
+    return (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->side;
 }
 
 static void dispatch_event(uint32_t kind)
 {
-    dispatch_unit_event_46254((uint32_t)(int32_t)g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET), kind, 0u,
+    dispatch_unit_event_46254((uint32_t)(int32_t)g_current_unit_index, EF_UNIT(g_current_object)->wingman, kind, 0u,
                               0u, 0u);
 }
 
@@ -54,38 +46,38 @@ void run_attack_stage_25c98(uint8_t side)
     double limit;
     uint8_t flags;
 
-    set_pursuit_geometry_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 0u);
-    target = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET));
+    set_pursuit_geometry_2479c(g_current_unit_index, EF_UNIT(g_current_object)->target, 0u);
+    target = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->wingman);
     if (target == 0u)
         return;
-    if ((uint16_t)g_watched_unit != EF_U16(g_current_object + OBJECT_TARGET)) {
-        if ((EF_U8(g_current_object + OBJECT_MODE) == 7u && EF_U8(target + OBJECT_MODE) != 6u) ||
-            (EF_U8(g_current_object + OBJECT_MODE) == 6u && EF_U8(target + OBJECT_MODE) != 7u) ||
-            (EF_U8(target + OBJECT_FLAGS) & 0x0eu) != 0u)
+    if ((uint16_t)g_watched_unit != (uint16_t)EF_UNIT(g_current_object)->wingman) {
+        if ((EF_UNIT(g_current_object)->dogfight_mode == 7u && EF_UNIT(target)->dogfight_mode != 6u) ||
+            (EF_UNIT(g_current_object)->dogfight_mode == 6u && EF_UNIT(target)->dogfight_mode != 7u) ||
+            (EF_UNIT(target)->flags & (EF_UNIT_CRIPPLED | EF_UNIT_DYING | EF_UNIT_FREE)) != 0u)
             update_current_mode_2546c();
     }
 
-    switch (EF_U8(g_current_object + OBJECT_STAGE)) {
+    switch (EF_UNIT(g_current_object)->stage) {
     case 1:
         dispatch_event(side == 1u ? 0x1eu : 0x1fu);
-        leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
+        leader = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->target);
         if (leader == 0u && choose_fighter_target_6aeb4(g_current_unit_index) == 0u)
             update_current_mode_2546c();
         if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && choose_fighter_target_6aeb4(g_current_unit_index) == 0u)
             update_current_mode_2546c();
-        EF_U8(g_current_object + OBJECT_STAGE)++;
+        EF_UNIT(g_current_object)->stage++;
         break;
     case 2:
-        pursue_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
+        pursue_object_24e58((uint32_t)(int32_t)EF_UNIT(g_current_object)->target);
         g_speed_demand = (g_ai_target_range * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
         EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
         EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
-        if (!(EF_F64(g_current_object + OBJECT_CLOSING) > 0.01))
+        if (!(EF_UNIT(g_current_object)->tracking > 0.01))
             break;
         if (check_current_object_relation() != 0u)
-            EF_U8(g_current_object + OBJECT_STAGE)++;
-        if (EF_F64(g_current_object + OBJECT_CLOSING) > 0.05)
-            EF_U8(g_current_object + OBJECT_STAGE)++;
+            EF_UNIT(g_current_object)->stage++;
+        if (EF_UNIT(g_current_object)->tracking > 0.05)
+            EF_UNIT(g_current_object)->stage++;
         break;
     case 3:
         g_pursuit_skill_weight = guest_fn_dcb96_x(-distance_2d_b415c(g_current_object + OBJECT_POSITION, 0x001f7020u) * 0.0025);
@@ -107,29 +99,29 @@ void run_attack_stage_25c98(uint8_t side)
         guest_fn_24f24_x();
         if (check_current_object_relation() != 0u)
             sync_current_object_slot();
-        if (!(indexed_object_distance(g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET)) > g_target_route_range))
+        if (!(indexed_object_distance(g_current_unit_index, EF_UNIT(g_current_object)->wingman) > g_target_route_range))
             break;
-        g_attack_stage_saved_slot = EF_U16(g_current_object + OBJECT_SLOT);
+        g_attack_stage_saved_slot = (uint16_t)EF_UNIT(g_current_object)->threat;
         dispatch_event(0x22u);
-        EF_U8(g_current_object + OBJECT_STAGE)++;
+        EF_UNIT(g_current_object)->stage++;
         break;
     case 4:
-        pursue_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
-        EF_U16(g_current_object + OBJECT_SLOT) = g_attack_stage_saved_slot;
+        pursue_object_24e58((uint32_t)(int32_t)EF_UNIT(g_current_object)->target);
+        EF_UNIT(g_current_object)->threat = g_attack_stage_saved_slot;
         if (check_current_object_relation() != 0u)
             sync_current_object_slot();
-        if (!(0.0 > EF_F64(g_current_object + OBJECT_CLOSING)))
+        if (!(0.0 > EF_UNIT(g_current_object)->tracking))
             break;
-        target = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET));
+        target = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->wingman);
         if (target == 0u)
             break;
-        other = lookup_filtered_indexed_object(EF_S16(target + OBJECT_LEADER));
+        other = lookup_filtered_indexed_object(EF_UNIT(target)->target);
         if (other == 0u)
             break;
-        flags = EF_U8(other + OBJECT_FLAGS);
+        flags = EF_UNIT(other)->flags;
         if ((flags & 0x0cu) == 0u &&
-            ((flags & 0x02u) == 0u || unit_is_a_players(EF_S16(other + 0x16u)) != 0u))
-            EF_U16(g_current_object + OBJECT_LEADER) = EF_U16(target + OBJECT_LEADER);
+            ((flags & 0x02u) == 0u || unit_is_a_players(EF_UNIT(other)->id) != 0u))
+            EF_UNIT(g_current_object)->target = (uint16_t)EF_UNIT(target)->target;
         update_current_mode_2546c();
         break;
     }

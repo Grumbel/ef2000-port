@@ -136,11 +136,11 @@ void simulation_frame_1cde8(void)
     g_time_accelerated = EF_U8(0x00198430u);
     obj = lookup_filtered_indexed_object(g_watched_unit);
     if (obj != 0) {
-        EF_U8(obj + 0x26u) = (uint8_t)(EF_U8(obj + 0x26u) & 0xdfu);
+        EF_UNIT(obj)->flags3 = (uint8_t)(EF_UNIT(obj)->flags3 & 0xdfu);
         if (g_gun_trigger_frames != 0) {
             g_gun_trigger_frames = (uint8_t)(g_gun_trigger_frames - 1);
             if (g_gun_trigger_frames == 0)
-                notify_tactical_action(EF_S32(obj + 0x1eu) >> 16, 0x10);
+                notify_tactical_action(EF_UNIT(obj)->page, 0x10);
         }
     }
     if (guest_fn_4904c_x() == 0) {

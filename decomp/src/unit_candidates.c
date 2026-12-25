@@ -122,9 +122,9 @@ void pick_nearest_tanker_65c1c(void)
             first = id;
         u = lookup_filtered_indexed_object(id);
         if ((uint8_t)object_category(u) == 3u) {
-            int32_t x = (int32_t)EF_U32(u) >> 16;
-            int32_t y = (int32_t)EF_U32(u + 4u) >> 16;
-            int32_t z = (int32_t)EF_U32(u + 8u) >> 16;
+            int32_t x = EF_UNIT(u)->x >> 16;
+            int32_t y = EF_UNIT(u)->y >> 16;
+            int32_t z = EF_UNIT(u)->z >> 16;
             int32_t dy = y - (g_player_height >> 8);
             int32_t dx = x - (g_player_x >> 8);
             int32_t dz = z - (g_player_y >> 8);
@@ -161,10 +161,10 @@ void next_target_65d24(void)
         }
         cur = g_tactical_target;
         if (cur != 0u) {
-            uint32_t side = (uint8_t)EF_FLIGHT_GROUP(EF_S16(obj + 0x28u))->side;
+            uint32_t side = (uint8_t)EF_FLIGHT_GROUP(EF_UNIT(obj)->flight)->side;
             if ((uint8_t)guest_fn_2e910_x(side, EF_U8(cur + 0x3eu)) != 0u && (EF_U8(cur + 0x30u) & 2u) == 0u &&
-                (int32_t)abs_a28f2((int32_t)(EF_U32(cur) - EF_U32(obj))) < 0x486c00 &&
-                (int32_t)abs_a28f2((int32_t)(EF_U32(cur + 8u) - EF_U32(obj + 8u))) < 0x486c00 &&
+                (int32_t)abs_a28f2((int32_t)(EF_U32(cur) - (uint32_t)EF_UNIT(obj)->x)) < 0x486c00 &&
+                (int32_t)abs_a28f2((int32_t)(EF_U32(cur + 8u) - (uint32_t)EF_UNIT(obj)->z)) < 0x486c00 &&
                 request_los_66bf4(cur) == 0u)
                 found = 1u;
         }
@@ -184,7 +184,7 @@ uint8_t within_unit_radius_66b74(uint32_t pos)
     int32_t radius;
     if (unit == 0u)
         return 0u;
-    sel = EF_S32(unit + 0x1d4u) >> 24;
+    sel = EF_UNIT(unit)->selected_store;
     slot = EF_S32(unit + (uint32_t)(sel * 3) + 0x198u) >> 24;
     radius = EF_S32(0x0012bca3u + (uint32_t)(slot * 145));
     EF_S32(v) = EF_S32(pos) >> 8;
@@ -204,18 +204,18 @@ double unit_bearing_6a3e4(uint32_t a, uint32_t b)
 
 	if (ua == 0u || ub == 0u)
 		return 0.0;
-	if (EF_U16(ub + 0x146u) == (uint32_t)ia) {
-		memcpy(&v, ef_guest_memory_ptr(ub + 0x148u), 8);
+	if (EF_UNIT_ID(ub, target) == (uint32_t)ia) {
+		memcpy(&v, &EF_UNIT(ub)->target_angle, 8);
 		return wrap_angle_b42f0(3.1415926536 - v);
 	}
-	memcpy(&v, ef_guest_memory_ptr(ub + 0x49u), 8);
-	memcpy(&w, ef_guest_memory_ptr(ua + 0x49u), 8);
+	memcpy(&v, &EF_UNIT(ub)->position[0], 8);
+	memcpy(&w, &EF_UNIT(ua)->position[0], 8);
 	d[0] = v - w;
-	memcpy(&v, ef_guest_memory_ptr(ub + 0x51u), 8);
-	memcpy(&w, ef_guest_memory_ptr(ua + 0x51u), 8);
+	memcpy(&v, &EF_UNIT(ub)->position[1], 8);
+	memcpy(&w, &EF_UNIT(ua)->position[1], 8);
 	d[1] = v - w;
-	memcpy(&v, ef_guest_memory_ptr(ub + 0x59u), 8);
-	memcpy(&w, ef_guest_memory_ptr(ua + 0x59u), 8);
+	memcpy(&v, &EF_UNIT(ub)->position[2], 8);
+	memcpy(&w, &EF_UNIT(ua)->position[2], 8);
 	d[2] = v - w;
 	guest_fn_6a538_x(ef_guest_address(d), ef_guest_address(o), ib);
 	v = square_double_b3fd0(o[1]);
@@ -271,7 +271,7 @@ uint32_t pick_nearest_candidate_6a8fc(uint32_t ax)
 		if (is_valid_target_6a82c((int16_t)ax, (int16_t)other) == 0u)
 			continue;
 		other_u = lookup_filtered_indexed_object(other);
-		if (EF_U32(other_u + 0x1cu) != 0u || (EF_U8(other_u + 0x24u) & 2u) != 0u)
+		if (EF_UNIT(other_u)->missile != 0u || (EF_UNIT(other_u)->flags & EF_UNIT_CRIPPLED) != 0u)
 			continue;
 		skip = 0;
 		for (k = 0; k < 3 && !skip; k++) {
@@ -287,7 +287,7 @@ uint32_t pick_nearest_candidate_6a8fc(uint32_t ax)
 		d = indexed_object_distance((int16_t)ax, (int16_t)other);
 		if (!(d < best))
 			continue;
-		EF_U16(unit + 0x146u) = EF_U16(p + 0x12bu);
+		EF_UNIT(unit)->target = EF_U16(p + 0x12bu);
 		best = d;
 		found = 1;
 	}
@@ -307,16 +307,16 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 	unit = lookup_filtered_indexed_object((int32_t)(int16_t)ax);
 	if (unit == 0u)
 		return 0u;
-	remembered = next_free_object_9075c((uint32_t)((int32_t)EF_U32(unit + 0x168u) >> 16));
-	EF_U16(unit + 0x16au) = (uint16_t)remembered;
+	remembered = next_free_object_9075c((uint32_t)EF_UNIT(unit)->ground_target);
+	EF_UNIT(unit)->ground_target = (uint16_t)remembered;
 	for (;;) {
-		EF_U16(unit + 0x16au) = (uint16_t)next_free_object_9075c((uint32_t)((int32_t)EF_U32(unit + 0x168u) >> 16));
-		cur = (int16_t)((int32_t)EF_U32(unit + 0x168u) >> 16);
+		EF_UNIT(unit)->ground_target = (uint16_t)next_free_object_9075c((uint32_t)EF_UNIT(unit)->ground_target);
+		cur = EF_UNIT(unit)->ground_target;
 		if (cur != 0xff) {
 			obj = guest_lookup_object_8ffe8(cur);
 			if (obj != 0u) {
 				kind = (uint8_t)EF_GROUND_SITE(EF_SCENE_NODE(obj)->site)->side;
-				rec = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+				rec = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 				cls = (uint8_t)rec->side;
 				if ((guest_fn_2e910_x(cls, kind) & 0xffu) != 0u) {
 					d = distance_to_site(unit + 0x49u, EF_SCENE_NODE(obj)->site);
@@ -329,11 +329,11 @@ uint32_t advance_to_nearby_object_6aa70(uint32_t ax)
 		steps++;
 		if ((int32_t)(int16_t)steps > g_scene_node_count * 2)
 			return 0u;
-		if ((uint16_t)remembered == EF_U16(unit + 0x16au) || found != 0u
-		    || ((int32_t)EF_U32(unit + 0x168u) >> 16) == 0xff)
+		if ((uint16_t)remembered == (uint16_t)EF_UNIT(unit)->ground_target || found != 0u
+		    || EF_UNIT(unit)->ground_target == 0xff)
 			break;
 	}
-	return ((int32_t)EF_U32(unit + 0x168u) >> 16) == 0xff ? 0u : 1u;
+	return EF_UNIT(unit)->ground_target == 0xff ? 0u : 1u;
 }
 
 /* 0x6abac, 331 bytes. Let aircraft ID attack a unit of ground site K: the first
@@ -355,12 +355,12 @@ uint32_t choose_site_unit(uint32_t id, uint32_t k)
         if (EF_SCENE_NODE(p)->attacker != 0u || found != 0u)
             continue;
         found = 1u;
-        EF_S16(unit + 0x16au) = EF_SCENE_NODE(p)->number;
+        EF_UNIT(unit)->ground_target = EF_SCENE_NODE(p)->number;
         for (j = 0; j < 7; j++) {
-            ef_flight_group *t2 = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+            ef_flight_group *t2 = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
             uint32_t peer = lookup_filtered_indexed_object(t2->units[j]);
-            if (peer != 0u && peer != unit && EF_S16(peer + 0x16au) == EF_SCENE_NODE(p)->number) {
-                EF_U16(unit + 0x16au) = 0xffu;
+            if (peer != 0u && peer != unit && EF_UNIT(peer)->ground_target == EF_SCENE_NODE(p)->number) {
+                EF_UNIT(unit)->ground_target = 0xffu;
                 found = 0u;
             }
         }
@@ -374,7 +374,7 @@ uint32_t choose_site_unit(uint32_t id, uint32_t k)
                 continue;
             if (EF_SCENE_NODE(p)->attacker != 0u || found != 0u)
                 continue;
-            EF_S16(unit + 0x16au) = EF_SCENE_NODE(p)->number;
+            EF_UNIT(unit)->ground_target = EF_SCENE_NODE(p)->number;
             found = 1u;
         }
     }
@@ -389,7 +389,7 @@ void unit_owner_update_6b344(uint32_t unit)
     int16_t idx;
     if (obj == 0u)
         return;
-    idx = EF_S16(obj + 0x28u);
+    idx = EF_UNIT(obj)->flight;
     if (EF_FLIGHT_MEMBER_IS(EF_FLIGHT_GROUP(idx), 0, id)) {
         order_flight_mode(idx, EF_MODE_DOGFIGHT);
         switch_on_flight_radar(idx);
@@ -397,7 +397,7 @@ void unit_owner_update_6b344(uint32_t unit)
         return;
     }
     {
-        int16_t idx2 = EF_S16(g_current_object + 0x28u);
+        int16_t idx2 = EF_UNIT(g_current_object)->flight;
         int32_t w = (int32_t)EF_FLIGHT_GROUP(idx2)->units[0];
         dispatch_unit_event_46254((uint32_t)id, w, 0x1bu, 0u, 0u, 0u);
     }
@@ -430,8 +430,8 @@ void track_closest_link_88574(ef_addr32 rec)
     if (EF_U8(rec + 0x59u) != 0u)
         return;
     convert_scene_vector(rec, ef_guest_address(buf));
-    memcpy(buf + 0x18, ef_guest_memory_ptr(player + 0x49u), 16u);
-    memcpy(&z, ef_guest_memory_ptr(player + 0x59u), sizeof z);
+    memcpy(buf + 0x18, &EF_UNIT(player)->position[0], 16u);
+    memcpy(&z, &EF_UNIT(player)->position[2], sizeof z);
     add = -3.0;
     z = z + add;
     memcpy(buf + 0x28, &z, sizeof z);

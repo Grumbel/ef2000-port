@@ -247,7 +247,7 @@ void notify_selected_object(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object((int16_t)g_watched_unit);
     if (object != 0)
-        run_page_text_9e508(EF_S32(object + 0x1eu) >> 16, 0x24);
+        run_page_text_9e508(EF_UNIT(object)->page, 0x24);
     EF_U8(0x001a6d18u) = 0;
 }
 
@@ -297,12 +297,12 @@ void show_pilot_aids(uint8_t mode)
         return;
     if (mode == 1) {
         if (EF_U8(0x001a6d18u) == 0)
-            run_page_text_9e508(EF_S32(unit + 0x1eu) >> 16, 0x23);
+            run_page_text_9e508(EF_UNIT(unit)->page, 0x23);
         EF_U8(0x001a6d18u) = 1;
         return;
     }
     if (EF_U8(0x001a6d18u) != 0)
-        run_page_text_9e508(EF_S32(unit + 0x1eu) >> 16, 0x24);
+        run_page_text_9e508(EF_UNIT(unit)->page, 0x24);
     EF_U8(0x001a6d18u) = 0;
 }
 

@@ -45,9 +45,6 @@
 #define KIND_MISSILE 1u
 
 /* The unit fields used here. */
-#define UNIT_FLAGS 0x24u    /* byte */
-#define UNIT_ID 0x16u       /* word */
-#define UNIT_ROUND 0x1cu    /* int32, a round already aimed at it */
 #define UNIT_SHADOW 0x49u
 #define FLAG_DYING 0x04u
 #define FLAG_DEAD 0x08u
@@ -201,15 +198,15 @@ void update_scene_weapon(int16_t index, uint8_t part_index)
 	if (target == 0u)
 		return;
 
-	flags = EF_U8(target + UNIT_FLAGS);
+	flags = EF_UNIT(target)->flags;
 	if ((flags & FLAG_DYING) != 0u || (flags & FLAG_DEAD) != 0u ||
-	    (EF_S32(target + UNIT_ROUND) != 0 && EF_U8(part + PART_KIND) != KIND_MISSILE) || roll_hits(500) ||
+	    ((int32_t)EF_UNIT(target)->missile != 0 && EF_U8(part + PART_KIND) != KIND_MISSILE) || roll_hits(500) ||
 	    unit_vector_distance_8bf58(part_target(part), node) > WEAPON_RANGE(EF_U8(part + PART_KIND))) {
 		if (!timer_ready(part, frames(400)))
 			return;
 		EF_U8(part + PART_TIMER) = 0;
 		select_scene_child_target(index, part_index);
-		if (EF_U16(part + PART_TARGET) == EF_U16(target + UNIT_ID) && !roll_hits(800))
+		if (EF_U16(part + PART_TARGET) == (uint16_t)EF_UNIT(target)->id && !roll_hits(800))
 			return;
 		target = lookup_filtered_indexed_object(part_target(part));
 		if (target == 0u)
@@ -237,7 +234,7 @@ void update_scene_weapon(int16_t index, uint8_t part_index)
 		return;
 	if (EF_U8(part + PART_KIND) == KIND_MISSILE)
 		target = 0;
-	else if (EF_S32(target + UNIT_ROUND) != 0)
+	else if ((int32_t)EF_UNIT(target)->missile != 0)
 		return;
 	create_unit_87db8(EF_U32(part + PART_X), EF_U32(part + PART_Y), EF_U32(part + PART_Z),
 	                  (uint32_t)(int32_t)EF_S16(part + PART_AIM), (uint32_t)(int32_t)EF_S16(part + PART_HEADING), 0u,

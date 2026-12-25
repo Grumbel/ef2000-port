@@ -45,7 +45,7 @@ void close_up_flight_units(uint32_t ax)
 		base = EF_FLIGHT_GROUP(row);
 		u = lookup_filtered_indexed_object((int32_t)base->units[k]);
 		if (u != 0u)
-			EF_U8(u + 0x2au) = (uint8_t)k;
+			EF_UNIT(u)->member = (uint8_t)k;
 	}
 }
 
@@ -124,8 +124,8 @@ uint8_t flight_is_engaged(uint32_t ax)
 		u = lookup_filtered_indexed_object((int32_t)base->units[k]);
 		if (u == 0u)
 			continue;
-		t = lookup_filtered_indexed_object((int32_t)(int16_t)EF_U16(u + 0x146u));
-		memcpy(&v, ef_guest_memory_ptr(u + 0x15au), 8);
+		t = lookup_filtered_indexed_object((int32_t)EF_UNIT(u)->target);
+		memcpy(&v, &EF_UNIT(u)->threat_tracking, 8);
 		c = 0.03;
 		if (v > c && EF_FLIGHT_GROUP(row)->mission == EF_FLIGHT_MISSION_ESCORT) {
 			bl = 1u;
@@ -139,15 +139,15 @@ uint8_t flight_is_engaged(uint32_t ax)
 					bl = 1u;
 			}
 		}
-		if (EF_U32(u + 0x1cu) != 0u)
+		if (EF_UNIT(u)->missile != 0u)
 			bl = 1u;
 		if (t == 0u)
 			continue;
-		memcpy(&v, ef_guest_memory_ptr(u + 0x150u), 8);
+		memcpy(&v, &EF_UNIT(u)->tracking, 8);
 		c = 0.06;
 		if (v <= c)
 			continue;
-		if ((uint16_t)EF_FLIGHT_GROUP(row)->side != (uint16_t)EF_FLIGHT_GROUP(EF_S16(t + 0x28u))->side)
+		if ((uint16_t)EF_FLIGHT_GROUP(row)->side != (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(t)->flight)->side)
 			bl = 1u;
 	}
 	return bl;
@@ -226,7 +226,7 @@ uint32_t combat_near_player(void)
     if (g_network_game != 0u) {
         for (n = 0u; n < g_network_player_count; n++) {
             ef_addr32 u = lookup_filtered_indexed_object((int32_t)EF_U32((uint32_t)n * 0x1bu + 0x001a5c2eu) >> 16);
-            if (u != 0u && (uint8_t)flight_near_combat(EF_S16(u + 0x28u)) != 0u)
+            if (u != 0u && (uint8_t)flight_near_combat(EF_UNIT(u)->flight) != 0u)
                 found = 1u;
         }
     }

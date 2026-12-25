@@ -8,11 +8,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Object record fields. */
-#define OBJECT_LEADER        0x43u  /* word: index of the leading object */
-#define OBJECT_ASSIGNED      0x146u /* word: index of the assigned target */
-#define OBJECT_THREAT        0x150u /* double: accumulated threat value */
-#define OBJECT_KIND          0x16cu /* byte */
-#define OBJECT_TARGET        0x158u /* word: current object's target index */
 #define OBJECT_TARGET_SCORE  0x15au /* double: current object's target score */
 
 #define KIND_FOLLOWER        3u
@@ -36,22 +31,22 @@ void update_indexed_object_relation(int16_t index)
 
 	if (obj == 0u)
 		return;
-	assigned = lookup_filtered_indexed_object(EF_S16(obj + OBJECT_ASSIGNED));
+	assigned = lookup_filtered_indexed_object(EF_UNIT(obj)->target);
 	if (!check_current_object_relation()) {
-		EF_U16(g_current_object + OBJECT_TARGET) = NO_TARGET;
+		EF_UNIT(g_current_object)->threat = NO_TARGET;
 		EF_U32(g_current_object + OBJECT_TARGET_SCORE) = 0u;
 		EF_U32(g_current_object + OBJECT_TARGET_SCORE + 4u) = 0u;
 		return;
 	}
-	if (EF_F64(obj + OBJECT_THREAT) + EF_F64(THREAT_MARGIN) <
-	    EF_F64(g_current_object + OBJECT_TARGET_SCORE)) {
-		EF_U16(obj + OBJECT_ASSIGNED) = EF_U16(g_current_object + OBJECT_TARGET);
-	} else if (EF_F64(g_current_object + OBJECT_TARGET_SCORE) < 0.0 &&
-		   EF_U8(obj + OBJECT_KIND) == KIND_FOLLOWER) {
-		leader = lookup_filtered_indexed_object(EF_S16(obj + OBJECT_LEADER));
+	if (EF_UNIT(obj)->tracking + EF_F64(THREAT_MARGIN) <
+	    EF_UNIT(g_current_object)->threat_tracking) {
+		EF_UNIT(obj)->target = (uint16_t)EF_UNIT(g_current_object)->threat;
+	} else if (EF_UNIT(g_current_object)->threat_tracking < 0.0 &&
+		   EF_UNIT(obj)->mode == KIND_FOLLOWER) {
+		leader = lookup_filtered_indexed_object(EF_UNIT(obj)->wingman);
 		if (leader != 0u)
-			EF_U16(obj + OBJECT_ASSIGNED) = EF_U16(leader + OBJECT_ASSIGNED);
+			EF_UNIT(obj)->target = (uint16_t)EF_UNIT(leader)->target;
 	}
 	if (assigned == 0u)
-		EF_U16(obj + OBJECT_ASSIGNED) = EF_U16(g_current_object + OBJECT_TARGET);
+		EF_UNIT(obj)->target = (uint16_t)EF_UNIT(g_current_object)->threat;
 }

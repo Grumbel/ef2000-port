@@ -15,9 +15,7 @@
 #define ROUND_TYPE 0x18u  /* byte, weapon type */
 #define ROUND_OWNER 0x4bu /* the firing object */
 
-#define OBJECT_UNIT 0x16u     /* word, unit index */
 #define OBJECT_POSITION 0x49u /* three doubles */
-#define OBJECT_TYPE 0xe9u
 
 /* Weapon type records of 0x91 bytes at 0x12bc94. */
 #define WEAPON(type) (0x0012bc94u + (uint32_t)(type) * 0x91u)
@@ -69,7 +67,7 @@ void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_
 	if (object == 0u || round == 0u)
 		return;
 	gun = (uint8_t)tfx2_weapon_type_8ac64(EF_U8(round + ROUND_TYPE));
-	if (EF_U16(object + OBJECT_UNIT) == (uint16_t)g_watched_unit && g_local_player < SIDE_COUNT && g_network_game != 0u) {
+	if ((uint16_t)EF_UNIT(object)->id == (uint16_t)g_watched_unit && g_local_player < SIDE_COUNT && g_network_game != 0u) {
 		EF_U16(SIDE_HITS + (uint32_t)g_local_player * 2u)++;
 		send_owner_summary_56a4c();
 	}
@@ -94,7 +92,7 @@ void hit_unit_with_round_8e940(int16_t index, ef_addr32 round, int32_t y, int32_
 	if (EF_U8(WEAPON(EF_U8(round + ROUND_TYPE)) + WEAPON_CLASS) == CLASS_BOMB)
 		damage = BOMB_DAMAGE;
 	else
-		damage = (uint8_t)lookup_mapped_code_bbdc4(0u, EF_U8(object + OBJECT_TYPE), gun);
+		damage = (uint8_t)lookup_mapped_code_bbdc4(0u, EF_UNIT(object)->aircraft, gun);
 
 	if (g_linked_session != 0u && gun == TFX_GUN) {
 		damage = (uint8_t)((uint32_t)random_word() % damage + damage);

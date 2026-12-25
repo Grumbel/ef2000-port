@@ -133,18 +133,18 @@ int main(void)
     assert(g_object_control_reset_word == 0);
     assert(g_object_link_reset_fields[0] == 0 && g_object_link_reset_fields[1] == 0);
 
-    ef_linked_object *parent = (ef_linked_object *)(guest + 0x1000);
-    ef_linked_object *child = (ef_linked_object *)(guest + 0x2000);
-    parent->link_owner_slot = 4;
-    parent->parent_identifier = -27;
+    ef_unit *parent = (ef_unit *)(guest + 0x1000);
+    ef_unit *child = (ef_unit *)(guest + 0x2000);
+    parent->tanker_row = 4;
+    parent->id = -27;
     g_object_link_record_base = 0x9000;
-    child->linked_slot = 0;
-    child->linked_state = 123;
-    child->linked_parent = 0;
+    child->hose_slot = 0;
+    child->attached = 123;
+    child->tanker = 0;
     attach_object_link_child(0x1000, 6, 2);
     assert(*(int16_t *)(guest + 0x9000 + 4 * 25 + 3 + 2 * 2) == 6);
-    assert(child->linked_slot == 2 && child->linked_state == 0);
-    assert(child->linked_parent == -27);
+    assert(child->hose_slot == 2 && child->attached == 0);
+    assert(child->tanker == -27);
     attach_object_link_child(0x1000, 11, 3);
     assert(*(int16_t *)(guest + 0x9000 + 4 * 25 + 3 + 2 * 3) == 11);
 
@@ -153,7 +153,7 @@ int main(void)
     assert(g_navigation_record.marker == 0x118);
 
     g_flights = 0x5000;
-    child->flight_packed = 2 << 16;
+    child->flight = 2;
     ef_flight_group *cell = (ef_flight_group *)(guest + 0x5000 + 2 * 0xca);
     cell->mission = 11;
     special_return = 0x100;

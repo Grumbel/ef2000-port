@@ -4,7 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/object_relation.h"
+#include "ef_structs/units.h"
 #include "ef_structs/radio_message.h"
 #include "ef_structs/tactical_records.h"
 #include "ef_structs/flights.h"
@@ -24,7 +24,7 @@ enum {
 
 static int16_t radio_unit_row(ef_addr32 unit)
 {
-    return EF_S16(unit + offsetof(ef_object_relation_fields, grid_index));
+    return EF_S16(unit + offsetof(ef_unit, flight));
 }
 
 static const ef_route_roster_entry *radio_roster(int32_t index)
@@ -262,8 +262,8 @@ void update_radio_message(void)
         }
         watched = lookup_filtered_indexed_object(g_watched_unit);
         if (!watched || !EF_FLIGHT_GROUP(radio_unit_row(unit))->side ||
-            (EF_U8(unit + offsetof(ef_object_relation_fields, flags)) & 0x0c) ||
-            (EF_U8(watched + offsetof(ef_object_relation_fields, flags)) & 0x04)) {
+            (EF_U8(unit + offsetof(ef_unit, flags)) & 0x0c) ||
+            (EF_U8(watched + offsetof(ef_unit, flags)) & 0x04)) {
             copy_and_sync_scene_marker();
             return;
         }

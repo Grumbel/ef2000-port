@@ -31,7 +31,7 @@ void collect_marked_objects_7775c(void)
             if ((int16_t)i != 0xff) {
                 ef_addr32 object = EF_U32(0x0020f550u + (uint32_t)(int32_t)(int16_t)i * 4u);
 
-                if (EF_U8(object + 0xe9u) == 0x20) {
+                if (EF_UNIT(object)->aircraft == 0x20) {
                     remaining--;
                     EF_U32(table + (uint32_t)((int32_t)(int16_t)remaining * 4)) = object;
                 }

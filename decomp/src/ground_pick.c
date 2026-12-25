@@ -9,7 +9,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define OBJECT_GROUP 0x28u
 #define OBJECT_POINT 0x49u
 #define PICK_RANGE 0x00186114u
 #define NO_SITE 0xff
@@ -65,7 +64,7 @@ void pick_ground_target_65e10(void)
         if (id == NO_SITE)
             continue;
         if (sides_are_enemies(
-                (uint8_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GROUP))->side,
+                (uint8_t)EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->side,
                 (uint8_t)EF_GROUND_SITE(id)->side) == 0u)
             continue;
         if (distance_to_site(object + OBJECT_POINT, (int16_t)id) > EF_F64(PICK_RANGE))
@@ -85,11 +84,11 @@ void pick_ground_target_65e10(void)
                 g_tactical_target = node;
                 continue;
             }
-            if ((int32_t)abs_a28f2(EF_SCENE_NODE(node)->position[0] - EF_S32(object)) >=
-                (int32_t)abs_a28f2(EF_S32(g_tactical_target) - EF_S32(object)))
+            if ((int32_t)abs_a28f2(EF_SCENE_NODE(node)->position[0] - EF_UNIT(object)->x) >=
+                (int32_t)abs_a28f2(EF_S32(g_tactical_target) - EF_UNIT(object)->x))
                 continue;
-            if ((int32_t)abs_a28f2(EF_S32(g_ground_target_candidate + 8u) - EF_S32(object + 8u)) >=
-                (int32_t)abs_a28f2(EF_S32(g_tactical_target + 8u) - EF_S32(object + 8u)))
+            if ((int32_t)abs_a28f2(EF_S32(g_ground_target_candidate + 8u) - EF_UNIT(object)->z) >=
+                (int32_t)abs_a28f2(EF_S32(g_tactical_target + 8u) - EF_UNIT(object)->z))
                 continue;
             if (node_visible(g_ground_target_candidate) == 0u)
                 continue;

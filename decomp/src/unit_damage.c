@@ -9,12 +9,8 @@
 
 
 #define O_OWNER 0x18u        /* word, 0xff = nobody */
-#define O_ENTRY 0x20u        /* word, damage table entry */
 #define O_FLAGS 0x24u        /* byte: 4 = immune, 0x10 = hit credited */
-#define O_NO_TEXT 0xe9u      /* byte */
 #define O_TEXT_ODD 0x19au    /* byte */
-#define O_SEEN_STATE 0x16du  /* byte */
-#define O_SEEN 0x16eu        /* byte */
 
 static int object_is_local(ef_addr32 object)
 {
@@ -23,8 +19,8 @@ static int object_is_local(ef_addr32 object)
 
 static void damage_page_text(ef_addr32 object, uint32_t odd_page, uint32_t even_page)
 {
-	if (EF_U8(object + O_NO_TEXT) == 0 && g_flight_world_active != 0)
-		run_page_text_9e508(EF_S16(object + O_ENTRY), EF_U8(object + O_TEXT_ODD) != 0 ? odd_page : even_page);
+	if (EF_UNIT(object)->aircraft == 0 && g_flight_world_active != 0)
+		run_page_text_9e508(EF_UNIT(object)->page, EF_U8(object + O_TEXT_ODD) != 0 ? odd_page : even_page);
 }
 
 static void credit_hit(ef_addr32 object, int16_t id)
@@ -55,12 +51,12 @@ void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t wea
 
 	if (object == 0 || !object_is_local(object))
 		return;
-	if (EF_U8(object + O_SEEN_STATE) == 1 || EF_U8(object + O_SEEN_STATE) == 2)
-		EF_U8(object + O_SEEN) = 0;
-	if ((EF_U8(object + O_FLAGS) & 4) != 0)
+	if (EF_UNIT(object)->dogfight_mode == 1 || EF_UNIT(object)->dogfight_mode == 2)
+		EF_UNIT(object)->stage = 0;
+	if ((EF_UNIT(object)->flags & EF_UNIT_DYING) != 0)
 		return;
 
-	open_entry_cd150(EF_S16(object + O_ENTRY));
+	open_entry_cd150(EF_UNIT(object)->page);
 	entry = cursor_table_word();
 	if ((int16_t)entry == 0) {
 		EF_U8(object + O_TEXT_ODD) = 0;
@@ -85,11 +81,11 @@ void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t wea
 		release_object_74584(id);
 		break;
 	case 2:
-		if ((EF_U8(object + O_FLAGS) & 0x10) == 0) {
+		if ((EF_UNIT(object)->flags & EF_UNIT_EXPLODED) == 0) {
 			draw_object_entries_46168((uint32_t)(int32_t)id, 0x27, 0, 0, 0);
-			words[0] = (uint16_t)(EF_S32(object) >> 8);
-			words[1] = (uint16_t)(EF_S32(object + 4u) >> 8);
-			words[2] = (uint16_t)(EF_S32(object + 8u) >> 8);
+			words[0] = (uint16_t)(EF_UNIT(object)->x >> 8);
+			words[1] = (uint16_t)(EF_UNIT(object)->y >> 8);
+			words[2] = (uint16_t)(EF_UNIT(object)->z >> 8);
 			start_positional_sound_7fcdc(8, ef_guest_address(words));
 			if (id != g_watched_unit)
 				draw_object_entries_46168((uint32_t)(int32_t)id, 0x11, 0, 0, 0);

@@ -62,7 +62,7 @@ void choose_flight_music(void)
     if (obj == 0u) {
         mode = 2u;
     } else {
-        uint8_t k = (uint8_t)(EF_U8(obj + 0x16cu) - 1u);
+        uint8_t k = (uint8_t)(EF_UNIT(obj)->mode - 1u);
         if (k > 0x10u) {
             mode = 0u;
         } else {

@@ -74,7 +74,7 @@ uint8_t object_category(ef_addr32 object)
     uint32_t type;
     if (object == 0)
         return 0;
-    type = EF_U8(object + 0xe9u);
+    type = EF_UNIT(object)->aircraft;
     if (type <= 0x0fu)
         return 1;
     if (type >= 0x10u && type <= 0x15u)

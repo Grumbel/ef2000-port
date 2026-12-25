@@ -4,7 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/object_relation.h"
+#include "ef_structs/units.h"
 #include "ef_structs/flights.h"
 
 typedef struct EF_PACKED map_quad {
@@ -75,7 +75,7 @@ static void draw_map_route(int16_t x, int32_t center_y)
     reset_spatial_slot_count();
 
     for (i = 0; i < EF_FLIGHT_GROUP(EF_S16(
-             unit + offsetof(ef_object_relation_fields, grid_index)))->waypoint_count; ++i) {
+             unit + offsetof(ef_unit, flight)))->waypoint_count; ++i) {
         int32_t position[2];
         int16_t dx, dy;
         ef_route_point point;

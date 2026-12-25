@@ -117,17 +117,17 @@ void aim_scene_at_station_93060(void)
         g_view_mode = g_previous_view_mode;
         return;
     }
-    g_scene_camera_position[0] = EF_U32(obj);
-    g_scene_camera_position[1] = EF_U32(obj + 4u);
-    g_scene_camera_position[2] = EF_U32(obj + 8u);
+    g_scene_camera_position[0] = (uint32_t)EF_UNIT(obj)->x;
+    g_scene_camera_position[1] = (uint32_t)EF_UNIT(obj)->y;
+    g_scene_camera_position[2] = (uint32_t)EF_UNIT(obj)->z;
     initialize_scene_angle_record(0x00214378u);
-    update_scene_angle_first(0x00214378u, EF_U16(obj + 0xeu));
+    update_scene_angle_first(0x00214378u, EF_UNIT(obj)->heading_word);
     if (EF_U8(0x0021454bu) != 0) {
-        update_scene_angle_second(0x00214378u, EF_U16(obj + 0xcu));
-        update_scene_angle_third(0x00214378u, EF_U16(obj + 0x10u));
+        update_scene_angle_second(0x00214378u, EF_UNIT(obj)->pitch_word);
+        update_scene_angle_third(0x00214378u, EF_UNIT(obj)->roll_word);
     }
-    if (scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16) != 0)
-        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(obj + 0x1eu) >> 16);
+    if (scene_lookup_named_word(EF_UNIT(obj)->page) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_UNIT(obj)->page);
     update_chase_camera();
 }
 

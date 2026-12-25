@@ -137,7 +137,7 @@ void draw_autopilot_panel_20b10(uint32_t panel_arg)
     }
     case AUTOPILOT_TRACKING: {
         ef_addr32 watched = lookup_filtered_indexed_object(g_watched_unit);
-        lookup_filtered_indexed_object(EF_S16(watched + 0x146u));
+        lookup_filtered_indexed_object(EF_UNIT(watched)->target);
         fill_rect_ceccc(2u, centre_x + 1, top + 31, throttle_column - 3, top + 39);
         if (labels)
             autopilot_panel_text(3u, centre_x + 4, top + 33, TRACKING_TITLE);

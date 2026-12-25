@@ -115,10 +115,10 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
 
     unit = g_watched_unit;
     object = lookup_filtered_indexed_object(unit);
-    flight = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
+    flight = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
     waypoint_distance = distance_to_fuel_panel_waypoint(unit, flight->waypoint);
     waypoint_fuel = estimate_fuel_needed(waypoint_distance);
-    flight = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
+    flight = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
     base_distance = distance_to_fuel_panel_waypoint(g_watched_unit, (uint8_t)(flight->waypoint_count - 1u));
     base_fuel = estimate_fuel_needed(base_distance);
     draw_fuel_needed_bar(left + 10, top + 55, width - 50, waypoint_fuel);

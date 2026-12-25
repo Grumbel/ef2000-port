@@ -11,9 +11,6 @@
 
 #define FRAME_DAMAGE_SCALE 0x00186beeu
 
-#define OBJ_X 0x00u
-#define OBJ_Z 0x08u
-#define OBJ_PAGE 0x20u
 #define OBJ_POSITION 0x49u
 #define OBJ_FUEL 0x177u
 #define OBJ_DAMAGE 0x18eu           /* 12 damage percentages */
@@ -21,10 +18,6 @@
 #define OBJ_RIGHT_ENGINE 0x191u
 #define OBJ_LEFT_INTAKE 0x192u
 #define OBJ_RIGHT_INTAKE 0x193u
-#define OBJ_FIRE_A 0x194u
-#define OBJ_FIRE 0x195u
-#define OBJ_FUEL_LEAK 0x196u
-#define OBJ_FIRE_B 0x199u
 
 #define DAMAGE_COUNT 12u
 #define DESTROYED 100u
@@ -73,27 +66,27 @@ void progress_damage_74fb4(int16_t slot)
         worsen(aircraft + OBJ_RIGHT_ENGINE, g_right_engine_running, 2, 0);
         worsen(aircraft + OBJ_RIGHT_INTAKE, g_right_engine_running, 10, 1);
         worsen(aircraft + OBJ_LEFT_INTAKE, g_left_engine_running, 10, 1);
-        if (EF_U8(aircraft + OBJ_FIRE_A) != 0u && aircraft + OBJ_POSITION < 0xfffff63cu)
-            EF_U8(aircraft + OBJ_FIRE_A) = (uint8_t)(EF_U8(aircraft + OBJ_FIRE_A) + 1u);
-        if (EF_U8(aircraft + OBJ_FIRE_B) != 0u && aircraft + OBJ_POSITION < 0xfffff448u)
-            EF_U8(aircraft + OBJ_FIRE_B) = (uint8_t)(EF_U8(aircraft + OBJ_FIRE_B) + 1u);
-        if (EF_U8(aircraft + OBJ_FIRE) != 0u)
-            EF_U8(aircraft + OBJ_FIRE) = (uint8_t)(EF_U8(aircraft + OBJ_FIRE) + random_below(2));
-        if (EF_U8(aircraft + OBJ_FUEL_LEAK) != 0u && is_nonzero_double(aircraft + OBJ_FUEL)) {
-            leak = (uint8_t)(EF_U8(aircraft + OBJ_FUEL_LEAK) + 2u);
-            EF_F64(aircraft + OBJ_FUEL) =
-                EF_F64(aircraft + OBJ_FUEL) - (double)(int16_t)leak * g_ai_frame_seconds;
-            EF_U8(aircraft + OBJ_FUEL_LEAK) = leak;
+        if (EF_UNIT(aircraft)->damage[6] != 0u && aircraft + OBJ_POSITION < 0xfffff63cu)
+            EF_UNIT(aircraft)->damage[6] = (uint8_t)(EF_UNIT(aircraft)->damage[6] + 1u);
+        if (EF_UNIT(aircraft)->damage[11] != 0u && aircraft + OBJ_POSITION < 0xfffff448u)
+            EF_UNIT(aircraft)->damage[11] = (uint8_t)(EF_UNIT(aircraft)->damage[11] + 1u);
+        if (EF_UNIT(aircraft)->damage[7] != 0u)
+            EF_UNIT(aircraft)->damage[7] = (uint8_t)(EF_UNIT(aircraft)->damage[7] + random_below(2));
+        if (EF_UNIT(aircraft)->damage[8] != 0u && is_nonzero_double(aircraft + OBJ_FUEL)) {
+            leak = (uint8_t)(EF_UNIT(aircraft)->damage[8] + 2u);
+            EF_UNIT(aircraft)->fuel =
+                EF_UNIT(aircraft)->fuel - (double)(int16_t)leak * g_ai_frame_seconds;
+            EF_UNIT(aircraft)->damage[8] = leak;
         }
-        if ((EF_U8(aircraft + OBJ_LEFT_ENGINE) >= DESTROYED ||
-             EF_U8(aircraft + OBJ_RIGHT_ENGINE) >= DESTROYED ||
-             EF_U8(aircraft + OBJ_LEFT_INTAKE) >= DESTROYED ||
-             EF_U8(aircraft + OBJ_RIGHT_INTAKE) >= DESTROYED) &&
+        if ((EF_UNIT(aircraft)->damage[2] >= DESTROYED ||
+             EF_UNIT(aircraft)->damage[3] >= DESTROYED ||
+             EF_UNIT(aircraft)->damage[4] >= DESTROYED ||
+             EF_UNIT(aircraft)->damage[5] >= DESTROYED) &&
             g_linked_session == 0u) {
-            open_entry_cd150(EF_S16(aircraft + OBJ_PAGE));
+            open_entry_cd150(EF_UNIT(aircraft)->page);
             if (add_progress_cd2e8(DESTROYED_PROGRESS) != 0u) {
-                pack_runtime_position(-1, EF_S32(aircraft + OBJ_X) >> 8,
-                                      EF_S32(aircraft + OBJ_Z) >> 8, 0u);
+                pack_runtime_position(-1, EF_UNIT(aircraft)->x >> 8,
+                                      EF_UNIT(aircraft)->z >> 8, 0u);
                 release_object_74584(slot);
                 if (g_network_game != 0u)
                     send_unit_options_56444(slot, DESTROYED, 0xffffu);

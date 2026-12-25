@@ -52,8 +52,8 @@ uint32_t pick_roster_slot_7bc0(uint32_t unit, uint32_t group)
     int16_t i;
     if (u == 0u)
         return 0xffu;
-    if (EF_U8(u + 0x20bu) != 0xffu && slot_matches_unit_7b38(g, EF_U8(u + 0x20bu), (int16_t)id) != 0u)
-        best = EF_U8(u + 0x20bu);
+    if (EF_UNIT(u)->apron != 0xffu && slot_matches_unit_7b38(g, EF_UNIT(u)->apron, (int16_t)id) != 0u)
+        best = EF_UNIT(u)->apron;
     for (i = 0;; i++) {
         rec = g_route_roster + (uint32_t)g * 0x22u;
         if (i >= (int16_t)EF_U8(rec + 0x15u))
@@ -63,7 +63,7 @@ uint32_t pick_roster_slot_7bc0(uint32_t unit, uint32_t group)
         if (best == 0xffu && slot_matches_unit_7b38(g, (uint8_t)i, (int16_t)id) != 0u)
             best = (uint8_t)i;
     }
-    assign_roster_slot_740e4((uint32_t)id, EF_U8(u + 0x209u), EF_U8(u + 0x20au), EF_U8(u + 0x16du), best);
+    assign_roster_slot_740e4((uint32_t)id, EF_UNIT(u)->taxiway, EF_UNIT(u)->taxi_counter, EF_UNIT(u)->dogfight_mode, best);
     return best;
 }
 
@@ -159,10 +159,10 @@ void assign_roster_slot_740e4(uint32_t a, uint32_t b, uint32_t c, uint32_t d, ui
     if (rec == 0u || g_flight_world_active == 0u)
         return;
     slot &= 0xffu;
-    owner = EF_FLIGHT_GROUP(EF_S16(rec + 0x28u));
+    owner = EF_FLIGHT_GROUP(EF_UNIT(rec)->flight);
     table = g_route_roster + (uint32_t)owner->base * 0x22u;
     if (slot == 0xffu) {
-        prev = EF_U8(rec + 0x20bu);
+        prev = EF_UNIT(rec)->apron;
         if (prev != 0xffu) {
             /* the original recomputes the owner record here; same value */
             EF_U16(EF_U32(table + 0x1eu) + prev * 25u + 0xdu) = 0xffu;
@@ -170,10 +170,10 @@ void assign_roster_slot_740e4(uint32_t a, uint32_t b, uint32_t c, uint32_t d, ui
     }
     if (slot != 0xffu)
         EF_U16(EF_U32(table + 0x1eu) + slot * 25u + 0xdu) = (uint16_t)a;
-    EF_U8(rec + 0x209u) = (uint8_t)b;
-    EF_U8(rec + 0x20au) = (uint8_t)c;
-    EF_U8(rec + 0x20bu) = (uint8_t)slot;
-    EF_U8(rec + 0x16du) = (uint8_t)d;
+    EF_UNIT(rec)->taxiway = (uint8_t)b;
+    EF_UNIT(rec)->taxi_counter = (uint8_t)c;
+    EF_UNIT(rec)->apron = (uint8_t)slot;
+    EF_UNIT(rec)->dogfight_mode = (uint8_t)d;
 }
 
 /* 0x76b80, 321 bytes. Bind unit ID (16-bit) to the first free 25-byte entry (word +1 == 0xff) of the table at dword 0x1f8918 (count in byte 0x1f8920): report an error through the callback at 0x132a74 when the table is full (string 0x186d44) or the unit does not exist (0x186d58), store the entry index in the unit (byte +0x187) and the ID in the entry, set the three words at +0x13 to 0xff, reset the unit's eight slots to 0xff and flag byte 0 of the entry when the unit's type byte (+0xe9) is 0x21. */
@@ -192,13 +192,13 @@ void bind_unit_entry_76b80(uint32_t id)
     if (unit == 0u)
         guest_callptr2_x(g_gui_error_hook, 0x00186d58u, (uint32_t)(int32_t)(int16_t)id);
     tbl = g_object_link_record_base;
-    EF_U8(unit + 0x187u) = (uint8_t)slot;
+    EF_UNIT(unit)->tanker_row = (uint8_t)slot;
     EF_U16(tbl + slot * 25u + 1u) = (uint16_t)id;
     for (i = 0u; i < 3u; i++)
         EF_U16(tbl + slot * 25u + 0x13u + i * 2u) = 0xffu;
     for (i = 0u; i < 8u; i++)
         attach_object_link_child(unit, 0xff, i);
-    EF_U8(tbl + slot * 25u) = EF_U8(unit + 0xe9u) == 0x21u ? 1u : 0u;
+    EF_U8(tbl + slot * 25u) = EF_UNIT(unit)->aircraft == 0x21u ? 1u : 0u;
 }
 
 /* 0x76cc4, 358 bytes. Allocate the 30 link records between objects (25 bytes
@@ -268,7 +268,7 @@ void refresh_unit_roster_76e2c(uint32_t a, uint32_t b)
     uint8_t found;
     if (u == 0u)
         return;
-    row = g_object_link_record_base + (uint32_t)EF_U8(u + 0x187u) * 25u;
+    row = g_object_link_record_base + (uint32_t)EF_UNIT(u)->tanker_row * 25u;
     crec = EF_FLIGHT_GROUP(cls);
     if (crec->mode == EF_MODE_REFUEL)
         return;
@@ -312,24 +312,24 @@ void release_unit_link(uint32_t eax, uint32_t edx)
 	if (ub == 0) {
 		return;
 	}
-	table = g_object_link_record_base + (uint32_t)EF_U8(ua + 0x187) * 0x19;
-	idx = EF_U8(ub + 0x18b);
-	EF_U8(ub + 0x25) &= 0xfb;
-	EF_U8(ub + 0x18a) = 0;
+	table = g_object_link_record_base + (uint32_t)EF_UNIT(ua)->tanker_row * 0x19;
+	idx = EF_UNIT(ub)->hose;
+	EF_UNIT(ub)->flags2 &= 0xfb;
+	EF_UNIT(ub)->attached = 0;
 	EF_U16(table + 0x13 + (uint32_t)idx * 2) = 0xff;
 	transition_indexed_object_state(b, 1);
 	if (g_flight_world_active != 0) {
-		run_page_text_9e508((int16_t)EF_S16(ub + 0x20), 0xe);
-		run_page_text_9e508((int16_t)EF_S16(ub + 0x20), 0x17);
+		run_page_text_9e508(EF_UNIT(ub)->page, 0xe);
+		run_page_text_9e508(EF_UNIT(ub)->page, 0x17);
 	}
 	if ((uint16_t)b == (uint16_t)g_watched_unit) {
 		play_effect_sound(1, 1, 1);
 		end_effect_sample(0x2f);
 		g_player_probe_out = 0;
-		run_page_text_9e508((int16_t)EF_S16(ua + 0x20), 0xe);
-		run_page_text_9e508((int16_t)EF_S16(ua + 0x20), 0x10);
+		run_page_text_9e508(EF_UNIT(ua)->page, 0xe);
+		run_page_text_9e508(EF_UNIT(ua)->page, 0x10);
 	}
-	if ((uint16_t)g_local_player != EF_U16(ua + 0x18) && EF_S16(ua + 0x18) != 0xff && g_network_game != 0) {
+	if ((uint16_t)g_local_player != EF_UNIT(ua)->owner && EF_S16(ua + 0x18) != 0xff && g_network_game != 0) {
 		send_word_byte_packet_3d((uint16_t)a, idx);
 	}
 }
@@ -369,21 +369,21 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
         uint32_t value = 0xffu;
 
         if (unit != 0) {
-            ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+            ef_flight_group *owner = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 
             if (owner->active == 1)
-                value = (uint32_t)((int32_t)EF_U32(unit + 0x14u) >> 16);
+                value = (uint32_t)EF_UNIT(unit)->id;
         }
         attach_object_link_child(roster, (int16_t)value, i);
     }
     attach_object_link_child(roster, 0xff, 7);
     leader = lookup_filtered_indexed_object((int32_t)EF_U32(formation + 0xdu) >> 16);
     if (leader != 0) {
-        const ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(leader + 0x28u));
-        int16_t leader_index = EF_S16(leader + 0x16u);
+        const ef_flight_group *owner = EF_FLIGHT_GROUP(EF_UNIT(leader)->flight);
+        int16_t leader_index = EF_UNIT(leader)->id;
 
         if (!EF_FLIGHT_MEMBER_IS(owner, owner->count - 1, leader_index)) {
-            uint16_t word = (uint16_t)owner->units[EF_U8(leader + 0x2au) + 1];
+            uint16_t word = (uint16_t)owner->units[EF_UNIT(leader)->member + 1];
 
             attach_object_link_child(roster, (int16_t)word, 7);
         }
@@ -393,11 +393,11 @@ void report_formation_76f58(uint32_t roster, ef_addr32 formation)
 /* 0x77088, 74 bytes. */
 void assign_slot_77088(ef_addr32 unit, uint8_t slot)
 {
-    ef_addr32 record = g_object_link_record_base + (uint32_t)EF_U8(unit + 0x187u) * 25u;
+    ef_addr32 record = g_object_link_record_base + (uint32_t)EF_UNIT(unit)->tanker_row * 25u;
     int16_t value = EF_S16(record + 3u);
 
     EF_U16(record + (uint32_t)slot * 2u + 0x13u) = (uint16_t)value;
-    send_slot_command_77034(EF_S16(unit + 0x16u), value, slot);
+    send_slot_command_77034(EF_UNIT(unit)->id, value, slot);
     report_formation_76f58(unit, record);
 }
 

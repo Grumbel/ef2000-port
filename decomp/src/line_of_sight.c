@@ -30,19 +30,19 @@ uint8_t can_support_238c0(int32_t unit)
     uint8_t flags;
     if (first == 0)
         return 0;
-    second = lookup_filtered_indexed_object(EF_S32(first + 0x156u) >> 16);
+    second = lookup_filtered_indexed_object(EF_UNIT(first)->threat);
     if (second == 0)
         return 0;
-    if ((uint32_t)EF_U16(second + 0x146u) != (uint32_t)unit)
+    if ((uint32_t)EF_UNIT_ID(second, target) != (uint32_t)unit)
         return 0;
-    if ((uint16_t)EF_FLIGHT_GROUP(EF_S16(second + 0x28u))->side ==
-        (uint16_t)EF_FLIGHT_GROUP(EF_S16(first + 0x28u))->side)
+    if ((uint16_t)EF_FLIGHT_GROUP(EF_UNIT(second)->flight)->side ==
+        (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(first)->flight)->side)
         return 0;
-    flags = EF_U8(second + 0x24u);
+    flags = EF_UNIT(second)->flags;
     if ((flags & 4u) || (flags & 8u))
         return 0;
     if (flags & 2u)
-        return (uint8_t)((uint32_t)unit_is_a_players(EF_S32(second + 0x14u) >> 16) != 0);
+        return (uint8_t)((uint32_t)unit_is_a_players(EF_UNIT(second)->id) != 0);
     return 1;
 }
 

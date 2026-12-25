@@ -23,23 +23,13 @@
 
 /* Object record fields. */
 #define OBJECT_POSITION 0x49u /* three doubles */
-#define OBJECT_ALTITUDE 0x59u
-#define OBJECT_YAW 0x61u
-#define OBJECT_PITCH 0x69u
-#define OBJECT_SPEED 0x91u
-#define OBJECT_TARGET 0x146u /* s16, 0xff none */
 
 #define NO_TARGET 0xffu
 
 /* The player's aircraft and the weapon at its selected station. */
 #define PLAYER_SELECTOR EF_S32(0x001f71c8u) /* unit index in the high word */
-#define OBJECT_STATION 0x1d7u               /* signed byte, 0x14 or above for none */
 #define OBJECT_STATIONS 0x198u              /* 3-byte entries, weapon type at +3 */
 #define STATION_LIMIT 0x14
-#define OBJECT_UNIT 0x16u                   /* s16 */
-#define OBJECT_GRID_X 0x00u                 /* int32, 1/256 units of 8 ft */
-#define OBJECT_GRID_Y 0x04u
-#define OBJECT_GRID_Z 0x08u
 
 /* The distance a missile of weapon type TYPE fired from SHOOTER at its
  * launch speed flies in the weapon's flight time: it accelerates under
@@ -55,15 +45,15 @@ static double missile_reach(ef_addr32 shooter, ef_addr32 type)
 	double coast;
 
 	thrust = EF_F64(type + WEAPON_THRUST);
-	density = estimate_coefficient_6c1f0(EF_F64(shooter + OBJECT_ALTITUDE));
+	density = estimate_coefficient_6c1f0(EF_UNIT(shooter)->position[2]);
 	q = density * 0.5;
-	accel = (thrust - square_double_b3fd0(EF_F64(shooter + OBJECT_SPEED)) * q * EF_F64(type + WEAPON_DRAG)) /
+	accel = (thrust - square_double_b3fd0(EF_UNIT(shooter)->speed) * q * EF_F64(type + WEAPON_DRAG)) /
 	        EF_F64(type + WEAPON_MASS);
-	t_full = (guest_fn_a4470(thrust * 2.0 / density / EF_F64(type + WEAPON_DRAG)) - EF_F64(shooter + OBJECT_SPEED)) /
+	t_full = (guest_fn_a4470(thrust * 2.0 / density / EF_F64(type + WEAPON_DRAG)) - EF_UNIT(shooter)->speed) /
 	         accel;
-	coast = (EF_F64(type + WEAPON_FLIGHT_TIME) - t_full) * (accel * t_full + EF_F64(shooter + OBJECT_SPEED));
+	coast = (EF_F64(type + WEAPON_FLIGHT_TIME) - t_full) * (accel * t_full + EF_UNIT(shooter)->speed);
 	q = accel * 0.5;
-	return square_double_b3fd0(t_full) * q + EF_F64(shooter + OBJECT_SPEED) * t_full + coast;
+	return square_double_b3fd0(t_full) * q + EF_UNIT(shooter)->speed * t_full + coast;
 }
 
 /* Where along the line of sight a missile with REACH meets a target that
@@ -115,9 +105,9 @@ double weapon_effective_range_28b80(int16_t unit, int16_t weapon)
 	type = WEAPON(weapon);
 	shooter = lookup_filtered_indexed_object(unit);
 	result = (double)EF_S32(type + WEAPON_RANGE) * 2.4384;
-	if (EF_U16(shooter + OBJECT_TARGET) == NO_TARGET)
+	if ((uint16_t)EF_UNIT(shooter)->target == NO_TARGET)
 		return result;
-	target = lookup_filtered_indexed_object(EF_S16(shooter + OBJECT_TARGET));
+	target = lookup_filtered_indexed_object(EF_UNIT(shooter)->target);
 	if (target == 0u)
 		return result;
 	if (EF_U8(type + WEAPON_CLASS) != CLASS_AIR)
@@ -128,12 +118,12 @@ double weapon_effective_range_28b80(int16_t unit, int16_t weapon)
 	reach = missile_reach(shooter, type);
 
 	/* The target's track during the flight time. */
-	cos_pitch = cos_b45a2(EF_F64(target + OBJECT_PITCH));
-	v[0] = cos_b45a2(EF_F64(target + OBJECT_YAW)) * EF_F64(target + OBJECT_SPEED) * cos_pitch *
+	cos_pitch = cos_b45a2(EF_UNIT(target)->pitch);
+	v[0] = cos_b45a2(EF_UNIT(target)->heading) * EF_UNIT(target)->speed * cos_pitch *
 	       EF_F64(type + WEAPON_FLIGHT_TIME);
-	v[1] = sin_b45ac(EF_F64(target + OBJECT_YAW)) * EF_F64(target + OBJECT_SPEED) * cos_pitch *
+	v[1] = sin_b45ac(EF_UNIT(target)->heading) * EF_UNIT(target)->speed * cos_pitch *
 	       EF_F64(type + WEAPON_FLIGHT_TIME);
-	v[2] = -sin_b45ac(EF_F64(target + OBJECT_PITCH)) * EF_F64(target + OBJECT_SPEED) *
+	v[2] = -sin_b45ac(EF_UNIT(target)->pitch) * EF_UNIT(target)->speed *
 	       EF_F64(type + WEAPON_FLIGHT_TIME);
 	if (!normalize_vector_b4424(ef_guest_address(dir), ef_guest_address(v)))
 		return result;
@@ -143,7 +133,7 @@ double weapon_effective_range_28b80(int16_t unit, int16_t weapon)
 
 	/* Angle between the target's track and the line of sight. */
 	angle = angle_between_88ff8(ef_guest_address(dir), ef_guest_address(sight));
-	meeting_distance(angle, EF_F64(target + OBJECT_SPEED) * EF_F64(type + WEAPON_FLIGHT_TIME), reach, &result);
+	meeting_distance(angle, EF_UNIT(target)->speed * EF_F64(type + WEAPON_FLIGHT_TIME), reach, &result);
 	return result;
 }
 
@@ -178,7 +168,7 @@ double player_weapon_range_8a6d4(void)
 	shooter = lookup_filtered_indexed_object((int16_t)(PLAYER_SELECTOR >> 16));
 	if (shooter == 0u)
 		return result;
-	station = (int8_t)EF_U8(shooter + OBJECT_STATION);
+	station = EF_UNIT(shooter)->selected_store;
 	if (station >= STATION_LIMIT)
 		return result;
 	weapon = (int8_t)EF_U8(shooter + OBJECT_STATIONS + (uint32_t)((int32_t)station * 3) + 3u);
@@ -187,28 +177,28 @@ double player_weapon_range_8a6d4(void)
 	target = g_tactical_selected_object;
 	if (target == 0u)
 		return result;
-	if (lookup_filtered_indexed_object(EF_S16(target + OBJECT_UNIT)) != g_tactical_selected_object)
+	if (lookup_filtered_indexed_object(EF_UNIT(target)->id) != g_tactical_selected_object)
 		return result;
 	if (EF_U8(type + WEAPON_CLASS) != CLASS_AIR || weapon == WEAPON_GUN)
 		return result;
 
-	shooter_pos[0] = EF_F64(shooter + OBJECT_POSITION);
+	shooter_pos[0] = EF_UNIT(shooter)->position[0];
 	shooter_pos[1] = EF_F64(shooter + OBJECT_POSITION + 8u);
 	shooter_pos[2] = EF_F64(shooter + OBJECT_POSITION + 16u);
 	reach = missile_reach(shooter, type);
 
-	position[0] = (double)EF_S32(target + OBJECT_GRID_Z) * 2.4384 * (1.0 / 256.0);
-	position[1] = (double)EF_S32(target + OBJECT_GRID_X) * 2.4384 * (1.0 / 256.0);
-	position[2] = (double)EF_S32(target + OBJECT_GRID_Y) * 2.4384 * (1.0 / 256.0);
+	position[0] = (double)EF_UNIT(target)->z * 2.4384 * (1.0 / 256.0);
+	position[1] = (double)EF_UNIT(target)->x * 2.4384 * (1.0 / 256.0);
+	position[2] = (double)EF_UNIT(target)->y * 2.4384 * (1.0 / 256.0);
 
 	/* The target's track during the flight time. */
-	cos_pitch = cos_b45a2(EF_F64(target + OBJECT_PITCH));
-	sin_pitch = sin_b45ac(EF_F64(target + OBJECT_PITCH));
-	cos_yaw = cos_b45a2(EF_F64(target + OBJECT_YAW));
-	sin_yaw = sin_b45ac(EF_F64(target + OBJECT_YAW));
-	v[0] = cos_yaw * EF_F64(target + OBJECT_SPEED) * cos_pitch * EF_F64(type + WEAPON_FLIGHT_TIME);
-	v[1] = sin_yaw * EF_F64(target + OBJECT_SPEED) * cos_pitch * EF_F64(type + WEAPON_FLIGHT_TIME);
-	v[2] = -sin_pitch * EF_F64(target + OBJECT_SPEED) * EF_F64(type + WEAPON_FLIGHT_TIME);
+	cos_pitch = cos_b45a2(EF_UNIT(target)->pitch);
+	sin_pitch = sin_b45ac(EF_UNIT(target)->pitch);
+	cos_yaw = cos_b45a2(EF_UNIT(target)->heading);
+	sin_yaw = sin_b45ac(EF_UNIT(target)->heading);
+	v[0] = cos_yaw * EF_UNIT(target)->speed * cos_pitch * EF_F64(type + WEAPON_FLIGHT_TIME);
+	v[1] = sin_yaw * EF_UNIT(target)->speed * cos_pitch * EF_F64(type + WEAPON_FLIGHT_TIME);
+	v[2] = -sin_pitch * EF_UNIT(target)->speed * EF_F64(type + WEAPON_FLIGHT_TIME);
 	if (!normalize_vector_b4424(ef_guest_address(dir), ef_guest_address(v)))
 		return result;
 	subtract_scene_vectors(ef_guest_address(offset), ef_guest_address(shooter_pos),
@@ -217,6 +207,6 @@ double player_weapon_range_8a6d4(void)
 		return result;
 
 	angle = angle_between_88ff8(ef_guest_address(dir), ef_guest_address(sight));
-	meeting_distance(angle, EF_F64(target + OBJECT_SPEED) * EF_F64(type + WEAPON_FLIGHT_TIME), reach, &result);
+	meeting_distance(angle, EF_UNIT(target)->speed * EF_F64(type + WEAPON_FLIGHT_TIME), reach, &result);
 	return result;
 }

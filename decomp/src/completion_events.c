@@ -53,7 +53,7 @@ static int flight_survives(const ef_flight_group *flight)
         if (unit == 0xff)
             continue;
         object = lookup_filtered_indexed_object((int16_t)unit);
-        if (object != 0 && (EF_U8(object + 0x24u) & 0x04) == 0)
+        if (object != 0 && (EF_UNIT(object)->flags & EF_UNIT_DYING) == 0)
             survives = 1;
     }
     return survives;

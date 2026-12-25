@@ -19,7 +19,7 @@ void set_warning_lamp(int32_t idx, uint32_t state)
     if (old == st)
         return;
     obj = lookup_filtered_indexed_object(g_watched_unit);
-    if (obj != 0u && (EF_U8(obj + 0x24u) & 0x10u) != 0u)
+    if (obj != 0u && (EF_UNIT(obj)->flags & EF_UNIT_EXPLODED) != 0u)
         return;
     draw_framed_box_14d58((int16_t)idx);
     if (st != 9u && st != 10u)

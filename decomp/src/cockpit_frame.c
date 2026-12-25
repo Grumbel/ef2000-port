@@ -30,14 +30,14 @@ static void update_tanker_distance(ef_addr32 player, ef_addr32 tanker)
     uint32_t type, variant;
     int16_t scale_index = EF_S16(0x00126304u);
 
-    g_tanker_offset_x = (int32_t)(EF_U32(tanker) - EF_U32(player));
-    g_tanker_offset_z = (int32_t)(EF_U32(tanker + 8u) - EF_U32(player + 8u));
+    g_tanker_offset_x = (int32_t)((uint32_t)EF_UNIT(tanker)->x - EF_U32(player));
+    g_tanker_offset_z = (int32_t)((uint32_t)EF_UNIT(tanker)->z - EF_U32(player + 8u));
     range = guest_fn_a4470(g_tanker_offset_x * g_tanker_offset_x +
                            g_tanker_offset_z * g_tanker_offset_z) *
         g_metres_per_map_unit * (1.0 / 256.0);
     g_tanker_distance = range;
-    type = EF_U8(g_object_link_record_base + EF_U8(tanker + 0x187u) * 25u);
-    variant = EF_U8(tanker + 0x18bu);
+    type = EF_U8(g_object_link_record_base + EF_UNIT(tanker)->tanker_row * 25u);
+    variant = EF_UNIT(tanker)->hose;
     g_tanker_distance =
         range - (DOUBLE_AT(0x0012a6cdu + type * 73u + variant * 24u) -
                  DOUBLE_AT(0x001285f5u + (uint32_t)(scale_index * 229)));
@@ -49,7 +49,7 @@ static void update_autopilot_target(ef_addr32 player)
 {
     if (g_autopilot_mode == AUTOPILOT_WAYPOINT) {
         int32_t position[2];
-        uint32_t waypoint = EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->waypoint;
+        uint32_t waypoint = EF_FLIGHT_GROUP(EF_UNIT(player)->flight)->waypoint;
         waypoint_position_84e3c(ef_guest_address(position),
                               (uint32_t)(int32_t)g_watched_unit, waypoint);
         g_autopilot_target_x = position[1] * g_metres_per_map_unit;
@@ -58,7 +58,7 @@ static void update_autopilot_target(ef_addr32 player)
     }
 
     if (g_autopilot_mode == AUTOPILOT_TRACKING) {
-        ef_addr32 target = lookup_filtered_indexed_object(EF_S16(player + 0x146u));
+        ef_addr32 target = lookup_filtered_indexed_object(EF_UNIT(player)->target);
 
         if (target != 0u) {
             /* The first multiplication is rounded to double before scaling. */

@@ -89,7 +89,7 @@ void waypoint_position_84e3c(ef_addr32 out, uint32_t unit, uint32_t waypoint)
 
     if (object == 0u)
         return;
-    index = EF_S16(object + 0x28u);
+    index = EF_UNIT(object)->flight;
     if (EF_FLIGHT_GROUP(index)->waypoints == 0u)
         guest_callptr3_x(g_gui_error_hook, 0x00189bf8u, (uint32_t)(int32_t)(int16_t)unit, (uint32_t)index);
     point = EF_WAYPOINT(EF_FLIGHT_GROUP(index), waypoint & 0xffu);
@@ -97,7 +97,7 @@ void waypoint_position_84e3c(ef_addr32 out, uint32_t unit, uint32_t waypoint)
     EF_S32(out + 4u) = point->x;
     if (point->kind != EF_WAYPOINT_TARGET)
         return;
-    member = EF_U8(object + 0x2au);
+    member = EF_UNIT(object)->member;
     target = EF_U32(ef_guest_address(EF_FLIGHT_GROUP(index)) + 0xb5u);
     EF_S32(out + 4u) = EF_S16(target) * 2048 + 1024 + EF_S16(target + member * 6u + 0x18u);
     EF_S32(out) = EF_S16(target + 2u) * 2048 + 1024 + EF_S16(target + member * 6u + 0x1au);
@@ -206,10 +206,10 @@ double waypoint_height_84f60(int16_t unit, uint8_t waypoint)
 
     if (object == 0)
         return 0.0;
-    if (EF_FLIGHT_GROUP(EF_S16(object + 0x28u))->waypoints == 0)
+    if (EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->waypoints == 0)
         guest_report_parser_enum_error(0x00189c1cu, (uint32_t)(int32_t)unit,
-                                       (uint32_t)(int32_t)EF_S16(object + 0x28u));
-    waypoints = ef_guest_memory_ptr(EF_FLIGHT_GROUP(EF_S16(object + 0x28u))->waypoints);
+                                       (uint32_t)(int32_t)EF_UNIT(object)->flight);
+    waypoints = ef_guest_memory_ptr(EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->waypoints);
     return waypoints[waypoint].height;
 }
 

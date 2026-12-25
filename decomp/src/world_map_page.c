@@ -240,7 +240,7 @@ static void collect_watched_route(ef_addr32 object)
     if (object == 0)
         return;
     for (i = 0; ; i++) {
-        const ef_flight_group *group = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
+        const ef_flight_group *group = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
         const ef_flight_group *active;
         int32_t point[2];
         int16_t x;

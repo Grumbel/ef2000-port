@@ -10,19 +10,12 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Object record fields. */
-#define OBJECT_GRID_CELL 0x28u
-#define OBJECT_TARGET 0x43u
 #define OBJECT_POSITION 0x49u
-#define OBJECT_LEADER 0x146u
-#define OBJECT_CLOSING 0x150u /* double */
-#define OBJECT_SLOT 0x158u
-#define OBJECT_DAMAGE 0x15au  /* double */
 #define OBJECT_HEADING 0x162u /* double */
-#define OBJECT_STAGE 0x16eu
 
 static uint16_t grid_key(ef_addr32 object)
 {
-	return (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GRID_CELL))->side;
+	return (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->side;
 }
 
 static void raise_event(int16_t event)
@@ -33,7 +26,7 @@ static void raise_event(int16_t event)
 /* Event EVENT for the object in the selected cell only. */
 static void raise_selected_event(int16_t event)
 {
-	if ((uint16_t)g_active_group == EF_U16(g_current_object + OBJECT_GRID_CELL))
+	if ((uint16_t)g_active_group == (uint16_t)EF_UNIT(g_current_object)->flight)
 		raise_event(event);
 }
 
@@ -72,32 +65,32 @@ void run_break_stage_257d0(uint8_t side)
 {
 	double shake;
 
-	set_pursuit_geometry_2479c(g_current_unit_index, EF_S16(g_current_object + OBJECT_LEADER), 0u);
-	switch (EF_U8(g_current_object + OBJECT_STAGE)) {
+	set_pursuit_geometry_2479c(g_current_unit_index, EF_UNIT(g_current_object)->target, 0u);
+	switch (EF_UNIT(g_current_object)->stage) {
 	case 1: {
 		ef_addr32 leader;
 
-		if ((uint16_t)g_watched_unit == EF_U16(g_current_object + OBJECT_TARGET))
+		if ((uint16_t)g_watched_unit == (uint16_t)EF_UNIT(g_current_object)->wingman)
 			raise_event(side == 1u ? 0x1c : 0x1d);
-		leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
+		leader = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->target);
 		if (leader == 0u && choose_fighter_target_6aeb4(g_current_unit_index) == 0u)
 			update_current_mode_2546c();
 		if (leader != 0u && grid_key(leader) == grid_key(g_current_object) && choose_fighter_target_6aeb4(g_current_unit_index) == 0u)
 			update_current_mode_2546c();
-		EF_U8(g_current_object + OBJECT_STAGE)++;
+		EF_UNIT(g_current_object)->stage++;
 		break;
 	}
 	case 2:
-		pursue_object_24e58((uint32_t)(int32_t)EF_S16(g_current_object + OBJECT_LEADER));
+		pursue_object_24e58((uint32_t)(int32_t)EF_UNIT(g_current_object)->target);
 		g_speed_demand = (g_ai_target_range * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
 		EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
 		EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
-		if (!(EF_F64(g_current_object + OBJECT_CLOSING) > 0.18))
+		if (!(EF_UNIT(g_current_object)->tracking > 0.18))
 			break;
 		if (check_current_object_relation() != 0u)
-			EF_U8(g_current_object + OBJECT_STAGE)++;
-		if (EF_F64(g_current_object + OBJECT_CLOSING) > 0.75)
-			EF_U8(g_current_object + OBJECT_STAGE)++;
+			EF_UNIT(g_current_object)->stage++;
+		if (EF_UNIT(g_current_object)->tracking > 0.75)
+			EF_UNIT(g_current_object)->stage++;
 		break;
 	case 3:
 		g_pursuit_skill_weight =
@@ -115,19 +108,19 @@ void run_break_stage_257d0(uint8_t side)
 			raise_selected_event(0x20);
 			update_current_mode_2546c();
 		}
-		if (!(EF_F64(g_current_object + OBJECT_DAMAGE) > 0.5))
+		if (!(EF_UNIT(g_current_object)->threat_tracking > 0.5))
 			break;
-		g_break_stage_saved_slot = EF_U16(g_current_object + OBJECT_SLOT);
+		g_break_stage_saved_slot = (uint16_t)EF_UNIT(g_current_object)->threat;
 		if (check_current_object_relation() == 0u) {
 			raise_selected_event(0x20);
 			update_current_mode_2546c();
 		} else {
 			raise_selected_event(0x21);
 		}
-		EF_U8(g_current_object + OBJECT_STAGE)++;
+		EF_UNIT(g_current_object)->stage++;
 		break;
 	case 4:
-		EF_U16(g_current_object + OBJECT_SLOT) = g_break_stage_saved_slot;
+		EF_UNIT(g_current_object)->threat = g_break_stage_saved_slot;
 		sync_current_object_slot();
 		turn_away(side);
 		g_ai_turn_gain = 1.0;

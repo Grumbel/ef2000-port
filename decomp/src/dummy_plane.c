@@ -18,13 +18,6 @@
 #define SPEED_SCALE 0.515               /* 0x186b14 */
 
 /* Object fields (doubles). */
-#define OBJ_POS_A 0x49
-#define OBJ_POS_B 0x51
-#define OBJ_POS_C 0x59
-#define OBJ_ANGLE_A 0x61
-#define OBJ_ANGLE_C 0x69
-#define OBJ_ANGLE_B 0x71
-#define OBJ_SPEED 0x91
 #define OBJ_MATRIX 0xa1 /* 3x3 */
 #define OBJ_RATE 0x150
 
@@ -45,20 +38,20 @@ void place_dummy_plane_73084(ef_addr32 source)
 	if (object == 0)
 		ui_report_missing_record(NO_DUMMY_PLANE_MESSAGE);
 
-	EF_F64(object + OBJ_POS_A) = (double)EF_S32(source + 8u) * POSITION_SCALE * FIXED_8;
-	EF_F64(object + OBJ_POS_B) = (double)EF_S32(source) * POSITION_SCALE * FIXED_8;
-	EF_F64(object + OBJ_POS_C) = (double)EF_S32(source + 4u) * POSITION_SCALE * FIXED_8;
-	EF_F64(object + OBJ_ANGLE_A) = scaled_angle(EF_S16(source + 0xeu));
-	EF_F64(object + OBJ_ANGLE_C) = scaled_angle(-(int32_t)EF_S16(source + 0xcu));
-	EF_F64(object + OBJ_ANGLE_B) = scaled_angle(-(int32_t)EF_S16(source + 0x10u));
-	EF_F64(object + OBJ_SPEED) = (double)EF_S32(source + 0x26u) * SPEED_SCALE * FIXED_8;
+	EF_UNIT(object)->position[0] = (double)EF_S32(source + 8u) * POSITION_SCALE * FIXED_8;
+	EF_UNIT(object)->position[1] = (double)EF_S32(source) * POSITION_SCALE * FIXED_8;
+	EF_UNIT(object)->position[2] = (double)EF_S32(source + 4u) * POSITION_SCALE * FIXED_8;
+	EF_UNIT(object)->heading = scaled_angle(EF_S16(source + 0xeu));
+	EF_UNIT(object)->pitch = scaled_angle(-(int32_t)EF_S16(source + 0xcu));
+	EF_UNIT(object)->roll = scaled_angle(-(int32_t)EF_S16(source + 0x10u));
+	EF_UNIT(object)->speed = (double)EF_S32(source + 0x26u) * SPEED_SCALE * FIXED_8;
 
-	ca = cos_b45a2(EF_F64(object + OBJ_ANGLE_A));
-	sa = sin_b45ac(EF_F64(object + OBJ_ANGLE_A));
-	cb = cos_b45a2(EF_F64(object + OBJ_ANGLE_B));
-	sb = sin_b45ac(EF_F64(object + OBJ_ANGLE_B));
-	cc = cos_b45a2(EF_F64(object + OBJ_ANGLE_C));
-	sc = sin_b45ac(EF_F64(object + OBJ_ANGLE_C));
+	ca = cos_b45a2(EF_UNIT(object)->heading);
+	sa = sin_b45ac(EF_UNIT(object)->heading);
+	cb = cos_b45a2(EF_UNIT(object)->roll);
+	sb = sin_b45ac(EF_UNIT(object)->roll);
+	cc = cos_b45a2(EF_UNIT(object)->pitch);
+	sc = sin_b45ac(EF_UNIT(object)->pitch);
 
 	m = object + OBJ_MATRIX;
 	EF_F64(m + 0x00u) = ca * cc;

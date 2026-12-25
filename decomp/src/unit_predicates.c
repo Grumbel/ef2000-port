@@ -71,7 +71,7 @@ uint32_t selected_unit_visible_1b52c(void)
     if (id == 0xff)
         return 0;
     unit = lookup_filtered_indexed_object(id);
-    if (unit == 0 || (EF_U8(unit + 0x24u) & 8u) != 0)
+    if (unit == 0 || (EF_UNIT(unit)->flags & EF_UNIT_FREE) != 0)
         return 0;
     return 1;
 }
@@ -96,12 +96,12 @@ uint32_t unit_slot_value_7556c(int16_t unit_id)
 
     if (unit == 0)
         return 0;
-    if ((uint16_t)g_active_group == EF_U16(unit + 0x28u)) {
+    if ((uint16_t)g_active_group == (uint16_t)EF_UNIT(unit)->flight) {
         if (unit + 0x2bu != 0)
-            return EF_U32(unit + 0x3fu);
-        slot = EF_U8(unit + 0x2au);
+            return EF_UNIT(unit)->name_entry;
+        slot = EF_UNIT(unit)->member;
     } else {
-        slot = EF_U8(unit + 0x2au);
+        slot = EF_UNIT(unit)->member;
     }
     if (slot == 0)
         return 0;

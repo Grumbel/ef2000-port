@@ -4,9 +4,9 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/object_relation.h"
+#include "ef_structs/units.h"
 
-static const ef_object_relation_fields *current_engagement_object(void)
+static const ef_unit *current_engagement_object(void)
 {
     return ef_guest_memory_ptr(g_current_object);
 }
@@ -24,10 +24,10 @@ static int16_t engagement_unit_index(void)
 /* 0x6c710, 463 bytes. Update the current object and its engagement state. */
 void update_current_object_engagement(void)
 {
-    const ef_object_relation_fields *object;
+    const ef_unit *object;
 
     update_unit_engagement(engagement_unit_index());
-    if (current_engagement_object()->state == 2)
+    if (current_engagement_object()->mode == 2)
         return;
 
     update_indexed_object_relation(engagement_unit_index());
@@ -35,9 +35,9 @@ void update_current_object_engagement(void)
         place_dummy_plane_73084(g_current_object_target);
         set_pursuit_geometry_2479c(engagement_unit_index(), g_excluded_object_index, 0);
         object = current_engagement_object();
-        if (engagement_can_transition(object->state)) {
+        if (engagement_can_transition(object->mode)) {
             draw_object_entries_46168((uint32_t)(int32_t)engagement_unit_index(),
-                                     0x2f, object->pending_slot, 0, 0);
+                                     0x2f, (uint16_t)object->threat, 0, 0);
             transition_indexed_object_state(engagement_unit_index(), 2);
             set_indexed_object_mode(engagement_unit_index(), 8);
         }
@@ -45,22 +45,22 @@ void update_current_object_engagement(void)
     }
 
     object = current_engagement_object();
-    if (!(object->target_score > g_engagement_notice_threshold))
+    if (!(object->threat_tracking > g_engagement_notice_threshold))
         return;
 
     draw_object_entries_46168((uint32_t)(int32_t)engagement_unit_index(),
-                             0x2e, object->pending_slot, 0, 0);
+                             0x2e, (uint16_t)object->threat, 0, 0);
     object = current_engagement_object();
-    if (engagement_can_transition(object->state) &&
-        object_kind_is_eligible(EF_FLIGHT_GROUP(object->grid_index)->aircraft)) {
-        uint8_t detail = EF_FLIGHT_GROUP(current_engagement_object()->grid_index)->mission;
+    if (engagement_can_transition(object->mode) &&
+        object_kind_is_eligible(EF_FLIGHT_GROUP(object->flight)->aircraft)) {
+        uint8_t detail = EF_FLIGHT_GROUP(current_engagement_object()->flight)->mission;
         if (detail != EF_FLIGHT_MISSION_PATROL && detail != EF_FLIGHT_MISSION_ESCORT && detail != EF_FLIGHT_MISSION_SCRAMBLE &&
-            !(current_engagement_object()->target_score > g_engagement_eligible_threshold))
+            !(current_engagement_object()->threat_tracking > g_engagement_eligible_threshold))
             return;
     } else {
         object = current_engagement_object();
-        if (!(object->target_score > g_engagement_default_threshold) ||
-            object->grid_index == g_active_group)
+        if (!(object->threat_tracking > g_engagement_default_threshold) ||
+            object->flight == g_active_group)
             return;
     }
     transition_indexed_object_state(engagement_unit_index(), 2);

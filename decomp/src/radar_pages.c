@@ -9,7 +9,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define PAGE_LAYOUT 0x00127a98u /* 10-byte records: cx, cy, w, h, slot, mode */
 #define SCAN_AZIMUTH 0x00128214u /* half-width of the azimuth scan */
@@ -359,7 +358,7 @@ static void draw_target_data_5f99c(ef_addr32 object, int16_t page)
     int32_t altitude, range;
     int16_t y;
 
-    if (object == 0u || lookup_filtered_indexed_object(EF_S16(object + 0x16u)) != object)
+    if (object == 0u || lookup_filtered_indexed_object(EF_UNIT(object)->id) != object)
         return;
     if (g_radar_jammed != 0u)
         return;
@@ -367,17 +366,17 @@ static void draw_target_data_5f99c(ef_addr32 object, int16_t page)
                        (uint32_t)(cy - half_h), (uint32_t)(cy + half_h));
     store_four_dwords_17cf9c((uint32_t)(cx - half_w), (uint32_t)(cx + half_w),
                              (uint32_t)(cy - half_h), (uint32_t)(cy + half_h));
-    bearing = (uint32_t)EF_U16(object + 0xeu) * 36u >> 16;
-    position[0] = EF_S32(object) >> 8;
-    position[1] = EF_S32(object + 4u) >> 8;
-    position[2] = EF_S32(object + 8u) >> 8;
+    bearing = (uint32_t)EF_UNIT(object)->heading_word * 36u >> 16;
+    position[0] = EF_UNIT(object)->x >> 8;
+    position[1] = EF_UNIT(object)->y >> 8;
+    position[2] = EF_UNIT(object)->z >> 8;
     altitude = (int32_t)g_info_height;
     range = position_delta_metric(ef_guest_address(position)) * 3 / 2048;
     if (g_linked_session != 0u)
         text(0xcu, cx - half_w + 5, cy + half_h - 20, object + 0x2bu);
     y = (int16_t)(cy + half_h - 10);
     draw_formatted_text_mode_48bb0(0xcu, 1u, (int16_t)(cx - half_w + 5), y, 0x0018604cu,
-                                   EF_F64(object + 0x91u) * 1.941747572815534);
+                                   EF_UNIT(object)->speed * 1.941747572815534);
     draw_formatted_text_mode_48bb0(0xcu, 1u, (int16_t)(cx - 15), y, 0x00186054u, bearing);
     draw_formatted_text_mode_48bb0(0xcu, 1u, (int16_t)(cx + 15), y, 0x0018605cu,
                                    (int32_t)(int16_t)range);
@@ -389,7 +388,7 @@ static void draw_target_data_5f99c(ef_addr32 object, int16_t page)
 static int16_t owner_category(void)
 {
     ef_addr32 owner = g_player_object;
-    int32_t k = (int8_t)EF_U8(owner + 0x1d7u);
+    int32_t k = EF_UNIT(owner)->selected_store;
 
     if (k == 0x14)
         return 0;

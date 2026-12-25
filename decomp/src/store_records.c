@@ -44,22 +44,22 @@ void update_player_weapon(void)
     p = lookup_filtered_indexed_object(g_watched_unit);
     if (p == 0u || g_flight_frozen != 0u || g_flight_input_blocked != 0u || g_campaign_ended != 0u)
         return;
-    idx = (int32_t)EF_U32(p + 0x1d4u) >> 24;
+    idx = EF_UNIT(p)->selected_store;
     if (idx == 0x14) {
         sum_store_weights_86720();
         return;
     }
-    x = (int32_t)EF_U32(p);
-    y = (int32_t)EF_U32(p + 4u);
-    z = (int32_t)EF_U32(p + 8u);
+    x = EF_UNIT(p)->x;
+    y = EF_UNIT(p)->y;
+    z = EF_UNIT(p)->z;
     r = page_row_85c90((int16_t)idx);
     c = (int16_t)EF_U16(r);
     b = (int16_t)EF_U16(r + 2u);
     a = (int16_t)EF_U16(r + 4u);
     set_identity_matrix(ef_guest_address(m));
-    update_scene_angle_first(ef_guest_address(m), EF_U16(p + 0xeu));
-    update_scene_angle_second(ef_guest_address(m), EF_U16(p + 0xcu));
-    update_scene_angle_third(ef_guest_address(m), EF_U16(p + 0x10u));
+    update_scene_angle_first(ef_guest_address(m), EF_UNIT(p)->heading_word);
+    update_scene_angle_second(ef_guest_address(m), EF_UNIT(p)->pitch_word);
+    update_scene_angle_third(ef_guest_address(m), EF_UNIT(p)->roll_word);
     x += (int32_t)((uint32_t)m[1] * (uint32_t)b + (uint32_t)m[0] * (uint32_t)c + (uint32_t)m[2] * (uint32_t)a) / 0x6900;
     y += (int32_t)((uint32_t)m[4] * (uint32_t)b + (uint32_t)m[3] * (uint32_t)c + (uint32_t)m[5] * (uint32_t)a) / 0x6900;
     z += (int32_t)((uint32_t)m[7] * (uint32_t)b + (uint32_t)m[6] * (uint32_t)c + (uint32_t)m[8] * (uint32_t)a) / 0x6900;
@@ -72,14 +72,14 @@ void update_player_weapon(void)
                          g_tactical_cursor_lock, p);
         kind = KIND_86110(p);
         if (kind != 9 && kind != 0x14) {
-            update_station_part((int16_t)g_watched_unit, EF_U8(p + 0x1d7u));
+            update_station_part((int16_t)g_watched_unit, (uint8_t)EF_UNIT(p)->selected_store);
             if (g_network_game != 0u)
-                guest_fn_56f0c_x(g_watched_unit, EF_U8(p + 0x1d7u));
+                guest_fn_56f0c_x(g_watched_unit, (uint8_t)EF_UNIT(p)->selected_store);
         }
         if (EF_U8(0x0012b368u) == 0u)
             EF_U16(SLOT_86110(p) + 0x19cu) = (uint16_t)(EF_U16(SLOT_86110(p) + 0x19cu) - 1u);
         if (KIND_86110(p) == 1) {
-            EF_U8(p + 0x26u) = (uint8_t)(EF_U8(p + 0x26u) | 0x20u);
+            EF_UNIT(p)->flags3 = (uint8_t)(EF_UNIT(p)->flags3 | 0x20u);
             if (g_linked_session == 0u) {
                 EF_U16(SLOT_86110(p) + 0x19cu) = (uint16_t)(EF_U16(SLOT_86110(p) + 0x19cu) - 9u);
                 if ((int16_t)EF_U16(SLOT_86110(p) + 0x19cu) < 0)
@@ -92,7 +92,7 @@ void update_player_weapon(void)
             if (KIND_86110(p) == 6 && ent->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
                 count_matching_rows_86110(p, 0x0019b960u);
                 if (g_custom_player_mode == 1u && g_network_host == 0u)
-                    send_object_code_4a((int16_t)((int32_t)EF_U32(p + 0x45u) >> 16));
+                    send_object_code_4a(EF_UNIT(p)->campaign_unit);
             }
             ent = EF_FLIGHT_GROUP(EF_S16((p) + 0x28u));
             kind = KIND_86110(p);
@@ -100,13 +100,13 @@ void update_player_weapon(void)
                 kind >= 2 && kind <= 5) {
                 count_matching_rows_86110(p, 0x0019b96cu);
                 if (g_custom_player_mode == 1u && g_network_host == 0u)
-                    send_object_code_4b((int16_t)((int32_t)EF_U32(p + 0x45u) >> 16));
+                    send_object_code_4b(EF_UNIT(p)->campaign_unit);
             }
             ent = EF_FLIGHT_GROUP(EF_S16((p) + 0x28u));
             if (ent->mission == EF_FLIGHT_MISSION_BATTLEFIELD && KIND_86110(p) == 8) {
                 count_matching_rows_86110(p, 0x0019b966u);
                 if (g_custom_player_mode == 1u && g_network_host == 0u)
-                    send_object_code_4c((int16_t)((int32_t)EF_U32(p + 0x45u) >> 16));
+                    send_object_code_4c(EF_UNIT(p)->campaign_unit);
             }
         }
     }
@@ -212,7 +212,7 @@ void set_pylon_shapes_8f07c(ef_addr32 unit)
 {
 	int16_t i;
 
-	if (unit == 0 || (EF_U8(unit + 0x24u) & 8u) != 0)
+	if (unit == 0 || (EF_UNIT(unit)->flags & EF_UNIT_FREE) != 0)
 		return;
 	for (i = 0; i < 20; ++i) {
 		ef_addr32 pylon = unit + (uint32_t)(i * 3);
@@ -221,7 +221,7 @@ void set_pylon_shapes_8f07c(ef_addr32 unit)
 		uint16_t shape;
 
 		if (g_flight_world_active != 0)
-			set_page_word_e7c50(EF_S16(unit + 0x20u), 0xffffu, i);
+			set_page_word_e7c50(EF_UNIT(unit)->page, 0xffffu, i);
 		if (EF_U16(pylon + 0x19cu) == 0)
 			continue;
 		type = (int8_t)EF_U8(pylon + 0x19bu);
@@ -229,7 +229,7 @@ void set_pylon_shapes_8f07c(ef_addr32 unit)
 			continue;
 		store = STORE_TYPE_RECORD(type);
 		shape = EF_U16(store + 0x22u);
-		if (EF_U8(unit + 0xe9u) == 0) {
+		if (EF_UNIT(unit)->aircraft == 0) {
 			switch (i) {
 			case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
 				break;
@@ -249,7 +249,7 @@ void set_pylon_shapes_8f07c(ef_addr32 unit)
 				continue;
 			}
 		}
-		set_page_word_e7c50(EF_S16(unit + 0x20u), shape, i);
+		set_page_word_e7c50(EF_UNIT(unit)->page, shape, i);
 	}
 }
 

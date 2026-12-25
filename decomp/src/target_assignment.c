@@ -22,7 +22,7 @@ void find_nearest_object_33b4(int16_t group)
     while ((int16_t)j < (int16_t)EF_FLIGHT_GROUP(group)->count) {
         rec = EF_FLIGHT_GROUP(group);
         obj = lookup_filtered_indexed_object(rec->units[(int16_t)j]);
-        if (obj != 0u && (EF_U8(obj + 0x24u) & 0x08u) == 0u && (EF_U8(obj + 0x24u) & 0x04u) == 0u)
+        if (obj != 0u && (EF_UNIT(obj)->flags & EF_UNIT_FREE) == 0u && (EF_UNIT(obj)->flags & EF_UNIT_DYING) == 0u)
             break;
         j++;
     }
@@ -44,10 +44,10 @@ void find_nearest_object_33b4(int16_t group)
         while ((int16_t)k < (int16_t)EF_FLIGHT_GROUP(group)->count) {
             rec = EF_FLIGHT_GROUP(group);
             obj = lookup_filtered_indexed_object(rec->units[(int16_t)k]);
-            if (obj != 0u && (EF_U8(obj + 0x24u) & 0x08u) == 0u && (EF_U8(obj + 0x24u) & 0x04u) == 0u) {
-                uint32_t dz = abs_a28f2((int32_t)(EF_U32(obj + 8u) - (uint32_t)refC));
-                uint32_t dy = abs_a28f2((int32_t)(EF_U32(obj + 4u) - (uint32_t)refB));
-                uint32_t dx = abs_a28f2((int32_t)(EF_U32(obj) - (uint32_t)refA));
+            if (obj != 0u && (EF_UNIT(obj)->flags & EF_UNIT_FREE) == 0u && (EF_UNIT(obj)->flags & EF_UNIT_DYING) == 0u) {
+                uint32_t dz = abs_a28f2((int32_t)((uint32_t)EF_UNIT(obj)->z - (uint32_t)refC));
+                uint32_t dy = abs_a28f2((int32_t)((uint32_t)EF_UNIT(obj)->y - (uint32_t)refB));
+                uint32_t dx = abs_a28f2((int32_t)((uint32_t)EF_UNIT(obj)->x - (uint32_t)refA));
 
                 d = (uint32_t)max3_signed((int32_t)dx, (int32_t)dy, (int32_t)dz);
                 if (d < (uint32_t)best1) {
@@ -69,14 +69,14 @@ void find_nearest_object_33b4(int16_t group)
 
         if (id != (uint16_t)g_watched_unit) {
             obj = lookup_filtered_indexed_object((int16_t)id);
-            if (obj != 0u && (EF_U8(obj + 0x24u) & 0x08u) == 0u && (EF_U8(obj + 0x24u) & 0x04u) == 0u &&
+            if (obj != 0u && (EF_UNIT(obj)->flags & EF_UNIT_FREE) == 0u && (EF_UNIT(obj)->flags & EF_UNIT_DYING) == 0u &&
                 EF_U16(obj + 0x146u) != 0xffu) {
-                ef_addr32 target = lookup_filtered_indexed_object((int16_t)(EF_S32(obj + 0x144u) >> 16));
+                ef_addr32 target = lookup_filtered_indexed_object(EF_UNIT(obj)->target);
 
                 if (target != 0u) {
-                    uint32_t dz = abs_a28f2((int32_t)(EF_U32(obj + 8u) - EF_U32(target + 8u)));
-                    uint32_t dy = abs_a28f2((int32_t)(EF_U32(obj + 4u) - EF_U32(target + 4u)));
-                    uint32_t dx = abs_a28f2((int32_t)(EF_U32(obj) - EF_U32(target)));
+                    uint32_t dz = abs_a28f2((int32_t)((uint32_t)EF_UNIT(obj)->z - (uint32_t)EF_UNIT(target)->z));
+                    uint32_t dy = abs_a28f2((int32_t)((uint32_t)EF_UNIT(obj)->y - (uint32_t)EF_UNIT(target)->y));
+                    uint32_t dx = abs_a28f2((int32_t)((uint32_t)EF_UNIT(obj)->x - (uint32_t)EF_UNIT(target)->x));
 
                     d = (uint32_t)max3_signed((int32_t)dx, (int32_t)dy, (int32_t)dz);
                     if (d < (uint32_t)best2) {
@@ -122,20 +122,20 @@ void update_tracked_pair_759c(int32_t id)
 	p = lookup_filtered_indexed_object((int16_t)id);
 	if (p == 0u)
 		return;
-	slot = EF_U8(p + 0x187u);
+	slot = EF_UNIT(p)->tanker_row;
 	if (slot == 0xffu)
 		return;
 	EF_U16(0x00197266u) = (uint16_t)id;
 	base = g_tracked_pairs;
 	EF_U16(base + slot * 5u + 3u) = (uint16_t)(EF_U16(base + slot * 5u + 3u) + 1u);
 	{
-		uint32_t e = base + (uint32_t)EF_U8(p + 0x187u) * 5u;
+		uint32_t e = base + (uint32_t)EF_UNIT(p)->tanker_row * 5u;
 		if (!(g_flight_count > (int16_t)EF_U16(e + 3u)))
 			EF_U16(e + 3u) = 0;
 	}
-	v = (int32_t)EF_U32(p + 0x26u) >> 16;
+	v = EF_UNIT(p)->flight;
 	flight = EF_FLIGHT_GROUP(v);
-	g_contact_player_flight = EF_U16(g_tracked_pairs + (uint32_t)EF_U8(p + 0x187u) * 5u + 3u);
+	g_contact_player_flight = EF_U16(g_tracked_pairs + (uint32_t)EF_UNIT(p)->tanker_row * 5u + 3u);
 	v = g_contact_player_flight;
 	if (v == 0xff)
 		return;
@@ -229,11 +229,11 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 					cur = g_current_scene_node;
 					if (obj == 0u)
 						continue;
-					if ((int32_t)abs_cf94a(EF_U32(obj) - p1) > 0x80000)
+					if ((int32_t)abs_cf94a((uint32_t)EF_UNIT(obj)->x - p1) > 0x80000)
 						continue;
-					if ((int32_t)abs_cf94a(EF_U32(obj + 8u) - p3) > 0x80000)
+					if ((int32_t)abs_cf94a((uint32_t)EF_UNIT(obj)->z - p3) > 0x80000)
 						continue;
-					ah = EF_U8(obj + 0x24u);
+					ah = EF_UNIT(obj)->flags;
 					if (ah & 4u)
 						continue;
 					if (ah & 8u)
@@ -243,9 +243,9 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 					if ((uint16_t)g_tactical_full_picture != 0u && EF_U8(0x001a364au) != 0u &&
 					    (uint16_t)o == (uint16_t)g_active_group)
 						continue;
-					if (segment_hits_object_d0470(HI(obj + 0x1eu) , (int32_t)EF_U32(obj) >> 8,
-					                   (int32_t)EF_U32(obj + 4u) >> 8,
-					                   (int32_t)EF_U32(obj + 8u) >> 8) == 0u)
+					if (segment_hits_object_d0470(HI(obj + 0x1eu) , EF_UNIT(obj)->x >> 8,
+					                   EF_UNIT(obj)->y >> 8,
+					                   EF_UNIT(obj)->z >> 8) == 0u)
 						continue;
 					cnt++;
 					if (cur != 0u)
@@ -253,7 +253,7 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 					rec = EF_FLIGHT_GROUP(o);
 					hit_unit_with_round_8e940((int16_t)HI(ef_guest_address(&rec->units[j - 1])),
 					                          p0, (int32_t)p1, (int32_t)p2, (int32_t)p3);
-					if (!(EF_U8(obj + 0x24u) & 4u))
+					if (!(EF_UNIT(obj)->flags & EF_UNIT_DYING))
 						continue;
 					if (cur == 0u)
 						continue;
@@ -263,7 +263,7 @@ uint8_t scan_neighbours_8ecdc(uint32_t p0, uint32_t p1, uint32_t p2, uint32_t p3
 						continue;
 					if (g_local_player >= 8u)
 						continue;
-					if ((uint16_t)g_local_player == EF_U16(obj + 0x18u))
+					if ((uint16_t)g_local_player == EF_UNIT(obj)->owner)
 						continue;
 					if (HI(obj + 0x16u) == 0xff)
 						continue;

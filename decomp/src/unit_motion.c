@@ -78,20 +78,20 @@ void move_unit_72390(uint32_t id)
         dt = (double)ticks * k;
     }
     g_ai_frame_seconds = dt;
-    type = (uint32_t)EF_U8(u + 0xe9u) * 0xe5u;
-    memcpy(&m, ef_guest_memory_ptr(u + 0x91u), sizeof m);
-    memcpy(&vx, ef_guest_memory_ptr(u + 0xa1u), sizeof vx);
-    memcpy(&vy, ef_guest_memory_ptr(u + 0xb9u), sizeof vy);
-    memcpy(&vz, ef_guest_memory_ptr(u + 0xd1u), sizeof vz);
+    type = (uint32_t)EF_UNIT(u)->aircraft * 0xe5u;
+    memcpy(&m, &EF_UNIT(u)->speed, sizeof m);
+    memcpy(&vx, &EF_UNIT(u)->matrix[0][0], sizeof vx);
+    memcpy(&vy, &EF_UNIT(u)->matrix[1][0], sizeof vy);
+    memcpy(&vz, &EF_UNIT(u)->matrix[2][0], sizeof vz);
     vx = vx * m;
     vy = vy * m;
     vz = vz * m;
     if (EF_U8(0x001285a1u + type) != 0u) {
         double ex, ey, ez;
-        memcpy(&s, ef_guest_memory_ptr(u + 0x99u), sizeof s);
-        memcpy(&ex, ef_guest_memory_ptr(u + 0xb1u), sizeof ex);
-        memcpy(&ey, ef_guest_memory_ptr(u + 0xc9u), sizeof ey);
-        memcpy(&ez, ef_guest_memory_ptr(u + 0xe1u), sizeof ez);
+        memcpy(&s, &EF_UNIT(u)->speed2, sizeof s);
+        memcpy(&ex, &EF_UNIT(u)->matrix[0][2], sizeof ex);
+        memcpy(&ey, &EF_UNIT(u)->matrix[1][2], sizeof ey);
+        memcpy(&ez, &EF_UNIT(u)->matrix[2][2], sizeof ez);
         vx = ex * s + vx;
         vy = ey * s + vy;
         vz = ez * s + vz;
@@ -99,18 +99,18 @@ void move_unit_72390(uint32_t id)
     memcpy(ef_guest_memory_ptr(0x001f7170u), &vx, sizeof vx);
     memcpy(ef_guest_memory_ptr(0x001f7178u), &vy, sizeof vy);
     memcpy(ef_guest_memory_ptr(0x001f7180u), &vz, sizeof vz);
-    if ((EF_U8(u + 0x26u) & 0x10u) == 0u) {
-        memcpy(&px, ef_guest_memory_ptr(u + 0x49u), sizeof px);
-        memcpy(&py, ef_guest_memory_ptr(u + 0x51u), sizeof py);
-        memcpy(&pz, ef_guest_memory_ptr(u + 0x59u), sizeof pz);
+    if ((EF_UNIT(u)->flags3 & 0x10u) == 0u) {
+        memcpy(&px, &EF_UNIT(u)->position[0], sizeof px);
+        memcpy(&py, &EF_UNIT(u)->position[1], sizeof py);
+        memcpy(&pz, &EF_UNIT(u)->position[2], sizeof pz);
         px = vx * dt + px;
         py = vy * dt + py;
         pz = vz * dt + pz;
-        memcpy(ef_guest_memory_ptr(u + 0x49u), &px, sizeof px);
-        memcpy(ef_guest_memory_ptr(u + 0x51u), &py, sizeof py);
-        memcpy(ef_guest_memory_ptr(u + 0x59u), &pz, sizeof pz);
+        memcpy(&EF_UNIT(u)->position[0], &px, sizeof px);
+        memcpy(&EF_UNIT(u)->position[1], &py, sizeof py);
+        memcpy(&EF_UNIT(u)->position[2], &pz, sizeof pz);
     }
-    EF_U8(u + 0x26u) = (uint8_t)(EF_U8(u + 0x26u) & 0xefu);
+    EF_UNIT(u)->flags3 = (uint8_t)(EF_UNIT(u)->flags3 & 0xefu);
     store_fixed_point_state_73d50((int16_t)id);
 }
 
@@ -169,8 +169,8 @@ void predict_unit_position_72f68(int32_t unit, double dt, ef_addr32 out)
 
 	if (u == 0u)
 		return;
-	memcpy(&v79, ef_guest_memory_ptr(u + 0x79u), 8);
-	memcpy(&v91, ef_guest_memory_ptr(u + 0x91u), 8);
+	memcpy(&v79, &EF_UNIT(u)->rates[0], 8);
+	memcpy(&v91, &EF_UNIT(u)->speed, 8);
 	ang = v79 * dt;
 	if (abs_double_b427c(v79) > 0.01745329252) {
 		q = v91 / v79;
@@ -228,7 +228,7 @@ void store_fixed_point_state_73d50(int32_t unit)
 	t28 = -rd_f64_73d50(u, 0x69u) * c1 * 32767.0;
 	t18 = rd_f64_73d50(u, 0x61u) * c1 * 32767.0;
 	t10 = -rd_f64_73d50(u, 0x71u) * c1 * 32767.0;
-	if (EF_U8(u + 0xe9u) == 0u) {
+	if (EF_UNIT(u)->aircraft == 0u) {
 		double x = rd_f64_73d50(u, 0x49u) + rd_f64_73d50(u, 0xa1u) * k1 + rd_f64_73d50(u, 0xb1u) * k2;
 		double y = rd_f64_73d50(u, 0x51u) + rd_f64_73d50(u, 0xb9u) * k1 + rd_f64_73d50(u, 0xc9u) * k2;
 		double z = rd_f64_73d50(u, 0x59u) + rd_f64_73d50(u, 0xd1u) * k1 + rd_f64_73d50(u, 0xe1u) * k2;
@@ -240,13 +240,13 @@ void store_fixed_point_state_73d50(int32_t unit)
 		t30 = rd_f64_73d50(u, 0x51u) * c2 * 256.0;
 		t00 = rd_f64_73d50(u, 0x59u) * c2 * 256.0;
 	}
-	EF_U32(u + 0x12u) = magic_low_73d50(t20);
-	EF_U16(u + 0x0cu) = (uint16_t)magic_low_73d50(t28);
-	EF_U16(u + 0x0eu) = (uint16_t)magic_low_73d50(t18);
-	EF_U16(u + 0x10u) = (uint16_t)magic_low_73d50(t10);
-	EF_U32(u) = magic_low_73d50(t30);
-	EF_U32(u + 4u) = magic_low_73d50(t00);
-	EF_U32(u + 8u) = magic_low_73d50(t08);
+	EF_UNIT(u)->speed_word = magic_low_73d50(t20);
+	EF_UNIT(u)->pitch_word = (uint16_t)magic_low_73d50(t28);
+	EF_UNIT(u)->heading_word = (uint16_t)magic_low_73d50(t18);
+	EF_UNIT(u)->roll_word = (uint16_t)magic_low_73d50(t10);
+	EF_UNIT(u)->x = magic_low_73d50(t30);
+	EF_UNIT(u)->y = magic_low_73d50(t00);
+	EF_UNIT(u)->z = magic_low_73d50(t08);
 }
 
 /* 0x74228, 393 bytes. Transform the origin of record EAX by an attitude from the scene table. The attitude is five words found through the scene group named 0x186ba4 (or 0x186bb8 when dword +0x12 is nonzero) and the word key at +0x20 (0 or 0xffff means none); a missing entry falls back to the words at 0x12853c. With dword +0x12 equal to zero every word is halved. The words build a rotation matrix (0xd0b68 clears the 36-byte record, 0xd0ebc and 0xd0dbc apply words 4 and 3), the first three words form a vector that the 3x3 matrix maps, and each result is divided by 0x6900 and added to record dwords +0, +4 and +8; the sums go to 0x21443c, 0x214440 and 0x214444. */
@@ -305,20 +305,20 @@ void apply_impulse_74d98(uint32_t ax, ef_addr32 va, ef_addr32 vb)
 	guest_fn_6a538_x(va, ef_guest_address(t1), id);
 	guest_fn_6a538_x(vb, ef_guest_address(t0), id);
 	cross_product_doubles(ef_guest_address(o), ef_guest_address(t1), ef_guest_address(t0));
-	memcpy(&m, ef_guest_memory_ptr(0x00128569u + (uint32_t)EF_U8(unit + 0xe9u) * 0xe5u), 8);
+	memcpy(&m, ef_guest_memory_ptr(0x00128569u + (uint32_t)EF_UNIT(unit)->aircraft * 0xe5u), 8);
 	c1 = 0.05;
 	v = o[0] * c1 / m;
-	memcpy(&w, ef_guest_memory_ptr(unit + 0x81u), 8);
+	memcpy(&w, &EF_UNIT(unit)->rates[1], 8);
 	w = v + w;
-	memcpy(ef_guest_memory_ptr(unit + 0x81u), &w, 8);
+	memcpy(&EF_UNIT(unit)->rates[1], &w, 8);
 	v = c1 * o[1] / m;
-	memcpy(&w, ef_guest_memory_ptr(unit + 0x79u), 8);
+	memcpy(&w, &EF_UNIT(unit)->rates[0], 8);
 	w = v + w;
-	memcpy(ef_guest_memory_ptr(unit + 0x79u), &w, 8);
+	memcpy(&EF_UNIT(unit)->rates[0], &w, 8);
 	v = o[2] * 0.003 / m;
-	memcpy(&w, ef_guest_memory_ptr(unit + 0x89u), 8);
+	memcpy(&w, &EF_UNIT(unit)->rates[2], 8);
 	w = v + w;
-	memcpy(ef_guest_memory_ptr(unit + 0x89u), &w, 8);
+	memcpy(&EF_UNIT(unit)->rates[2], &w, 8);
 	if ((uint16_t)ax == (uint16_t)g_watched_unit) {
 		inv = 1.0 / g;
 		v = o[0] * 10.0 * inv;
@@ -339,15 +339,15 @@ void update_unit_vector_75344(int16_t unit)
 
 	if (obj == 0) return;
 	{
-		ef_addr32 rec = EF_FLIGHT_GROUP(EF_S16(obj + 0x28))->target_points;
+		ef_addr32 rec = EF_FLIGHT_GROUP(EF_UNIT(obj)->flight)->target_points;
 		if (rec != 0) {
 			ef_addr32 rec2;
 			uint32_t el;
 			d0 = word_to_scaled_b4230((int32_t)EF_S16(rec));
 			d8 = word_to_scaled_b4230(EF_S32(rec) >> 16);
 			d10 = 0.0;
-			rec2 = EF_FLIGHT_GROUP(EF_S16(obj + 0x28))->target_points;
-			el = (uint32_t)EF_U8(obj + 0x2a) * 3u;
+			rec2 = EF_FLIGHT_GROUP(EF_UNIT(obj)->flight)->target_points;
+			el = (uint32_t)EF_UNIT(obj)->member * 3u;
 			d0 = (double)EF_S16(rec2 + 0x18u + el * 2u) * 2.4384 + d0;
 			d8 = (double)EF_S16(rec2 + 0x1au + el * 2u) * 2.4384 + d8;
 		}
@@ -386,12 +386,12 @@ void load_waypoint_752d0(int16_t unit_id)
 
     if (unit == 0)
         return;
-    list = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->attack_route;
+    list = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->attack_route;
     if (list == 0)
         return;
     node = EF_U32(list);
     if (node != 0) {
-        index = EF_U8(unit + 0x2au);
+        index = EF_UNIT(unit)->member;
         while ((int32_t)position < (int32_t)index) {
             node = EF_U32(node + 4u);
             position++;
@@ -401,9 +401,9 @@ void load_waypoint_752d0(int16_t unit_id)
     }
     if (node == 0)
         return;
-    EF_U32(unit + 0x1e4u) = EF_U32(node);
-    EF_U32(unit + 0x201u) = EF_U32(node + 8u);
-    EF_U32(unit + 0x205u) = EF_U32(node + 0xcu);
+    EF_UNIT(unit)->attack_x = EF_U32(node);
+    EF_UNIT(unit)->attack_y = EF_U32(node + 8u);
+    EF_UNIT(unit)->attack_height = EF_U32(node + 0xcu);
 }
 
 /* 0x8cc40, 171 bytes. Set a unit's base speed from its type and add 2 when the trigger fires. */
@@ -414,14 +414,14 @@ void set_unit_speed_8cc40(int16_t unit_id)
 
     if (unit == 0)
         return;
-    speed = EF_U8(0x00128647u + (uint32_t)EF_U8(unit + 0xe9u) * 0xe5u);
-    EF_U8(unit + 0x140u) = speed;
-    if (EF_U8(unit + 0x2au) == 0)
-        EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power = speed;
+    speed = EF_U8(0x00128647u + (uint32_t)EF_UNIT(unit)->aircraft * 0xe5u);
+    EF_UNIT(unit)->ecm_power = speed;
+    if (EF_UNIT(unit)->member == 0)
+        EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->ecm_power = speed;
     if (((uint32_t)query_indexed_object_feature((int32_t)unit_id, 0x23u) & 0xffu) != 0xffu) {
-        EF_U8(unit + 0x140u) = (uint8_t)(EF_U8(unit + 0x140u) + 2u);
-        if (EF_U8(unit + 0x2au) == 0)
-            EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power =
-                (uint8_t)(EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->ecm_power + 2u);
+        EF_UNIT(unit)->ecm_power = (uint8_t)(EF_UNIT(unit)->ecm_power + 2u);
+        if (EF_UNIT(unit)->member == 0)
+            EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->ecm_power =
+                (uint8_t)(EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->ecm_power + 2u);
     }
 }

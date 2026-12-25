@@ -13,7 +13,6 @@
 #define GROUP_MEMBER_COUNT 7
 #define WAYPOINT_SCALE 0x0018260du
 #define GROUND_CLEARANCE 0x00182615u
-#define OBJECT_ALTITUDE 0x177u
 
 /* 0x0002e184, 783 bytes. Place the up to seven members of GROUP (0xff:
  * none): mark the group placed, point it at its current waypoint (except
@@ -98,7 +97,7 @@ void place_group_members_2e184(int16_t group)
             break;
         }
         {
-            double altitude = EF_F64(object + OBJECT_ALTITUDE) + height_span;
+            double altitude = EF_UNIT(object)->fuel + height_span;
 
             record = EF_FLIGHT_GROUP(group);
             guest_fn_6d38c_w((int32_t)record->units[slot],

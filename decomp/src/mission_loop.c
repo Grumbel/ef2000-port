@@ -117,8 +117,8 @@ static void check_all_landed(void)
 			high_word(EF_U32(0x001a5c2eu + (uint32_t)(int32_t)i * 0x1bu)));
 		if (object == 0)
 			continue;
-		flags = EF_U8(object + 0x24u);
-		if ((flags & 8) != 0 || ((flags & 4) != 0 && EF_U16(object + 0x22u) == 0))
+		flags = EF_UNIT(object)->flags;
+		if ((flags & 8) != 0 || ((flags & 4) != 0 && EF_UNIT(object)->wreck_timer == 0))
 			landed++;
 	}
 	if (landed == g_dialog_active_index_count) {

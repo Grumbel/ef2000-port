@@ -32,10 +32,10 @@ void draw_target_box_5a468(void)
 		       (uint32_t)g_tactical_max_y);
 	guest_fn_84e3c_x((uint32_t)(uintptr_t)(L + 0x18), (uint32_t)g_watched_unit,
 			 (uint32_t)EF_FLIGHT_GROUP(g_active_group)->waypoint);
-	eax = (uint32_t)((int32_t)EF_U32(obj + 0x1d4u) >> 24);
+	eax = (uint32_t)EF_UNIT(obj)->selected_store;
 	if ((int32_t)eax != 0x14)
 		project_preview_record_873a4((int16_t)((int32_t)EF_U32(obj + 0x198u + eax * 3u) >> 24), (uint32_t)(uintptr_t)(L + 0x24));
-	load_sincos_dc7bc((uint32_t)EF_U16(obj + 0x10u));
+	load_sincos_dc7bc((uint32_t)EF_UNIT(obj)->roll_word);
 	rotate_point_dc7e4((uint32_t)(uintptr_t)(L + 0x10), 0u,
 		       (uint32_t)(int32_t)(int16_t)(uint16_t)(g_tactical_min_y - (uint16_t)LW(0x26)));
 	rotate_point_dc7e4((uint32_t)(uintptr_t)(L + 0x14), 0u,
@@ -53,7 +53,7 @@ void draw_target_box_5a468(void)
 		if (guest_fn_5cb1c_x((uint32_t)(uintptr_t)(L + 0x20), (int32_t)LD(0x18), (int32_t)(0u - r), (int32_t)LD(0x1c)) == 0u)
 			return;
 	}
-	off = (uint32_t)(EF_U16(obj + 0x10u) >> 3) * 2u;
+	off = (uint32_t)(EF_UNIT(obj)->roll_word >> 3) * 2u;
 	if (EF_U16(0x00142e08u + off) == 0u)
 		LW(0x10) = 0;
 	else
@@ -135,7 +135,7 @@ void refresh_selected_label_5c354(void)
 	if ((uint8_t)guest_fn_5ca88_ret_x(obj, ef_guest_address(pt)) == 0)
 		return;
 	draw_object_marker_5d520(pt[0], pt[1], obj);
-	if (EF_U32(obj + 0x1cu) != 0)
+	if (EF_UNIT(obj)->missile != 0)
 		draw_tactical_cross(pt[0], pt[1]);
 	guest_sprintf_a4342(textp, 0x00185facu, g_info_speed);
 	half = (int16_t)formatted_width_48da0(textp) >> 1;
@@ -146,7 +146,7 @@ void refresh_selected_label_5c354(void)
 	                               textp);
 	if (g_linked_session == 0)
 		return;
-	if ((EF_U8(obj + 0x26u) & 0x40u) == 0)
+	if ((EF_UNIT(obj)->flags3 & 0x40u) == 0)
 		return;
 	k = (int32_t)(0xau << g_tactical_display_mode);
 	guest_fn_c8ccc_x((uint32_t)(pt[1] + k), (uint32_t)(pt[0] + k), (uint32_t)(pt[1] - k),
@@ -197,7 +197,7 @@ void draw_tactical_marker_5c518(void)
 	if (guest_fn_5ca88_ret_x(obj, lp + 0x10u) == 0)
 		return;
 	draw_object_marker_5d520(LS(0x10), LS(0x12), obj);
-	if (EF_U32(obj + 0x1cu) != 0)
+	if (EF_UNIT(obj)->missile != 0)
 		guest_fn_5dbc8_x(LS(0x10), LS(0x12));
 	guest_fn_a4342_va(lp, 0x00185facu, g_info_speed);
 	{
@@ -209,7 +209,7 @@ void draw_tactical_marker_5c518(void)
 		guest_fn_48bb0(g_hud_colour, (uint32_t)((1 - cl) & 0xff),
 		               (int16_t)((int32_t)LS(0x10) - half), t, lp);
 	}
-	if (g_linked_session != 0 && (EF_U8(obj + 0x26u) & 0x40u) != 0) {
+	if (g_linked_session != 0 && (EF_UNIT(obj)->flags3 & 0x40u) != 0) {
 		int32_t X = LS(0x10), Y = LS(0x12);
 		uint32_t color = g_hud_colour;
 		cl = g_tactical_display_mode & 31;
@@ -237,7 +237,7 @@ void draw_tactical_marker_5c518(void)
 			return;
 	}
 	{
-		ef_flight_group *rec = EF_FLIGHT_GROUP(EF_S16(obj + 0x28u));
+		ef_flight_group *rec = EF_FLIGHT_GROUP(EF_UNIT(obj)->flight);
 		if (g_watched_side == (uint16_t)rec->side)
 			return;
 		if (EF_U8(0x001a6d1du) == 0)
@@ -276,7 +276,7 @@ void draw_contact_labels_5d1c4(void)
 					ex = (int16_t)(((uint32_t)g_tactical_cross_radius + 2u) << (g_tactical_display_mode & 31));
 					*(int32_t *)(L + 4) = x;
 					draw_heading_marker_5de14((uint32_t)x, (uint32_t)y, (uint32_t)ex, obj);
-					if (EF_U32(obj + 0x1cu) != 0)
+					if (EF_UNIT(obj)->missile != 0)
 						guest_fn_5dbc8_x(x, y);
 					if (obj == g_tactical_cursor_lock && g_tactical_panel_mode == 1u)
 						guest_fn_5d48c_w(x, y);
@@ -310,7 +310,7 @@ void draw_contact_labels_5d1c4(void)
 		draw_heading_marker_5de14((uint32_t)x, (uint32_t)y,
 		               (uint32_t)(int16_t)(((uint32_t)g_tactical_cross_radius + 2u) << (g_tactical_display_mode & 31)),
 		               obj);
-		if (EF_U32(obj + 0x1cu) != 0)
+		if (EF_UNIT(obj)->missile != 0)
 			guest_fn_5dbc8_x(x, y);
 		if (active_unit_record_contains(HI(0x001a8236u)) == 0)
 			return;
@@ -429,7 +429,7 @@ void draw_range_marker_5df08(void)
 	EF_U32(0x001a6cc4u) = (uint32_t)g_info_range;
 	obj = lookup_filtered_indexed_object(HI(0x001a823cu));
 	if (obj != 0) {
-		ef_flight_group *rec = EF_FLIGHT_GROUP(EF_S16(obj + 0x28u));
+		ef_flight_group *rec = EF_FLIGHT_GROUP(EF_UNIT(obj)->flight);
 		if (g_watched_side != (uint16_t)rec->side && Lc > (int32_t)EF_U32(0x001a6cc4u))
 			EF_U8(0x001a6d20u) = 1;
 	}

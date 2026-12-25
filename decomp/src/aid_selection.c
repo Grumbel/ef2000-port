@@ -96,7 +96,7 @@ uint8_t refresh_selection_3d74(void)
 
     record = EF_FLIGHT_GROUP(g_aid_group_index);
     if (record->mode == EF_MODE_DOGFIGHT)
-        state = (uint8_t)map_code_3b1c(EF_U8(g_aid_player + 0x16du));
+        state = (uint8_t)map_code_3b1c(EF_UNIT(g_aid_player)->dogfight_mode);
     if (state != g_aid_situation) {
         g_aid_priority = EF_U8(0x00196fcau + state);
         g_aid_situation = state;
@@ -151,7 +151,7 @@ void reset_selection_3cf0(void)
     g_aid_reset_pending = 0;
     record = g_aid_player;
     g_aid_subject = record;
-    copy_string_9d749(0x00196ffbu, EF_U32(0x00132d34u + (uint32_t)EF_U8(record + 0xe9u) * 4u));
+    copy_string_9d749(0x00196ffbu, EF_U32(0x00132d34u + (uint32_t)EF_UNIT(record)->aircraft * 4u));
     g_aid_selector_interval = 0x12c;
     g_aid_object_kind = 0;
     g_aid_object = 0;

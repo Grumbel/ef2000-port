@@ -17,7 +17,7 @@ void draw_tactical_header_3b58(void)
     draw_aid_filter_banner_3ea8();
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(12u, 0x112, 1, 0x001320d7u);
-    live = unit_is_a_players((int32_t)(int16_t)EF_U16(g_aid_player + 0x16u)) != 0u ? 1u : 0u;
+    live = unit_is_a_players((int32_t)EF_UNIT(g_aid_player)->id) != 0u ? 1u : 0u;
     buf[0] = 0;
     if (g_aid_rule == 0xffu)
         guest_fn_a4342_va(b, 0x00131fe6u);
@@ -231,7 +231,7 @@ void draw_selected_unit_label_59998(void)
 		draw_tactical_coordinates((int16_t)(EF_U16(0x00128172u + row) - (uint16_t)draw_tactical_item_metric(bufp)),
 		    (int16_t)(esi - 0x18), bufp);
 	}
-	k = (int32_t)EF_U32(unit + 0x1d4u) >> 24;
+	k = EF_UNIT(unit)->selected_store;
 	if (k != 0x14) {
 		slot = (int32_t)EF_U32(unit + (uint32_t)(k * 3) + 0x198u) >> 24;
 		name = EF_U32(0x0012bc6cu + (uint32_t)(slot * 145));
@@ -240,7 +240,7 @@ void draw_selected_unit_label_59998(void)
 	}
 	if (name == 0u)
 		return;
-	k = (int32_t)EF_U32(unit + 0x1d4u) >> 24;
+	k = EF_UNIT(unit)->selected_store;
 	if (k == 0x13)
 		count = EF_U16(unit + (uint32_t)(k * 3) + 0x19cu);
 	else

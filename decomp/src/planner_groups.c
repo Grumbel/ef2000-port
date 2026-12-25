@@ -41,7 +41,7 @@ void rebuild_group_tables_49bdc(uint32_t p)
             uint32_t u;
             EF_U16(0x001a5330u + off) = (uint16_t)rec->units[j];
             u = lookup_filtered_indexed_object((int16_t)EF_U16(0x001a5330u + off));
-            EF_U16(0x001a52b0u + off) = EF_U16(u + 0x47u);
+            EF_U16(0x001a52b0u + off) = (uint16_t)EF_UNIT(u)->campaign_unit;
         }
         groups = (int16_t)g_match_group_count;
     }

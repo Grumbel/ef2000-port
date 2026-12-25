@@ -31,12 +31,8 @@
 
 /* Object fields. */
 #define OBJECT_SIDE     0x18u /* byte, word in scoring */
-#define OBJECT_STATE    0x24u /* byte */
 #define STATE_DEAD      0x04u
 #define STATE_DAMAGED   0x02u
-#define OBJECT_FLIGHT   0x28u
-#define OBJECT_COMPUTER 0x2au /* byte, 0 for the player */
-#define OBJECT_ID       0x47u
 
 /* Flight records of 0xca bytes. */
 
@@ -73,11 +69,11 @@ static void credit_goals(ef_addr32 target)
 			continue;
 		mission = (uint16_t)goal->of.killed.mission;
 		slot = goal->of.killed.flight;
-		flight = EF_FLIGHT_GROUP(EF_S16(target + OBJECT_FLIGHT));
+		flight = EF_FLIGHT_GROUP(EF_UNIT(target)->flight);
 		if (mission != (uint16_t)flight->mission_group)
 			continue;
 		if ((uint16_t)mission_flight(mission, slot) !=
-		    EF_U16(target + OBJECT_FLIGHT))
+		    (uint16_t)EF_UNIT(target)->flight)
 			continue;
 		share = 100 / (int32_t)flight->start_count;
 		goal->done = (uint8_t)(goal->done + share);
@@ -118,7 +114,7 @@ void record_plane_result(int16_t unit, int16_t outcome, int16_t damage)
 		return;
 
 	if (outcome == EF_STATUS_DEAD) {
-		uint8_t state = EF_U8(target + OBJECT_STATE);
+		uint8_t state = EF_UNIT(target)->flags;
 
 		if ((state & STATE_DEAD) != 0u ||
 		    ((state & STATE_DAMAGED) != 0u && unit_is_a_players(unit) == 0u))
@@ -129,10 +125,10 @@ void record_plane_result(int16_t unit, int16_t outcome, int16_t damage)
 	result->target_kind = EF_RESULT_PLANE;
 	result->outcome = outcome;
 	result->damage = damage;
-	flight = EF_FLIGHT_GROUP(EF_S16(target + OBJECT_FLIGHT));
+	flight = EF_FLIGHT_GROUP(EF_UNIT(target)->flight);
 	result->target_mission = flight->mission_group;
-	result->target_flight = EF_S16(target + OBJECT_FLIGHT);
-	result->target_unit = EF_S16(target + OBJECT_ID);
+	result->target_flight = EF_UNIT(target)->flight;
+	result->target_unit = EF_UNIT(target)->campaign_unit;
 	result->target_side = flight->side;
 	result->x = (int16_t)x;
 	result->y = (int16_t)z;
@@ -144,13 +140,13 @@ void record_plane_result(int16_t unit, int16_t outcome, int16_t damage)
 		credit_goals(target);
 
 	if (shooter != 0u) {
-		result->shooter_mission = EF_FLIGHT_GROUP(EF_S16(shooter + OBJECT_FLIGHT))->mission_group;
-		result->shooter_flight = EF_S16(shooter + OBJECT_FLIGHT);
-		result->shooter_unit = EF_S16(shooter + OBJECT_ID);
+		result->shooter_mission = EF_FLIGHT_GROUP(EF_UNIT(shooter)->flight)->mission_group;
+		result->shooter_flight = EF_UNIT(shooter)->flight;
+		result->shooter_unit = EF_UNIT(shooter)->campaign_unit;
 		if (g_frontend_connection_mode == MODE_SINGLE && outcome == EF_STATUS_DEAD && result->shooter_mission == 0 &&
-		    result->shooter_flight == 0 && EF_U8(shooter + OBJECT_COMPUTER) == 0u &&
+		    result->shooter_flight == 0 && EF_UNIT(shooter)->member == 0u &&
 		    g_linked_session == 0u) {
-			flight = EF_FLIGHT_GROUP(EF_S16(target + OBJECT_FLIGHT));
+			flight = EF_FLIGHT_GROUP(EF_UNIT(target)->flight);
 			apply_total_adjustment_4430(0u, flight->aircraft, g_hit_was_unguided,
 			                            (uint32_t)(int32_t)flight->side);
 		}
@@ -166,10 +162,10 @@ void record_plane_result(int16_t unit, int16_t outcome, int16_t damage)
 /* Whether the hit at X, Z lies in the target zone of OBJECT's flight. */
 static int hit_in_zone(ef_addr32 object, int32_t x, int32_t z)
 {
-	ef_addr32 zone = EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->target_points;
+	ef_addr32 zone = EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->target_points;
 
 	return zone != 0u && EF_S16(zone) == z && EF_S16(zone + 2u) == x &&
-	       point_in_window_10f70(zone, EF_U8(object + OBJECT_COMPUTER)) != 0u;
+	       point_in_window_10f70(zone, EF_UNIT(object)->member) != 0u;
 }
 
 /* Network team scoring of a hit by SHOOTER at X, Z. */
@@ -272,12 +268,12 @@ void record_area_result(int16_t outcome, int16_t damage)
 	if (shooter != 0u) {
 		if (g_flight_world_active != 0u && hit_in_zone(shooter, x, z))
 			result->on_goal = 1;
-		result->shooter_mission = EF_FLIGHT_GROUP(EF_S16(shooter + OBJECT_FLIGHT))->mission_group;
-		result->shooter_flight = EF_S16(shooter + OBJECT_FLIGHT);
+		result->shooter_mission = EF_FLIGHT_GROUP(EF_UNIT(shooter)->flight)->mission_group;
+		result->shooter_flight = EF_UNIT(shooter)->flight;
 		if (g_frontend_connection_mode == MODE_CAMPAIGN)
-			result->shooter_unit = EF_S16(shooter + OBJECT_ID);
+			result->shooter_unit = EF_UNIT(shooter)->campaign_unit;
 		else
-			result->shooter_unit = EF_U8(shooter + OBJECT_COMPUTER);
+			result->shooter_unit = EF_UNIT(shooter)->member;
 	} else {
 		result->shooter_mission = -1;
 	}
@@ -372,26 +368,26 @@ void record_ground_unit_result(int16_t node_index, int16_t outcome, int16_t dama
 	result->weapon = g_hit_weapon;
 
 	if (outcome == EF_STATUS_DEAD && g_linked_session != 0u && g_kots_mode == SCORE_LOSSES && shooter != 0u) {
-		if ((uint16_t)EF_FLIGHT_GROUP(EF_S16(shooter + OBJECT_FLIGHT))->side != (uint16_t)EF_SCENE_NODE(node)->side) {
-			SCORE(EF_S16(shooter + OBJECT_SIDE)) = (uint16_t)(SCORE(EF_S16(shooter + OBJECT_SIDE)) + NODE_SCORE);
+		if ((uint16_t)EF_FLIGHT_GROUP(EF_UNIT(shooter)->flight)->side != (uint16_t)EF_SCENE_NODE(node)->side) {
+			SCORE((int16_t)EF_UNIT(shooter)->owner) = (uint16_t)(SCORE((int16_t)EF_UNIT(shooter)->owner) + NODE_SCORE);
 			send_packet_2c(EF_U8(shooter + OBJECT_SIDE), 0, 0, 1, 0);
 		} else {
-			SCORE(EF_S16(shooter + OBJECT_SIDE)) = (uint16_t)(SCORE(EF_S16(shooter + OBJECT_SIDE)) - NODE_PENALTY);
+			SCORE((int16_t)EF_UNIT(shooter)->owner) = (uint16_t)(SCORE((int16_t)EF_UNIT(shooter)->owner) - NODE_PENALTY);
 		}
 	}
 	if (outcome == EF_STATUS_DEAD && g_mission_goals != 0u)
 		credit_node_goals(node);
 
 	if (shooter != 0u) {
-		result->shooter_mission = EF_FLIGHT_GROUP(EF_S16(shooter + OBJECT_FLIGHT))->mission_group;
-		result->shooter_flight = EF_S16(shooter + OBJECT_FLIGHT);
+		result->shooter_mission = EF_FLIGHT_GROUP(EF_UNIT(shooter)->flight)->mission_group;
+		result->shooter_flight = EF_UNIT(shooter)->flight;
 		if (g_frontend_connection_mode == MODE_CAMPAIGN)
-			result->shooter_unit = EF_S16(shooter + OBJECT_ID);
+			result->shooter_unit = EF_UNIT(shooter)->campaign_unit;
 		else
-			result->shooter_unit = EF_U8(shooter + OBJECT_COMPUTER);
+			result->shooter_unit = EF_UNIT(shooter)->member;
 		if (g_frontend_connection_mode == MODE_SINGLE && outcome == EF_STATUS_DEAD) {
 			if (result->shooter_mission == 0 && result->shooter_flight == 0 &&
-			    EF_U8(shooter + OBJECT_COMPUTER) == 0u && g_linked_session == 0u) {
+			    EF_UNIT(shooter)->member == 0u && g_linked_session == 0u) {
 				site = EF_GROUND_SITE(EF_SCENE_NODE(node)->site);
 				apply_total_adjustment_4430(ADJUST_GROUND, site->type, g_hit_was_unguided,
 				                            (uint32_t)(int32_t)site->side);

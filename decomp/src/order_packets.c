@@ -49,7 +49,7 @@ void build_unit_from_record_55928(ef_addr32 r, uint32_t type)
             ef_addr32 other = lookup_filtered_indexed_object(link);
             if (other != 0u) {
                 EF_U32(u + 0x30u) = other;
-                EF_U32(other + 0x1cu) = u;
+                EF_UNIT(other)->missile = u;
             }
         }
     }
@@ -159,7 +159,7 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 
 	if (unit == 0u)
 		return;
-	if ((uint16_t)g_watched_unit == EF_U16(unit + 0x16u) && g_linked_session != 0u && g_player_loss_lockout != 0u)
+	if ((uint16_t)g_watched_unit == (uint16_t)EF_UNIT(unit)->id && g_linked_session != 0u && g_player_loss_lockout != 0u)
 		return;
 	before = (uint8_t)((EF_U16(unit + 0x24u) >> 2) & 1u);
 	g_hit_shooter = EF_U16(rec + 5u);
@@ -171,7 +171,7 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 	apply_unit_damage_74970(id, 0u, 0u, EF_U8(rec + 3u));
 	if (g_linked_session == 0u)
 		return;
-	if (g_local_player != EF_U16(unit + 0x18u))
+	if (g_local_player != EF_UNIT(unit)->owner)
 		return;
 	if ((uint32_t)((EF_U16(unit + 0x24u) >> 2) & 1u) == before)
 		return;
@@ -185,8 +185,8 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 	} else {
 		other = lookup_filtered_indexed_object((int16_t)g_hit_shooter);
 		if (other != 0u) {
-			rowa = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
-			rowb = EF_FLIGHT_GROUP(EF_S16(other + 0x28u));
+			rowa = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
+			rowb = EF_FLIGHT_GROUP(EF_UNIT(other)->flight);
 			if ((uint16_t)rowa->side != (uint16_t)rowb->side)
 				send_packet_2c(EF_U8(rec + 4u), (uint8_t)player, 0u, 0u, 0u);
 			else
@@ -339,10 +339,10 @@ void notify_unit_6b444(int16_t unit)
     uint8_t type;
     if (record == 0 || (uint16_t)unit == (uint16_t)g_watched_unit)
         return;
-    type = EF_U8(record + 0x16cu);
+    type = EF_UNIT(record)->mode;
     if (type != 1 && type != 5 && type != 6)
         return;
-    if (lookup_filtered_indexed_object(EF_S32(record + 0x156u) >> 16) == 0)
+    if (lookup_filtered_indexed_object(EF_UNIT(record)->threat) == 0)
         return;
-    draw_object_entries_46168((int32_t)unit, 0x2e, EF_U16(record + 0x158u), 0, 0);
+    draw_object_entries_46168((int32_t)unit, 0x2e, (uint16_t)EF_UNIT(record)->threat, 0, 0);
 }

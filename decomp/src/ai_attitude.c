@@ -35,15 +35,9 @@
 #define KIND_LOW_PITCH 4u
 
 /* Object record fields. */
-#define OBJECT_FLAGS 0x24u     /* byte */
-#define OBJECT_FLAGS_HI 0x25u  /* byte, 0x80: airbrake out */
 #define OBJECT_YAW 0x61u       /* double */
 #define OBJECT_PITCH 0x69u     /* double */
 #define OBJECT_ROLL 0x71u      /* double */
-#define OBJECT_LOAD 0xd9u      /* double, in g */
-#define OBJECT_CLASS 0xe9u     /* byte */
-#define OBJECT_WEAPON 0x16cu   /* byte */
-#define OBJECT_AIRBRAKE 0x17fu /* double */
 #define OBJECT_PLAYER_SIDE 0x19au /* byte */
 
 #define FLAG_DAMAGED 0x02u
@@ -92,15 +86,15 @@ void integrate_ai_attitude_71cb8(void)
 	uint8_t weapon;
 
 	object = g_current_object;
-	if (TYPE_AIRBRAKE(EF_U8(object + OBJECT_CLASS)) != 0u) {
-		EF_F64(object + OBJECT_AIRBRAKE) = AIRBRAKE * 0.5;
-		if (EF_F64(object + OBJECT_AIRBRAKE) > 0.6)
-			EF_U8(object + OBJECT_FLAGS_HI) |= AIRBRAKE_OUT;
-		if (!(EF_F64(object + OBJECT_AIRBRAKE) >= 0.4))
-			EF_U8(object + OBJECT_FLAGS_HI) &= (uint8_t)~AIRBRAKE_OUT;
+	if (TYPE_AIRBRAKE(EF_UNIT(object)->aircraft) != 0u) {
+		EF_UNIT(object)->airbrake = AIRBRAKE * 0.5;
+		if (EF_UNIT(object)->airbrake > 0.6)
+			EF_UNIT(object)->flags2 |= AIRBRAKE_OUT;
+		if (!(EF_UNIT(object)->airbrake >= 0.4))
+			EF_UNIT(object)->flags2 &= (uint8_t)~AIRBRAKE_OUT;
 	}
 
-	if ((EF_U8(object + OBJECT_FLAGS) & FLAG_DYING) == 0u && (EF_U8(object + OBJECT_FLAGS) & FLAG_DAMAGED) == 0u) {
+	if ((EF_UNIT(object)->flags & FLAG_DYING) == 0u && (EF_UNIT(object)->flags & FLAG_DAMAGED) == 0u) {
 		lag = ((double)g_time_accelerated * 2.0 + 1.0) * 0.3;
 		if (PITCH_DEMAND > g_ai_pitch_rate_limit)
 			PITCH_DEMAND = g_ai_pitch_rate_limit;
@@ -116,56 +110,56 @@ void integrate_ai_attitude_71cb8(void)
 	}
 
 	if (g_ai_speed > SLOW_SPEED)
-		RATE_R = EF_F64(object + OBJECT_LOAD) * GRAVITY / g_ai_speed;
+		RATE_R = EF_UNIT(object)->matrix[2][1] * GRAVITY / g_ai_speed;
 	else
-		RATE_R = EF_F64(object + OBJECT_LOAD) * GRAVITY * 0.02;
+		RATE_R = EF_UNIT(object)->matrix[2][1] * GRAVITY * 0.02;
 
-	if ((EF_U8(object + OBJECT_FLAGS) & FLAG_DAMAGED) != 0u) {
-		g_body_rate_q = (-EF_F64(object + OBJECT_PITCH) + -HALF_PI) * 0.05;
-		RATE_P = (0.2 - EF_F64(object + OBJECT_PITCH) * 2.0 * 0.3183098861827565) * 2.7;
-		if (EF_U8(object + OBJECT_CLASS) == 0u && EF_U8(object + OBJECT_PLAYER_SIDE) == 0u)
+	if ((EF_UNIT(object)->flags & FLAG_DAMAGED) != 0u) {
+		g_body_rate_q = (-EF_UNIT(object)->pitch + -HALF_PI) * 0.05;
+		RATE_P = (0.2 - EF_UNIT(object)->pitch * 2.0 * 0.3183098861827565) * 2.7;
+		if (EF_UNIT(object)->aircraft == 0u && EF_U8(object + OBJECT_PLAYER_SIDE) == 0u)
 			RATE_P_SIGN ^= 0x80u;
 	}
-	weapon = EF_U8(object + OBJECT_WEAPON);
-	if (weapon == WEAPON_11 || weapon == WEAPON_7 || TYPE_YAW_BIAS(EF_U8(object + OBJECT_CLASS)) != 0u)
+	weapon = EF_UNIT(object)->mode;
+	if (weapon == WEAPON_11 || weapon == WEAPON_7 || TYPE_YAW_BIAS(EF_UNIT(object)->aircraft) != 0u)
 		RATE_R = YAW_BIAS + RATE_R;
 
 	/* The original also has a 0.5230751768244 limit behind a test of a
 	 * function address, which is never taken. */
-	if (TYPE_KIND(EF_U8(object + OBJECT_CLASS)) == KIND_LOW_PITCH) {
-		if (EF_F64(object + OBJECT_PITCH) > PITCH_LIMIT_TYPE4)
-			EF_F64(object + OBJECT_PITCH) = PITCH_LIMIT_TYPE4;
-	} else if (EF_F64(object + OBJECT_PITCH) > PITCH_LIMIT) {
-		EF_F64(object + OBJECT_PITCH) = PITCH_LIMIT;
+	if (TYPE_KIND(EF_UNIT(object)->aircraft) == KIND_LOW_PITCH) {
+		if (EF_UNIT(object)->pitch > PITCH_LIMIT_TYPE4)
+			EF_UNIT(object)->pitch = PITCH_LIMIT_TYPE4;
+	} else if (EF_UNIT(object)->pitch > PITCH_LIMIT) {
+		EF_UNIT(object)->pitch = PITCH_LIMIT;
 	}
-	if (!(EF_F64(object + OBJECT_PITCH) >= -PITCH_LIMIT))
-		EF_F64(object + OBJECT_PITCH) = -PITCH_LIMIT;
+	if (!(EF_UNIT(object)->pitch >= -PITCH_LIMIT))
+		EF_UNIT(object)->pitch = -PITCH_LIMIT;
 
-	s = sin_b45ac(EF_F64(object + OBJECT_ROLL));
-	c = cos_b45a2(EF_F64(object + OBJECT_ROLL));
+	s = sin_b45ac(EF_UNIT(object)->roll);
+	c = cos_b45a2(EF_UNIT(object)->roll);
 	qs = g_body_rate_q * s;
-	sec = 1.0 / cos_b45a2(EF_F64(object + OBJECT_PITCH));
+	sec = 1.0 / cos_b45a2(EF_UNIT(object)->pitch);
 	rc = RATE_R * c;
 	g_ai_yaw_rate = qs * sec + rc * sec;
 	g_ai_pitch_rate = g_body_rate_q * c - RATE_R * s;
-	t = tan_b45fa(EF_F64(object + OBJECT_PITCH));
+	t = tan_b45fa(EF_UNIT(object)->pitch);
 	g_ai_roll_rate = qs * t + RATE_P + rc * t;
 
 	dt = g_ai_frame_seconds;
-	EF_F64(object + OBJECT_YAW) = g_ai_yaw_rate * dt + EF_F64(object + OBJECT_YAW);
-	EF_F64(object + OBJECT_PITCH) = g_ai_pitch_rate * dt + EF_F64(object + OBJECT_PITCH);
-	EF_F64(object + OBJECT_ROLL) = dt * g_ai_roll_rate + EF_F64(object + OBJECT_ROLL);
+	EF_UNIT(object)->heading = g_ai_yaw_rate * dt + EF_UNIT(object)->heading;
+	EF_UNIT(object)->pitch = g_ai_pitch_rate * dt + EF_UNIT(object)->pitch;
+	EF_UNIT(object)->roll = dt * g_ai_roll_rate + EF_UNIT(object)->roll;
 
 	/* Over the vertical: fold the pitch back and turn yaw and roll around. */
-	if (EF_F64(object + OBJECT_PITCH) > HALF_PI) {
-		EF_F64(object + OBJECT_PITCH) = PI - EF_F64(object + OBJECT_PITCH);
-		EF_F64(object + OBJECT_ROLL) = EF_F64(object + OBJECT_ROLL) + PI;
-		EF_F64(object + OBJECT_YAW) = PI + EF_F64(object + OBJECT_YAW);
+	if (EF_UNIT(object)->pitch > HALF_PI) {
+		EF_UNIT(object)->pitch = PI - EF_UNIT(object)->pitch;
+		EF_UNIT(object)->roll = EF_UNIT(object)->roll + PI;
+		EF_UNIT(object)->heading = PI + EF_UNIT(object)->heading;
 	}
-	if (!(EF_F64(object + OBJECT_PITCH) > -HALF_PI)) {
-		EF_F64(object + OBJECT_PITCH) = -PI - EF_F64(object + OBJECT_PITCH);
-		EF_F64(object + OBJECT_ROLL) = EF_F64(object + OBJECT_ROLL) + PI;
-		EF_F64(object + OBJECT_YAW) = PI + EF_F64(object + OBJECT_YAW);
+	if (!(EF_UNIT(object)->pitch > -HALF_PI)) {
+		EF_UNIT(object)->pitch = -PI - EF_UNIT(object)->pitch;
+		EF_UNIT(object)->roll = EF_UNIT(object)->roll + PI;
+		EF_UNIT(object)->heading = PI + EF_UNIT(object)->heading;
 	}
 	wrap(object + OBJECT_YAW);
 	wrap(object + OBJECT_ROLL);

@@ -18,9 +18,7 @@
 #define RANGE F32(0x00197df0u)
 #define TO_GAME_UNITS F64(0x001817fbu) /* 1 / 2.4384 */
 
-#define OBJECT_FLIGHT 0x28u   /* s16 */
 #define OBJECT_ID 0x47u       /* word */
-#define OBJECT_PAGE 0x1d4u    /* page index in the top byte */
 #define OBJECT_WEAPONS 0x198u /* three bytes per page, weapon type in the third */
 
 /* Lists of object ids whose losses are counted per list position. */
@@ -60,10 +58,10 @@ static int fire(uint32_t kind, uint16_t id, uint16_t response, uint8_t *weapon)
 	kill = (uint16_t)roll_code_chance_bbf1c(*weapon) != 0u;
 	count_down_slots_16d60(object, (uint8_t)kind,
 	                       kind == KIND_MISSILE ? (int16_t)(response * MISSILE_SHOTS) : (int16_t)response);
-	type = EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->mission;
+	type = EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->mission;
 	if (type != TYPE_FIGHTER && type != TYPE_NONE && type != TYPE_INTERCEPTOR)
 		return kill;
-	page = object + (uint32_t)((EF_S32(object + OBJECT_PAGE) >> 24) * 3);
+	page = object + (uint32_t)(EF_UNIT(object)->selected_store * 3);
 	store = EF_S32(page + OBJECT_WEAPONS) >> 24;
 	if (store == 2 || store == 3 || store == 4 || store == 5)
 		tally_loss(object);

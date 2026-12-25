@@ -305,11 +305,6 @@ void rank_air_contacts_633ac(void)
 
 #define UNIT_POS             0x00u  /* three int32, 24.8 fixed point */
 #define UNIT_ID              0x12u  /* word */
-#define UNIT_INDEX           0x16u  /* word */
-#define UNIT_TARGET          0x1cu  /* dword */
-#define UNIT_FLAGS           0x24u  /* byte */
-#define UNIT_FLIGHT          0x28u  /* word */
-#define UNIT_TYPE            0xe9u  /* byte */
 #define UNIT_DYING           0x04u
 #define UNIT_DEAD            0x08u
 #define UNIT_HEADING(i)      (*(double *)ef_guest_memory_ptr(unit + 0xa1u + (uint32_t)(i) * 8u))
@@ -329,7 +324,7 @@ static int32_t flight_offset(const ef_flight_group *a, const ef_flight_group *b,
 static int in_radar_scan(ef_addr32 player, int16_t index)
 {
     return is_radar_contact(g_watched_unit, index,
-                                           (double)(int32_t)(RADAR_RANGE(EF_U8(player + UNIT_TYPE)) * 1000),
+                                           (double)(int32_t)(RADAR_RANGE(EF_UNIT(player)->aircraft) * 1000),
                                            VIEW_AZIMUTH(g_cockpit_tilt_index), 0.0, SCAN_WIDTH * 0.5, SCAN_HEIGHT * 0.5,
                                            RADAR_MODE_SEARCH) != 0u;
 }
@@ -360,11 +355,11 @@ static void add_unit_contact(ef_addr32 unit, const int32_t *view)
     EF_S32(CONTACT_VIEW + n * 12u + 4u) = view[1];
     EF_S32(CONTACT_VIEW + n * 12u + 8u) = view[2];
     EF_U8(record + CONTACT_FLAGS) = unit == g_tactical_selected_object;
-    if (EF_U32(unit + UNIT_TARGET) != 0u)
+    if (EF_UNIT(unit)->missile != 0u)
         EF_U8(record + CONTACT_FLAGS) = (uint8_t)((unit == g_tactical_selected_object) | CONTACT_ATTACKING);
     if (unit == g_tactical_selected_object && g_tactical_selected_object == g_tactical_cursor_lock)
         EF_U8(record + CONTACT_FLAGS) |= CONTACT_LOCKED;
-    if (g_watched_side == (uint16_t)EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->side)
+    if (g_watched_side == (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->side)
         EF_U8(record + CONTACT_FRIENDLY) = (int16_t)g_watched_side != SIDE_NEUTRAL;
     else
         EF_U8(record + CONTACT_FRIENDLY) = 0;
@@ -385,7 +380,7 @@ static void add_unit_contact(ef_addr32 unit, const int32_t *view)
     }
     EF_U16(record + 0x00u) = EF_U16(unit + UNIT_ID);
     store_heading(record, unit);
-    EF_U16(record + CONTACT_ID) = EF_U16(unit + UNIT_INDEX);
+    EF_U16(record + CONTACT_ID) = (uint16_t)EF_UNIT(unit)->id;
     EF_U8(record + CONTACT_KIND) = KIND_AIRCRAFT;
     EF_U8(record + CONTACT_CLASS) = object_category(unit);
     CONTACT_COUNT++;
@@ -415,9 +410,9 @@ void collect_radar_contacts_625d8(void)
         if (i == NO_FLIGHT)
             continue;
         flight = EF_FLIGHT_GROUP(i);
-        if (flight_offset(EF_FLIGHT_GROUP(EF_S16(player + UNIT_FLIGHT)), flight, 0) >= FLIGHT_NEAR)
+        if (flight_offset(EF_FLIGHT_GROUP(EF_UNIT(player)->flight), flight, 0) >= FLIGHT_NEAR)
             continue;
-        if (flight_offset(EF_FLIGHT_GROUP(EF_S16(player + UNIT_FLIGHT)), flight, 1) >= FLIGHT_NEAR)
+        if (flight_offset(EF_FLIGHT_GROUP(EF_UNIT(player)->flight), flight, 1) >= FLIGHT_NEAR)
             continue;
         for (j = 0; j < SLOTS_PER_FLIGHT; j++) {
             member = (uint16_t)EF_FLIGHT_GROUP(i)->units[j];
@@ -426,16 +421,16 @@ void collect_radar_contacts_625d8(void)
             unit = lookup_filtered_indexed_object((int16_t)member);
             if (unit == 0u)
                 continue;
-            if ((EF_U8(unit + UNIT_FLAGS) & UNIT_DEAD) != 0u || (EF_U8(unit + UNIT_FLAGS) & UNIT_DYING) != 0u)
+            if ((EF_UNIT(unit)->flags & UNIT_DEAD) != 0u || (EF_UNIT(unit)->flags & UNIT_DYING) != 0u)
                 continue;
-            if (EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->active != 1u)
+            if (EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->active != 1u)
                 continue;
             if (!in_radar_scan(player, (int16_t)member))
                 continue;
             if ((int16_t)g_active_unit_record_count >= MAX_CONTACTS)
                 continue;
 
-            rel[0] = ((EF_S32(unit + UNIT_POS) >> 8) - g_player_x) / 64;
+            rel[0] = ((EF_UNIT(unit)->x >> 8) - g_player_x) / 64;
             rel[1] = ((EF_S32(unit + UNIT_POS + 4u) >> 8) - g_player_height) / 64;
             rel[2] = ((EF_S32(unit + UNIT_POS + 8u) >> 8) - g_player_y) / 64;
             if ((int32_t)((uint32_t)(rel[0] * rel[0]) + (uint32_t)(rel[1] * rel[1]) + (uint32_t)(rel[2] * rel[2])) >=

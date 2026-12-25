@@ -36,14 +36,14 @@ void reset_unit_links(int16_t unit_id)
 
     if (unit == 0)
         return;
-    EF_U16(unit + 0x143u) = 0xff;
-    EF_U8(unit + 0x12au) = 1;
+    EF_UNIT(unit)->radar_lock = 0xff;
+    EF_UNIT(unit)->radar_mode = 1;
     for (i = 0; i < 8; i++)
         EF_U16(unit + 0x12bu + i * 2u) = 0xff;
-    EF_U16(unit + 0x13bu) = 0xff;
-    EF_U8(unit + 0x13du) = 3;
-    EF_U8(unit + 0x13eu) = 8;
-    EF_U16(unit + 0x13bu) = 0;
+    EF_UNIT(unit)->radar_candidate = 0xff;
+    EF_UNIT(unit)->radar_state = 3;
+    EF_UNIT(unit)->radar_index = 8;
+    EF_UNIT(unit)->radar_candidate = 0;
 }
 
 /* 0x38584, 71 bytes. Take the next free slot index of the 2000-slot table. */
@@ -72,6 +72,6 @@ void select_object_8cd48(void)
     if ((int32_t)value != -1) {
         ef_addr32 object = indexed_object_direct_slot((int32_t)value);
         g_excluded_object_index = (uint16_t)value;
-        EF_U16(object + 0x16u) = (uint16_t)value;
+        EF_UNIT(object)->id = (uint16_t)value;
     }
 }

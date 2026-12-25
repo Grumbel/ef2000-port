@@ -6,14 +6,8 @@
 #include "ef_mem.h"
 #include "ef_structs/flights.h"
 
-#define OBJECT_FLAGS        0x24u  /* bit 3: inactive */
-#define OBJECT_STATE_BITS   0x26u
-#define OBJECT_GRID_ROW     0x28u
 #define OBJECT_OWNER        0x18u
-#define OBJECT_MOVE_MODE    0x16cu
 #define OBJECT_PANEL        0x20du /* strip word, then a copy of the position and angles */
-#define OBJECT_PANEL_SHOWN  0x22fu
-#define OBJECT_PANEL_SOURCE 0x230u
 #define OWNER_NONE          0xff
 
 static int16_t player_unit(void)
@@ -45,41 +39,41 @@ void update_unit_pass(int16_t unit)
     int16_t row;
     uint8_t mode;
 
-    if (object == 0u || (EF_U8(object + OBJECT_FLAGS) & 8u) != 0u)
+    if (object == 0u || (EF_UNIT(object)->flags & EF_UNIT_FREE) != 0u)
         return;
-    row = EF_S16(object + OBJECT_GRID_ROW);
+    row = EF_UNIT(object)->flight;
     if (((const ef_flight_group *)EF_FLIGHT_GROUP(row))->active == 0u)
         return;
     if (unit == player_unit())
         store_player_attitude_7222c(unit);
-    mode = EF_U8(object + OBJECT_MOVE_MODE);
+    mode = EF_UNIT(object)->mode;
     if (mode != 0u && mode != 0xcu && unit != player_unit()) {
         if (locally_owned(object))
             move_unit_72390((uint32_t)(int32_t)unit);
         else
             advance_object_position_724a8((uint32_t)(int32_t)unit, object);
     }
-    if (locally_owned(object) && (EF_U8(object + OBJECT_FLAGS) & 8u) == 0u && g_network_game == 1u) {
+    if (locally_owned(object) && (EF_UNIT(object)->flags & EF_UNIT_FREE) == 0u && g_network_game == 1u) {
         send_unit_state_548e0((int32_t)unit);
-        EF_U8(object + OBJECT_STATE_BITS) &= 0xdfu;
+        EF_UNIT(object)->flags3 &= 0xdfu;
     }
-    source = EF_U32(object + OBJECT_PANEL_SOURCE);
+    source = EF_UNIT(object)->panel_source;
     if (source == 0u)
         return;
     if (EF_S16(source) == 1) {
         int i;
 
-        if (EF_U8(object + OBJECT_PANEL_SHOWN) == 0u) {
-            EF_U8(object + OBJECT_PANEL_SHOWN) = 1u;
-            EF_U16(object + OBJECT_PANEL) = advance_panel_strip();
+        if (EF_UNIT(object)->panel_shown == 0u) {
+            EF_UNIT(object)->panel_shown = 1u;
+            EF_UNIT(object)->panel_strip = advance_panel_strip();
         }
         for (i = 0; i < 3; ++i)
             EF_U16(object + OBJECT_PANEL + 0x10u + (uint32_t)i * 2u) = EF_U16(object + 0xcu + (uint32_t)i * 2u);
         for (i = 0; i < 3; ++i)
             EF_U32(object + OBJECT_PANEL + 2u + (uint32_t)i * 4u) = EF_U32(object + (uint32_t)i * 4u);
         register_update_message_80b14(object + OBJECT_PANEL);
-    } else if (EF_U8(object + OBJECT_PANEL_SHOWN) == 1u) {
-        clear_panel_strip(EF_S16(object + OBJECT_PANEL));
-        EF_U8(object + OBJECT_PANEL_SHOWN) = 0u;
+    } else if (EF_UNIT(object)->panel_shown == 1u) {
+        clear_panel_strip(EF_UNIT(object)->panel_strip);
+        EF_UNIT(object)->panel_shown = 0u;
     }
 }

@@ -33,43 +33,43 @@ void update_object_orientation(int16_t index)
 
 	pi = EF_F64(ANGLE_PI);
 	unit = EF_F64(ANGLE_WORD_SCALE);
-	EF_F64(object + 0x69) = (double)-(int32_t)EF_S16(object + 0x0c) * pi * unit;
-	EF_F64(object + 0x61) = (double)EF_S16(object + 0x0e) * pi * unit;
-	EF_F64(object + 0x71) = (double)-(int32_t)EF_S16(object + 0x10) * pi * unit;
+	EF_UNIT(object)->pitch = (double)-(int32_t)(int16_t)EF_UNIT(object)->pitch_word * pi * unit;
+	EF_UNIT(object)->heading = (double)(int16_t)EF_UNIT(object)->heading_word * pi * unit;
+	EF_UNIT(object)->roll = (double)-(int32_t)(int16_t)EF_UNIT(object)->roll_word * pi * unit;
 
-	cos_a = cos_b45a2(EF_F64(object + 0x61));
-	sin_a = sin_b45ac(EF_F64(object + 0x61));
-	cos_b = cos_b45a2(EF_F64(object + 0x71));
-	sin_b = sin_b45ac(EF_F64(object + 0x71));
-	cos_c = cos_b45a2(EF_F64(object + 0x69));
-	sin_c = sin_b45ac(EF_F64(object + 0x69));
+	cos_a = cos_b45a2(EF_UNIT(object)->heading);
+	sin_a = sin_b45ac(EF_UNIT(object)->heading);
+	cos_b = cos_b45a2(EF_UNIT(object)->roll);
+	sin_b = sin_b45ac(EF_UNIT(object)->roll);
+	cos_c = cos_b45a2(EF_UNIT(object)->pitch);
+	sin_c = sin_b45ac(EF_UNIT(object)->pitch);
 
 	sin_a_sin_c = sin_a * sin_c;
 	cos_a_sin_c = cos_a * sin_c;
-	EF_F64(object + 0xa1) = cos_a * cos_c;
-	EF_F64(object + 0xa9) = cos_a_sin_c * sin_b - sin_a * cos_b;
-	EF_F64(object + 0xb1) = cos_a_sin_c * cos_b + sin_a * sin_b;
-	EF_F64(object + 0xb9) = sin_a * cos_c;
-	EF_F64(object + 0xc1) = sin_a_sin_c * sin_b + cos_a * cos_b;
-	EF_F64(object + 0xc9) = sin_a_sin_c * cos_b - cos_a * sin_b;
-	EF_F64(object + 0xd1) = -sin_c;
-	EF_F64(object + 0xd9) = sin_b * cos_c;
-	EF_F64(object + 0xe1) = cos_b * cos_c;
+	EF_UNIT(object)->matrix[0][0] = cos_a * cos_c;
+	EF_UNIT(object)->matrix[0][1] = cos_a_sin_c * sin_b - sin_a * cos_b;
+	EF_UNIT(object)->matrix[0][2] = cos_a_sin_c * cos_b + sin_a * sin_b;
+	EF_UNIT(object)->matrix[1][0] = sin_a * cos_c;
+	EF_UNIT(object)->matrix[1][1] = sin_a_sin_c * sin_b + cos_a * cos_b;
+	EF_UNIT(object)->matrix[1][2] = sin_a_sin_c * cos_b - cos_a * sin_b;
+	EF_UNIT(object)->matrix[2][0] = -sin_c;
+	EF_UNIT(object)->matrix[2][1] = sin_b * cos_c;
+	EF_UNIT(object)->matrix[2][2] = cos_b * cos_c;
 
 	scale = EF_F64(POSITION_SCALE);
 	fraction = EF_F64(POSITION_FRACTION);
-	x = (double)EF_S32(object + 0x00) * scale * fraction;
-	y = (double)EF_S32(object + 0x04) * scale * fraction;
-	z = (double)EF_S32(object + 0x08) * scale * fraction;
-	if (EF_U8(object + 0xe9) == 0) {
+	x = (double)EF_UNIT(object)->x * scale * fraction;
+	y = (double)EF_UNIT(object)->y * scale * fraction;
+	z = (double)EF_UNIT(object)->z * scale * fraction;
+	if (EF_UNIT(object)->aircraft == 0) {
 		/* Offset the eye along the object's axes. */
 		double forward = EF_F64(EYE_FORWARD);
 		double up = EF_F64(EYE_UP);
-		z -= EF_F64(object + 0xa1) * forward + EF_F64(object + 0xb1) * up;
-		x -= EF_F64(object + 0xb9) * forward + EF_F64(object + 0xc9) * up;
-		y -= EF_F64(object + 0xd1) * forward + EF_F64(object + 0xe1) * up;
+		z -= EF_UNIT(object)->matrix[0][0] * forward + EF_UNIT(object)->matrix[0][2] * up;
+		x -= EF_UNIT(object)->matrix[1][0] * forward + EF_UNIT(object)->matrix[1][2] * up;
+		y -= EF_UNIT(object)->matrix[2][0] * forward + EF_UNIT(object)->matrix[2][2] * up;
 	}
-	EF_F64(object + 0x49) = z;
-	EF_F64(object + 0x51) = x;
-	EF_F64(object + 0x59) = y;
+	EF_UNIT(object)->position[0] = z;
+	EF_UNIT(object)->position[1] = x;
+	EF_UNIT(object)->position[2] = y;
 }

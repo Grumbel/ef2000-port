@@ -38,18 +38,11 @@ static uint8_t equal_or_unordered(const double *a, const double *b)
 #define MODEL_TABLE 0x00128579u  /* 0xe5 bytes per model, ground height */
 #define MODEL_SIZE 0xe5u
 
-#define OBJ_NETWORK_ID 0x16u
 #define OBJ_OWNER 0x18u
-#define OBJ_PAGE 0x20u
-#define OBJ_FLAGS 0x24u
-#define OBJ_FLAGS2 0x26u
 #define OBJ_POSITION 0x49u
 #define OBJ_ANGLES 0x61u
 #define OBJ_ACCEL_SCALE 0x91u
-#define OBJ_KIND 0x16cu
 #define OBJ_ALTITUDE 0x177u
-#define OBJ_GROUNDED 0x18du
-#define OBJ_MODEL 0xe9u
 
 #define FLAG_ON_GROUND 0x40u
 #define FLAG2_PLACED 0x10u
@@ -69,20 +62,20 @@ static uint8_t equal_or_unordered(const double *a, const double *b)
  * page text and tell the other players about a locally owned aircraft. */
 static void announce(ef_addr32 object, uint32_t page, int landed)
 {
-    uint8_t model = EF_U8(object + OBJ_MODEL);
+    uint8_t model = EF_UNIT(object)->aircraft;
 
     if ((model != 0x20u && model != 0x21u) || g_flight_world_active == 0u)
         return;
-    run_page_text_9e508(EF_S16(object + OBJ_PAGE), page);
+    run_page_text_9e508(EF_UNIT(object)->page, page);
     if (g_network_game == 0u)
         return;
-    if (EF_U16(object + OBJ_OWNER) != (uint16_t)g_local_player &&
+    if (EF_UNIT(object)->owner != (uint16_t)g_local_player &&
         EF_S16(object + OBJ_OWNER) != NO_OWNER)
         return;
     if (landed)
-        send_object_code_3a(EF_S16(object + OBJ_NETWORK_ID));
+        send_object_code_3a(EF_UNIT(object)->id);
     else
-        send_object_code_39(EF_S16(object + OBJ_NETWORK_ID));
+        send_object_code_39(EF_UNIT(object)->id);
 }
 
 static void copy_double_words(ef_addr32 dst, const double *src)
@@ -114,7 +107,7 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
     if (aircraft == 0u)
         return;
     copy_double_words(aircraft + OBJ_ACCEL_SCALE, &accel_scale);
-    if (EF_U8(aircraft + OBJ_KIND) == KIND_DRONE)
+    if (EF_UNIT(aircraft)->mode == KIND_DRONE)
         keep_engines = 1u;
     mode = (uint8_t)state;
     if (mode == STATE_FLYING) {
@@ -125,11 +118,11 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
         if (mode == STATE_PARKED || mode == STATE_HANGAR || mode == STATE_CARRIER ||
             mode == STATE_TAXI) {
             EF_U32(position + 16u) =
-                EF_U32(MODEL_TABLE + (uint32_t)EF_U8(aircraft + OBJ_MODEL) * MODEL_SIZE);
+                EF_U32(MODEL_TABLE + (uint32_t)EF_UNIT(aircraft)->aircraft * MODEL_SIZE);
             EF_U32(position + 20u) =
-                EF_U32(MODEL_TABLE + (uint32_t)EF_U8(aircraft + OBJ_MODEL) * MODEL_SIZE + 4u);
-            EF_U8(aircraft + OBJ_GROUNDED) = 1u;
-            EF_U8(aircraft + OBJ_FLAGS) |= FLAG_ON_GROUND;
+                EF_U32(MODEL_TABLE + (uint32_t)EF_UNIT(aircraft)->aircraft * MODEL_SIZE + 4u);
+            EF_UNIT(aircraft)->on_ground = 1u;
+            EF_UNIT(aircraft)->flags |= FLAG_ON_GROUND;
             EF_U32(aircraft + OBJ_ACCEL_SCALE) = 0u;
             EF_U32(aircraft + OBJ_ACCEL_SCALE + 4u) = 0u;
             running = mode == STATE_TAXI ? 1u : 0u;
@@ -137,8 +130,8 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
                 refuel_unit(object);
             announce(aircraft, PAGE_LANDED, 1);
         } else {
-            EF_U8(aircraft + OBJ_FLAGS) &= (uint8_t)~FLAG_ON_GROUND;
-            EF_U8(aircraft + OBJ_GROUNDED) = 0u;
+            EF_UNIT(aircraft)->flags &= (uint8_t)~FLAG_ON_GROUND;
+            EF_UNIT(aircraft)->on_ground = 0u;
             running = 1u;
             if (g_flight_world_active != 0u)
                 terrain = lookup_scaled_cell_7b040(position);
@@ -149,7 +142,7 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
                 EF_F64(position + 16u) = ceiling;
             announce(aircraft, PAGE_AIRBORNE, 0);
         }
-        EF_U8(aircraft + OBJ_FLAGS2) |= FLAG2_PLACED;
+        EF_UNIT(aircraft)->flags3 |= FLAG2_PLACED;
     }
     if (!equal_or_unordered(&altitude, (const double *)ef_guest_memory_ptr(KEEP_ALTITUDE)))
         copy_double_words(aircraft + OBJ_ALTITUDE, &altitude);
@@ -165,7 +158,7 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
     store_fixed_point_state_73d50(object);
     if (object != (int16_t)g_player_unit)
         return;
-    start_flight_79d18(position, angle_x, angle_y, angle_z, EF_F64(aircraft + OBJ_ACCEL_SCALE),
-                       EF_F64(aircraft + OBJ_ALTITUDE), EF_U8(aircraft + OBJ_GROUNDED), running,
+    start_flight_79d18(position, angle_x, angle_y, angle_z, EF_UNIT(aircraft)->speed,
+                       EF_UNIT(aircraft)->fuel, EF_UNIT(aircraft)->on_ground, running,
                        keep_engines);
 }

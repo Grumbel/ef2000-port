@@ -27,7 +27,7 @@ void draw_object_entries_46168(uint32_t key, uint32_t b, uint32_t c, uint32_t d,
     if (obj == 0u)
         return;
     for (i = 0; i < 7u; i++) {
-        ef_flight_group *rec = EF_FLIGHT_GROUP(EF_S16(obj + 0x28u));
+        ef_flight_group *rec = EF_FLIGHT_GROUP(EF_UNIT(obj)->flight);
         if (!EF_FLIGHT_MEMBER_IS(rec, i, (int16_t)key)) {
             dispatch_unit_event_46254((uint32_t)(int32_t)(int16_t)key,
                            (int32_t)rec->units[i],
@@ -72,18 +72,18 @@ static void transfer_link_common(uint32_t a, uint32_t b, uint32_t link_off, uint
     ef_flight_group *p3;
     if (u2 == 0u || u3 == 0u || u1 == u2 || u1 == u3 || u2 == u3)
         return;
-    p3 = EF_FLIGHT_GROUP(EF_S16(u3 + 0x28u));
-    p1 = EF_FLIGHT_GROUP(EF_S16(u1 + 0x28u));
-    p2 = EF_FLIGHT_GROUP(EF_S16(u2 + 0x28u));
+    p3 = EF_FLIGHT_GROUP(EF_UNIT(u3)->flight);
+    p1 = EF_FLIGHT_GROUP(EF_UNIT(u1)->flight);
+    p2 = EF_FLIGHT_GROUP(EF_UNIT(u2)->flight);
     if ((uint16_t)p3->side == (uint16_t)p1->side)
         return;
     if ((uint16_t)p2->side != (uint16_t)p1->side)
         return;
-    if (EF_U8(u3 + 0x24u) & 4u)
+    if (EF_UNIT(u3)->flags & EF_UNIT_DYING)
         return;
-    if (EF_U8(u3 + 0x24u) & 8u)
+    if (EF_UNIT(u3)->flags & EF_UNIT_FREE)
         return;
-    EF_U16(u2 + 0x146u) = EF_U16(u1 + copy_off);
+    EF_UNIT(u2)->target = EF_U16(u1 + copy_off);
     set_indexed_object_mode(sb, 0u);
     dispatch_unit_event_46254((uint32_t)(int32_t)sb, (int32_t)sa, colour, 0u, 0u, 0u);
 }

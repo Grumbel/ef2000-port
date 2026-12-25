@@ -242,9 +242,9 @@ void compute_unit_distance_39cb4(uint32_t out, uint32_t out_pct)
     int32_t root;
     if (a == 0u || b == 0u)
         return;
-    dx = (int32_t)(EF_U32(a) - EF_U32(b)) >> 8;
-    dy = (int32_t)(EF_U32(a + 8u) - EF_U32(b + 8u)) >> 8;
-    dz = (int32_t)(EF_U32(a + 4u) - EF_U32(b + 4u)) >> 8;
+    dx = (int32_t)((uint32_t)EF_UNIT(a)->x - (uint32_t)EF_UNIT(b)->x) >> 8;
+    dy = (int32_t)((uint32_t)EF_UNIT(a)->z - (uint32_t)EF_UNIT(b)->z) >> 8;
+    dz = (int32_t)((uint32_t)EF_UNIT(a)->y - (uint32_t)EF_UNIT(b)->y) >> 8;
     if (dx > 0x444 || dy > 0x444 || dz > 0x444)
         d2 = 0x123210;
     else
@@ -278,7 +278,7 @@ void look_for_ground_site(int32_t a)
         return;
     if ((half_word_9c960() & 0xffffu) % 100u == 0u && g_frontend_connection_mode != 3u)
         return;
-    cursor = g_slot_pointer_table + (uint32_t)EF_U8(unit + 0x187u) * 4u;
+    cursor = g_slot_pointer_table + (uint32_t)EF_UNIT(unit)->tanker_row * 4u;
     EF_U16(cursor)++;
     if (g_ground_site_count <= EF_S16(cursor))
         EF_U16(cursor) = 0u;

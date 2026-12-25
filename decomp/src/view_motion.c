@@ -430,13 +430,13 @@ uint8_t step_view_transition_913dc(uint8_t slot, uint8_t action)
         if (EF_U8(0x00214548u) == 0u) {
             unit = lookup_filtered_indexed_object(g_watched_unit);
             if (unit != 0u)
-                run_page_text_9e508((int16_t)EF_U16(unit + 0x20u), 0x18u);
+                run_page_text_9e508(EF_UNIT(unit)->page, 0x18u);
             EF_U8(0x00214548u) = 1;
         }
     } else if (EF_U8(0x00214548u) != 0u) {
         unit = lookup_filtered_indexed_object(g_watched_unit);
         if (unit != 0u)
-            run_page_text_9e508((int16_t)EF_U16(unit + 0x20u), 0x19u);
+            run_page_text_9e508(EF_UNIT(unit)->page, 0x19u);
         EF_U8(0x00214548u) = 0;
     }
     return moving;

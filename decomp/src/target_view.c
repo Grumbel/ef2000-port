@@ -12,8 +12,6 @@
 #define CURRENT_UNIT        g_current_object                            /* 0x1f71bc */
 #define CURRENT_INDEX        ((int16_t)EF_U16(0x001f71c8u))
 
-#define UNIT_TARGET        0x146u /* int16 object index, 0xff none */
-#define UNIT_COMBAT_STAGE  0x16du /* byte */
 
 #define NO_TARGET          0xffu
 #define STAGE_WITHOUT_TARGET 8u
@@ -22,19 +20,19 @@
 void run_air_combat_6f15c(void)
 {
 	ef_addr32 unit = CURRENT_UNIT;
-	uint8_t mode = EF_U8(unit + UNIT_COMBAT_STAGE);
+	uint8_t mode = EF_UNIT(unit)->dogfight_mode;
 
-	if (EF_U16(unit + UNIT_TARGET) == NO_TARGET && mode != STAGE_WITHOUT_TARGET) {
+	if ((uint16_t)EF_UNIT(unit)->target == NO_TARGET && mode != STAGE_WITHOUT_TARGET) {
 		fly_to_waypoint_6e59c();
 		return;
 	}
 
 	switch (mode) {
 	case 0:
-		steer_to_unit_24c40((uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TARGET));
+		steer_to_unit_24c40((uint32_t)(int32_t)EF_UNIT(unit)->target);
 		break;
 	case 1:
-		pursue_object_24e58((uint32_t)(int32_t)(int16_t)EF_U16(unit + UNIT_TARGET));
+		pursue_object_24e58((uint32_t)(int32_t)EF_UNIT(unit)->target);
 		check_contact_254e4();
 		break;
 	case 2:

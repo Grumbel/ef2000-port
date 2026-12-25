@@ -8,7 +8,6 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define OBJ_DAMAGE 0x195u
 #define DESTROYED 100u
 
 /* 0x000791e0, 835 bytes. Fill the flight model's input record. The
@@ -39,7 +38,7 @@ void send_flight_input_791e0(void)
         g_flight_input.drag_chute_open = g_drag_chute_open;
         g_flight_input.level_attitude = g_level_attitude_command;
         g_flight_input.level_wings = g_level_wings_command;
-        if (aircraft != 0u && EF_U8(aircraft + OBJ_DAMAGE) >= DESTROYED)
+        if (aircraft != 0u && EF_UNIT(aircraft)->damage[7] >= DESTROYED)
             g_flight_input.autopilot = 0u;
         else
             g_flight_input.autopilot = g_autopilot_engaged;

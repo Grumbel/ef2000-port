@@ -21,7 +21,6 @@
 #define NO_TARGET 0xff
 
 /* Unit fields. */
-#define UNIT_ALIVE 0x1c
 #define UNIT_POS 0x49 /* x, y, z doubles */
 
 #define TYPE_TABLE 0x12bc94u /* g_weapon_type_records, 0x91 bytes per type */
@@ -53,19 +52,19 @@ void check_missile_contact(ef_addr32 object)
 
 	if (target != NO_TARGET && EF_U8(object + OBJ_KEEP_LINK) == 0) {
 		ef_addr32 unit = lookup_filtered_indexed_object(target);
-		if (unit != 0 && EF_U32(unit + UNIT_ALIVE) == 0) {
+		if (unit != 0 && EF_UNIT(unit)->missile == 0) {
 			uint8_t category = type_byte(object, TYPE_CATEGORY);
 			if ((category == 1 || category == 3) && EF_U8(object + OBJ_TYPE) != 1)
 				update_object_remove_link(unit, object);
 		}
 	}
 
-	if (player == 0 || EF_U32(player + UNIT_ALIVE) == 0 ||
+	if (player == 0 || EF_UNIT(player)->missile == 0 ||
 	    (uint16_t)g_watched_unit != EF_U16(object + OBJ_TARGET_UNIT))
 		return;
 
 	convert_scene_vector(object, ef_guest_address(scene));
-	memcpy(eye, ef_guest_memory_ptr(player + UNIT_POS), 2 * sizeof(double));
+	memcpy(eye, &EF_UNIT(player)->position[0], 2 * sizeof(double));
 	eye[2] = EF_F64(player + UNIT_POS + 16) + EF_F64(PLAYER_EYE_OFFSET);
 	if ((uint8_t)store_scaled_vectors_7b08c((uint32_t)(uintptr_t)eye, (uint32_t)(uintptr_t)scene) != 0)
 		return;

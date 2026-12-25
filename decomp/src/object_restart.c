@@ -5,16 +5,7 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define OBJ_X                0x00u /* 24.8 fixed point */
-#define OBJ_Y                0x04u
-#define OBJ_Z                0x08u
-#define OBJ_SPEED            0x12u
 #define OBJ_SIDE             0x16u /* word */
-#define OBJ_TARGET           0x1cu
-#define OBJ_PAGE             0x20u /* word */
-#define OBJ_FLAGS24          0x24u
-#define OBJ_FLAGS26          0x26u
-#define OBJ_CELL             0x28u /* word, index of its flight */
 #define OBJ_SLOTS            0x18eu /* 12 bytes */
 
 #define FLAG24_RESTART       0x10u
@@ -31,8 +22,8 @@ void restart_object_8d11c(int16_t index)
 
     if (obj == 0)
         return;
-    if (EF_U16(obj + OBJ_SIDE) != g_player_unit) {
-        EF_U8(obj + OBJ_FLAGS24) = (uint8_t)((EF_U8(obj + OBJ_FLAGS24) | FLAG24_RESTART) & ~FLAG24_PENDING);
+    if ((uint16_t)EF_UNIT(obj)->id != g_player_unit) {
+        EF_UNIT(obj)->flags = (uint8_t)((EF_UNIT(obj)->flags | FLAG24_RESTART) & ~FLAG24_PENDING);
         return;
     }
 
@@ -41,35 +32,35 @@ void restart_object_8d11c(int16_t index)
     g_realism_option_3 = 0;
     set_runtime_phase_five();
     clear_flight_model_state();
-    select_page_9e3f8((uint32_t)(int16_t)EF_U16(obj + OBJ_PAGE));
-    run_page_text_9e508((int16_t)EF_U16(obj + OBJ_PAGE), 0);
-    open_entry_cd150((int16_t)EF_U16(obj + OBJ_PAGE));
+    select_page_9e3f8((uint32_t)EF_UNIT(obj)->page);
+    run_page_text_9e508(EF_UNIT(obj)->page, 0);
+    open_entry_cd150(EF_UNIT(obj)->page);
     script_store_step_cd20c(0);
-    run_page_text_9e508((int16_t)EF_U16(obj + OBJ_PAGE), 3);
+    run_page_text_9e508(EF_UNIT(obj)->page, 3);
     clear_named_references_8ef38(obj);
     notify_record_action_8c988(obj);
 
-    EF_U32(obj + OBJ_Y) = (uint32_t)-100;
-    EF_U32(obj + OBJ_SPEED) = 0;
+    EF_UNIT(obj)->y = (uint32_t)-100;
+    EF_UNIT(obj)->speed_word = 0;
     for (i = 0; i < 12; i++)
         EF_U8(obj + OBJ_SLOTS + (uint32_t)i) = 0;
-    EF_U8(obj + OBJ_FLAGS24) &= 0xe1u;
-    EF_U8(obj + OBJ_FLAGS26) &= 0xbfu;
+    EF_UNIT(obj)->flags &= 0xe1u;
+    EF_UNIT(obj)->flags3 &= 0xbfu;
 
     if (g_linked_session != 0) {
         mark_ui_links_by_slot(index);
         g_target_unit = 0xffffu;
         g_target_unit_mirror = 0xffffu;
-        EF_U32(obj + OBJ_TARGET) = 0;
+        EF_UNIT(obj)->missile = 0;
         g_missile_warning = 0;
         stop_seeker_tone();
-        flight = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
+        flight = EF_FLIGHT_GROUP(EF_UNIT(obj)->flight);
         place_unit_in_formation_7ee8(index, flight->base);
-        flight = EF_FLIGHT_GROUP(EF_S16(obj + OBJ_CELL));
+        flight = EF_FLIGHT_GROUP(EF_UNIT(obj)->flight);
         /* The original compares the sign-extended side with the zero-extended owner word,
          * so a negative side never matches. Watcom folds the mixed-sign compare into a
          * 16-bit one, hence the explicit sign test. */
-        if ((int16_t)EF_U16(obj + OBJ_SIDE) >= 0 && EF_U16(obj + OBJ_SIDE) == (uint16_t)flight->units[0])
+        if (EF_UNIT(obj)->id >= 0 && EF_U16(obj + OBJ_SIDE) == (uint16_t)flight->units[0])
             flight->waypoint = 0;
         reset_object_link_controls();
     }
@@ -86,12 +77,12 @@ void restart_object_8d11c(int16_t index)
     record_scene_event(0xc);
     EF_U16(0x00122c98u) = 0xc;
     guest_fn_913dc(0, 4);
-    g_camera_ground_position[0] = (uint32_t)((int32_t)EF_U32(obj + OBJ_X) >> 8);
+    g_camera_ground_position[0] = (uint32_t)(EF_UNIT(obj)->x >> 8);
     g_scene_subject = obj;
-    g_camera_height = (uint32_t)((int32_t)EF_U32(obj + OBJ_Y) >> 8);
-    g_camera_ground_position[1] = (uint32_t)((int32_t)EF_U32(obj + OBJ_Z) >> 8);
-    set_scene_input_triplet((int32_t)(EF_U32(obj + OBJ_X) << 8), (int32_t)(EF_U32(obj + OBJ_Y) << 8),
-                            (int32_t)(EF_U32(obj + OBJ_Z) << 8));
+    g_camera_height = (uint32_t)(EF_UNIT(obj)->y >> 8);
+    g_camera_ground_position[1] = (uint32_t)(EF_UNIT(obj)->z >> 8);
+    set_scene_input_triplet((int32_t)((uint32_t)EF_UNIT(obj)->x << 8), (int32_t)((uint32_t)EF_UNIT(obj)->y << 8),
+                            (int32_t)((uint32_t)EF_UNIT(obj)->z << 8));
 }
 
 #define PLAYER_SLOT          0x001f71c8u /* 16.16, index of the player object */
@@ -111,7 +102,7 @@ void tilt_page_matrix_8e494(int16_t page)
 
     angles[0] = angles[1] = angles[2] = 0;
     zero[0] = zero[1] = zero[2] = 0;
-    if (player != 0 && (int16_t)EF_U16(player + OBJ_PAGE) == page)
+    if (player != 0 && EF_UNIT(player)->page == page)
         angles[1] = (uint16_t)(int32_t)truncate_9d72c(-g_player_nose_strut *
                                                       *(double *)ef_guest_memory_ptr(BANK_SCALE) *
                                                       *(double *)ef_guest_memory_ptr(BANK_UNITS));
@@ -131,7 +122,7 @@ static int player_shows_page(int16_t page)
 {
     ef_addr32 player = lookup_filtered_indexed_object(EF_S32(PLAYER_SLOT) >> 16);
 
-    return player != 0 && (int16_t)EF_U16(player + OBJ_PAGE) == page;
+    return player != 0 && EF_UNIT(player)->page == page;
 }
 
 static int16_t angle_units(double value)

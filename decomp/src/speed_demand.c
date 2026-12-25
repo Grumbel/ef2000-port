@@ -19,9 +19,6 @@
 #define TYPE_TOP_SPEED(type) (0x00128599u + (uint32_t)(type) * 0xe5u)
 
 /* Object record fields (bytes). */
-#define OBJECT_TYPE 0xe9u
-#define OBJECT_MODE 0x16du
-#define OBJECT_MANOEUVRE 0x16eu
 
 #define SLOT_NONE 0x13u /* pick_weapon_slot_293b0: no usable weapon */
 
@@ -42,7 +39,7 @@ static int state_is(double value)
 
 static void use_top_speed(ef_addr32 object)
 {
-	copy_f64(SPEED_DEMAND, TYPE_TOP_SPEED(EF_U8(object + OBJECT_TYPE)));
+	copy_f64(SPEED_DEMAND, TYPE_TOP_SPEED(EF_UNIT(object)->aircraft));
 }
 
 /* 0x24f24, body 0x23e14..0x24073. Set the speed demand 0x1f7100 of the
@@ -65,15 +62,15 @@ void update_speed_demand(void)
 			base = 824.0;
 		object = g_current_object;
 		g_speed_demand = ((g_ai_target_range - base) * 12.0 + 1.0) * CRUISE_SPEED;
-		if (g_speed_demand > EF_F64(TYPE_TOP_SPEED(EF_U8(object + OBJECT_TYPE))))
+		if (g_speed_demand > EF_F64(TYPE_TOP_SPEED(EF_UNIT(object)->aircraft)))
 			use_top_speed(object);
 	}
 	if (state_is(5.0)) {
 		object = g_current_object;
-		if (EF_U8(object + OBJECT_MODE) != 2u && EF_U8(object + OBJECT_MODE) != 1u) {
+		if (EF_UNIT(object)->dogfight_mode != 2u && EF_UNIT(object)->dogfight_mode != 1u) {
 			copy_f64(SPEED_DEMAND, DEFAULT_SPEED);
 		} else {
-			manoeuvre = EF_U8(object + OBJECT_MANOEUVRE);
+			manoeuvre = EF_UNIT(object)->stage;
 			if (manoeuvre == 1u || manoeuvre == 5u) {
 				if (manoeuvre > 4u)
 					use_top_speed(object);
@@ -85,7 +82,7 @@ void update_speed_demand(void)
 				g_speed_demand = CRUISE_SPEED * 0.5;
 			} else if (g_target_route_range > 100.0) {
 				copy_f64(SPEED_DEMAND, DEFAULT_SPEED);
-			} else if (EF_U8(object + OBJECT_MANOEUVRE) <= 4u) {
+			} else if (EF_UNIT(object)->stage <= 4u) {
 				g_speed_demand = CRUISE_SPEED * 0.5;
 			} else {
 				use_top_speed(object);

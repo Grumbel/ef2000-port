@@ -67,13 +67,13 @@ void draw_debug_overlay_58714(void)
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0x0cu, 0, 0x10, 0x00185d64u, EF_S32(obj + 0x16u) >> 16, g_local_player);
         g_tactical_text_shadow = 1u;
-        draw_shadowed_text_48c90(0x0cu, 0, 0x18, 0x00185d7cu, EF_S32(obj + 0x14u) >> 16,
+        draw_shadowed_text_48c90(0x0cu, 0, 0x18, 0x00185d7cu, EF_UNIT(obj)->id,
                                  g_watched_unit);
         flags = EF_U16(obj + 0x24u);
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0x0cu, 0, 0x20, 0x00185d8cu, (uint32_t)((flags >> 3) & 1u),
                                  (uint32_t)((flags >> 2) & 1u), (uint32_t)((flags >> 1) & 1u));
-        owner = EF_S16(obj + 0x28u);
+        owner = EF_UNIT(obj)->flight;
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0x0cu, 0, 0x28, 0x00185da8u, owner,
                                  (uint32_t)EF_FLIGHT_GROUP(owner)->active);
@@ -127,11 +127,11 @@ void draw_unit_info_78f3c(void)
     object = lookup_filtered_indexed_object((int16_t)((int32_t)id >> 16));
     if (object == 0u)
         return;
-    build_unit_name_7548c(buf, (uint32_t)(EF_S32(object + 0x14u) >> 16));
+    build_unit_name_7548c(buf, (uint32_t)EF_UNIT(object)->id);
     uppercase_string(buf);
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(0xfu, 0xa, 0x14, buf);
-    rec = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
+    rec = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
     state = (uint16_t)rec->side;
     if (state == 1u || state == 4u)
         fmt = 0x0012f4c8u;
@@ -142,9 +142,9 @@ void draw_unit_info_78f3c(void)
     guest_sprintf_a4342(buf, fmt);
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(0xfu, 0xa, 0x1e, buf);
-    rec = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
+    rec = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
     guest_sprintf_a4342(buf, 0x0012f4e0u, (int32_t)rec->mission_group + 1);
-    rec = EF_FLIGHT_GROUP(EF_S16(object + 0x28u));
+    rec = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
     copy_string_9d749(ef_guest_address(name), 0x00125708u + (uint32_t)rec->mission * 20u);
     strcat_9ca57(buf, ef_guest_address(name));
     g_tactical_text_shadow = 1u;
@@ -152,7 +152,7 @@ void draw_unit_info_78f3c(void)
     if (g_network_game == 0u)
         return;
     for (i = 0u; i < 8u; i++) {
-        if (EF_U16(object + 0x16u) == EF_U16(0x001a5c30u + (uint32_t)i * 27u)) {
+        if ((uint16_t)EF_UNIT(object)->id == EF_U16(0x001a5c30u + (uint32_t)i * 27u)) {
             g_tactical_text_shadow = 1u;
             draw_shadowed_text_48c90(0xcu, 0xa, 0x32, 0x001a62f0u + (uint32_t)i * 17u);
         }

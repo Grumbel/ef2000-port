@@ -10,16 +10,12 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Current object fields. */
-#define OBJ_CELL 0x26
 #define OBJ_POS 0x49
-#define OBJ_LEADER 0x144 /* leader unit in the high half */
-#define OBJ_FORMATION_MODE 0x16c
 
 /* Leader fields. */
 #define LEADER_POS 0x49
 #define LEADER_HEADING 0x61
 #define LEADER_PITCH 0x69
-#define LEADER_SPEED 0x71
 #define LEADER_ROLL 0x91
 
 #define FOLLOW_SPEED 0x1f6fd0u
@@ -43,27 +39,27 @@ static void copy_double(ef_addr32 to, ef_addr32 from)
 uint8_t formation_offset_6e1c4(ef_addr32 station)
 {
 	ef_addr32 self = g_current_object;
-	ef_addr32 leader = lookup_filtered_indexed_object(EF_S32(self + OBJ_LEADER) >> 16);
+	ef_addr32 leader = lookup_filtered_indexed_object(EF_UNIT(self)->target);
 	double offset[3], c, s, along, across;
 
 	if (leader == 0)
 		return 0;
-	if (EF_U8(self + OBJ_FORMATION_MODE) == 1 &&
-	    EF_FLIGHT_MEMBER_IS(EF_FLIGHT_GROUP(EF_S32(self + OBJ_CELL) >> 16), 0, g_current_unit_index))
+	if (EF_UNIT(self)->mode == EF_MODE_CRUISE &&
+	    EF_FLIGHT_MEMBER_IS(EF_FLIGHT_GROUP(EF_UNIT(self)->flight), 0, g_current_unit_index))
 		return 0;
 
-	EF_F64(FOLLOW_SPEED) = EF_F64(leader + LEADER_SPEED);
+	EF_F64(FOLLOW_SPEED) = EF_UNIT(leader)->roll;
 	copy_double(FOLLOW_PITCH, leader + LEADER_PITCH);
 	copy_double(FOLLOW_HEADING, leader + LEADER_HEADING);
 	copy_double(FOLLOW_ROLL, leader + LEADER_ROLL);
 	g_ai_target_range = distance_2d_b415c(g_current_object + OBJ_POS, FOLLOW_POINT);
 
 	self = g_current_object;
-	offset[0] = EF_F64(self + OBJ_POS) - EF_F64(leader + LEADER_POS);
+	offset[0] = EF_UNIT(self)->position[0] - EF_UNIT(leader)->position[0];
 	offset[1] = EF_F64(self + OBJ_POS + 8) - EF_F64(leader + LEADER_POS + 8);
 	offset[2] = EF_F64(self + OBJ_POS + 16) - EF_F64(leader + LEADER_POS + 16);
-	c = cos_b45a2(EF_F64(leader + LEADER_HEADING));
-	s = sin_b45ac(EF_F64(leader + LEADER_HEADING));
+	c = cos_b45a2(EF_UNIT(leader)->heading);
+	s = sin_b45ac(EF_UNIT(leader)->heading);
 	along = s * offset[1] + c * offset[0];
 	across = c * offset[1] - s * offset[0];
 

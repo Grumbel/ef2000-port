@@ -87,9 +87,9 @@ void reset_object_position(int16_t id)
 	obj = lookup_filtered_indexed_object(id);
 	if (obj == 0)
 		return;
-	if (EF_U16(obj + 0x18u) != (uint16_t)g_local_player && EF_S16(obj + 0x18u) != 0xff)
+	if (EF_UNIT(obj)->owner != (uint16_t)g_local_player && EF_S16(obj + 0x18u) != 0xff)
 		return;
-	if (EF_U8(obj + 0x24u) & 4u)
+	if (EF_UNIT(obj)->flags & EF_UNIT_DYING)
 		return;
 	if ((uint16_t)id == g_player_unit) {
 		uint32_t side;
@@ -109,24 +109,24 @@ void reset_object_position(int16_t id)
 			send_packet_2c(0, (uint8_t)g_local_player, 1, 0, 0);
 		}
 	}
-	x = EF_S32(obj) >> 8;
-	y = EF_S32(obj + 4u) >> 8;
-	z = EF_S32(obj + 8u) >> 8;
-	result = read_plane_cell(0, EF_S32(obj) >> 0x13, EF_S32(obj + 8u) >> 0x13);
-	EF_U32(obj + 0x12u) = 0;
+	x = EF_UNIT(obj)->x >> 8;
+	y = EF_UNIT(obj)->y >> 8;
+	z = EF_UNIT(obj)->z >> 8;
+	result = read_plane_cell(0, EF_UNIT(obj)->x >> 0x13, EF_UNIT(obj)->z >> 0x13);
+	EF_UNIT(obj)->speed_word = 0;
 	EF_U8(0x001a3608u) = 1;
 	EF_U32(obj + 0x91u) = 0;
 	EF_U16(0x001a3615u) = (uint16_t)result;
 	EF_U32(obj + 0x95u) = 0;
-	EF_U8(obj + 0x26u) &= 0xf7u;
+	EF_UNIT(obj)->flags3 &= 0xf7u;
 	EF_U32(0x001a3609u) = (uint32_t)x;
 	EF_U32(0x001a360du) = (uint32_t)y;
 	EF_U32(0x001a3611u) = (uint32_t)z;
 	update_view_sound();
 	guest_fn_106b0_x(0xffffffffu, (uint32_t)x, (uint32_t)y, (uint32_t)z, 0);
 	send_or_defer_748f4(id, 0, 0, 100);
-	if (EF_U8(obj + 0x22fu) != 0)
-		clear_panel_strip((int16_t)(EF_S32(obj + 0x20bu) >> 16));
+	if (EF_UNIT(obj)->panel_shown != 0)
+		clear_panel_strip(EF_UNIT(obj)->panel_strip);
 }
 
 /* 0x54010, 191 bytes. Reset the flight-control state words and floats. */

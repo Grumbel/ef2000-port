@@ -65,13 +65,6 @@ void clear_indexed_object_state(int16_t index)
 #define TYPE_FIELD_B2      0x00128643u /* dword per object type */
 
 /* Object record fields. */
-#define OBJECT_ROUTE       0x1cu  /* dword */
-#define OBJECT_FLAGS_25    0x25u
-#define OBJECT_FLAGS_26    0x26u
-#define OBJECT_ANNOUNCE    0x2au
-#define OBJECT_TYPE        0xe9u
-#define OBJECT_STATE       0x16cu
-#define OBJECT_STATE_FLAG  0x16eu
 
 #define FLAGS25_HOLD       0x04u
 #define FLAGS25_LINKED     0x10u
@@ -98,52 +91,52 @@ void transition_indexed_object_state(int16_t index, uint8_t state)
 
     if (object == 0)
         return;
-    flags = (uint8_t)(EF_U8(object + OBJECT_FLAGS_25) & ~FLAGS25_HOLD);
-    EF_U8(object + OBJECT_FLAGS_25) = flags;
+    flags = (uint8_t)(EF_UNIT(object)->flags2 & ~FLAGS25_HOLD);
+    EF_UNIT(object)->flags2 = flags;
     if ((flags & FLAGS25_LINKED) != 0)
-        EF_U8(object + OBJECT_FLAGS_25) = (uint8_t)(flags & ~FLAGS25_LINK_MASK);
+        EF_UNIT(object)->flags2 = (uint8_t)(flags & ~FLAGS25_LINK_MASK);
 
     switch (state) {
     case STATE_LAUNCH:
         switch_on_unit_radar(index);
-        if (choose_fighter_target_6aeb4(index) == 0 && EF_U32(object + OBJECT_ROUTE) == 0)
+        if (choose_fighter_target_6aeb4(index) == 0 && EF_UNIT(object)->missile == 0)
             break;
-        if (EF_U8(object + OBJECT_ANNOUNCE) != 0)
+        if (EF_UNIT(object)->member != 0)
             draw_object_entries_46168((uint32_t)(int32_t)index, 0x28, 0, 0, 0);
-        EF_U8(object + OBJECT_STATE) = STATE_LAUNCH;
-        if (EF_U32(TYPE_FIELD_B2 + TYPE_RECORD_SIZE * EF_U8(object + OBJECT_TYPE)) == 0)
+        EF_UNIT(object)->mode = STATE_LAUNCH;
+        if (EF_U32(TYPE_FIELD_B2 + TYPE_RECORD_SIZE * EF_UNIT(object)->aircraft) == 0)
             switch_on_unit_radar(index);
         break;
     case STATE_GRID:
         if (assign_unit_ground_target(index) != 0) {
-            EF_U8(object + OBJECT_STATE) = STATE_GRID;
+            EF_UNIT(object)->mode = STATE_GRID;
             load_waypoint_752d0(index);
         }
         break;
     case STATE_WAYPOINT:
         load_waypoint_752d0(index);
         update_unit_vector_75344(index);
-        EF_U8(object + OBJECT_STATE) = STATE_WAYPOINT;
+        EF_UNIT(object)->mode = STATE_WAYPOINT;
         break;
     case STATE_HOLD:
     case STATE_HOLD_ALT:
-        EF_U8(object + OBJECT_STATE) = state;
-        EF_U8(object + OBJECT_FLAGS_25) |= FLAGS25_HOLD;
+        EF_UNIT(object)->mode = state;
+        EF_UNIT(object)->flags2 |= FLAGS25_HOLD;
         break;
     case STATE_ATTACK:
-        EF_U8(object + OBJECT_STATE) = STATE_ATTACK;
-        EF_U8(object + OBJECT_STATE_FLAG) = 1;
+        EF_UNIT(object)->mode = STATE_ATTACK;
+        EF_UNIT(object)->stage = 1;
         draw_object_entries_46168((uint32_t)(int32_t)index, 0x5c, 0, 0, 0);
         break;
     default:
-        EF_U8(object + OBJECT_STATE) = state;
+        EF_UNIT(object)->mode = state;
         break;
     }
 
-    if (EF_U8(object + OBJECT_STATE) == STATE_IDLE)
-        EF_U8(object + OBJECT_FLAGS_26) &= (uint8_t)~FLAGS26_ACTIVE;
+    if (EF_UNIT(object)->mode == STATE_IDLE)
+        EF_UNIT(object)->flags3 &= (uint8_t)~FLAGS26_ACTIVE;
     else
-        EF_U8(object + OBJECT_FLAGS_26) |= FLAGS26_ACTIVE;
+        EF_UNIT(object)->flags3 |= FLAGS26_ACTIVE;
 }
 
 /* 0x90124, 200 bytes. Apply a result to an object slot, optionally computing the response value. */

@@ -126,7 +126,7 @@ void update_flight(void)
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
 
     if (unit != 0 && g_local_paused == 0)
-        g_radar_jammed = EF_U8(unit + 0x13fu);
+        g_radar_jammed = EF_UNIT(unit)->jammed;
     else
         g_radar_jammed = 0;
     if (g_local_paused == 0) {

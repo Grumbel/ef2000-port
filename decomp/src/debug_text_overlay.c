@@ -33,7 +33,7 @@ void refresh_selected_unit_40428(void)
     if (g_view_mode == 0x2d)
         unit = lookup_filtered_indexed_object(g_shown_target_unit);
     if (g_view_mode == 0x2b && unit != 0)
-        unit = lookup_filtered_indexed_object((int16_t)EF_U16(unit + 0x43u));
+        unit = lookup_filtered_indexed_object(EF_UNIT(unit)->wingman);
     if (unit != 0)
-        draw_flight_diagnostics_401ac((int16_t)EF_U16(unit + 0x28u), 0, 0);
+        draw_flight_diagnostics_401ac(EF_UNIT(unit)->flight, 0, 0);
 }

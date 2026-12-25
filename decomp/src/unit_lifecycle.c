@@ -55,20 +55,20 @@ void unit_damage_tick_29dd0(uint32_t ax)
     unit = lookup_filtered_indexed_object((int32_t)(int16_t)ax);
     if (unit == 0u)
         return;
-    target = EF_U32(unit + 0x1cu);
+    target = EF_UNIT(unit)->missile;
     if (target == 0u) {
-        if (EF_U16(unit + 0x1d8u) != 0u) {
+        if ((uint16_t)EF_UNIT(unit)->chaff != 0u) {
             unit_event_88664(unit, 0u);
-            EF_U16(unit + 0x1d8u) = (uint16_t)(EF_U16(unit + 0x1d8u) - 1u);
+            EF_UNIT(unit)->chaff = (uint16_t)((uint16_t)EF_UNIT(unit)->chaff - 1u);
         } else if (g_key_scancode == 0x74u) {
             play_voice_warning(0x42u);
         }
         return;
     }
-    if (EF_U16(unit + 0x1d8u) == 0u)
+    if ((uint16_t)EF_UNIT(unit)->chaff == 0u)
         return;
-    dx = (int32_t)(EF_U32(target) - EF_U32(unit));
-    dz = (int32_t)(EF_U32(target + 8u) - EF_U32(unit + 8u));
+    dx = (int32_t)(EF_U32(target) - (uint32_t)EF_UNIT(unit)->x);
+    dz = (int32_t)(EF_U32(target + 8u) - (uint32_t)EF_UNIT(unit)->z);
     if (abs_cf94a(dx) > abs_cf94a(dz))
         dist = abs_cf94a(dx);
     else
@@ -91,7 +91,7 @@ void unit_damage_tick_29dd0(uint32_t ax)
     if (level > 100)
         level = 100;
     unit_event_88664(unit, (uint32_t)(uint16_t)level);
-    EF_U16(unit + 0x1d8u) = (uint16_t)(EF_U16(unit + 0x1d8u) - 1u);
+    EF_UNIT(unit)->chaff = (uint16_t)((uint16_t)EF_UNIT(unit)->chaff - 1u);
 }
 
 /* 0x73734, 234 bytes. Record that unit A now targets unit B (word +0x143 of A's record). When A is the player unit (word 0x1f71ca) the target's class byte (+0xe9, record stride 0xe5 in 0x128636) goes to 0x65030; otherwise, for unit types 1, 3, 4 and 6 that already had a target, an event 0x2a (different owner word +0x15 in the 0x19bb58 table) or 0x2b (same owner) is raised through 0x46168. */
@@ -108,18 +108,18 @@ void set_unit_target_73734(int32_t a, int32_t b)
     if (rb == 0u)
         return;
     if ((uint16_t)ia == (uint16_t)g_watched_unit) {
-        uint32_t cls = EF_U8(rb + 0xe9u) * 0xe5u;
+        uint32_t cls = EF_UNIT(rb)->aircraft * 0xe5u;
         add_to_rwr_65030(1u, (int32_t)ib, EF_U8(0x00128636u + cls));
     } else {
-        t = EF_U8(ra + 0x16cu);
+        t = EF_UNIT(ra)->mode;
         if ((t == 1u || t == 3u || t == 4u || t == 6u) && EF_U16(ra + 0x143u) != 0u) {
-            if (EF_FLIGHT_GROUP(EF_S16(rb + 0x28u))->side != EF_FLIGHT_GROUP(EF_S16(ra + 0x28u))->side)
+            if (EF_FLIGHT_GROUP(EF_UNIT(rb)->flight)->side != EF_FLIGHT_GROUP(EF_UNIT(ra)->flight)->side)
                 draw_object_entries_46168((int32_t)ia, 0x2au, (uint32_t)(int32_t)ib, 0u, 0u);
             else
                 draw_object_entries_46168((int32_t)ia, 0x2bu, (uint32_t)(int32_t)ib, 0u, 0u);
         }
     }
-    EF_U16(ra + 0x143u) = (uint16_t)ib;
+    EF_UNIT(ra)->radar_lock = (uint16_t)ib;
 }
 
 /* 0x74480, 259 bytes. Credit a hit by the unit A on the unit named by the word 0x197c28 (ignored when either is 0xff/-1, missing, or flagged 4 or 2 in byte +0x24): bumps the victim's owner counter byte (+0xc9 of its 0xca-byte owner record, owner word +0x28). Remote (non-local owner, 0x127da9 set) hits are reported through 0x571f0, local ones raise event 0x23 through 0x46168. */
@@ -137,16 +137,16 @@ void credit_hit_74480(int32_t a)
     rb = lookup_filtered_indexed_object(tgt);
     if (ra == 0u || rb == 0u)
         return;
-    flags = EF_U8(ra + 0x24u);
+    flags = EF_UNIT(ra)->flags;
     if ((flags & 4u) != 0u || (flags & 2u) != 0u)
         return;
-    owner = EF_FLIGHT_GROUP(EF_S16(rb + 0x28u));
+    owner = EF_FLIGHT_GROUP(EF_UNIT(rb)->flight);
     owner->unknown_c9++;
-    if (g_network_game != 0u && EF_U16(rb + 0x18u) != g_local_player) {
-        send_byte_word_byte_packet_3e(EF_U8(rb + 0x18u), (uint32_t)(int32_t)(int16_t)EF_U16(rb + 0x16u), owner->unknown_c9);
+    if (g_network_game != 0u && EF_UNIT(rb)->owner != g_local_player) {
+        send_byte_word_byte_packet_3e(EF_U8(rb + 0x18u), (uint32_t)(int32_t)EF_UNIT(rb)->id, owner->unknown_c9);
         return;
     }
-    draw_object_entries_46168((int32_t)(int16_t)EF_U16(rb + 0x16u), 0x23u, owner->unknown_c9, 0u, 0u);
+    draw_object_entries_46168((int32_t)EF_UNIT(rb)->id, 0x23u, owner->unknown_c9, 0u, 0u);
 }
 
 /* 0x74718, 382 bytes. Destroy the unit ID (AX). Units that use the secondary grid (0x7574c) are removed with the effect 0x5f/2 (0x106b0 with the position >> 8, then 0x10750; in play mode also announced with packet 0x56974); other units first unlink from their leader (the unit of dword +0x144 >> 16 loses its +0x158 back reference when it points at ID) and, unless bit 0x10 of +0x24 is already set, explode: 0x106b0, bit 0x10 set, 0x10750(ID, 1, 0x64) and the matching packet. Units owned by us (word +0x18 equal 0xff or byte 0x1a666b) that are not yet flagged (bit 2 of +0x24) and not on the secondary grid get the wreck timer +0x22 = 0x96 and the wreck model byte +0x187 from the map 0x74448 of byte +0xe9. Bit 2 is set in every case. */
@@ -157,35 +157,35 @@ void destroy_unit_74718(uint32_t id)
     if (u == 0u)
         return;
     if (unit_is_a_players((int16_t)uid) != 0u) {
-        guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(u) >> 8), (uint32_t)((int32_t)EF_U32(u + 4u) >> 8), (uint32_t)((int32_t)EF_U32(u + 8u) >> 8), 0u);
+        guest_fn_106b0_x(0xffffffffu, (uint32_t)(EF_UNIT(u)->x >> 8), (uint32_t)(EF_UNIT(u)->y >> 8), (uint32_t)(EF_UNIT(u)->z >> 8), 0u);
         record_plane_result(uid, 2, 0x5f);
         if (g_network_game != 0u)
             send_packet_2b((int16_t)uid, 2, 0x5f);
     } else {
-        if (EF_U16(u + 0x146u) != 0xffu) {
-            ef_addr32 p = lookup_filtered_indexed_object((int32_t)EF_U32(u + 0x144u) >> 16);
+        if ((uint16_t)EF_UNIT(u)->target != 0xffu) {
+            ef_addr32 p = lookup_filtered_indexed_object(EF_UNIT(u)->target);
             if (p != 0u && EF_U16(p + 0x158u) == (uint16_t)uid) {
                 EF_U32(p + 0x15au) = 0u;
                 EF_U32(p + 0x15eu) = 0u;
-                EF_U16(p + 0x158u) = 0xffu;
+                EF_UNIT(p)->threat = 0xffu;
             }
         }
-        if ((EF_U8(u + 0x24u) & 0x10u) == 0u) {
-            guest_fn_106b0_x(0xffffffffu, (uint32_t)((int32_t)EF_U32(u) >> 8), (uint32_t)((int32_t)EF_U32(u + 4u) >> 8), (uint32_t)((int32_t)EF_U32(u + 8u) >> 8), 0u);
-            EF_U8(u + 0x24u) = (uint8_t)(EF_U8(u + 0x24u) | 0x10u);
+        if ((EF_UNIT(u)->flags & EF_UNIT_EXPLODED) == 0u) {
+            guest_fn_106b0_x(0xffffffffu, (uint32_t)(EF_UNIT(u)->x >> 8), (uint32_t)(EF_UNIT(u)->y >> 8), (uint32_t)(EF_UNIT(u)->z >> 8), 0u);
+            EF_UNIT(u)->flags = (uint8_t)(EF_UNIT(u)->flags | 0x10u);
             record_plane_result(uid, 1, 0x64);
             if (g_network_game != 0u)
                 send_packet_2b((int16_t)uid, 1, 0x64);
         }
     }
-    if (((int32_t)EF_U32(u + 0x16u) >> 16) == 0xff || (uint16_t)g_local_player == EF_U16(u + 0x18u)) {
-        if ((EF_U8(u + 0x24u) & 0x2u) == 0u && unit_is_a_players((int16_t)uid) == 0u) {
-            uint32_t m = map_code_74448(EF_U8(u + 0xe9u));
-            EF_U16(u + 0x22u) = 0x96u;
-            EF_U8(u + 0x187u) = (uint8_t)m;
+    if (((int32_t)EF_U32(u + 0x16u) >> 16) == 0xff || (uint16_t)g_local_player == EF_UNIT(u)->owner) {
+        if ((EF_UNIT(u)->flags & EF_UNIT_CRIPPLED) == 0u && unit_is_a_players((int16_t)uid) == 0u) {
+            uint32_t m = map_code_74448(EF_UNIT(u)->aircraft);
+            EF_UNIT(u)->wreck_timer = 0x96u;
+            EF_UNIT(u)->tanker_row = (uint8_t)m;
         }
     }
-    EF_U8(u + 0x24u) = (uint8_t)(EF_U8(u + 0x24u) | 0x2u);
+    EF_UNIT(u)->flags = (uint8_t)(EF_UNIT(u)->flags | 0x2u);
 }
 
 /* 0x7548c, 221 bytes. Build the display name of unit INDEX (16-bit, looked up with 0x7489c) into DEST. When the record's word +0x28 equals word 0x19bb5e, copy its name (+0x2b), or the table string 0x12684c[byte +0x2a], or the default format 0x12f44d when that byte is 0. Otherwise copy the name of the object whose index is the high half of dword +0x26 (0xca-byte records at 0x19bb58, name at +1), append the separator string 0x186c10 and then the unit's name as above. */
@@ -197,8 +197,8 @@ void build_unit_name_7548c(uint32_t dest, uint32_t index)
     if (rec == 0u)
         return;
     name = rec + 0x2bu;
-    kind = EF_U8(rec + 0x2au);
-    if ((uint16_t)g_active_group == EF_U16(rec + 0x28u)) {
+    kind = EF_UNIT(rec)->member;
+    if ((uint16_t)g_active_group == (uint16_t)EF_UNIT(rec)->flight) {
         if (name != 0u) {
             copy_string_9d749(dest, name);
         } else if (kind == 0u) {
@@ -208,7 +208,7 @@ void build_unit_name_7548c(uint32_t dest, uint32_t index)
         }
         return;
     }
-    copy_string_9d749(dest, ef_guest_address(EF_FLIGHT_GROUP(EF_S16(rec + 0x28u))->name));
+    copy_string_9d749(dest, ef_guest_address(EF_FLIGHT_GROUP(EF_UNIT(rec)->flight)->name));
     strcat_9ca57(dest, 0x00186c10u);
     if (name != 0u) {
         copy_string_9d749((uint32_t)(uintptr_t)tmp, name);
@@ -297,12 +297,12 @@ uint32_t run_unit_setup_7e670(void)
             if (u == 0u)
                 continue;
             if (((int32_t)EF_U32(u + 0x16u) >> 16) == 0xfe)
-                EF_U16(u + 0x18u) = (uint16_t)g_local_player;
-            if ((uint16_t)g_local_player == EF_U16(u + 0x18u))
+                EF_UNIT(u)->owner = (uint16_t)g_local_player;
+            if ((uint16_t)g_local_player == EF_UNIT(u)->owner)
                 continue;
             if (((int32_t)EF_U32(u + 0x16u) >> 16) == 0xff)
                 continue;
-            if ((EF_U8(u + 0x24u) & 8u) != 0u)
+            if ((EF_UNIT(u)->flags & EF_UNIT_FREE) != 0u)
                 continue;
             count++;
             guest_fn_545b8_x((int32_t)i, 1u);
@@ -331,7 +331,7 @@ void spawn_at_selected_872c8(uint32_t a, uint32_t b)
     w3a = (uint32_t)g_view_pitch;
     w3c = (uint32_t)g_view_heading;
     w3e = (uint32_t)g_view_roll;
-    guest_fn_e9b38_x(page_row_85c90((int16_t)((int32_t)EF_U32(obj + 0x1d4u) >> 24)), w3e, w3c, w3a,
+    guest_fn_e9b38_x(page_row_85c90((int16_t)EF_UNIT(obj)->selected_store), w3e, w3c, w3a,
                      (uint32_t)(uintptr_t)vec);
     g_preview_initializing = 1u;
     guest_fn_87a20_x(0x0020f1a0u, vec[0], vec[1], vec[2], w3a, w3c, w3e, (uint32_t)g_player_speed,
@@ -375,7 +375,7 @@ void destroy_unit_8cf10(int32_t unit)
 
 	if (u == 0u)
 		return;
-	if ((EF_U8(u + 0x24u) & 4u) != 0u)
+	if ((EF_UNIT(u)->flags & EF_UNIT_DYING) != 0u)
 		return;
 	if ((uint16_t)unit == g_player_unit) {
 		g_flight_frozen = 1u;
@@ -393,15 +393,15 @@ void destroy_unit_8cf10(int32_t unit)
 			send_packet_2c(0u, g_local_player, 1u, 0u, 0u);
 		}
 	}
-	EF_U32(u + 0x12u) = 0u;
+	EF_UNIT(u)->speed_word = 0u;
 	EF_U32(u + 0x91u) = 0u;
 	EF_U32(u + 0x95u) = 0u;
-	EF_U8(u + 0x26u) = (uint8_t)(EF_U8(u + 0x26u) & 0xf7u);
+	EF_UNIT(u)->flags3 = (uint8_t)(EF_UNIT(u)->flags3 & 0xf7u);
 	update_view_sound();
-	pack_runtime_position(-1, (int32_t)EF_U32(u) >> 8, (int32_t)EF_U32(u + 8u) >> 8, 0u);
+	pack_runtime_position(-1, EF_UNIT(u)->x >> 8, EF_UNIT(u)->z >> 8, 0u);
 	send_or_defer_748f4((int16_t)unit, 0u, 0u, 0x64u);
-	if (EF_U8(u + 0x22fu) != 0u)
-		clear_panel_strip((int16_t)((int32_t)EF_U32(u + 0x20bu) >> 16));
+	if (EF_UNIT(u)->panel_shown != 0u)
+		clear_panel_strip(EF_UNIT(u)->panel_strip);
 }
 
 /* 0x8d330, 161 bytes. Retire the unit INDEX: skipped when its owner byte (+0x18) equals the current player byte 0x1a666b or the owner word is 0xff; otherwise clears the UI links (0x8d0e0, when 0x127da8 is set, also zeroing +0x1c), runs the page texts 0 and 3 of the unit's page (word +0x20) around 0xcd150/0xcd20c, releases its named references (0x8ef38), clears flag bits 0x14 of +0x24 and re-applies the word at +0x28 through 0x8ca24. */
@@ -410,21 +410,21 @@ void retire_unit_8d330(int32_t index)
     int16_t i = (int16_t)index;
     uint32_t rec = lookup_filtered_indexed_object(i);
     int16_t page;
-    if (g_local_player == EF_U16(rec + 0x18u))
+    if (g_local_player == EF_UNIT(rec)->owner)
         return;
-    if ((int16_t)EF_U16(rec + 0x18u) == 0xff)
+    if ((int16_t)EF_UNIT(rec)->owner == 0xff)
         return;
     if (g_linked_session != 0u) {
         mark_ui_links_by_slot(i);
-        EF_U32(rec + 0x1cu) = 0u;
+        EF_UNIT(rec)->missile = 0u;
     }
-    page = (int16_t)EF_U16(rec + 0x20u);
+    page = EF_UNIT(rec)->page;
     select_page_9e3f8((uint32_t)(int32_t)page);
     run_page_text_9e508((int32_t)page, 0u);
     open_entry_cd150((int32_t)page);
     guest_fn_cd20c_w(0u);
     run_page_text_9e508((int32_t)page, 3u);
     clear_named_references_8ef38(rec);
-    EF_U8(rec + 0x24u) &= 0xebu;
-    init_weapon_slots(rec, (int32_t)(int16_t)EF_U16(rec + 0x28u));
+    EF_UNIT(rec)->flags &= 0xebu;
+    init_weapon_slots(rec, (int32_t)EF_UNIT(rec)->flight);
 }

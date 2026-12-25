@@ -14,9 +14,6 @@
 #define AIRBRAKE EF_F64(0x001f6fb0u)          /* above 1: extra drag */
 
 /* Object record fields. */
-#define OBJECT_FLAGS 0x24u    /* byte, 0x40: external stores */
-#define OBJECT_ALTITUDE 0x59u /* double */
-#define OBJECT_LOAD 0xe1u     /* double, load factor in g */
 
 /* The dynamic pressure 0.5 * rho * v^2, times the mass scale. */
 static double pressure(void)
@@ -27,7 +24,7 @@ static double pressure(void)
 /* The lift needed at pitch rate RATE. */
 static double lift_at(double rate)
 {
-	return (rate * g_ai_speed + EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY) * g_ai_mass;
+	return (rate * g_ai_speed + EF_UNIT(g_current_object)->matrix[2][2] * GRAVITY) * g_ai_mass;
 }
 
 /* The pitch rate that needs lift LIFT; 0 when slower than 1. */
@@ -54,7 +51,7 @@ void update_lift_and_drag(void)
 	double load;
 	double q;
 
-	g_lift_demand = (EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY + g_body_rate_q * g_ai_speed) *
+	g_lift_demand = (EF_UNIT(g_current_object)->matrix[2][2] * GRAVITY + g_body_rate_q * g_ai_speed) *
 	              g_ai_mass;
 	max_lift = pressure() * g_ai_max_lift_coefficient;
 	if (g_lift_demand > max_lift)
@@ -63,7 +60,7 @@ void update_lift_and_drag(void)
 	if (!(g_lift_demand >= min_lift))
 		g_lift_demand = min_lift;
 
-	load = EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY;
+	load = EF_UNIT(g_current_object)->matrix[2][2] * GRAVITY;
 	if (lift_at(g_ai_pitch_rate_limit) > max_lift) {
 		g_ai_pitch_rate_limit = rate_for(max_lift, load);
 		if (!(g_ai_pitch_rate_limit >= 0.01745329252)) {
@@ -72,14 +69,14 @@ void update_lift_and_drag(void)
 		}
 		g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * 0.3333333333333333;
 	}
-	load = EF_F64(g_current_object + OBJECT_LOAD) * GRAVITY;
+	load = EF_UNIT(g_current_object)->matrix[2][2] * GRAVITY;
 	min_lift = -max_lift * 0.3333333333333333;
 	if (!(lift_at(g_ai_pitch_rate_limit) >= min_lift)) {
 		g_ai_pitch_rate_minimum = rate_for(min_lift, load);
 		g_ai_pitch_rate_limit = -g_ai_pitch_rate_minimum * 3.0;
 	}
 
-	if (EF_F64(g_current_object + OBJECT_ALTITUDE) >= g_ai_gear_height &&
+	if (EF_UNIT(g_current_object)->position[2] >= g_ai_gear_height &&
 	    !(g_ai_speed >= g_ai_minimum_speed))
 		g_lift_demand = 0.0;
 
@@ -88,7 +85,7 @@ void update_lift_and_drag(void)
 		g_parasite_drag = g_drag_coefficient * q;
 		if (!(1.0 >= AIRBRAKE))
 			g_parasite_drag = (g_drag_coefficient + 0.025) * q;
-		if ((EF_U8(g_current_object + OBJECT_FLAGS) & 0x40u) != 0u)
+		if ((EF_UNIT(g_current_object)->flags & 0x40u) != 0u)
 			g_parasite_drag = pressure() * g_stores_drag + g_parasite_drag;
 		g_total_drag = g_induced_drag * g_lift_demand * g_lift_demand / pressure() + g_parasite_drag;
 	} else {

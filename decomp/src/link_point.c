@@ -7,13 +7,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define OBJ_LINK_KEY        0x186u  /* dword, signed high word is the linked object */
-#define OBJ_LINK_SLOT       0x187u  /* byte, row of g_object_link_record_base */
-#define OBJ_POINT_INDEX     0x18bu  /* byte, point within the model row */
-#define OBJ_MODEL           0xe9u   /* byte, row of the model origin table */
-#define OBJ_PITCH           0x69u   /* double */
-#define OBJ_ROLL            0x71u   /* double */
-#define OBJ_LIFT            0x71u   /* double of the current object */
 
 #define LINK_ROW_SIZE       25u
 #define POINT_ROWS          0x0012a6cdu  /* 73-byte rows of 24-byte points */
@@ -35,7 +28,7 @@
 void place_link_point_70438(void)
 {
     ef_addr32 cur = g_current_object;
-    ef_addr32 obj = lookup_filtered_indexed_object((int16_t)(EF_S32(cur + OBJ_LINK_KEY) >> 16));
+    ef_addr32 obj = lookup_filtered_indexed_object(EF_UNIT(cur)->tanker);
     ef_addr32 p;
     ef_addr32 origin;
     double pitch, roll;
@@ -43,24 +36,23 @@ void place_link_point_70438(void)
 
     if (obj == 0)
         return;
-    p = POINT_ROWS + (uint32_t)EF_U8(g_object_link_record_base + EF_U8(obj + OBJ_LINK_SLOT) * LINK_ROW_SIZE) * POINT_ROW_SIZE +
-        (uint32_t)EF_U8(cur + OBJ_POINT_INDEX) * POINT_SIZE;
-    origin = MODEL_ORIGINS + (uint32_t)EF_U8(cur + OBJ_MODEL) * MODEL_ROW_SIZE;
-    pitch = EF_F64(obj + OBJ_PITCH);
-    roll = EF_F64(obj + OBJ_ROLL);
+    p = POINT_ROWS + (uint32_t)EF_U8(g_object_link_record_base + EF_UNIT(obj)->tanker_row * LINK_ROW_SIZE) * POINT_ROW_SIZE +
+        (uint32_t)EF_UNIT(cur)->hose * POINT_SIZE;
+    origin = MODEL_ORIGINS + (uint32_t)EF_UNIT(cur)->aircraft * MODEL_ROW_SIZE;
+    pitch = EF_UNIT(obj)->pitch;
+    roll = EF_UNIT(obj)->roll;
 
     v[0] = EF_F64(p + 8u) * sin_b45ac(pitch) * sin_b45ac(roll) + EF_F64(p) * cos_b45a2(pitch) +
            EF_F64(p + 16u) * sin_b45ac(pitch) * cos_b45a2(roll) - EF_F64(origin);
-    v[0] = v[0] - square_double_b3fd0(EF_F64(cur + OBJ_LIFT)) * EF_F64(LIFT_SCALE);
+    v[0] = v[0] - square_double_b3fd0(EF_UNIT(cur)->roll) * EF_F64(LIFT_SCALE);
     v[1] = -sin_b45ac(roll) * EF_F64(p + 16u) + cos_b45a2(roll) * EF_F64(p + 8u) - EF_F64(origin + 8u);
     v[2] = EF_F64(p + 8u) * cos_b45a2(pitch) * sin_b45ac(roll) - sin_b45ac(pitch) * EF_F64(p) +
            EF_F64(p + 16u) * cos_b45a2(pitch) * cos_b45a2(roll) - EF_F64(origin + 16u);
     if (formation_offset_6e1c4(ef_guest_address(v)))
         steer_formation_6e3e0(0.2, 0.05);
-    check_link_contact((int16_t)(EF_S32(g_current_object + OBJ_LINK_KEY) >> 16), g_current_unit_index);
+    check_link_contact(EF_UNIT(g_current_object)->tanker, g_current_unit_index);
 }
 
-#define CURRENT_ROUTE_PATH_INDEX 0x209u
 
 static const ef_route_roster_entry *route_roster_entry(uint8_t roster)
 {
@@ -69,7 +61,7 @@ static const ef_route_roster_entry *route_roster_entry(uint8_t roster)
 
 static const ef_route_path *current_route_path(const ef_route_roster_entry *roster)
 {
-    uint8_t index = EF_U8(g_current_object + CURRENT_ROUTE_PATH_INDEX);
+    uint8_t index = EF_UNIT(g_current_object)->taxiway;
     return ef_guest_memory_ptr(roster->paths + index * sizeof(ef_route_path));
 }
 

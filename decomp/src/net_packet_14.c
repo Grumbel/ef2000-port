@@ -35,7 +35,7 @@ void net_packet_14_554b0(ef_addr32 data)
 		EF_FLIGHT_GROUP(EF_S16(data + 1))->units[i] = EF_U16(data + 0x10 + 2 * i);
 		object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(EF_S16(data + 1))->units[i]);
 		if (object != 0)
-			EF_U8(object + 0x2a) = i;
+			EF_UNIT(object)->member = i;
 	}
 
 	EF_FLIGHT_GROUP(EF_S16(data + 1))->base = EF_U8(data + 0x1e);

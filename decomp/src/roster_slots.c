@@ -17,7 +17,7 @@ uint8_t slot_matches_unit_7b38(uint8_t group, uint8_t slot, int16_t unit_id)
     if (unit == 0)
         return 0;
     entry = EF_U32(g_route_roster + (uint32_t)group * 34u + 0x1eu) + (uint32_t)slot * 25u;
-    if (EF_U8(entry + 0xcu) != EF_U8(0x00128568u + (uint32_t)EF_U8(unit + 0xe9u) * 0xe5u))
+    if (EF_U8(entry + 0xcu) != EF_U8(0x00128568u + (uint32_t)EF_UNIT(unit)->aircraft * 0xe5u))
         return 0;
     target = (int16_t)EF_U16(entry + 0xdu);
     if (target == 0xff)
@@ -81,7 +81,7 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
         return;
     entry = g_route_roster + (uint32_t)table * 34u;
     for (i = 0; i < EF_U8(entry + 0x13u); i++)
-        if (EF_U16(EF_U32(entry + 0x16u) + (uint32_t)i * 0x38u + 0x20u) == EF_U16(unit + 0x28u))
+        if (EF_U16(EF_U32(entry + 0x16u) + (uint32_t)i * 0x38u + 0x20u) == (uint16_t)EF_UNIT(unit)->flight)
             slot = i;
     if (g_linked_session != 0)
         slot = 0;
@@ -98,7 +98,7 @@ void place_unit_in_formation_7ee8(int16_t unit_id, uint8_t table)
     pos[1] = (double)EF_S32(cells + 8u) * scale + pos[1];
 
     depth = -EF_S32(cells + 0x10u) / 2 * 3 / 4;
-    offset = 0x00197270u + (uint32_t)EF_U8(unit + 0x2au) * 16u;
+    offset = 0x00197270u + (uint32_t)EF_UNIT(unit)->member * 16u;
     along = (double)depth + *(double *)ef_guest_memory_ptr(offset);
     c = cos_b45a2(heading);
     s = sin_b45ac(heading);
@@ -145,8 +145,8 @@ void step_activity_slot_8654(uint8_t group, uint8_t slot)
     }
     {
         ef_addr32 obj = lookup_filtered_indexed_object(rec->units[EF_U8(entry + 0x22u)]);
-        if (obj != 0 && EF_U8(obj + 0x18du) == 0 && EF_U8(obj + 0x16cu) != 9)
-            transition_indexed_object_state(EF_S32(obj + 0x14u) >> 16, 9);
+        if (obj != 0 && EF_UNIT(obj)->on_ground == 0 && EF_UNIT(obj)->mode != EF_MODE_LAND)
+            transition_indexed_object_state(EF_UNIT(obj)->id, 9);
     }
     entry = EF_U32(g_route_roster + (uint32_t)group * 0x22u + 0x16u) + (uint32_t)slot * 0x38u;
     EF_U8(entry + 0x22u) = (uint8_t)(EF_U8(entry + 0x22u) + 1);
@@ -196,11 +196,11 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
 
     switch (EF_U8(slot + TSLOT_PHASE)) {
     case 1:
-        if (object != 0 && EF_U8(object + 0x16cu) == 0xc) {
+        if (object != 0 && EF_UNIT(object)->mode == EF_MODE_IN_HANGAR) {
             int16_t heading = (int16_t)sub_entry_heading_8424(table, index);
 
             dispatch_unit_event_46254(0x899, member, 0x4d, (uint32_t)(int32_t)heading, index, 0);
-        } else if (object == 0 || EF_U8(object + 0x20au) != 0) {
+        } else if (object == 0 || EF_UNIT(object)->taxi_counter != 0) {
             EF_U8(slot + TSLOT_MEMBER)++;
         }
         slot = table_slot(table, index);
@@ -213,10 +213,10 @@ void step_table_slot_8cc4(uint8_t table, uint8_t index)
     case 2:
         if (flight_has_unit_in_mode(EF_S16(slot + TSLOT_UNIT), 0xb) != 0)
             break;
-        if (object != 0 && EF_U8(object + 0x16cu) == 0xa) {
-            if (g_last_ordered_object != EF_U16(object + 0x16u)) {
-                dispatch_unit_event_46254(0x899, EF_S16(object + 0x16u), 0x4f, 0, 0, 0);
-                g_last_ordered_object = EF_U16(object + 0x16u);
+        if (object != 0 && EF_UNIT(object)->mode == EF_MODE_WAIT_FOR_RUNWAY) {
+            if (g_last_ordered_object != (uint16_t)EF_UNIT(object)->id) {
+                dispatch_unit_event_46254(0x899, EF_UNIT(object)->id, 0x4f, 0, 0, 0);
+                g_last_ordered_object = (uint16_t)EF_UNIT(object)->id;
             }
         } else {
             EF_U8(table_slot(table, index) + TSLOT_MEMBER)++;

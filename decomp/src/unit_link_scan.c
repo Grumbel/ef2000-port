@@ -13,70 +13,70 @@ enum {
     link_scan_empty_id = 0xff
 };
 
-static void finish_unit_link_scan(ef_unit_link_scan *unit)
+static void finish_unit_link_scan(ef_unit *unit)
 {
-    unit->slot = EF_UNIT_LINK_SLOTS;
-    unit->phase = link_scan_finished;
+    unit->radar_index = EF_UNIT_LINK_SLOTS;
+    unit->radar_state = link_scan_finished;
 }
 
-static void start_unit_link_scan(ef_unit_link_scan *unit, int16_t index)
+static void start_unit_link_scan(ef_unit *unit, int16_t index)
 {
     const ef_motion_object *player;
     int32_t range;
 
-    if (unit->phase == link_scan_find_existing) {
-        unit->slot = 0;
-        unit->phase = link_scan_find_empty;
+    if (unit->radar_state == link_scan_find_existing) {
+        unit->radar_index = 0;
+        unit->radar_state = link_scan_find_empty;
         return;
     }
 
-    unit->slot = 0;
-    unit->candidate = (int16_t)next_unit_6a148((uint32_t)(int32_t)unit->candidate);
+    unit->radar_index = 0;
+    unit->radar_candidate = (int16_t)next_unit_6a148((uint32_t)(int32_t)unit->radar_candidate);
     player = ef_guest_memory_ptr(g_current_object);
     range = (int32_t)(g_unit_link_ranges[player->class_code].range * 1000u);
-    unit->phase = is_radar_contact(index, unit->candidate, (double)range,
+    unit->radar_state = is_radar_contact(index, unit->radar_candidate, (double)range,
                                                   0.0, 0.0, 0.5235987756, 1.0471975512,
-                                                  unit->link_mode);
+                                                  unit->radar_mode);
 }
 
 /* 0x73500, 564 bytes. Process one slot of the unit's pending contact scan. */
 void scan_unit_contact_links_73500(int16_t index)
 {
     ef_addr32 address = lookup_filtered_indexed_object(index);
-    ef_unit_link_scan *unit;
+    ef_unit *unit;
 
     if (address == 0)
         return;
     unit = ef_guest_memory_ptr(address);
-    if (unit->slot >= EF_UNIT_LINK_SLOTS)
+    if (unit->radar_index >= EF_UNIT_LINK_SLOTS)
         start_unit_link_scan(unit, index);
 
-    switch (unit->phase) {
+    switch (unit->radar_state) {
     case link_scan_find_existing:
-        if (unit->links[unit->slot] == unit->candidate)
+        if (unit->radar_contacts[unit->radar_index] == unit->radar_candidate)
             finish_unit_link_scan(unit);
         else
-            ++unit->slot;
+            ++unit->radar_index;
         break;
     case link_scan_find_empty:
-        if (unit->links[unit->slot] != link_scan_empty_id) {
-            ++unit->slot;
+        if (unit->radar_contacts[unit->radar_index] != link_scan_empty_id) {
+            ++unit->radar_index;
             break;
         }
         if (g_ai_link_mode == 1)
-            dispatch_unit_event_46254((uint32_t)(int32_t)index, unit->candidate, 0x80, 0, 0, 0);
-        unit->links[unit->slot] = unit->candidate;
-        if (unit->kind == 1 || unit->kind == 3 || unit->kind == 4)
-            report_contact_73820(index, unit->candidate);
+            dispatch_unit_event_46254((uint32_t)(int32_t)index, unit->radar_candidate, 0x80, 0, 0, 0);
+        unit->radar_contacts[unit->radar_index] = unit->radar_candidate;
+        if (unit->mode == 1 || unit->mode == 3 || unit->mode == 4)
+            report_contact_73820(index, unit->radar_candidate);
         finish_unit_link_scan(unit);
         break;
     case link_scan_remove:
-        if (unit->links[unit->slot] == unit->candidate) {
-            dispatch_unit_event_46254((uint32_t)(int32_t)index, unit->candidate, 0x81, 0, 0, 0);
-            unit->links[unit->slot] = link_scan_empty_id;
+        if (unit->radar_contacts[unit->radar_index] == unit->radar_candidate) {
+            dispatch_unit_event_46254((uint32_t)(int32_t)index, unit->radar_candidate, 0x81, 0, 0, 0);
+            unit->radar_contacts[unit->radar_index] = link_scan_empty_id;
             finish_unit_link_scan(unit);
         } else {
-            ++unit->slot;
+            ++unit->radar_index;
         }
         break;
     }
@@ -94,7 +94,7 @@ uint8_t is_radar_contact(int16_t source, int16_t target, double range,
 {
     const ef_motion_object *source_unit;
     const ef_motion_object *target_unit;
-    const ef_unit_link_scan *scan;
+    const ef_unit *scan;
     ef_addr32 source_addr;
     ef_addr32 target_addr;
     double displacement[3];
@@ -113,7 +113,7 @@ uint8_t is_radar_contact(int16_t source, int16_t target, double range,
     source_unit = ef_guest_memory_ptr(source_addr);
     target_unit = ef_guest_memory_ptr(target_addr);
     scan = ef_guest_memory_ptr(source_addr);
-    if (source != g_watched_unit && scan->throttle_link_checks != 0) {
+    if (source != g_watched_unit && scan->jammed != 0) {
         uint16_t sample = (uint16_t)half_word_9c960();
         if (sample % (75 / g_simulation_tick_step) != 0)
             return 0;

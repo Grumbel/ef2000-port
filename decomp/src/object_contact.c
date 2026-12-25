@@ -13,7 +13,7 @@
 
 static uint16_t unit_side(ef_addr32 object)
 {
-	return (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + 0x28))->side;
+	return (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->side;
 }
 
 /* Occasionally (one step in 80) report a contact between object
@@ -30,7 +30,7 @@ void report_contact_73820(int16_t index, int16_t other)
 
 	if (object == 0 || target == 0)
 		return;
-	kind = EF_U8(object + 0x16c);
+	kind = EF_UNIT(object)->mode;
 	if (kind != 1 && kind != 3 && kind != 4)
 		return;
 	if (unit_side(target) == unit_side(object))
@@ -38,7 +38,7 @@ void report_contact_73820(int16_t index, int16_t other)
 	if ((uint16_t)step_generator_a45b3() % CONTACT_CHANCE != 0)
 		return;
 
-	level = scale_to_byte_4600c(EF_F64(target + 0x59));
+	level = scale_to_byte_4600c(EF_UNIT(target)->position[2]);
 	range = (int32_t)truncate_9d72c(indexed_object_distance(index, other)
 	                                * EF_F64(CONTACT_RANGE_SCALE));
 	bearing = (int16_t)scale_to_angle_45fc4(unit_offset_value_6a5ac(object + 0x49, other));
@@ -55,6 +55,6 @@ void release_pending_73924(int16_t unit_id, int16_t slot_id)
         return;
     if ((uint16_t)unit_id == (uint16_t)g_watched_unit)
         release_entry_65360(1, (uint16_t)slot_id);
-    if ((uint16_t)slot_id == EF_U16(unit + 0x143u))
-        EF_U16(unit + 0x143u) = 0xff;
+    if ((uint16_t)slot_id == (uint16_t)EF_UNIT(unit)->radar_lock)
+        EF_UNIT(unit)->radar_lock = 0xff;
 }

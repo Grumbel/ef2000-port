@@ -29,9 +29,9 @@ void update_threat_value(uint32_t ax, uint32_t dx)
 		g_pursuit_flight_state = 0.0;
 		return;
 	}
-	if ((EF_S16(ub + 0x28u)) != 0xff) {
-		rb = EF_FLIGHT_GROUP(EF_S16(ub + 0x28u));
-		ra = EF_FLIGHT_GROUP(EF_S16(ua + 0x28u));
+	if ((EF_UNIT(ub)->flight) != 0xff) {
+		rb = EF_FLIGHT_GROUP(EF_UNIT(ub)->flight);
+		ra = EF_FLIGHT_GROUP(EF_UNIT(ua)->flight);
 		if ((uint16_t)rb->side == (uint16_t)ra->side) {
 			EF_U32(ua + 0x150u) = 0u;
 			EF_U32(ua + 0x154u) = 0u;
@@ -41,12 +41,12 @@ void update_threat_value(uint32_t ax, uint32_t dx)
 	g = g_tactical_target_angle;
 	{
 		double p, q, r, s, u2, w;
-		memcpy(&p, ef_guest_memory_ptr(ub + 0xa1u), 8);
-		memcpy(&q, ef_guest_memory_ptr(ua + 0xa1u), 8);
-		memcpy(&r, ef_guest_memory_ptr(ub + 0xb9u), 8);
-		memcpy(&s, ef_guest_memory_ptr(ua + 0xb9u), 8);
-		memcpy(&u2, ef_guest_memory_ptr(ub + 0xd1u), 8);
-		memcpy(&w, ef_guest_memory_ptr(ua + 0xd1u), 8);
+		memcpy(&p, &EF_UNIT(ub)->matrix[0][0], 8);
+		memcpy(&q, &EF_UNIT(ua)->matrix[0][0], 8);
+		memcpy(&r, &EF_UNIT(ub)->matrix[1][0], 8);
+		memcpy(&s, &EF_UNIT(ua)->matrix[1][0], 8);
+		memcpy(&u2, &EF_UNIT(ub)->matrix[2][0], 8);
+		memcpy(&w, &EF_UNIT(ua)->matrix[2][0], 8);
 		dot = p * q + r * s + u2 * w;
 	}
 	c = 2.0943951024;
@@ -72,9 +72,9 @@ void update_threat_value(uint32_t ax, uint32_t dx)
 	g = g_tactical_target_angle;
 	v = cos_b45a2(g) * 0.1;
 	v = v / x;
-	memcpy(&t, ef_guest_memory_ptr(ua + 0x150u), 8);
+	memcpy(&t, &EF_UNIT(ua)->tracking, 8);
 	v = v + t * 0.9;
-	memcpy(ef_guest_memory_ptr(ua + 0x150u), &v, 8);
+	memcpy(&EF_UNIT(ua)->tracking, &v, 8);
 	sel = g_pursuit_flight_state;
 	if (sel == 3.0) {
 		EF_U32(ua + 0x150u) = 0u;
@@ -95,24 +95,24 @@ void propagate_target_record_242b8(uint32_t ax, uint32_t dx)
 
 	if (a == 0u || b == 0u)
 		return;
-	rb = EF_FLIGHT_GROUP(EF_S16(b + 0x28u));
-	ra = EF_FLIGHT_GROUP(EF_S16(a + 0x28u));
+	rb = EF_FLIGHT_GROUP(EF_UNIT(b)->flight);
+	ra = EF_FLIGHT_GROUP(EF_UNIT(a)->flight);
 	if ((uint16_t)rb->side == (uint16_t)ra->side)
 		return;
-	if (EF_U16(b + 0x158u) == (uint32_t)(((int32_t)EF_U32(a + 0x14u) >> 16) & 0xffff)) {
+	if ((uint16_t)EF_UNIT(b)->threat == (uint32_t)(EF_UNIT(a)->id & 0xffff)) {
 		EF_U32(b + 0x15au) = EF_U32(a + 0x150u);
 		EF_U32(b + 0x15eu) = EF_U32(a + 0x154u);
 		return;
 	}
-	if (EF_U8(a + 0x16du) == 3u)
+	if (EF_UNIT(a)->dogfight_mode == 3u)
 		return;
-	memcpy(&d1, ef_guest_memory_ptr(b + 0x15au), 8);
+	memcpy(&d1, &EF_UNIT(b)->threat_tracking, 8);
 	c = 0.2;
-	memcpy(&d2, ef_guest_memory_ptr(a + 0x150u), 8);
+	memcpy(&d2, &EF_UNIT(a)->tracking, 8);
 	if (!(d1 + c < d2) && can_support_238c0(ub) != 0u)
 		return;
-	EF_U16(b + 0x158u) = EF_U16(a + 0x16u);
-	memcpy(ef_guest_memory_ptr(b + 0x15au), ef_guest_memory_ptr(a + 0x150u), 8);
+	EF_UNIT(b)->threat = (uint16_t)EF_UNIT(a)->id;
+	memcpy(&EF_UNIT(b)->threat_tracking, &EF_UNIT(a)->tracking, 8);
 	notify_unit_6b444((int16_t)ub);
 }
 
@@ -139,11 +139,11 @@ void steer_to_unit_24c40(uint32_t ax)
 		return;
 	guest_fn_2479c_x(g_current_unit_index, id, 0u);
 	player = g_current_object;
-	memcpy(&dx, ef_guest_memory_ptr(u + 0x49u), 8);
-	memcpy(&c, ef_guest_memory_ptr(player + 0x49u), 8);
+	memcpy(&dx, &EF_UNIT(u)->position[0], 8);
+	memcpy(&c, &EF_UNIT(player)->position[0], 8);
 	dx = dx - c;
-	memcpy(&dy, ef_guest_memory_ptr(u + 0x51u), 8);
-	memcpy(&c, ef_guest_memory_ptr(player + 0x51u), 8);
+	memcpy(&dy, &EF_UNIT(u)->position[1], 8);
+	memcpy(&c, &EF_UNIT(player)->position[1], 8);
 	dy = dy - c;
 	h = wrap_angle_b42f0(atan2_b4620(dy, dx));
 	g_ai_heading_target = h;
@@ -154,10 +154,10 @@ void steer_to_unit_24c40(uint32_t ax)
 	h = g_ai_height_target;
 	if (h > lim)
 		g_ai_height_target = lim;
-	flight = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
+	flight = EF_FLIGHT_GROUP(EF_UNIT(g_current_object)->flight);
 	if (!EF_FLIGHT_MEMBER_IS(flight, 0, g_current_unit_index)) {
 		v = lookup_filtered_indexed_object(flight->units[0]);
-		if (v != 0u && (EF_U8(v + 0x24u) & 2u) == 0u && (EF_U8(v + 0x24u) & 4u) == 0u) {
+		if (v != 0u && (EF_UNIT(v)->flags & EF_UNIT_CRIPPLED) == 0u && (EF_UNIT(v)->flags & EF_UNIT_DYING) == 0u) {
 			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
 			EF_U32(0x001f708cu) = EF_U32(v + 0x5du);
 			base = g_ai_ground_ahead;
@@ -200,10 +200,10 @@ void pursue_object_24e58(uint32_t id)
     guest_fn_2479c_x(g_current_unit_index, sid, 1u);
     if (sid != 0xff) {
         cur = g_current_object;
-        memcpy(&ox, ef_guest_memory_ptr(obj + 0x49u), sizeof ox);
-        memcpy(&cx, ef_guest_memory_ptr(cur + 0x49u), sizeof cx);
-        memcpy(&oy, ef_guest_memory_ptr(obj + 0x51u), sizeof oy);
-        memcpy(&cy, ef_guest_memory_ptr(cur + 0x51u), sizeof cy);
+        memcpy(&ox, &EF_UNIT(obj)->position[0], sizeof ox);
+        memcpy(&cx, &EF_UNIT(cur)->position[0], sizeof cx);
+        memcpy(&oy, &EF_UNIT(obj)->position[1], sizeof oy);
+        memcpy(&cy, &EF_UNIT(cur)->position[1], sizeof cy);
         dx = ox - cx;
         dy = oy - cy;
         bearing = atan2_b4620(dy, dx);
@@ -229,36 +229,36 @@ void check_contact_254e4(void)
     uint32_t flags;
     uint32_t code;
     double m150, m15a;
-    if (lookup_filtered_indexed_object((int32_t)EF_U32(p + 0x144u) >> 16) == 0u)
+    if (lookup_filtered_indexed_object(EF_UNIT(p)->target) == 0u)
         return;
-    u = lookup_filtered_indexed_object((int32_t)EF_U32(g_current_object + 0x41u) >> 16);
-    if (u == 0u || EF_U8(u + 0x16cu) != 2u)
+    u = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->wingman);
+    if (u == 0u || EF_UNIT(u)->mode != EF_MODE_DOGFIGHT)
         return;
-    flags = EF_U8(u + 0x24u);
+    flags = EF_UNIT(u)->flags;
     if ((flags & 2u) != 0u || (flags & 4u) != 0u || (flags & 8u) != 0u)
         return;
     p = g_current_object;
-    if (EF_U8(u + 0x16du) == 3u) {
-        memcpy(&m15a, ef_guest_memory_ptr(p + 0x15au), sizeof m15a);
+    if (EF_UNIT(u)->dogfight_mode == 3u) {
+        memcpy(&m15a, &EF_UNIT(p)->threat_tracking, sizeof m15a);
         if (0.0 >= m15a)
             return;
-        memcpy(&m150, ef_guest_memory_ptr(p + 0x150u), sizeof m150);
+        memcpy(&m150, &EF_UNIT(p)->tracking, sizeof m150);
         if (0.0 <= m150)
             return;
         code = 0x12u;
     } else {
         double um150;
-        memcpy(&um150, ef_guest_memory_ptr(u + 0x150u), sizeof um150);
-        memcpy(&m150, ef_guest_memory_ptr(p + 0x150u), sizeof m150);
+        memcpy(&um150, &EF_UNIT(u)->tracking, sizeof um150);
+        memcpy(&m150, &EF_UNIT(p)->tracking, sizeof m150);
         if (um150 <= m150) {
             code = 0x13u;
         } else {
-            dispatch_unit_event_46254((uint32_t)g_current_unit_index, (int32_t)EF_U32(p + 0x41u) >> 16, 0x14u, 0u, 0u, 0u);
+            dispatch_unit_event_46254((uint32_t)g_current_unit_index, EF_UNIT(p)->wingman, 0x14u, 0u, 0u, 0u);
             guest_fn_2541c_x(g_current_unit_index, 3u);
             return;
         }
     }
-    dispatch_unit_event_46254((uint32_t)g_current_unit_index, (int32_t)EF_U32(p + 0x41u) >> 16, code, 0u, 0u, 0u);
+    dispatch_unit_event_46254((uint32_t)g_current_unit_index, EF_UNIT(p)->wingman, code, 0u, 0u, 0u);
 }
 
 /* 0x255f0, 461 bytes. Break away from the target named by word +0x146: the
@@ -270,34 +270,34 @@ void check_contact_254e4(void)
 void evade_target_255f0(void)
 {
 	uint32_t p = g_current_object;
-	uint32_t t = lookup_filtered_indexed_object((int32_t)EF_U32(p + 0x144u) >> 16);
+	uint32_t t = lookup_filtered_indexed_object(EF_UNIT(p)->target);
 	uint32_t u, k;
 	double dist, wgt, dx, dy, c, h, lim, base;
 	uint8_t kind, sub, fl;
 
 	if (t == 0u)
 		return;
-	guest_fn_2479c_x(g_current_unit_index, (int32_t)EF_U32(p + 0x144u) >> 16, 0u);
+	guest_fn_2479c_x(g_current_unit_index, EF_UNIT(p)->target, 0u);
 	dist = distance_2d_b415c(p + 0x49u, t + 0x49u);
 	wgt = guest_fn_dcb96_x(-dist * 0.0025);
 	g_pursuit_skill_weight = wgt;
 	p = g_current_object;
-	memcpy(&dx, ef_guest_memory_ptr(t + 0x49u), 8);
-	memcpy(&c, ef_guest_memory_ptr(p + 0x49u), 8);
+	memcpy(&dx, &EF_UNIT(t)->position[0], 8);
+	memcpy(&c, &EF_UNIT(p)->position[0], 8);
 	dx = dx - c;
-	memcpy(&dy, ef_guest_memory_ptr(t + 0x51u), 8);
-	memcpy(&c, ef_guest_memory_ptr(p + 0x51u), 8);
+	memcpy(&dy, &EF_UNIT(t)->position[1], 8);
+	memcpy(&c, &EF_UNIT(p)->position[1], 8);
 	dy = dy - c;
 	h = wrap_angle_b42f0(atan2_b4620(dy, dx) + wgt * 3.1415926536);
 	g_ai_heading_target = h;
-	u = lookup_filtered_indexed_object((int32_t)EF_U32(g_current_object + 0x41u) >> 16);
+	u = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->wingman);
 	if (u == 0u) {
 		update_current_mode_2546c();
 		return;
 	}
-	kind = EF_U8(u + 0x16cu);
-	sub = EF_U8(u + 0x16du);
-	fl = EF_U8(u + 0x24u);
+	kind = EF_UNIT(u)->mode;
+	sub = EF_UNIT(u)->dogfight_mode;
+	fl = EF_UNIT(u)->flags;
 	if (kind != 2u || (sub != 2u && sub != 1u) || (fl & 2u) != 0u || (fl & 4u) != 0u || (fl & 8u) != 0u) {
 		update_current_mode_2546c();
 		return;
@@ -310,12 +310,12 @@ void evade_target_255f0(void)
 	if (h > lim)
 		g_ai_height_target = lim;
 	p = g_current_object;
-	k = EF_U8(p + 0xe9u);
+	k = EF_UNIT(p)->aircraft;
 	memcpy(ef_guest_memory_ptr(0x001f7100u), ef_guest_memory_ptr(0x00128591u + k * 0xe5u), 8);
-	if (EF_U16(p + 0x146u) != EF_U16(u + 0x146u)) {
-		memcpy(&c, ef_guest_memory_ptr(p + 0x15au), 8);
+	if ((uint16_t)EF_UNIT(p)->target != (uint16_t)EF_UNIT(u)->target) {
+		memcpy(&c, &EF_UNIT(p)->threat_tracking, 8);
 		if (0.0 > c)
-			EF_U16(p + 0x146u) = EF_U16(u + 0x146u);
+			EF_UNIT(p)->target = (uint16_t)EF_UNIT(u)->target;
 	}
 	g_ai_turn_gain = 1.0;
 	guest_fn_6ebe0_x(0u, 0x40040000u, 0xcccccccdu, 0x3ff4ccccu, 0u, 0u, 0u, 0u, EF_U32(0x001f70a0u), EF_U32(0x001f70a4u));
@@ -336,11 +336,11 @@ void steer_beside_unit_2611c(uint32_t ax)
 		return;
 	guest_fn_2479c_x(g_current_unit_index, id, 3u);
 	player = g_current_object;
-	memcpy(&dx, ef_guest_memory_ptr(u + 0x49u), 8);
-	memcpy(&c, ef_guest_memory_ptr(player + 0x49u), 8);
+	memcpy(&dx, &EF_UNIT(u)->position[0], 8);
+	memcpy(&c, &EF_UNIT(player)->position[0], 8);
 	dx = dx - c;
-	memcpy(&dy, ef_guest_memory_ptr(u + 0x51u), 8);
-	memcpy(&c, ef_guest_memory_ptr(player + 0x51u), 8);
+	memcpy(&dy, &EF_UNIT(u)->position[1], 8);
+	memcpy(&c, &EF_UNIT(player)->position[1], 8);
 	dy = dy - c;
 	h = wrap_angle_b42f0(atan2_b4620(dy, dx) + -1.5707963268);
 	g_ai_heading_target = h;
@@ -351,11 +351,11 @@ void steer_beside_unit_2611c(uint32_t ax)
 	h = g_ai_height_target;
 	if (h > lim)
 		g_ai_height_target = lim;
-	flight = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
+	flight = EF_FLIGHT_GROUP(EF_UNIT(g_current_object)->flight);
 	if (!EF_FLIGHT_MEMBER_IS(flight, 0, g_current_unit_index)) {
 		v = lookup_filtered_indexed_object(flight->units[0]);
-		if (v != 0u && (EF_U8(v + 0x24u) & 4u) == 0u && (EF_U8(v + 0x24u) & 8u) == 0u &&
-		    ((EF_U8(v + 0x24u) & 2u) == 0u || (uint8_t)unit_is_a_players((int32_t)EF_U32(v + 0x14u) >> 16) != 0u)) {
+		if (v != 0u && (EF_UNIT(v)->flags & EF_UNIT_DYING) == 0u && (EF_UNIT(v)->flags & EF_UNIT_FREE) == 0u &&
+		    ((EF_UNIT(v)->flags & EF_UNIT_CRIPPLED) == 0u || (uint8_t)unit_is_a_players(EF_UNIT(v)->id) != 0u)) {
 			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
 			EF_U32(0x001f708cu) = EF_U32(v + 0x5du);
 			base = g_ai_ground_ahead;

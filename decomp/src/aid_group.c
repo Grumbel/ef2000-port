@@ -10,7 +10,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 #include "ef_structs/map_entry.h"
-#include "ef_structs/object_relation.h"
+#include "ef_structs/units.h"
 
 #define AID_PRIORITIES    0x00196fcau /* 27 bytes, priority per situation */
 #define AID_FILTER        0x00196fe9u /* which groups the scan considers, see below */
@@ -145,10 +145,10 @@ void select_aid_group_2e04(void)
                 obj = group_leader(i);
                 if (obj == 0u)
                     continue;
-                if (EF_U16(obj + 0x146u) == 0xffu) {
+                if ((uint16_t)EF_UNIT(obj)->target == 0xffu) {
                     distance = 0x269300u;
                 } else {
-                    ef_addr32 target = lookup_filtered_indexed_object((int16_t)EF_U16(obj + 0x146u));
+                    ef_addr32 target = lookup_filtered_indexed_object(EF_UNIT(obj)->target);
 
                     if (target == 0u)
                         continue;
@@ -161,9 +161,9 @@ void select_aid_group_2e04(void)
                 has_distance = 1;
             } else if (situation == 4u) {
                 obj = group_leader(i);
-                if (obj == 0u || (int16_t)EF_U16(obj + 0x16au) == 0xff)
+                if (obj == 0u || EF_UNIT(obj)->ground_target == 0xff)
                     continue;
-                distance = object_distance(obj, lookup_scene_node((int16_t)EF_U16(obj + 0x16au)));
+                distance = object_distance(obj, lookup_scene_node(EF_UNIT(obj)->ground_target));
                 has_distance = 1;
             } else if (situation == 3u) {
                 if (EF_FLIGHT_GROUP(i)->target_points != 0u) {
@@ -297,7 +297,7 @@ uint8_t update_aid_situation_3668(void)
 {
     const ef_aid_scene_entry *head = ef_guest_memory_ptr(g_object_list_head);
     ef_addr32 scene_address = head->next;
-    const ef_object_relation_fields *player = ef_guest_memory_ptr(g_aid_player);
+    const ef_unit *player = ef_guest_memory_ptr(g_aid_player);
     const ef_flight_group *group = current_aid_group();
     ef_addr32 target = 0;
     ef_addr32 reference = 0;
@@ -308,8 +308,8 @@ uint8_t update_aid_situation_3668(void)
     ef_addr32 map_contact;
     uint8_t changed;
 
-    if (player->active_slot != (uint16_t)group->units[0]) {
-        target = lookup_filtered_indexed_object((int16_t)player->active_slot);
+    if (player->target != group->units[0]) {
+        target = lookup_filtered_indexed_object(player->target);
         drop_target_if_far_3df8(g_aid_player, ef_guest_address(&target), 80000u);
     }
 
@@ -319,9 +319,9 @@ uint8_t update_aid_situation_3668(void)
         const ef_aid_scene_entry *scene = ef_guest_memory_ptr(scene_address);
 
         if (scene->kind != 0x20 && scene->kind != 0x1f && scene->kind != 1 && scene->owner != 0) {
-            const ef_linked_object *owner = ef_guest_memory_ptr(scene->owner);
+            const ef_unit *owner = ef_guest_memory_ptr(scene->owner);
 
-            if (owner->parent_identifier == g_aid_player_index) {
+            if (owner->id == g_aid_player_index) {
                 weapon = scene_address;
                 if (g_weapon_type_records[scene->kind].target_class == 1) {
                     target = lookup_filtered_indexed_object(scene->target_index);
@@ -345,8 +345,8 @@ uint8_t update_aid_situation_3668(void)
         weapon = map_contact;
 
     if (reference == 0) {
-        if (player->scene_reference != 0xff) {
-            reference = lookup_scene_node(player->scene_reference);
+        if (player->ground_target != 0xff) {
+            reference = lookup_scene_node(player->ground_target);
             drop_target_if_far_3df8(g_aid_player, ef_guest_address(&reference), 50000u);
         }
         group = current_aid_group();
@@ -355,8 +355,8 @@ uint8_t update_aid_situation_3668(void)
     }
 
     player = ef_guest_memory_ptr(g_aid_player);
-    if (player->target_score > g_aid_priority_target_threshold) {
-        priority = lookup_filtered_indexed_object((int16_t)player->pending_slot);
+    if (player->threat_tracking > g_aid_priority_target_threshold) {
+        priority = lookup_filtered_indexed_object(player->threat);
         drop_target_if_far_3df8(g_aid_player, ef_guest_address(&priority), 10000u);
     }
 

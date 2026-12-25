@@ -144,7 +144,7 @@ static void draw_contact_route(const tactical_projection *view, ef_addr32 player
         return;
 
     reset_spatial_slot_count();
-    for (i = 0; i < EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->waypoint_count; ++i) {
+    for (i = 0; i < EF_FLIGHT_GROUP(EF_UNIT(player)->flight)->waypoint_count; ++i) {
         int32_t position[2];
         tactical_screen_position screen;
         uint8_t kind;
@@ -286,18 +286,18 @@ static void draw_air_contact(const tactical_projection *view, tactical_contact_p
     ef_route_point heading_tip;
     uint32_t box_mode;
 
-    if (object == 0 || (EF_U8(object + 0x24u) & 12) != 0)
+    if (object == 0 || (EF_UNIT(object)->flags & (EF_UNIT_DYING | EF_UNIT_FREE)) != 0)
         return;
-    index = EF_S16(object + 0x28u);
+    index = EF_UNIT(object)->flight;
     flight = EF_FLIGHT_GROUP(index);
     side = (uint16_t)flight->side;
     if (side != (uint16_t)view->side && flight->detected == 0 &&
         g_tactical_full_picture == 0)
         return;
     if (flight->active == 1) {
-        east = EF_S32(object) >> 8;
-        north = EF_S32(object + 8u) >> 8;
-        heading = EF_U16(object + 0xeu);
+        east = EF_UNIT(object)->x >> 8;
+        north = EF_UNIT(object)->z >> 8;
+        heading = EF_UNIT(object)->heading_word;
     } else {
         east = truncate_contact_double(flight->position[1] * g_tactical_world_to_grid);
         north = truncate_contact_double(flight->position[0] * g_tactical_world_to_grid);

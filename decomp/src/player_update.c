@@ -17,28 +17,13 @@
 #define PLAYER_VALUE_71A8       0x001f71a8u
 #define PLAYER_TARGET        0x001f7018u  /* two dwords */
 
-#define UNIT_ID_LOW          0x28u   /* word */
-#define UNIT_ID_HIGH         0x2au   /* byte */
-#define UNIT_WORD_1C         0x1cu
-#define UNIT_FLAGS           0x24u
 #define UNIT_GEAR_DOWN       0x40u
 #define UNIT_FLAGS2          0x25u
 #define UNIT_AIRBRAKE         0x01u
 #define UNIT_PROBE_OUT          0x04u
 #define UNIT_DRAG_CHUTE         0x10u
-#define UNIT_TYPE            0x28u   /* int16, index into the type table */
 #define UNIT_TARGET_POS      0x49u
-#define UNIT_HEIGHT          0x59u   /* double */
-#define UNIT_TARGET_SLOT     0x146u  /* word */
 #define UNIT_TARGETS         0x148u  /* two dwords */
-#define UNIT_VALUE_150            0x150u  /* double */
-#define UNIT_STATE           0x16cu
-#define UNIT_SUBSTATE        0x16du
-#define UNIT_FUEL           0x177u  /* double */
-#define UNIT_LINK            0x188u  /* int16 */
-#define UNIT_LINK_SET        0x18au
-#define UNIT_ON_GROUND        0x18du
-#define UNIT_TAKEOFF         0x20au
 
 #define SOUND_GEAR           0x5e
 #define SOUND_AIRBRAKE           0x5d
@@ -77,11 +62,11 @@ static void update_ground_state(ef_addr32 pu)
 {
 	double speed = g_ai_speed;
 
-	switch (EF_U8(pu + UNIT_STATE)) {
+	switch (EF_UNIT(pu)->mode) {
 	case 10:
 		if (speed > SLOW_SPEED) {
 			transition_indexed_object_state(g_watched_unit, 0x0b);
-			EF_U8(g_current_object + UNIT_TAKEOFF) = 1;
+			EF_UNIT(g_current_object)->taxi_counter = 1;
 		}
 		if (g_drag_chute_open != 0u)
 			fire_idle_action_1851c();
@@ -98,7 +83,7 @@ static void update_ground_state(ef_addr32 pu)
 	case 9:
 		if (speed < FLYING_SPEED) {
 			transition_indexed_object_state(g_watched_unit, 0x0b);
-			EF_U8(g_current_object + UNIT_TAKEOFF) = 1;
+			EF_UNIT(g_current_object)->taxi_counter = 1;
 		}
 		break;
 	default:
@@ -106,7 +91,7 @@ static void update_ground_state(ef_addr32 pu)
 			transition_indexed_object_state(g_watched_unit, 0x0a);
 		} else if (speed < FLYING_SPEED) {
 			transition_indexed_object_state(g_watched_unit, 0x0b);
-			EF_U8(g_current_object + UNIT_TAKEOFF) = 1;
+			EF_UNIT(g_current_object)->taxi_counter = 1;
 		}
 		break;
 	}
@@ -115,7 +100,7 @@ static void update_ground_state(ef_addr32 pu)
 /* Is the unit's type target out of reach (or missing)? */
 static int target_lost(ef_addr32 pu)
 {
-	ef_flight_group *type = EF_FLIGHT_GROUP(EF_S16(pu + UNIT_TYPE));
+	ef_flight_group *type = EF_FLIGHT_GROUP(EF_UNIT(pu)->flight);
 	int16_t target;
 
 	if (type->target_kind != EF_TARGET_SITE)
@@ -133,14 +118,14 @@ static void update_flying_state(ef_addr32 pu)
 {
 	int lost = 0;
 
-	switch (EF_U8(pu + UNIT_STATE)) {
+	switch (EF_UNIT(pu)->mode) {
 	case 1:
 		if (type_kind(g_active_group) == 2u)
 			transition_indexed_object_state(g_watched_unit, 0x02);
 		return;
 	case 2:
-		if (EF_F64(pu + UNIT_VALUE_150) > 0.3)
-			EF_U8(pu + UNIT_SUBSTATE) = 2;
+		if (EF_UNIT(pu)->tracking > 0.3)
+			EF_UNIT(pu)->dogfight_mode = 2;
 		lost = type_kind(g_active_group) != 2u;
 		break;
 	case 6:
@@ -150,18 +135,18 @@ static void update_flying_state(ef_addr32 pu)
 	case 10:
 	case 11:
 	case 12:
-		lost = -g_ai_takeoff_clearance > EF_F64(g_current_object + UNIT_HEIGHT);
+		lost = -g_ai_takeoff_clearance > EF_UNIT(g_current_object)->position[2];
 		break;
 	case 14:
-		if (EF_U8(pu + UNIT_LINK_SET) == 0u) {
+		if (EF_UNIT(pu)->attached == 0u) {
 			lost = 1;
 			break;
 		}
-		if ((EF_U8(pu + UNIT_FLAGS2) & UNIT_PROBE_OUT) == 0u || g_player_throttle < 0.7)
-			release_unit_link((uint32_t)(int32_t)EF_S16(g_current_object + UNIT_LINK), (uint32_t)(int32_t)g_watched_unit);
+		if ((EF_UNIT(pu)->flags2 & UNIT_PROBE_OUT) == 0u || g_player_throttle < 0.7)
+			release_unit_link((uint32_t)(int32_t)EF_UNIT(g_current_object)->tanker, (uint32_t)(int32_t)g_watched_unit);
 		return;
 	case 16:
-		check_link_contact(EF_S16(pu + UNIT_LINK), g_watched_unit);
+		check_link_contact(EF_UNIT(pu)->tanker, g_watched_unit);
 		return;
 	default:
 		return;
@@ -192,58 +177,58 @@ void update_player_unit(void)
 	g_current_object = unit;
 
 	if (g_landing_gear_down != 0u) {
-		if ((EF_U8(unit + UNIT_FLAGS) & UNIT_GEAR_DOWN) == 0u && EF_U8(unit + UNIT_STATE) == 9u)
+		if ((EF_UNIT(unit)->flags & UNIT_GEAR_DOWN) == 0u && EF_UNIT(unit)->mode == EF_MODE_LAND)
 			play_unit_sound(SOUND_GEAR);
-		EF_U8(g_current_object + UNIT_FLAGS) |= UNIT_GEAR_DOWN;
+		EF_UNIT(g_current_object)->flags |= UNIT_GEAR_DOWN;
 	} else {
-		EF_U8(unit + UNIT_FLAGS) &= (uint8_t)~UNIT_GEAR_DOWN;
+		EF_UNIT(unit)->flags &= (uint8_t)~UNIT_GEAR_DOWN;
 	}
 	set_flag(g_current_object + UNIT_FLAGS2, UNIT_PROBE_OUT, g_player_probe_out != 0u);
 	if (abs_double_b427c(g_player_airbrake_position) > 0.01) {
 		pu = g_current_object;
-		if ((EF_U8(pu + UNIT_FLAGS2) & UNIT_AIRBRAKE) == 0u && EF_U8(pu + UNIT_STATE) == 9u)
+		if ((EF_UNIT(pu)->flags2 & UNIT_AIRBRAKE) == 0u && EF_UNIT(pu)->mode == EF_MODE_LAND)
 			play_unit_sound(SOUND_AIRBRAKE);
-		EF_U8(g_current_object + UNIT_FLAGS2) |= UNIT_AIRBRAKE;
+		EF_UNIT(g_current_object)->flags2 |= UNIT_AIRBRAKE;
 	} else {
-		EF_U8(g_current_object + UNIT_FLAGS2) &= (uint8_t)~UNIT_AIRBRAKE;
+		EF_UNIT(g_current_object)->flags2 &= (uint8_t)~UNIT_AIRBRAKE;
 	}
 	set_flag(g_current_object + UNIT_FLAGS2, UNIT_DRAG_CHUTE, g_drag_chute_open != 0u);
 
 	pu = g_current_object;
-	EF_F64(pu + UNIT_FUEL) = g_fuel_remaining;
+	EF_UNIT(pu)->fuel = g_fuel_remaining;
 	if (g_player_on_ground != 0u) {
-		EF_U8(pu + UNIT_ON_GROUND) = 1;
+		EF_UNIT(pu)->on_ground = 1;
 	} else {
-		EF_U8(pu + UNIT_ON_GROUND) = 0;
+		EF_UNIT(pu)->on_ground = 0;
 		g_player_has_flown = 1;
 	}
 	pu = g_current_object;
-	if (EF_U8(pu + UNIT_ON_GROUND) == 0u && EF_U8(pu + UNIT_STATE) == 7u &&
-	    -g_ai_takeoff_clearance > EF_F64(pu + UNIT_HEIGHT))
+	if (EF_UNIT(pu)->on_ground == 0u && EF_UNIT(pu)->mode == EF_MODE_TAKE_OFF &&
+	    -g_ai_takeoff_clearance > EF_UNIT(pu)->position[2])
 		play_unit_sound(SOUND_LOW);
 
 	slot = g_watched_unit;
 	pu = g_current_object;
 	g_ai_afterburner_on = g_player_afterburner;
-	EF_U8(pu + UNIT_ID_HIGH) = EF_U8(unit + UNIT_ID_HIGH);
+	EF_UNIT(pu)->member = EF_UNIT(unit)->member;
 	g_ai_speed = g_player_ground_speed;
 	copy8(PLAYER_VECTORS, ef_guest_address(g_player_velocity));
 	copy8(PLAYER_VECTORS + 8u, ef_guest_address(&g_player_velocity[1]));
-	EF_U16(pu + UNIT_ID_LOW) = EF_U16(unit + UNIT_ID_LOW);
+	EF_UNIT(pu)->flight = (uint16_t)EF_UNIT(unit)->flight;
 	copy8(PLAYER_VECTORS + 16u, ef_guest_address(&g_player_velocity[2]));
 	g_body_rate_q = g_player_body_rates[1];
-	g_current_object_target = EF_U32(unit + UNIT_WORD_1C);
+	g_current_object_target = EF_UNIT(unit)->missile;
 	PLAYER_VALUE_84C4 = g_player_body_rates[0];
 	copy8(PLAYER_VALUE_71A8, ef_guest_address(&g_player_body_rates[2]));
 	copy8(PLAYER_TARGET, unit + UNIT_TARGETS);
 
 	if ((uint16_t)g_shown_target_unit != (uint16_t)slot && lookup_filtered_indexed_object((int16_t)(uint16_t)g_shown_target_unit) != 0u)
-		EF_U16(g_current_object + UNIT_TARGET_SLOT) = (uint16_t)g_shown_target_unit;
+		EF_UNIT(g_current_object)->target = (uint16_t)g_shown_target_unit;
 	pu = g_current_object;
 	/* The zero-extended slot word against the sign-extended player slot. */
-	if ((EF_U16(pu + UNIT_TARGET_SLOT) != (uint16_t)g_watched_unit || g_watched_unit < 0) &&
-	    lookup_filtered_indexed_object(EF_S16(pu + UNIT_TARGET_SLOT)) != 0u)
-		guest_fn_2479c_x(g_watched_unit, EF_S16(g_current_object + UNIT_TARGET_SLOT), 0u);
+	if (((uint16_t)EF_UNIT(pu)->target != (uint16_t)g_watched_unit || g_watched_unit < 0) &&
+	    lookup_filtered_indexed_object(EF_UNIT(pu)->target) != 0u)
+		guest_fn_2479c_x(g_watched_unit, EF_UNIT(g_current_object)->target, 0u);
 	clear_unit_flag_73d1c(g_watched_unit);
 
 	cooldown = (int16_t)((int16_t)g_roster_draw_cooldown - (int16_t)g_simulation_tick_step);
@@ -252,7 +237,7 @@ void update_player_unit(void)
 		g_roster_draw_cooldown = 0;
 
 	pu = g_current_object;
-	if (EF_U8(pu + UNIT_ON_GROUND) != 0u)
+	if (EF_UNIT(pu)->on_ground != 0u)
 		update_ground_state(pu);
 	else
 		update_flying_state(pu);

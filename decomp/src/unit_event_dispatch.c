@@ -15,7 +15,6 @@
 #define UNIT_SPECIAL_A        0x899
 #define UNIT_SPECIAL_B        0x89a
 
-#define OBJECT_FLAGS          0x24u
 #define OBJECT_FLAG_GONE      0x08u
 #define OBJECT_OWNER          0x18u    /* int16: player slot, or 0xff when unowned */
 
@@ -63,7 +62,7 @@ void dispatch_unit_event_46254(uint32_t source_in, int32_t target_in, uint32_t k
     if (target_obj == 0 && target != UNIT_SPECIAL_A)
         return;
     if (source_obj != 0) {
-        if (EF_U8(source_obj + OBJECT_FLAGS) & OBJECT_FLAG_GONE)
+        if (EF_UNIT(source_obj)->flags & OBJECT_FLAG_GONE)
             return;
         if (owned_remotely(source_obj))
             return;
@@ -79,7 +78,7 @@ void dispatch_unit_event_46254(uint32_t source_in, int32_t target_in, uint32_t k
         queue_message_47764((uint32_t)(int32_t)source, (uint32_t)(int32_t)kind, arg, stack_a, stack_b);
 
     if (target_obj != 0) {
-        if (EF_U8(target_obj + OBJECT_FLAGS) & OBJECT_FLAG_GONE)
+        if (EF_UNIT(target_obj)->flags & OBJECT_FLAG_GONE)
             return;
         if (owned_remotely(target_obj) && g_network_game != 0) {
             send_packet_15(source, target, (uint8_t)kind, arg, stack_a, stack_b);
@@ -126,7 +125,7 @@ extern double g_unit_event_message_distance_scale;
 
 static int16_t object_flight_index(ef_addr32 object)
 {
-    return EF_S16(object + 0x28u);
+    return EF_UNIT(object)->flight;
 }
 
 static void set_pending_event_link(int16_t index, uint16_t destination)
@@ -166,7 +165,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         send_changed_event(target, source, 0x29);
         break;
     case 0x13:
-        EF_U16(dst + 0x146u) = EF_U16(src + 0x146u);
+        EF_UNIT(dst)->target = (uint16_t)EF_UNIT(src)->target;
         set_indexed_object_mode(target, 3);
         break;
     case 0x3c:
@@ -177,17 +176,17 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
             copy_intercepted_site_position(index);
         break;
     case 0x42:
-        if (EF_U8(dst + 0x2au) == 0)
+        if (EF_UNIT(dst)->member == 0)
             set_flight_mode(object_flight_index(dst), 14);
         transition_indexed_object_state(target, 15);
         break;
     case 0x43: case 0x44: case 0x45:
         transition_indexed_object_state(target, 16);
-        EF_U16(dst + 0x188u) = (uint16_t)source;
-        EF_U8(dst + 0x18bu) = (uint8_t)arg;
+        EF_UNIT(dst)->tanker = (uint16_t)source;
+        EF_UNIT(dst)->hose = (uint8_t)arg;
         break;
     case 0x46:
-        if (EF_S16(dst + 0x16u) != g_watched_unit && EF_U8(dst + 0x16cu) == 14)
+        if (EF_UNIT(dst)->id != g_watched_unit && EF_UNIT(dst)->mode == EF_MODE_REFUEL)
             transition_indexed_object_state(target, 1);
         break;
     case 0x47: case 0x48: case 0x49:
@@ -196,8 +195,8 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
     case 0x4d:
         flight = EF_FLIGHT_GROUP(object_flight_index(dst));
         select_nearest_route_point_78c0(target, flight->base,
-                                       (uint8_t)feature, 1, 0, EF_U8(dst + 0x20bu));
-        send_unit_command_7ae4(target, EF_U8(dst + 0x209u), EF_U8(dst + 0x20au), 10);
+                                       (uint8_t)feature, 1, 0, EF_UNIT(dst)->apron);
+        send_unit_command_7ae4(target, EF_UNIT(dst)->taxiway, EF_UNIT(dst)->taxi_counter, 10);
         break;
     case 0x4e:
         EF_FLIGHT_GROUP(object_flight_index(dst))->runway = (uint8_t)arg;
@@ -232,7 +231,7 @@ static void apply_common_unit_event(int16_t source, int16_t target, uint16_t kin
         transition_indexed_object_state(target, 1);
         break;
     case 0x72:
-        EF_U8(dst + 0x13fu) = (uint8_t)arg;
+        EF_UNIT(dst)->jammed = (uint8_t)arg;
         if (g_active_group != object_flight_index(dst)) {
             draw_object_entries_46168(target, 10, 0, 0, 0);
         } else if (g_roster_draw_cooldown == 0) {
@@ -315,25 +314,25 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
 
     switch (kind) {
     case 6:
-        if (EF_U8(dst + 0x12au) == 1) {
+        if (EF_UNIT(dst)->radar_mode == 1) {
             clear_indexed_object_state(target);
             send_changed_event(target, source, 0x34);
         }
         break;
     case 7:
-        if (EF_U8(dst + 0x12au) == 0) {
+        if (EF_UNIT(dst)->radar_mode == 0) {
             switch_on_unit_radar(target);
             send_changed_event(target, source, 0x34);
         }
         break;
     case 8:
-        if (EF_U8(dst + 0x141u) == 0) {
+        if (EF_UNIT(dst)->ecm_on == 0) {
             switch_on_unit_ecm(target);
             send_changed_event(target, source, 0x34);
         }
         break;
     case 9:
-        if (EF_U8(dst + 0x141u) == 1) {
+        if (EF_UNIT(dst)->ecm_on == 1) {
             clear_indexed_object_activation(target);
             send_changed_event(target, source, 0x34);
         }
@@ -357,8 +356,8 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
         share_link_48848(source, target, kind == 0x18);
         break;
     case 0x19: case 0x1a:
-        if (EF_U8(dst + 0x16cu) == 2)
-            set_indexed_object_mode(g_current_unit_index, EF_U32(dst + 0x1cu) != 0 ? 8 : 2);
+        if (EF_UNIT(dst)->mode == EF_MODE_DOGFIGHT)
+            set_indexed_object_mode(g_current_unit_index, EF_UNIT(dst)->missile != 0 ? 8 : 2);
         break;
     case 0x1b:
         order_flight_mode(object_flight_index(dst), EF_MODE_DOGFIGHT);
@@ -411,7 +410,7 @@ static void apply_unqueued_unit_event(int16_t source, int16_t target, uint16_t k
             refresh_unit_roster_76e2c(object_flight_index(src), target);
         break;
     case 0x4c:
-        if (EF_U8(dst + 0x16cu) == 14)
+        if (EF_UNIT(dst)->mode == EF_MODE_REFUEL)
             transition_indexed_object_state(target, 1);
         break;
     case 0x4f:
@@ -447,13 +446,13 @@ void apply_unit_event_46454(uint32_t source_arg, int32_t target_arg, uint32_t ki
         return;
     if (dst == 0 && target != UNIT_SPECIAL_A)
         return;
-    if ((src != 0 && (EF_U8(src + OBJECT_FLAGS) & OBJECT_FLAG_GONE)) ||
-        (dst != 0 && (EF_U8(dst + OBJECT_FLAGS) & OBJECT_FLAG_GONE)))
+    if ((src != 0 && (EF_UNIT(src)->flags & OBJECT_FLAG_GONE)) ||
+        (dst != 0 && (EF_UNIT(dst)->flags & OBJECT_FLAG_GONE)))
         return;
 
     if (target == g_watched_unit && src != 0 &&
         g_active_group == object_flight_index(src)) {
-        uint16_t *cooldown = &g_unit_event_cooldowns[EF_U8(src + 0x2au)][(int16_t)kind];
+        uint16_t *cooldown = &g_unit_event_cooldowns[EF_UNIT(src)->member][(int16_t)kind];
         if (*cooldown != 0)
             return;
         g_unit_event_cooldown_active = 1;

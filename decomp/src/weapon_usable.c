@@ -7,7 +7,6 @@
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_S32(a) (*(int32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
-#define EF_U8(a)  (*(uint8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U32(a) (*(uint32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define RANGE_SCALE         EF_F64(0x00182444u)
@@ -19,14 +18,12 @@
 #define WEAPON_RECORD_SIZE  145
 #define WEAPON_MAX_RANGE    0x0012bca3u   /* int32 per weapon record */
 
-#define OBJ_TARGET          0x168   /* target unit in the high word */
-#define OBJ_MODE            0x16c
 
 enum { MODE_LOS_CHECK = 6 };
 
 static int16_t current_target(void)
 {
-	return (int16_t)(EF_S32(g_current_object + OBJ_TARGET) >> 16);
+	return EF_UNIT(g_current_object)->ground_target;
 }
 
 /* Missiles need the target inside the angle limit and an unlinked target. */
@@ -48,8 +45,8 @@ uint8_t weapon_usable_291fc(uint8_t type)
 {
 	ef_addr32 obj = g_current_object;
 
-	if (EF_U8(obj + OBJ_MODE) == MODE_LOS_CHECK
-	    && request_los_66cd4((int16_t)(EF_S32(obj + OBJ_TARGET) >> 16), obj) != 0)
+	if (EF_UNIT(obj)->mode == MODE_LOS_CHECK
+	    && request_los_66cd4(EF_UNIT(obj)->ground_target, obj) != 0)
 		return 0;
 
 	switch (type) {

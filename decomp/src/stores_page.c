@@ -26,10 +26,6 @@
 #define OBJECT_STATIONS 0x19bu /* three bytes per station: */
 #define STATION_TYPE 0x00u     /* int8 weapon type */
 #define STATION_COUNT 0x01u    /* word */
-#define OBJECT_GUN 0x1d5u      /* int16 rounds */
-#define OBJECT_SELECTED 0x1d7u /* int8, selected station */
-#define OBJECT_CHAFF 0x1d8u    /* int16 */
-#define OBJECT_FLARES 0x1dau   /* int16 */
 #define STATIONS 13
 
 #define WEAPON_NAME(type) EF_U32(0x0012bc68u + (uint32_t)(int32_t)(type) * 0x91u)
@@ -107,7 +103,7 @@ void draw_stores_page_1e7c0(int16_t index)
 		station = object + OBJECT_STATIONS + (uint32_t)(i * 3);
 		if (EF_U16(station + STATION_COUNT) == 0u)
 			continue;
-		if ((int16_t)(int8_t)EF_U8(object + OBJECT_SELECTED) == i) {
+		if ((int16_t)EF_UNIT(object)->selected_store == i) {
 			draw_icon_1e6f0(COLOUR_SELECTED, EF_U8(box + BOX_LARGE),
 			                (uint32_t)(int32_t)(int8_t)EF_U8(station + STATION_TYPE), (uint32_t)(int32_t)i,
 			                (uint32_t)(int32_t)text_x, (uint32_t)(int32_t)text_y);
@@ -123,12 +119,12 @@ void draw_stores_page_1e7c0(int16_t index)
 
 	lines = ((width >> 1) * 5) / 6; /* first line above the centre */
 	draw_formatted_text_mode_48bb0(level_colour(g_chaff_stock, 5), 1u, (int16_t)(x + 15), (int16_t)(y - lines + 15),
-	                               0x00181aa0u /* "CHF %hd" */, (int32_t)EF_S16(object + OBJECT_CHAFF));
+	                               0x00181aa0u /* "CHF %hd" */, (int32_t)EF_UNIT(object)->chaff);
 	draw_formatted_text_mode_48bb0(level_colour(g_flare_stock, 5), 1u, (int16_t)(x + 15), (int16_t)(y - lines + 25),
-	                               0x00181aa8u /* "FLR %hd" */, (int32_t)EF_S16(object + OBJECT_FLARES));
-	draw_formatted_text_mode_48bb0(level_colour(EF_S16(object + OBJECT_GUN), 100), 1u, (int16_t)(x + 15),
+	                               0x00181aa8u /* "FLR %hd" */, (int32_t)EF_UNIT(object)->flares);
+	draw_formatted_text_mode_48bb0(level_colour(EF_UNIT(object)->stores[EF_UNIT_GUN].count, 100), 1u, (int16_t)(x + 15),
 	                               (int16_t)(y - lines + 35), 0x00181ab0u /* "GUN %hd" */,
-	                               (int32_t)EF_S16(object + OBJECT_GUN));
+	                               (int32_t)EF_UNIT(object)->stores[EF_UNIT_GUN].count);
 	if (name != 0u)
 		draw_formatted_text_mode_48bb0(COLOUR_NAME, 1u, (int16_t)(x + 15), (int16_t)(y - lines + 45),
 		                               0x00181ab8u /* "%s" */, name);

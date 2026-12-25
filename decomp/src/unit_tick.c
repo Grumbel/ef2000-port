@@ -70,7 +70,7 @@ void update_unit_2d488(int16_t n, double rate)
 		if (is_watched_object(unit)) {
 			ef_addr32 object = lookup_filtered_indexed_object(g_watched_unit);
 
-			if (object != 0 && EF_S16(object + 0x28) == n) {
+			if (object != 0 && EF_UNIT(object)->flight == n) {
 				int32_t distance = (int32_t)truncate_9d72c(entry_distance_80f4(ef_guest_address(EF_FLIGHT_GROUP(n)->position),
 					EF_FLIGHT_GROUP(n)->base));
 

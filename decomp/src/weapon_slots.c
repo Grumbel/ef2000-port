@@ -59,12 +59,12 @@ void refresh_weapon_readout_597d8(void)
     double k;
     if (obj == 0u)
         return;
-    slot = (int32_t)EF_U32(obj + 0x1d4u) >> 24;
+    slot = EF_UNIT(obj)->selected_store;
     if (slot != 0x14)
         type = (int16_t)(int8_t)EF_U8(obj + (uint32_t)slot * 3u + 0x19bu);
     else
         type = 0;
-    slot = (int32_t)EF_U32(obj + 0x1d4u) >> 24;
+    slot = EF_UNIT(obj)->selected_store;
     cls = (int32_t)EF_U32(obj + (uint32_t)slot * 3u + 0x198u) >> 24;
     EF_U32(0x00197240u) = (uint32_t)((int32_t)EF_U32((uint32_t)cls * 0x91u + 0x0012bc9fu) >> 16);
     v = guest_fn_8a6d4_x();
@@ -151,18 +151,18 @@ uint8_t best_slot_kind_6f6b8(uint32_t unit)
 uint32_t next_weapon_slot_85d00(uint32_t tag)
 {
 	uint32_t unit = lookup_filtered_indexed_object(g_watched_unit);
-	int32_t cur = (int32_t)(int8_t)EF_U8(unit + 0x1d7u);
+	int32_t cur = (int32_t)EF_UNIT(unit)->selected_store;
 	int16_t bx = (int16_t)cur;
 	int16_t cursel, ax;
 	uint32_t edx, ebp;
 	int32_t type;
 	uint8_t ch;
 
-	if (((int32_t)EF_U32(unit + 0x1d4u) >> 24) == 0x14) {
-		EF_U8(unit + 0x1d7u) = 0x13u;
+	if (EF_UNIT(unit)->selected_store == 0x14) {
+		EF_UNIT(unit)->selected_store = 0x13u;
 		return 0x14u;
 	}
-	cursel = (int16_t)(int8_t)EF_U8(unit + (uint32_t)(((int32_t)EF_U32(unit + 0x1d4u) >> 24) * 3) + 0x19bu);
+	cursel = (int16_t)(int8_t)EF_U8(unit + (uint32_t)(EF_UNIT(unit)->selected_store * 3) + 0x19bu);
 	for (;;) {
 		bx = (int16_t)(bx + 1);
 		if ((int32_t)bx >= 0x14)
@@ -171,7 +171,7 @@ uint32_t next_weapon_slot_85d00(uint32_t tag)
 			EF_U8(0x0012bd25u) = (uint8_t)tag;
 			return (uint32_t)(uint16_t)bx;
 		}
-		if (bx == (int16_t)(int8_t)EF_U8(unit + 0x1d7u))
+		if (bx == (int16_t)EF_UNIT(unit)->selected_store)
 			return 0x14u;
 		ch = 0u;
 		for (ax = 0; ax < bx; ax++) {
@@ -192,7 +192,7 @@ uint32_t next_weapon_slot_85d00(uint32_t tag)
 			continue;
 		if (type == 0x21 || type == 0x22)
 			continue;
-		if (bx != (int16_t)(int8_t)EF_U8(unit + 0x1d7u) && (uint8_t)tag == EF_U8(ebp + 0x0012bc94u) && EF_U16(edx + 0x19cu) != 0u)
+		if (bx != (int16_t)EF_UNIT(unit)->selected_store && (uint8_t)tag == EF_U8(ebp + 0x0012bc94u) && EF_U16(edx + 0x19cu) != 0u)
 			return (uint32_t)(uint16_t)bx;
 		return 0x14u;
 	}
@@ -213,14 +213,14 @@ void init_weapon_slots(uint32_t rec, uint32_t index)
         else if (type == 9u || type == 0x14u)
             EF_U16(slot + 0x19cu) = 0x13u;
     }
-    cls = (uint8_t)(EF_U8(rec + 0xe9u) - 0x18u);
+    cls = (uint8_t)(EF_UNIT(rec)->aircraft - 0x18u);
     if (cls <= 0xcu && (cls < 4u || cls >= 8u))
-        EF_U16(rec + 0x1d5u) = 0u;
+        EF_UNIT(rec)->stores[EF_UNIT_GUN].count = 0u;
     else
-        EF_U16(rec + 0x1d5u) = 0x6e0u;
-    EF_U8(rec + 0x1d4u) = 1u;
-    EF_U16(rec + 0x1d8u) = 0x96u;
-    EF_U16(rec + 0x1dau) = 0x96u;
+        EF_UNIT(rec)->stores[EF_UNIT_GUN].count = 0x6e0u;
+    EF_UNIT(rec)->stores[EF_UNIT_GUN].weapon = 1u;
+    EF_UNIT(rec)->chaff = 0x96u;
+    EF_UNIT(rec)->flares = 0x96u;
     set_pylon_shapes_8f07c(rec);
 }
 
@@ -239,10 +239,10 @@ void load_chosen_weapons(ef_addr32 object)
         if (((int32_t)EF_U32(slot + 0x198u) >> 24) == 9)
             EF_U16(slot + 0x19cu) = 0x13;
     }
-    EF_U16(object + 0x1d5u) = 0x6e0;
-    EF_U8(object + 0x1d4u) = 1;
-    EF_U16(object + 0x1d8u) = 0x96;
-    EF_U16(object + 0x1dau) = 0x96;
+    EF_UNIT(object)->stores[EF_UNIT_GUN].count = 0x6e0;
+    EF_UNIT(object)->stores[EF_UNIT_GUN].weapon = 1;
+    EF_UNIT(object)->chaff = 0x96;
+    EF_UNIT(object)->flares = 0x96;
     set_pylon_shapes_8f07c(object);
 }
 

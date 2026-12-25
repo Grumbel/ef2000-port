@@ -20,7 +20,6 @@
 #define LOCAL_Z           (LOCAL_OFFSET + 16u)
 #define ANGLE_Y_NEG_Z     0x001f70e8u /* double: atan2(y, -z) */
 
-#define OBJECT_TYPE       0xe9u       /* byte: aircraft type */
 #define AIRCRAFT_TYPES    0x00128599u /* 0xe5-byte rows */
 #define AIRCRAFT_TYPE_SIZE 0xe5u
 #define TYPE_CONE_FORE    0x84u       /* double, degrees */
@@ -60,7 +59,7 @@ void update_indexed_projection_globals(int16_t index, ef_addr32 point)
 
 	if (obj == 0u)
 		return;
-	EF_F64(WORLD_OFFSET) = EF_F64(point) - EF_F64(obj + OBJECT_POSITION);
+	EF_F64(WORLD_OFFSET) = EF_F64(point) - EF_UNIT(obj)->position[0];
 	EF_F64(WORLD_OFFSET + 8u) = EF_F64(point + 8u) - EF_F64(obj + OBJECT_POSITION + 8u);
 	EF_F64(WORLD_OFFSET + 16u) = EF_F64(point + 16u) - EF_F64(obj + OBJECT_POSITION + 16u);
 	mul_object_matrix_transpose_vector(WORLD_OFFSET, LOCAL_OFFSET, index);
@@ -91,7 +90,7 @@ uint8_t test_indexed_spatial_overlap(int16_t index, ef_addr32 point, double limi
 
 	if (obj == 0u)
 		return 0;
-	EF_F64(WORLD_OFFSET) = EF_F64(point) - EF_F64(obj + OBJECT_POSITION);
+	EF_F64(WORLD_OFFSET) = EF_F64(point) - EF_UNIT(obj)->position[0];
 	EF_F64(WORLD_OFFSET + 8u) = EF_F64(point + 8u) - EF_F64(obj + OBJECT_POSITION + 8u);
 	EF_F64(WORLD_OFFSET + 16u) = EF_F64(point + 16u) - EF_F64(obj + OBJECT_POSITION + 16u);
 	if (whole_magnitude(EF_F64(WORLD_OFFSET)) > limit)
@@ -106,7 +105,7 @@ uint8_t test_indexed_spatial_overlap(int16_t index, ef_addr32 point, double limi
 	update_indexed_projection_globals(index, point);
 	elevation = atan2_b4620(g_bearing_range_xy, -EF_F64(LOCAL_Z));
 	off_axis = g_tactical_target_angle;
-	type = AIRCRAFT_TYPES + (uint32_t)EF_U8(obj + OBJECT_TYPE) * AIRCRAFT_TYPE_SIZE;
+	type = AIRCRAFT_TYPES + (uint32_t)EF_UNIT(obj)->aircraft * AIRCRAFT_TYPE_SIZE;
 	if (off_axis >= EF_F64(HALF_PI))
 		cone = cos_b45a2(EF_F64(PI) - off_axis) * EF_F64(type + TYPE_CONE_AFT);
 	else

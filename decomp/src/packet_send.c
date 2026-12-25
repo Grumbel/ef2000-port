@@ -21,7 +21,7 @@ void send_unit_pending_54688(int16_t unit_id, uint8_t value)
 
     if (unit == 0)
         return;
-    EF_U16(unit + 0x18u) = 0xfe;
+    EF_UNIT(unit)->owner = 0xfe;
     bytes[0] = 0x0d;
     put16(bytes, 1, (uint16_t)unit_id);
     bytes[3] = value;
@@ -218,9 +218,9 @@ void send_unit_options_56444(int16_t unit_id, uint16_t word_a, uint16_t word_b)
     for (i = 0; i < 0xc; i++)
         bytes[3 + i] = EF_U8(unit + 0x18eu + i);
     flags = (uint8_t)((bytes[0xf] & 0xfeu) | (EF_U8(unit + 0x19au) & 1u));
-    flags = (EF_U8(unit + 0x24u) & 4u) ? (uint8_t)(flags | 2u) : (uint8_t)(flags & 0xfdu);
-    flags = (EF_U8(unit + 0x24u) & 2u) ? (uint8_t)(flags | 4u) : (uint8_t)(flags & 0xfbu);
-    flags = (EF_U8(unit + 0x24u) & 8u) ? (uint8_t)(flags | 8u) : (uint8_t)(flags & 0xf7u);
+    flags = (EF_UNIT(unit)->flags & EF_UNIT_DYING) ? (uint8_t)(flags | 2u) : (uint8_t)(flags & 0xfdu);
+    flags = (EF_UNIT(unit)->flags & EF_UNIT_CRIPPLED) ? (uint8_t)(flags | 4u) : (uint8_t)(flags & 0xfbu);
+    flags = (EF_UNIT(unit)->flags & EF_UNIT_FREE) ? (uint8_t)(flags | 8u) : (uint8_t)(flags & 0xf7u);
     bytes[0xf] = flags;
     put16(bytes, 0x12, word_b);
     emit_command_packet(bytes, sizeof(bytes));
@@ -271,9 +271,9 @@ void notify_unit_57160(ef_addr32 message)
 
     if (unit == 0)
         return;
-    kind = EF_U8(unit + 0xe9u);
+    kind = EF_UNIT(unit)->aircraft;
     if (kind == 0x20 || kind == 0x21)
-        run_page_text_9e508(EF_S16(unit + 0x20u), 0x29);
+        run_page_text_9e508(EF_UNIT(unit)->page, 0x29);
 }
 
 /* 0x571b8, 55 bytes. */
@@ -284,9 +284,9 @@ void notify_unit_571b8(ef_addr32 message)
 
     if (unit == 0)
         return;
-    kind = EF_U8(unit + 0xe9u);
+    kind = EF_UNIT(unit)->aircraft;
     if (kind == 0x20 || kind == 0x21)
-        run_page_text_9e508(EF_S16(unit + 0x20u), 0x28);
+        run_page_text_9e508(EF_UNIT(unit)->page, 0x28);
 }
 
 /* 0x573d0, 176 bytes. Send entry idx of the 48-byte table at 0x211af0 (command 0x3f). */
@@ -319,7 +319,7 @@ void send_or_defer_748f4(int16_t unit_id, uint32_t b, uint32_t c, uint8_t kind)
     if (unit == 0)
         return;
     if (g_network_game != 0 &&
-        EF_U16(unit + 0x18u) != (uint16_t)g_local_player &&
+        EF_UNIT(unit)->owner != (uint16_t)g_local_player &&
         ((int32_t)EF_U32(unit + 0x16u) >> 16) != 0xff) {
         send_unit_params_55e94(unit_id, kind);
         return;

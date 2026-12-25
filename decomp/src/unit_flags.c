@@ -21,14 +21,14 @@ static void copy_flag_bit(ef_addr32 record, uint32_t offset, uint32_t from, uint
 void follow_group_state_6c3d0(void)
 {
     ef_addr32 player = g_current_object;
-    uint32_t type = EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->mode;
+    uint32_t type = EF_FLIGHT_GROUP(EF_UNIT(player)->flight)->mode;
     uint8_t kind;
     if (type != EF_MODE_DOGFIGHT)
         return;
-    kind = EF_U8(player + 0x16cu);
+    kind = EF_UNIT(player)->mode;
     if (kind == 1 || kind == 3) {
         player = g_current_object;
-        type = EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->mode;
+        type = EF_FLIGHT_GROUP(EF_UNIT(player)->flight)->mode;
         transition_indexed_object_state(g_current_unit_index, type);
     }
 }
@@ -39,7 +39,7 @@ void scan_ai_contacts_6c8e0(void)
     uint8_t i;
     for (i = 0; i < 8; ++i)
         scan_unit_contact_links_73500(g_current_unit_index);
-    if (EF_U8(g_current_object + 0x141u) != 0)
+    if (EF_UNIT(g_current_object)->ecm_on != 0)
         hail_next_unit_73c38(g_current_unit_index);
     clear_unit_flag_73d1c(g_current_unit_index);
 }
@@ -48,11 +48,11 @@ void scan_ai_contacts_6c8e0(void)
 void advance_state_7104c(void)
 {
     ef_addr32 player = g_current_object;
-    uint8_t state = EF_U8(player + 0x16eu);
+    uint8_t state = EF_UNIT(player)->stage;
     if (state == 1) {
-        uint32_t value = EF_FLIGHT_GROUP(EF_S16(player + 0x28u))->base;
+        uint32_t value = EF_FLIGHT_GROUP(EF_UNIT(player)->flight)->base;
         guest_fn_7bc0(g_current_unit_index, value);
-        EF_U8(g_current_object + 0x16eu) = 2;
+        EF_UNIT(g_current_object)->stage = 2;
     } else if (state == 2 || state == 3) {
         update_approach_710a4();
     }
@@ -189,7 +189,7 @@ uint32_t play_queued_speech_81448(void)
 void play_voice_warning(uint16_t index)
 {
     ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
-    if (player == 0 || (EF_U8(player + 0x24u) & 0x10u) || index == 0xffffu)
+    if (player == 0 || (EF_UNIT(player)->flags & EF_UNIT_EXPLODED) || index == 0xffffu)
         return;
     if (g_view_external != 0 || g_speech_on == 0 || g_voice_warnings_on == 0)
         return;
@@ -266,9 +266,9 @@ void toggle_flag_8daa0(int16_t unit)
     if (record == 0)
         return;
     copy_flag_bit(record, 0x26u, 2, 3);
-    if (EF_U8(0x001285a1u + (uint32_t)EF_U8(record + 0xe9u) * 0xe5u) != 1 || g_flight_world_active == 0)
+    if (EF_U8(0x001285a1u + (uint32_t)EF_UNIT(record)->aircraft * 0xe5u) != 1 || g_flight_world_active == 0)
         return;
-    run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x26u) & 8u) == 0) + 7u);
+    run_page_text_9e508(EF_UNIT(record)->page, ((EF_UNIT(record)->flags3 & 8u) == 0) + 7u);
 }
 
 /* 0x8db20, 95 bytes. Follow the landing gear bit (6 of word +0x24) in the
@@ -280,7 +280,7 @@ void show_unit_landing_gear(int16_t unit)
         return;
     copy_flag_bit(record, 0x24u, 6, 7);
     if (g_flight_world_active != 0)
-        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x80u) == 0) + 3u);
+        run_page_text_9e508(EF_UNIT(record)->page, ((EF_UNIT(record)->flags & 0x80u) == 0) + 3u);
 }
 
 /* 0x8db80, 95 bytes. Follow the refuelling probe bit (10 of word +0x24) in
@@ -292,7 +292,7 @@ void show_unit_probe(int16_t unit)
         return;
     copy_flag_bit(record, 0x24u, 10, 11);
     if (g_flight_world_active != 0)
-        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 8u) == 0) + 0x0du);
+        run_page_text_9e508(EF_UNIT(record)->page, ((EF_UNIT(record)->flags2 & 8u) == 0) + 0x0du);
 }
 
 /* 0x8dbe0, 95 bytes. Follow the airbrake bit (8 of word +0x24) in the shown
@@ -304,7 +304,7 @@ void show_unit_airbrake(int16_t unit)
         return;
     copy_flag_bit(record, 0x24u, 8, 9);
     if (g_flight_world_active != 0)
-        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 2u) != 0) + 0x14u);
+        run_page_text_9e508(EF_UNIT(record)->page, ((EF_UNIT(record)->flags2 & 2u) != 0) + 0x14u);
 }
 
 /* 0x8dc40, 82 bytes. Follow the afterburner bit (0 of word +0x24) in the
@@ -316,7 +316,7 @@ void show_unit_afterburner(int16_t unit)
         return;
     copy_flag_bit(record, 0x24u, 0, 5);
     if (g_flight_world_active != 0)
-        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x24u) & 0x20u) == 0) + 9u);
+        run_page_text_9e508(EF_UNIT(record)->page, ((EF_UNIT(record)->flags & 0x20u) == 0) + 9u);
 }
 
 /* 0x8dc94, 95 bytes. Follow the drag chute bit (12 of word +0x24) in the
@@ -328,7 +328,7 @@ void show_unit_drag_chute(int16_t unit)
         return;
     copy_flag_bit(record, 0x24u, 12, 14);
     if (g_flight_world_active != 0)
-        run_page_text_9e508(EF_S32(record + 0x1eu) >> 16, ((EF_U8(record + 0x25u) & 0x40u) == 0) + 5u);
+        run_page_text_9e508(EF_UNIT(record)->page, ((EF_UNIT(record)->flags2 & 0x40u) == 0) + 5u);
 }
 
 /* 0x73d1c, 52 bytes. Clear a unit flag one time in five. */
@@ -339,7 +339,7 @@ void clear_unit_flag_73d1c(int16_t unit_id)
     if (unit == 0)
         return;
     if ((half_word_9c960() & 0xffffu) % 5u == 0)
-        EF_U8(unit + 0x13fu) = 0;
+        EF_UNIT(unit)->jammed = 0;
 }
 
 /* 0x39e0c, 208 bytes. Claim a free slot in the 4-byte slot table for a unit and mark its owner. */
@@ -353,22 +353,22 @@ void claim_unit_slot_39e0c(int16_t unit_id)
     if (unit == 0)
         return;
     slots = g_slot_pointer_table;
-    if (EF_U8(unit + 0xe9u) == 0x22)
-        EF_U8(EF_FLIGHT_GROUP(EF_S16(unit + 0x28u))->side + 0x001fcc66u) = 1;
+    if (EF_UNIT(unit)->aircraft == 0x22)
+        EF_U8(EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->side + 0x001fcc66u) = 1;
     count = g_unit_slot_count;
     for (i = 0; i < count; i++) {
         ef_addr32 slot = slots + (uint32_t)i * 4u;
 
         /* ORIGINAL BUG: the free test reads the high word of the first dword, i.e. +2. */
-        if (((int32_t)EF_U32(slot) >> 16) == 0xff && EF_U8(unit + 0x187u) == 0xff) {
+        if (((int32_t)EF_U32(slot) >> 16) == 0xff && EF_UNIT(unit)->tanker_row == 0xff) {
             EF_U16(slot) = 0;
             EF_U16(slot + 2u) = (uint16_t)unit_id;
-            EF_U8(unit + 0x187u) = i;
+            EF_UNIT(unit)->tanker_row = i;
         }
         count = g_unit_slot_count;
     }
     g_slot_pointer_table = slots;
-    if (EF_U8(unit + 0x187u) == 0xff)
+    if (EF_UNIT(unit)->tanker_row == 0xff)
         ui_report_missing_record(0x00183540u);
 }
 

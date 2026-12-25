@@ -17,37 +17,37 @@ uint8_t object_fire_request_298f0(int16_t id, uint8_t slot)
 	obj = lookup_filtered_indexed_object(id);
 	if (obj == 0u)
 		return 0;
-	if (EF_U8(obj + 0x16cu) == 6u) {
-		ebxv = guest_lookup_object_8ffe8(EF_S32(obj + 0x168u) >> 16);
-		if (request_los_66cd4((int16_t)(EF_S32(g_current_object + 0x168u) >> 16), g_current_object) != 0u)
+	if (EF_UNIT(obj)->mode == EF_MODE_ATTACK_SITE) {
+		ebxv = guest_lookup_object_8ffe8(EF_UNIT(obj)->ground_target);
+		if (request_los_66cd4(EF_UNIT(g_current_object)->ground_target, g_current_object) != 0u)
 			return 0;
 	} else {
 		ebxv = obj + 0x1e8u;
 	}
-	EF_U8(obj + 0x1d7u) = query_indexed_object_feature(id, slot);
-	idx = EF_S32(obj + 0x1d4u) >> 24;
+	EF_UNIT(obj)->selected_store = query_indexed_object_feature(id, slot);
+	idx = EF_UNIT(obj)->selected_store;
 	if (idx == 0x14)
 		return 0;
 	if (weapon_usable_291fc(EF_U8(obj + 0x19bu + (uint32_t)idx * 3u)) == 0u)
 		return 0;
-	if ((EF_S32(obj + 0x1d4u) >> 24) < 0x13) {
-		fire_object_slot_2a1fc(id, EF_U8(obj + 0x1d7u), ebxv);
+	if (EF_UNIT(obj)->selected_store < 0x13) {
+		fire_object_slot_2a1fc(id, (uint8_t)EF_UNIT(obj)->selected_store, ebxv);
 		draw_object_entries_46168((uint32_t)(int32_t)id, 0x61u, 0u, 0u, 0u);
 	}
-	if ((EF_S32(obj + 0x1d4u) >> 24) == 0x13)
-		fire_object_slot_2a1fc(id, EF_U8(obj + 0x1d7u), 0u);
-	rec = EF_FLIGHT_GROUP(EF_S16(obj + 0x28u));
-	idx = EF_S32(obj + 0x1d4u) >> 24;
+	if (EF_UNIT(obj)->selected_store == 0x13)
+		fire_object_slot_2a1fc(id, (uint8_t)EF_UNIT(obj)->selected_store, 0u);
+	rec = EF_FLIGHT_GROUP(EF_UNIT(obj)->flight);
+	idx = EF_UNIT(obj)->selected_store;
 	if ((uint16_t)g_player_mission_group == (uint16_t)rec->mission_group && g_frontend_connection_mode == 3u &&
 	    (EF_S32(obj + 0x198u + (uint32_t)idx * 3u) >> 24) == 6 && rec->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
 		for (s = 0; s < g_match_group_count; s++) {
 			for (j = 0; j < EF_S16(0x001a53b0u + (uint32_t)s * 2u); j++) {
-				if (EF_U16(obj + 0x47u) == EF_U16(0x001a52b0u + (uint32_t)s * 16u + (uint32_t)j * 2u))
+				if ((uint16_t)EF_UNIT(obj)->campaign_unit == EF_U16(0x001a52b0u + (uint32_t)s * 16u + (uint32_t)j * 2u))
 					EF_U8(0x0019b960u + (uint32_t)j)++;
 			}
 		}
 		if (g_custom_player_mode == 1u && g_network_host == 0u)
-			send_object_code_4a((int16_t)(EF_S32(obj + 0x45u) >> 16));
+			send_object_code_4a(EF_UNIT(obj)->campaign_unit);
 	}
 	return 1;
 }
@@ -70,18 +70,18 @@ void fire_object_slot_2a1fc(int16_t id, uint8_t slot, uint32_t arg)
 	if (EF_U16(ent + 0x19cu) == 0u)
 		return;
 	if ((EF_S32(ent + 0x198u) >> 24) == 1)
-		EF_U8(obj + 0x26u) |= 0x20u;
-	pos[0] = EF_S32(obj);
-	pos[1] = EF_S32(obj + 4u);
-	pos[2] = EF_S32(obj + 8u);
-	row = page_row_85c90((int16_t)(EF_S32(obj + 0x1d4u) >> 24));
+		EF_UNIT(obj)->flags3 |= 0x20u;
+	pos[0] = EF_UNIT(obj)->x;
+	pos[1] = EF_UNIT(obj)->y;
+	pos[2] = EF_UNIT(obj)->z;
+	row = page_row_85c90((int16_t)EF_UNIT(obj)->selected_store);
 	cx = EF_S16(row);
 	di = EF_S16(row + 2u);
 	bx = EF_S16(row + 4u);
 	set_identity_matrix(mp);
-	update_scene_angle_first(mp, EF_U16(obj + 0xeu));
-	update_scene_angle_second(mp, EF_U16(obj + 0xcu));
-	update_scene_angle_third(mp, EF_U16(obj + 0x10u));
+	update_scene_angle_first(mp, EF_UNIT(obj)->heading_word);
+	update_scene_angle_second(mp, EF_UNIT(obj)->pitch_word);
+	update_scene_angle_third(mp, EF_UNIT(obj)->roll_word);
 	pos[0] += (int32_t)((uint32_t)m[1] * (uint32_t)di + (uint32_t)m[0] * (uint32_t)cx + (uint32_t)m[2] * (uint32_t)bx) / 0x6900;
 	pos[1] += (int32_t)((uint32_t)m[4] * (uint32_t)di + (uint32_t)m[3] * (uint32_t)cx + (uint32_t)m[5] * (uint32_t)bx) / 0x6900;
 	pos[2] += (int32_t)((uint32_t)m[7] * (uint32_t)di + (uint32_t)m[6] * (uint32_t)cx + (uint32_t)m[8] * (uint32_t)bx) / 0x6900;
@@ -95,14 +95,14 @@ void fire_object_slot_2a1fc(int16_t id, uint8_t slot, uint32_t arg)
 			if ((int32_t)n >= lim)
 				break;
 			create_unit_87db8((uint32_t)pos[0], (uint32_t)pos[1], (uint32_t)pos[2], (uint32_t)(EF_S32(obj + 0xau) >> 16),
-			                 (uint32_t)(EF_S32(obj + 0xcu) >> 16), 0u, (uint32_t)(EF_S32(obj + 0x12u) >> 16),
+			                 (uint32_t)(EF_S32(obj + 0xcu) >> 16), 0u, (uint32_t)(EF_UNIT(obj)->speed_word >> 16),
 			                 (uint32_t)(EF_S32(ent + 0x198u) >> 24), arg, obj);
 			n = (int16_t)(n + 1);
 			EF_U16(ent + 0x19cu) = (uint16_t)(EF_U16(ent + 0x19cu) - 1u);
 		}
 	} else {
 		create_unit_87db8((uint32_t)pos[0], (uint32_t)pos[1], (uint32_t)pos[2], (uint32_t)(EF_S32(obj + 0xau) >> 16),
-		                 (uint32_t)(EF_S32(obj + 0xcu) >> 16), 0u, (uint32_t)(EF_S32(obj + 0x12u) >> 16),
+		                 (uint32_t)(EF_S32(obj + 0xcu) >> 16), 0u, (uint32_t)(EF_UNIT(obj)->speed_word >> 16),
 		                 (uint32_t)k, arg, obj);
 		EF_U16(ent + 0x19cu) = (uint16_t)(EF_U16(ent + 0x19cu) - 1u);
 	}

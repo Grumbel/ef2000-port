@@ -8,7 +8,6 @@
 #include "ef_mem.h"
 
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
-#define EF_U8(a)  (*(uint8_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 #define EF_U32(a) (*(uint32_t *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define STATION_ERROR EF_F64(0x001f6f70u)
@@ -18,12 +17,6 @@
 #define LEADER_HEADING  EF_F64(0x001f6ff0u)
 #define LEADER_PITCH          0x001f7060u          /* double passed by halves */
 
-#define OBJ_Y              0x59
-#define OBJ_TYPE           0xe9                /* uint8 aircraft type */
-#define OBJ_MODE           0x16c               /* uint8 */
-#define OBJ_SUBMODE        0x16e               /* uint8 */
-#define OBJ_ROW            0x28                /* int16 flight index */
-#define OBJ_PITCH      0x69                /* double */
 
 #define PITCH_MAX      0.7853981634000001  /* about pi/4, 0x3fe921fb544486e1 */
 
@@ -44,12 +37,12 @@ void steer_formation_6e3e0(double grow_out, double grow_in)
 	double rate, limit, bank;
 	uint32_t bank_bits[2];
 
-	g_ai_height_target = EF_F64(unit + OBJ_Y) + g_ai_formation_height;
+	g_ai_height_target = EF_UNIT(unit)->position[2] + g_ai_formation_height;
 	g_speed_demand = LEADER_SPEED;
 	rate = STATION_ERROR;
 	if (!(0.0 >= rate)) {
 		g_speed_demand = rate * grow_in + g_speed_demand;
-		if (EF_U8(unit + OBJ_MODE) == MODE_REFUEL) {
+		if (EF_UNIT(unit)->mode == MODE_REFUEL) {
 			limit = 1.0 + LEADER_SPEED;
 			if (!(g_speed_demand >= limit))
 				g_speed_demand = limit;
@@ -59,7 +52,7 @@ void steer_formation_6e3e0(double grow_out, double grow_in)
 	}
 	g_ai_heading_target = atan2_b4620(LATERAL_ERROR, g_ai_speed * 15.0) + LEADER_HEADING;
 
-	limit = g_ai_type_speeds[EF_U8(g_current_object + OBJ_TYPE)].maximum_speed;
+	limit = g_ai_type_speeds[EF_UNIT(g_current_object)->aircraft].maximum_speed;
 	if (!(g_speed_demand < limit))
 		g_speed_demand = limit;
 	g_ai_target_range = 2000.0;
@@ -105,28 +98,28 @@ void steer_ai_aircraft_6ebe0(double damp_rate, double turn_rate,
 		return;
 	g_ai_heading_error = wrap_angle_b42f0(g_ai_heading_target - g_ai_heading);
 	obj = g_current_object;
-	g_ai_height_error = g_ai_height_target - EF_F64(obj + OBJ_Y);
+	g_ai_height_error = g_ai_height_target - EF_UNIT(obj)->position[2];
 	g_ai_pitch_target = pitch_bias - atan2_b4620(g_ai_height_error, range);
-	if (EF_F64(obj + OBJ_Y) > -3000.0) {
+	if (EF_UNIT(obj)->position[2] > -3000.0) {
 		unit = g_current_unit_index;  /* low word at 0x1f71c8 */
-		if (EF_U8(obj + OBJ_MODE) == 9 && EF_U8(obj + OBJ_SUBMODE) == 3) {
+		if (EF_UNIT(obj)->mode == EF_MODE_LAND && EF_UNIT(obj)->stage == 3) {
 			if (!(g_ai_height_target >= -130.0))
 				limit = terrain_pitch_limit_82478(unit, -100.0);
 			else
 				limit = -0.175;
-		} else if (!(g_ai_ground_ahead + -20.0 >= EF_F64(obj + OBJ_Y))) {
+		} else if (!(g_ai_ground_ahead + -20.0 >= EF_UNIT(obj)->position[2])) {
 			g_ai_pitch_target = PITCH_MAX;
 			limit = 0.0;
 			g_ai_heading_error = 0.0;
 		} else {
-			int16_t row = EF_U16(obj + OBJ_ROW);
+			int16_t row = (uint16_t)EF_UNIT(obj)->flight;
 			uint16_t secondary = (uint16_t)EF_FLIGHT_GROUP(row)->units[0];
 			limit = terrain_pitch_limit_82478(unit,
 				(int32_t)unit == (int32_t)secondary ? -200.0 : -50.0);
 		}
 		if (!(g_ai_pitch_target >= limit)) {
 			g_ai_pitch_target = limit;
-			if (limit > EF_F64(obj + OBJ_PITCH))
+			if (limit > EF_UNIT(obj)->pitch)
 				damp_rate *= 2.0;
 		}
 	}
@@ -375,7 +368,7 @@ uint8_t apply_step_6e390(uint8_t a, uint8_t b)
 
     if (guest_fn_6e320_w(a, b) == 0)
         return 0;
-    k = (EF_U8(g_current_object + 0x16cu) == 0xf) ? 0.05 : 0.2;
+    k = (EF_UNIT(g_current_object)->mode == EF_MODE_WAIT_TO_REFUEL) ? 0.05 : 0.2;
     steer_formation_6e3e0(0.2, k);
     return 1;
 }

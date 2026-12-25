@@ -212,7 +212,7 @@ uint16_t next_matching_slot_85f78(uint32_t key)
     key &= 0xffu;
     if ((EF_U32(unit + 0x1d4u) >> 24) == 0x14u)
         return 0x14u;
-    slot = (int8_t)EF_U8(unit + 0x1d7u);
+    slot = EF_UNIT(unit)->selected_store;
     for (;;) {
         uint32_t base;
         int32_t type;
@@ -223,7 +223,7 @@ uint16_t next_matching_slot_85f78(uint32_t key)
             EF_U8(0x0012bd25u) = (uint8_t)key;
             return (uint16_t)slot;
         }
-        if (slot == (int16_t)(int8_t)EF_U8(unit + 0x1d7u))
+        if (slot == (int16_t)EF_UNIT(unit)->selected_store)
             return 0x14u;
         base = unit + (uint32_t)(int32_t)slot * 3u;
         type = EF_S32(base + 0x198u) >> 24; /* -1: empty */
@@ -314,7 +314,7 @@ void raise_random_counters_74ed8(uint32_t key, uint32_t n)
         uint32_t rem2, add, v;
         if ((half_word_9c960() & 0xffffu) % 2u == 0u)
             continue;
-        if (!(EF_U8(obj + 0x24u) & 4u) && !(EF_U8(obj + 0x24u) & 8u) && EF_U8(obj + j + 0x18eu) == 0u)
+        if (!(EF_UNIT(obj)->flags & EF_UNIT_DYING) && !(EF_UNIT(obj)->flags & EF_UNIT_FREE) && EF_U8(obj + j + 0x18eu) == 0u)
             draw_object_entries_46168((uint32_t)(int32_t)(int16_t)key, (uint32_t)(int32_t)EF_S16(0x00128524u + j * 2u), 0u, 0u, 0u);
         rem2 = (half_word_9c960() & 0xffffu);
         add = rem2 % (uint32_t)(int32_t)(int16_t)n;

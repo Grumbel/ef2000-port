@@ -121,7 +121,7 @@ static void run_initialized_mission(void)
         uint8_t slot = 2;
         if (g_watched_unit != 255) {
             ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
-            if (!(EF_U8(unit + 0x24) & 0x10))
+            if (!(EF_UNIT(unit)->flags & EF_UNIT_EXPLODED))
                 slot = 3;
         }
         select_tune(slot);

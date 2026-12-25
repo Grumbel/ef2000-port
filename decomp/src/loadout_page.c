@@ -142,8 +142,8 @@ uint32_t page_row_85c90(int16_t index)
     page = guest_fn_a1a40_key(0x0018a3b0u);
     if (page == 0)
         return 0x0012d794u;
-    if (EF_U16(unit + 0x20u) != 0 && EF_U16(unit + 0x20u) != 0xffffu)
-        base = find_page_pair_a1a90((int16_t)EF_U16(unit + 0x20u), (int32_t)page);
+    if ((uint16_t)EF_UNIT(unit)->page != 0 && EF_U16(unit + 0x20u) != 0xffffu)
+        base = find_page_pair_a1a90(EF_UNIT(unit)->page, (int32_t)page);
     return (uint32_t)((int32_t)index * 6) + base;
 }
 

@@ -11,10 +11,6 @@
 
 #define PROBE_STEPS 20
 #define PROBE_STEP 20
-#define UNIT_X 0x49u
-#define UNIT_Y 0x51u
-#define UNIT_Z 0x59u
-#define UNIT_HEADING 0x61u
 #define SLOPE_SCALE 0x00188a78u
 #define AIM_RANGE 0x00188a68u
 #define CELL_SCALE 0x00188a70u
@@ -61,11 +57,11 @@ double terrain_pitch_limit_82478(int16_t unit, double depth)
         double slope;
 
         distance += (double)(((int32_t)step + 1) * PROBE_STEP);
-        point[0] = cos_b45a2(EF_F64(object + UNIT_HEADING)) * distance +
-                   EF_F64(object + UNIT_X);
-        point[1] = sin_b45ac(EF_F64(object + UNIT_HEADING)) * distance +
-                   EF_F64(object + UNIT_Y);
-        point[2] = EF_F64(object + UNIT_Z);
+        point[0] = cos_b45a2(EF_UNIT(object)->heading) * distance +
+                   EF_UNIT(object)->position[0];
+        point[1] = sin_b45ac(EF_UNIT(object)->heading) * distance +
+                   EF_UNIT(object)->position[1];
+        point[2] = EF_UNIT(object)->position[2];
         ground = lookup_scaled_cell_7b040(ef_guest_address(point));
         drop = (point[2] - ground) * EF_F64(SLOPE_SCALE);
         inverse = 1.0 / distance;
@@ -76,23 +72,23 @@ double terrain_pitch_limit_82478(int16_t unit, double depth)
             best_height = ground + depth;
         }
     }
-    angle = atan2_b4620(EF_F64(object + UNIT_Z) - best_height, best_distance);
+    angle = atan2_b4620(EF_UNIT(object)->position[2] - best_height, best_distance);
     if (unit == g_watched_unit) {
         double range = EF_F64(AIM_RANGE);
         double scale;
-        double aim_x = g_player_velocity[0] * range + EF_F64(object + UNIT_X);
-        double aim_y = g_player_velocity[1] * range + EF_F64(object + UNIT_Y);
-        double aim_z = range * g_player_velocity[2] + EF_F64(object + UNIT_Z);
+        double aim_x = g_player_velocity[0] * range + EF_UNIT(object)->position[0];
+        double aim_y = g_player_velocity[1] * range + EF_UNIT(object)->position[1];
+        double aim_z = range * g_player_velocity[2] + EF_UNIT(object)->position[2];
         int32_t end_x;
         int32_t end_y;
         int32_t end_z;
 
         scale = EF_F64(CELL_SCALE);
         end_y = store_integer(truncate_9d72c(aim_y * scale));
-        g_projectile_new_x = EF_S32(object) >> 8;
+        g_projectile_new_x = EF_UNIT(object)->x >> 8;
         end_z = store_integer(truncate_9d72c(aim_z * scale));
-        g_projectile_new_y = EF_S32(object + 4u) >> 8;
-        g_projectile_new_z = EF_S32(object + 8u) >> 8;
+        g_projectile_new_y = EF_UNIT(object)->y >> 8;
+        g_projectile_new_z = EF_UNIT(object)->z >> 8;
         end_x = store_integer(truncate_9d72c(aim_x * scale));
         g_projectile_old_x = end_y;
         g_projectile_old_y = end_z;

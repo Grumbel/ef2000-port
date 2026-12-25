@@ -9,12 +9,8 @@
 
 #define F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-#define UNIT_ID 0x16u      /* word */
-#define UNIT_FLIGHT 0x28u  /* word */
 #define UNIT_GROUP 0x47u   /* word */
-#define UNIT_TYPE 0xe9u    /* byte */
 #define UNIT_TARGET 0x146u /* word */
-#define UNIT_LINK_MODE 0x12au
 #define UNIT_STATIONS 0x19bu /* 3-byte stations, the first byte is the store kind */
 #define STATION_SIZE 3u
 
@@ -95,15 +91,15 @@ void fire_unit_weapons_294ec(int16_t index)
 	unit = lookup_filtered_indexed_object(index);
 	if (unit == 0u)
 		return;
-	target = lookup_filtered_indexed_object(EF_S16(unit + UNIT_TARGET));
+	target = lookup_filtered_indexed_object(EF_UNIT(unit)->target);
 	if (target == 0u)
 		return;
 
 	if (g_watched_unit >= 0 && EF_U16(unit + UNIT_TARGET) == (uint16_t)g_watched_unit &&
-	    TYPE_LINKED(EF_U8(unit + UNIT_TYPE)) != 0u &&
-	    is_radar_contact(EF_S16(unit + UNIT_ID), g_watched_unit,
-	                                    (double)(int32_t)(TYPE_RANGE(EF_U8(unit + UNIT_TYPE)) * 1000u), 0.0, 0.0,
-	                                    LINK_AZIMUTH, LINK_ELEVATION, EF_U8(unit + UNIT_LINK_MODE)) != 0u)
+	    TYPE_LINKED(EF_UNIT(unit)->aircraft) != 0u &&
+	    is_radar_contact(EF_UNIT(unit)->id, g_watched_unit,
+	                                    (double)(int32_t)(TYPE_RANGE(EF_UNIT(unit)->aircraft) * 1000u), 0.0, 0.0,
+	                                    LINK_AZIMUTH, LINK_ELEVATION, EF_UNIT(unit)->radar_mode) != 0u)
 		g_player_link_checked = 1u;
 
 	slot = (uint8_t)pick_weapon_slot_293b0((uint32_t)(int32_t)index);
@@ -118,7 +114,7 @@ void fire_unit_weapons_294ec(int16_t index)
 				draw_object_entries_46168((uint32_t)(int32_t)index, EVENT_GUIDED, 0u, 0u, 0u);
 			if (store_kind(unit, slot) == STORE_RETARDED)
 				draw_object_entries_46168((uint32_t)(int32_t)index, EVENT_RETARDED, 0u, 0u, 0u);
-			flight = EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT));
+			flight = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 			if ((uint16_t)g_player_mission_group == (uint16_t)flight->mission_group && g_frontend_connection_mode == GAME_MODE_CAMPAIGN_MISSION) {
 				task = flight->mission;
 				kind = store_kind(unit, slot);
@@ -126,14 +122,14 @@ void fire_unit_weapons_294ec(int16_t index)
 				    (kind == STORE_BOMB || kind == STORE_RETARDED || kind == STORE_GUIDED || kind == STORE_ROCKETS)) {
 					count_releases(unit, 0x0019b96cu);
 					if (reports_releases())
-						send_object_code_4b(EF_S16(unit + UNIT_GROUP));
+						send_object_code_4b(EF_UNIT(unit)->campaign_unit);
 				}
-				if (EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->mission ==
+				if (EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->mission ==
 				        TASK_SEAD &&
 				    store_kind(unit, slot) == STORE_ANTI_RADAR) {
 					count_releases(unit, 0x0019b966u);
 					if (reports_releases())
-						send_object_code_4c(EF_S16(unit + UNIT_GROUP));
+						send_object_code_4c(EF_UNIT(unit)->campaign_unit);
 				}
 			}
 		}
@@ -145,7 +141,7 @@ void fire_unit_weapons_294ec(int16_t index)
 	if (abs_double_b427c(TARGET_BEARING) >= cone)
 		return;
 	if (object_kind_is_eligible(
-		    EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->aircraft) == 0u)
+		    EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->aircraft) == 0u)
 		return;
 	if (!((double)g_gun_range * 2.4384 >= TARGET_RANGE))
 		return;

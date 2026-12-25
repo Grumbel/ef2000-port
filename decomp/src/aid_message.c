@@ -32,7 +32,6 @@
 
 #define OBJECT_TYPE       0x18u /* byte, index into the 0x91-byte type records */
 #define OBJECT_ID         0x16u /* word */
-#define OBJECT_NAME       0xe9u /* byte, index into the name table */
 #define TYPE_RECORD_SIZE  0x91u
 #define TYPE_NAMES        0x0012bc68u /* dword name pointer in each type record */
 #define TYPE_CLASSES      0x0012bc94u /* byte class: 1 weapon-on-target, 2 weapon-on-ground */
@@ -75,7 +74,7 @@ static ef_addr32 type_name(ef_addr32 object)
 
 static ef_addr32 object_name(ef_addr32 object)
 {
-	return EF_U32(OBJECT_NAMES + EF_U8(object + OBJECT_NAME) * 4u);
+	return EF_U32(OBJECT_NAMES + EF_UNIT(object)->aircraft * 4u);
 }
 
 /* Distance between two objects; z, y and x differences in that order. */
@@ -323,14 +322,14 @@ void start_mission_step_1b70(void)
     if (g_aid_reset_pending != 0u)
         reset_selection_3cf0();
     rec = g_aid_player;
-    x = EF_U32(rec);
+    x = (uint32_t)EF_UNIT(rec)->x;
     g_camera_view_target[0] = x;
     g_key_view_eye[0] = x;
-    y = EF_U32(rec + 4u) - 0x493e0u;
+    y = (uint32_t)EF_UNIT(rec)->y - 0x493e0u;
     g_camera_view_subject = rec;
     g_camera_view_target[1] = y;
     g_key_view_eye[1] = y;
-    z = EF_U32(rec + 8u);
+    z = (uint32_t)EF_UNIT(rec)->z;
     g_aid_camera_object = 0u;
     g_camera_view_target[2] = z;
     g_key_view_eye[2] = z;

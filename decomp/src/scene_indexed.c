@@ -57,17 +57,17 @@ void reset_object_link_controls(void)
  * +3 + 2*DL, without an original bounds check on DL. */
 void attach_object_link_child(ef_addr32 parent, int16_t child_index, uint8_t slot)
 {
-    const ef_linked_object *owner = (const ef_linked_object *)ef_guest_memory_ptr(parent);
+    const ef_unit *owner = (const ef_unit *)ef_guest_memory_ptr(parent);
     ef_addr32 slot_address = g_object_link_record_base +
-        (ef_addr32)owner->link_owner_slot * 25u + 3u + (ef_addr32)slot * 2u;
+        (ef_addr32)owner->tanker_row * 25u + 3u + (ef_addr32)slot * 2u;
     *(int16_t *)ef_guest_memory_ptr(slot_address) = child_index;
 
     ef_addr32 child_address = lookup_filtered_indexed_object(child_index);
     if (child_address != 0) {
-        ef_linked_object *child = (ef_linked_object *)ef_guest_memory_ptr(child_address);
-        child->linked_slot = slot;
-        child->linked_state = 0;
-        child->linked_parent = owner->parent_identifier;
+        ef_unit *child = (ef_unit *)ef_guest_memory_ptr(child_address);
+        child->hose_slot = slot;
+        child->attached = 0;
+        child->tanker = owner->id;
     }
 }
 
@@ -86,8 +86,8 @@ uint8_t assign_unit_ground_target(int16_t index)
     ef_addr32 object_address = lookup_filtered_indexed_object(index);
     if (object_address == 0) { return 0; }
 
-    const ef_linked_object *object = (const ef_linked_object *)ef_guest_memory_ptr(object_address);
-    int16_t flight_index = (int16_t)(object->flight_packed >> 16);
+    const ef_unit *object = (const ef_unit *)ef_guest_memory_ptr(object_address);
+    int16_t flight_index = (int16_t)(object->flight);
     ef_flight_group *flight_address = EF_FLIGHT_GROUP(flight_index);
     ef_flight_group *flight = (ef_flight_group *)&flight_address->owner;
 

@@ -167,9 +167,9 @@ void draw_target_camera_2206c(int16_t panel)
     to[0] = EF_S32(target) >> 8;
     to[1] = EF_S32(target + 4u) >> 8;
     to[2] = EF_S32(target + 8u) >> 8;
-    from[0] = EF_S32(player) >> 8;
-    from[1] = EF_S32(player + 4u) >> 8;
-    from[2] = EF_S32(player + 8u) >> 8;
+    from[0] = EF_UNIT(player)->x >> 8;
+    from[1] = EF_UNIT(player)->y >> 8;
+    from[2] = EF_UNIT(player)->z >> 8;
     if (position_delta_metric(ef_guest_address(to)) > 0x7800)
         return;
     if (slot != -1) {
@@ -270,7 +270,7 @@ void draw_tactical_map_5951c(uint8_t layout)
         g_tactical_page_kind = 1u;
         break;
     case 3:
-        if ((int8_t)EF_U8(player + 0x1d7u) == 0x14) {
+        if (EF_UNIT(player)->selected_store == 0x14) {
             g_cockpit_mode = 5u;
             break;
         }
@@ -282,7 +282,7 @@ void draw_tactical_map_5951c(uint8_t layout)
         g_tactical_page_kind = 2u;
         break;
     case 4:
-        if ((int8_t)EF_U8(player + 0x1d7u) == 0x14) {
+        if (EF_UNIT(player)->selected_store == 0x14) {
             g_cockpit_mode = 5u;
             break;
         }

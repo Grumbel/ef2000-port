@@ -104,8 +104,8 @@ void eject_watched_pilot(void)
     queue_speech_samples(0, ef_guest_address(speech), prepare_block_81308());
     play_queued_speech_81448();
 
-    store_triple_ea864(ef_guest_address(position), EF_U32(object), EF_U32(object + 4u),
-                       EF_U32(object + 8u));
+    store_triple_ea864(ef_guest_address(position), (uint32_t)EF_UNIT(object)->x, (uint32_t)EF_UNIT(object)->y,
+                       (uint32_t)EF_UNIT(object)->z);
     set_identity_matrix(matrix_address);
     update_scene_angle_first(matrix_address, (uint16_t)-EF_S16(object + OBJECT_ANGLES + 2u));
     update_scene_angle_second(matrix_address, (uint16_t)-EF_S16(object + OBJECT_ANGLES));

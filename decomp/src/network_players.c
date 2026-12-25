@@ -54,12 +54,12 @@ void reset_unit_owners(void)
         if (unit == 0)
             continue;
         if (g_local_player == 0) {
-            if (EF_U16(unit + 0x16u) == (uint16_t)g_watched_unit)
-                EF_U16(unit + 0x18u) = g_local_player;
+            if ((uint16_t)EF_UNIT(unit)->id == (uint16_t)g_watched_unit)
+                EF_UNIT(unit)->owner = g_local_player;
             else
-                EF_U16(unit + 0x18u) = 0xff;
+                EF_UNIT(unit)->owner = 0xff;
         } else {
-            EF_U16(unit + 0x18u) = 0;
+            EF_UNIT(unit)->owner = 0;
         }
     }
     owner_count = g_flight_count;
@@ -91,7 +91,7 @@ void refresh_owner_entries_544f8(void)
         ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(entry + 2u));
 
         if (unit != 0) {
-            ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+            ef_flight_group *owner = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 
             EF_F64(entry + 5u) = owner->position[0];
             EF_F64(entry + 0xdu) = owner->position[1];

@@ -42,20 +42,20 @@ void spawn_unit_at_object_8af68(ef_addr32 out, int16_t id, int16_t kind,
     object = lookup_filtered_indexed_object(id);
     if (object == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018a7c8u); /* fatal sink */
-    vec[0] = EF_S32(object);
-    vec[1] = EF_S32(object + 4u);
-    vec[2] = EF_S32(object + 8u);
+    vec[0] = EF_UNIT(object)->x;
+    vec[1] = EF_UNIT(object)->y;
+    vec[2] = EF_UNIT(object)->z;
     g_preview_initializing = 1;
-    guest_fn_e9b38_x(page_row_85c90((int16_t)(EF_S32(object + 0x1d4u) >> 24)),
-                     (uint32_t)(int32_t)(int16_t)EF_U16(object + 0x10u),
-                     (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xeu),
-                     (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xcu),
+    guest_fn_e9b38_x(page_row_85c90((int16_t)EF_UNIT(object)->selected_store),
+                     (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->roll_word,
+                     (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->heading_word,
+                     (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->pitch_word,
                      ef_guest_address(vec));
     g_preview_initializing = 0;
     guest_fn_87a20_x(UNIT, (uint32_t)vec[0], (uint32_t)vec[1], (uint32_t)vec[2],
-                     (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xcu),
-                     (uint32_t)(int32_t)(int16_t)EF_U16(object + 0xeu),
-                     (uint32_t)(int32_t)(int16_t)EF_U16(object + 0x10u),
+                     (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->pitch_word,
+                     (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->heading_word,
+                     (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->roll_word,
                      (uint32_t)(int32_t)(int16_t)EF_U16(object + 0x14u),
                      (uint32_t)(int32_t)kind, 0u, object);
     saved_distance = g_simulation_tick_step;

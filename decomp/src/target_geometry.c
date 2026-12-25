@@ -23,13 +23,8 @@
 
 /* Object record fields. */
 #define OBJECT_POSITION 0x49u /* three doubles */
-#define OBJECT_PITCH 0x81u
-#define OBJECT_SPEED 0x91u
 #define OBJECT_MATRIX 0xa1u   /* 3x3 doubles, row major */
-#define OBJECT_TYPE 0xe9u
 #define OBJECT_HEADING 0x148u /* double */
-#define OBJECT_FORMATION 0x16cu
-#define OBJECT_BEARING 0x1dcu /* double, degrees */
 
 /* Per-type records of 0xe5 bytes; +0x128635 is the weapon reach. */
 #define TYPE_REACH(type) EF_U8(0x00128635u + (uint32_t)(type) * 0xe5u)
@@ -77,19 +72,19 @@ uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode
 
 	g_target_route_range = distance_2d_b415c(src + OBJECT_POSITION, aim_point);
 	g_ai_target_range = g_target_route_range;
-	if (EF_U8(src + OBJECT_FORMATION) == 2u)
+	if (EF_UNIT(src)->mode == EF_MODE_DOGFIGHT)
 		g_pursuit_skill_weight = (double)((10 - (int32_t)g_combat_skill_level) / 30);
 	else
 		g_pursuit_skill_weight = guest_fn_dcb96_x(-g_target_route_range * 0.0025);
 	test_indexed_spatial_overlap((int16_t)source, tgt + OBJECT_POSITION,
-	                             (double)TYPE_REACH(EF_U8(src + OBJECT_TYPE)) * 1000.0);
+	                             (double)TYPE_REACH(EF_UNIT(src)->aircraft) * 1000.0);
 
-	g_target_closing_speed = (M(src, 0) * M(tgt, 0) + M(src, 6) * M(tgt, 6)) * EF_F64(tgt + OBJECT_SPEED) -
-	                EF_F64(src + OBJECT_SPEED);
+	g_target_closing_speed = (M(src, 0) * M(tgt, 0) + M(src, 6) * M(tgt, 6)) * EF_UNIT(tgt)->speed -
+	                EF_UNIT(src)->speed;
 	g_target_cross_speed = (M(src, 1) * M(tgt, 0) + M(src, 4) * M(tgt, 3) + M(src, 7) * M(tgt, 6)) *
-	              EF_F64(tgt + OBJECT_SPEED);
+	              EF_UNIT(tgt)->speed;
 	g_target_vertical_speed = (M(src, 2) * M(tgt, 0) + M(src, 5) * M(tgt, 3) + M(src, 8) * M(tgt, 6)) *
-	                 EF_F64(tgt + OBJECT_SPEED);
+	                 EF_UNIT(tgt)->speed;
 	g_target_axis_offset = axis_offset_6a760((uint32_t)(int32_t)(int16_t)source, (uint32_t)(int32_t)(int16_t)target);
 	old_bearing[0] = EF_U32(AIM_BEARING);
 	old_bearing[1] = EF_U32(AIM_BEARING + 4u);
@@ -97,7 +92,7 @@ uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode
 
 	if ((uint8_t)mode == 1u && !(0.0 >= AHEAD_DISTANCE)) {
 		predict_unit_position_72f68((int16_t)target,
-		                            g_target_route_range / (EF_F64(src + OBJECT_SPEED) + 1025.0 + g_target_axis_offset - EF_F64(tgt + OBJECT_SPEED)),
+		                            g_target_route_range / (EF_UNIT(src)->speed + 1025.0 + g_target_axis_offset - EF_UNIT(tgt)->speed),
 		                            aim_point);
 		update_indexed_projection_globals((int16_t)source, aim_point);
 		old_bearing[0] = EF_U32(AIM_BEARING);
@@ -110,7 +105,7 @@ uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode
 		aim[1] = M(tgt, 3) * g_target_route_range * scale + aim[1];
 		aim[2] = g_target_route_range * M(tgt, 6) * scale + aim[2];
 		update_indexed_projection_globals((int16_t)source, aim_point);
-	} else if (EF_U8(src + OBJECT_FORMATION) == 1u) {
+	} else if (EF_UNIT(src)->mode == EF_MODE_CRUISE) {
 		update_indexed_projection_globals((int16_t)source, FORMATION_POINT);
 	} else if (!(0.0 >= g_target_axis_offset)) {
 		drop = guest_fn_dcb96_x(-g_target_route_range * 0.0006666666666666666) * 1000.0 * g_target_axis_offset * 0.01;
@@ -127,7 +122,7 @@ uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode
 
 	if (abs_double_b427c(AIM_SIDE) > 0.01) {
 		side = AIM_SCALE * g_target_vertical_speed / square_double_b3fd0(AIM_SIDE) + g_target_cross_speed / -AIM_SIDE;
-		EF_F64(PITCH_DEMAND) = square_double_b3fd0(cos_b45a2(BANK_ANGLE)) * side - EF_F64(src + OBJECT_PITCH);
+		EF_F64(PITCH_DEMAND) = square_double_b3fd0(cos_b45a2(BANK_ANGLE)) * side - EF_UNIT(src)->rates[1];
 	} else {
 		EF_U32(PITCH_DEMAND) = 0u;
 		EF_U32(PITCH_DEMAND + 4u) = 0u;
@@ -139,6 +134,6 @@ uint8_t set_pursuit_geometry_2479c(int32_t source, int32_t target, uint32_t mode
 	g_pursuit_relative_turn = wrap_angle_b42f0(g_pursuit_relative_turn);
 	g_pursuit_turn_rate = (g_pursuit_relative_turn - *(double *)old_heading) / g_ai_frame_seconds;
 	update_threat_value((uint32_t)(int32_t)(int16_t)source, (uint32_t)(int32_t)(int16_t)target);
-	EF_F64(src + OBJECT_BEARING) = g_tactical_target_angle * 180.0 * 0.3183098861827565;
+	EF_UNIT(src)->indicator = g_tactical_target_angle * 180.0 * 0.3183098861827565;
 	return 1;
 }

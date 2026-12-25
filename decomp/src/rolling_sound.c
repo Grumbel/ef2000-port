@@ -10,8 +10,6 @@
 #define KNOTS_PER_MPS 0x188718u     /* double 1 / 0.515 */
 #define VOICE_KIND 0x1f9088u        /* 10 bytes, 3 = rolling loop */
 
-#define UNIT_ON_GROUND 0x18du       /* byte */
-#define UNIT_FLAGS 0x24u            /* byte, 0x10 = sound suppressed */
 
 #define ROLL_START_CONTROL 2
 #define ROLL_LOOP_CONTROL 3
@@ -32,7 +30,7 @@ void update_rolling_sound(ef_addr32 unit)
 
 	if (unit == 0)
 		return;
-	if (EF_U8(unit + UNIT_ON_GROUND) == 0) {
+	if (EF_UNIT(unit)->on_ground == 0) {
 		if (g_rolling_sound_on != 0) {
 			end_effect_sample(ROLL_LOOP_CONTROL);
 			g_rolling_sound_on = 0;
@@ -44,13 +42,13 @@ void update_rolling_sound(ef_addr32 unit)
 		guest_fn_e86f7_x(g_player_ground_speed * EF_F64(KNOTS_PER_MPS)));
 
 	if (g_rolling_start_played == 0 && g_landing_gear_down != 0
-	    && (EF_U8(unit + UNIT_FLAGS) & 0x10u) == 0 && g_rolling_knots > 5) {
+	    && (EF_UNIT(unit)->flags & EF_UNIT_EXPLODED) == 0 && g_rolling_knots > 5) {
 		play_effect_sound(ROLL_START_CONTROL, 1, 1);
 		g_rolling_start_played = 1;
 	}
 
 	if (g_rolling_sound_on == 0) {
-		if ((EF_U8(unit + UNIT_FLAGS) & 0x10u) != 0 || g_rolling_knots <= 10)
+		if ((EF_UNIT(unit)->flags & EF_UNIT_EXPLODED) != 0 || g_rolling_knots <= 10)
 			return;
 		sample = EF_U32(g_effect_samples + 0xcu);
 		saved_pitch = get_sample_volume(sample);
@@ -61,7 +59,7 @@ void update_rolling_sound(ef_addr32 unit)
 		return;
 	}
 
-	if ((EF_U8(unit + UNIT_FLAGS) & 0x10u) == 0 && g_rolling_knots > 10) {
+	if ((EF_UNIT(unit)->flags & EF_UNIT_EXPLODED) == 0 && g_rolling_knots > 10) {
 		if (g_rolling_knots == g_rolling_knots_sent)
 			return;
 		for (i = 0; i < ROLL_VOICES; ++i) {
@@ -334,9 +332,9 @@ void stop_seeker_tone(void)
 
 static uint8_t contact_target_valid_7f9e4(ef_addr32 unit)
 {
-    ef_flight_group *target = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+    ef_flight_group *target = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 
-    return target->active != 0 && EF_U8(unit + 0x16cu) != 0xc;
+    return target->active != 0 && EF_UNIT(unit)->mode != EF_MODE_IN_HANGAR;
 }
 
 /* 0x7f9e4, 440 bytes. Pick the icon code for a unit record (0x47 for none). */
@@ -347,7 +345,7 @@ uint8_t select_contact_icon_7f9e4(ef_addr32 unit)
 
     if (unit == 0)
         return 0x47;
-    kind = EF_U8(unit + 0xe9u);
+    kind = EF_UNIT(unit)->aircraft;
     flag = g_view_external;
     if (kind >= 0x18) {
         if (kind <= 0x1b || (kind > 0x1f && kind <= 0x24)) {
@@ -364,16 +362,16 @@ uint8_t select_contact_icon_7f9e4(ef_addr32 unit)
     if (kind != 0) {
         if (!contact_target_valid_7f9e4(unit))
             return 0x47;
-        if ((EF_U8(unit + 0x26u) & 8u) == 0)
+        if ((EF_UNIT(unit)->flags3 & 8u) == 0)
             return 0x47;
-        if ((EF_U8(unit + 0x24u) & 0x20u) != 0)
+        if ((EF_UNIT(unit)->flags & 0x20u) != 0)
             return 0x43;
         return flag ? 0x42 : 0x26;
     }
-    if ((uint16_t)g_watched_unit == EF_U16(unit + 0x16u)) {
+    if ((uint16_t)g_watched_unit == (uint16_t)EF_UNIT(unit)->id) {
         update_rolling_sound(unit);
         if (g_left_engine_running != 0 || g_right_engine_running != 0) {
-            if ((EF_U8(unit + 0x24u) & 0x20u) == 0)
+            if ((EF_UNIT(unit)->flags & 0x20u) == 0)
                 return flag ? 0x42 : 0x3e;
             return flag ? 0x43 : 0x26;
         }
@@ -381,9 +379,9 @@ uint8_t select_contact_icon_7f9e4(ef_addr32 unit)
             return 0x47;
         return flag ? 0x42 : 0x3e;
     }
-    if ((EF_U8(unit + 0x26u) & 8u) == 0)
+    if ((EF_UNIT(unit)->flags3 & 8u) == 0)
         return 0x47;
-    if ((EF_U8(unit + 0x24u) & 0x20u) == 0)
+    if ((EF_UNIT(unit)->flags & 0x20u) == 0)
         return flag ? 0x42 : 0x3e;
     return flag ? 0x43 : 0x26;
 }

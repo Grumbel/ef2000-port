@@ -8,12 +8,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define UNIT_TYPE            0x28u   /* int16 */
 #define UNIT_SLOT            0x16u   /* word */
 #define UNIT_FLAGS           0x24u   /* byte */
 #define UNIT_HIDDEN          0x08u
-#define UNIT_TARGET_SLOT     0x146u  /* word */
-#define UNIT_NO_LOS_CHECK    0x18du  /* byte */
 #define UNIT_TARGET_A        0x150u  /* dword */
 #define UNIT_TARGET_B        0x154u  /* dword */
 
@@ -53,7 +50,7 @@ static void select_radar_contact(ef_addr32 player)
 		if (object != 0u) {
 			g_tactical_selected_object = object;
 			if (within_unit_radius_66b74(object) &&
-			    (g_tactical_panel_mode != MODE_RADAR_B || g_watched_side != (uint16_t)EF_FLIGHT_GROUP(EF_S16(object + UNIT_TYPE))->side))
+			    (g_tactical_panel_mode != MODE_RADAR_B || g_watched_side != (uint16_t)EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->side))
 				g_tactical_cursor_lock = g_tactical_selected_object;
 		}
 	}
@@ -62,7 +59,7 @@ static void select_radar_contact(ef_addr32 player)
 		g_shown_target_unit = (uint16_t)g_target_unit;
 		if (EF_U8(selected + UNIT_FLAGS) & UNIT_HIDDEN)
 			refresh_quietly();
-		if (request_los_66bf4(object) && EF_U8(player + UNIT_NO_LOS_CHECK) == 0u)
+		if (request_los_66bf4(object) && EF_UNIT(player)->on_ground == 0u)
 			refresh_quietly();
 	}
 	if (g_target_unit != NO_ID && lookup_filtered_indexed_object(g_target_unit) != 0u &&
@@ -110,7 +107,7 @@ static void select_scene_node(uint8_t side)
 void select_panel_target_66548(void)
 {
 	ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
-	uint8_t side = (uint8_t)EF_FLIGHT_GROUP(EF_S16(player + UNIT_TYPE))->side;
+	uint8_t side = (uint8_t)EF_FLIGHT_GROUP(EF_UNIT(player)->flight)->side;
 
 	if (g_tactical_selected_object == 0u && g_target_unit_mirror == NO_ID && g_target_unit == NO_ID && g_view_mode != 0x14u &&
 	    g_view_mode != 0x36u)
@@ -118,7 +115,7 @@ void select_panel_target_66548(void)
 	g_tactical_selected_object = 0;
 	g_shown_target_unit = 0xffu;
 	select_cursor_mode_6697c();
-	EF_U16(player + UNIT_TARGET_SLOT) = 0xffu;
+	EF_UNIT(player)->target = 0xffu;
 
 	switch (g_tactical_panel_mode) {
 	case MODE_RADAR_A:
@@ -166,7 +163,7 @@ void select_panel_target_66548(void)
 
 	g_last_panel_mode = g_tactical_panel_mode;
 	if (g_tactical_selected_object != 0u) {
-		EF_U16(player + UNIT_TARGET_SLOT) = EF_U16(g_tactical_selected_object + UNIT_SLOT);
+		EF_UNIT(player)->target = EF_U16(g_tactical_selected_object + UNIT_SLOT);
 	} else {
 		EF_U32(player + UNIT_TARGET_A) = 0;
 		EF_U32(player + UNIT_TARGET_B) = 0;
@@ -189,10 +186,10 @@ uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
             index = 0;
         unit = lookup_filtered_indexed_object((int32_t)index);
         if (unit != 0) {
-            if ((EF_U8(unit + 0x24u) & 8u) != 0) {
+            if ((EF_UNIT(unit)->flags & EF_UNIT_FREE) != 0) {
                 unit = 0;
             } else {
-                ef_flight_group *owner = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+                ef_flight_group *owner = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 
                 if (owner->active == 0) {
                     unit = 0;
@@ -214,7 +211,7 @@ uint32_t find_next_unit_663a4(uint32_t start, uint8_t mode)
     }
     (void)step;
     if (unit != 0)
-        return EF_U16(unit + 0x16u);
+        return (uint16_t)EF_UNIT(unit)->id;
     return 0xffffffffu;
 }
 
@@ -230,7 +227,7 @@ uint32_t next_unit_6a148(uint32_t start)
             cursor = 0;
         unit = lookup_filtered_indexed_object((int16_t)cursor);
         if (unit != 0) {
-            ef_flight_group *record = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+            ef_flight_group *record = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 
             if (record->active != 1u)
                 unit = 0;
@@ -257,15 +254,15 @@ uint8_t is_valid_target_6a82c(int16_t first, int16_t second)
     target = lookup_filtered_indexed_object((int32_t)second);
     if (target == 0)
         return 0;
-    if ((EF_U8(target + 0x24u) & 4u) != 0 || (EF_U8(target + 0x24u) & 8u) != 0 || EF_U8(target + 0x18du) != 0)
+    if ((EF_UNIT(target)->flags & EF_UNIT_DYING) != 0 || (EF_UNIT(target)->flags & EF_UNIT_FREE) != 0 || EF_UNIT(target)->on_ground != 0)
         return 0;
-    if ((EF_U8(target + 0x24u) & 2u) != 0 && ((uint32_t)unit_is_a_players((int32_t)second) & 0xffu) == 0)
+    if ((EF_UNIT(target)->flags & EF_UNIT_CRIPPLED) != 0 && ((uint32_t)unit_is_a_players((int32_t)second) & 0xffu) == 0)
         return 0;
-    attacker_team = (uint8_t)EF_FLIGHT_GROUP(EF_S16(attacker + 0x28u))->side;
-    target_team = (uint8_t)EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->side;
+    attacker_team = (uint8_t)EF_FLIGHT_GROUP(EF_UNIT(attacker)->flight)->side;
+    target_team = (uint8_t)EF_FLIGHT_GROUP(EF_UNIT(target)->flight)->side;
     if (sides_are_enemies(target_team, attacker_team) == 0)
         return 0;
-    return EF_FLIGHT_GROUP(EF_S16(target + 0x28u))->active == 1;
+    return EF_FLIGHT_GROUP(EF_UNIT(target)->flight)->active == 1;
 }
 
 /* 0x88548, 42 bytes. Dword 0x20f14c = 0x7fffffff, 0x20f154 = 0, and 0x20f150

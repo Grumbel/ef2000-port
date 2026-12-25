@@ -7,17 +7,9 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Object record fields. */
-#define OBJECT_ROLE 0x2au      /* byte, 0 or 2 may engage */
-#define OBJECT_GRID_CELL 0x28u /* int16 at the high half of +0x26 */
-#define OBJECT_TARGET 0x43u    /* int16 at the high half of +0x41 */
 #define OBJECT_POSITION 0x49u  /* three doubles */
-#define OBJECT_ALTITUDE 0x59u  /* double */
-#define OBJECT_LEADER 0x146u   /* int16 at the high half of +0x144 */
-#define OBJECT_DAMAGE 0x15au   /* double */
-#define OBJECT_MODE 0x16du     /* byte */
 
 /* The original's fcomp/jne equality: an unordered (NaN) VALUE counts as
  * equal. A plain == against a constant becomes an integer bit compare. */
@@ -30,19 +22,19 @@ static int x87_equals(double value, double constant)
 
 static uint8_t grid_byte(ef_addr32 object, uint32_t field)
 {
-    return EF_FLIGHT_GROUP(EF_S16(object + OBJECT_GRID_CELL))->name[field - 1];
+    return EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->name[field - 1];
 }
 
 static void dispatch_event(uint32_t kind)
 {
-    dispatch_unit_event_46254((uint32_t)(int32_t)g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET), kind, 0u,
+    dispatch_unit_event_46254((uint32_t)(int32_t)g_current_unit_index, EF_UNIT(g_current_object)->wingman, kind, 0u,
                               0u, 0u);
 }
 
 /* True when the leader exists and the two positions agree (0x7b08c). */
 static int leader_reached(void)
 {
-    ef_addr32 leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
+    ef_addr32 leader = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->target);
 
     return leader != 0u &&
            (uint8_t)store_scaled_vectors_7b08c(g_current_object + OBJECT_POSITION, leader + OBJECT_POSITION) != 0u;
@@ -68,25 +60,25 @@ void update_object_mode(void)
     uint8_t kind;
     double ratio;
 
-    if (EF_U8(g_current_object + OBJECT_MODE) != 8u) {
+    if (EF_UNIT(g_current_object)->dogfight_mode != 8u) {
         if (target != 0u) {
             place_dummy_plane_73084(target);
             set_pursuit_geometry_2479c(g_current_unit_index, g_excluded_object_index, 3u);
             if (indexed_object_distance(g_current_unit_index, g_excluded_object_index) < 6000.0 &&
                 lookup_indexed_object(g_excluded_object_index) != 0u)
                 set_indexed_object_mode(g_current_unit_index, 8u);
-        } else if (EF_U16(g_current_object + OBJECT_LEADER) == 0xffu) {
+        } else if ((uint16_t)EF_UNIT(g_current_object)->target == 0xffu) {
             update_current_mode_2546c();
         } else {
-            leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
-            if (leader != 0u && (EF_U8(leader + 0x24u) & 0x0cu) != 0u)
+            leader = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->target);
+            if (leader != 0u && (EF_UNIT(leader)->flags & (EF_UNIT_DYING | EF_UNIT_FREE)) != 0u)
                 update_current_mode_2546c();
         }
 
-        role = EF_U8(g_current_object + OBJECT_ROLE);
-        if ((role == 0u || role == 2u) && EF_U8(g_current_object + OBJECT_MODE) == 0u && g_ai_target_range > 6000.0 &&
-            g_ai_target_range < 40000.0 && lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_TARGET)) != 0u &&
-            indexed_object_distance(g_current_unit_index, EF_S16(g_current_object + OBJECT_TARGET)) < 2000.0) {
+        role = EF_UNIT(g_current_object)->member;
+        if ((role == 0u || role == 2u) && EF_UNIT(g_current_object)->dogfight_mode == 0u && g_ai_target_range > 6000.0 &&
+            g_ai_target_range < 40000.0 && lookup_filtered_indexed_object(EF_UNIT(g_current_object)->wingman) != 0u &&
+            indexed_object_distance(g_current_unit_index, EF_UNIT(g_current_object)->wingman) < 2000.0) {
             if (grid_byte(g_current_object, 0x1bu) != 0u && (uint16_t)half_word_9c960() % 2u == 0u) {
                 dispatch_event((uint16_t)half_word_9c960() % 2u == 0u ? 0x15u : 0x16u);
             } else if ((uint16_t)half_word_9c960() % 4u == 0u) {
@@ -99,13 +91,13 @@ void update_object_mode(void)
         }
     }
 
-    switch (EF_U8(g_current_object + OBJECT_MODE)) {
+    switch (EF_UNIT(g_current_object)->dogfight_mode) {
     case 0:
         if (g_ai_target_range < 10000.0)
             set_indexed_object_mode(g_current_unit_index, 1u);
         break;
     case 1:
-        leader = lookup_filtered_indexed_object(EF_S16(g_current_object + OBJECT_LEADER));
+        leader = lookup_filtered_indexed_object(EF_UNIT(g_current_object)->target);
         if (leader == 0u)
             break;
         if ((uint8_t)store_scaled_vectors_7b08c(g_current_object + OBJECT_POSITION, leader + OBJECT_POSITION) != 0u) {
@@ -115,7 +107,7 @@ void update_object_mode(void)
         if (g_ai_pitch_rate_limit == 0.0)
             break;
         ratio = g_ai_speed / g_ai_pitch_rate_limit;
-        if (g_ai_target_range < 6000.0 && ratio * -3.0 > EF_F64(g_current_object + OBJECT_ALTITUDE) - g_ai_ground_ahead) {
+        if (g_ai_target_range < 6000.0 && ratio * -3.0 > EF_UNIT(g_current_object)->position[2] - g_ai_ground_ahead) {
             kind = grid_byte(g_current_object, 0x19u);
             if (object_kind_is_eligible(kind) != 0u && kind != 0x16u)
                 set_indexed_object_mode(g_current_unit_index, 2u);
@@ -127,7 +119,7 @@ void update_object_mode(void)
         if (g_ai_pitch_rate_limit == 0.0)
             break;
         ratio = g_ai_speed / g_ai_pitch_rate_limit;
-        if (ratio * 2.0 > g_ai_ground_ahead - EF_F64(g_current_object + OBJECT_ALTITUDE) || g_ai_target_range > 8000.0)
+        if (ratio * 2.0 > g_ai_ground_ahead - EF_UNIT(g_current_object)->position[2] || g_ai_target_range > 8000.0)
             set_indexed_object_mode(g_current_unit_index, 0u);
         break;
     case 8:
@@ -140,7 +132,7 @@ void update_object_mode(void)
         break;
     }
 
-    if (x87_equals(g_pursuit_flight_state, 5.0) && EF_F64(g_current_object + OBJECT_DAMAGE) > 0.6)
+    if (x87_equals(g_pursuit_flight_state, 5.0) && EF_UNIT(g_current_object)->threat_tracking > 0.6)
         dispatch_event(0x10u);
 }
 

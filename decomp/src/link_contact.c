@@ -20,14 +20,8 @@
 #define MAX_HEIGHT_ABOVE   EF_F64(0x00186d8cu)  /* 25.0 */
 
 #define UNIT_SIDE          0x18   /* int16 */
-#define UNIT_FLAGS         0x25
 #define UNIT_LINKABLE      0x04
 #define UNIT_POSITION      0x49   /* double[3] */
-#define UNIT_HEIGHT        0x91   /* double */
-#define UNIT_LINK_DONE     0x18a
-#define UNIT_LINK_SLOT     0x18b
-#define UNIT_LINK_ROW      0x187
-#define UNIT_MODEL_ROW     0xe9
 
 #define SIDE_NONE          0xff
 #define STATE_LINKED       14
@@ -68,33 +62,33 @@ void check_link_contact(int16_t object, int16_t unit)
         return;
     if (unit == g_watched_unit) {
         range = g_frame_seconds * RANGE_SCALE;
-        if (EF_U16(rec + UNIT_SIDE) != EF_U16(obj + UNIT_SIDE))
+        if (EF_UNIT(rec)->owner != EF_UNIT(obj)->owner)
             range *= RANGE_OTHER_SIDE;
-        if (EF_F64(rec + UNIT_HEIGHT) - EF_F64(obj + UNIT_HEIGHT) > MAX_HEIGHT_ABOVE)
+        if (EF_UNIT(rec)->speed - EF_UNIT(obj)->speed > MAX_HEIGHT_ABOVE)
             return;
-        if ((EF_U8(rec + UNIT_FLAGS) & UNIT_LINKABLE) == 0)
+        if ((EF_UNIT(rec)->flags2 & UNIT_LINKABLE) == 0)
             return;
     } else {
         range = 1.0;
     }
 
-    row = EF_U8(g_object_link_record_base + (uint32_t)EF_U8(obj + UNIT_LINK_ROW) * LINK_ROW_SIZE);
+    row = EF_U8(g_object_link_record_base + (uint32_t)EF_UNIT(obj)->tanker_row * LINK_ROW_SIZE);
     world_point(link_point, LINK_POINT_TABLE + (uint32_t)row * LINK_POINT_ROW
-                + (uint32_t)EF_U8(rec + UNIT_LINK_SLOT) * LINK_POINT_SIZE, object, obj);
-    world_point(origin, MODEL_ORIGIN_TABLE + (uint32_t)EF_U8(rec + UNIT_MODEL_ROW) * MODEL_ORIGIN_ROW, unit, rec);
+                + (uint32_t)EF_UNIT(rec)->hose * LINK_POINT_SIZE, object, obj);
+    world_point(origin, MODEL_ORIGIN_TABLE + (uint32_t)EF_UNIT(rec)->aircraft * MODEL_ORIGIN_ROW, unit, rec);
     for (i = 0; i < 3; i++)
         d[i] = link_point[i] - origin[i];
     if (vector_length_b4364(ADDR(d)) >= range)
         return;
 
-    if (g_network_game != 0 && EF_U16(obj + UNIT_SIDE) != (uint16_t)g_local_player
+    if (g_network_game != 0 && EF_UNIT(obj)->owner != (uint16_t)g_local_player
         && EF_S16(obj + UNIT_SIDE) != SIDE_NONE) {
-        send_two_word_byte_packet_3b((uint16_t)object, (uint16_t)unit, EF_U8(rec + UNIT_LINK_SLOT));
+        send_two_word_byte_packet_3b((uint16_t)object, (uint16_t)unit, EF_UNIT(rec)->hose);
         transition_indexed_object_state(unit, STATE_LINKED);
-        EF_U8(rec + UNIT_LINK_DONE) = 1;
+        EF_UNIT(rec)->attached = 1;
         return;
     }
-    switch (EF_U8(rec + UNIT_LINK_SLOT)) {
+    switch (EF_UNIT(rec)->hose) {
     case 0: dispatch_unit_event_46254((uint32_t)(int32_t)object, unit, EVENT_LINK_SLOT0, 0, 0, 0); break;
     case 1: dispatch_unit_event_46254((uint32_t)(int32_t)object, unit, EVENT_LINK_SLOT1, 0, 0, 0); break;
     case 2: dispatch_unit_event_46254((uint32_t)(int32_t)object, unit, EVENT_LINK_SLOT2, 0, 0, 0); break;
@@ -111,19 +105,19 @@ void trigger_linked_event_77534(uint32_t id)
 
     if (unit == 0)
         return;
-    linked = lookup_filtered_indexed_object((int32_t)EF_U32(unit + 0x186u) >> 16);
+    linked = lookup_filtered_indexed_object(EF_UNIT(unit)->tanker);
     if (linked == 0)
         return;
-    EF_U8(unit + 0x18au) = 1;
+    EF_UNIT(unit)->attached = 1;
     transition_indexed_object_state(index, 0x0e);
     if (g_flight_world_active != 0)
-        run_page_text_9e508((int32_t)EF_U32(unit + 0x1eu) >> 16, 0x16);
+        run_page_text_9e508(EF_UNIT(unit)->page, 0x16);
     if ((uint16_t)id != (uint16_t)g_watched_unit)
         return;
     play_effect_sound(1, 1, 1);
     play_effect_sound(0x2f, 0, 1);
-    if (EF_U8(unit + 0x18bu) == 0)
-        run_page_text_9e508((int32_t)EF_U32(linked + 0x1eu) >> 16, 0x0d);
-    else if (EF_U8(unit + 0x18bu) == 1)
-        run_page_text_9e508((int32_t)EF_U32(linked + 0x1eu) >> 16, 0x0f);
+    if (EF_UNIT(unit)->hose == 0)
+        run_page_text_9e508(EF_UNIT(linked)->page, 0x0d);
+    else if (EF_UNIT(unit)->hose == 1)
+        run_page_text_9e508(EF_UNIT(linked)->page, 0x0f);
 }

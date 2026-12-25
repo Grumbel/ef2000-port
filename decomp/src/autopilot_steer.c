@@ -21,10 +21,10 @@
 void steer_onto_line_70914(ef_addr32 point, double heading)
 {
 	ef_addr32 self = g_current_object;
-	double dy = EF_F64(point + 8) - EF_F64(self + 0x51);
+	double dy = EF_F64(point + 8) - EF_UNIT(self)->position[1];
 	double sin_h = sin_b45ac(heading);
 	double cos_h = cos_b45a2(heading);
-	double dx = EF_F64(point) - EF_F64(self + 0x49);
+	double dx = EF_F64(point) - EF_UNIT(self)->position[0];
 	double along = dx * cos_h + dy * sin_h;
 	double limit;
 

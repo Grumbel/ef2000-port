@@ -4,7 +4,7 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
-#include "ef_structs/object_relation.h"
+#include "ef_structs/units.h"
 
 enum {
     RADIO_END = 0xff,
@@ -92,17 +92,17 @@ void open_radio_menu(void)
 void order_wingman_break(int16_t sender, int16_t wingman)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(wingman);
-    const ef_object_relation_fields *object;
+    const ef_unit *object;
     ef_addr32 target;
     double delta[3], local[3];
 
     if (!unit)
         return;
     object = ef_guest_memory_ptr(unit);
-    if (object->state != 2)
+    if (object->mode != 2)
         return;
-    if (object->target_position) {
-        const int32_t *position = ef_guest_memory_ptr(object->target_position);
+    if (object->missile) {
+        const int32_t *position = ef_guest_memory_ptr(object->missile);
         unsigned i;
 
         /* The fixed-point record stores the axes in Y, Z, X order. */
@@ -111,28 +111,28 @@ void order_wingman_break(int16_t sender, int16_t wingman)
                                 g_radio_target_scale * g_radio_target_fraction);
         target = ef_guest_address(delta);
     } else {
-        ef_addr32 other = lookup_filtered_indexed_object((int16_t)object->pending_slot);
+        ef_addr32 other = lookup_filtered_indexed_object((int16_t)object->threat);
         if (!other)
             return;
-        target = other + offsetof(ef_object_relation_fields, position);
+        target = other + offsetof(ef_unit, position);
     }
     sub_vectors_doubles(ef_guest_address(delta),
-                        unit + offsetof(ef_object_relation_fields, position), target);
+                        unit + offsetof(ef_unit, position), target);
     mul_object_matrix_transpose_vector(ef_guest_address(delta), ef_guest_address(local), wingman);
     dispatch_unit_event_46254(sender, wingman, local[1] <= 0.0 ? 0x19 : 0x1a, 0, 0, 0);
 }
 
-static void report_attack(const ef_object_relation_fields *object)
+static void report_attack(const ef_unit *object)
 {
     int16_t group = 0xff;
 
-    if (object->pending_slot != 0xff) {
-        ef_addr32 target = lookup_filtered_indexed_object((int16_t)object->pending_slot);
-        const ef_object_relation_fields *other;
+    if (object->threat != 0xff) {
+        ef_addr32 target = lookup_filtered_indexed_object((int16_t)object->threat);
+        const ef_unit *other;
         if (!target)
             return;
         other = ef_guest_memory_ptr(target);
-        group = other->grid_index;
+        group = other->flight;
     }
     report_to_mission_group(g_active_group, group);
 }
@@ -141,7 +141,7 @@ static void request_fuel(ef_addr32 unit)
 {
     int16_t locator = (int16_t)EF_FLIGHT_GROUP(g_active_group)->side;
     int16_t tanker = (int16_t)find_nearest_flight(
-        unit + offsetof(ef_object_relation_fields, position), locator, 5, 1);
+        unit + offsetof(ef_unit, position), locator, 5, 1);
 
     if (tanker != 0xff)
         dispatch_unit_event_46254(g_watched_unit, group_leader(EF_FLIGHT_GROUP(tanker)),
@@ -159,7 +159,7 @@ static void change_radio_menu(const uint8_t *codes)
 void select_radio_command(void)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
-    const ef_object_relation_fields *object = ef_guest_memory_ptr(unit);
+    const ef_unit *object = ef_guest_memory_ptr(unit);
     ef_addr32 previous = g_radio_menu;
     uint8_t code = g_radio_menu_items[g_radio_menu_cursor];
 

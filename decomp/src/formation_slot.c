@@ -110,6 +110,6 @@ void name_formation_units_8fcec(int16_t player)
             ui_report_missing_record(0x0018aa48u);
         copy_string_9d749(unit + 0x2bu, EF_U32(0x0012b1a8u + table_offset));
         table_offset += 8u;
-        EF_U32(unit + 0x3fu) = find_named_entry_81354(unit + 0x2bu);
+        EF_UNIT(unit)->name_entry = find_named_entry_81354(unit + 0x2bu);
     }
 }

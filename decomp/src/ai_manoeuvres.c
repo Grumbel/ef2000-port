@@ -31,9 +31,9 @@ void store_ai_state_6b620(uint32_t ax)
 	EF_U32(unit + 0x89u) = EF_U32(0x001f71a8u);
 	EF_U32(unit + 0x8du) = EF_U32(0x001f71acu);
 	if ((EF_U32(0x001f6f54u) & 0x7fffffffu) != 0u || EF_U32(0x001f6f50u) != 0u)
-		EF_U8(unit + 0x24u) |= 1u;
+		EF_UNIT(unit)->flags |= 1u;
 	else
-		EF_U8(unit + 0x24u) &= 0xfeu;
+		EF_UNIT(unit)->flags &= 0xfeu;
 	EF_U32(unit + 0x148u) = EF_U32(0x001f7018u);
 	EF_U32(unit + 0x14cu) = EF_U32(0x001f701cu);
 }
@@ -83,9 +83,9 @@ void follow_target_6be28(void)
     double vec[3];
     double c1;
     double c2;
-    if (EF_U8(cur + 0x16cu) != 6u)
+    if (EF_UNIT(cur)->mode != EF_MODE_ATTACK_SITE)
         return;
-    obj = lookup_scene_node((int32_t)EF_U32(cur + 0x168u) >> 16);
+    obj = lookup_scene_node(EF_UNIT(cur)->ground_target);
     target = g_current_unit_index;
     if (obj == 0u) {
         if ((uint8_t)guest_fn_6ae30_x(target) == 0u)
@@ -136,7 +136,7 @@ void update_ai_atmosphere(void)
     double t, c, kq, s;
     double ca, cb, cc, lift, h, r, num;
     ef_addr32 p = g_current_object;
-    memcpy(&v, ef_guest_memory_ptr(p + 0x59u), sizeof v);
+    memcpy(&v, &EF_UNIT(p)->position[2], sizeof v);
     k1 = 0.001;
     g = (-v) * k1;
     memcpy(ef_guest_memory_ptr(0x001f6fc8u), &g, sizeof g);
@@ -162,7 +162,7 @@ void update_ai_atmosphere(void)
     lift = ca * cb + cc;
     memcpy(ef_guest_memory_ptr(0x001f6f90u), &lift, sizeof lift);
     p = g_current_object;
-    memcpy(&v, ef_guest_memory_ptr(p + 0x59u), sizeof v);
+    memcpy(&v, &EF_UNIT(p)->position[2], sizeof v);
     if (v > cb) {
         lift = ca * v + cc;
         memcpy(ef_guest_memory_ptr(0x001f6f90u), &lift, sizeof lift);
@@ -193,7 +193,7 @@ uint8_t offset_in_unit_frame_6e0b0(ef_addr32 out, int32_t a_id, int32_t b_id, ui
     EF_U32(0x001f7060u) = EF_U32(ub + 0x69u);
     EF_U32(0x001f7064u) = EF_U32(ub + 0x6du);
     row = 0x001252acu + (index & 0xffu) * 279u + (sel & 0xffu) * 8u;
-    memcpy(&heading, ef_guest_memory_ptr(ub + 0x61u), sizeof heading);
+    memcpy(&heading, &EF_UNIT(ub)->heading, sizeof heading);
     memcpy(ef_guest_memory_ptr(0x001f6ff0u), &heading, sizeof heading);
     memcpy(&mx, ef_guest_memory_ptr(row), sizeof mx);
     memcpy(&my, ef_guest_memory_ptr(row + 0x58u), sizeof my);
@@ -203,9 +203,9 @@ uint8_t offset_in_unit_frame_6e0b0(ef_addr32 out, int32_t a_id, int32_t b_id, ui
     x = c * mx - s * my;
     y = s * mx + c * my;
     z = mz;
-    memcpy(&px, ef_guest_memory_ptr(ub + 0x49u), sizeof px);
-    memcpy(&py, ef_guest_memory_ptr(ub + 0x51u), sizeof py);
-    memcpy(&pz, ef_guest_memory_ptr(ub + 0x59u), sizeof pz);
+    memcpy(&px, &EF_UNIT(ub)->position[0], sizeof px);
+    memcpy(&py, &EF_UNIT(ub)->position[1], sizeof py);
+    memcpy(&pz, &EF_UNIT(ub)->position[2], sizeof pz);
     x = px + x;
     y = py + y;
     z = pz + z;
@@ -242,7 +242,7 @@ void demand_roll_rate_6eaf4(double arg)
 void fly_to_group_point_6f2bc(void)
 {
 	uint32_t unit = g_current_object;
-	ef_flight_group *flight = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+	ef_flight_group *flight = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 	double p[3], lim, v, w, h;
 
 	memcpy(&p[0], &flight->intercept_position[0], 8);
@@ -251,13 +251,13 @@ void fly_to_group_point_6f2bc(void)
 	lim = g_ai_speed;
 	if (1.0 > lim)
 		return;
-	if (EF_U8(unit + 0x2au) == 1u || EF_U8(unit + 0x2au) == 3u) {
+	if (EF_UNIT(unit)->member == 1u || EF_UNIT(unit)->member == 3u) {
 		if ((uint8_t)apply_step_6e390(1u, 1u) != 0u)
 			return;
 	}
 	unit = g_current_object;
-	memcpy(&v, ef_guest_memory_ptr(unit + 0x49u), 8);
-	memcpy(&w, ef_guest_memory_ptr(unit + 0x51u), 8);
+	memcpy(&v, &EF_UNIT(unit)->position[0], 8);
+	memcpy(&w, &EF_UNIT(unit)->position[1], 8);
 	h = atan2_b4620(p[1] - w, p[0] - v);
 	g_ai_heading_target = h;
 	v = p[2] + -304.8;
@@ -281,18 +281,18 @@ void fly_high_to_group_point_6f3e0(void)
 	if (1.0 > lim)
 		return;
 	unit = g_current_object;
-	flight = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+	flight = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 	memcpy(&p[0], &flight->intercept_position[0], 8);
 	memcpy(&p[1], &flight->intercept_position[1], 8);
 	p[2] = -5000.0;
-	if (EF_U8(unit + 0x2au) == 1u || EF_U8(unit + 0x2au) == 3u) {
-		flight = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
+	if (EF_UNIT(unit)->member == 1u || EF_UNIT(unit)->member == 3u) {
+		flight = EF_FLIGHT_GROUP(EF_UNIT(g_current_object)->flight);
 		if ((uint8_t)apply_step_6e390(0u, flight->formation) != 0u)
 			return;
 	}
 	unit = g_current_object;
-	memcpy(&v, ef_guest_memory_ptr(unit + 0x49u), 8);
-	memcpy(&w, ef_guest_memory_ptr(unit + 0x51u), 8);
+	memcpy(&v, &EF_UNIT(unit)->position[0], 8);
+	memcpy(&w, &EF_UNIT(unit)->position[1], 8);
 	h = atan2_b4620(p[1] - w, p[0] - v);
 	memcpy(ef_guest_memory_ptr(0x001f7088u), &p[2], 8);
 	g_ai_heading_target = h;
@@ -310,7 +310,7 @@ void fly_high_to_group_point_6f3e0(void)
 void attack_ground_target_70278(void)
 {
 	uint32_t unit = g_current_object;
-	uint32_t m = lookup_scene_node((int32_t)EF_U32(unit + 0x168u) >> 16);
+	uint32_t m = lookup_scene_node(EF_UNIT(unit)->ground_target);
 	ef_flight_group *flight;
 	double v[3], heading;
 	int ok;
@@ -320,24 +320,24 @@ void attack_ground_target_70278(void)
 	if (m == 0u)
 		return;
 	if ((EF_U8(m + 0x30u) & 2u) != 0u || EF_U32(m + 0x1cu) != 0u) {
-		if (guest_fn_6ae30_x((int32_t)EF_U32(unit + 0x14u) >> 16) == 0u) {
+		if (guest_fn_6ae30_x(EF_UNIT(unit)->id) == 0u) {
 			transition_indexed_object_state(g_current_unit_index, 1u);
 			return;
 		}
 	}
 	unit = g_current_object;
-	flight = EF_FLIGHT_GROUP(EF_S16(unit + 0x28u));
+	flight = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 	if (flight->mission == EF_FLIGHT_MISSION_WILD_WEASEL) {
-		ok = (query_indexed_object_feature((int32_t)EF_U32(unit + 0x14u) >> 16, flight->attack_weapon) & 0xffu) == 0x14u;
+		ok = (query_indexed_object_feature(EF_UNIT(unit)->id, flight->attack_weapon) & 0xffu) == 0x14u;
 		for (i = 0; ok && i < 4; i++)
-			ok = (query_indexed_object_feature((int32_t)EF_U32(g_current_object + 0x14u) >> 16, feats[i]) & 0xffu) == 0x14u;
+			ok = (query_indexed_object_feature(EF_UNIT(g_current_object)->id, feats[i]) & 0xffu) == 0x14u;
 		if (ok)
 			transition_indexed_object_state(g_current_unit_index, 1u);
 	}
 	v[0] = (double)(int32_t)EF_U32(m + 8u) * 2.4384 * 0.00390625;
 	v[1] = (double)(int32_t)EF_U32(m) * 2.4384 * 0.00390625;
 	v[2] = (double)(int32_t)EF_U32(m + 4u) * 2.4384 * 0.00390625;
-	flight = EF_FLIGHT_GROUP(EF_S16(g_current_object + 0x28u));
+	flight = EF_FLIGHT_GROUP(EF_UNIT(g_current_object)->flight);
 	memcpy(&heading, &flight->attack_heading, sizeof(heading));
 	follow_target_flight_6f758(ef_guest_address(v), flight->attack_weapon, heading);
 }
@@ -358,7 +358,7 @@ void lift_off_711f0(void)
     double b;
     double c;
     int32_t id = g_current_unit_index;
-    memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
+    memcpy(&alt, &EF_UNIT(cur)->position[2], sizeof alt);
     lim = -30.0;
     if (alt < lim) {
         assign_roster_slot_740e4(id, 0xffu, 0xffu, 0u, 0xffu);
@@ -367,23 +367,23 @@ void lift_off_711f0(void)
     cur = g_current_object;
     a = -50.0;
     b = 0.1;
-    memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
+    memcpy(&alt, &EF_UNIT(cur)->position[2], sizeof alt);
     c = (a - alt) * b;
     g_ai_climb_rate_demand = c;
     lim = g_ai_gear_height;
-    memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
+    memcpy(&alt, &EF_UNIT(cur)->position[2], sizeof alt);
     if (alt < lim)
-        EF_U8(cur + 0x18du) = 0u;
+        EF_UNIT(cur)->on_ground = 0u;
     cur = g_current_object;
-    if ((EF_U8(cur + 0x24u) & 0x40u) != 0u) {
+    if ((EF_UNIT(cur)->flags & 0x40u) != 0u) {
         double l2;
         lim = g_ai_gear_height;
         l2 = g_ai_takeoff_clearance;
-        memcpy(&alt, ef_guest_memory_ptr(cur + 0x59u), sizeof alt);
+        memcpy(&alt, &EF_UNIT(cur)->position[2], sizeof alt);
         if (lim - l2 > alt) {
             draw_object_entries_46168((uint32_t)g_current_unit_index, 0x5bu, 0u, 0u, 0u);
             cur = g_current_object;
-            EF_U8(cur + 0x24u) = (uint8_t)(EF_U8(cur + 0x24u) & 0xbfu);
+            EF_UNIT(cur)->flags = (uint8_t)(EF_UNIT(cur)->flags & 0xbfu);
         }
     }
     g_speed_demand = 0.0;
@@ -410,7 +410,7 @@ void prepare_ai_limits_6bd88(void)
     EF_U32(0x001f7054u) = 0x3ff00000u;
     g_ai_pitch_rate_minimum = -g_ai_pitch_rate_limit * 0.3333333333333333;
     update_ai_atmosphere();
-    if (EF_U8(g_current_object + 0x18du) == 0)
+    if (EF_UNIT(g_current_object)->on_ground == 0)
         update_ai_target();
     follow_target_6be28();
 }
@@ -419,6 +419,6 @@ void prepare_ai_limits_6bd88(void)
  * low byte) and 3 to 0x6e390 and return its EAX. */
 uint32_t forward_object_level(void)
 {
-    uint8_t level = (uint8_t)(EF_U8(g_current_object + 0x18cu) + 2u);
+    uint8_t level = (uint8_t)(EF_UNIT(g_current_object)->hose_slot + 2u);
     return (uint32_t)apply_step_6e390(level, 3);
 }

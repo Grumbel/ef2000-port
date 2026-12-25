@@ -22,21 +22,9 @@
 #define PHASE_TARGETS 0x834u
 #define PHASE_DONE 0x898u
 
-#define UNIT_X 0x00u
-#define UNIT_Y 0x04u
-#define UNIT_Z 0x08u
-#define UNIT_ID 0x16u      /* word */
 #define UNIT_SIDE 0x18u    /* word, 0xff for neutral and 0xfe for none */
-#define UNIT_TIMER 0x22u   /* word, frames left of the death sequence */
 #define UNIT_FLAGS 0x24u   /* word */
 #define UNIT_FLAGS2 0x26u  /* word */
-#define UNIT_FLIGHT 0x28u  /* word */
-#define UNIT_SLOT 0x2au    /* byte, slot in the flight */
-#define UNIT_WEAPON 0x16cu /* byte */
-#define UNIT_TARGET 0x146u /* word */
-#define UNIT_BURNS 0x187u  /* byte, explosions left */
-#define UNIT_FROZEN 0x18du /* byte */
-#define UNIT_ALERT 0x1d5u  /* word */
 
 #define FLAG_DAMAGED 0x02u
 #define FLAG_DYING 0x04u
@@ -63,28 +51,28 @@ static int bit(ef_addr32 unit, uint32_t field, unsigned n)
 static void burn_down(int16_t index, ef_addr32 unit)
 {
 	int16_t step;
-	int16_t timer = EF_S16(unit + UNIT_TIMER);
+	int16_t timer = (int16_t)EF_UNIT(unit)->wreck_timer;
 
 	if (timer <= 0) {
-		EF_U16(unit + UNIT_TIMER) = 0;
+		EF_UNIT(unit)->wreck_timer = 0;
 		return;
 	}
 	step = (int32_t)g_simulation_tick_step > timer ? timer : (int16_t)g_simulation_tick_step;
-	EF_U16(unit + UNIT_TIMER) = (uint16_t)(EF_S16(unit + UNIT_TIMER) - step);
+	EF_UNIT(unit)->wreck_timer = (uint16_t)((int16_t)EF_UNIT(unit)->wreck_timer - step);
 	if (unit_is_a_players(index) != 0u)
 		return;
-	if ((EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) != 0u || (EF_U8(unit + UNIT_FLAGS) & FLAG_DAMAGED) == 0u)
+	if ((EF_UNIT(unit)->flags & FLAG_DYING) != 0u || (EF_UNIT(unit)->flags & FLAG_DAMAGED) == 0u)
 		return;
-	if (EF_U8(unit + UNIT_FROZEN) != 0u || EF_U8(unit + UNIT_BURNS) == 0u)
+	if (EF_UNIT(unit)->on_ground != 0u || EF_UNIT(unit)->tanker_row == 0u)
 		return;
-	if (!is_local_or_neutral(unit) || EF_S16(unit + UNIT_TIMER) > 0)
+	if (!is_local_or_neutral(unit) || (int16_t)EF_UNIT(unit)->wreck_timer > 0)
 		return;
 	if ((int32_t)(uint16_t)half_word_9c960() % 8 != 0)
-		place_map_entry_90ac4(index, EF_S32(unit + UNIT_X), EF_S32(unit + UNIT_Y), EF_S32(unit + UNIT_Z));
-	if (--EF_U8(unit + UNIT_BURNS) != 0u)
-		EF_U16(unit + UNIT_TIMER) = (uint16_t)((int32_t)(uint16_t)half_word_9c960() % 40 + 5);
+		place_map_entry_90ac4(index, EF_UNIT(unit)->x, EF_UNIT(unit)->y, EF_UNIT(unit)->z);
+	if (--EF_UNIT(unit)->tanker_row != 0u)
+		EF_UNIT(unit)->wreck_timer = (uint16_t)((int32_t)(uint16_t)half_word_9c960() % 40 + 5);
 	else
-		EF_U16(unit + UNIT_TIMER) = 0;
+		EF_UNIT(unit)->wreck_timer = 0;
 }
 
 /* The player's aircraft is gone: end the mission. */
@@ -119,16 +107,16 @@ static void finish_dying(int16_t index, ef_addr32 unit)
 	int16_t *slot;
 
 	retire_entries_46128(unit);
-	EF_U8(unit + UNIT_FLAGS) = (uint8_t)((EF_U8(unit + UNIT_FLAGS) | FLAG_DEAD) & ~FLAG_DYING);
+	EF_UNIT(unit)->flags = (uint8_t)((EF_UNIT(unit)->flags | FLAG_DEAD) & ~FLAG_DYING);
 	transition_indexed_object_state(index, 0u);
 	if (is_local_or_neutral(unit) || g_network_game == 0u) {
-		slot = &EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->units[EF_U8(unit + UNIT_SLOT)];
+		slot = &EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->units[EF_UNIT(unit)->member];
 		if (index >= 0 && *slot == index) {
 			*slot = NO_UNIT;
-			EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->count--;
-			close_up_flight_units((uint32_t)(int32_t)EF_S16(unit + UNIT_FLIGHT));
+			EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->count--;
+			close_up_flight_units((uint32_t)(int32_t)EF_UNIT(unit)->flight);
 			if (g_network_game != 0u)
-				send_two_word_packet_4f((uint16_t)EF_S16(unit + UNIT_FLIGHT), EF_U16(unit + UNIT_ID));
+				send_two_word_packet_4f((uint16_t)EF_UNIT(unit)->flight, (uint16_t)EF_UNIT(unit)->id);
 		}
 		if (g_network_game != 0u)
 			send_unit_state_548e0(index);
@@ -153,40 +141,40 @@ void update_unit_frame(int16_t index)
 	burn_down(index, unit);
 
 	if (g_linked_session != 0u) {
-		if (EF_U16(unit + UNIT_TIMER) == 0u && (EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) != 0u) {
+		if (EF_UNIT(unit)->wreck_timer == 0u && (EF_UNIT(unit)->flags & FLAG_DYING) != 0u) {
 			restart_object_8d11c(index);
 			return;
 		}
-		if ((EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) == 0u && (EF_U8(unit + UNIT_FLAGS) & FLAG_RETIRE) != 0u) {
+		if ((EF_UNIT(unit)->flags & FLAG_DYING) == 0u && (EF_UNIT(unit)->flags & FLAG_RETIRE) != 0u) {
 			retire_unit_8d330(index);
 			return;
 		}
-	} else if (EF_U16(unit + UNIT_TIMER) == 0u && (EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) != 0u) {
+	} else if (EF_UNIT(unit)->wreck_timer == 0u && (EF_UNIT(unit)->flags & FLAG_DYING) != 0u) {
 		finish_dying(index, unit);
 	}
 
 	store_runtime_control_word(PHASE_FLAGS);
-	if (g_network_game != 0u && (EF_U8(unit + UNIT_FLAGS2) & FLAGS2_HOSTILE) != 0u &&
-	    EF_U16(unit + UNIT_SIDE) != g_local_player && EF_S16(unit + UNIT_SIDE) != SIDE_NEUTRAL &&
-	    (g_network_host == 0u || EF_S16(unit + UNIT_SIDE) != SIDE_NONE)) {
-		if (EF_U16(unit + UNIT_ALERT) == 0u)
-			EF_U16(unit + UNIT_ALERT) = ALERT_FRAMES;
+	if (g_network_game != 0u && (EF_UNIT(unit)->flags3 & FLAGS2_HOSTILE) != 0u &&
+	    EF_UNIT(unit)->owner != g_local_player && EF_S16(unit + UNIT_SIDE) != SIDE_NEUTRAL &&
+	    (g_network_host == 0u || (int16_t)EF_UNIT(unit)->owner != SIDE_NONE)) {
+		if ((uint16_t)EF_UNIT(unit)->stores[EF_UNIT_GUN].count == 0u)
+			EF_UNIT(unit)->stores[EF_UNIT_GUN].count = ALERT_FRAMES;
 		fire_object_slot_2a1fc(index, FIRE_ALERT, 0u);
 	}
 
-	if ((EF_U8(unit + UNIT_FLAGS) & FLAG_DEAD) != 0u)
+	if ((EF_UNIT(unit)->flags & FLAG_DEAD) != 0u)
 		return;
-	if (EF_FLIGHT_GROUP(EF_S16(unit + UNIT_FLIGHT))->active == 0u)
+	if (EF_FLIGHT_GROUP(EF_UNIT(unit)->flight)->active == 0u)
 		return;
-	weapon = EF_U8(unit + UNIT_WEAPON);
+	weapon = EF_UNIT(unit)->mode;
 	if (weapon != 0u && weapon != WEAPON_GUN && index != g_watched_unit &&
-	    ((EF_S16(unit + UNIT_SIDE) == SIDE_NEUTRAL && (EF_U8(unit + UNIT_FLAGS) & FLAG_DYING) == 0u) ||
-	     EF_U16(unit + UNIT_SIDE) == g_local_player))
+	    (((int16_t)EF_UNIT(unit)->owner == SIDE_NEUTRAL && (EF_UNIT(unit)->flags & FLAG_DYING) == 0u) ||
+	     EF_UNIT(unit)->owner == g_local_player))
 		step_ai_flight_6b6c8(index);
 	if (index == g_watched_unit)
 		sync_selected_view_state_6b608();
-	if (EF_U8(unit + UNIT_WEAPON) != 0u)
-		propagate_target_record_242b8((uint32_t)(int32_t)index, (uint32_t)(int32_t)EF_S16(unit + UNIT_TARGET));
+	if (EF_UNIT(unit)->mode != EF_MODE_NONE)
+		propagate_target_record_242b8((uint32_t)(int32_t)index, (uint32_t)(int32_t)EF_UNIT(unit)->target);
 
 	store_runtime_control_word(PHASE_TARGETS);
 	if (bit(unit, UNIT_FLAGS, 5) != bit(unit, UNIT_FLAGS, 0))

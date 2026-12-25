@@ -10,7 +10,6 @@
 #include "ef_mem.h"
 #include <string.h>
 
-#define EF_F64(address) (*(double *)ef_guest_memory_ptr((ef_addr32)(address)))
 
 enum {
     SELECTED_OBJECT = 0x1f71c8u, /* index in the high word */
@@ -96,7 +95,7 @@ void key_refuelling_probe_176cc(void)
 
     if (object == 0u || flight_keys_blocked())
         return;
-    if (EF_U8(object + 0x195u) < 100u)
+    if (EF_UNIT(object)->damage[7] < 100u)
         g_player_probe_out = (uint8_t)(1u - g_player_probe_out);
 }
 
@@ -339,7 +338,7 @@ void key_eject_183a0(void)
     if (g_campaign_ended != 0u || g_network_game != 0u || g_player_lost != 0u)
         return;
     object = lookup_filtered_indexed_object(selected_object_index());
-    if (object == 0u || (EF_U8(object + 0x24u) & 4u) != 0u)
+    if (object == 0u || (EF_UNIT(object)->flags & EF_UNIT_DYING) != 0u)
         return;
     g_eject_key_presses = (uint8_t)(g_eject_key_presses + 1u);
     if (g_eject_key_presses == 2u) {
@@ -370,7 +369,7 @@ void key_airbrake_18480(void)
 
     if (object == 0u || flight_keys_blocked())
         return;
-    if (EF_U8(object + 0x195u) >= 100u || g_player_airbrake_fitted == 0u)
+    if (EF_UNIT(object)->damage[7] >= 100u || g_player_airbrake_fitted == 0u)
         return;
     if (g_autopilot_engaged != 0u && g_autopilot_mode != AUTOPILOT_AUTO_LEVEL)
         return;
@@ -433,8 +432,8 @@ static void limit_fuel_18920(void)
     if (object == 0u)
         return;
     limit = object_type_limit(object);
-    if (EF_F64(object + 0x177u) > limit) {
-        EF_F64(object + 0x177u) = limit;
+    if (EF_UNIT(object)->fuel > limit) {
+        EF_UNIT(object)->fuel = limit;
         g_fuel_remaining = limit;
     }
 }
@@ -483,7 +482,7 @@ void key_release_ground_stores_185e8(void)
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
     int slot;
 
-    if (object == 0u || (int32_t)EF_U32(object + 4u) > -0x1400)
+    if (object == 0u || EF_UNIT(object)->y > -0x1400)
         return;
     EF_U16(STORES_RELEASING) = 1u;
     for (slot = 0; slot < STORE_SLOTS; ++slot) {
@@ -501,7 +500,7 @@ void key_release_ground_stores_185e8(void)
         EF_U16(object + (ef_addr32)(slot * 3) + STORE_COUNT) = 0u;
     }
     EF_U16(STORES_RELEASING) = 0u;
-    EF_U8(object + 0x1d7u) = first_nonignored_activity_slot(selected_object_index());
+    EF_UNIT(object)->selected_store = first_nonignored_activity_slot(selected_object_index());
     g_cockpit_mode = weapon_page_for_owner(object);
     limit_fuel_18920();
 }
@@ -518,7 +517,7 @@ void key_release_flight_stores(void)
     if (owner == 0u)
         return;
     EF_U16(STORES_RELEASING) = 1u;
-    selected_slot = (int8_t)EF_U8(owner + 0x1d7u);
+    selected_slot = EF_UNIT(owner)->selected_store;
     for (slot = 0; slot < STORE_SLOTS; ++slot) {
         for (member = 0; member < 7; ++member) {
             ef_flight_group *flight = EF_FLIGHT_GROUP(EF_S16(g_player_object + 0x28u));
@@ -667,7 +666,7 @@ void key_nearest_target_18bc4(void)
                 return;
             }
             object = lookup_filtered_indexed_object(g_target_unit);
-            if (object != 0u && (EF_U8(object + 0x24u) & 2u) == 0u) {
+            if (object != 0u && (EF_UNIT(object)->flags & EF_UNIT_CRIPPLED) == 0u) {
                 int32_t metric = object_distance_metric(object);
 
                 if (metric < best) {
@@ -739,7 +738,7 @@ void key_auto_level_18e48(void)
 {
     ef_addr32 object = lookup_filtered_indexed_object(selected_object_index());
 
-    if (object == 0u || EF_U8(object + 0x18du) != 0u || flight_keys_blocked())
+    if (object == 0u || EF_UNIT(object)->on_ground != 0u || flight_keys_blocked())
         return;
     if (g_autopilot_mode == AUTOPILOT_AUTO_LEVEL) {
         g_autopilot_engaged = (uint8_t)g_saved_autopilot_engaged;
@@ -909,7 +908,7 @@ void key_weapon_camera_195e0(void)
     if (unit_has_slot_84a80(selected_object_index()) != 1u)
         return;
     if (selected_store_category(object) != CATEGORY_GUIDED)
-        EF_U8(object + 0x1d7u) = (uint8_t)next_station_of_category(3);
+        EF_UNIT(object)->selected_store = (uint8_t)next_station_of_category(3);
     if (selected_store_category(object) != CATEGORY_GUIDED)
         return;
     camera_page(0x1c, 0xa);
@@ -941,8 +940,8 @@ void key_pause_1987c(void)
         g_local_paused = (uint8_t)(1u - g_local_paused);
         if (g_network_game != 0u) {
             if (object == 0u ||
-                (EF_U8(object + 0x24u) & 4u) != 0u || (EF_U8(object + 0x24u) & 8u) != 0u ||
-                EF_U16(object + 0x22u) != 0u)
+                (EF_UNIT(object)->flags & EF_UNIT_DYING) != 0u || (EF_UNIT(object)->flags & EF_UNIT_FREE) != 0u ||
+                EF_UNIT(object)->wreck_timer != 0u)
                 g_local_paused = 0u;
         }
     }
@@ -1417,7 +1416,7 @@ void key_wingman_view_1b088(void)
     if (choice == 0x2bu) {
         arm_scene_event(0x14u, 0x2b);
     } else if (choice == 0x2cu) {
-        uint16_t ticks = (uint16_t)scene_lookup_named_word((int32_t)EF_S16(object + 0x20u));
+        uint16_t ticks = (uint16_t)scene_lookup_named_word((int32_t)EF_UNIT(object)->page);
 
         arm_scene_event(ticks != 0u ? ticks : 0x14u, 0x2c);
     } else if (choice == 0x3bu) {
@@ -1464,18 +1463,18 @@ void key_drop_camera_1b22c(void)
         target = lookup_filtered_indexed_object(EF_S16(g_tactical_selected_object + 0x16u));
     else if (g_view_target_unit != 0xff)
         target = lookup_filtered_indexed_object(g_view_target_unit);
-    if (target == 0u || EF_F64(target + 0x91u) < 20.0)
+    if (target == 0u || EF_UNIT(target)->speed < 20.0)
         return;
-    EF_U16(DROP_CAMERA_HEADING) = EF_U16(target + 0x16u);
-    EF_S32(DROP_CAMERA_POSITION) = (int32_t)EF_U32(target) + offset_x;
-    EF_S32(DROP_CAMERA_POSITION + 4u) = (int32_t)EF_U32(target + 4u) + offset_y;
-    EF_S32(DROP_CAMERA_POSITION + 8u) = (int32_t)EF_U32(target + 8u) + offset_z;
+    EF_U16(DROP_CAMERA_HEADING) = (uint16_t)EF_UNIT(target)->id;
+    EF_S32(DROP_CAMERA_POSITION) = EF_UNIT(target)->x + offset_x;
+    EF_S32(DROP_CAMERA_POSITION + 4u) = EF_UNIT(target)->y + offset_y;
+    EF_S32(DROP_CAMERA_POSITION + 8u) = EF_UNIT(target)->z + offset_z;
     {
         uint16_t angles[3];
-        int32_t distance = (int32_t)EF_U32(target + 0x12u) / 2048;
+        int32_t distance = EF_UNIT(target)->speed_word / 2048;
 
-        angles[0] = (uint16_t)(EF_U16(target + 0xcu) + 0x80u);
-        angles[1] = EF_U16(target + 0xeu);
+        angles[0] = (uint16_t)(EF_UNIT(target)->pitch_word + 0x80u);
+        angles[1] = EF_UNIT(target)->heading_word;
         angles[2] = (uint16_t)offset_y;
         advance_position_cef3c(DROP_CAMERA_POSITION, ef_guest_address(angles), (uint32_t)distance);
         advance_position_cef3c(DROP_CAMERA_POSITION, ef_guest_address(angles), (uint32_t)distance);
@@ -1594,7 +1593,7 @@ void target_view_1b6b0(void)
             if (target != 0xff)
                 tracked = lookup_filtered_indexed_object(target);
             if (tracked != 0u && EF_U16(tracked + 0x146u) != 0xffu &&
-                lookup_filtered_indexed_object(EF_S16(tracked + 0x146u)) != 0u)
+                lookup_filtered_indexed_object(EF_UNIT(tracked)->target) != 0u)
                 EF_U16(VIEW_TARGET_CHOICE) = 0x2eu;
         } else if (choice == 0x2du) {
             EF_U16(VIEW_TARGET_CHOICE) = target != 0xff ? 0x48u : 0x19u;
@@ -1681,10 +1680,10 @@ void key_flight_view_1bbf8(void)
         step_list_92ffc();
     unit_record = EF_FLIGHT_GROUP(g_active_group);
     member = lookup_filtered_indexed_object(unit_record->units[g_view_member_index]);
-    if (member == 0u || (EF_U8(member + 0x24u) & 8u) != 0u)
+    if (member == 0u || (EF_UNIT(member)->flags & EF_UNIT_FREE) != 0u)
         return;
-    member_target = lookup_filtered_indexed_object(EF_S16(member + 0x158u));
-    other = lookup_filtered_indexed_object(EF_S16(member + 0x146u));
+    member_target = lookup_filtered_indexed_object(EF_UNIT(member)->threat);
+    other = lookup_filtered_indexed_object(EF_UNIT(member)->target);
     choice = EF_U16(VIEW_FLIGHT_CHOICE);
     if ((uint8_t)choice == g_view_mode) {
         if (choice == 0x15u) {
@@ -1774,7 +1773,7 @@ void key_rescale_clock_1c570(void)
     if ((uint16_t)fill_gameport_samples() == 0u)
         return;
     object = lookup_filtered_indexed_object(selected_object_index());
-    if (object == 0u || (EF_U8(object + 0x24u) & 0x10u) != 0u)
+    if (object == 0u || (EF_UNIT(object)->flags & EF_UNIT_EXPLODED) != 0u)
         return;
     if ((uint32_t)g_stick_centre_x == 0u)
         g_stick_centre_x = g_gameport_cursor_calibration.x_center;

@@ -59,9 +59,6 @@ static const struct {
 };
 
 /* Object record fields. */
-#define OBJ_THROTTLE 0x1cu /* dword */
-#define OBJ_FLAGS 0x24u    /* byte */
-#define OBJ_FLAGS_HI 0x25u /* byte */
 #define OBJ_Z 0x49u        /* double, feet */
 #define OBJ_X 0x51u        /* double */
 #define OBJ_YAW 0x61u
@@ -72,8 +69,6 @@ static const struct {
 #define OBJ_RATE_R 0x89u
 #define OBJ_SPEED 0x91u
 #define OBJ_MATRIX 0xa1u /* 9 doubles, row major */
-#define OBJ_CLASS 0xe9u  /* byte */
-#define OBJ_GEAR 0x12au  /* byte */
 #define OBJ_FUEL 0x148u
 #define OBJ_ALTITUDE 0x16fu
 #define OBJ_THRUST 0x201u
@@ -179,17 +174,17 @@ void step_ai_flight_6b6c8(int16_t index)
 	else
 		copy_double(GROUND_LOWEST, GROUND_NEAR);
 
-	type = TYPE(EF_U8(object + OBJ_CLASS));
+	type = TYPE(EF_UNIT(object)->aircraft);
 	for (i = 0; i < sizeof type_copies / sizeof type_copies[0]; i++)
 		copy_double(type_copies[i].to, type + type_copies[i].from);
 
 	F64(FUEL) = F64(object + OBJ_FUEL);
-	g_current_object_target = EF_U32(object + OBJ_THROTTLE);
+	g_current_object_target = EF_UNIT(object)->missile;
 	copy_double(THRUST, object + OBJ_THRUST);
 	copy_double(SPEED, object + OBJ_SPEED);
-	g_ai_link_mode = EF_U8(object + OBJ_GEAR);
+	g_ai_link_mode = EF_UNIT(object)->radar_mode;
 	F64(PENDING_ALTITUDE) = F64(object + OBJ_ALTITUDE);
-	EF_U8(object + OBJ_FLAGS_HI) &= (uint8_t)~FLAG_HI_TURNING;
+	EF_UNIT(object)->flags2 &= (uint8_t)~FLAG_HI_TURNING;
 	build_matrix(object);
 
 	copy_double(RATE_Q, object + OBJ_RATE_Q);
@@ -201,7 +196,7 @@ void step_ai_flight_6b6c8(int16_t index)
 	EF_U32(VERTICAL_ACCEL) = 0;
 	EF_U32(VERTICAL_ACCEL + 4u) = 0;
 
-	flags = EF_U8(object + OBJ_FLAGS);
+	flags = EF_UNIT(object)->flags;
 	if ((flags & FLAG_DYING) == 0u) {
 		if ((flags & FLAG_ON_GROUND) != 0u) {
 			F64(SPEED) = matrix(object, 6) * GRAVITY * F64(FRAME_SECONDS) + F64(SPEED);
@@ -212,7 +207,7 @@ void step_ai_flight_6b6c8(int16_t index)
 			follow_group_state_6c3d0();
 			run_ai_state_6c488();
 			update_lift_and_drag();
-			if (EF_U8(TYPE(EF_U8(g_current_object + OBJ_CLASS)) + TYPE_ENGINE_MODEL) == 1u)
+			if (EF_U8(TYPE(EF_UNIT(g_current_object)->aircraft) + TYPE_ENGINE_MODEL) == 1u)
 				update_hover_speed();
 			else
 				update_jet_speed();

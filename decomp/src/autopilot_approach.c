@@ -10,16 +10,7 @@
 #define CURRENT_UNIT_INDEX ((int16_t)EF_S16(0x001f71c8u))
 
 /* Current object fields. */
-#define OBJ_FLAGS 0x24
 #define OBJ_FLAG_LOW 0x40
-#define OBJ_CELL 0x26 /* cell index in the high half */
-#define OBJ_X 0x49
-#define OBJ_Y 0x51
-#define OBJ_Z 0x59
-#define OBJ_VZ 0x99
-#define OBJ_PHASE 0x16e
-#define OBJ_TOUCHDOWN 0x18d
-#define OBJ_ENTRY_POINT 0x20b
 
 #define TARGET_Z 0x1868b9u        /* -60.0 */
 #define CLIMB_GAIN 0x1868c1u      /* 0.15 */
@@ -38,33 +29,33 @@
 void update_approach_710a4(void)
 {
 	ef_addr32 self = g_current_object;
-	uint8_t entry = EF_FLIGHT_GROUP(EF_S32(self + OBJ_CELL) >> 16)->base;
+	uint8_t entry = EF_FLIGHT_GROUP(EF_UNIT(self)->flight)->base;
 	double point[3];
 	double heading;
 
-	if ((EF_U8(self + OBJ_FLAGS) & OBJ_FLAG_LOW) == 0 &&
-	    !(g_ai_gear_height - g_ai_takeoff_clearance > EF_F64(self + OBJ_Z)))
-		EF_U8(self + OBJ_FLAGS) |= OBJ_FLAG_LOW;
+	if ((EF_UNIT(self)->flags & OBJ_FLAG_LOW) == 0 &&
+	    !(g_ai_gear_height - g_ai_takeoff_clearance > EF_UNIT(self)->position[2]))
+		EF_UNIT(self)->flags |= OBJ_FLAG_LOW;
 
 	self = g_current_object;
-	if (EF_F64(self + OBJ_Z) > g_ai_gear_height && 1.0 > guest_fn_b427c_x(EF_F64(self + OBJ_VZ))) {
-		EF_U8(g_current_object + OBJ_TOUCHDOWN) = 1;
+	if (EF_UNIT(self)->position[2] > g_ai_gear_height && 1.0 > guest_fn_b427c_x(EF_UNIT(self)->speed2)) {
+		EF_UNIT(g_current_object)->on_ground = 1;
 		transition_indexed_object_state(CURRENT_UNIT_INDEX, UNIT_STATE_LANDED);
 	}
 
-	scaled_entry_point_7ca8(ef_guest_address(point), entry, EF_U8(g_current_object + OBJ_ENTRY_POINT));
+	scaled_entry_point_7ca8(ef_guest_address(point), entry, EF_UNIT(g_current_object)->apron);
 	self = g_current_object;
-	heading = atan2_b4620(point[1] - EF_F64(self + OBJ_Y), point[0] - EF_F64(self + OBJ_X));
+	heading = atan2_b4620(point[1] - EF_UNIT(self)->position[1], point[0] - EF_UNIT(self)->position[0]);
 	steer_onto_line_70914(ef_guest_address(point), heading);
 
 	self = g_current_object;
-	g_ai_climb_rate_demand = (EF_F64(TARGET_Z) - EF_F64(self + OBJ_Z)) * EF_F64(CLIMB_GAIN);
+	g_ai_climb_rate_demand = (EF_F64(TARGET_Z) - EF_UNIT(self)->position[2]) * EF_F64(CLIMB_GAIN);
 	if (!(g_ai_target_range >= EF_F64(FINAL_DISTANCE)))
-		EF_U8(self + OBJ_PHASE) = APPROACH_FINAL;
+		EF_UNIT(self)->stage = APPROACH_FINAL;
 	self = g_current_object;
-	if (EF_U8(self + OBJ_PHASE) == APPROACH_FINAL) {
+	if (EF_UNIT(self)->stage == APPROACH_FINAL) {
 		EF_U32(SPEED_DEMAND) = 0;
 		EF_U32(SPEED_DEMAND + 4) = 0;
-		g_ai_climb_rate_demand = -EF_F64(self + OBJ_Z) * EF_F64(CLIMB_GAIN);
+		g_ai_climb_rate_demand = -EF_UNIT(self)->position[2] * EF_F64(CLIMB_GAIN);
 	}
 }

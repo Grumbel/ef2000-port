@@ -23,9 +23,7 @@
 #define STRIKE_DAMAGE 100
 
 /* Object record fields. */
-#define OBJECT_FLIGHT 0x28u  /* s16 */
 #define OBJECT_ID 0x47u      /* word */
-#define OBJECT_PAGE 0x1d4u   /* page index in the top byte */
 #define OBJECT_WEAPONS 0x198u /* three bytes per page, weapon type in the third */
 #define WEAPON_SPECIAL 8
 
@@ -139,8 +137,8 @@ void resolve_flight_strike_16588(uint32_t flight, uint8_t quiet)
 		if (object == 0u)
 			continue;
 
-		if (EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->mission == TYPE_SPECIAL) {
-			page = object + (uint32_t)((EF_S32(object + OBJECT_PAGE) >> 24) * 3);
+		if (EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->mission == TYPE_SPECIAL) {
+			page = object + (uint32_t)(EF_UNIT(object)->selected_store * 3);
 			if ((EF_S32(page + OBJECT_WEAPONS) >> 24) == WEAPON_SPECIAL)
 				tally_hit(object, TALLY_HITS);
 		}
@@ -431,7 +429,7 @@ void resolve_ground_engagement_15b7c(uint32_t flight, uint8_t quiet)
 				if (object == 0u)
 					continue;
 				count_down_slots_16d60(object, (uint8_t)kind, 1);
-				wing = EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT));
+				wing = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
 				if ((uint16_t)g_player_mission_group == (uint16_t)wing->mission_group && g_frontend_connection_mode == CAMPAIGN_MODE &&
 				    wing->mission == TYPE_RECON)
 					tally_hit(object, TALLY_LOSSES);

@@ -59,33 +59,33 @@ void send_unit_state_548e0(int32_t index)
     if (unit == 0u)
         return;
     packet[0] = PACKET_UNIT_STATE;
-    put32(packet + 0x01, EF_U32(unit));
-    put32(packet + 0x05, EF_U32(unit + 4u));
-    put32(packet + 0x09, EF_U32(unit + 8u));
-    put16(packet + 0x0d, EF_U16(unit + 0xcu));
-    put16(packet + 0x0f, EF_U16(unit + 0xeu));
-    put16(packet + 0x11, EF_U16(unit + 0x10u));
-    put32(packet + 0x13, EF_U32(unit + 0x12u));
+    put32(packet + 0x01, (uint32_t)EF_UNIT(unit)->x);
+    put32(packet + 0x05, (uint32_t)EF_UNIT(unit)->y);
+    put32(packet + 0x09, (uint32_t)EF_UNIT(unit)->z);
+    put16(packet + 0x0d, EF_UNIT(unit)->pitch_word);
+    put16(packet + 0x0f, EF_UNIT(unit)->heading_word);
+    put16(packet + 0x11, EF_UNIT(unit)->roll_word);
+    put32(packet + 0x13, (uint32_t)EF_UNIT(unit)->speed_word);
     flags = EF_U16(unit + 0x24u);
     more = EF_U16(unit + 0x26u);
     packet[0x17] = (uint8_t)((packet[0x17] & 0x80u) | bit(flags, 1) | (bit(flags, 2) << 1) |
                              (bit(flags, 3) << 2) | (bit(more, 5) << 3) |
                              ((g_player_loss_lockout != 0u ? 1u : 0u) << 4) | (bit(more, 2) << 5) |
                              (bit(flags, 0) << 6));
-    put16(packet + 0x1d, EF_U16(unit + 0x146u));
+    put16(packet + 0x1d, (uint16_t)EF_UNIT(unit)->target);
     scale = EF_F64(BYTE_SCALE);
-    packet[0x1f] = (uint8_t)store_integer(truncate_9d72c(EF_F64(unit + 0x150u) * scale));
-    put16(packet + 0x20, EF_U16(unit + 0x158u));
-    packet[0x22] = (uint8_t)store_integer(truncate_9d72c(scale * EF_F64(unit + 0x15au)));
-    put16(packet + 0x1b, EF_U16(unit + 0x16u));
+    packet[0x1f] = (uint8_t)store_integer(truncate_9d72c(EF_UNIT(unit)->tracking * scale));
+    put16(packet + 0x20, (uint16_t)EF_UNIT(unit)->threat);
+    packet[0x22] = (uint8_t)store_integer(truncate_9d72c(scale * EF_UNIT(unit)->threat_tracking));
+    put16(packet + 0x1b, (uint16_t)EF_UNIT(unit)->id);
     packet[0x19] = (uint8_t)((packet[0x19] & 0x80u) | bit(flags, 6) | (bit(flags, 10) << 1) |
-                             ((EF_U8(unit + 0x18du) & 1u) << 2) | ((EF_U8(unit + 0x141u) & 1u) << 3) |
-                             ((EF_U8(unit + 0x18au) & 1u) << 4) | ((EF_U8(unit + 0x18bu) & 3u) << 5));
-    put16(packet + 0x28, EF_U16(unit + 0x188u));
-    packet[0x1a] = (uint8_t)((packet[0x1a] & 0xf8u) | (EF_U8(unit + 0x18cu) & 7u));
-    packet[0x23] = EF_U8(unit + 0x16cu);
-    put16(packet + 0x24, (uint16_t)store_integer(truncate_9d72c(EF_F64(unit + 0x177u))));
-    target = EF_U32(unit + 0x1cu);
+                             ((EF_UNIT(unit)->on_ground & 1u) << 2) | ((EF_UNIT(unit)->ecm_on & 1u) << 3) |
+                             ((EF_UNIT(unit)->attached & 1u) << 4) | ((EF_UNIT(unit)->hose & 3u) << 5));
+    put16(packet + 0x28, (uint16_t)EF_UNIT(unit)->tanker);
+    packet[0x1a] = (uint8_t)((packet[0x1a] & 0xf8u) | (EF_UNIT(unit)->hose_slot & 7u));
+    packet[0x23] = EF_UNIT(unit)->mode;
+    put16(packet + 0x24, (uint16_t)store_integer(truncate_9d72c(EF_UNIT(unit)->fuel)));
+    target = EF_UNIT(unit)->missile;
     put16(packet + 0x26, target != 0u ? EF_U16(target + 0x51u) : 0xffffu);
     packet[0x18] = (uint8_t)(((EF_U8(unit + 0x45u) & 0x1fu) << 3) |
                              ((int16_t)index == g_watched_unit ? 1u : 0u));

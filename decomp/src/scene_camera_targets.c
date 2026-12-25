@@ -68,7 +68,7 @@ void select_view_target_92290(uint32_t edxin)
 	int go = 0;
 	ecx = lookup_filtered_indexed_object((int32_t)g_watched_unit);
 	if (ecx != 0u) {
-		int32_t b = (int8_t)EF_U8(ecx + 0x1d7u);
+		int32_t b = EF_UNIT(ecx)->selected_store;
 		if (b == 0x14)
 			dx = 0u;
 		else
@@ -112,13 +112,13 @@ void select_view_target_92290(uint32_t edxin)
 			cnt = (int16_t)EF_U8(p + 0x13u);
 			if (!(k < cnt))
 				break;
-			if (EF_U16(EF_U32(p + 0x16u) + (uint32_t)((int32_t)k * 0x38) + 0x20u) == EF_U16(ecx + 0x28u))
+			if (EF_U16(EF_U32(p + 0x16u) + (uint32_t)((int32_t)k * 0x38) + 0x20u) == (uint16_t)EF_UNIT(ecx)->flight)
 				best = k;
 		}
 		bs = (uint32_t)((int32_t)best * 0x2a);
 		{
-			int32_t e1 = (int16_t)(((int32_t)EF_U32(0x001a6b2cu + bs)) >> 11) - (((int32_t)EF_U32(ecx)) >> 19);
-			int32_t e2 = (int16_t)(((int32_t)EF_U32(0x001a6b34u + bs)) >> 11) - (((int32_t)EF_U32(ecx + 8u)) >> 19);
+			int32_t e1 = (int16_t)(((int32_t)EF_U32(0x001a6b2cu + bs)) >> 11) - ((EF_UNIT(ecx)->x) >> 19);
+			int32_t e2 = (int16_t)(((int32_t)EF_U32(0x001a6b34u + bs)) >> 11) - ((EF_UNIT(ecx)->z) >> 19);
 			int32_t q1 = SMUL(e1, e1), q2 = SMUL(e2, e2);
 			if ((int32_t)(int16_t)q1 + (int32_t)(int16_t)q2 > 4) {
 				EF_U16(0x001a6cfeu) = di;
@@ -189,7 +189,7 @@ ef_addr32 select_target_object_92668(void)
     if (mode >= 0x15u && mode <= 0x17u && g_watched_unit != 0xff &&
         g_active_group != 0xff) {
         own = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(g_active_group)->units[g_view_member_index]);
-        if (own != 0u && (EF_U8(own + 0x24u) & 8u) == 0u) {
+        if (own != 0u && (EF_UNIT(own)->flags & EF_UNIT_FREE) == 0u) {
             if (mode == 0x15u) {
                 target = own;
                 vec[0] = EF_S32(target) >> 8;
@@ -203,34 +203,34 @@ ef_addr32 select_target_object_92668(void)
                 return target;
             }
             if (mode == 0x16u) {
-                uint32_t partner = EF_U16(own + 0x146u);
+                uint32_t partner = (uint16_t)EF_UNIT(own)->target;
 
                 if (partner != 0xffu && partner != (uint32_t)g_watched_unit) {
                     other = lookup_filtered_indexed_object(
-                        (int16_t)(EF_S32(own + 0x144u) >> 16));
+                        EF_UNIT(own)->target);
                     if (other != 0u) {
-                        vec[0] = EF_S32(other) >> 8;
-                        vec[1] = EF_S32(other + 4u) >> 8;
-                        vec[2] = EF_S32(other + 8u) >> 8;
+                        vec[0] = EF_UNIT(other)->x >> 8;
+                        vec[1] = EF_UNIT(other)->y >> 8;
+                        vec[2] = EF_UNIT(other)->z >> 8;
                         dist = position_delta_metric(ef_guest_address(vec));
                         if (dist <= 0x2800) {
-                            g_target_unit = EF_U16(own + 0x146u);
-                            g_target_unit_mirror = EF_U16(own + 0x16u);
+                            g_target_unit = (uint16_t)EF_UNIT(own)->target;
+                            g_target_unit_mirror = (uint16_t)EF_UNIT(own)->id;
                         }
                         return other;
                     }
                 }
             } else {
-                if (EF_U16(own + 0x158u) != 0xffu) {
+                if ((uint16_t)EF_UNIT(own)->threat != 0xffu) {
                     other = lookup_filtered_indexed_object(
-                        (int16_t)(EF_S32(own + 0x156u) >> 16));
+                        EF_UNIT(own)->threat);
                     if (other != 0u) {
-                        vec[0] = EF_S32(other) >> 8;
-                        vec[1] = EF_S32(other + 4u) >> 8;
-                        vec[2] = EF_S32(other + 8u) >> 8;
+                        vec[0] = EF_UNIT(other)->x >> 8;
+                        vec[1] = EF_UNIT(other)->y >> 8;
+                        vec[2] = EF_UNIT(other)->z >> 8;
                         dist = position_delta_metric(ef_guest_address(vec));
                         if (dist <= 0x2800)
-                            g_target_unit = EF_U16(own + 0x158u);
+                            g_target_unit = (uint16_t)EF_UNIT(own)->threat;
                         return other;
                     }
                 }
@@ -391,8 +391,8 @@ void look_at_unit_947c4(int16_t unit)
         g_view_mode = g_previous_view_mode;
         return;
     }
-    if ((uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16) != 0)
-        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(target + 0x1eu) >> 16);
+    if ((uint16_t)scene_lookup_named_word(EF_UNIT(target)->page) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_UNIT(target)->page);
     update_scene_camera(target, player);
 }
 
@@ -401,8 +401,8 @@ void look_from_player_94830(int16_t unit)
 {
     ef_addr32 player = lookup_filtered_indexed_object(g_watched_unit);
     ef_addr32 target = lookup_filtered_indexed_object((int32_t)unit);
-    if ((uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16) != 0)
-        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_S32(player + 0x1eu) >> 16);
+    if ((uint16_t)scene_lookup_named_word(EF_UNIT(player)->page) != 0)
+        g_view_data_word = (uint16_t)scene_lookup_named_word(EF_UNIT(player)->page);
     update_scene_camera(player, target);
 }
 

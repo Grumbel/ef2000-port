@@ -156,8 +156,8 @@ uint8_t unit_has_slot_84a80(int16_t unit_id)
 uint16_t find_next_slot_8600c(uint8_t kind)
 {
     ef_addr32 unit = lookup_filtered_indexed_object(g_watched_unit);
-    int32_t type = (int32_t)EF_U32(unit + 0x1d4u) >> 24;
-    int16_t index = (int8_t)EF_U8(unit + 0x1d7u);
+    int32_t type = EF_UNIT(unit)->selected_store;
+    int16_t index = EF_UNIT(unit)->selected_store;
     int16_t wanted;
 
     if (type == 0x14)
@@ -170,7 +170,7 @@ uint16_t find_next_slot_8600c(uint8_t kind)
         index = (int16_t)(index + 1);
         if (index >= 0x14)
             index = 0;
-        if (index == (int8_t)EF_U8(unit + 0x1d7u))
+        if (index == EF_UNIT(unit)->selected_store)
             return 0x14;
         slot = unit + (uint32_t)((int32_t)index * 3);
         slot_type = (int32_t)EF_U32(slot + 0x198u) >> 24;

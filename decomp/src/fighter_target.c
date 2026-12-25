@@ -14,13 +14,10 @@
 
 #define TYPE_SENSOR_RANGE(type) EF_U8(0x00128635u + (uint32_t)(type) * 0xe5u) /* km */
 
-#define OBJECT_ID 0x16u      /* word */
 #define OBJECT_WRECK 0x1cu   /* dword, nonzero once destroyed */
 #define OBJECT_FLAGS 0x24u   /* byte */
-#define OBJECT_FLIGHT 0x28u  /* s16 */
 #define OBJECT_LEADER 0x43u  /* s16 */
 #define OBJECT_POSITION 0x49u /* x, y, z doubles */
-#define OBJECT_MODE 0x12au   /* byte */
 #define OBJECT_TARGET 0x146u /* s16 */
 #define OBJECT_CLOSING 0x150u /* double */
 
@@ -48,10 +45,10 @@ static ef_addr32 leader_with_target(int16_t index, ef_addr32 object)
 	ef_addr32 leader;
 
 	leader = lookup_filtered_indexed_object(EF_S16(object + OBJECT_LEADER));
-	if (leader == 0u || (EF_U8(leader + OBJECT_FLAGS) & FLAG_DYING) != 0u ||
-	    (EF_U8(leader + OBJECT_FLAGS) & FLAG_DEAD) != 0u)
+	if (leader == 0u || (EF_UNIT(leader)->flags & FLAG_DYING) != 0u ||
+	    (EF_UNIT(leader)->flags & FLAG_DEAD) != 0u)
 		return 0;
-	if (is_valid_target_6a82c(index, EF_S16(leader + OBJECT_TARGET)) == 0u)
+	if (is_valid_target_6a82c(index, EF_UNIT(leader)->target) == 0u)
 		return 0;
 	return leader;
 }
@@ -60,7 +57,7 @@ static void share_target(ef_addr32 object, ef_addr32 leader)
 {
 	EF_U32(object + OBJECT_CLOSING) = 0;
 	EF_U32(object + OBJECT_CLOSING + 4u) = 0;
-	EF_U16(object + OBJECT_TARGET) = EF_U16(leader + OBJECT_TARGET);
+	EF_UNIT(object)->target = (uint16_t)EF_UNIT(leader)->target;
 }
 
 static int closer(ef_addr32 object, ef_addr32 member, uint32_t axis, double best)
@@ -101,18 +98,18 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 	found = 0;
 	roll = (int16_t)((int32_t)(uint16_t)half_word_9c960() % (RECHECK_CHANCE / (int32_t)g_simulation_tick_step + 1));
 
-	if (is_valid_target_6a82c(index, EF_S16(object + OBJECT_TARGET)) != 0u) {
-		target = lookup_filtered_indexed_object(EF_S16(object + OBJECT_TARGET));
+	if (is_valid_target_6a82c(index, EF_UNIT(object)->target) != 0u) {
+		target = lookup_filtered_indexed_object(EF_UNIT(object)->target);
 		if (target != 0u && keep(target, roll))
 			found = 1;
 	}
 	if (found == 0) {
 		leader = leader_with_target(index, object);
 		if (leader != 0u) {
-			target = lookup_filtered_indexed_object(EF_S16(leader + OBJECT_TARGET));
+			target = lookup_filtered_indexed_object(EF_UNIT(leader)->target);
 			if (target != 0u && keep(target, roll)) {
 				share_target(object, leader);
-				best = indexed_object_distance(EF_S16(object + OBJECT_ID), EF_S16(leader + OBJECT_TARGET));
+				best = indexed_object_distance(EF_UNIT(object)->id, EF_UNIT(leader)->target);
 				found = 1;
 			}
 		}
@@ -123,26 +120,26 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 			flight = EF_FLIGHT_GROUP(i);
 			if (flight->active != 1u ||
 			    sides_are_enemies((uint8_t)flight->side,
-			                       (uint8_t)EF_FLIGHT_GROUP(EF_S16(object + OBJECT_FLIGHT))->side) == 0u)
+			                       (uint8_t)EF_FLIGHT_GROUP(EF_UNIT(object)->flight)->side) == 0u)
 				continue;
 			for (k = 0; k < FLIGHT_SLOTS; k++) {
 				id = EF_FLIGHT_GROUP(i)->units[k];
 				member = lookup_filtered_indexed_object(id);
 				if (is_valid_target_6a82c(index, id) == 0u)
 					continue;
-				if (EF_U32(member + OBJECT_WRECK) != 0u || (EF_U8(member + OBJECT_FLAGS) & FLAG_DAMAGED) != 0u)
+				if (EF_UNIT(member)->missile != 0u || (EF_UNIT(member)->flags & FLAG_DAMAGED) != 0u)
 					continue;
 				if (!closer(object, member, 0u, best) || !closer(object, member, 8u, best) ||
 				    !closer(object, member, 16u, best))
 					continue;
-				if (test_indexed_spatial_overlap(EF_S16(object + OBJECT_ID), member + OBJECT_POSITION,
+				if (test_indexed_spatial_overlap(EF_UNIT(object)->id, member + OBJECT_POSITION,
 				                                 (double)TYPE_SENSOR_RANGE(EF_FLIGHT_GROUP(i)->aircraft) * KM) == 0u &&
-				    (int32_t)EF_U16(member + OBJECT_TARGET) != (int32_t)EF_S16(object + OBJECT_ID))
+				    (int32_t)EF_U16(member + OBJECT_TARGET) != (int32_t)EF_UNIT(object)->id)
 					continue;
-				distance = indexed_object_distance(EF_S16(object + OBJECT_ID),
+				distance = indexed_object_distance(EF_UNIT(object)->id,
 				                                   EF_FLIGHT_GROUP(i)->units[k]);
 				if (distance < best) {
-					EF_U16(object + OBJECT_TARGET) = (uint16_t)id;
+					EF_UNIT(object)->target = (uint16_t)id;
 					best = distance;
 					found = 1;
 				}
@@ -150,15 +147,15 @@ uint8_t choose_fighter_target_6aeb4(int16_t index)
 		}
 	}
 
-	if (found == 0 && EF_U8(object + OBJECT_MODE) == MODE_GROUND)
+	if (found == 0 && EF_UNIT(object)->radar_mode == MODE_GROUND)
 		found = (uint8_t)pick_nearest_candidate_6a8fc((uint32_t)(int32_t)index);
-	if (found == 0 && is_valid_target_6a82c(index, EF_S16(object + OBJECT_TARGET)) != 0u)
+	if (found == 0 && is_valid_target_6a82c(index, EF_UNIT(object)->target) != 0u)
 		found = 1;
 	if (found == 0) {
 		leader = leader_with_target(index, object);
-		if (leader != 0u && lookup_filtered_indexed_object(EF_S16(leader + OBJECT_TARGET)) != 0u) {
+		if (leader != 0u && lookup_filtered_indexed_object(EF_UNIT(leader)->target) != 0u) {
 			share_target(object, leader);
-			indexed_object_distance(EF_S16(object + OBJECT_ID), EF_S16(leader + OBJECT_TARGET));
+			indexed_object_distance(EF_UNIT(object)->id, EF_UNIT(leader)->target);
 			found = 1;
 		}
 	}
@@ -174,11 +171,11 @@ void update_current_mode_2546c(void)
         return;
     if ((choose_fighter_target_6aeb4(index) & 0xffu) == 0) {
         transition_indexed_object_state(index, 1);
-        EF_U16(g_current_object + 0x146u) = 0xff;
+        EF_UNIT(g_current_object)->target = 0xff;
         EF_U32(g_current_object + 0x150u) = 0;
         EF_U32(g_current_object + 0x154u) = 0;
         return;
     }
-    EF_U8(g_current_object + 0x16cu) = 2;
+    EF_UNIT(g_current_object)->mode = EF_MODE_DOGFIGHT;
     set_indexed_object_mode((int16_t)index, 0);
 }
