@@ -301,7 +301,7 @@ void nudge_view_orientation_91df4(void)
     }
 }
 
-/* 0x92e30, 222 bytes. Load the camera record 0x214378 from the object UNIT (word in EDX, 0x7489c): convert the float 0x1a5bb8 to the dword 0x1a5bf0 (0x9d72c) and initialise the bounds of 0x214404 and 0x214378. Without an object set word 0x21449c to 1 and copy byte 0x214486 to 0x12db9e. Otherwise copy the position (dwords +0..+8) to 0x21446c, run 0x95bf4 when byte +0xe9 is zero, rotate by the words at +0xe, +0xc (only when byte 0x21454b is set) and +0x10 and, if the target named by the high word of +0x1e resolves (0x9125c), store that result in word 0x21448a; finish with 0x9357c. The EBX and ECX arguments of the rotate helpers are not set by the original (EBX is the object for 0xd0dbc). */
+/* 0x92e30, 222 bytes. Load the camera record 0x214378 from the object UNIT (word in EDX, 0x7489c): convert the float 0x1a5bb8 to the dword 0x1a5bf0 (0x9d72c) and initialise the bounds of 0x214404 and 0x214378. Without an object set word 0x21449c to 1 and copy byte 0x214486 to 0x12db9e. Otherwise copy the position (dwords +0..+8) to 0x21446c, run 0x95bf4 when byte +0xe9 is zero, rotate by the heading and, when byte 0x21454b is set, by the pitch and the roll and, if the target named by the high word of +0x1e resolves (0x9125c), store that result in word 0x21448a; finish with 0x9357c. The EBX and ECX arguments of the rotate helpers are not set by the original (EBX is the object for 0xd0dbc). */
 void load_camera_92e30(uint32_t unit)
 {
     ef_addr32 obj;
@@ -321,9 +321,10 @@ void load_camera_92e30(uint32_t unit)
     if (EF_UNIT(obj)->aircraft == 0u)
         apply_rotated_offset_95bf4();
     update_scene_angle_first(0x00214378u, EF_UNIT(obj)->heading_word);
-    if (EF_U8(0x0021454bu) != 0u)
+    if (EF_U8(0x0021454bu) != 0u) {
         update_scene_angle_second(0x00214378u, EF_UNIT(obj)->pitch_word);
-    update_scene_angle_third(0x00214378u, EF_UNIT(obj)->roll_word);
+        update_scene_angle_third(0x00214378u, EF_UNIT(obj)->roll_word);
+    }
     if ((uint16_t)scene_lookup_named_word(EF_UNIT(obj)->page) != 0u)
         g_view_data_word = (uint16_t)scene_lookup_named_word(EF_UNIT(obj)->page);
     update_chase_camera();

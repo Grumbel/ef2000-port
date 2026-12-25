@@ -11,6 +11,7 @@ need their own platform/stub support before use.
 """
 
 import argparse
+import dataclasses
 import csv
 import functools
 from dataclasses import dataclass
@@ -552,6 +553,7 @@ def main():
         dead_stack_string = None
         interrupt_stubs = {}
         compare_x87_stack = False
+        ignored_cells = []
         if args.captured:
             if args.max_instructions <= 0:
                 raise ValueError('captured-call instruction budget must be positive')
@@ -585,6 +587,15 @@ def main():
                     raise ValueError('invalid interrupt stub')
                 interrupt_stubs[vector] = target
             compare_x87_stack = spec.get('compare_x87_stack', False)
+            # Dwords that hold a saved stack pointer or the like in both programs.
+            ignored_cells = [number(cell, 'ignored cell')
+                             for cell in spec.get('ignored_cells', [])]
+            # Registers in which the original leaves scratch values.
+            dead = spec.get('dead_registers', [])
+            if set(dead) - set(signature.preserved):
+                raise ValueError('dead registers must be preserved in the signature')
+            signature = dataclasses.replace(signature, preserved=tuple(
+                name for name in signature.preserved if name not in dead))
             if type(compare_x87_stack) is not bool:
                 raise ValueError('compare_x87_stack must be a boolean')
             flags_mask = number(spec.get('eflags_mask', 0), 'eflags mask')
@@ -610,7 +621,8 @@ def main():
                                                  dead_arg_bytes=dead_arg_bytes,
                                                  dead_stack_string=dead_stack_string,
                                                  interrupt_stubs=interrupt_stubs,
-                                                 compare_x87_stack=compare_x87_stack)
+                                                 compare_x87_stack=compare_x87_stack,
+                                                 ignored_cells=ignored_cells)
             print(f'{scenario[0]}: {"FAIL" if diffs else "PASS"} '
                   f'original_blocks={len(blocks)} compared_ram_bytes={written}')
             for diff in diffs:

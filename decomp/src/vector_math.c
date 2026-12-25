@@ -258,7 +258,9 @@ int32_t approx_length_b3988(uint32_t first, uint32_t second)
     return (high - (high >> 5) - (high >> 7)) + (low_scaled >> 2) + (low_scaled >> 6);
 }
 
-/* 0xb3b1c, 90 bytes. Quadrant-aware wrapper around 0xb3ae0 (angle of the vector EAX/EDX, 16-bit angle units). */
+/* 0xb3b1c, 90 bytes. Quadrant-aware wrapper around 0xb3ae0 (angle of the vector
+ * EAX/EDX, 16-bit angle units). The third quadrant gives 0x8000..0xc000, never
+ * a negative number; only the fourth (x < 0, y > 0) does that. */
 int32_t angle_of_b3b1c(int32_t x, int32_t y)
 {
     if (x == 0) {
@@ -270,7 +272,7 @@ int32_t angle_of_b3b1c(int32_t x, int32_t y)
         return x < 0 ? 0xc000 : 0x4000;
     if (x < 0) {
         if (y < 0)
-            return (int32_t)ratio_lookup_b3ae0((uint32_t)-x, (uint32_t)-y) - 0x8000;
+            return (int32_t)(ratio_lookup_b3ae0((uint32_t)-x, (uint32_t)-y) ^ 0x8000u);
         return -(int32_t)ratio_lookup_b3ae0((uint32_t)-x, (uint32_t)y);
     }
     if (y >= 0)
