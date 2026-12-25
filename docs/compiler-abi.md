@@ -126,10 +126,17 @@ These are counts of 4,780 functions. Most matches are short; the longest are
 - Other differences come from the C: its order of statements, types and
   local variables were not written to match.
 
-Do not build the hybrid with these switches yet: the Quick Fight regression
-fails at the start of the flight with `-5r -fp3 -ot -oe -or`, also without
-`-ms` and `-ol`. The cause is not known; a wrong register declaration or
-another mistake in a recovered function is possible.
+Do not build the hybrid with these switches yet. OpenWatcom 2.0 has a code
+generation bug that they bring out: when a `#pragma aux` lists `ebp` in
+`modify` and the function gets an EBP frame, the prologue pushes EBP but the
+epilogue (`mov esp,ebp` and the pops) leaves it on the stack, so the
+registers are restored wrongly and the function returns to a wrong address.
+With `-5r -fp3 -ot -oe -or` this happens in `cockpit_windows`,
+`matrix_fixed` and `unit_info_panels` and Quick Fight exits or crashes at the
+start of the flight. With the switches of the build only in those modules
+(and two harmless ones) Quick Fight passes. The normal switches do not
+produce such an epilogue in any module. To use the better ones, drop `ebp`
+from the `modify` lists of functions that have a C body.
 
 The Nixpkgs wrapped compiler supplies `WATCOM`, `INCLUDE` and the host
 `binl64`/`binl` search path. The v2 wrapper is explicitly selected even when
