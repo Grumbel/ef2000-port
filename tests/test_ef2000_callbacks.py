@@ -17,7 +17,7 @@ class CallbackTableTests(unittest.TestCase):
         self.image[offset:offset + len(value) + 1] = value.encode('ascii') + b'\0'
 
     def add_record(self, slot, handler, name_address):
-        struct.pack_into('<II', self.image, slot, handler, name_address)
+        struct.pack_into('<II', self.image, slot, name_address, handler)
 
     def test_finds_tables_and_retains_unknown_function_handlers(self):
         for index, name in enumerate(('ClickStart', 'ClickStop', 'ClickPause', 'ClickNext')):
@@ -29,6 +29,9 @@ class CallbackTableTests(unittest.TestCase):
         self.assertEqual(tables[0][0], 0x120100)
         self.assertEqual([row[-1] for row in tables[0][1]],
                          ['ClickStart', 'ClickStop', 'ClickPause', 'ClickNext'])
+        self.assertEqual([row[:2] for row in tables[0][1]],
+                         [(0x120104 + index * 8, 0x3000 + index * 0x20)
+                          for index in range(4)])
 
     def test_rejects_data_and_enum_name_tables(self):
         for index, name in enumerate(('Maverick', 'Panther', 'Hornet', 'Raven')):

@@ -367,8 +367,8 @@ types, entry boundaries or ABI semantics.
 
 ## Recover original callback names from dispatch tables
 
-The game embeds data records consisting of a 32-bit guest handler address
-followed by a pointer to its zero-terminated name. Some other tables have the
+The game embeds data records consisting of a pointer to a zero-terminated name
+followed by the 32-bit guest address of its handler. Some other tables have the
 *same layout*, but contain enum or pilot-name data instead of function
 pointers. To avoid mistaking those records for callback evidence, first
 generate Ghidra's function inventory and require substantial exact function

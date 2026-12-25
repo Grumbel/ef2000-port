@@ -67,11 +67,11 @@ public class EF2000NameCallbacks extends GhidraScript {
             long slot = Long.decode(parts[1]);
             long handler = Long.decode(parts[2]);
             long stringPtr = Long.decode(parts[3]);
-            if (start < 0 || slot < start || slot >= IMAGE_END - 8 ||
+            if (start < 0 || slot < start + 4 || slot >= IMAGE_END - 8 ||
                     handler < 0 || handler >= 0x110000 ||
                     stringPtr < 0x170000 || stringPtr >= IMAGE_END ||
                     (currentProgram.getMemory().getInt(toAddr(slot)) & 0xffffffffL) != handler ||
-                    (currentProgram.getMemory().getInt(toAddr(slot + 4)) & 0xffffffffL) != stringPtr ||
+                    (currentProgram.getMemory().getInt(toAddr(slot - 4)) & 0xffffffffL) != stringPtr ||
                     !readName(stringPtr).equals(parts[4])) {
                 throw new IllegalArgumentException("callback evidence/image mismatch at line " + (index + 1));
             }
