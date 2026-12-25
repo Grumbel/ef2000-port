@@ -7,7 +7,7 @@
 
 /* 0x337ec, 156 bytes. EAX=root; saved EBX/ECX/EDX, other callees
  * preserve ESI/EDI/EBP. Read the channel only after showing the socket. */
-void show_serial_settings_337ec(ef_addr32 root)
+void onopenIpxSettings(ef_addr32 root)
 {
     char text[8];
     ef_addr32 buffer = ef_guest_address(text);

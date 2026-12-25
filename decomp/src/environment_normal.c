@@ -7,7 +7,7 @@
 
 /* 0xdbdd0, 88 bytes. Advance the parser cursor past spaces and report
  * nonempty, non-comment lines through the original cdecl error callback. */
-void env_normal_dbdd0(void)
+void env_blank_line_dbdd0(void)
 {
     ef_addr32 cursor = g_level_text_line_start;
     uint8_t first;

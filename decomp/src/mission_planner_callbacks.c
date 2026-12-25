@@ -52,26 +52,26 @@ static uint32_t toggle_mission_role(ef_addr32 widget, uint8_t role, int check_ta
 }
 
 /* 0x4f3e0, 180 bytes, callback slot 0x12ba78: role 3. */
-uint32_t mpMission2Click(ef_addr32 widget)
+uint32_t mpMission1Click(ef_addr32 widget)
 {
     return toggle_mission_role(widget, 3u, 0);
 }
 
 /* 0x4f494, 180 bytes, callback slot 0x12ba80: role 4. */
-uint32_t mpMission3Click(ef_addr32 widget)
+uint32_t mpMission2Click(ef_addr32 widget)
 {
     return toggle_mission_role(widget, 4u, 0);
 }
 
 /* 0x4f548, 192 bytes, callback slot 0x12ba88: role 1, refused while a
  * target record (dword 0x1a54fa) is selected. */
-uint32_t mpMission4Click(ef_addr32 widget)
+uint32_t mpMission3Click(ef_addr32 widget)
 {
     return toggle_mission_role(widget, 1u, 1);
 }
 
 /* 0x4f608, 180 bytes, callback slot 0x12ba90: role 2. */
-uint32_t mpClickATC(ef_addr32 widget)
+uint32_t mpMission4Click(ef_addr32 widget)
 {
     return toggle_mission_role(widget, 2u, 0);
 }
@@ -82,7 +82,7 @@ uint32_t mpClickATC(ef_addr32 widget)
  * range checked, as in the original), remember its index and the
  * widget, and roll the coverage: width 0x2000 when the full-coverage
  * flag is set, else 0x800 + rand % 0x3000; range 10000 + rand % 30000. */
-void mpSamCoverage(ef_addr32 widget)
+void mpTargetListSelected(ef_addr32 widget)
 {
     uint16_t remaining = (uint16_t)guest_convert_parser_integer(widget + 0x3fu);
     uint32_t index = 0;
@@ -106,7 +106,7 @@ void mpSamCoverage(ef_addr32 widget)
  * (digit at +0x40). Clear the list's widgets; a slot without a flight
  * -1 reports the mission-time warning, otherwise enable its "t<n>",
  * "s<n>", "l<n>" and "w<n>" widgets and select the slot. */
-void mpFlyMission(ef_addr32 widget)
+void mpClickATC(ef_addr32 widget)
 {
     char name[16];
     ef_addr32 list = find_gui_window(0x00184b58u);   /* "mp_atc_list" */
@@ -136,7 +136,7 @@ void mpFlyMission(ef_addr32 widget)
  * entries at +0x20 of the current map record; y is stored flipped as
  * 400 - y) and marks the markers changed; flag 0x20 clears the
  * selection. */
-void GenGUIHelp(ef_addr32 widget)
+void CampMoveWP(ef_addr32 widget)
 {
     int16_t x;
     int16_t y;
@@ -196,7 +196,7 @@ static const struct target_list_entry target_list_entries[] = {
 /* 0x4bcd4, 434 bytes, selection callback of the mission-planner target
  * list. Mark the list changed, clear the full-coverage and ship-class
  * bytes, then apply every entry whose name equals WIDGET's (+0x3f). */
-void mpTargetListSelected(ef_addr32 widget)
+void mpStrikeListSelected(ef_addr32 widget)
 {
     size_t i;
 
@@ -216,7 +216,7 @@ void mpTargetListSelected(ef_addr32 widget)
     }
 }
 
-/* Planner state used by mpNextAssign. */
+/* Planner state used by mpRedrawTargetView. */
 #define PLANNER_TACTICAL_ENTRY 0x001a5533u
 
 
@@ -261,7 +261,7 @@ static void draw_preview_corners(int32_t x, int32_t y)
  * the record's zoom page. An assignment without a record shows the target
  * kind's default view, 50 units lower for kinds 1 and 2. In mode 3 the
  * preview box gets its corner brackets. */
-void mpNextAssign(void)
+void mpRedrawTargetView(void)
 {
 	int32_t panel_x = g_map_marker_y_offset;
 	int32_t panel_y = g_map_marker_x_offset;
@@ -360,7 +360,7 @@ static int32_t waypoint_graph_y(int16_t i, int16_t scale)
  * the middle, the profile from waypoint to waypoint down to the floor
  * after the last one, and per waypoint its type 8 or type 5 icon and its
  * number. The height scale is 500 units per pixel, or 10 when zoomed. */
-void mpClickWPHeight(void)
+void mpRedrawWPHeights(void)
 {
 	int16_t scale = g_planner_height_zoom == 0u ? 500 : 10;
 	int16_t i, x, y;
@@ -473,7 +473,7 @@ static void reset_planner_state(void)
  * flight buttons (the roster ids, then numbered spares; without a roster
  * the first is the 7-byte name 0x184a84), seed the ten weather bytes with
  * a random walk over 0..2 and show the preview picture. */
-void mpSetWindows(void)
+void mpInitMP(void)
 {
 	ef_addr32 widget, list;
 	uint32_t picture;
@@ -835,7 +835,7 @@ static ef_addr32 enable_option_button(ef_addr32 child)
  * button in a register that each step reuses, so after a redirect or a
  * page set-up the remaining name tests look at the widget found last;
  * this is kept. */
-void mpUpdateMap(ef_addr32 widget)
+void mpSetWindows(ef_addr32 widget)
 {
 	ef_addr32 list;
 
@@ -904,7 +904,7 @@ void mpUpdateMap(ef_addr32 widget)
 			unselect_window_icons(list);
 			select_named_gui_icon(list, 0x00184b7cu); /* "1" */
 			widget = find_gui_icon(list, 0x00184b7cu);
-			mpSamCoverage(widget);
+			mpTargetListSelected(widget);
 		}
 		/* Advance to the next flight in state 3 or 4; there must be one. */
 		if (g_tactical_reset_mode == 1u) {

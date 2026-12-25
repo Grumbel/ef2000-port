@@ -11,307 +11,307 @@
  * one tail jump to it. Keep ABI and tracker entries in step with the C. */
 
 /* 0x84ac4, 15 bytes. Activate the confirmation widget and redraw it. */
-void QuitEF2000Yes(void)
+void QuitEF2000(void)
 {
     ef_addr32 widget = open_named_gui_window(ef_guest_address(g_quit_confirmation_name));
     confine_pointer_to_window(widget);
 }
 
 /* 0x84aec, 15 bytes. Save the settings before reporting the quit message. */
-void QuitEF2000No(void)
+void QuitEF2000Yes(void)
 {
     rewrite_settings_830b8();
     report_fatal_ac7c8(ef_guest_address(g_quit_notice_text));
 }
 
 /* 0x84afc, 5 bytes. */
-void guiClosedownHelp(void)
+void guiStartupHelp(void)
 {
     open_help_window();
 }
 
 /* 0x84b04, 5 bytes. */
-void UpdateMagnify(void)
+void guiClosedownHelp(void)
 {
     close_help_window();
 }
 
 /* 0x84b0c, 5 bytes. */
-void gnStartup(void)
+void gnMainLoop(void)
 {
     update_mission_page_34f94();
 }
 
 /* 0x84b14, 5 bytes. */
-void gnClosedown(void)
+void gnStartup(void)
 {
     start_session_34ca4();
 }
 
 /* 0x84b1c, 5 bytes. */
-void rxmissStartup(void)
+void gnClosedown(void)
 {
     end_session_34e18();
 }
 
 /* 0x84b24, 5 bytes. */
-void gnNetAbort(void)
+void gnSetNonEntryFlag(void)
 {
     host_refuse_new_players();
 }
 
 /* 0x84b2c, 5 bytes. */
-void rxmissMainloop(void)
+void rxmissStartup(void)
 {
     reset_network_pages();
 }
 
 /* 0x84b34, 5 bytes. */
-void rxmissClosedown(void)
+void rxmissMainloop(void)
 {
     step_menu_screen_35590();
 }
 
 /* 0x84b3c, 5 bytes. */
-void txmissStartup(void)
+void rxmissClosedown(void)
 {
     start_screen_357a4();
 }
 
 /* 0x84b44, 5 bytes. */
-void txmissMainloop(void)
+void txmissStartup(void)
 {
     prepare_briefing_file_35cfc();
 }
 
 /* 0x84b4c, 5 bytes. */
-void txmissClosedown(void)
+void txmissMainloop(void)
 {
     step_setup_screen_36f84();
 }
 
 /* 0x84b54, 5 bytes. */
-void gnReadyToFly(void)
+void txmissClosedown(void)
 {
     reset_list_view_3711c();
 }
 
 /* 0x84b5c, 5 bytes. */
-void gpwWeaponsAccepted(void)
+void InitPickweap(void)
 {
     rebuild_tactical_screen_69fac();
 }
 
 /* 0x84b64, 5 bytes. */
-void gpwGenerateCampaign(void)
+void gpwUseDefaults(void)
 {
     copy_table_689f0();
 }
 
 /* 0x84b6c, 5 bytes. */
-void gpwClickCampaign(void)
+void gpwGenerateCampaign(void)
 {
     start_conflict_dialog();
 }
 
 /* 0x84b74, 5 bytes. */
-void InitPickMiss(void)
+void InitMainMenu(void)
 {
     setup_dialog_41028();
 }
 
 /* 0x84b7c, 5 bytes. */
-void InitSim2(void)
+void InitPickMiss(void)
 {
     show_main_widgets_7cc5c();
 }
 
 /* 0x84b84, 5 bytes. */
-void simShowDebrief(void)
+void InitSim2(void)
 {
     run_named_widget_7cc38();
 }
 
 /* 0x84b8c, 5 bytes. */
-void ChooseEnemy(void)
+void InitCustom(void)
 {
     finish_enemy_selection_7ccdc();
 }
 
 /* 0x84b94, 5 bytes. */
-void gpwExitSimulator(void)
+void AcceptCustom(void)
 {
     close_simulator_7d2f8();
 }
 
 /* 0x84b9c, 5 bytes. */
-uint32_t gpwSimTypeSelected(void)
+uint32_t gpwExitSimulator(void)
 {
     return call_b1a10_1379bc();
 }
 
 /* 0x84ba4, 5 bytes. */
-void onopenParams(void)
+void gpwMissionAccepted(void)
 {
     open_simulator_parameters_7c770();
 }
 
 /* 0x84bac, 5 bytes. */
-void gpwContinueArcade(void)
+void gpwArcadeAccepted(void)
 {
     reset_menu_state_4738();
 }
 
 /* 0x84bb4, 5 bytes. */
-void InitArcade2(void)
+void gpwContinueArcade(void)
 {
     select_entry_4bf8();
 }
 
 /* 0x84bbc, 5 bytes. */
-void gpwSelectLevel(void)
+void InitArcade2(void)
 {
     select_arcade_level_494c();
 }
 
 /* 0x84bc4, 5 bytes. */
-void arcNextDifficulty(void)
+void InitArcade(void)
 {
     enter_hiscore_screen_4e14();
 }
 
 /* 0x84bcc, 5 bytes. */
-void kotsClickTeam(void)
+void kotsInitKOTS(void)
 {
     select_kots_team_4f18();
 }
 
 /* 0x84bd4, 5 bytes. */
-void InitCampaign(void)
+void kotsAccept(void)
 {
     initialize_campaign_5630();
 }
 
 /* 0x84bdc, 5 bytes. */
-void gpwLoadSaveCampaign(void)
+void InitCampaign(void)
 {
     load_saved_campaign_bfcc();
 }
 
 /* 0x84be4, 5 bytes. The original target 0xa9a4 immediately returns. */
-void gpwRedrawMap(void)
+void gpwCampAccepted(void)
 {
 }
 
 /* 0x84bec, 5 bytes. */
-void gpwExitCampaign(void)
+void gpwFlyMission(void)
 {
     exit_campaign_b1e0();
 }
 
 /* 0x84bf4, 5 bytes. */
-void gpwTestClicked(void)
+void gpwExitCampaign(void)
 {
     finish_trace_c594();
 }
 
 /* 0x84bfc, 5 bytes. */
-void gpwClickTimeAdjust(void)
+void gpwCloseTargetView(void)
 {
     apply_two_a4b80_b544();
 }
 
 /* 0x84c04, 5 bytes. */
-void gpwCloseDebrief(void)
+void gpwOpenDebrief(void)
 {
     refresh_status_widgets_d550();
 }
 
 /* 0x84c0c, 5 bytes. */
-void gpwNextFLight(void)
+void gpwCloseDebrief(void)
 {
     emit_and_advance_d628();
 }
 
 /* 0x84c14, 5 bytes. The original target 0xe48c immediately returns. */
-void gcClickMap(void)
+void gpwAlterSize(void)
 {
 }
 
 /* 0x84c1c, 5 bytes. */
-void QuitEF2000(void)
+void mdMainloop(void)
 {
     show_campaign_result();
 }
 
 /* 0x84c24, 5 bytes. */
-void onopenDirectPlaySettings(void)
+void gpwshowsummaryinfo(void)
 {
     open_directplay_settings_98bec();
 }
 
 /* 0x84c2c, 5 bytes. */
-void sumaircraftgraph(void)
+void sumgengraph(void)
 {
     draw_total_loss_graph();
 }
 
 /* 0x84c34, 5 bytes. */
-void sumgroundgraph(void)
+void sumaircraftgraph(void)
 {
     draw_plane_loss_graph();
 }
 
 /* 0x84c3c, 5 bytes. */
-void sumstaticgraph(void)
+void sumgroundgraph(void)
 {
     draw_ground_loss_graph();
 }
 
 /* 0x84c44, 5 bytes. */
-void sumgenbar(void)
+void sumstaticgraph(void)
 {
     draw_area_loss_graph();
 }
 
 /* 0x84c54, 5 bytes. */
-void sumgencamp(void)
+void sumdrawkey(void)
 {
-    draw_hud_frame_9bba4();
+    draw_summary_key_9bba4();
 }
 
 /* 0x84c5c, 5 bytes. */
-void openservicesell(void)
+void opengamesell(void)
 {
     show_game_list();
 }
 
 /* 0x84c64, 5 bytes. */
-void entergamename(void)
+void openservicesell(void)
 {
     show_notice_34390();
 }
 
 /* 0x84c6c, 5 bytes. */
-void simrecallmiss(void)
+void simNextFlight(void)
 {
     toggle_debrief_group();
 }
 
 /* 0x84c74, 5 bytes. */
-void gpwUpdateTime(void)
+void WarWonLostStartup(void)
 {
     bind_page_widgets_42f7c();
 }
 
 /* 0x84c7c, 5 bytes. */
-void InitCustom(void)
+void simrecallmiss(void)
 {
     update_flight_options_widgets();
 }
 
 /* 0x84c4c, 5 bytes. */
-void start_campaign_generation(void)
+void sumgencamp(void)
 {
     show_campaign_generation();
 }

@@ -188,14 +188,14 @@ static void test_numeric_properties(void)
         uint16_t mode;
         uint32_t first, second, flag;
     } cases[] = {
-        {gui_script_size_f4db8, 1, 0x57, 0x59, 0x485f6f},
-        {gui_script_size_f4db8, 2, 0x63, 0x65, 0x485f6c},
-        {gui_script_size_f4db8, 3, 0x4b, 0x4d, 0x485f70},
-        {gui_script_from_f4ed4, 1, 0x5b, 0x5d, 0x485f73},
-        {gui_script_from_f4ed4, 2, 0x67, 0x69, 0x485f6e},
-        {gui_script_from_f4ed4, 3, 0x4f, 0x51, 0x485f71},
-        {gui_script_backdrop_f4ff0, 1, 0x53, 0x55, 0x485f72},
-        {gui_script_backdrop_f4ff0, 2, 0x5f, 0x61, 0x485f6d},
+        {gui_script_at_f4db8, 1, 0x57, 0x59, 0x485f6f},
+        {gui_script_at_f4db8, 2, 0x63, 0x65, 0x485f6c},
+        {gui_script_at_f4db8, 3, 0x4b, 0x4d, 0x485f70},
+        {gui_script_size_f4ed4, 1, 0x5b, 0x5d, 0x485f73},
+        {gui_script_size_f4ed4, 2, 0x67, 0x69, 0x485f6e},
+        {gui_script_size_f4ed4, 3, 0x4f, 0x51, 0x485f71},
+        {gui_script_from_f4ff0, 1, 0x53, 0x55, 0x485f72},
+        {gui_script_from_f4ff0, 2, 0x5f, 0x61, 0x485f6d},
     };
     unsigned i;
     for (i = 0u; i < sizeof(cases) / sizeof(cases[0]); ++i) {
@@ -211,7 +211,7 @@ static void test_numeric_properties(void)
 
     reset();
     input_pair(3u);
-    gui_script_backdrop_f4ff0();
+    gui_script_from_f4ff0();
     assert_pair_calls();
     assert(error_count == 1u);
     assert(errors[0].message == 0x1922b0u && errors[0].arguments == 2u);
@@ -219,14 +219,14 @@ static void test_numeric_properties(void)
 
     reset();
     input_pair(0u);
-    gui_script_size_f4db8();
+    gui_script_at_f4db8();
     assert(error_count == 1u && errors[0].message == 0x192148u);
 
     reset();
     EF_U16(0x485dfcu) = 1u;
     tokens[0] = "invalid";
     tokens[1] = "7";
-    gui_script_size_f4db8();
+    gui_script_at_f4db8();
     assert(error_count == 2u);
     assert(errors[0].message == 0x1920f0u);
     assert(errors[1].message == 0x19211cu);
@@ -240,22 +240,22 @@ static void test_string_properties(void)
     tokens[1] = "DO_AGAIN";
     tokens[2] = "ARROW";
     tokens[3] = "AFTER_POINTER";
-    gui_script_action_f50ec();
-    gui_script_action_f50ec();
+    gui_script_name_f50ec();
+    gui_script_name_f50ec();
     assert(error_count == 0u); /* ACTION does not test its own flag. */
     assert(strcmp((char *)ef_guest_memory_ptr(NODE + 8u), "DO_AGAIN") == 0);
     assert(EF_U8(0x485f76u) == 1u);
-    gui_script_pointer_f5180();
+    gui_script_action_f5180();
     assert(strcmp((char *)ef_guest_memory_ptr(NODE + 0x29u), "ARROW") == 0);
     assert(EF_U8(0x485f78u) == 1u);
-    gui_script_action_f50ec();
+    gui_script_name_f50ec();
     assert(error_count == 1u && errors[0].message == 0x192320u);
     assert(strcmp((char *)ef_guest_memory_ptr(NODE + 8u), "AFTER_POINTER") == 0);
     assert(errors[0].token == TOKEN_ADDR && errors[0].line == 0x1234u);
 
     reset();
     tokens[0] = "123456789012345678901234567890123"; /* 33 > 32 */
-    gui_script_pointer_f5180();
+    gui_script_action_f5180();
     assert(error_count == 1u && errors[0].message == 0x192378u);
     assert(strlen((char *)ef_guest_memory_ptr(NODE + 0x29u)) == 33u);
 }
@@ -287,7 +287,7 @@ static void test_asset_handlers(void)
         EF_U8(0x425c8cu + i * 3u + 1u) = (uint8_t)i;
         EF_U8(0x425c8cu + i * 3u + 2u) = (uint8_t)i;
     }
-    gui_script_gadgetry_f5214();
+    gui_script_backdrop_f5214();
     check_asset_calls(0xc3974u, 0x485f5au);
     assert(strcmp((char *)ef_guest_memory_ptr(0x485f5au), "GFX") == 0);
     assert(strcmp((char *)ef_guest_memory_ptr(PATH), "base/obj/GFX.bmp") == 0);
@@ -301,13 +301,13 @@ static void test_asset_handlers(void)
     tokens[0] = "FONT";
     EF_U16(0x485dfeu) = 7u;
     memset(ef_guest_memory_ptr(0x425c8cu), 20, 256 * 3);
-    gui_script_gadgetry_f5214();
+    gui_script_backdrop_f5214();
     assert(EF_U16(0x485dfeu) == 0u && EF_U16(0x485e02u) == 0u);
 
     reset();
     EF_U16(0x485dfcu) = 12u;
     tokens[0] = "BIRDS";
-    gui_script_name_f53bc();
+    gui_script_gadgetry_f53bc();
     check_asset_calls(0xc3980u, 0x485f63u);
     assert(strcmp((char *)ef_guest_memory_ptr(0x485f63u), "BIRDS") == 0);
     assert(strcmp((char *)ef_guest_memory_ptr(PATH), "base/obj/BIRDS.bmp") == 0);
@@ -317,7 +317,7 @@ static void test_asset_handlers(void)
     EF_U16(0x485dfcu) = 4u;
     strcpy((char *)ef_guest_memory_ptr(0x485f63u), "OLD");
     tokens[0] = "";
-    gui_script_name_f53bc();
+    gui_script_gadgetry_f53bc();
     assert(error_count == 2u);
     assert(errors[0].message == 0x19245cu);
     assert(errors[1].message == 0x1924b4u);

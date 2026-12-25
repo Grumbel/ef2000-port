@@ -31,19 +31,19 @@ static void select_widget_type(ef_addr32 widget, uint32_t group)
 }
 
 /* Registry mpType2Click, group three. */
-void gui_type2_click_5089c(ef_addr32 widget)
+void mpType1Click(ef_addr32 widget)
 {
     select_widget_type(widget, 3u);
 }
 
 /* Registry mpType3Click, group four. */
-void gui_type3_click_508fc(ef_addr32 widget)
+void mpType2Click(ef_addr32 widget)
 {
     select_widget_type(widget, 4u);
 }
 
 /* Registry mpType4Click, group one. */
-void gui_type4_click_5095c(ef_addr32 widget)
+void mpType3Click(ef_addr32 widget)
 {
     select_widget_type(widget, 1u);
 }

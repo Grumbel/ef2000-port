@@ -8,7 +8,7 @@
 /* 0x37260,83 bytes including the shared 3718e..371ad tail. No inputs,
  * six registers preserved, EAX scratch, plain RET. Callback name retained
  * from the original registry; it does not describe every branch. */
-void gui_open_credits_37260(void)
+void gnReadyToFly(void)
 {
     uint32_t mode = g_frontend_connection_mode;
 
@@ -27,8 +27,8 @@ void gui_open_credits_37260(void)
 
 /* 0x37254,12 bytes. Falls through into 37260 after setting mode one.
  * Preserve that shared logic rather than specializing the callback. */
-void gui_new_socket_37254(void)
+void gnStartNetArcadeGame(void)
 {
     g_frontend_connection_mode = 1u;
-    gui_open_credits_37260();
+    gnReadyToFly();
 }

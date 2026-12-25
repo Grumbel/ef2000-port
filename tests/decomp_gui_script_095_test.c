@@ -185,7 +185,7 @@ static void test_rectangle_parser(void)
     unsigned i, conversion_calls = 0u, errno_calls = 0u;
     reset();
     set_line("FROM -7 12 size 320 200 hotspot 5 -6");
-    gui_script_rect_f5484();
+    gui_script_pointer_f5484();
     check_coordinates(expected);
     assert(report_count == 0u);
     for (i = 0u; i < calls; ++i) {
@@ -196,13 +196,13 @@ static void test_rectangle_parser(void)
 
     reset();
     set_line("-7 12 320 200 5 -6");
-    gui_script_rect_f5484();
+    gui_script_pointer_f5484();
     check_coordinates(expected);
     assert(report_count == 0u);
 
     reset();
     set_line("from bad 12 size -3 nope hotspot wrong 6");
-    gui_script_rect_f5484();
+    gui_script_pointer_f5484();
     assert(report_count == 4u);
     assert(reports[0].format == 0x1924e4u);
     assert(reports[1].format == 0x19257cu);

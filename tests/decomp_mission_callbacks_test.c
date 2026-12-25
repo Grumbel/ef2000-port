@@ -111,7 +111,7 @@ void adjust_route_view_4dcd8(ef_addr32 widget)
     mp_ui_guest_call_084(0x4dcd8u, widget, 0);
 }
 
-void open_hiscores_a870(ef_addr32 widget)
+void gcZoomMapInOut(ef_addr32 widget)
 {
     mp_ui_guest_call_084(0xa870u, widget, 0);
 }
@@ -180,7 +180,7 @@ static void test_map_modes(void)
     for (i = 0; i != 5u; ++i) {
         EF_U8(0x1a53dcu) = (uint8_t)i;
         calls_only();
-        mp_zoom_in_map_4bc40(0x2468u);
+        mpMapSelect(0x2468u);
         assert(count == (i == 1u || i == 2u || i == 4u ? 1u : 0u));
         if (count)
             expected(0, i == 1u ? 0x4bc80u : (i == 2u ? 0x4be88u : 0x4dcd8u), 0x2468u, 0);
@@ -188,13 +188,13 @@ static void test_map_modes(void)
     EF_U8(0x1a53dcu) = 1;
     cascade = 1;
     calls_only();
-    mp_zoom_in_map_4bc40(0x55);
+    mpMapSelect(0x55);
     assert(count == 2);
     expected(1, 0x4be88u, 0x55u, 0u);
 
     clear();
     EF_U8(0x1a53dcu) = 4u;
-    mp_map_select_4bef0();
+    mpRedrawMap();
     assert(count == 2);
     expected(0, 0x4bf1cu, 0x137980u, 0x137988u);
     assert(calls[0].ebx == 0x137960u);
@@ -202,7 +202,7 @@ static void test_map_modes(void)
 
     calls_only();
     EF_U8(0x1a54f3u) = 1;
-    mp_redraw_map_4bec0();
+    mpUpdateMap();
     assert(count == 3);
     expected(0, 0xe5088u, 0, 0);
     expected(1, 0x4bf1cu, 0x137980u, 0x137988u);
@@ -210,32 +210,32 @@ static void test_map_modes(void)
     assert(EF_U8(0x1a54f3u) == 0);
     calls_only();
     EF_U8(0x1a53dcu) = 1;
-    mp_redraw_map_4bec0();
+    mpUpdateMap();
     assert(count == 0);
     EF_U8(0x1a559eu) = 1;
-    mp_redraw_map_4bec0();
+    mpUpdateMap();
     assert(count == 2);
 
     clear();
     EF_U16(0x12656au) = 1u;
-    mp_cycle_map_4c610();
+    mpToggleFlags();
     assert(EF_U16(0x12656au) == 0u && EF_U8(0x12654cu) == 1u);
     assert(EF_U8(0x1a54f3u) == 1u);
     EF_U16(0x12656au) = 3u;
-    mp_cycle_map_4c610();
+    mpToggleFlags();
     assert(EF_U16(0x12656au) == (uint16_t)-2);
 
     clear();
     for (i = 0; i < 4; ++i) {
-        mp_ewr_coverage_4c638();
-        mp_toggle_flags_4c66c();
+        mpSamCoverage();
+        mpEWRCoverage();
         assert(EF_U8(0x1a559du) == (uint8_t)((i + 1) % 3));
         assert(EF_U8(0x1a559eu) == (uint8_t)((i + 1) % 3));
     }
     EF_U8(0x1a559du) = 0xfe;
-    mp_ewr_coverage_4c638();
+    mpSamCoverage();
     assert(EF_U8(0x1a559du) == 0xffu);
-    mp_ewr_coverage_4c638();
+    mpSamCoverage();
     assert(EF_U8(0x1a559du) == 0u);
 }
 
@@ -246,7 +246,7 @@ static void test_waypoints_and_speed(void)
     EF_U8(0x1a5672u) = 0x44u;
     EF_U32(0x1a560au) = 0x12345678u;
     EF_U8(0x1a5672u + 25u) = 0x55u;
-    mp_redraw_wp_heights_4e768();
+    mpClearWPRoute();
     assert(count == 1);
     expected(0, 0x4e7b8u, 0, 0);
     assert(EF_U8(0x1a5672u) == 0x44u);
@@ -261,47 +261,47 @@ static void test_waypoints_and_speed(void)
     assert(EF_U8(0x1a5708u) == 0 && EF_U8(0x1a5709u) == 0);
 
     clear();
-    mp_clear_wp_route_4dae8();
+    mpViewAssign();
     assert(count == 1);
     expected(0, 0x4f314u, 0x132351u, 0x132373u);
     calls_only();
     EF_U8(0x1a5532u) = 1;
-    mp_clear_wp_route_4dae8();
+    mpViewAssign();
     assert(count == 0);
     EF_U32(0x1a54f6u) = 1;
     EF_U8(0x1a5598u) = 2;
     EF_U8(0x1a5544u + 2u) = 0xffu;
-    mp_clear_wp_route_4dae8();
+    mpViewAssign();
     assert(count == 0);
     EF_U8(0x1a5544u + 2u) = 9;
     EF_U32(0x1a5558u + 2u * 4u) = 0x111u;
     EF_U32(0x1a5558u + 3u * 4u) = 0x222u;
     change_index = 1;
-    mp_clear_wp_route_4dae8();
+    mpViewAssign();
     assert(count == 3 && EF_U8(0x1a5540u) == 9u);
     expected(0, 0xa46ccu, 0x184b1cu, 0u);
     expected(1, 0xa7434u, 0xa00u, 0u);
     expected(2, 0xa72d8u, 0x222u, 0u);
 
     clear();
-    mp_inc_speed_4eb78();
+    mpWPZoomToggle();
     assert(EF_U8(0x1a55a1u) == 1u);
-    mp_inc_speed_4eb78();
+    mpWPZoomToggle();
     assert(EF_U8(0x1a55a1u) == 0u);
     EF_U8(0x1a55a1u) = 2u;
-    mp_inc_speed_4eb78();
+    mpWPZoomToggle();
     assert(EF_U8(0x1a55a1u) == 1u);
     EF_U16(0x1a56f4u) = 895u;
-    mp_dec_speed_4ec14();
+    mpIncSpeed();
     assert(EF_U16(0x1a56f4u) == 900u);
     EF_U16(0x1a56f4u) = 0xfff0u;
-    mp_dec_speed_4ec14();
+    mpIncSpeed();
     assert(EF_U16(0x1a56f4u) == 44u); /* wrapped, not clamped */
     EF_U16(0x1a56f4u) = 100u;
-    mp_mission_1_click_4ec44();
+    mpDecSpeed();
     assert(EF_U16(0x1a56f4u) == 120u);
     EF_U16(0x1a56f4u) = 0u;
-    mp_mission_1_click_4ec44();
+    mpDecSpeed();
     assert(EF_U16(0x1a56f4u) == (uint16_t)-60);
     assert(count == 4u);
     for (i = 0; i < 4; ++i)
@@ -312,20 +312,20 @@ static void test_menu_callbacks(void)
 {
     clear();
     EF_U8(0x410u) = 7;
-    mp_click_v8_okay_4f2f8();
+    mpWarningOkClick();
     assert(count == 3);
     expected(0, 0xa46ccu, 0x184b80u, 0);
     expected(1, 0xa4b80u, 7u, 0);
     expected(2, 0xac9e8u, 0, 0);
     calls_only();
     EF_U8(0x510u) = 11;
-    mp_warning_ok_click_4f36c();
+    cgWarningOkClick();
     assert(count == 3);
     expected(0, 0xa46ccu, 0x184e18u, 0);
     expected(1, 0xa4b80u, 11u, 0);
 
     calls_only();
-    mp_return_to_campaign_505e4();
+    mpClickCampaign();
     assert(count == 3);
     expected(0, 0xa46ccu, 0x184ec4u, 0);
     expected(1, 0xa4d90u, 0x184ec4u, 0);
@@ -335,7 +335,7 @@ static void test_menu_callbacks(void)
     EF_U8(0x1a53d8u) = 0xf0;
     EF_U8(0x1a53d9u) = 0xe1;
     EF_U8(0x1a53dau) = 0xd2;
-    mp_no_quit_50604();
+    mpReturnToCampaign();
     assert(EF_U16(0x126554u) == 0xf0u);
     assert(EF_U16(0x126556u) == 0xe1u);
     assert(EF_U16(0x126558u) == 0xd2u);
@@ -345,21 +345,21 @@ static void test_menu_callbacks(void)
 
     clear();
     EF_U8(0x1a553au) = 8;
-    mp_miss_plan_task_50750();
+    mpToggleIcons();
     assert(EF_U8(0x1a553au) == 0u);
     assert(EF_U8(0x12654cu) == 1 && EF_U8(0x1a54f3u) == 1);
-    mp_miss_plan_task_50750();
+    mpToggleIcons();
     assert(EF_U8(0x1a553au) == 1u);
 
     clear();
     EF_U8(0x710u) = 13;
-    mp_set_role_507f4();
+    mpClickV8Okay();
     assert(count == 2);
     expected(1, 0xa4b80u, 13u, 0);
     calls_only();
     EF_U8(0x810u) = 4;
     EF_U8(0x910u) = 6;
-    mp_set_ac_type_5080c();
+    mpSetRole();
     assert(count == 4);
     expected(0, 0xa46ccu, 0x184af0u, 0);
     expected(1, 0xa4b80u, 4u, 0);
@@ -368,24 +368,24 @@ static void test_menu_callbacks(void)
 
     clear();
     EF_U8(0x1a53dcu) = 1;
-    mp_change_mode_50c2c(0xabcu);
+    mpClickMap(0xabcu);
     assert(count == 1);
     expected(0, 0x4bc80u, 0xabcu, 0);
     EF_U8(0x1a53deu) = 1;
-    mp_change_mode_50c2c(0xabcu);
+    mpClickMap(0xabcu);
     assert(count == 2);
     expected(1, 0xa870u, 0xabcu, 0);
 
     calls_only();
     EF_U8(0x1a53deu) = 0;
-    mp_redraw_target_view_50c40(0xcdeu);
+    mpChangeMode(0xcdeu);
     assert(EF_U8(0x1a53deu) == 1u);
     expected(0, 0xa7588u, 0xcdeu, 0x132119u);
-    mp_redraw_target_view_50c40(0xcdeu);
+    mpChangeMode(0xcdeu);
     assert(EF_U8(0x1a53deu) == 0u);
     expected(1, 0xa7588u, 0xcdeu, 0x13211eu);
     EF_U8(0x1a53deu) = 2;
-    mp_redraw_target_view_50c40(0xcdeu);
+    mpChangeMode(0xcdeu);
     assert(EF_U8(0x1a53deu) == 0xffu);
     expected(2, 0xa7588u, 0xcdeu, 0x132119u);
 }

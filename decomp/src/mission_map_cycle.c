@@ -9,7 +9,7 @@
  * 0x1a53dd (0 -> 1 -> 2 -> 3 -> 0), showing the picture named by the
  * string at 0x184c14/0x184c20/0x184c2c/0x184aa4 for the new state, then
  * emit the selected message. Out-of-range values only emit the message. */
-void mpClickMap(void)
+void mpCycleMap(void)
 {
     uint32_t name = 0u;
     uint8_t state = g_map_mode;

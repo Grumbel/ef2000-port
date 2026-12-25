@@ -6,7 +6,7 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-void env_load_missile_palette_da7fc(void)
+void env_load_darkside_pal_da7fc(void)
 {
     static const ef_addr32 palette[][2] = {
         { 0x424b60u, 0x433f30u }, { 0x422460u, 0x437f34u },
@@ -24,7 +24,7 @@ void env_load_missile_palette_da7fc(void)
     ++EF_U16(0x425ba0u);
 }
 
-void env_world_name_da964(void)
+void env_set_darkside_values_da964(void)
 {
     int32_t planet, flags;
     guest_fn_df26f_x(env_take_line_090(), 0x1900dcu,
@@ -45,12 +45,12 @@ static void parse_map_filename(ef_addr32 destination, ef_addr32 missing_message)
     strcat_9ca57(destination, 0x190118u);
 }
 
-void env_xmap_name_da9d4(void)
+void env_set_map_name_da9d4(void)
 {
     parse_map_filename(0x425bf0u, 0x1900e8u);
 }
 
-void env_mmap_name_daa5c(void)
+void env_set_xmap_name_daa5c(void)
 {
     char name[80];
     int16_t index;
@@ -68,12 +68,12 @@ void env_mmap_name_daa5c(void)
     strcat_9ca57(destination, 0x190118u);
 }
 
-void env_ref_point_dab40(void)
+void env_set_mmap_name_dab40(void)
 {
     parse_map_filename(0x425c6du, 0x1901acu);
 }
 
-void env_map_name_dabc8(void)
+void env_set_world_name_dabc8(void)
 {
     char name[80];
     ef_addr32 filename = ef_guest_address(name);
@@ -82,7 +82,7 @@ void env_map_name_dabc8(void)
     copy_string_9d749(0x425b28u, filename);
 }
 
-void env_load_player_virtual_db0b4(void)
+void env_load_smoke_db0b4(void)
 {
     char name[80];
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
@@ -91,28 +91,28 @@ void env_load_player_virtual_db0b4(void)
     EF_U8(0x15bb5cu) = 0xffu;
 }
 
-void env_load_player_sort_db114(void)
+void env_load_player_db114(void)
 {
     char name[80];
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
     nop_392fc();
 }
 
-void env_load_player_db16c(void)
+void env_load_player_virtual_db16c(void)
 {
     char name[80];
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
     store_word_39300(ef_guest_address(name));
 }
 
-void env_set_flak_count_db1c4(void)
+void env_load_player_sort_db1c4(void)
 {
     char name[80];
     guest_fn_df26f_x(env_take_line_090(), 0x190000u, (uintptr_t)name);
     nop_3930c();
 }
 
-void env_load_flak_db21c(void)
+void env_set_nb_flak_db21c(void)
 {
     guest_fn_df26f_x(env_take_line_090(), 0x1902d8u, (uintptr_t)0x425afcu);
     if (g_crater_type_count > 20)
@@ -120,7 +120,7 @@ void env_load_flak_db21c(void)
     clear_flak_bursts();
 }
 
-void env_cloud_fade_db420(void)
+void env_sun_texture_db420(void)
 {
     ef_addr32 entry;
     ef_addr32 line;

@@ -7,7 +7,7 @@
 
 /* 0x33888, 228 bytes. EAX=root; preserves all GPRs except scratch EAX.
  * Keep formatting before lookup and reread FIFO mode after the final lookup. */
-void show_modem_settings_33888(ef_addr32 root)
+void onopenSerialSettings(ef_addr32 root)
 {
     char text[16];
     ef_addr32 buffer = ef_guest_address(text);

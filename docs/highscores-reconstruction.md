@@ -62,7 +62,7 @@ traversal order, independent short-list termination, guarded missing-window
 behavior and invalid-difficulty diagnostics. It does not implement guest GUI
 objects or their allocation.
 
-The named `InitArcade` callback at `0x4c50` gets an edit-field string, copies
+The named `gpwAcceptHiscore` callback at `0x4c50` gets an edit-field string, copies
 it into the record at `0x1970a4 + selected_slot * 25`, and uses guest `strlen`
 at `0xb1b8b` to check for an empty result. Empty names are replaced by
 `Jemand` (`0x130be8`, German for “someone”), without trimming whitespace.

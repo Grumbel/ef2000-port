@@ -111,7 +111,7 @@ static void draw_gauge_icon(ef_addr32 pos, int32_t a, int32_t b)
  * columns, colour 3 up to the level, switching to 1 at column 110 when the
  * level is beyond it and to 10 past the level; then dark and light tick
  * marks at three positions and the two end icons. */
-void mpToggleIcons(void)
+void mpDrawFuelBar(void)
 {
     int16_t level;
     int16_t colour = 3;

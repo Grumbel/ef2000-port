@@ -113,7 +113,7 @@ struct DisplayResult {
 DisplayResult refresh_display(const State& state, DisplaySink& sink,
                               bool window_present, bool force);
 
-// In the callback named InitArcade at 0x4c50, the selected slot's name is
+// In the callback named gpwAcceptHiscore at 0x4c50, the selected slot's name is
 // copied from the GUI edit field, then checked by strlen at 0xb1b8b.
 // Empty input is replaced by the literal "Jemand" at 0x130be8. Save/refresh
 // and menu-close effects happen afterwards and are not part of this helper.

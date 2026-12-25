@@ -7,7 +7,7 @@
 
 /* 0x33c64, 346 bytes. EAX=root; jump table maps driver modes 0..4.
  * Unsupported modes still update the name and host-status fields. */
-void initialize_players_window_33c64(ef_addr32 root)
+void gnInitSettingsWindow(ef_addr32 root)
 {
     ef_addr32 status = find_gui_icon(root, 0x00182cb0u);
     ef_addr32 name = find_gui_icon(root, 0x00182c58u);

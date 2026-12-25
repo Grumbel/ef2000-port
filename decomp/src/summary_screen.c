@@ -117,7 +117,7 @@ void draw_site_summary_99660(ef_addr32 screen)
 
 /* 0x99c38, 683 bytes. Draw the defence summary: flak sites, battleships
  * and supply ships. */
-void draw_summary_key_99c38(ef_addr32 screen)
+void draw_ground_summary_99c38(ef_addr32 screen)
 {
     static const struct summary_group groups[] = {
         REGULAR_GROUP(0, 0x0040cf90u, 0x0018b06cu, 0x0018b078u, 0x0018b084u), /* "antinb*" */
@@ -165,7 +165,7 @@ static double show_percent(ef_addr32 screen, ef_addr32 widget, int16_t degrees, 
  * neutral (4) and enemy (1) slices in whole degrees, each truncated, with
  * the 16-bit sum as the whole, three framed legend squares, and the NATO
  * and neutral percentages; the enemy one is 100 minus their printed sum. */
-void sumgengraph(ef_addr32 screen)
+void sumbalance(ef_addr32 screen)
 {
     char text[28];
     double one = 1.0 / (double)(int16_t)((uint16_t)g_share_nato + (uint16_t)g_share_neutral + (uint16_t)g_share_enemy);

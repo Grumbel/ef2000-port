@@ -226,15 +226,18 @@ promoted 34 additional functions on a disposable recovery-project copy. All
 34 decompiled into pseudo-C. The default saved-register tier was left intact.
 
 Further byte-level examination revealed a dense GUI callback table starting
-at guest offset `0x12b4c8`. Each eight-byte record holds a handler address
-and a pointer to its name in the payload's string section. For example:
+at guest offset `0x12b4cc`. Each eight-byte record holds a pointer to a name
+in the payload's string section and the address of its handler. (Until
+2026-12-25 the extractor read the pairs the other way round, which gave each
+handler the name of the next record; the names below are corrected.)
+For example:
 
 | Table slot | Handler | Embedded name |
 | --- | --- | --- |
-| `0x12b4d0` | `0x84afc` | `guiClosedownHelp` |
-| `0x12b4d8` | `0x84b04` | `UpdateMagnify` |
-| `0x12b900` | `0xbe48` | `gpwClickPilot2` |
-| `0x12b918` | `0xbf24` | `gpwSaveConflict` |
+| `0x12b4d0` | `0x84afc` | `guiStartupHelp` |
+| `0x12b4d8` | `0x84b04` | `guiClosedownHelp` |
+| `0x12b900` | `0xbe48` | `gpwClickPilot1` |
+| `0x12b918` | `0xbf24` | `gpwClickPilot4` |
 
 The same eight-byte pattern occurs in unrelated tables, including pilot
 callsigns and enum strings; **most matching byte patterns are not callback
@@ -250,7 +253,7 @@ stubs that transfer control to recognized functions. An **explicit optional**
 `name-callbacks --apply --promote-thunks` pass promoted 28 of these in the
 same disposable Ghidra project and assigned their names, yielding 216 distinct
 original callback names in total. For example, `0x84bd4` is now identified as
-the `InitCampaign` callback thunk into the previously recovered `0x5630`
+the `kotsAccept` callback thunk into the previously recovered `0x5630`
 routine. Its decompilation shows the underlying campaign-configuration
 logic. Targets inside existing bodies are never promoted merely because
 they appear in the table; the script requires a decoded standalone direct
@@ -450,17 +453,17 @@ The eleven recovered original callback names are:
 
 | Handler | Original callback name | Observed role |
 | --- | --- | --- |
-| `0x84bac` → `0x4738` | `gpwContinueArcade` | Arcade continuation thunk |
-| `0x84bb4` → `0x4bf8` | `InitArcade2` | Arcade initialization thunk |
-| `0x4d4c` | `gpwAcceptHiscore` | High-score acceptance and file selection |
-| `0x84bc4` → `0x4e14` | `arcNextDifficulty` | Difficulty selection thunk |
-| `0x4a90` | `arcEndgameAccept` | Endgame acceptance and score handling |
-| `0x84bcc` → `0x4f18` | `kotsClickTeam` | Team-selection thunk |
-| `0x522c` | `kotsAccept` | Team acceptance and slot state |
-| `0x84bdc` → `0xbfcc` | `gpwLoadSaveCampaign` | Campaign load/save thunk |
-| `0x84c04` → `0xd550` | `gpwCloseDebrief` | Debrief close thunk |
-| `0x4dae8` | `mpClearWPRoute` | Clears a planned route |
-| `0x4fe50` | `mpClickCampaign` | Campaign map interaction |
+| `0x84bac` → `0x4738` | `gpwArcadeAccepted` | Arcade acceptance thunk |
+| `0x84bb4` → `0x4bf8` | `gpwContinueArcade` | Arcade continuation thunk |
+| `0x4d4c` | `gpwChangeDifficulty` | Difficulty change and score file selection |
+| `0x84bc4` → `0x4e14` | `InitArcade` | Arcade page thunk |
+| `0x4a90` | `arcNextDifficulty` | Next difficulty |
+| `0x84bcc` → `0x4f18` | `kotsInitKOTS` | Dialog initialization thunk |
+| `0x522c` | `kotsClickPlayType` | Play type and slot state |
+| `0x84bdc` → `0xbfcc` | `InitCampaign` | Campaign page thunk |
+| `0x84c04` → `0xd550` | `gpwOpenDebrief` | Debrief opening thunk |
+| `0x4dae8` | `mpViewAssign` | Shows an assignment |
+| `0x4fe50` | `mpFlyMission` | Starts the planned mission |
 
 These semantic roles are provisional interpretations of the new pseudo-C;
 the function boundaries and call signatures still require checking against
@@ -881,11 +884,11 @@ The first four seed neighborhoods yielded actionable high-score/arcade leads:
 | --- | --- | --- |
 | `0x4050` (default score generation) | `0x40dc`, `0x433c` (score insertion) | Shared exact references to `0x1970a4`, `0x1970b8`, `0x1970b9` |
 | `0x433c` (insertion) | `0x487c`, `0x40dc`, `0x432c` | Exact score-table globals and a direct CALL from `0x487c` |
-| `0x4aa0` (arcade/save path) | `gpwAcceptHiscore` (`0x4d4c`), `gpwMissionSelected` (`0x7c328`), `gpwChangeDifficulty` (`0x4cf4`) | Shared UI/save-state globals, including `0x121e44` and `0x1f8fc8` |
-| `kotsInitKOTS` (`0x4b54`) | `InitArcade` (`0x4c50`), `0x487c` | Shared callees and an actual conditional JUMP at `0x4b6b` into `0x487c` |
+| `0x4aa0` (arcade/save path) | `gpwChangeDifficulty` (`0x4d4c`), `gpwSimTypeSelected` (`0x7c328`), `gpwSelectLevel` (`0x4cf4`) | Shared UI/save-state globals, including `0x121e44` and `0x1f8fc8` |
+| `arcEndgameAccept` (`0x4b54`) | `gpwAcceptHiscore` (`0x4c50`), `0x487c` | Shared callees and an actual conditional JUMP at `0x4b6b` into `0x487c` |
 
 The cross-function control-flow inventory resolves an ambiguity in the #056
-decompiler output: `kotsInitKOTS` branches to `0x487c` at `0x4b6b`; code at
+decompiler output: `arcEndgameAccept` branches to `0x487c` at `0x4b6b`; code at
 `0x487c` calls `0x433c`. The pseudo-C follows this shared path, but the
 original `kotsInitKOTS` instruction body contains **no direct CALL** to
 `0x433c`. Both edges are now represented explicitly without conflating them.
@@ -947,7 +950,7 @@ The resulting native `DisplaySink` models list length, text updates and
 bad-difficulty diagnostics without coupling the high-score state to an SDL
 or original GUI object implementation.
 
-A second assembly walk establishes that the named `InitArcade` routine
+A second assembly walk establishes that the named `gpwAcceptHiscore` routine
 at `0x4c50` commits a user-entered name to the selected high-score slot,
 tests its length using `strlen` at `0xb1b8b`, and uses the literal `Jemand`
 at `0x130be8` as the fallback when empty. It then calls save (`0x42a4`),

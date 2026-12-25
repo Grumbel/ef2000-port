@@ -6,7 +6,7 @@
 #include "ef_globals.h"
 
 /* 0x34480, 29 bytes. Reset the socket word before reinitializing. */
-void net_start_arcade_34480(void)
+void gnRequestNewSocket(void)
 {
     g_network_socket_number = 0;
     initialize_network_dialog_34bcc();
@@ -16,7 +16,7 @@ void net_start_arcade_34480(void)
 
 /* 0x344a0, 27 bytes. Sample and toggle the host byte after shutdown/clear.
  * XOR changes only bit zero, including for noncanonical boolean bytes. */
-void net_new_channel_344a0(void)
+void gnNewServerFlag(void)
 {
     shutdown_device_a3da0();
     clear_session_34ea4();

@@ -508,7 +508,7 @@ addr	size	type	name	evidence	notes
 0x00132b20	4	float	g_camera_chain_step	97464 stores 0x3e000000 (0.125)	clock step per update
 0x0018ac52	8	double	g_camera_chain_wrap	974e3 FADDL after the clock passes 1.0	constant -1.0 in the data segment
 0x001f8f78	60	uint8_t[60]	g_saved_object_pair_marks	69f2d memcpy of 0x3c bytes from 0x1f6ef4	saved copy of twenty 3-byte pair marks
-0x001f6f4f	1	uint8_t	g_plane_window_redrawn	69f37 stores 1 in gpwRedrawPlaneWindow	meaning otherwise unknown
+0x001f6f4f	1	uint8_t	g_plane_window_redrawn	69f37 stores 1 in gpwWeaponsAccepted	meaning otherwise unknown
 0x001a54fa	4	uint32_t	g_assignment_target_record	4c78c clears, 4f581 tests, 4d180 tests	selected target sprite record; role-1 buttons refused while set
 0x0012854b	1	uint8_t	g_ground_effects_enabled	7cad8 selects geffecty/geffectn	ground effects setting
 0x0015b7e4	1	uint8_t	g_detail_level	7caf4 selects high/low; 82774 formats it	graphics detail level 0 to 2
@@ -660,7 +660,7 @@ addr	size	type	name	evidence	notes
 0x001a5540	1	uint8_t	g_assignment_current_byte	4da90 first saved value	copied to tactical slot array
 0x001a5554	4	uint32_t	g_assignment_current_value	4da90 second saved value	read after fresh index
 0x001a5558	4	uint32_t	g_assignment_values_first	4da90 dword-stride save	table extent unresolved
-0x00425c88	1	uint8_t	g_clouds_enabled	0xda2b0	cloud command stores one; all GPRs preserved
+0x00425c88	1	uint8_t	g_darkside_fade_enabled	0xda2b0	"darkside_fade" of the environment file sets it
 0x00121e40	4	ef_addr32	g_difficulty_row_pool	0x4cf4	row pool base; signed high-word selection uses 76-byte stride
 0x00121e46	2	int16_t	g_arcade_mission	0x4cf4 0x494c	current arcade mission 1..12; 0x494c advances it and wraps to the next difficulty
 0x00121e8e	2	uint16_t	g_map_zoom_mode	0xa974	16-bit one-minus toggle; non-Boolean values retained
@@ -708,9 +708,9 @@ addr	size	type	name	evidence	notes
 0x0019f36c	4	ef_addr32	g_credits_text_buffer	0x371b0 original ASM	Cached allocation for credits file; allocated only when null and reloaded after UI redraw.
 0x00132ab4	4	ef_addr32	g_resource_size_hook	0x371b0 original ASM	EAX path -> EAX size; initial target 9cb20; failure is zero.
 0x00132ab8	4	ef_addr32	g_resource_load_hook	0x371b0 original ASM	EAX path/EDX buffer -> AL success; initial target 9cbc4.
-0x0015f57d	1	char[]	g_modem_number	net_new_number_33720 strcpy destination	Minimum observed extent only; allocation capacity not established
-0x0015f53d	1	char[]	g_modem_prefix	net_new_pt_33738 strcpy destination	Minimum observed extent only; allocation capacity not established
-0x0015f4fd	1	char[]	g_modem_device	net_open_modem_status_337ac strcpy destination	Minimum observed extent only; allocation capacity not established
+0x0015f57d	1	char[]	g_modem_number	gnNewEndString strcpy destination	Minimum observed extent only; allocation capacity not established
+0x0015f53d	1	char[]	g_modem_prefix	gnNewNumber strcpy destination	Minimum observed extent only; allocation capacity not established
+0x0015f4fd	1	char[]	g_modem_device	gnNewInitString strcpy destination	Minimum observed extent only; allocation capacity not established
 0x0015f098	1	uint8_t	g_serial_fifo_toggle_guard	336c0 original CMP/JZ	When initialized, nonzero permits toggling g_serial_fifo_mode
 0x0015f688	1	uint8_t	g_modem_initialization_choice	33760 original XOR AH,1 then store	Unchecked byte indexes pointer table at 125958
 0x00125958	8	ef_addr32[2]	g_modem_initialization_labels	33760 original indexed dword load	Two intended choices; original allows all byte indices without bounds check
@@ -2532,8 +2532,8 @@ addr	size	type	name	evidence	notes
 0x00128494	8	double	g_lift_demand	0x6c92c	lift demand
 0x0012afd4	2	uint16_t	g_frame_ticks	0x7ac74, 0x53270, 0x53ecc	length of the last frame in ticks
 0x0012b056	2	int16_t	g_mission_list_count	0x7ca78, 0x7cc5c, 0x7bee8	mission list count
-0x0012b05c	2	uint16_t	g_enemy_view_pitch	gpw_windows.c AcceptCustom	enemy view pitch
-0x0012b05e	2	uint16_t	g_enemy_view_roll	gpw_windows.c AcceptCustom	enemy view roll
+0x0012b05c	2	uint16_t	g_enemy_view_pitch	gpw_windows.c RedrawEnemyView	enemy view pitch
+0x0012b05e	2	uint16_t	g_enemy_view_roll	gpw_windows.c RedrawEnemyView	enemy view roll
 0x0012b07c	4	uint32_t	g_view_sound_volume	0x80314, 0x801e4, 0x7ef14	view sound volume
 0x0012b084	4	int32_t	g_rolling_knots	0x7f850, 0x80120	rounded ground speed
 0x0012b088	1	uint8_t	g_rolling_sound_on	0x7f850, 0x80120	rolling sound on
@@ -2673,11 +2673,11 @@ addr	size	type	name	evidence	notes
 0x001a5502	4	uint32_t	g_picked_range	0x4e0d0, 0x4c78c, 0x4c900	picked range
 0x001a5506	4	uint32_t	g_planner_airbase_node	0x4d1ec, 0x4f8a8, 0x4ce4c	planner airbase node
 0x001a550a	4	uint32_t	g_planner_airbase	campaign_launch.c assign_campaign_groups, 0xb9c68, 0xc1438	record with the take-off slots
-0x001a550e	2	int16_t	g_planner_airbase_page	0x4ce4c, mission_planner_callbacks.c mpNextAssign	planner airbase page
-0x001a5541	1	uint8_t	g_planner_target_count	0x4d668, mission_planner_callbacks.c mpUpdateMap	planner target count
-0x001a5542	2	int16_t	g_planner_assignment_page	mission_planner_callbacks.c mpNextAssign, 0x4d668	planner assignment page
+0x001a550e	2	int16_t	g_planner_airbase_page	0x4ce4c, mission_planner_callbacks.c mpRedrawTargetView	planner airbase page
+0x001a5541	1	uint8_t	g_planner_target_count	0x4d668, mission_planner_callbacks.c mpSetWindows	planner target count
+0x001a5542	2	int16_t	g_planner_assignment_page	mission_planner_callbacks.c mpRedrawTargetView, 0x4d668	planner assignment page
 0x001a559a	1	uint8_t	g_planner_target_kind	0x4db60, 0x4cff4, 0x4c78c	planner target kind
-0x001a55a1	1	uint8_t	g_planner_height_zoom	0x4eb78, mission_planner_callbacks.c mpClickWPHeight, mission_planner_callbacks.c reset_planner_state	0: 500 units per pixel, else 10
+0x001a55a1	1	uint8_t	g_planner_height_zoom	0x4eb78, mission_planner_callbacks.c mpRedrawWPHeights, mission_planner_callbacks.c reset_planner_state	0: 500 units per pixel, else 10
 0x001a58a4	4	uint32_t	g_script_return_value_address	0x52a70	script return value address
 0x001a5a84	2	int16_t	g_player_plane_index	0x791e0, 0x58d64, 0x17f10	player plane index
 0x001a5a90	1	uint8_t	g_complete_kind	0x517b0, mission_init.c reset_mission_state	complete kind
@@ -2735,9 +2735,9 @@ addr	size	type	name	evidence	notes
 0x00214547	1	uint8_t	g_view_transition_enabled	0x93a8c, 0x95e58	view transition enabled
 0x0021454a	1	uint8_t	g_view_external	0x94d08, 0x75f00, 0x7f9e4	view from outside the aircraft
 0x00214558	4	uint32_t	g_last_player_height	scene_view_dispatch.c track_player_motion	last player height
-0x0040cfd8	2	int16_t	g_share_nato	0x9a6fc, summary_screen.c sumgengraph	share nato
-0x0040cfda	2	int16_t	g_share_neutral	0x9a6fc, summary_screen.c sumgengraph	share neutral
-0x0040cfdc	2	int16_t	g_share_enemy	0x9a6fc, summary_screen.c sumgengraph	share enemy
+0x0040cfd8	2	int16_t	g_share_nato	0x9a6fc, summary_screen.c sumbalance	share nato
+0x0040cfda	2	int16_t	g_share_neutral	0x9a6fc, summary_screen.c sumbalance	share neutral
+0x0040cfdc	2	int16_t	g_share_enemy	0x9a6fc, summary_screen.c sumbalance	share enemy
 0x00417150	2	uint16_t	g_page_script_resume_a	0x9f664, 0x9e7bc	page script resume a
 0x00417152	2	uint16_t	g_page_script_resume_b	0x9e7bc	page script resume b
 0x0041722c	4	uint32_t	g_page_script_last_entry	page_script.c entry_byte_equals, page_script.c mark_resume, 0x9e7bc	page script last entry

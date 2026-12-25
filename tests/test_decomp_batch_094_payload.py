@@ -14,13 +14,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 SHA256 = "3fd26b189efe289feb9e6ac701d592a5d48d7c1e152527aa00c01611e87e0fdb"
 ENTRIES = {
-    0xF4DB8: (281, "gui_script_size_f4db8", "gui_script_properties_094"),
-    0xF4ED4: (281, "gui_script_from_f4ed4", "gui_script_properties_094"),
-    0xF4FF0: (249, "gui_script_backdrop_f4ff0", "gui_script_properties_094"),
-    0xF50EC: (145, "gui_script_action_f50ec", "gui_script_properties_094"),
-    0xF5180: (145, "gui_script_pointer_f5180", "gui_script_properties_094"),
-    0xF5214: (423, "gui_script_gadgetry_f5214", "gui_script_assets_094"),
-    0xF53BC: (200, "gui_script_name_f53bc", "gui_script_assets_094"),
+    0xF4DB8: (281, "gui_script_at_f4db8", "gui_script_properties_094"),
+    0xF4ED4: (281, "gui_script_size_f4ed4", "gui_script_properties_094"),
+    0xF4FF0: (249, "gui_script_from_f4ff0", "gui_script_properties_094"),
+    0xF50EC: (145, "gui_script_name_f50ec", "gui_script_properties_094"),
+    0xF5180: (145, "gui_script_action_f5180", "gui_script_properties_094"),
+    0xF5214: (423, "gui_script_backdrop_f5214", "gui_script_assets_094"),
+    0xF53BC: (200, "gui_script_gadgetry_f53bc", "gui_script_assets_094"),
 }
 
 

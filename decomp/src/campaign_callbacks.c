@@ -28,7 +28,7 @@ static void select_campaign_dialog(void)
 }
 
 /* 0x40e50, 107 bytes: start new campaign and enter difficulty selector. */
-void gc_set_difficulty_40e50(void)
+void gcSetCampaignDifficulty(void)
 {
     g_performance_value = 0x32u;
     g_performance_display = 1u;
@@ -39,7 +39,7 @@ void gc_set_difficulty_40e50(void)
 }
 
 /* 0x40ed0, 19 bytes: parse the widget string at +0x3f and mirror AL. */
-int32_t gc_performance_no_40ed0(ef_addr32 widget)
+int32_t gcSetDifficulty(ef_addr32 widget)
 {
     int32_t value = parse_int(widget + 0x3fu);
     g_combat_skill_level = (uint8_t)value;
@@ -49,7 +49,7 @@ int32_t gc_performance_no_40ed0(ef_addr32 widget)
 
 /* 0x40ee4, 52 bytes: reset old-campaign window, default selector, and
  * copy the three original dwords to the 0x41f30c campaign key. */
-void gc_load_old_campaign_40ee4(void)
+void gcStartNewCampaign(void)
 {
     close_all_gui_windows();
     open_named_gui_window(0x18438cu);
@@ -59,7 +59,7 @@ void gc_load_old_campaign_40ee4(void)
 }
 
 /* 0x40f18, 73 bytes: accept existing campaign. */
-void gc_loadfile_accepted_40f18(void)
+void gcLoadOldCampaign(void)
 {
     close_named_gui_window(0x18436cu);
     g_campaign_conflict = 0u;
@@ -71,7 +71,7 @@ void gc_loadfile_accepted_40f18(void)
 }
 
 /* 0x40f64, 53 bytes: initialize menu with the current campaign key. */
-void gc_init_main_menu_40f64(void)
+void gcLoadfileAccepted(void)
 {
     g_campaign_conflict = 0u;
     g_campaign_load_mode = 1u;
@@ -81,7 +81,7 @@ void gc_init_main_menu_40f64(void)
 
 /* 0x40f9c, 140 bytes: result of the indirect availability callback
  * selects the new-campaign path or a two-widget fallback. */
-void gc_set_campaign_difficulty_40f9c(void)
+void gpwClickCampaign(void)
 {
     uint32_t decision;
     close_all_gui_windows();

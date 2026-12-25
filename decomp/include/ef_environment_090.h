@@ -27,25 +27,25 @@ void env_scan_line_090(uint32_t entry, uint32_t format,
                        ef_environment_fields_090 *fields);
 void env_report_090(uint32_t message_address);
 
-void env_darkside_fade_da1b4(void);
-void env_coltab_da224(void);
-void env_altitude_da2b8(void);
-void env_altitude2_da360(void);
-void env_ground_da408(void);
-void env_ceiling_da4b0(void);
-void env_planet_number_da518(void);
-void env_game_type_da580(void);
-void env_load_missile_palette_da7fc(void);
-void env_world_name_da964(void);
-void env_xmap_name_da9d4(void);
-void env_mmap_name_daa5c(void);
-void env_ref_point_dab40(void);
-void env_map_name_dabc8(void);
-void env_load_player_virtual_db0b4(void);
-void env_load_player_sort_db114(void);
-void env_load_player_db16c(void);
-void env_set_flak_count_db1c4(void);
-void env_load_flak_db21c(void);
-void env_cloud_fade_db420(void);
+void env_fade_n_range_da1b4(void);
+void env_depth_fade_da224(void);
+void env_clouds_da2b8(void);
+void env_altitude_da360(void);
+void env_altitude2_da408(void);
+void env_ground_da4b0(void);
+void env_ceiling_da518(void);
+void env_planet_number_da580(void);
+void env_load_darkside_pal_da7fc(void);
+void env_set_darkside_values_da964(void);
+void env_set_map_name_da9d4(void);
+void env_set_xmap_name_daa5c(void);
+void env_set_mmap_name_dab40(void);
+void env_set_world_name_dabc8(void);
+void env_load_smoke_db0b4(void);
+void env_load_player_db114(void);
+void env_load_player_virtual_db16c(void);
+void env_load_player_sort_db1c4(void);
+void env_set_nb_flak_db21c(void);
+void env_sun_texture_db420(void);
 
 #endif

@@ -1,7 +1,7 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Mission-planning (gpw) window callbacks from the GUI table at 0x12b4c8.
+/* Mission-planning (gpw) window callbacks from the GUI table at 0x12b4cc.
  * They use the plain Watcom register ABI; dialog and widget lookups abort
  * inside the callee when a name is missing. */
 
@@ -20,7 +20,7 @@
  * whatever the widget show leaves there, as the original does. The GUI
  * dispatch sites (0xa4bce, 0xa4d01, 0xa5af7, 0xa5c84, 0xa6166) discard
  * it. */
-uint32_t gpwRedrawPlaneWindow(void)
+uint32_t gpwWeaponsAccepted(void)
 {
     memcpy_dc832(ef_guest_address(g_saved_object_pair_marks),
                  ef_guest_address(g_object_pair_marks),
@@ -51,7 +51,7 @@ uint32_t gpwRedrawPlaneWindow(void)
  * option word is set while the socket is not ready, set bit 6 of the
  * "defweapno" and "revweapyes" widgets. EAX returns what the last callee
  * leaves there, as the original does. */
-uint32_t onopenCurrentMission(ef_addr32 root)
+uint32_t onopenParams(ef_addr32 root)
 {
     uint32_t result;
 
@@ -79,7 +79,7 @@ static ef_addr32 params_widget(ef_addr32 name)
  * "defweapyes". Otherwise "defweapno" enables "revweapyes" and clears
  * "revweapno", and "revweapno" enables "defweapyes" and clears
  * "defweapno": the two choices exclude each other. */
-void gpwTurnXPlane(ef_addr32 widget)
+void gpwClickWeaponReview(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
 
@@ -102,9 +102,9 @@ void gpwTurnXPlane(ef_addr32 widget)
  * type shows the generic aircraft "efa_glob" with detail 3500. A typed
  * slot looks up the type's name and its scene word, which defaults to
  * 50. When the type has page text, page text 7 of the looked-up page is
- * run. The slots are then synchronized (simSyncSlots). The number is
+ * run. The slots are then synchronized (simUpdateSlot). The number is
  * parsed again before each table read, as in the original. */
-void RedrawEnemyView(ef_addr32 widget)
+void ChooseEnemy(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
     const ef_unit_type_record *type;
@@ -122,7 +122,7 @@ void RedrawEnemyView(ef_addr32 widget)
     type = &g_unit_type_records[g_enemy_view_types[guest_convert_parser_integer(name)]];
     if (type->has_page_text != 0u)
         run_page_text_9e508(g_enemy_view_page, 7u);
-    simSyncSlots(widget);
+    simUpdateSlot(widget);
 }
 
 /* Enemy-view model angles: three words, the yaw advances by 0x200 per frame. */
@@ -132,7 +132,7 @@ void RedrawEnemyView(ef_addr32 widget)
  * camera 2/3 of the detail distance from the model, raised by a fifth of
  * it, centred on the model's "CENTRE_GRAVITY" point when the page has one.
  * Then draw the page at its current angles and turn it a little further. */
-void AcceptCustom(void)
+void RedrawEnemyView(void)
 {
     ef_addr32 centre = 0;
     int32_t key;
@@ -161,7 +161,7 @@ void AcceptCustom(void)
  * the selected group; when its record has a member entry at the selected
  * member index (124-byte members, dword +0x51), activate and refresh the
  * "targetwin" and "targetzoom" dialogs. */
-void gpwRedrawTargetWindow(ef_addr32 name)
+void gpwOnOpenTargetWindow(ef_addr32 name)
 {
     ef_addr32 node;
     ef_addr32 dialog;
@@ -195,7 +195,7 @@ void gpwRedrawTargetWindow(ef_addr32 name)
  * the network value is refreshed from the group's adjacency list when
  * the frontend network is active, the target views are rebuilt, the
  * marker positions saved again and "missionoverview" redrawn. */
-void gpwCampAccepted(ef_addr32 widget)
+void gpwCampMissionSelected(ef_addr32 widget)
 {
     const ef_campaign_target_choice *choice;
     int32_t i;
@@ -243,7 +243,7 @@ static void show_weapon_image(ef_addr32 dialog, ef_addr32 name, ef_addr32 buffer
  * small (320x200) and large (640x400) pictures into the "currentweapon"
  * and "bigcurrweapon" dialogs. The weapon's page words are assigned and
  * word 0x1282d8 set to 1. */
-void gpwRedrawCurrentWeaponWindow(ef_addr32 widget)
+void gpwMissileSelected(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
     ef_addr32 title = find_gui_icon(find_gui_window(0x00186328u), /* "currentweapon" */
@@ -275,7 +275,7 @@ void gpwRedrawCurrentWeaponWindow(ef_addr32 widget)
  * buffers, refresh the adjacency value and its views, close
  * "timeadjust" and, when the performance display is enabled, lower the
  * performance figure by 10 (to 0 below 10) and show it as "<n>%". */
-void gpwClosePilots(void)
+void gpwClickTimeAdjust(void)
 {
     char text[0x34];
     uint8_t i;
@@ -326,13 +326,13 @@ static int16_t map_layer_checked(ef_addr32 dialog, ef_addr32 name)
     return (int16_t)((EF_U8(find_gui_icon(dialog, name) + 0x1du) & 1u) != 0u);
 }
 
-/* 0xa6fc, 371 bytes (tracker name gpwFlyMission), callback of the map
+/* 0xa6fc, 371 bytes, callback of the map
  * mode selection; WIDGET's name (+0x3f) is the chosen mode. "geographical",
  * "political" and "strategic" select map mode 0/1/2 and its background
  * picture; any other name keeps the mode. Then the nine layer flags
  * are read back from the "mapmodeswin" checkboxes and the selection
  * message is emitted. */
-void gpwFlyMission(ef_addr32 widget)
+void gpwMapModeSelected(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
     ef_addr32 dialog;
@@ -385,7 +385,7 @@ static void step_selected_unit(int16_t delta)
  *   f/g/h/i  (network active only) select the next/previous unit or
  *            step by +10/-10, then refresh the views and emit the
  *            selection message. */
-void gpwOnOpenTargetWindow(ef_addr32 widget)
+void gpwTestClicked(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
     int16_t delta;
@@ -442,7 +442,7 @@ void gpwOnOpenTargetWindow(ef_addr32 widget)
  * selection while the network is active. In network mode the per-row
  * and per-unit updates (unit 0xff skipped) run before the map nodes are
  * rebuilt. */
-void gpwUpdateMap(ef_addr32 window)
+void gpwRedrawMap(ef_addr32 window)
 {
     ef_addr32 node;
     ef_addr32 member;
@@ -514,7 +514,7 @@ void run_named_widget_a5bc(void)
  * while flag 0x10 at +0xa8 is set and the scale is above 1.0. The zoom level
  * (scale - 1) / 2 + 1 is published as a word, or as a float in the mission
  * planner. */
-void open_hiscores_a870(ef_addr32 map)
+void gcZoomMapInOut(ef_addr32 map)
 {
     int16_t x = g_gui_cursor_x;
     int16_t y = g_gui_cursor_y;
@@ -543,7 +543,7 @@ void open_hiscores_a870(ef_addr32 map)
  * map-mode text (position high words, 0) into a stack buffer and show it
  * unless the formatted buffer starts with a non-zero byte at the widget's
  * index (0x3d). */
-void gpw_map_mode_selected_42a98(ef_addr32 root)
+void gpwUpdateTime(ef_addr32 root)
 {
     char buf[0x34];
     ef_addr32 widget = find_gui_icon(root, 0x00184510u);

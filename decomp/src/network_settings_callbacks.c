@@ -7,7 +7,7 @@
 
 /* 0x335c0, 89 bytes. EAX=widget; both setup calls preserve its saved EDX.
  * Read the text after shutdown. Rejected input deliberately stores 0xff. */
-void net_new_baud_335c0(ef_addr32 icon)
+void gnNewPort(ef_addr32 icon)
 {
     int32_t parsed;
     clear_session_34ea4();

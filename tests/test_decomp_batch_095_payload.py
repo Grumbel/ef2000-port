@@ -18,7 +18,7 @@ ENTRIES = {
     0xF4347: (367, "putenv_f4347", "confirmed"),
     0xF44B6: (224, "find_env_entry_f44b6", "confirmed"),
     0xF46CC: (190, "gui_script_next_token_f46cc", "confirmed"),
-    0xF5484: (531, "gui_script_rect_f5484", "confirmed"),
+    0xF5484: (531, "gui_script_pointer_f5484", "confirmed"),
 }
 
 

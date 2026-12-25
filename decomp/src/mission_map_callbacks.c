@@ -11,7 +11,7 @@
  * callback, since the callback can change the selection. */
 
 /* 0x4c610, 37 bytes: 16-bit map selection toggles as 1 - old. */
-void mp_cycle_map_4c610(void)
+void mpToggleFlags(void)
 {
     uint16_t mode = g_map_marker_labels_shown;
 
@@ -21,7 +21,7 @@ void mp_cycle_map_4c610(void)
 }
 
 /* 0x4bc40, 62 bytes: dispatch zoom by the map's one-based mode. */
-void mp_zoom_in_map_4bc40(ef_addr32 widget)
+void mpMapSelect(ef_addr32 widget)
 {
     /* Each original CMP loads the byte again after a possible callback. */
     if (g_planner_mode == 1u)
@@ -34,17 +34,17 @@ void mp_zoom_in_map_4bc40(ef_addr32 widget)
 
 /* 0x4bec0, 45 bytes: dirty or mode-selected map needs redraw. */
 /* The widget arrives in EAX, but neither this body nor mpMapSelect reads it. */
-void mp_redraw_map_4bec0(void)
+void mpUpdateMap(void)
 {
     if (g_planner_map_changed || g_planner_flags_mode) {
         redraw_active_window_background();
-        mp_map_select_4bef0();
+        mpRedrawMap();
         g_planner_map_changed = 0u;
     }
 }
 
 /* 0x4bef0, 42 bytes: redraw map layers and, for mode 4, height widgets. */
-void mp_map_select_4bef0(void)
+void mpRedrawMap(void)
 {
     /* Original EBX/EAX/EDX: 137960, 137980, 137988. */
     draw_map_layers_4bf1c(ef_guest_address(&g_campaign_sides), ef_guest_address(&g_campaign_targets),
@@ -66,20 +66,20 @@ static void increment_three_way_flag(uint32_t address)
 }
 
 /* 0x4c638, 50 bytes: EWR overlay cycles 0,1,2 (other bytes wrap). */
-void mp_ewr_coverage_4c638(void)
+void mpSamCoverage(void)
 {
     increment_three_way_flag(0x1a559du);
 }
 
 /* 0x4c66c, 50 bytes: flags overlay has its own three-way state. */
-void mp_toggle_flags_4c66c(void)
+void mpEWRCoverage(void)
 {
     increment_three_way_flag(0x1a559eu);
 }
 
 /* 0x4dae8, 100 bytes: clear the selected route only if it is unlocked,
  * there is an active object and the selected index is not 0xff. */
-void mp_clear_wp_route_4dae8(void)
+void mpViewAssign(void)
 {
     uint8_t index;
     uint8_t item;
@@ -104,7 +104,7 @@ void mp_clear_wp_route_4dae8(void)
 
 /* 0x4e768, 79 bytes: reset 24 waypoint heights to 1000; entry zero
  * remains untouched. The original redraw uses EAX=0 and 0x4e7b8. */
-void mp_redraw_wp_heights_4e768(void)
+void mpClearWPRoute(void)
 {
     uint32_t i;
     g_planner_map_changed = 1u;
@@ -119,7 +119,7 @@ void mp_redraw_wp_heights_4e768(void)
 }
 
 /* 0x4eb78, 19 bytes: this named 'IncSpeed' callback toggles zoom mode. */
-uint32_t mp_inc_speed_4eb78(void)
+uint32_t mpWPZoomToggle(void)
 {
     uint8_t mode = g_planner_height_zoom != 1u;
     g_planner_height_zoom = mode;
@@ -128,7 +128,7 @@ uint32_t mp_inc_speed_4eb78(void)
 
 /* 0x4ec14, 46 bytes: speed adds 60 with 16-bit wrapping first and only
  * then checks against 900. This deliberately retains the wrap behavior. */
-void mp_dec_speed_4ec14(void)
+void mpIncSpeed(void)
 {
     uint16_t speed = (uint16_t)(g_route_speed + 60u);
     g_route_speed = speed;
@@ -151,7 +151,7 @@ void check_flags_4be88(ef_addr32 object)
 
 /* 0x4c6a0, 119 bytes. Zoom the active map widget out by 0.2 while below 4.0
  * and publish the resulting zoom level as a float. */
-void mp_zoom_out_map_4c6a0(void)
+void mpZoomInMap(void)
 {
     ef_addr32 window = find_gui_window(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 
@@ -164,7 +164,7 @@ void mp_zoom_out_map_4c6a0(void)
 
 /* 0x4c718, 115 bytes. Zoom the active map widget in by 0.2 while above 1.0
  * and publish the resulting zoom level as a float. */
-void mp_strike_list_selected_4c718(void)
+void mpZoomOutMap(void)
 {
     ef_addr32 window = find_gui_window(g_planner_mode == 0u ? 0x00184c38u : 0x00184a40u);
 

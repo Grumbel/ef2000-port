@@ -12,7 +12,7 @@
 #include "ef_mem.h"
 
 /* 0xdb4d4, 383 bytes, the "sun_flare" script keyword (keyword table
- * 0x15bc78; the tracker called it tmsun_flare). Read six "%hd" values
+ * 0x15bc78). Read six "%hd" values
  * from the next script line, allocate an entry with room for the
  * allocation-time count of point pairs and push it on the flare list.
  * The count is then capped at 10 and that many points are placed
@@ -57,7 +57,7 @@ void env_sun_flare_db4d4(void)
 }
 
 /* 0xdb654, 218 bytes, the "tmsun_flare" script keyword (keyword table
- * 0x15bc80; the tracker called it sun_texture). Read five "%hd" values
+ * 0x15bc80). Read five "%hd" values
  * and push a textured flare entry, without points, on the flare list.
  * A texture number past the sun textures read so far is reported
  * through the error hook, after the entry is already linked. */

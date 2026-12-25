@@ -226,7 +226,7 @@ void load_saved_campaign_bfcc(void)
             refresh_widget_507dc();
         } else {
             find_child(NAME_TIME_ADJUST, NAME_VIEW_EIGHT);
-            gpwClosePilots();
+            gpwClickTimeAdjust();
         }
     }
     save_loaded_map_position();

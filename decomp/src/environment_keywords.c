@@ -372,7 +372,7 @@ void env_load_craters_daef4(void)
 }
 
 /* 0xdb32c, 244 bytes. Parse one text line of the parameter file at the cursor 0x425af8 (split at LF/NUL; as in the 15 sibling readers the byte before the terminator is cleared too): scan a word plus three integers, append a suffix string, store the word value at 0x425bb8, then rotate a point by the two angles (the integers scaled from degrees by 1/360 of a full turn, 16-bit) and store the resulting words at 0x425bb2, 0x425bb4 and 0x425bb0. */
-void parse_angle_line_db32c(void)
+void env_setsun_db32c(void)
 {
     char text[0x14];
     int16_t pt[2];

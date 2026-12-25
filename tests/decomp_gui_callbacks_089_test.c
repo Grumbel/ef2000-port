@@ -52,7 +52,7 @@ static void test_kots(void)
     reset();
     EF_U32(0x200u + 0x51u) = 0x400u;
     EF_U8(0x410u) = 0x71u;
-    gui_kots_init_4b54(0x200u);
+    arcEndgameAccept(0x200u);
     assert(call_count == 3u);
     check(0, 0xa4b80u, 0x71u, 0u);
     check(1, 0x432cu, 0u, 0u);
@@ -62,7 +62,7 @@ static void test_kots(void)
     EF_U32(0x251u) = 0x400u;
     EF_U8(0x410u) = 0x22u;
     select_result = 0x12340001u;
-    gui_kots_init_4b54(0x200u);
+    arcEndgameAccept(0x200u);
     check(2, 0x487cu, select_result, 0u);
 }
 
@@ -70,14 +70,14 @@ static void test_warning(void)
 {
     reset();
     EF_U8(0x126576u) = 1u;
-    gui_campaign_warning_ok_4b1a4();
+    mpMissPlanTask();
     assert(call_count == 1u);
     check(0, 0x4f388u, 0x132202u, 0x132223u);
 
     reset();
     EF_U16(0x1357b0u) = 10u;
     fuel_result = 9u;
-    gui_campaign_warning_ok_4b1a4();
+    mpMissPlanTask();
     check(0, 0x50770u, 0u, 0u);
     check(1, 0x4f388u, 0x1321b7u, 0x1321d8u);
     assert(call_count == 2u);
@@ -85,7 +85,7 @@ static void test_warning(void)
     reset();
     EF_U16(0x1357b0u) = 10u;
     fuel_result = 10u;
-    gui_campaign_warning_ok_4b1a4();
+    mpMissPlanTask();
     assert(call_count == 3u);
     check(1, 0xa4c84u, 0u, 0u);
     check(2, 0xac7a8u, 0x1849bcu, 0u);
@@ -94,14 +94,14 @@ static void test_warning(void)
 static void test_fuel_and_types(void)
 {
     reset();
-    gui_draw_fuel_bar_50638();
+    mpNoQuit();
     check(0, 0xac9e8u, 0u, 0u);
     check(1, 0xa4db0u, 0x184ec4u, 0u);
 
     reset();
     EF_U8(0x242u) = '1';
     EF_U8(0x243u) = '7';
-    gui_type2_click_5089c(0x200u);
+    mpType1Click(0x200u);
     assert(call_count == 3u);
     check(0, 0x50a1cu, 3u, 17u); /* ASCII '7' - 0x26 */
     check(1, 0x50b68u, 3u, 17u);
@@ -109,7 +109,7 @@ static void test_fuel_and_types(void)
 
     reset();
     EF_U8(0x242u) = '2';
-    gui_type3_click_508fc(0x200u);
+    mpType2Click(0x200u);
     check(0, 0x50a1cu, 4u, 2u);
     check(1, 0x50b68u, 4u, 2u);
 
@@ -117,7 +117,7 @@ static void test_fuel_and_types(void)
     EF_U8(0x242u) = '1';
     EF_U8(0x243u) = 'x';
     type_result = 1u;
-    gui_type4_click_5095c(0x200u);
+    mpType3Click(0x200u);
     assert(call_count == 2u);
     check(0, 0x50a1cu, 1u, 1u);
     check(1, 0x4f314u, 0x1326e7u, 0x132704u);
@@ -126,11 +126,11 @@ static void test_fuel_and_types(void)
 static void test_assignments(void)
 {
     reset();
-    gui_previous_assignment_4d9cc();
+    mpNextAssign();
     check(0, 0x4f314u, 0x132351u, 0x132373u);
-    gui_make_assignment_4da2c();
+    mpPrevAssign();
     check(1, 0x4f314u, 0x132351u, 0x132373u);
-    gui_view_assignment_4da90();
+    mpMakeAssign();
     check(2, 0x4f314u, 0x132351u, 0x132373u);
 
     reset();
@@ -140,18 +140,18 @@ static void test_assignments(void)
     EF_U8(0x1a5511u) = 2u;
     EF_U8(0x1a5512u) = 4u;
     EF_U8(0x1a5598u) = 0u;
-    gui_previous_assignment_4d9cc();
+    mpNextAssign();
     assert(EF_U8(0x1a5598u) == 2u);
     check(0, 0x4db60u, 0u, 0u);
-    gui_make_assignment_4da2c();
+    mpPrevAssign();
     assert(EF_U8(0x1a5598u) == 0u);
     check(1, 0x4db60u, 0u, 0u);
-    gui_make_assignment_4da2c();
+    mpPrevAssign();
     assert(EF_U8(0x1a5598u) == 2u); /* wraps from zero to last */
 
     EF_U8(0x1a5540u) = 0x29u;
     EF_U32(0x1a5554u) = 0x12345678u;
-    gui_view_assignment_4da90();
+    mpMakeAssign();
     assert(EF_U8(0x1a5546u) == 0x29u);
     assert(EF_U32(0x1a5560u) == 0x12345678u);
     assert(EF_U8(0x1a5598u) == 0u);
@@ -164,29 +164,29 @@ static void test_misc(void)
 {
     reset();
     EF_U8(0x410u) = 0x84u;
-    gui_show_summary_info_84ddc(0x400u);
+    guicheckver(0x400u);
     check(0, 0xa4b80u, 0x84u, 0u);
-    env_clouds_da2b0(0u);
+    env_darkside_fade_da2b0(0u);
     assert(EF_U8(0x425c88u) == 1u);
 
     reset();
-    gui_open_credits_37260();
+    gnReadyToFly();
     check(0, 0x3718eu, 0u, 0u);
-    gui_new_socket_37254();
+    gnStartNetArcadeGame();
     assert(EF_U8(0x125846u) == 1u);
     check(1, 0x3718eu, 1u, 0u);
 
     reset();
     EF_U8(0x125846u) = 3u;
     EF_U8(0x126576u) = 1u;
-    gui_open_credits_37260();
+    gnReadyToFly();
     check(0, 0x371adu, 3u, 0u);
     EF_U8(0x126576u) = 0u;
     EF_U32(0x19769eu) = 0xffff0000u;
-    gui_open_credits_37260();
+    gnReadyToFly();
     check(1, 0x371adu, 0xffffffffu, 0u);
     EF_U32(0x19769eu) = 0x00000001u;
-    gui_open_credits_37260();
+    gnReadyToFly();
     check(2, 0xb1e0u, 0u, 0u);
 }
 

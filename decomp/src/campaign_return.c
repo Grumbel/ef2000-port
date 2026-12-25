@@ -82,5 +82,5 @@ void return_to_campaign_ba5c(void)
         return;
     }
     find_gui_icon(find_gui_window(NAME_TIME_ADJUST), NAME_VIEW_EIGHT);
-    gpwClosePilots();
+    gpwClickTimeAdjust();
 }

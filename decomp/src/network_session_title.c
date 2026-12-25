@@ -34,7 +34,7 @@ ef_addr32 accept_network_session_title_3444c(ef_addr32 widget)
  * label selects a DirectPlay game (one-based): open the "gamesell" dialog,
  * show the game's row in "game_cli" of "DPSettings" and take the widget's
  * text as the session title. */
-void opengamesell_34218(ef_addr32 widget)
+void gpwDirectPlayGameSelected(ef_addr32 widget)
 {
     const ef_gui_icon *control = EF_ICON(widget);
     ef_addr32 list;

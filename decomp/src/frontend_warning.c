@@ -7,7 +7,7 @@
 
 /* 0x4b1a4,75 bytes. No inputs; EAX scratch, six preserved registers,
  * plain RET. Original registry cgWarningOkClick. */
-void gui_campaign_warning_ok_4b1a4(void)
+void mpMissPlanTask(void)
 {
     int16_t difference;
 
@@ -26,7 +26,7 @@ void gui_campaign_warning_ok_4b1a4(void)
 
 /* 0x50638,15 bytes. No inputs; six preserved registers, EAX widget
  * pointer result from terminal a4db0, plain RET. Registry mpDrawFuelBar. */
-ef_addr32 gui_draw_fuel_bar_50638(void)
+ef_addr32 mpNoQuit(void)
 {
     use_whole_screen_view();
     return close_named_gui_window(0x00184ec4u);

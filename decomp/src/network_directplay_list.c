@@ -7,7 +7,7 @@
 
 /* 0x341d8, 62 bytes. EAX=root. The signed count is reloaded each iteration,
  * and the next widget link is read after the display callback returns. */
-void net_directplay_game_selected_341d8(ef_addr32 root)
+void onopenDirectPlayGames(ef_addr32 root)
 {
     ef_addr32 icon = find_gui_icon(root, 0x00182d94u);
     ef_addr32 row = 0x004288f0u;

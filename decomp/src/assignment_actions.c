@@ -9,7 +9,7 @@
 
 /* 0x4d9cc,95 bytes. No inputs, six registers preserved, EAX scratch,
  * plain RET. Registry mpPrevAssign actually advances the index. */
-void gui_previous_assignment_4d9cc(void)
+void mpNextAssign(void)
 {
     uint8_t index;
     uint8_t kind;
@@ -34,7 +34,7 @@ void gui_previous_assignment_4d9cc(void)
 
 /* 0x4da2c,99 bytes. Same no-input/preserved/RET contract. Registry
  * mpMakeAssign decrements, treating both 254 and 255 as wraparound. */
-void gui_make_assignment_4da2c(void)
+void mpPrevAssign(void)
 {
     uint8_t index;
     uint8_t kind;
@@ -61,7 +61,7 @@ void gui_make_assignment_4da2c(void)
 
 /* 0x4da90,85 bytes. Same contract. Save byte, reload index, save dword,
  * then advance and redraw again (the advance callback already redraws). */
-void gui_view_assignment_4da90(void)
+void mpMakeAssign(void)
 {
     uint32_t index;
     uint8_t byte;
@@ -77,6 +77,6 @@ void gui_view_assignment_4da90(void)
     index = ASSIGN_U8(0x001a5598u);
     value = ASSIGN_U32(0x001a5554u);
     ASSIGN_U32(0x001a5558u + index * 4u) = value;
-    gui_previous_assignment_4d9cc();
+    mpNextAssign();
     fill_selection_dialog_4db60();
 }

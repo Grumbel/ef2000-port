@@ -206,8 +206,9 @@ void draw_hud_messages(void)
     }
 }
 
-/* 0x9bba4, 253 bytes. Draw the HUD frame: three vertical rails and four border lines. */
-void draw_hud_frame_9bba4(void)
+/* 0x9bba4, 253 bytes. Draw the key of the war report's graphs: a coloured
+ * box for each of the three sides, inside a border. */
+void draw_summary_key_9bba4(void)
 {
     guest_fn_c99ac_x(3, 0x1e, 0x1e, 0x3c, 0x32);
     guest_fn_c9a98_x(8, 0x1e, 0x1e, 0x3c, 0x32);

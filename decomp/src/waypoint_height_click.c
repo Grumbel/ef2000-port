@@ -5,13 +5,13 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-/* 0x4eb8c, 135 bytes. mpWPZoomToggle: derive a waypoint slot index from the
+/* 0x4eb8c, 135 bytes. mpClickWPHeight: derive a waypoint slot index from the
  * signed word at 0x41eef4 ((y + 10) / 20) and a value from the signed word
  * at 0x41eef2 (120 - x, scaled by 500 or by 10 depending on byte 0x1a55a1,
  * clamped to >= 0). For a nonzero slot whose type byte at 0x1a5672 is not
  * 0x11, 5 or 8, store the value in the dword table at 0x1a560a, record the
  * slot in byte 0x1a559f and refresh the two widgets. */
-void mpWPZoomToggle(void)
+void mpClickWPHeight(void)
 {
     int32_t scale = g_planner_height_zoom == 0u ? 500 : 10;
     int32_t span = 120 - (int32_t)g_gui_cursor_y;

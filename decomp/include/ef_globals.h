@@ -2381,7 +2381,7 @@ extern int32_t g_render_clip_max_x; /* 0x004208b8 */
 extern int32_t g_render_clip_min_x; /* 0x004208bc */
 extern int32_t g_render_clip_min_y; /* 0x004208c0 */
 extern ef_addr32 g_video_callback; /* 0x00420950 */
-extern uint8_t g_clouds_enabled; /* 0x00425c88 */
+extern uint8_t g_darkside_fade_enabled; /* 0x00425c88 */
 extern int16_t g_scrolling_text_visible_characters; /* 0x00425fa6 */
 extern uint32_t g_selected_network_service; /* 0x00428cf0 */
 extern int32_t g_network_service_count; /* 0x00428cf4 */

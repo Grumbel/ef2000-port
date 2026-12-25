@@ -135,17 +135,17 @@ static void test_campaign_mode(void)
 {
     unsigned i;
     reset();
-    gc_start_new_campaign_40ebc();
+    gcPerformanceYes();
     assert(EF_U8(0x1a364cu) == 1u);
-    assert(gc_performance_yes_40ec4(0x12345678u) == 0x12340078u);
+    assert(gcPerformanceNo(0x12345678u) == 0x12340078u);
     assert(EF_U8(0x1a364cu) == 0u);
-    assert(gc_performance_no_40ed0(0x300u) == 0x42);
+    assert(gcSetDifficulty(0x300u) == 0x42);
     expect(0, 0x9d4cdu, 0x33fu, 0u);
     assert(EF_U8(0x1264e2u) == 0x42u);
     assert(EF_U8(0x12584au) == 0x42u);
     clear_calls();
 
-    gc_set_difficulty_40e50();
+    gcSetCampaignDifficulty();
     assert(EF_U8(0x1a364bu) == 0x32u);
     assert(EF_U8(0x1a364cu) == 1u);
     assert(EF_U8(0x12584au) == 6u);
@@ -163,7 +163,7 @@ static void test_campaign_mode(void)
     clear_calls();
     EF_U32(0x132ab4u) = 0xabcdfu;
     availability = 1;
-    gc_set_campaign_difficulty_40f9c();
+    gpwClickCampaign();
     assert(event_count == 4);
     expect(0, 0xa4c84u, 0, 0);
     expect(1, 0xabcdfu, 0x18439cu, 0);
@@ -172,7 +172,7 @@ static void test_campaign_mode(void)
     EF_U8(0x12584au) = 3;
     clear_calls();
     availability = 0;
-    gc_set_campaign_difficulty_40f9c();
+    gpwClickCampaign();
     assert(event_count == 10);
     expect(2, 0xa4d90u, 0x184374u, 0);
     expect(9, 0xc9fc4u, 0, 0);
@@ -183,7 +183,7 @@ static void test_campaign_mode(void)
         EF_U8(0x184358u + i) = (uint8_t)(i + 0xa0u);
         EF_U8(0x18439cu + i) = (uint8_t)(i + 0x50u);
     }
-    gc_load_old_campaign_40ee4();
+    gcStartNewCampaign();
     assert(event_count == 3);
     expect(0, 0xa4c84u, 0, 0);
     expect(1, 0xa4d90u, 0x18438cu, 0);
@@ -191,14 +191,14 @@ static void test_campaign_mode(void)
     assert(EF_U16(0x137992u) == 1u);
     assert(memcmp(&ram[0x41f30c], &ram[0x184358], 12) == 0);
     clear_calls();
-    gc_init_main_menu_40f64();
+    gcLoadfileAccepted();
     assert(event_count == 1);
     expect(0, 0xac7a8u, 0x184364u, 0);
     assert(EF_U16(0x137992u) == 0u);
     assert(EF_U16(0x137994u) == 1u);
     assert(memcmp(&ram[0x41f30c], &ram[0x18439c], 12) == 0);
     clear_calls();
-    gc_loadfile_accepted_40f18();
+    gcLoadOldCampaign();
     assert(event_count == 4);
     expect(0, 0xa4db0u, 0x18436cu, 0);
     expect(1, 0xac7a8u, 0x184364u, 0);
@@ -211,30 +211,30 @@ static void test_campaign_mode(void)
 static void test_view_presets(void)
 {
     reset();
-    gpw_plane_side_on_68f40();
+    gpwPlaneFrontOn();
     assert(EF_U16(0x1f6f48u) == 0x730u);
     assert(EF_U16(0x1f6f3cu) == 0x810u);
     assert(EF_U16(0x1f6f3eu) == 0x8001u);
-    gpw_plane_underneath_68f6c();
+    gpwPlaneSideOn();
     assert(EF_U16(0x1f6f48u) == 0xbe0u);
     assert(EF_U16(0x1f6f3cu) == 0x820u);
     assert(EF_U16(0x1f6f3eu) == 0x4000u);
-    gpw_plane_angled_68f98();
+    gpwPlaneUnderneath();
     assert(EF_U16(0x1f6f48u) == 0xe38u);
     assert(EF_U16(0x1f6f3cu) == 0x4000u);
-    gpw_use_defaults_68fbc();
+    gpwShowCurrent();
     assert(EF_U16(0x1f6f48u) == 0xe38u);
     assert(EF_U16(0x1f6f3eu) == 0x4000u);
-    gpw_place_missile_68fe0();
+    gpwPlaneAngled();
     assert(EF_U16(0x1f6f48u) == 0xaf0u);
     assert(EF_U16(0x1f6f3cu) == 0x1920u);
     assert(EF_U16(0x1f6f3eu) == 0x66e0u);
 
-    gpw_set_clear_missile_6931c();
+    gpwPlaceMissile();
     assert(EF_U16(0x1282d8u) == 1u && EF_U16(0x1282dau) == 0u);
-    gpw_set_clear_all_missiles_69338();
+    gpwSetClearMissile();
     assert(EF_U16(0x1282d8u) == 0u && EF_U16(0x1282dau) == 1u);
-    gpw_show_current_69914();
+    gpwCheckHitPylon();
     assert(EF_U16(0x12830eu) == 1u);
 }
 
@@ -242,7 +242,7 @@ static void test_view_rotation_and_weapon(void)
 {
     unsigned i;
     reset();
-    assert(gpw_check_hit_pylon_69354() == 13u);
+    assert(gpwSetClearAllMissiles() == 13u);
     assert(event_count == 13);
     for (i = 0; i < event_count; ++i)
         expect(i, 0x68c18u, i, 0);
@@ -250,30 +250,30 @@ static void test_view_rotation_and_weapon(void)
 
     EF_U16(0x200u + 0xcu) = 0x1010u;
     EF_U16(0x1f6f3cu) = 0x1920u;
-    gpw_turn_y_plane_69920(0x200u);
+    gpwTurnXPlane(0x200u);
     assert(EF_U16(0x1f6f3cu) == 0x1920u); /* +0x600 then -0x600 */
     EF_U16(0x200u + 0xcu) = 0x0400u;
-    gpw_turn_y_plane_69920(0x200u);
+    gpwTurnXPlane(0x200u);
     assert(EF_U16(0x1f6f3cu) == 0x1f20u);
     EF_U16(0x200u + 0xcu) = 0x4000u;
-    gpw_turn_y_plane_69920(0x200u);
+    gpwTurnXPlane(0x200u);
     assert(EF_U16(0x1f6f3cu) == 0x1920u);
     EF_U16(0x200u + 0xcu) = 0;
-    gpw_turn_y_plane_69920(0x200u);
+    gpwTurnXPlane(0x200u);
     assert(EF_U16(0x1f6f3cu) == 0x1920u);
 
     EF_U16(0x1f6f3eu) = 0x0100u;
     EF_U16(0x200u + 0xcu) = 0x0400u;
-    gpw_arcade_accepted_69978(0x200u);
+    gpwTurnYPlane(0x200u);
     assert(EF_U16(0x1f6f3eu) == 0x0700u);
     EF_U16(0x200u + 0xcu) = 0x4000u;
-    gpw_arcade_accepted_69978(0x200u);
+    gpwTurnYPlane(0x200u);
     assert(EF_U16(0x1f6f3eu) == 0x0100u);
 
     EF_U32(0x1000u + 0x27u) = 0x2100u;
     EF_U8(0x2100u) = 0x7fu;
     EF_U16(0x1f6f4au) = 0x5555u;
-    gpw_open_big_current_weapon_699d4(0x300u);
+    onopenCurrentWeapon(0x300u);
     assert(event_count == 1);
     expect(0, 0xa78bcu, 0x300u, 0x18630cu);
     assert(EF_U8(0x2100u) == 0u && EF_U16(0x1f6f4au) == 0u);

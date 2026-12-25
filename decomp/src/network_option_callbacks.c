@@ -6,7 +6,7 @@
 #include "ef_globals.h"
 
 /* 0x336c0, 45 bytes. No argument is consumed by this callback. */
-void net_new_fifo_len_336c0(void)
+void gnNewFifo(void)
 {
     clear_session_34ea4();
     shutdown_device_a3da0();
@@ -18,7 +18,7 @@ void net_new_fifo_len_336c0(void)
 
 /* 0x336f0, 47 bytes. The zero case branches to the shared RET at 33618.
  * The enable byte is sampled before shutdown, the option byte afterwards. */
-void net_open_ipx_settings_336f0(void)
+void gnNewFifoLen(void)
 {
     if (g_serial_fifo_mode == 0)
         return;
@@ -30,7 +30,7 @@ void net_open_ipx_settings_336f0(void)
 }
 
 /* 0x3361c, 20 bytes before falling through to the shared refresh. */
-void net_new_parity_3361c(void)
+void gnNewBaud(void)
 {
     clear_session_34ea4();
     shutdown_device_a3da0();
@@ -40,7 +40,7 @@ void net_new_parity_3361c(void)
 }
 
 /* 0x337c4, 37 bytes. Read the port only after shutting down the device. */
-void net_new_port_337c4(void)
+void gnNewType(void)
 {
     shutdown_device_a3da0();
     g_network_driver_mode = next_enabled_index(g_network_driver_mode);

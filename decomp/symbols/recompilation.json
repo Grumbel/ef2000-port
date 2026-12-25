@@ -21,7 +21,7 @@
       "function": {
         "addr": "0x0000b574",
         "module": "target_close",
-        "name": "gui_close_target_view_b574",
+        "name": "gpwZoomTargetView",
         "size": "89"
       },
       "inputs": {

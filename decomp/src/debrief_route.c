@@ -68,7 +68,7 @@ static void show_debrief_value(ef_addr32 dialog, ef_addr32 name,
 
 /* 0x0000cccc, 1475 bytes. Redraw the selected member's player name,
  * mission outcome, score, aircraft and role in the campaign debrief. */
-uint32_t gpwRedrawRoute(ef_addr32 widget)
+uint32_t gpwShowDebrief(ef_addr32 widget)
 {
     char buffer[40];
     ef_addr32 text = ef_guest_address(buffer);

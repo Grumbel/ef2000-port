@@ -6,21 +6,21 @@
 #include "ef_structs/gui.h"
 
 /* 0x33720, 21 bytes. EAX=widget; preserve the incoming EDX. */
-void net_new_number_33720(ef_addr32 icon)
+void gnNewEndString(ef_addr32 icon)
 {
     copy_string_9d749(0x0015f57du, EF_ICON(icon)->text);
     write_settings_file_a2bdc();
 }
 
 /* 0x33738, 21 bytes. Store the modem prefix before writing settings. */
-void net_new_pt_33738(ef_addr32 icon)
+void gnNewNumber(ef_addr32 icon)
 {
     copy_string_9d749(0x0015f53du, EF_ICON(icon)->text);
     write_settings_file_a2bdc();
 }
 
 /* 0x337ac, 21 bytes. Store the modem device before writing settings. */
-void net_open_modem_status_337ac(ef_addr32 icon)
+void gnNewInitString(ef_addr32 icon)
 {
     copy_string_9d749(0x0015f4fdu, EF_ICON(icon)->text);
     write_settings_file_a2bdc();

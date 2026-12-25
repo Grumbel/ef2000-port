@@ -86,7 +86,7 @@ static int token_equals(uint32_t reference)
  *   [FROM] x y [SIZE] width height [HOTSPOT] x y
  * The markers are optional, but the six numeric tokens are not. Every
  * conversion clears errno independently, unlike SIZE/FROM/BACKDROP. */
-void gui_script_rect_f5484(void)
+void gui_script_pointer_f5484(void)
 {
     static const uint32_t errors[6] = {
         0x1924e4u, 0x192514u, 0x19254cu,

@@ -8,7 +8,7 @@
 /* 0x33760, 74 bytes. EAX=widget. Format into the original 16-byte local.
  * ORIGINAL BUG: the XOR result indexes the table without a bounds check;
  * neither the selected string nor the formatted output is length checked. */
-void net_new_init_string_33760(ef_addr32 widget)
+void gnNewPt(ef_addr32 widget)
 {
     char text[16];
     uint8_t choice = (uint8_t)(g_modem_initialization_choice ^ 1u);
@@ -22,7 +22,7 @@ void net_new_init_string_33760(ef_addr32 widget)
 /* 0x33ad8, 129 bytes. EAX=root. Sample the initialization choice only
  * after showing the device field. Keep the original 72-byte local buffer.
  * ORIGINAL BUG: the byte index and formatted length are unchecked. */
-void net_open_loops_form_33ad8(ef_addr32 root)
+void onopenModemSettings(ef_addr32 root)
 {
     char text[72];
     ef_addr32 widget;

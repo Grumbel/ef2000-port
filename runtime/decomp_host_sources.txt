@@ -71,6 +71,7 @@ decomp/src/campaign_events.c
 decomp/src/campaign_flags.c
 decomp/src/campaign_launch.c
 decomp/src/campaign_load.c
+decomp/src/campaign_map_update.c
 decomp/src/campaign_node_init.c
 decomp/src/campaign_node_load.c
 decomp/src/campaign_return.c
@@ -129,8 +130,8 @@ decomp/src/daylight_time.c
 decomp/src/debrief_route.c
 decomp/src/debrief_status.c
 decomp/src/debrief_widgets.c
-decomp/src/debug_object_page.c
 decomp/src/debug_counters.c
+decomp/src/debug_object_page.c
 decomp/src/debug_page_view.c
 decomp/src/debug_text_overlay.c
 decomp/src/decimal_parse.c
@@ -406,6 +407,7 @@ decomp/src/mission_if.c
 decomp/src/mission_init.c
 decomp/src/mission_loop.c
 decomp/src/mission_map_callbacks.c
+decomp/src/mission_map_cycle.c
 decomp/src/mission_menu_callbacks.c
 decomp/src/mission_node_dump.c
 decomp/src/mission_planner_callbacks.c
@@ -416,8 +418,6 @@ decomp/src/mission_world.c
 decomp/src/modem_settings.c
 decomp/src/modem_setup.c
 decomp/src/mono_glyph.c
-decomp/src/mp_click_map.c
-decomp/src/mp_wp_zoom_toggle.c
 decomp/src/multiplayer_scoreboard.c
 decomp/src/name_prompt.c
 decomp/src/named_entry_select.c
@@ -543,10 +543,10 @@ decomp/src/projected_sprite.c
 decomp/src/projectile_step.c
 decomp/src/proportional_fonts.c
 decomp/src/purge_groups.c
-decomp/src/pylon_loads.c
 decomp/src/pursuit_controls.c
 decomp/src/pursuit_targets.c
 decomp/src/pylon_config.c
+decomp/src/pylon_loads.c
 decomp/src/quad_curve.c
 decomp/src/quit_dialog.c
 decomp/src/ra_unpack.c
@@ -823,12 +823,12 @@ decomp/src/war_clock_replay.c
 decomp/src/war_replay.c
 decomp/src/war_replay_events.c
 decomp/src/war_track.c
-decomp/src/war_won_lost_startup.c
 decomp/src/warning_lamps.c
 decomp/src/watcom_math_compat.c
 decomp/src/watcom_rt_helpers.c
 decomp/src/waypoint_advance.c
 decomp/src/waypoint_finish.c
+decomp/src/waypoint_height_click.c
 decomp/src/waypoint_pitch.c
 decomp/src/waypoint_player.c
 decomp/src/waypoint_route.c

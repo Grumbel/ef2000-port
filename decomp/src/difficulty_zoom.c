@@ -6,7 +6,7 @@
 #include "ef_globals.h"
 
 /* 0x4cf4, 86 bytes. EAX widget, EAX scratch; six GPRs preserved, RET. */
-void gui_change_difficulty_4cf4(ef_addr32 widget)
+void gpwSelectLevel(ef_addr32 widget)
 {
     ef_addr32 window;
     uint32_t row;
@@ -24,7 +24,7 @@ void gui_change_difficulty_4cf4(ef_addr32 widget)
 }
 
 /* 0xa974, 49 bytes. EAX widget, EAX scratch; six GPRs preserved, RET. */
-void gui_zoom_map_a974(ef_addr32 widget)
+void gcChangeMode(ef_addr32 widget)
 {
     uint16_t mode = (uint16_t)(1u - g_map_zoom_mode);
     g_map_zoom_mode = mode;

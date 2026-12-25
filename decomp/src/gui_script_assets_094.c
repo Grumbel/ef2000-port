@@ -60,7 +60,7 @@ static uint32_t rgb_total(int16_t index)
 
 /* 0xf5214 size 423. The GADGETRY asset selects the first graphics buffer,
  * starts the driver and searches for palette extremes starting at entry zero. */
-void gui_script_gadgetry_f5214(void)
+void gui_script_backdrop_f5214(void)
 {
     int16_t brightest = 0;
     uint16_t index;
@@ -80,7 +80,7 @@ void gui_script_gadgetry_f5214(void)
 
 /* 0xf53bc size 200. NAME follows the same path build, but selects the
  * second graphics buffer and does not inspect or alter palette extremes. */
-void gui_script_name_f53bc(void)
+void gui_script_gadgetry_f53bc(void)
 {
     parse_asset(0x19245cu, 0x192484u, 0x1924b4u,
                 0x485f63u, draw_to_frame_b);

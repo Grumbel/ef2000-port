@@ -424,7 +424,7 @@ static size_t guest_format(char *out, ef_addr32 fmt, ...)
 
 /* The game's message hook (0xeb2c0 through [0x132a74]) formats one
  * message, prints it with CR LF and leaves through the exit handler with
- * code -1. QuitEF2000Yes takes this path with an empty message, so an
+ * code -1. QuitEF2000 takes this path with an empty message, so an
  * empty message ends the run successfully; any other is an error. */
 void guest_fatal_arg(ef_addr32 format, uint32_t value)
 {
@@ -3272,11 +3272,11 @@ uint32_t native_video_bios(uint32_t ax)
 static int dispatch_gui_jump_thunk(ef_addr32 fn)
 {
     switch (fn) {
-    case 0x00084b74u: InitPickMiss(); return 1;
-    case 0x00084b7cu: InitSim2(); return 1;
-    case 0x00084b9cu: (void)gpwSimTypeSelected(); return 1;
-    case 0x00084ba4u: onopenParams(); return 1;
-    case 0x00084bc4u: arcNextDifficulty(); return 1;
+    case 0x00084b74u: InitMainMenu(); return 1;
+    case 0x00084b7cu: InitPickMiss(); return 1;
+    case 0x00084b9cu: (void)gpwExitSimulator(); return 1;
+    case 0x00084ba4u: gpwMissionAccepted(); return 1;
+    case 0x00084bc4u: InitArcade(); return 1;
     default: return 0;
     }
 }
@@ -3287,7 +3287,7 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     switch (fn) {
     case 0x10922cu: select_table_entry_10922c(arg); return;
     /* GUI window callbacks (OnOpen etc.) take the window in EAX. */
-    case 0x00084ddcu: gui_show_summary_info_84ddc(arg); return;
+    case 0x00084ddcu: guicheckver(arg); return;
     /* Render object handlers (+0x20) take the object in EAX. */
     case 0x001016e0u: draw_polygon_spans_1016e0(arg); return;
     case 0x001018a0u: draw_polygon_spans_near_1018a0(arg); return;
@@ -3308,19 +3308,19 @@ void guest_callptr_eax_x(ef_addr32 fn, uint32_t arg)
     /* Word callback registered by 0x84d94. */
     case 0x00084dbcu: show_word_menu_value_84dbc(arg); return;
     /* Quick-combat page widgets. */
-    case 0x00004cf4u: gui_change_difficulty_4cf4(arg); return;
-    case 0x00004d4cu: gpwAcceptHiscore(arg); return;
+    case 0x00004cf4u: gpwSelectLevel(arg); return;
+    case 0x00004d4cu: gpwChangeDifficulty(arg); return;
     /* Quit confirmation widgets. */
-    case 0x00084ac4u: QuitEF2000Yes(); return;
-    case 0x00084aecu: QuitEF2000No(); return;
+    case 0x00084ac4u: QuitEF2000(); return;
+    case 0x00084aecu: QuitEF2000Yes(); return;
     case 0x00084ad4u: close_quit_dialog_84ad4(arg); return;
     /* Simulator page: training-mission list. */
-    case 0x0007c328u: gpwMissionSelected(arg); return;
-    case 0x0007c574u: gpwMissionAccepted(arg); return;
-    /* The bare RET ending onopenCurrentMission (0x7cad4), registered
+    case 0x0007c328u: gpwSimTypeSelected(arg); return;
+    case 0x0007c574u: gpwMissionSelected(arg); return;
+    /* The bare RET ending onopenParams (0x7cad4), registered
      * as an empty window callback. */
     case 0x0007cb6cu: return;
-    case 0x0007cad4u: (void)onopenCurrentMission(arg); return;
+    case 0x0007cad4u: (void)onopenParams(arg); return;
     /* Pattern-file sections (0xe4010, table 0x15f944). */
     case 0xe3e50u: define_texture_slot(arg); return;
     case 0xe3eecu: load_setup_supershape_e3eec(arg); return;
@@ -3606,77 +3606,77 @@ void guest_callptr0_x(ef_addr32 fn)
     case 0x00058fa4u: draw_cockpit_panels_58fa4(); break;
     case 0x00076944u: nop_76944(); break;
     /* Game types (0x15bd40 table, env_game_type_da5cc). */
-    case 0x000dbe28u: env_corridor_dbe28(); break; /* normal */
-    case 0x000dbe30u: (void)env_planet2_dbe30(0u); break; /* corridor */
-    case 0x000dbe54u: env_space_dbe54(); break; /* planet2 */
-    case 0x000dbe5cu: (void)env_spacecorr_dbe5c(0u); break; /* space */
-    case 0x000dbe80u: (void)env_rings_dbe80(0u); break; /* spacecorr */
-    case 0x000dbeacu: (void)env_moon_dbeac(0u); break; /* rings */
-    case 0x000dbedcu: env_inferno_dbedc(); break; /* moon */
-    case 0x000dbee4u: env_shield_dbee4(); break; /* inferno */
-    case 0x000dbeecu: env_city_dbeec(); break; /* shield */
+    case 0x000dbe28u: env_normal_dbe28(); break; /* normal */
+    case 0x000dbe30u: (void)env_corridor_dbe30(0u); break; /* corridor */
+    case 0x000dbe54u: env_planet2_dbe54(); break; /* planet2 */
+    case 0x000dbe5cu: (void)env_space_dbe5c(0u); break; /* space */
+    case 0x000dbe80u: (void)env_spacecorr_dbe80(0u); break; /* spacecorr */
+    case 0x000dbeacu: (void)env_rings_dbeac(0u); break; /* rings */
+    case 0x000dbedcu: env_moon_dbedc(); break; /* moon */
+    case 0x000dbee4u: env_inferno_dbee4(); break; /* inferno */
+    case 0x000dbeecu: env_shield_dbeec(); break; /* shield */
     case 0x000dbef4u: break; /* city, building, cyber1: ret */
-    case 0x000dbef8u: (void)env_day_dbef8(0u); break; /* night */
-    case 0x000dbf24u: env_day_flag_dbf24(); break; /* day */
+    case 0x000dbef8u: (void)env_night_dbef8(0u); break; /* night */
+    case 0x000dbf24u: env_day_dbf24(); break; /* day */
     case 0x000dbf2cu: env_unknown_game_type_dbf2c(); break; /* unknown */
     /* Level-text commands (0x15bb78 table, run_named_handler_da190). */
-    case 0x000da1b4u: env_darkside_fade_da1b4(); break; /* fade_n_range */
-    case 0x000da2b0u: (void)env_clouds_da2b0(0u); break; /* darkside_fade */
-    case 0x000da2b8u: env_altitude_da2b8(); break; /* clouds */
-    case 0x000da360u: env_altitude2_da360(); break; /* altitude */
-    case 0x000da408u: env_ground_da408(); break; /* altitude2 */
-    case 0x000da4b0u: env_ceiling_da4b0(); break; /* ground */
-    case 0x000da518u: env_planet_number_da518(); break; /* ceiling */
-    case 0x000da580u: env_game_type_da580(); break; /* planet_number */
+    case 0x000da1b4u: env_fade_n_range_da1b4(); break; /* fade_n_range */
+    case 0x000da2b0u: (void)env_darkside_fade_da2b0(0u); break; /* darkside_fade */
+    case 0x000da2b8u: env_clouds_da2b8(); break; /* clouds */
+    case 0x000da360u: env_altitude_da360(); break; /* altitude */
+    case 0x000da408u: env_altitude2_da408(); break; /* altitude2 */
+    case 0x000da4b0u: env_ground_da4b0(); break; /* ground */
+    case 0x000da518u: env_ceiling_da518(); break; /* ceiling */
+    case 0x000da580u: env_planet_number_da580(); break; /* planet_number */
     case 0x000da5ccu: env_game_type_da5cc(); break; /* game_type */
     case 0x000da644u: env_load_pal_da644(); break; /* load_pal */
     case 0x000da748u: env_load_cock_pal_da748(); break; /* load_cock_pal */
-    case 0x000da7fcu: env_load_missile_palette_da7fc(); break; /* load_darkside_pal */
+    case 0x000da7fcu: env_load_darkside_pal_da7fc(); break; /* load_darkside_pal */
     case 0x000da8c4u: env_load_missile_pal_da8c4(); break; /* load_missile_pal */
-    case 0x000da964u: env_world_name_da964(); break; /* set_darkside_values */
-    case 0x000dabc8u: env_map_name_dabc8(); break; /* set_world_name */
-    case 0x000da9d4u: env_xmap_name_da9d4(); break; /* set_map_name */
-    case 0x000daa5cu: env_mmap_name_daa5c(); break; /* set_xmap_name */
-    case 0x000dab40u: env_ref_point_dab40(); break; /* set_mmap_name */
+    case 0x000da964u: env_set_darkside_values_da964(); break; /* set_darkside_values */
+    case 0x000dabc8u: env_set_world_name_dabc8(); break; /* set_world_name */
+    case 0x000da9d4u: env_set_map_name_da9d4(); break; /* set_map_name */
+    case 0x000daa5cu: env_set_xmap_name_daa5c(); break; /* set_xmap_name */
+    case 0x000dab40u: env_set_mmap_name_dab40(); break; /* set_mmap_name */
     case 0x000dac2cu: env_ref_point_dac2c(); break; /* ref_point */
     case 0x000dad4cu: env_lightning_point_dad4c(); break; /* lightning_point */
     case 0x000dae40u: env_set_nb_craters_dae40(); break; /* set_nb_craters */
     case 0x000daef4u: env_load_craters_daef4(); break; /* load_craters */
-    case 0x000db0b4u: env_load_player_virtual_db0b4(); break; /* load_smoke */
-    case 0x000db16cu: env_load_player_db16c(); break; /* load_player_virtual */
-    case 0x000db114u: env_load_player_sort_db114(); break; /* load_player */
-    case 0x000db1c4u: env_set_flak_count_db1c4(); break; /* load_player_sort */
-    case 0x000db21cu: env_load_flak_db21c(); break; /* set_nb_flak */
+    case 0x000db0b4u: env_load_smoke_db0b4(); break; /* load_smoke */
+    case 0x000db16cu: env_load_player_virtual_db16c(); break; /* load_player_virtual */
+    case 0x000db114u: env_load_player_db114(); break; /* load_player */
+    case 0x000db1c4u: env_load_player_sort_db1c4(); break; /* load_player_sort */
+    case 0x000db21cu: env_set_nb_flak_db21c(); break; /* set_nb_flak */
     case 0x000db808u: env_load_flak_db808(); break; /* load_flak */
-    case 0x000db8a8u: env_unfix_horizon_db8a8(); break; /* fix_horizon */
-    case 0x000db8b0u: (void)env_load_horizon_db8b0(0u); break; /* unfix_horizon */
+    case 0x000db8a8u: env_fix_horizon_db8a8(); break; /* fix_horizon */
+    case 0x000db8b0u: (void)env_unfix_horizon_db8b0(0u); break; /* unfix_horizon */
     case 0x000db8bcu: env_load_horizon_db8bc(); break; /* load_horizon */
     case 0x000db28cu: env_heavenly_body_db28c(); break; /* heavenly_body */
     case 0x000db4d4u: env_sun_flare_db4d4(); break; /* sun_flare */
     case 0x000db654u: env_tmsun_flare_db654(); break; /* tmsun_flare */
-    case 0x000db420u: env_cloud_fade_db420(); break; /* sun_texture */
+    case 0x000db420u: env_sun_texture_db420(); break; /* sun_texture */
     case 0x000db730u: env_cloud_fade_db730(); break; /* cloud_fade */
-    case 0x000dba40u: env_missile_hit_dba40(); break; /* cannon_hit */
-    case 0x000dbb70u: env_bomb_hit_dbb70(); break; /* missile_hit */
-    case 0x000dbca0u: env_craft_hit_building_dbca0(); break; /* bomb_hit */
-    case 0x000db9a8u: env_craft_hit_ground_db9a8(); break; /* craft_hit_building */
-    case 0x000db95cu: env_craft_hit_water_db95c(); break; /* craft_hit_ground */
-    case 0x000db9f4u: env_cannon_hit_concrete_db9f4(); break; /* craft_hit_water */
-    case 0x000dbad8u: env_cannon_hit_ground_dbad8(); break; /* cannon_hit_concrete */
-    case 0x000dba8cu: env_cannon_hit_water_dba8c(); break; /* cannon_hit_ground */
-    case 0x000dbb24u: env_missile_hit_concrete_dbb24(); break; /* cannon_hit_water */
-    case 0x000dbc08u: env_missile_hit_ground_dbc08(); break; /* missile_hit_concrete */
-    case 0x000dbbbcu: env_missile_hit_water_dbbbc(); break; /* missile_hit_ground */
-    case 0x000dbc54u: env_bomb_hit_concrete_dbc54(); break; /* missile_hit_water */
-    case 0x000dbd38u: env_bomb_hit_ground_dbd38(); break; /* bomb_hit_concrete */
-    case 0x000dbcecu: env_bomb_hit_water_dbcec(); break; /* bomb_hit_ground */
-    case 0x000dbd84u: env_depth_fade_dbd84(); break; /* bomb_hit_water */
-    case 0x000da224u: env_coltab_da224(); break; /* depth_fade */
+    case 0x000dba40u: env_cannon_hit_dba40(); break; /* cannon_hit */
+    case 0x000dbb70u: env_missile_hit_dbb70(); break; /* missile_hit */
+    case 0x000dbca0u: env_bomb_hit_dbca0(); break; /* bomb_hit */
+    case 0x000db9a8u: env_craft_hit_building_db9a8(); break; /* craft_hit_building */
+    case 0x000db95cu: env_craft_hit_ground_db95c(); break; /* craft_hit_ground */
+    case 0x000db9f4u: env_craft_hit_water_db9f4(); break; /* craft_hit_water */
+    case 0x000dbad8u: env_cannon_hit_concrete_dbad8(); break; /* cannon_hit_concrete */
+    case 0x000dba8cu: env_cannon_hit_ground_dba8c(); break; /* cannon_hit_ground */
+    case 0x000dbb24u: env_cannon_hit_water_dbb24(); break; /* cannon_hit_water */
+    case 0x000dbc08u: env_missile_hit_concrete_dbc08(); break; /* missile_hit_concrete */
+    case 0x000dbbbcu: env_missile_hit_ground_dbbbc(); break; /* missile_hit_ground */
+    case 0x000dbc54u: env_missile_hit_water_dbc54(); break; /* missile_hit_water */
+    case 0x000dbd38u: env_bomb_hit_concrete_dbd38(); break; /* bomb_hit_concrete */
+    case 0x000dbcecu: env_bomb_hit_ground_dbcec(); break; /* bomb_hit_ground */
+    case 0x000dbd84u: env_bomb_hit_water_dbd84(); break; /* bomb_hit_water */
+    case 0x000da224u: env_depth_fade_da224(); break; /* depth_fade */
     case 0x000dbff8u: env_coltab_dbff8(); break; /* coltab */
     case 0x000dc094u: env_init3d_file_dc094(); break; /* init3d_file */
     case 0x000dc124u: env_east_west_palettes_dc124(); break; /* east_west_palettes */
-    case 0x000db32cu: parse_angle_line_db32c(); break; /* setsun */
-    case 0x000dbdd0u: env_normal_dbdd0(); break; /* unknown command */
+    case 0x000db32cu: env_setsun_db32c(); break; /* setsun */
+    case 0x000dbdd0u: env_blank_line_dbdd0(); break; /* unknown command */
     /* Mission-file commands (0x127b34 table, dispatch_command_50f54). */
     case 0x00052128u: note_extension_52128(); break; /* unc_start */
     case 0x000511f8u: way_511f8(); break; /* way */
@@ -4010,9 +4010,9 @@ void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
     if (run_page_hook(fn, (uint32_t)a, (uint32_t)b))
         return;
     switch (fn) {
-    case 0x00084b74u: setup_dialog_41028(); return; /* InitPickMiss thunk */
-    case 0x00084bc4u: enter_hiscore_screen_4e14(); return; /* arcNextDifficulty thunk */
-    case 0x00084b7cu: show_main_widgets_7cc5c(); return; /* InitSim2 thunk */
+    case 0x00084b74u: setup_dialog_41028(); return; /* InitMainMenu thunk */
+    case 0x00084bc4u: enter_hiscore_screen_4e14(); return; /* InitArcade thunk */
+    case 0x00084b7cu: show_main_widgets_7cc5c(); return; /* InitPickMiss thunk */
     default:
         if (!dispatch_gui_jump_thunk(fn) &&
             !native_callback(fn, 2u, (uint32_t)a, (uint32_t)b, 0u, 0u, NULL))

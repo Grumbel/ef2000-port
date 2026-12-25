@@ -8,13 +8,13 @@
 #include "ef_mem.h"
 #include <string.h>
 
-/* 0xab95c, 404 bytes (tracker name guiUpdateMemoryUse), draw callback
+/* 0xab95c, 404 bytes, draw callback
  * of a magnifier widget. The source area is the widget's size (+0x75,
  * +0x77) divided by the zoom factor, centred on the pointer and kept
  * inside the screen. Each source pixel of the framebuffer is drawn as a
  * ZOOM x ZOOM block into the active widget area, for as many whole
  * blocks as fit. */
-void guiUpdateMemoryUse(ef_addr32 window)
+void UpdateMagnify(ef_addr32 window)
 {
     int32_t zoom = (int32_t)g_magnifier_zoom;
     int32_t view_w = (int32_t)EF_WINDOW(window)->view_width / zoom;
@@ -84,8 +84,8 @@ void set_active_window_area(ef_addr32 window)
 	EF_U16(0x0041eeeeu) = (uint16_t)cx;
 }
 
-/* 0xab908, 54 bytes. gnInitSettingsWindow: format the dword at 0x137278 with "%d" (0x18da74) into a 0x18-byte stack buffer and apply it to the "number" widget (0x18da78) under the root in EAX. */
-void gnInitSettingsWindow(ef_addr32 root)
+/* 0xab908, 54 bytes. guiUpdateMemoryUse: format the dword at 0x137278 with "%d" (0x18da74) into a 0x18-byte stack buffer and apply it to the "number" widget (0x18da78) under the root in EAX. */
+void guiUpdateMemoryUse(ef_addr32 root)
 {
 	char buf[0x18];
 

@@ -18,7 +18,7 @@
  * the first) the 1-based aircraft type. The names gunsyes/gunsno and
  * high/medium/low set the guns-only flag and the skill. Finally the
  * slot line "<count> <type> <armament> <skill>" is shown. */
-void simSyncSlots(ef_addr32 widget)
+void simUpdateSlot(ef_addr32 widget)
 {
     char text[0x64];
     ef_addr32 name;
@@ -92,7 +92,7 @@ static void set_score_file(ef_addr32 file)
  * "first" picks "free.txt" with the mission flag clear; "2".."8" pick
  * their files with the flag set; anything else picks "test.txt". The
  * option word is set, except for "3" (weapon training) which clears it. */
-void gpwMissionSelected(ef_addr32 widget)
+void gpwSimTypeSelected(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
     ef_addr32 file = 0x00187e78u;                   /* "test.txt" */
@@ -139,7 +139,7 @@ static void check_params_widget(ef_addr32 name)
  * word) checks twilight (6-7, 20), day (8-19) or night; the weather
  * (fourth word) poor (2), fair (1) or good; and "pro" is always
  * checked. */
-void gpwMissionAccepted(ef_addr32 widget)
+void gpwMissionSelected(ef_addr32 widget)
 {
     char path[0x50];
     int16_t first = 0;
@@ -219,7 +219,7 @@ static void shift_slot_rows(ef_addr32 dialog, int16_t stop, int16_t dy)
  * 0x1357b0 when the mode byte is 1, else from 1) closes it, the others open it. Then the
  * slot's count, armament and skill widgets and its aircraft type in
  * "enemysel" are checked, and the enemy view is redrawn. */
-void simNextFlight(ef_addr32 widget)
+void simSyncSlots(ef_addr32 widget)
 {
     ef_addr32 dialog = find_gui_window(0x00188034u);      /* "Custom" */
     int16_t slot = (int16_t)(parse_int(widget + 0x43u) - 1);
@@ -254,7 +254,7 @@ void simNextFlight(ef_addr32 widget)
     draw_gui_window(EF_U8(dialog + 0x10u));
     select_gui_icon(numbered_widget(find_gui_window(0x00187f88u),
                                    g_custom_slot_type[slot] + 1));
-    RedrawEnemyView(numbered_widget(find_gui_window(0x00187f88u),
+    ChooseEnemy(numbered_widget(find_gui_window(0x00187f88u),
                                     g_custom_slot_type[slot] + 1));
 }
 

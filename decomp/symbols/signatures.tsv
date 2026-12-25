@@ -175,7 +175,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008413c	draw_designator_cross			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000841a0	draw_designator_symbols	AX:int16_t,DX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000841cc	draw_designator_labels			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
-0x00084c4c	start_campaign_generation			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084c4c (5 bytes); Tail jump to 0x9bcf8.
+0x00084c4c	sumgencamp			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084c4c (5 bytes); Tail jump to 0x9bcf8.
 0x00084dd8	nop_84dd8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084dd8 (1 bytes); Empty stub (single ret): the help routines of four menus.
 0x00087554	drop_preview_weapon	AX:int16_t,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0008be6c	next_seeker_object	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
@@ -188,7 +188,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c6dac	select_world_remap_c6dac			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000c6dd0	select_panel_remap_c6dd0			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000cea70	clip_point_pair_cea70	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x000cea70 (206 bytes); Clip a segment of two integer points against the enabled view planes at 0x15b798; AL 0 when outside
-0x000dbf24	env_day_flag_dbf24			ebx,ecx,edx,esi,edi,ebp	0	game type "day"; memory flag only; EAX preserved
+0x000dbf24	env_day_dbf24			ebx,ecx,edx,esi,edi,ebp	0	game type "day"; memory flag only; EAX preserved
 0x000dbf2c	env_unknown_game_type_dbf2c			ebx,ecx,edx,esi,edi,ebp	0	unknown game type; calls the message hook
 0x000e0a48	apply_serial_port_setting			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000e300f	format_buffer_putc_e300f	EAX:ef_addr32,EDX:uint32_t	EAX:uint64_t	ebx,ecx,esi,edi,ebp	0	Formatter sink from 0xe3022; EAX spec preserved, EDX old cursor
@@ -245,7 +245,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0002ff44	read_sequence_lists_2ff44			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0002ff44 (720 bytes); Parse views\seq2.dat into the twenty sequence-list records at 0x19bf80.; docs/compiler-abi.md
 0x00094d08	update_flyby_camera			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00094d08 (756 bytes); Ease and apply the fly-by camera tracking 0x214458; pass and hand-over events.; callers scene_state, scene_view_dispatch; docs/compiler-abi.md
 0x00090c6c	move_targets_90c6c			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00090c6c (739 bytes); Move, swing and ground-test the 40 practice targets.; callers mission_loop; docs/compiler-abi.md
-0x0007c770	open_simulator_parameters_7c770			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007c770 (775 bytes); Read the simulator-type dialog selections and open the follow-up page.; callers onopenParams; docs/compiler-abi.md
+0x0007c770	open_simulator_parameters_7c770			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007c770 (775 bytes); Read the simulator-type dialog selections and open the follow-up page.; callers gpwMissionAccepted; docs/compiler-abi.md
 0x0009b8a0	record_tally_history			ebx,ecx,edx,esi,edi	0	Original 0x0009b8a0 (707 bytes); Append current-minus-baseline tallies to the 20-entry histories.; callers record_update; docs/compiler-abi.md
 0x0008e664	scan_trigger_zones_8e664	EAX:int32_t,EDX:int32_t,EBX:int32_t		ecx,esi,edi,ebp	0	Original 0x0008e664 (729 bytes); Advance and draw the objects of active trigger zones near a 24.8 position.; callers 8bb18; docs/compiler-abi.md
 0x00028ed8	should_fire_weapon_28ed8	AL:uint8_t	AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00028ed8 (803 bytes); AL weapon; returns AL 0/1
@@ -2311,7 +2311,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00012210	refresh_group_entries_12210	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00012210 (142 bytes); Refresh a group's entries: its flagged head, then every member from the cx-th list on.; callers 12d90@12de7; docs/compiler-abi.md
 0x000941e4	update_scene_roll			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000941e4 (229 bytes); Fold the view roll into the scene angles and request a refresh at the limits.; callers 95e58@96182; docs/compiler-abi.md
 0x0009586c	update_chase_distance			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009586c (256 bytes); Chase-camera distance control driven by the speed input bits.; callers 95e58@96d0e; docs/compiler-abi.md
-0x0009bba4	draw_hud_frame_9bba4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009bba4 (253 bytes); Draw the HUD frame: three vertical rails and four border lines.; callers none direct; docs/compiler-abi.md
+0x0009bba4	draw_summary_key_9bba4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009bba4 (253 bytes); Key of the war report graphs: a coloured box for each side inside a border.; callers none direct; docs/compiler-abi.md
 0x000c448b	install_graphics_dispatch_c448b			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000c448b (191 bytes); Install the graphics dispatch pointers (including the patched code words).; callers c8c34@c4555; docs/compiler-abi.md
 0x000f75e0	merge_gui_call_mask			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f75e0 (119 bytes); Merge the pending flag word into the active record, or clear it.; callers none direct; docs/compiler-abi.md
 0x000f1c58	dispatch_window_events	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f1c58 (249 bytes); Run the leave callback of the old object and the refresh steps of the new one.; callers ac5f8@ac69b; docs/compiler-abi.md
@@ -3684,7 +3684,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000418c4	draw_segment_records_418c4	EAX:ef_addr32,EDX:int16_t		ebx,ecx,esi,edi,ebp	0	Original 0x418c4 (210 bytes)
 0x000bfa58	scan_nodes_bfa58	AX:uint16_t,EDX:ef_addr32,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t	AX:uint16_t	esi,edi,ebp	12	Original 0xbfa58 (212 bytes)
 0x000b3084	dump_state_b3084	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:uint32_t,[ESP+4]:ef_addr32,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t		esi,edi,ebp	28	Original 0xb3084 (226 bytes)
-0x000db32c	parse_angle_line_db32c			ebx,ecx,edx,esi,edi,ebp	0	Original 0xdb32c (244 bytes)
+0x000db32c	env_setsun_db32c			ebx,ecx,edx,esi,edi,ebp	0	Original 0xdb32c (244 bytes)
 0x0004e204	pick_target_at_4e204	AX:int16_t,DX:int16_t		ebx,ecx,esi,edi,ebp	0	Original 0x4e204 (347 bytes)
 0x000cfde4	ray_hits_plane_cfde4	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	AL:uint8_t	esi,edi,ebp	0	Original 0xcfde4 (381 bytes)
 0x000caa28	init_ground_nodes	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ecx,esi,edi,ebp	0	Original 0xcaa28 (392 bytes)
@@ -3784,55 +3784,55 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000befb8	spawn_event_record_befb8	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t,[ESP+24]:uint32_t,[ESP+28]:uint32_t,[ESP+32]:uint32_t,[ESP+36]:uint32_t,[ESP+40]:uint32_t	EAX:uint32_t	esi,edi,ebp	40	Original 0xbefb8 (1145 bytes); spawns event record kinds 0x1b/0x1c/0x1d
 0x00086110	update_player_weapon			ebx,ecx,edx,esi,edi,ebp	0	per-frame player weapon update
 0x0005b2f0	draw_heading_tape_5b2f0			ebx,ecx,edx,esi,edi,ebp	0	HUD heading tape
-0x000db95c	env_craft_hit_water_db95c		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000db9a8	env_craft_hit_ground_db9a8		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000db9f4	env_cannon_hit_concrete_db9f4		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dba40	env_missile_hit_dba40		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dba8c	env_cannon_hit_water_dba8c		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbad8	env_cannon_hit_ground_dbad8		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbb24	env_missile_hit_concrete_dbb24		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbb70	env_bomb_hit_dbb70		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbbbc	env_missile_hit_water_dbbbc		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbc08	env_missile_hit_ground_dbc08		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbc54	env_bomb_hit_concrete_dbc54		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbca0	env_craft_hit_building_dbca0		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbcec	env_bomb_hit_water_dbcec		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbd38	env_bomb_hit_ground_dbd38		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000dbd84	env_depth_fade_dbd84		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
-0x000db8a8	env_unfix_horizon_db8a8			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
-0x000db8b0	env_load_horizon_db8b0	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
-0x000dbe28	env_corridor_dbe28			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
-0x000dbe30	env_planet2_dbe30	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
-0x000dbe54	env_space_dbe54			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
-0x000dbe5c	env_spacecorr_dbe5c	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
-0x000dbe80	env_rings_dbe80	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
-0x000dbeac	env_moon_dbeac	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
-0x000dbedc	env_inferno_dbedc			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
-0x000dbee4	env_shield_dbee4			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
-0x000dbeec	env_city_dbeec			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
-0x000dbef8	env_day_dbef8	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
-0x00068f40	gpw_plane_side_on_68f40			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
-0x00068f6c	gpw_plane_underneath_68f6c			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
-0x00068f98	gpw_plane_angled_68f98			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
-0x00068fbc	gpw_use_defaults_68fbc			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
-0x00068fe0	gpw_place_missile_68fe0			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
-0x0006931c	gpw_set_clear_missile_6931c			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
-0x00069338	gpw_set_clear_all_missiles_69338			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
+0x000db95c	env_craft_hit_ground_db95c		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000db9a8	env_craft_hit_building_db9a8		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000db9f4	env_craft_hit_water_db9f4		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dba40	env_cannon_hit_dba40		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dba8c	env_cannon_hit_ground_dba8c		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbad8	env_cannon_hit_concrete_dbad8		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbb24	env_cannon_hit_water_dbb24		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbb70	env_missile_hit_dbb70		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbbbc	env_missile_hit_ground_dbbbc		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbc08	env_missile_hit_concrete_dbc08		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbc54	env_missile_hit_water_dbc54		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbca0	env_bomb_hit_dbca0		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbcec	env_bomb_hit_ground_dbcec		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbd38	env_bomb_hit_concrete_dbd38		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000dbd84	env_bomb_hit_water_dbd84		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	loads its destination pointer in EAX and tail-jumps to the shared parameter-line scanner (which saves/restores ebx,ecx,edx); returns scanned value in EAX; no stack args
+0x000db8a8	env_fix_horizon_db8a8			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
+0x000db8b0	env_unfix_horizon_db8b0	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
+0x000dbe28	env_normal_dbe28			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
+0x000dbe30	env_corridor_dbe30	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
+0x000dbe54	env_planet2_dbe54			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
+0x000dbe5c	env_space_dbe5c	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
+0x000dbe80	env_spacecorr_dbe80	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
+0x000dbeac	env_rings_dbeac	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
+0x000dbedc	env_moon_dbedc			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
+0x000dbee4	env_inferno_dbee4			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
+0x000dbeec	env_shield_dbeec			ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; only memory flags change; no stack args
+0x000dbef8	env_night_dbef8	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	entry point of the environment mode flag setters; AH is rewritten, rest of EAX preserved; no stack args
+0x00068f40	gpwPlaneFrontOn			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
+0x00068f6c	gpwPlaneSideOn			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
+0x00068f98	gpwPlaneUnderneath			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
+0x00068fbc	gpwShowCurrent			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
+0x00068fe0	gpwPlaneAngled			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
+0x0006931c	gpwPlaceMissile			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
+0x00069338	gpwSetClearMissile			ebx,ecx,edx,esi,edi,ebp	0	entry point of weapons-panel view/mode setter; only memory halfwords change; no stack args
 0x0009d524	ascii_stricmp_9d524	EAX:ef_addr32,EDX:ef_addr32	EAX:int32_t	ebx,ecx,esi,edi,ebp	0	case-insensitive ASCII compare; returns signed byte difference in EAX; EDX is clobbered
 0x0009cf2c	build_localized_path_9cf2c	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	builds localized candidate path in caller buffer EAX from name EDX; calls strncmp/strcpy/strcat; EAX and EDX clobbered
-0x0004c6a0	mp_zoom_out_map_4c6a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004c6a0 (119 bytes); map zoom step; no register inputs
-0x0004c718	mp_strike_list_selected_4c718			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004c718 (115 bytes); map zoom step; no register inputs
-0x000051d4	kots_click_play_type_51d4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000051d4 (86 bytes); cycles play-type toggle byte and shows widget.
-0x00042a98	gpw_map_mode_selected_42a98	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00042a98 (107 bytes); map-mode text via sprintf into stack buffer.
-0x0000bf70	onleaveOptions			ebx,ecx,edx,esi,edi,ebp	0	Original 0xbf70 (91 bytes); dumps pending record via 0xb3084
-0x000ab908	gnInitSettingsWindow	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0xab908 (54 bytes); formats 0x137278 into "number" widget
-0x0004c33c	mpClickMap			ebx,ecx,edx,esi,edi,ebp	0	Original 0x4c33c (126 bytes); cycles preview page byte 1a53dd, calls 41314 then 42548
-0x00042b04	WarWonLostStartup	EAX:uint32_t		ebx,ecx,edx,edi	0	Original 0x00042b04 (131 bytes); mission start refresh; pushes ebx,ecx,edx,edi
+0x0004c6a0	mpZoomInMap			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004c6a0 (119 bytes); map zoom step; no register inputs
+0x0004c718	mpZoomOutMap			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004c718 (115 bytes); map zoom step; no register inputs
+0x000051d4	kotsClickBase	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000051d4 (86 bytes); cycles play-type toggle byte and shows widget.
+0x00042a98	gpwUpdateTime	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00042a98 (107 bytes); map-mode text via sprintf into stack buffer.
+0x0000bf70	gpwSaveConflict			ebx,ecx,edx,esi,edi,ebp	0	Original 0xbf70 (91 bytes); dumps pending record via 0xb3084
+0x000ab908	guiUpdateMemoryUse	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0xab908 (54 bytes); formats 0x137278 into "number" widget
+0x0004c33c	mpCycleMap			ebx,ecx,edx,esi,edi,ebp	0	Original 0x4c33c (126 bytes); cycles preview page byte 1a53dd, calls 41314 then 42548
+0x00042b04	gpwUpdateMap	EAX:uint32_t		ebx,ecx,edx,edi	0	Original 0x00042b04 (131 bytes); mission start refresh; pushes ebx,ecx,edx,edi
 0x0004f0d4	route_fuel_4f0d4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004f0d4 (547 bytes); Route fuel estimate into the gauge float 0x1a56f8; docs/compiler-abi.md
-0x00098c1c	sumgengraph	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098c1c (654 bytes); Draw the share pie, legend and percentages; docs/compiler-abi.md
-0x0004eb8c	mpWPZoomToggle			ebx,ecx,edx,esi	0	Original 0x0004eb8c (135 bytes); waypoint slot from cursor; pushes ebx,ecx,edx,esi
-0x00040ec4	gc_performance_yes_40ec4	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x40ec4 XOR AH,AH; store AH at 0x1a364c; RET. Callback entry; EAX upper/lower bytes retained.
-0x00040ebc	gc_start_new_campaign_40ebc			eax,ebx,ecx,edx,esi,edi,ebp	0	0x40ebc MOV byte [0x1a364c],1; RET; no register inputs or clobbers; GUI callback.
+0x00098c1c	sumbalance	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098c1c (654 bytes); Draw the share pie, legend and percentages; docs/compiler-abi.md
+0x0004eb8c	mpClickWPHeight			ebx,ecx,edx,esi	0	Original 0x0004eb8c (135 bytes); waypoint slot from cursor; pushes ebx,ecx,edx,esi
+0x00040ec4	gcPerformanceNo	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x40ec4 XOR AH,AH; store AH at 0x1a364c; RET. Callback entry; EAX upper/lower bytes retained.
+0x00040ebc	gcPerformanceYes			eax,ebx,ecx,edx,esi,edi,ebp	0	0x40ebc MOV byte [0x1a364c],1; RET; no register inputs or clobbers; GUI callback.
 0x00120746	initialize_x87_runtime_120746			eax,ebx,ecx,edx,esi,edi,ebp	0	Original early RET or PUSH/POP EAX EBX ECX EDX ES DS around initialization; ECX retained for caller 0x120485.
 0x000ea270	clump_load	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0xea270..0xea3e9 saves six GPRs; callers 0x8b297/0x8b2a1 supply descriptors in EAX; 0x60-byte local frame.
 0x000aaee8	main_control_loop	EAX:int32_t,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0xaaee8..0xaafe6 saves EBX ECX ESI EDI; EDX is scratch; caller 0x8b2d2 passes argc/argv, returns zero.
@@ -3878,23 +3878,23 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000a6438	place_system_icon	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 616 bytes; sole caller a66bc; docs/compiler-abi.md
 0x000e26bc	draw_styled_text_e26bc	EAX:uint32_t,EDX:uint32_t,EBX:uint32_t,ECX:ef_addr32,[ESP+4]:uint32_t		esi,edi,ebp	4	Original 400 bytes; EAX unused caller passes zero; low BX Y and low stack byte style; sole caller a6cdb; docs/compiler-abi.md
 0x000ca290	blit_bitmap_clipped_ca290	EAX:ef_addr32,EDX:ef_addr32,EBX:uint32_t,ECX:uint32_t,[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t,[ESP+16]:uint32_t,[ESP+20]:uint32_t		esi,edi,ebp	20	Original 474 bytes; source low BX/CX; width,height,X,Y,stride stack; callers e276e/e281a/a6ff7; docs/compiler-abi.md
-0x00037260	gui_open_credits_37260			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; registry onopenCredits; shared tails 3718e/371ad and b1e0; ac7a8 receives fixed EAX name; EAX scratch
-0x00037254	gui_new_socket_37254			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; registry gnNewSocket; mode store then fallthrough to 37260; EAX scratch
-0x0004d9cc	gui_previous_assignment_4d9cc			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; EAX scratch; plain RET; callback-table entry; 4da90 calls 4d9cc; guest callees 4f314 and 4db60
-0x0004da2c	gui_make_assignment_4da2c			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; EAX scratch; plain RET; callback-table entry; 4da90 calls 4d9cc; guest callees 4f314 and 4db60
-0x0004da90	gui_view_assignment_4da90			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; EAX scratch; plain RET; callback-table entry; 4da90 calls 4d9cc; guest callees 4f314 and 4db60
-0x0004b1a4	gui_campaign_warning_ok_4b1a4			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; EAX scratch; signed AX difference compared after call; registry cgWarningOkClick; plain RET
-0x00050638	gui_draw_fuel_bar_50638		EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; ac9e8 then terminal a4db0 with fixed EAX key; registry mpDrawFuelBar; EAX pointer return; plain RET
-0x0005089c	gui_type2_click_5089c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 96 bytes; widget input; conditional second-digit read; AL-only lookup result; six preserved registers; EAX scratch; plain RET
-0x000508fc	gui_type3_click_508fc	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 96 bytes; widget input; conditional second-digit read; AL-only lookup result; six preserved registers; EAX scratch; plain RET
-0x0005095c	gui_type4_click_5095c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 96 bytes; widget input; conditional second-digit read; AL-only lookup result; six preserved registers; EAX scratch; plain RET
-0x00004b54	gui_kots_init_4b54	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original ASM; callback registry 12b838/12bb68/15bb84; complete terminal callees 487c/ac7a8/a4b80; docs/compiler-abi.md
-0x00084ddc	gui_show_summary_info_84ddc	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original ASM; callback registry 12b838/12bb68/15bb84; complete terminal callees 487c/ac7a8/a4b80; docs/compiler-abi.md
-0x000da2b0	env_clouds_da2b0	EAX:uint32_t	EAX:uint32_t	eax,ebx,ecx,edx,esi,edi,ebp	0	Original ASM; callback registry 12b838/12bb68/15bb84; complete terminal callees 487c/ac7a8/a4b80; docs/compiler-abi.md
+0x00037260	gnReadyToFly			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; registry onopenCredits; shared tails 3718e/371ad and b1e0; ac7a8 receives fixed EAX name; EAX scratch
+0x00037254	gnStartNetArcadeGame			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; registry gnNewSocket; mode store then fallthrough to 37260; EAX scratch
+0x0004d9cc	mpNextAssign			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; EAX scratch; plain RET; callback-table entry; 4da90 calls 4d9cc; guest callees 4f314 and 4db60
+0x0004da2c	mpPrevAssign			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; EAX scratch; plain RET; callback-table entry; 4da90 calls 4d9cc; guest callees 4f314 and 4db60
+0x0004da90	mpMakeAssign			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; EAX scratch; plain RET; callback-table entry; 4da90 calls 4d9cc; guest callees 4f314 and 4db60
+0x0004b1a4	mpMissPlanTask			ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; EAX scratch; signed AX difference compared after call; registry cgWarningOkClick; plain RET
+0x00050638	mpNoQuit		EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	ASM no inputs; ac9e8 then terminal a4db0 with fixed EAX key; registry mpDrawFuelBar; EAX pointer return; plain RET
+0x0005089c	mpType1Click	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 96 bytes; widget input; conditional second-digit read; AL-only lookup result; six preserved registers; EAX scratch; plain RET
+0x000508fc	mpType2Click	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 96 bytes; widget input; conditional second-digit read; AL-only lookup result; six preserved registers; EAX scratch; plain RET
+0x0005095c	mpType3Click	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 96 bytes; widget input; conditional second-digit read; AL-only lookup result; six preserved registers; EAX scratch; plain RET
+0x00004b54	arcEndgameAccept	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original ASM; callback registry 12b838/12bb68/15bb84; complete terminal callees 487c/ac7a8/a4b80; docs/compiler-abi.md
+0x00084ddc	guicheckver	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original ASM; callback registry 12b838/12bb68/15bb84; complete terminal callees 487c/ac7a8/a4b80; docs/compiler-abi.md
+0x000da2b0	env_darkside_fade_da2b0	EAX:uint32_t	EAX:uint32_t	eax,ebx,ecx,edx,esi,edi,ebp	0	Original ASM; callback registry 12b838/12bb68/15bb84; complete terminal callees 487c/ac7a8/a4b80; docs/compiler-abi.md
 0x0005086c	refresh_type_widgets_5086c			ebx,ecx,edx,esi,edi,ebp	0	Original 5086c..5089a and 50a52..50b34; no incoming reads; saves EBX/ECX/EDX; callers 5089c@508f4 and 508fc@50954 discard EAX; docs/compiler-abi.md
-0x00004cf4	gui_change_difficulty_4cf4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original ASM; PUSH/POP EBX EDX; remaining GPRs preserved by callees; registry slots 12b810/12b968; docs/compiler-abi.md
-0x0000a974	gui_zoom_map_a974	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original ASM; PUSH/POP EBX EDX; remaining GPRs preserved by callees; registry slots 12b810/12b968; docs/compiler-abi.md
-0x0000b574	gui_close_target_view_b574	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original b574..b5cc; saves EBX/EDX; other GPRs preserved by callees; callback registry gpwCloseTargetView; docs/compiler-abi.md
+0x00004cf4	gpwSelectLevel	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original ASM; PUSH/POP EBX EDX; remaining GPRs preserved by callees; registry slots 12b810/12b968; docs/compiler-abi.md
+0x0000a974	gcChangeMode	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original ASM; PUSH/POP EBX EDX; remaining GPRs preserved by callees; registry slots 12b810/12b968; docs/compiler-abi.md
+0x0000b574	gpwZoomTargetView	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original b574..b5cc; saves EBX/EDX; other GPRs preserved by callees; callback registry gpwCloseTargetView; docs/compiler-abi.md
 0x0010d466	heap_release_empty_10d466			ebx,ecx,edx,esi,edi,ebp	0	Original 10d466..10d4c4 plus shared epilogue 10d756..10d75c; no register inputs, EAX/flags clobbered; five saved registers restored; callers 10d4c4@10d4cd saves EAX in EBX first,10d689@10d68f saves EAX on stack first; INT31 AX0502 and ES-based DOS AH49 release services dispatched through guest gates
 0x0010d689	heap_alloc_mode1_10d689	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 10d689..10d75c; five saved registers plus saved size; only direct caller found 10d75c@10d78f loads saved size into EAX and consumes EAX as pointer; shared epilogue 10d753; DOS and DPMI services use guest interrupt gates
 0x0010d75c	heap_grow_alternate_10d75c	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 10d75c..10d80b plus shared epilogue 10d753; five saved registers and saved size; only direct caller found 10d80b@10d82f forwards EAX and tests result; extended allocation uses the named DOS gate; caller only tests EAX
@@ -3904,159 +3904,159 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000347bc	refresh_menu_name_list_347bc	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 136-byte body; sole direct inventory caller 345e8@3475b loads root from [ESI+0x51] and ignores EAX; saved EBX/ECX/EDX/ESI and audited callee preservation of EDI/EBP; EAX scratch; scoped compiled-body/callee-model evidence only
 0x00034d94	shutdown_menu_session_34d94			ebx,ecx,edx,esi,edi,ebp	0	Original 131-byte body saves EBX/ECX/EDX; callees preserve ESI/EDI/EBP; callers 34f30@34f79 and 3527c@352c7 ignore EAX; close a7990 takes one stack argument with RET4.
 0x00034844	accept_network_mission_name_34844	EAX:ef_addr32		ebx,edx,esi,edi,ebp	0	Original ASM reads EAX+27; saves EBX/EDX/ESI; callees preserve EDI/EBP; callback pointer 12b5c0, no direct inventory callers; EAX/ECX scratch.
-0x000337ec	show_serial_settings_337ec	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 156-byte body saves EBX/ECX/EDX; callees preserve ESI/EDI/EBP; callback pointer 12b628; no direct inventory callers; EAX scratch.
-0x00033888	show_modem_settings_33888	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 228-byte body saves EBX/ECX/EDX; callees preserve ESI/EDI/EBP; callback pointer 12b630; no direct inventory callers; EAX scratch.
+0x000337ec	onopenIpxSettings	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 156-byte body saves EBX/ECX/EDX; callees preserve ESI/EDI/EBP; callback pointer 12b628; no direct inventory callers; EAX scratch.
+0x00033888	onopenSerialSettings	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 228-byte body saves EBX/ECX/EDX; callees preserve ESI/EDI/EBP; callback pointer 12b630; no direct inventory callers; EAX scratch.
 0x000340a4	show_network_service_list_340a4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX/ESI/EDI, callees preserve EBP; callback pointer 12bb80; no direct inventory callers; EAX scratch.
 0x00034140	open_network_service_34140	EAX:ef_addr32		ebx,edx	0	Original saves EBX/EDX; other registers conservatively scratch across indirect fatal callback; callback pointer 12bb88; no direct inventory callers; inline number at selection+3f.
 0x00033ee8	change_network_socket_33ee8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX/ESI; normal callees preserve EDI/EBP; callback pointer 12b590; no direct inventory callers; cdecl scanner output is a local dword; EAX scratch.
 0x000344bc	change_network_channel_344bc	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX/ESI; normal callees preserve EDI/EBP; callback pointer 12b5a0; no direct inventory callers; cdecl scanner output local signed dword; EAX scratch.
 0x00033b5c	refresh_serial_status_33b5c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX/ESI; normal callees preserve EDI/EBP; direct callers 34f94@3508f and @350c4 pass selected widget in EAX and ignore return; callback slot 12b668; EAX scratch.
 0x00034bcc	initialize_network_dialog_34bcc			ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX, ESI/EDI/EBP preserved by callees; direct caller 34480@3448c initializes EAX=0 but body overwrites before use; callback slot 12b5d8; no other direct inventory callers; EAX scratch.
-0x00033c64	initialize_players_window_33c64	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes/pops all six preserved GPRs; EAX root feeds three widget lookups; plain RET; callback slot 12b4f0; no direct inventory callers; EAX scratch.
+0x00033c64	gnInitSettingsWindow	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes/pops all six preserved GPRs; EAX root feeds three widget lookups; plain RET; callback slot 12b4f0; no direct inventory callers; EAX scratch.
 0x000345e8	change_network_loop_345e8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes/pops six saved GPRs, plain RET; EAX widget text+27, number label+3f, parent+51; callback slot 12b5a8, no direct inventory callers; scanner is cdecl; EAX scratch.
 0x0003396c	initialize_network_service_window_3396c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes/pops all six saved GPRs, plain RET; EAX root into three widget lookups; callback pointer 12bb78, no direct inventory callers; signed AX whitespace index; EAX scratch.
 0x000371b0	load_credits_window_371b0	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX; remaining registers preserved by callees; callback pointer 12b550, no direct inventory callers; dynamic hooks 132ab4 EAX path -> EAX size, 132ab8 EAX path/EDX buffer -> AL success, 132a74 cdecl variadic; default eb2c0 preserves ECX/EDX even when it returns; EAX scratch.
 0x00033630	refresh_network_controls_33630			ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX, callees preserve ESI/EDI/EBP; plain RET in second body range 33dbe..33e78; no incoming register read before definition affects observable decisions; caller 34480@34496 ignores EAX, caller 33e78@33e8e retains ECX dialog; 17 direct call/tail sites; EAX scratch.
-0x00033720	net_new_number_33720	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 21-byte body; pushes EDX, loads widget text +0x27 into EDX, EAX=0x0015f57d, calls 9d749/a2bdc, restores EDX; callback table 0x12b648, no direct callers; compiled C/original ASM 48 scoped cases across three entries
-0x00033738	net_new_pt_33738	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 21-byte body; pushes EDX, loads widget text +0x27 into EDX, EAX=0x0015f53d, calls 9d749/a2bdc, restores EDX; callback table 0x12b650, no direct callers; compiled C/original ASM 48 scoped cases across three entries
-0x000337ac	net_open_modem_status_337ac	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 21-byte body; pushes EDX, loads widget text +0x27 into EDX, EAX=0x0015f4fd, calls 9d749/a2bdc, restores EDX; callback table 0x12b660, no direct callers; compiled C/original ASM 48 scoped cases across three entries
-0x000336c0	net_new_fifo_len_336c0			ebx,ecx,edx,esi,edi,ebp	0	Original ASM; no input consumed by called clear/shutdown/settings/refresh; final JMP 33630, zero IPX branch RET 33618; callback slot 0x12b618, no direct callers; 288 scoped compiled-C/original comparisons across both callbacks
-0x000336f0	net_open_ipx_settings_336f0			ebx,ecx,edx,esi,edi,ebp	0	Original ASM; no input consumed by called clear/shutdown/settings/refresh; final JMP 33630, zero IPX branch RET 33618; callback slot 0x12b620, no direct callers; 288 scoped compiled-C/original comparisons across both callbacks
-0x00033760	net_new_init_string_33760	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX, 16-byte local, widget retained in EBX; cdecl a4342 then EAX widget/EDX local to a7588, a2bdc; callback slot 12b658, no direct callers; 56 scoped compiled-C/original-ASM comparisons
-0x0003361c	net_new_parity_3361c			ebx,ecx,edx,esi,edi,ebp	0	Original ASM no consumed input; parity falls into 33630, port tail-jumps 33630; port zero-extends mode byte after shutdown, stores selector AL before clear; callback slot 12b600, no direct callers; 240 scoped comparisons across both callbacks
-0x000337c4	net_new_port_337c4			ebx,ecx,edx,esi,edi,ebp	0	Original ASM no consumed input; parity falls into 33630, port tail-jumps 33630; port zero-extends mode byte after shutdown, stores selector AL before clear; callback slot 12b5f0, no direct callers; 240 scoped comparisons across both callbacks
-0x000335c0	net_new_baud_335c0	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 89-byte body saves EBX/ECX/EDX/EDI; widget held in EDX across clear/shutdown, text +0x27 read afterwards; cdecl scanner df26f, 4-byte local; callback slot 12b5f8, no direct callers; 30 scoped comparisons execute original scanner
-0x00034480	net_start_arcade_34480			ebx,ecx,edx,esi,edi,ebp	0	Original ASM: arcade explicitly pushes EDX, resets socket word, calls no-input 34bcc; channel calls shutdown/clear before byte XOR then tail-jumps 33630; callback slot 12b580, no direct callers; 192 scoped comparisons across both callbacks
-0x000344a0	net_new_channel_344a0			ebx,ecx,edx,esi,edi,ebp	0	Original ASM: arcade explicitly pushes EDX, resets socket word, calls no-input 34bcc; channel calls shutdown/clear before byte XOR then tail-jumps 33630; callback slot 12b598, no direct callers; 192 scoped comparisons across both callbacks
-0x00033ad8	net_open_loops_form_33ad8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 129-byte body saves EBX/EDX, root held in EBX, 72-byte local; four EAX root/EDX name finds and EAX widget/EDX text shows; cdecl a4342; callback slot 12b638, no direct callers; 56 scoped compiled-C/original-ASM comparisons
-0x000341d8	net_directplay_game_selected_341d8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 62-byte body saves EBX/ECX/EDX/ESI; find EAX root/EDX 182d94; rows EBX 4288f0 stride64; count signed CMP/SETL each iteration; next link ECX+21 read after show; callback slot 12bb90, no direct callers; 144 scoped comparisons
-0x00035eb8	net_new_type_35eb8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 75-byte body saves EBX/ECX/EDX, root in ECX; normalized type byte saved in local before both a73cc calls, EAX root/EDX name/EBX flag; callback slot 12b5e8, no direct callers; 128 scoped comparisons executing original flag setter
-0x00035e68	net_open_rx_status_35e68	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 37-byte body pushes EBX/ECX/EDX, holds widget in ECX; EAX widget/EDX 182fa8/EBX0 to a75b4, EAX widget to a7434, two zero stack words to 35de0 with RET8; callback slot 12b560, no direct callers; 64 scoped comparisons across both callbacks
-0x00035e90	net_set_nonentry_flag_35e90	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 37-byte body pushes EBX/ECX/EDX, holds widget in ECX; EAX widget/EDX 182fa8/EBX0 to a75b4, EAX widget to a7434, two zero stack words to 35de0 with RET8; callback slot 12b568, no direct callers; 64 scoped comparisons across both callbacks
-0x000345d4	net_new_end_string_345d4			ebx,ecx,edx,esi,edi,ebp	0	Callback slot 12b640; 345d4 conditional shared RET 345d2 or tail a4d90(EAX=182e10); RET0; callee ABI from original disassembly; source comparison report local/network-dialog-source-20261117/report.json
-0x000347ac	net_open_loops_347ac	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Callback slot 12b5b0; 347ac loads byte widget+10, zero extends and tails a4b80; RET0; callee ABI from original disassembly; source comparison report local/network-dialog-source-20261117/report.json
-0x000349ec	net_main_loop_349ec	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Callback slot 12b4f8; lookup a78bc(widget,182e60), store result 19f320 before refresh 348e4; RET0; original callee ABI audited; local/network-status-source-20261117/report.json
-0x00035128	net_open_initialise_35128			ebx,ecx,edx,esi,edi,ebp	0	Callback slot 12b5e0; set byte 19f59b=ff before close a3e04, clear 34ea4, tail ac7a8(EAX=182f24); RET0; original callee ABI audited; local/network-status-source-20261117/report.json
-0x00084afc	guiClosedownHelp			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0xabc98; inherits target signature (open_help_window).
-0x00084b04	UpdateMagnify			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0xabce8; inherits target signature (close_help_window).
-0x00084b0c	gnStartup			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x34f94; inherits target signature (update_mission_page_34f94).
-0x00084b14	gnClosedown			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x34ca4; inherits target signature (start_session_34ca4).
-0x00084b1c	rxmissStartup			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x34e18; inherits target signature (end_session_34e18).
-0x00084b24	gnNetAbort			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x33750; inherits target signature (host_refuse_new_players).
-0x00084b2c	rxmissMainloop			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x35144; inherits target signature (reset_network_pages).
-0x00084b34	rxmissClosedown			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x35590; inherits target signature (step_menu_screen_35590).
-0x00084b3c	txmissStartup			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x357a4; inherits target signature (start_screen_357a4).
-0x00084b44	txmissMainloop			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x35cfc; inherits target signature (prepare_briefing_file_35cfc).
-0x00084b4c	txmissClosedown			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x36f84; inherits target signature (step_setup_screen_36f84).
-0x00084b54	gnReadyToFly			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x3711c; inherits target signature (reset_list_view_3711c).
-0x00084b5c	gpwWeaponsAccepted			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x69fac; inherits target signature (rebuild_tactical_screen_69fac).
-0x00084b64	gpwGenerateCampaign			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x689f0; inherits target signature (copy_table_689f0).
-0x00084b6c	gpwClickCampaign			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x40e20; inherits target signature (start_conflict_dialog).
-0x00084b7c	InitSim2			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x7cc5c; inherits target signature (show_main_widgets_7cc5c).
-0x00084b84	simShowDebrief			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x7cc38; inherits target signature (run_named_widget_7cc38).
-0x00084b9c	gpwSimTypeSelected			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x7ccd0; inherits target signature (call_b1a10_1379bc).
-0x00084bac	gpwContinueArcade			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x4738; inherits target signature (reset_menu_state_4738).
-0x00084bb4	InitArcade2			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x4bf8; inherits target signature (select_entry_4bf8).
-0x0000c838	gui_show_debrief_c838			ebx,ecx,edx,esi,edi,ebp	0	Signed word increment and compare, then direct redraw call to 0xc868. Original pushes EBX/ECX/EDX; no caller input.
-0x00084ac4	QuitEF2000Yes			ebx,ecx,edx,esi,edi,ebp	0	Original EAX widget name, CALL 0xa4d90, then JMP 0xac9a0 using returned EAX. Callback table slot 0x12b988.
-0x00084aec	QuitEF2000No			ebx,ecx,edx,esi,edi,ebp	0	Original CALL 0x830b8, load EAX message, then JMP 0xac7c8. Callback table slot 0x12b990.
-0x00084b74	InitPickMiss			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x41028; direct C tail call to setup_dialog_41028. OpenWatcom emits a single JMP to the named target.
-0x00084bc4	arcNextDifficulty			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x4e14; direct C tail call to enter_hiscore_screen_4e14. OpenWatcom emits a single JMP to the named target.
-0x00084bf4	gpwTestClicked			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xc594; direct C tail call to finish_trace_c594. OpenWatcom emits a single JMP to the named target.
-0x00084bfc	gpwClickTimeAdjust			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xb544; direct C tail call to apply_two_a4b80_b544. OpenWatcom emits a single JMP to the named target.
-0x00084c04	gpwCloseDebrief			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xd550; direct C tail call to refresh_status_widgets_d550. OpenWatcom emits a single JMP to the named target.
-0x00084c0c	gpwNextFLight			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xd628; direct C tail call to emit_and_advance_d628. OpenWatcom emits a single JMP to the named target.
-0x00084c1c	QuitEF2000			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x42e8c; direct C tail call to show_campaign_result. OpenWatcom emits a single JMP to the named target.
-0x00084c2c	sumaircraftgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x99ee4; direct C tail call to draw_total_loss_graph. OpenWatcom emits a single JMP to the named target.
-0x00084c34	sumgroundgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x99fe0; direct C tail call to draw_plane_loss_graph. OpenWatcom emits a single JMP to the named target.
-0x00084c3c	sumstaticgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9a0dc; direct C tail call to draw_ground_loss_graph. OpenWatcom emits a single JMP to the named target.
-0x00084c44	sumgenbar			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9a1d8; direct C tail call to draw_area_loss_graph. OpenWatcom emits a single JMP to the named target.
-0x00084c54	sumgencamp			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9bba4; direct C tail call to draw_hud_frame_9bba4. OpenWatcom emits a single JMP to the named target.
-0x00084c5c	openservicesell			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x34298; direct C tail call to show_game_list. OpenWatcom emits a single JMP to the named target.
-0x00084c64	entergamename			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x34390; direct C tail call to show_notice_34390. OpenWatcom emits a single JMP to the named target.
-0x00084c6c	simrecallmiss			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7bc00; direct C tail call to toggle_debrief_group. OpenWatcom emits a single JMP to the named target.
-0x00084c74	gpwUpdateTime			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x42f7c; direct C tail call to bind_page_widgets_42f7c. OpenWatcom emits a single JMP to the named target.
-0x00084c7c	InitCustom			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7e2a8; direct C tail call to update_flight_options_widgets. OpenWatcom emits a single JMP to the named target.
-0x0004c610	mp_cycle_map_4c610			ebx,ecx,edx,esi,edi,ebp	0	16-bit 1 - old selection with both dirty bytes set.
-0x0004f2f8	mp_click_v8_okay_4f2f8			ebx,ecx,edx,esi,edi,ebp	0	Find the warning widget, close its ID, then tail-call the view reset.
-0x0004f36c	mp_warning_ok_click_4f36c			ebx,ecx,edx,esi,edi,ebp	0	Find the second warning widget, close its ID, then tail-call the view reset.
-0x000505e4	mp_return_to_campaign_505e4			ebx,ecx,edx,esi,edi,ebp	0	Retain the original lookup pointer across activation, then redraw it.
-0x00050604	mp_no_quit_50604			ebx,ecx,edx,esi,edi,ebp	0	Restore three menu fields, reset the view, then set mode six.
-0x00050750	mp_miss_plan_task_50750			ebx,ecx,edx,esi,edi,ebp	0	Set both dirty bytes and toggle the task byte on zero versus nonzero.
-0x000507f4	mp_set_role_507f4			ebx,ecx,edx,esi,edi,ebp	0	Look up the role selector and close the widget ID.
-0x0005080c	mp_set_ac_type_5080c			ebx,ecx,edx,esi,edi,ebp	0	Close the previous aircraft widget before activating the new one.
-0x00050c40	mp_redraw_target_view_50c40	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Wrap the view toggle and update the incoming widget label.
-0x00084b8c	ChooseEnemy			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7ccdc; exact C tail JMP through the named hybrid binding finish_enemy_selection_7ccdc.
-0x00084b94	gpwExitSimulator			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7d2f8; exact C tail JMP through the named hybrid binding close_simulator_7d2f8.
-0x00084ba4	onopenParams			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7c770; exact C tail JMP through the named hybrid binding open_simulator_parameters_7c770.
-0x00084bbc	gpwSelectLevel			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x494c; exact C tail JMP through the named hybrid binding select_arcade_level_494c.
-0x00084bcc	kotsClickTeam			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x4f18; exact C tail JMP through the named hybrid binding select_kots_team_4f18.
-0x00084bd4	InitCampaign			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x5630; exact C tail JMP through the named hybrid binding initialize_campaign_5630.
-0x00084bdc	gpwLoadSaveCampaign			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xbfcc; exact C tail JMP through the named hybrid binding load_saved_campaign_bfcc.
-0x00084be4	gpwRedrawMap			eax,ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xa9a4 reaches a bare RET; preserves all GPRs and flags.
-0x00084bec	gpwExitCampaign			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xb1e0; exact C tail JMP through the named hybrid binding exit_campaign_b1e0.
-0x00084c14	gcClickMap			eax,ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xe48c reaches a bare RET; preserves all GPRs and flags.
-0x00084c24	onopenDirectPlaySettings			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x98bec; exact C tail JMP through the named hybrid binding open_directplay_settings_98bec.
-0x00004318	gui_mainloop_4318	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Load highscores without arguments, then refresh using the saved incoming widget.
-0x0000a960	gui_change_mode_a960	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Pass the widget to the original high-score or help callback according to the mode.
-0x0000bde8	gui_click_pilot1_bde8			ebx,ecx,edx,esi,edi,ebp	0	Find the four named entries and close their widget IDs in order.
-0x0000be38	gpwOpenDebrief	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Shared tail of gpwClickPilot1; close the widget ID in the EAX widget.
-0x0000be48	gui_click_pilot2_be48	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot zero in DL.
-0x0000be8c	gui_click_pilot3_be8c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot one in DL.
-0x0000bed8	gui_click_pilot4_bed8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot two in DL.
-0x0000bf24	gui_save_conflict_bf24	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot three in DL.
-0x0000ca40	gui_alter_size_ca40	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Copy the two size words in order, replacing AX with the last word and retaining high EAX.
-0x0004bc40	mp_zoom_in_map_4bc40	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Reload the mode before each named zoom callback; original calls at 0x4bc51, 0x4bc64, 0x4bc77.
-0x0004bec0	mp_redraw_map_4bec0			ebx,ecx,edx,esi,edi,ebp	0	Draw the active marker and map, then clear the dirty latch. Map select resets its incoming EAX.
-0x0004bef0	mp_map_select_4bef0			ebx,ecx,edx,esi,edi,ebp	0	Pass three named layer lists in EAX, EDX and EBX. Draw the route overlay for mode four.
-0x0004c638	mp_ewr_coverage_4c638			ebx,ecx,edx,esi,edi,ebp	0	Cycle the EWR state byte, preserving its intermediate store and original wrap.
-0x0004c66c	mp_toggle_flags_4c66c			ebx,ecx,edx,esi,edi,ebp	0	Cycle the flags state byte, preserving its intermediate store and original wrap.
-0x0004dae8	mp_clear_wp_route_4dae8			ebx,ecx,edx,esi,edi,ebp	0	Call named dialog and widget helpers, reloading the index after the callback.
-0x0004e768	mp_redraw_wp_heights_4e768			ebx,ecx,edx,esi,edi,ebp	0	Reset route entries 1 through 24 and call the named update with EAX zero.
-0x0004eb78	mp_inc_speed_4eb78		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Store and return the zoom toggle in EAX, preserving the comparison with one.
-0x0004ec14	mp_dec_speed_4ec14			ebx,ecx,edx,esi,edi,ebp	0	Wrap the speed word before clamping to 900; use the named original waypoint refresh.
-0x0004ec44	mp_mission_1_click_4ec44			ebx,ecx,edx,esi,edi,ebp	0	Wrap the speed word before clamping to 120; use the named original waypoint refresh.
-0x00050c2c	mp_change_mode_50c2c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Forward EAX to map zoom or the original high-score callback according to the view byte.
-0x000dbdd0	env_normal_dbdd0			ebx,ecx,edx,esi,edi,ebp	0	Use a 100-byte stack message and the original variadic formatter and one-argument cdecl error callback.
-0x00040e50	gc_set_difficulty_40e50			ebx,ecx,edx,esi,edi,ebp	0	Open and enable the named campaign difficulty widgets in original order.
-0x00040ed0	gc_performance_no_40ed0	EAX:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Parse the widget text, mirror AL into both selection bytes and return the original EAX result.
-0x00040ee4	gc_load_old_campaign_40ee4			ebx,ecx,edx,esi,edi,ebp	0	Refresh the original campaign view and copy the 12-byte campaign key.
-0x00040f18	gc_loadfile_accepted_40f18			ebx,ecx,edx,esi,edi,ebp	0	Replace the guest router with named widget, campaign and view calls in original order.
-0x00040f64	gc_init_main_menu_40f64			ebx,ecx,edx,esi,edi,ebp	0	Use the named pending-name setter after copying the campaign key.
-0x00040f9c	gc_set_campaign_difficulty_40f9c			ebx,ecx,edx,esi,edi,ebp	0	Keep the original EAX availability callback and use named operations for both outcomes.
-0x00069354	gpw_check_hit_pylon_69354		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Clear thirteen pylon marks through the AX-indexed helper and return thirteen.
-0x00069914	gpw_show_current_69914			eax,ebx,ecx,edx,esi,edi,ebp	0	Latch current weapon visibility. Original is a word store and RET, preserving EAX.
-0x00069920	gpw_turn_y_plane_69920	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Read the original widget flags and update the first angle in the original order.
-0x00069978	gpw_arcade_accepted_69978	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Read the original widget flags and update the second angle in the original order.
-0x000699d4	gpw_open_big_current_weapon_699d4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Use the named widget lookup before clearing the selected text.
-0x000f4db8	gui_script_size_f4db8			ebx,ecx,edx,esi,edi,ebp	0	Use named token reader and numeric parse with the original two- and three-argument cdecl reporting.
-0x000f4ed4	gui_script_from_f4ed4			ebx,ecx,edx,esi,edi,ebp	0	Use the same direct parser calls as SIZE and preserve the per-mode field order.
-0x000f4ff0	gui_script_backdrop_f4ff0			ebx,ecx,edx,esi,edi,ebp	0	Use the same direct parser calls as SIZE, with two allowed modes and original field order.
-0x000f50ec	gui_script_action_f50ec			ebx,ecx,edx,esi,edi,ebp	0	Use the named token and string-copy calls, reloading the current widget after diagnostics.
-0x000f5180	gui_script_pointer_f5180			ebx,ecx,edx,esi,edi,ebp	0	Use the named token and string-copy calls, preserving the original POINTER flag test.
-0x000f5214	gui_script_gadgetry_f5214			ebx,ecx,edx,esi,edi,ebp	0	Use the original 100-byte path buffer and named graphics calls. Palette extrema start at index zero.
-0x000f53bc	gui_script_name_f53bc			ebx,ecx,edx,esi,edi,ebp	0	Use the original 100-byte path buffer and the second named graphics-buffer selector.
-0x000f5484	gui_script_rect_f5484			ebx,ecx,edx,esi,edi,ebp	0	Parse six coordinates by named calls and use the original mixed register and stack setter.
-0x000da7fc	env_load_missile_palette_da7fc			ebx,ecx,edx,esi,edi,ebp	0	Select the original destination pair and pass the scanned filename to the named companion loader.
-0x000da964	env_world_name_da964			ebx,ecx,edx,esi,edi,ebp	0	Scan two global coordinates and copy the low words of the local results.
-0x000da9d4	env_xmap_name_da9d4			ebx,ecx,edx,esi,edi,ebp	0	Scan, check, copy and append the filename using the named string functions.
-0x000daa5c	env_mmap_name_daa5c			ebx,ecx,edx,esi,edi,ebp	0	Scan the signed index and filename; keep the original two-argument range diagnostic.
-0x000dab40	env_ref_point_dab40			ebx,ecx,edx,esi,edi,ebp	0	Scan, check, copy and append the reference filename.
-0x000dabc8	env_map_name_dabc8			ebx,ecx,edx,esi,edi,ebp	0	Uppercase the scanned name before copying it to the game field.
-0x000db0b4	env_load_player_virtual_db0b4			ebx,ecx,edx,esi,edi,ebp	0	Call the record pool initializer with the name; its preserved DH carries the original ff constant.
-0x000db114	env_load_player_sort_db114			ebx,ecx,edx,esi,edi,ebp	0	Consume the player sort name and keep the original no-op callback.
-0x000db16c	env_load_player_db16c			ebx,ecx,edx,esi,edi,ebp	0	Pass the parsed name to the 39300 model lookup and word store.
-0x000db1c4	env_set_flak_count_db1c4			ebx,ecx,edx,esi,edi,ebp	0	Consume the flak count name and keep the original no-op callback.
-0x000db21c	env_load_flak_db21c			ebx,ecx,edx,esi,edi,ebp	0	Scan the flak label directly, report the signed count limit and clear the flak state.
-0x000db420	env_cloud_fade_db420			ebx,ecx,edx,esi,edi,ebp	0	Scan directly into the five record fields in original order; decrement the first field read.
-0x000da1b4	env_darkside_fade_da1b4			ebx,ecx,edx,esi,edi,ebp	0	Scan depth into a local and color into its global; call the stack-only scale setter.
-0x000da224	env_coltab_da224			ebx,ecx,edx,esi,edi,ebp	0	Scan the upper and lower bounds before the color; pass the bounds in original register order.
-0x000da2b8	env_altitude_da2b8			ebx,ecx,edx,esi,edi,ebp	0	Scan altitude and name; report capacity and reload the index before writing.
-0x000da360	env_altitude2_da360			ebx,ecx,edx,esi,edi,ebp	0	Scan two global heights and append the named texture; preserve the presence flag and signed conversion.
-0x000da408	env_ground_da408			ebx,ecx,edx,esi,edi,ebp	0	Scan two global ground heights and append the named texture; preserve the presence flag and signed conversion.
-0x000da4b0	env_ceiling_da4b0			ebx,ecx,edx,esi,edi,ebp	0	Scan the ceiling directly into its word and negate it after scanning.
-0x000da518	env_planet_number_da518			ebx,ecx,edx,esi,edi,ebp	0	Scan the planet index directly into its word and negate it after scanning.
-0x000da580	env_game_type_da580			ebx,ecx,edx,esi,edi,ebp	0	Scan the game type directly into its original destination word.
+0x00033720	gnNewEndString	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 21-byte body; pushes EDX, loads widget text +0x27 into EDX, EAX=0x0015f57d, calls 9d749/a2bdc, restores EDX; callback table 0x12b648, no direct callers; compiled C/original ASM 48 scoped cases across three entries
+0x00033738	gnNewNumber	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 21-byte body; pushes EDX, loads widget text +0x27 into EDX, EAX=0x0015f53d, calls 9d749/a2bdc, restores EDX; callback table 0x12b650, no direct callers; compiled C/original ASM 48 scoped cases across three entries
+0x000337ac	gnNewInitString	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 21-byte body; pushes EDX, loads widget text +0x27 into EDX, EAX=0x0015f4fd, calls 9d749/a2bdc, restores EDX; callback table 0x12b660, no direct callers; compiled C/original ASM 48 scoped cases across three entries
+0x000336c0	gnNewFifo			ebx,ecx,edx,esi,edi,ebp	0	Original ASM; no input consumed by called clear/shutdown/settings/refresh; final JMP 33630, zero IPX branch RET 33618; callback slot 0x12b618, no direct callers; 288 scoped compiled-C/original comparisons across both callbacks
+0x000336f0	gnNewFifoLen			ebx,ecx,edx,esi,edi,ebp	0	Original ASM; no input consumed by called clear/shutdown/settings/refresh; final JMP 33630, zero IPX branch RET 33618; callback slot 0x12b620, no direct callers; 288 scoped compiled-C/original comparisons across both callbacks
+0x00033760	gnNewPt	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original saves EBX/ECX/EDX, 16-byte local, widget retained in EBX; cdecl a4342 then EAX widget/EDX local to a7588, a2bdc; callback slot 12b658, no direct callers; 56 scoped compiled-C/original-ASM comparisons
+0x0003361c	gnNewBaud			ebx,ecx,edx,esi,edi,ebp	0	Original ASM no consumed input; parity falls into 33630, port tail-jumps 33630; port zero-extends mode byte after shutdown, stores selector AL before clear; callback slot 12b600, no direct callers; 240 scoped comparisons across both callbacks
+0x000337c4	gnNewType			ebx,ecx,edx,esi,edi,ebp	0	Original ASM no consumed input; parity falls into 33630, port tail-jumps 33630; port zero-extends mode byte after shutdown, stores selector AL before clear; callback slot 12b5f0, no direct callers; 240 scoped comparisons across both callbacks
+0x000335c0	gnNewPort	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 89-byte body saves EBX/ECX/EDX/EDI; widget held in EDX across clear/shutdown, text +0x27 read afterwards; cdecl scanner df26f, 4-byte local; callback slot 12b5f8, no direct callers; 30 scoped comparisons execute original scanner
+0x00034480	gnRequestNewSocket			ebx,ecx,edx,esi,edi,ebp	0	Original ASM: arcade explicitly pushes EDX, resets socket word, calls no-input 34bcc; channel calls shutdown/clear before byte XOR then tail-jumps 33630; callback slot 12b580, no direct callers; 192 scoped comparisons across both callbacks
+0x000344a0	gnNewServerFlag			ebx,ecx,edx,esi,edi,ebp	0	Original ASM: arcade explicitly pushes EDX, resets socket word, calls no-input 34bcc; channel calls shutdown/clear before byte XOR then tail-jumps 33630; callback slot 12b598, no direct callers; 192 scoped comparisons across both callbacks
+0x00033ad8	onopenModemSettings	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 129-byte body saves EBX/EDX, root held in EBX, 72-byte local; four EAX root/EDX name finds and EAX widget/EDX text shows; cdecl a4342; callback slot 12b638, no direct callers; 56 scoped compiled-C/original-ASM comparisons
+0x000341d8	onopenDirectPlayGames	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 62-byte body saves EBX/ECX/EDX/ESI; find EAX root/EDX 182d94; rows EBX 4288f0 stride64; count signed CMP/SETL each iteration; next link ECX+21 read after show; callback slot 12bb90, no direct callers; 144 scoped comparisons
+0x00035eb8	onopenInitialise	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 75-byte body saves EBX/ECX/EDX, root in ECX; normalized type byte saved in local before both a73cc calls, EAX root/EDX name/EBX flag; callback slot 12b5e8, no direct callers; 128 scoped comparisons executing original flag setter
+0x00035e68	onopenTxstatus	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 37-byte body pushes EBX/ECX/EDX, holds widget in ECX; EAX widget/EDX 182fa8/EBX0 to a75b4, EAX widget to a7434, two zero stack words to 35de0 with RET8; callback slot 12b560, no direct callers; 64 scoped comparisons across both callbacks
+0x00035e90	onopenRxstatus	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 37-byte body pushes EBX/ECX/EDX, holds widget in ECX; EAX widget/EDX 182fa8/EBX0 to a75b4, EAX widget to a7434, two zero stack words to 35de0 with RET8; callback slot 12b568, no direct callers; 64 scoped comparisons across both callbacks
+0x000345d4	gnOpenLoops			ebx,ecx,edx,esi,edi,ebp	0	Callback slot 12b640; 345d4 conditional shared RET 345d2 or tail a4d90(EAX=182e10); RET0; callee ABI from original disassembly; source comparison report local/network-dialog-source-20261117/report.json
+0x000347ac	onleaveLoops	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Callback slot 12b5b0; 347ac loads byte widget+10, zero extends and tails a4b80; RET0; callee ABI from original disassembly; source comparison report local/network-dialog-source-20261117/report.json
+0x000349ec	gnInitPlayersWindow	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Callback slot 12b4f8; lookup a78bc(widget,182e60), store result 19f320 before refresh 348e4; RET0; original callee ABI audited; local/network-status-source-20261117/report.json
+0x00035128	gnInitialiseAbort			ebx,ecx,edx,esi,edi,ebp	0	Callback slot 12b5e0; set byte 19f59b=ff before close a3e04, clear 34ea4, tail ac7a8(EAX=182f24); RET0; original callee ABI audited; local/network-status-source-20261117/report.json
+0x00084afc	guiStartupHelp			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0xabc98; inherits target signature (open_help_window).
+0x00084b04	guiClosedownHelp			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0xabce8; inherits target signature (close_help_window).
+0x00084b0c	gnMainLoop			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x34f94; inherits target signature (update_mission_page_34f94).
+0x00084b14	gnStartup			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x34ca4; inherits target signature (start_session_34ca4).
+0x00084b1c	gnClosedown			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x34e18; inherits target signature (end_session_34e18).
+0x00084b24	gnSetNonEntryFlag			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x33750; inherits target signature (host_refuse_new_players).
+0x00084b2c	rxmissStartup			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x35144; inherits target signature (reset_network_pages).
+0x00084b34	rxmissMainloop			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x35590; inherits target signature (step_menu_screen_35590).
+0x00084b3c	rxmissClosedown			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x357a4; inherits target signature (start_screen_357a4).
+0x00084b44	txmissStartup			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x35cfc; inherits target signature (prepare_briefing_file_35cfc).
+0x00084b4c	txmissMainloop			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x36f84; inherits target signature (step_setup_screen_36f84).
+0x00084b54	txmissClosedown			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x3711c; inherits target signature (reset_list_view_3711c).
+0x00084b5c	InitPickweap			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x69fac; inherits target signature (rebuild_tactical_screen_69fac).
+0x00084b64	gpwUseDefaults			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x689f0; inherits target signature (copy_table_689f0).
+0x00084b6c	gpwGenerateCampaign			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x40e20; inherits target signature (start_conflict_dialog).
+0x00084b7c	InitPickMiss			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x7cc5c; inherits target signature (show_main_widgets_7cc5c).
+0x00084b84	InitSim2			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x7cc38; inherits target signature (run_named_widget_7cc38).
+0x00084b9c	gpwExitSimulator			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x7ccd0; inherits target signature (call_b1a10_1379bc).
+0x00084bac	gpwArcadeAccepted			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x4738; inherits target signature (reset_menu_state_4738).
+0x00084bb4	gpwContinueArcade			ebx,ecx,edx,esi,edi,ebp	0	Disassembly JMP 0x4bf8; inherits target signature (select_entry_4bf8).
+0x0000c838	gpwNextFLight			ebx,ecx,edx,esi,edi,ebp	0	Signed word increment and compare, then direct redraw call to 0xc868. Original pushes EBX/ECX/EDX; no caller input.
+0x00084ac4	QuitEF2000			ebx,ecx,edx,esi,edi,ebp	0	Original EAX widget name, CALL 0xa4d90, then JMP 0xac9a0 using returned EAX. Callback table slot 0x12b988.
+0x00084aec	QuitEF2000Yes			ebx,ecx,edx,esi,edi,ebp	0	Original CALL 0x830b8, load EAX message, then JMP 0xac7c8. Callback table slot 0x12b990.
+0x00084b74	InitMainMenu			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x41028; direct C tail call to setup_dialog_41028. OpenWatcom emits a single JMP to the named target.
+0x00084bc4	InitArcade			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x4e14; direct C tail call to enter_hiscore_screen_4e14. OpenWatcom emits a single JMP to the named target.
+0x00084bf4	gpwExitCampaign			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xc594; direct C tail call to finish_trace_c594. OpenWatcom emits a single JMP to the named target.
+0x00084bfc	gpwCloseTargetView			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xb544; direct C tail call to apply_two_a4b80_b544. OpenWatcom emits a single JMP to the named target.
+0x00084c04	gpwOpenDebrief			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xd550; direct C tail call to refresh_status_widgets_d550. OpenWatcom emits a single JMP to the named target.
+0x00084c0c	gpwCloseDebrief			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xd628; direct C tail call to emit_and_advance_d628. OpenWatcom emits a single JMP to the named target.
+0x00084c1c	mdMainloop			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x42e8c; direct C tail call to show_campaign_result. OpenWatcom emits a single JMP to the named target.
+0x00084c2c	sumgengraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x99ee4; direct C tail call to draw_total_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c34	sumaircraftgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x99fe0; direct C tail call to draw_plane_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c3c	sumgroundgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9a0dc; direct C tail call to draw_ground_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c44	sumstaticgraph			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9a1d8; direct C tail call to draw_area_loss_graph. OpenWatcom emits a single JMP to the named target.
+0x00084c54	sumdrawkey			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x9bba4; direct C tail call to draw_summary_key_9bba4. OpenWatcom emits a single JMP to the named target.
+0x00084c5c	opengamesell			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x34298; direct C tail call to show_game_list. OpenWatcom emits a single JMP to the named target.
+0x00084c64	openservicesell			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x34390; direct C tail call to show_notice_34390. OpenWatcom emits a single JMP to the named target.
+0x00084c6c	simNextFlight			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7bc00; direct C tail call to toggle_debrief_group. OpenWatcom emits a single JMP to the named target.
+0x00084c74	WarWonLostStartup			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x42f7c; direct C tail call to bind_page_widgets_42f7c. OpenWatcom emits a single JMP to the named target.
+0x00084c7c	simrecallmiss			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7e2a8; direct C tail call to update_flight_options_widgets. OpenWatcom emits a single JMP to the named target.
+0x0004c610	mpToggleFlags			ebx,ecx,edx,esi,edi,ebp	0	16-bit 1 - old selection with both dirty bytes set.
+0x0004f2f8	mpWarningOkClick			ebx,ecx,edx,esi,edi,ebp	0	Find the warning widget, close its ID, then tail-call the view reset.
+0x0004f36c	cgWarningOkClick			ebx,ecx,edx,esi,edi,ebp	0	Find the second warning widget, close its ID, then tail-call the view reset.
+0x000505e4	mpClickCampaign			ebx,ecx,edx,esi,edi,ebp	0	Retain the original lookup pointer across activation, then redraw it.
+0x00050604	mpReturnToCampaign			ebx,ecx,edx,esi,edi,ebp	0	Restore three menu fields, reset the view, then set mode six.
+0x00050750	mpToggleIcons			ebx,ecx,edx,esi,edi,ebp	0	Set both dirty bytes and toggle the task byte on zero versus nonzero.
+0x000507f4	mpClickV8Okay			ebx,ecx,edx,esi,edi,ebp	0	Look up the role selector and close the widget ID.
+0x0005080c	mpSetRole			ebx,ecx,edx,esi,edi,ebp	0	Close the previous aircraft widget before activating the new one.
+0x00050c40	mpChangeMode	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Wrap the view toggle and update the incoming widget label.
+0x00084b8c	InitCustom			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7ccdc; exact C tail JMP through the named hybrid binding finish_enemy_selection_7ccdc.
+0x00084b94	AcceptCustom			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7d2f8; exact C tail JMP through the named hybrid binding close_simulator_7d2f8.
+0x00084ba4	gpwMissionAccepted			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x7c770; exact C tail JMP through the named hybrid binding open_simulator_parameters_7c770.
+0x00084bbc	InitArcade2			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x494c; exact C tail JMP through the named hybrid binding select_arcade_level_494c.
+0x00084bcc	kotsInitKOTS			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x4f18; exact C tail JMP through the named hybrid binding select_kots_team_4f18.
+0x00084bd4	kotsAccept			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x5630; exact C tail JMP through the named hybrid binding initialize_campaign_5630.
+0x00084bdc	InitCampaign			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xbfcc; exact C tail JMP through the named hybrid binding load_saved_campaign_bfcc.
+0x00084be4	gpwCampAccepted			eax,ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xa9a4 reaches a bare RET; preserves all GPRs and flags.
+0x00084bec	gpwFlyMission			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xb1e0; exact C tail JMP through the named hybrid binding exit_campaign_b1e0.
+0x00084c14	gpwAlterSize			eax,ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0xe48c reaches a bare RET; preserves all GPRs and flags.
+0x00084c24	gpwshowsummaryinfo			ebx,ecx,edx,esi,edi,ebp	0	Original JMP 0x98bec; exact C tail JMP through the named hybrid binding open_directplay_settings_98bec.
+0x00004318	onopenHiscores	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Load highscores without arguments, then refresh using the saved incoming widget.
+0x0000a960	gcClickMap	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Pass the widget to the original high-score or help callback according to the mode.
+0x0000bde8	gpwClosePilots			ebx,ecx,edx,esi,edi,ebp	0	Find the four named entries and close their widget IDs in order.
+0x0000be38	onleaveOptions	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Shared tail of gpwClickPilot1; close the widget ID in the EAX widget.
+0x0000be48	gpwClickPilot1	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot zero in DL.
+0x0000be8c	gpwClickPilot2	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot one in DL.
+0x0000bed8	gpwClickPilot3	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot two in DL.
+0x0000bf24	gpwClickPilot4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Randomize a pilot with its record pointer in EAX, then fill slot three in DL.
+0x0000ca40	gpwRedrawRoute	EAX:uint32_t	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Copy the two size words in order, replacing AX with the last word and retaining high EAX.
+0x0004bc40	mpMapSelect	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Reload the mode before each named zoom callback; original calls at 0x4bc51, 0x4bc64, 0x4bc77.
+0x0004bec0	mpUpdateMap			ebx,ecx,edx,esi,edi,ebp	0	Draw the active marker and map, then clear the dirty latch. Map select resets its incoming EAX.
+0x0004bef0	mpRedrawMap			ebx,ecx,edx,esi,edi,ebp	0	Pass three named layer lists in EAX, EDX and EBX. Draw the route overlay for mode four.
+0x0004c638	mpSamCoverage			ebx,ecx,edx,esi,edi,ebp	0	Cycle the EWR state byte, preserving its intermediate store and original wrap.
+0x0004c66c	mpEWRCoverage			ebx,ecx,edx,esi,edi,ebp	0	Cycle the flags state byte, preserving its intermediate store and original wrap.
+0x0004dae8	mpViewAssign			ebx,ecx,edx,esi,edi,ebp	0	Call named dialog and widget helpers, reloading the index after the callback.
+0x0004e768	mpClearWPRoute			ebx,ecx,edx,esi,edi,ebp	0	Reset route entries 1 through 24 and call the named update with EAX zero.
+0x0004eb78	mpWPZoomToggle		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Store and return the zoom toggle in EAX, preserving the comparison with one.
+0x0004ec14	mpIncSpeed			ebx,ecx,edx,esi,edi,ebp	0	Wrap the speed word before clamping to 900; use the named original waypoint refresh.
+0x0004ec44	mpDecSpeed			ebx,ecx,edx,esi,edi,ebp	0	Wrap the speed word before clamping to 120; use the named original waypoint refresh.
+0x00050c2c	mpClickMap	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Forward EAX to map zoom or the original high-score callback according to the view byte.
+0x000dbdd0	env_blank_line_dbdd0			ebx,ecx,edx,esi,edi,ebp	0	Use a 100-byte stack message and the original variadic formatter and one-argument cdecl error callback.
+0x00040e50	gcSetCampaignDifficulty			ebx,ecx,edx,esi,edi,ebp	0	Open and enable the named campaign difficulty widgets in original order.
+0x00040ed0	gcSetDifficulty	EAX:ef_addr32	EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Parse the widget text, mirror AL into both selection bytes and return the original EAX result.
+0x00040ee4	gcStartNewCampaign			ebx,ecx,edx,esi,edi,ebp	0	Refresh the original campaign view and copy the 12-byte campaign key.
+0x00040f18	gcLoadOldCampaign			ebx,ecx,edx,esi,edi,ebp	0	Replace the guest router with named widget, campaign and view calls in original order.
+0x00040f64	gcLoadfileAccepted			ebx,ecx,edx,esi,edi,ebp	0	Use the named pending-name setter after copying the campaign key.
+0x00040f9c	gpwClickCampaign			ebx,ecx,edx,esi,edi,ebp	0	Keep the original EAX availability callback and use named operations for both outcomes.
+0x00069354	gpwSetClearAllMissiles		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Clear thirteen pylon marks through the AX-indexed helper and return thirteen.
+0x00069914	gpwCheckHitPylon			eax,ebx,ecx,edx,esi,edi,ebp	0	Latch current weapon visibility. Original is a word store and RET, preserving EAX.
+0x00069920	gpwTurnXPlane	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Read the original widget flags and update the first angle in the original order.
+0x00069978	gpwTurnYPlane	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Read the original widget flags and update the second angle in the original order.
+0x000699d4	onopenCurrentWeapon	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Use the named widget lookup before clearing the selected text.
+0x000f4db8	gui_script_at_f4db8			ebx,ecx,edx,esi,edi,ebp	0	Use named token reader and numeric parse with the original two- and three-argument cdecl reporting.
+0x000f4ed4	gui_script_size_f4ed4			ebx,ecx,edx,esi,edi,ebp	0	Use the same direct parser calls as SIZE and preserve the per-mode field order.
+0x000f4ff0	gui_script_from_f4ff0			ebx,ecx,edx,esi,edi,ebp	0	Use the same direct parser calls as SIZE, with two allowed modes and original field order.
+0x000f50ec	gui_script_name_f50ec			ebx,ecx,edx,esi,edi,ebp	0	Use the named token and string-copy calls, reloading the current widget after diagnostics.
+0x000f5180	gui_script_action_f5180			ebx,ecx,edx,esi,edi,ebp	0	Use the named token and string-copy calls, preserving the original POINTER flag test.
+0x000f5214	gui_script_backdrop_f5214			ebx,ecx,edx,esi,edi,ebp	0	Use the original 100-byte path buffer and named graphics calls. Palette extrema start at index zero.
+0x000f53bc	gui_script_gadgetry_f53bc			ebx,ecx,edx,esi,edi,ebp	0	Use the original 100-byte path buffer and the second named graphics-buffer selector.
+0x000f5484	gui_script_pointer_f5484			ebx,ecx,edx,esi,edi,ebp	0	Parse six coordinates by named calls and use the original mixed register and stack setter.
+0x000da7fc	env_load_darkside_pal_da7fc			ebx,ecx,edx,esi,edi,ebp	0	Select the original destination pair and pass the scanned filename to the named companion loader.
+0x000da964	env_set_darkside_values_da964			ebx,ecx,edx,esi,edi,ebp	0	Scan two global coordinates and copy the low words of the local results.
+0x000da9d4	env_set_map_name_da9d4			ebx,ecx,edx,esi,edi,ebp	0	Scan, check, copy and append the filename using the named string functions.
+0x000daa5c	env_set_xmap_name_daa5c			ebx,ecx,edx,esi,edi,ebp	0	Scan the signed index and filename; keep the original two-argument range diagnostic.
+0x000dab40	env_set_mmap_name_dab40			ebx,ecx,edx,esi,edi,ebp	0	Scan, check, copy and append the reference filename.
+0x000dabc8	env_set_world_name_dabc8			ebx,ecx,edx,esi,edi,ebp	0	Uppercase the scanned name before copying it to the game field.
+0x000db0b4	env_load_smoke_db0b4			ebx,ecx,edx,esi,edi,ebp	0	Call the record pool initializer with the name; its preserved DH carries the original ff constant.
+0x000db114	env_load_player_db114			ebx,ecx,edx,esi,edi,ebp	0	Consume the player sort name and keep the original no-op callback.
+0x000db16c	env_load_player_virtual_db16c			ebx,ecx,edx,esi,edi,ebp	0	Pass the parsed name to the 39300 model lookup and word store.
+0x000db1c4	env_load_player_sort_db1c4			ebx,ecx,edx,esi,edi,ebp	0	Consume the flak count name and keep the original no-op callback.
+0x000db21c	env_set_nb_flak_db21c			ebx,ecx,edx,esi,edi,ebp	0	Scan the flak label directly, report the signed count limit and clear the flak state.
+0x000db420	env_sun_texture_db420			ebx,ecx,edx,esi,edi,ebp	0	Scan directly into the five record fields in original order; decrement the first field read.
+0x000da1b4	env_fade_n_range_da1b4			ebx,ecx,edx,esi,edi,ebp	0	Scan depth into a local and color into its global; call the stack-only scale setter.
+0x000da224	env_depth_fade_da224			ebx,ecx,edx,esi,edi,ebp	0	Scan the upper and lower bounds before the color; pass the bounds in original register order.
+0x000da2b8	env_clouds_da2b8			ebx,ecx,edx,esi,edi,ebp	0	Scan altitude and name; report capacity and reload the index before writing.
+0x000da360	env_altitude_da360			ebx,ecx,edx,esi,edi,ebp	0	Scan two global heights and append the named texture; preserve the presence flag and signed conversion.
+0x000da408	env_altitude2_da408			ebx,ecx,edx,esi,edi,ebp	0	Scan two global ground heights and append the named texture; preserve the presence flag and signed conversion.
+0x000da4b0	env_ground_da4b0			ebx,ecx,edx,esi,edi,ebp	0	Scan the ceiling directly into its word and negate it after scanning.
+0x000da518	env_ceiling_da518			ebx,ecx,edx,esi,edi,ebp	0	Scan the planet index directly into its word and negate it after scanning.
+0x000da580	env_planet_number_da580			ebx,ecx,edx,esi,edi,ebp	0	Scan the game type directly into its original destination word.
 0x000f6124	report_gui_icon_parameter			ebx,ecx,edx,esi,edi,ebp	0	0x132a74 cdecl formatter receives four stack arguments; EDX is saved/restored; callers f7518/f79b0/f8010 ignore EAX.
 0x000f2d74	gui_options_read_command_f2d74			ebx,ecx,edx,esi,edi,ebp	0	Caller f3b78 sets ECX=0x48592c and uses it after the call; body preserves all except EAX. Calls confirmed helpers f2c78, b1b8b, f2cd0, f2d54, e7835; docs/compiler-abi.md
 0x000c41b0	renderer_enqueue_c41b0	EAX:uint16_t		edx,esi,edi,ebp	0	Original 0xc41b0..0xc4259; AX key input; EBX/ECX clobbered; EDX, ESI, EDI, EBP and DS preserved; three callers load EAX and ignore return; overflow path leaves DF as original c409c does; docs/compiler-abi.md
@@ -4071,42 +4071,42 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00032b90	select_key_view_f8_32b90		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x32b90 stub: MOV EAX,0x182af4 ("F8"); JMP 0x32c04; caller 95e58@960b0
 0x00097b18	advance_camera_chain_97b18		EAX:int32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x97b18 pushes EBX EDX, returns via 0x97a8e; ECX/ESI/EDI untouched and 0x97a94 preserves all; EAX = sign-extended last index; caller 3dd30@3e141
 0x000974b8	step_camera_chain_974b8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x974b8 pushes EBX EDX and exits via 0x94a70; ECX/ESI/EDI untouched and 0x97860 preserves all; EAX scratch (FNSTSW or -1); caller 97464@974ae
-0x00069f1c	gpwRedrawPlaneWindow		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x69f1c pushes EBX EDX; every callee preserves ECX/ESI/EDI/EBP; EAX returns the connection-mode byte (mode 3: the 0xa7588 result); GUI callback slot 0x12b680
-0x0004f3e0	mpMission2Click	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
-0x0004f494	mpMission3Click	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
-0x0004f548	mpMission4Click	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
-0x0004f608	mpClickATC	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
+0x00069f1c	gpwWeaponsAccepted		EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x69f1c pushes EBX EDX; every callee preserves ECX/ESI/EDI/EBP; EAX returns the connection-mode byte (mode 3: the 0xa7588 result); GUI callback slot 0x12b680
+0x0004f3e0	mpMission1Click	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
+0x0004f494	mpMission2Click	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
+0x0004f548	mpMission3Click	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
+0x0004f608	mpMission4Click	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx	0	Original pushes EBX ECX EDX; EAX widget in, EAX out (roster count, holder count or the 0x4f6bc result); tail callee 0x4f6bc preserves only EBX/EDX; GUI callback
 0x000a7588	show_widget_a7588_r	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0xa7588; EAX result as left by 0xa6d00/0xa66cc (or the null widget); used where the caller returns it
-0x0007cad4	onopenCurrentMission	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; EAX root, EAX out from the last 0xa7318/0xa739c call; GUI open callback
+0x0007cad4	onopenParams	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; EAX root, EAX out from the last 0xa7318/0xa739c call; GUI open callback
 0x000a739c	set_widget_bit6_r	EAX:ef_addr32,DL:uint8_t	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0xa739c (48 bytes) modifies DL/DH; EAX = 0 for a null widget, the widget when byte 0x41f2e5 is set, else the 0xa5ef8 result
-0x0007cb70	gpwTurnXPlane	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; EAX widget, scratch; GUI click callback (dispatch sites discard EAX)
-0x0007d138	RedrawEnemyView	EAX:ef_addr32		ebx,edx,edi	0	Original pushes EBX EDX EDI only; ECX/ESI/EBP follow the callees (0x9125c does not promise ECX); GUI redraw callback
-0x0007de5c	simSyncSlots	EAX:ef_addr32		ebx,ecx,edx,esi,ebp	0	Original 0x7de5c pushes EBX ECX EDX ESI EBP (EDI not saved); EAX widget; called by 0x7d138; GUI slot callback
-0x00004c50	InitArcade			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; callees preserve ECX/ESI/EDI/EBP; GUI callback
-0x0004d920	mpSamCoverage	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI; EAX widget; GUI click callback
-0x00004d4c	gpwAcceptHiscore	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI click callback
-0x00005110	kotsClickBase	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; 20-byte local buffer; EAX widget; GUI click callback
-0x0000b5d0	gpwRedrawTargetWindow	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; EAX dialog name; GUI redraw callback
-0x0004f994	mpFlyMission	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; 16-byte local name buffer; EAX widget; GUI click callback
-0x0004595c	GenGUIHelp	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI click callback
-0x0000a5d8	gpwCampAccepted	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes all six; EAX widget; callees 0x421c0/0x9820/0x9ea0 take no register inputs (ESI/EDI written before use); GUI click callback
+0x0007cb70	gpwClickWeaponReview	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; EAX widget, scratch; GUI click callback (dispatch sites discard EAX)
+0x0007d138	ChooseEnemy	EAX:ef_addr32		ebx,edx,edi	0	Original pushes EBX EDX EDI only; ECX/ESI/EBP follow the callees (0x9125c does not promise ECX); GUI redraw callback
+0x0007de5c	simUpdateSlot	EAX:ef_addr32		ebx,ecx,edx,esi,ebp	0	Original 0x7de5c pushes EBX ECX EDX ESI EBP (EDI not saved); EAX widget; called by 0x7d138; GUI slot callback
+0x00004c50	gpwAcceptHiscore			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; callees preserve ECX/ESI/EDI/EBP; GUI callback
+0x0004d920	mpTargetListSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI; EAX widget; GUI click callback
+0x00004d4c	gpwChangeDifficulty	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI click callback
+0x00005110	kotsClickTeam	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; 20-byte local buffer; EAX widget; GUI click callback
+0x0000b5d0	gpwOnOpenTargetWindow	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; EAX dialog name; GUI redraw callback
+0x0004f994	mpClickATC	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; 16-byte local name buffer; EAX widget; GUI click callback
+0x0004595c	CampMoveWP	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI click callback
+0x0000a5d8	gpwCampMissionSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes all six; EAX widget; callees 0x421c0/0x9820/0x9ea0 take no register inputs (ESI/EDI written before use); GUI click callback
 0x00009820	fill_mission_overview_9820			ebx,ecx,edx,esi,edi,ebp	0	0x9820..0x9e38; fill the mission overview dialog for the picked flight and open or close the target window; no register inputs
 0x0000b69c	draw_target_zoom_b69c			ebx,ecx,edx,esi,edi,ebp	0	0xb69c..0xba5b; draw the target zoom window; no register inputs
 0x00009ea0	fill_mission_brief_9ea0			ebx,ecx,edx,esi,edi,ebp	0	0x9ea0..0xa3d8; fill the mission briefing dialog for the picked flight and write campbrf.brf; no register inputs
-0x00069bdc	gpwRedrawCurrentWeaponWindow	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI; EAX widget; GUI redraw callback
-0x00043020	gpwClosePilots			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; 0x34-byte local text; GUI close callback
-0x0000a6fc	gpwFlyMission	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; callees preserve the rest; EAX widget; GUI callback
-0x000431a4	gpwOnOpenTargetWindow	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; EAX widget; GUI button callback
-0x0004bcd4	mpTargetListSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI list callback
-0x0007c328	gpwMissionSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI list callback
-0x0007c574	gpwMissionAccepted	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; callees preserve ESI/EDI; EAX widget; GUI accept callback
-0x0007e0a4	simNextFlight	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; 4-byte digit buffer; EAX widget; GUI open callback
-0x0000522c	kotsAccept	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; EAX widget; GUI accept callback
-0x000426a4	gpwUpdateMap	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; EAX widget; GUI update callback
+0x00069bdc	gpwMissileSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI; EAX widget; GUI redraw callback
+0x00043020	gpwClickTimeAdjust			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; 0x34-byte local text; GUI close callback
+0x0000a6fc	gpwMapModeSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX; callees preserve the rest; EAX widget; GUI callback
+0x000431a4	gpwTestClicked	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; EAX widget; GUI button callback
+0x0004bcd4	mpStrikeListSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI list callback
+0x0007c328	gpwSimTypeSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; EAX widget; GUI list callback
+0x0007c574	gpwMissionSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX; callees preserve ESI/EDI; EAX widget; GUI accept callback
+0x0007e0a4	simSyncSlots	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; 4-byte digit buffer; EAX widget; GUI open callback
+0x0000522c	kotsClickPlayType	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; EAX widget; GUI accept callback
+0x000426a4	gpwRedrawMap	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; EAX widget; GUI update callback
 0x00041b98	draw_map_site	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Draw the campaign map marker of ground site ROW. The colour shows whether it carries a group command, the symbol its side.; callers 426a4
 0x00041998	draw_map_unit_41998	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; called by 0x426a4 per unit
 0x00042004	draw_map_event_markers_42004			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI, clobbers EAX; reads no registers; called by 0x426a4
-0x000ab95c	guiUpdateMemoryUse	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; EAX widget; magnifier draw callback
+0x000ab95c	UpdateMagnify	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; EAX widget; magnifier draw callback
 0x000db4d4	env_sun_flare_db4d4			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI; script keyword handler (table 0x15bc78), EAX not meaningful
 0x000dad4c	env_lightning_point_dad4c			ebx,ecx,edx,esi,edi,ebp	0	Script keyword handler "lightning_point" (table 0x15bc10); preserves all six, EAX not meaningful
 0x000dae40	env_set_nb_craters_dae40			ebx,ecx,edx,esi,edi,ebp	0	Script keyword handler "set_nb_craters" (table 0x15bc18); preserves all six, EAX not meaningful
@@ -4132,7 +4132,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000041fc	hiscore_load_41fc		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Loads hiscores.dat with the original one-byte checksum bug, falling back to defaults; refreshes the window.
 0x000042a4	hiscore_save_42a4		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Saves checksum and table to hiscores.dat.
 0x000f3d54	gui_cursor_step_f3d54	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32		ecx,esi,edi,ebp	0	GUI cursor step; pushes ECX, ESI, EDI, EBP; EBX and EDX are clobbered
-0x00034218	opengamesell_34218	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	GUI callback; pushes EBX, EDX, ESI; ECX/EDI/EBP untouched; EAX not meaningful
+0x00034218	gpwDirectPlayGameSelected	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	GUI callback; pushes EBX, EDX, ESI; ECX/EDI/EBP untouched; EAX not meaningful
 0x000eba64	load_archive_entry_eba64	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32	AL:uint8_t	ecx,esi,edi,ebp	0	Archive entry load; pushes ECX, ESI, EDI, EBP; EBX and EDX clobbered
 0x0000494c	select_arcade_level_494c			ebx,ecx,edx,esi,edi,ebp	0	GUI callback; pushes EBX, ECX, EDX; EAX result ignored by the dispatcher
 0x00037eac	step_ground_site	AX:int16_t,[ESP+4]:double_lo,[ESP+8]:double_hi,[ESP+12]:uint32_t		ebx,ecx,edx,esi,edi,ebp	12	Pushes EBX, ECX, EDX, ESI, EDI; double at [ESP+4], immediate byte at [ESP+12]; ret 0xc; callers 0x3010 and 0x54274
@@ -4156,13 +4156,13 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0000f918	build_marker_rects_f918	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000f918 (504 bytes); pushes EBX..EBP; ESI is the rectangle index set to 0, not an input; callers b1e0@b273, 505cf
 0x000b9aa4	build_path_slot_records_b9aa4	EAX:ef_addr32,EDX:uint32_t,EBX:ef_addr32,CX:uint16_t,[ESP+4]:uint32_t		esi,edi,ebp	4	Original 0x000b9aa4 (450 bytes); Build per-slot records for a single-path node; caller b48d3; docs/compiler-abi.md
 0x0007bc40	show_debrief_status_7bc40	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007bc40 (679 bytes); Fill the debrief panel: player name, unit tally, status and overall score; callers 7bc36/7cc54; docs/compiler-abi.md
-0x00099c38	draw_summary_key_99c38	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00099c38 (683 bytes); Draw the ground summary key: bars and counts for flak, battleships and supply ships per side; docs/compiler-abi.md
+0x00099c38	draw_ground_summary_99c38	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00099c38 (683 bytes); Draw the ground summary key: bars and counts for flak, battleships and supply ships per side; docs/compiler-abi.md
 0x00098eac	draw_class_summary_98eac	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00098eac (878 bytes); Draw the target class summary: bars and counts for air, ground-based, ship and static targets per side; docs/compiler-abi.md
 0x0009921c	draw_air_summary_9921c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009921c (1091 bytes); Draw the air summary: bars and counts for fighters, bombers, transports, tankers and AWACS per side; docs/compiler-abi.md
 0x00099660	draw_site_summary_99660	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00099660 (1493 bytes); Draw the ground site summary: bars and counts for radar sites, choke points, political/industrial sites, oil rigs, airfields, ports and dams per side; docs/compiler-abi.md
-0x0000a870	open_hiscores_a870	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000a870 (237 bytes); Zoom the map widget one step around the GUI cursor; docs/compiler-abi.md
-0x0007d1f0	AcceptCustom			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007d1f0 (263 bytes); Enemy-view frame: place the camera, draw the page, advance the yaw; docs/compiler-abi.md
-0x0004eec0	mpToggleIcons			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004eec0 (532 bytes); Draw the route gauge bar, ticks and end icons; docs/compiler-abi.md
+0x0000a870	gcZoomMapInOut	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000a870 (237 bytes); Zoom the map widget one step around the GUI cursor; docs/compiler-abi.md
+0x0007d1f0	RedrawEnemyView			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0007d1f0 (263 bytes); Enemy-view frame: place the camera, draw the page, advance the yaw; docs/compiler-abi.md
+0x0004eec0	mpDrawFuelBar			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0004eec0 (532 bytes); Draw the route gauge bar, ticks and end icons; docs/compiler-abi.md
 0x000b0c34	first_goal_met_b0c34	AL:uint8_t,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:uint32_t	AX:uint16_t	esi,edi,ebp	4	Original 0x000b0c34 (102 bytes); Nonzero when no node matches the kind filter while the typed count is not negative, or the listed ratio exceeds 0.75; docs/compiler-abi.md
 0x000b0c9c	second_goal_met_b0c9c	AL:uint8_t,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32	AX:uint16_t	esi,edi,ebp	0	Original 0x000b0c9c (95 bytes); Nonzero when 12 or more nodes match the kind filter or the second ratio exceeds 0.95; docs/compiler-abi.md
 0x000979c8	apply_drag_979c8	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000979c8 (129 bytes); Damp the rate vector at +0x30 by -0.5*rate and -5e-5*|v|*v scaled by frame time; docs/compiler-abi.md
@@ -4187,12 +4187,12 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c4c30	render_texture_stream_c4c30	[ESP+4]:ef_addr32			4	Original 0x000c4c30 (155 bytes); ENTER 0,0 frame, stream pointer popped by the callee; stores ESP-at-body (EBP-12) into 0x159064
 0x000c4ccb	render_index_stream_c4ccb	[ESP+4]:ef_addr32			4	Original 0x000c4ccb (120 bytes); ENTER 0,0 frame, stream pointer popped by the callee; stores ESP-at-body (EBP-12) into 0x159064
 0x000c4d43	render_index_stream_c4d43	[ESP+4]:ef_addr32			4	Original 0x000c4d43 (112 bytes); ENTER 0,0 frame, stream pointer popped by the callee; stores ESP-at-body (EBP-12) into 0x159064
-0x0004d2fc	mpNextAssign			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; no inputs, EAX left from the last callee; GUI callback, dispatcher discards EAX
-0x0004e80c	mpClickWPHeight			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; no inputs, EAX left from the last callee
-0x0004b1f0	mpSetWindows			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; no inputs, EAX left from the last callee
+0x0004d2fc	mpRedrawTargetView			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; no inputs, EAX left from the last callee; GUI callback, dispatcher discards EAX
+0x0004e80c	mpRedrawWPHeights			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; no inputs, EAX left from the last callee
+0x0004b1f0	mpInitMP			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; no inputs, EAX left from the last callee
 0x0004d668	fill_target_list_4d668			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI and leaves EBP alone; no inputs, EAX left from the last callee
 0x0004fa64	fill_atc_list_4fa64			ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI and leaves EBP alone; no inputs, EAX left from the last callee
-0x0004b6a0	mpUpdateMap	EAX:ef_addr32		ebx,edx	0	GUI click callback; widget in EAX; original pushes only EBX and EDX, EAX left from the last callee
+0x0004b6a0	mpSetWindows	EAX:ef_addr32		ebx,edx	0	GUI click callback; widget in EAX; original pushes only EBX and EDX, EAX left from the last callee
 0x0004aa4c	spawn_record_flights_4aa4c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; record in EAX (its caller also has it in EDI), EAX left from the last callee
 0x0005674c	apply_unit_status_packet_5674c	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX EDX ESI EDI; ECX is not used; packet in EAX, EAX left from the last callee
 0x000975f0	step_scene_script_975f0	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original pushes EBX ECX EDX ESI EDI EBP; returns EBP (0, or 1 after the final step)
@@ -4298,7 +4298,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000ddce8	read_cd_track_table_ddce8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000ddce8 (12 bytes + fall-through into 0xddcf4); no arguments; clobbers EAX; callers ddbe0@ddc72, 98322, 9837d, 98424; docs/compiler-abi.md
 0x00012d90	toggle_page_button	EAX:int16_t,EDX:int16_t		ebx,ecx,esi	0	0x12d90..0x12e0d; callers 0x11de0, 0x13950 and others; handler called with no arguments
 0x000f0cb6	extended_tangent_f0cb6	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0xf0cb6 saves ESI, selects operation 1 and calls 0xf0aa8; caller 0xef1c0.
-0x00004a90	arcEndgameAccept	EAX:ef_addr32		ebx,edx,esi,edi,ebp	0	Close the parent widget before falling through to 0x4aa0; widget callback.
+0x00004a90	arcNextDifficulty	EAX:ef_addr32		ebx,edx,esi,edi,ebp	0	Close the parent widget before falling through to 0x4aa0; widget callback.
 0x00004aa0	show_next_arcade_mission			ebx,edx,esi,edi,ebp	0	Original 0x4aa0 saves EBX, EDX, ESI and EDI; callers at 0x4a79 and 0x4a90.
 0x0008b274	candidate_game_main	EAX:uint32_t,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Caller watcom_cmain at 0x9bd60; saves EBX and ECX, EDX scratch.
 0x0008b39c	tactcom_init			ebx,ecx,edx,esi,edi,ebp	0	Caller at 0x8b29f; no register inputs, saves EBX ECX EDX ESI, EAX scratch.
@@ -4376,7 +4376,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000c71dc	draw_renderer_quad_curves_c71dc	ESI:ef_addr32	ESI:ef_addr32		0	Opcode callers c71a0 and c71c8 pass the cursor. Projector returns ZF and vertex registers; rasterizers inherit the original stack.
 0x000c8820	draw_renderer_offset_quad_curves_c8820	ESI:ef_addr32	ESI:ef_addr32		0	Opcode callers c87f3 and c880c pass the cursor. Projector returns ZF and vertex registers; rasterizers inherit the original stack.
 0x000c3ae8	configure_vesa_framebuffer_c3ae8		EAX:ef_addr32		0	Caller d1d40 invokes setup after the VESA query and row-table initialization. Preserves non-EAX registers.
-0x00004f18	select_kots_team_4f18			ebx,ecx,edx,esi,edi,ebp	0	Lobby callback reached through kotsClickTeam at 0x84bcc. Preserves non-EAX registers.
+0x00004f18	select_kots_team_4f18			ebx,ecx,edx,esi,edi,ebp	0	Lobby callback reached through kotsInitKOTS at 0x84bcc. Preserves non-EAX registers.
 0x000ab324	save_parser_state_ab324	EAX:uint32_t,EDX:uint32_t,EBP:ef_addr32	EAX:uint32_t		0	Callers 28627 and 287a6 pass handle and mode. Invalid modes use incoming EBP. Native adapter preserves EBX, ECX, ESI, EDI and EBP.
 0x000ee589	add_soft_x87_single_ee589	EBP:ef_addr32,EDI:uint32_t,ESI:uint32_t			0	Widen the ES single operand, add it to the stack slot and dispatch the precision continuation. Continuation inherits the original interpreter stack.
 0x000eed92	add_soft_x87_stack_eed92	EBP:ef_addr32,EDI:uint32_t,ESI:uint32_t			0	Add two software x87 slots and dispatch the precision continuation. Continuation inherits the original interpreter stack.
@@ -4464,7 +4464,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00021654	draw_fuel_panel_21654	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original reads signed panel index in AX.
 0x0001c780	dispatch_flight_input_1c780			ebx,ecx,edx,esi,edi,ebp	0	Original 0x1c780..0x1cd8c, no input arguments. The repeat callbacks return the byte index in EDX and secondary latch in CH.
 0x00020b10	draw_autopilot_panel_20b10	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original reads signed panel index in AX. Computed jump is the four-mode display switch.
-0x0000cccc	gpwRedrawRoute	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Caller c868@c8d7 and the callback entry at 0x12b948 use the numbered widget. EAX reads widget + 0x3f and returns the final a7588 result.
+0x0000cccc	gpwShowDebrief	EAX:ef_addr32	EAX:uint32_t	ebx,ecx,edx,esi,edi,ebp	0	Caller c868@c8d7 and the callback entry at 0x12b948 use the numbered widget. EAX reads widget + 0x3f and returns the final a7588 result.
 0x000278c0	choose_save_slot_278c0	AL:uint8_t	AX:uint16_t	ebx,ecx,edx,esi,edi,ebp	0	2838d supplies mode in AL and sign-extends returned slot from AX.
 0x0005795c	draw_multiplayer_scoreboard_5795c	AL:uint8_t		ebx,ecx,edx,esi,edi,ebp	0	Caller 3dd30@3e765 passes the pause flag. SI is assigned before use and all six saved registers are restored.
 0x0000bfcc	load_saved_campaign_bfcc			ebx,ecx,edx,esi,edi,ebp	0	GUI thunk 84bdc tail-jumps here. All branch predicates come from explicit comparisons. EAX scratch.
@@ -4483,7 +4483,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0010c1b0	initialize_default_flight_geometry_10c1b0			ebx,ecx,edx,esi,edi,ebp	0	Initialize flight geometry and contact records; no entry inputs.
 0x00118b60	update_flight_control_response			ebx,ecx,edx,esi,edi,ebp	0	Caller 109440. Flight inputs and output state are in guest globals.
 0x000b5fe8	build_cap_route_b5fe8	EAX:ef_addr32,EDX:ef_addr32,BX:int16_t		ecx,esi,edi,ebp	0	Caller b47e4. Group, station, and signed departure slot.
-0x00005630	initialize_campaign_5630			ebx,ecx,edx,esi,edi,ebp	0	KOTS InitCampaign tail thunk at 84bd4.
+0x00005630	initialize_campaign_5630			ebx,ecx,edx,esi,edi,ebp	0	KOTS kotsAccept tail thunk at 84bd4.
 0x0011fd90	update_autopilot			ebx,ecx,edx,esi,edi,ebp	0	Caller 118b60@118c7c. Autopilot state and rate demands are guest globals.
 0x0007156c	fly_runway_approach_7156c			ebx,ecx,edx,esi,edi,ebp	0	Caller 6c488. Inputs and state in the current object and runway records.
 0x000b8510	build_mission_route_slots_b8510	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,ECX:ef_addr32,[ESP+4]:int32_t,[ESP+8]:ef_addr32,[ESP+12]:ef_addr32		esi,edi,ebp	12	Caller b47e4. Mission, escort, owner, target, slot kind, route list and group slots.
@@ -4606,7 +4606,7 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x000f7bc8	set_gui_key_f7bc8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7bc8 (219 bytes); "Key": the icon's hot key (+0x99).; docs/compiler-abi.md
 0x000f7ca4	set_gui_shift_key_f7ca4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f7ca4 (18 bytes); "SKey": a hot key that also works with shift.; docs/compiler-abi.md
 0x000abd2c	set_gui_help_abd2c			ebx,edx,esi,edi,ebp	0	Original 0x000abd2c (184 bytes); "Help": a private copy of the help text for the window (+0xcc) or the icon (+0x95); elsewhere it is a stray key.; docs/compiler-abi.md
-0x00084ad4	close_quit_dialog_84ad4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084ad4 (24 bytes); original registry QuitEF2000No (tracker registry names are shifted by one): close the widget whose id is byte +0x10 of the window at [EAX+0x51] (0xa4b80), then reset the view (0xac9e8).; docs/compiler-abi.md
+0x00084ad4	close_quit_dialog_84ad4	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084ad4 (24 bytes); original registry QuitEF2000No: close the widget whose id is byte +0x10 of the window at [EAX+0x51] (0xa4b80), then reset the view (0xac9e8).; docs/compiler-abi.md
 0x00084dbc	show_word_menu_value_84dbc	EAX:uint32_t		ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084dbc (29 bytes); word callback registered by 0x84d94 through 0xab838: signed item word for VALUE from table 0x12bc2c shown with fixed value 0x1f; EDX preserved.; docs/compiler-abi.md
 0x000a5400	move_window_family	EAX:ef_addr32,DX:int16_t,BX:int16_t		ecx,esi,edi,ebp	0	Original 0x000a5400 (129 bytes); move WINDOW (EAX) to (DX, BX) through 0xa5484; with flag 0x10 also move the following non-fixed group windows by their own offsets, then redraw.; docs/compiler-abi.md
 0x000e1d14	handle_title_icon	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000e1d14 (213 bytes); default view-entry callback stored by the GUI definition reader at 0x41ed49: refresh on event flags 0x10/0x1000 (modes 0 and 2), drag movable windows on 0x40.; docs/compiler-abi.md

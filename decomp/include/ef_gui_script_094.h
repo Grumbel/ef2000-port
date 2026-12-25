@@ -10,13 +10,13 @@
 extern "C" {
 #endif
 
-void gui_script_size_f4db8(void);
-void gui_script_from_f4ed4(void);
-void gui_script_backdrop_f4ff0(void);
-void gui_script_action_f50ec(void);
-void gui_script_pointer_f5180(void);
-void gui_script_gadgetry_f5214(void);
-void gui_script_name_f53bc(void);
+void gui_script_at_f4db8(void);
+void gui_script_size_f4ed4(void);
+void gui_script_from_f4ff0(void);
+void gui_script_name_f50ec(void);
+void gui_script_action_f5180(void);
+void gui_script_backdrop_f5214(void);
+void gui_script_gadgetry_f53bc(void);
 
 #ifdef __cplusplus
 }

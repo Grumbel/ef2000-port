@@ -93,7 +93,7 @@ void finish_enemy_selection_7ccdc(void)
 	g_custom_slot_count[0] = 1;
 	if (g_custom_player_mode == 1u)
 		g_custom_slot_count[0] = (uint8_t)g_tactical_lookup_count;
-	simNextFlight(find_gui_icon(find_gui_window(0x00188034u), 0x00187fc8u)); /* "Custom", "slot1" */
+	simSyncSlots(find_gui_icon(find_gui_window(0x00188034u), 0x00187fc8u)); /* "Custom", "slot1" */
 	memcpy(g_config_file_name, "custom.cfg", 11);
 	g_sim_encounter = 0;
 	CUSTOM_PENDING_A = 0;

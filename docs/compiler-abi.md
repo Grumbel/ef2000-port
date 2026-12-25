@@ -11881,8 +11881,8 @@ unverified.
 
 ### 2026-11-16 — front-end shared-tail callbacks
 
-Recover gui_open_credits_37260 (registry onopenCredits,83 body bytes) and
-gui_new_socket_37254 (registry gnNewSocket,12 bytes) in credits_gate.c.
+Recover gnReadyToFly (83 body bytes) and
+gnStartNetArcadeGame (12 bytes) in credits_gate.c.
 Remove their host-hook draft definitions from gui_callbacks_089.c. Original
 ASM, both pseudo-C exports and callback-table references 12b548/12b588
 establish no inputs, EAX scratch, six preserved registers and plain RET.
@@ -12063,8 +12063,8 @@ remain unverified.
 
 ### 2026-11-17 — difficulty and map-zoom callbacks
 
-Recovered gui_change_difficulty_4cf4 (86 original bytes) and
-gui_zoom_map_a974 (49) into difficulty_zoom.c; removed their host-only
+Recovered gpwSelectLevel (86 original bytes) and
+gcChangeMode (49) into difficulty_zoom.c; removed their host-only
 implementations from gui_callbacks_088.c and rebuilt that module. Both take
 EAX widget, preserve six other GPRs and return with EAX scratch. Callback
 registry slots 12b810 and 12b968 establish the UI entry points; there are
@@ -12092,7 +12092,7 @@ RAM/stack equivalence and reported crashes remain unverified.
 
 ### 2026-11-17 — target-view close callback
 
-Recovered gui_close_target_view_b574 in target_close.c, replacing the
+Recovered gpwZoomTargetView in target_close.c, replacing the
 host-only draft in gui_callbacks_088.c. Original b574..b5cc is 89 bytes,
 EAX widget input, EAX scratch, six other GPRs preserved, plain RET.
 Callback registry slot 12b8e0 names gpwCloseTargetView; no ordinary direct

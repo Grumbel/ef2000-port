@@ -6,27 +6,27 @@
 #include "ef_globals.h"
 
 /* 0xdb8a8, 8 bytes: set horizon-fix flag. */
-void env_unfix_horizon_db8a8(void)
+void env_fix_horizon_db8a8(void)
 {
     g_horizon_fixed = 1u;
 }
 
 /* 0xdb8b0, 9 bytes: clear the flag via AH=0 (EAX returned with AH cleared). */
-uint32_t env_load_horizon_db8b0(uint32_t eax)
+uint32_t env_unfix_horizon_db8b0(uint32_t eax)
 {
     g_horizon_fixed = 0u;
     return eax & ~0xff00u;
 }
 
 /* 0xdbe28, 8 bytes: accumulate corridor bit, not assignment. */
-void env_corridor_dbe28(void)
+void env_normal_dbe28(void)
 {
     EF_U8(0x425bc4u) |= 2u;
 }
 
 /* 0xdbe30, 33 bytes: update both feature masks. The original writes the
  * new first mask into AH without modifying AL or the upper 16 EAX bits. */
-uint32_t env_planet2_dbe30(uint32_t eax)
+uint32_t env_corridor_dbe30(uint32_t eax)
 {
     uint8_t bits = (uint8_t)(EF_U8(0x425bc4u) | 4u);
     EF_U8(0x425bc4u) = bits;
@@ -35,7 +35,7 @@ uint32_t env_planet2_dbe30(uint32_t eax)
 }
 
 /* 0xdbe54, 8 bytes: the paired 0x40/0x02 flags are set together. */
-void env_space_dbe54(void)
+void env_planet2_dbe54(void)
 {
     EF_U8(0x425bc4u) |= 0x42u;
 }
@@ -43,7 +43,7 @@ void env_space_dbe54(void)
 /* The seven adjacent named mode selectors were decoded from the original
  * 0xdbe5c..0xdbf20 instruction stream. Each is a separate entry point.
  * Their EAX models preserve everything except AH where the guest writes AH. */
-uint32_t env_spacecorr_dbe5c(uint32_t eax)
+uint32_t env_space_dbe5c(uint32_t eax)
 {
     uint8_t mask = (uint8_t)(EF_U8(0x425bc4u) | 0x08u);
     EF_U8(0x425bc4u) = mask;
@@ -51,7 +51,7 @@ uint32_t env_spacecorr_dbe5c(uint32_t eax)
     return (eax & ~0xff00u) | ((uint32_t)mask << 8);
 }
 
-uint32_t env_rings_dbe80(uint32_t eax)
+uint32_t env_spacecorr_dbe80(uint32_t eax)
 {
     uint8_t mask = (uint8_t)(EF_U8(0x425bc4u) | 0x08u);
     g_campaign_render_flags |= 0x84u;
@@ -60,7 +60,7 @@ uint32_t env_rings_dbe80(uint32_t eax)
     return (eax & ~0xff00u) | ((uint32_t)mask << 8);
 }
 
-uint32_t env_moon_dbeac(uint32_t eax)
+uint32_t env_rings_dbeac(uint32_t eax)
 {
     uint8_t mask = (uint8_t)(g_campaign_render_flags | 0x80u);
     g_environment_view_flags |= 0x0108u;
@@ -69,22 +69,22 @@ uint32_t env_moon_dbeac(uint32_t eax)
     return (eax & ~0xff00u) | ((uint32_t)mask << 8);
 }
 
-void env_inferno_dbedc(void)
+void env_moon_dbedc(void)
 {
     EF_U8(0x425bc4u) |= 0x10u;
 }
 
-void env_shield_dbee4(void)
+void env_inferno_dbee4(void)
 {
     EF_U8(0x425bc4u) |= 0x01u;
 }
 
-void env_city_dbeec(void)
+void env_shield_dbeec(void)
 {
     EF_U8(0x425bc4u) |= 0x22u;
 }
 
-uint32_t env_day_dbef8(uint32_t eax)
+uint32_t env_night_dbef8(uint32_t eax)
 {
     uint8_t mask = (uint8_t)(g_campaign_render_flags | 0x80u);
     g_view_marker_enabled = 0u;
@@ -94,7 +94,7 @@ uint32_t env_day_dbef8(uint32_t eax)
 }
 
 /* 0xdbf24, 8 bytes, game type "day". */
-void env_day_flag_dbf24(void)
+void env_day_dbf24(void)
 {
     EF_U8(0x425bc5u) |= 0x04u;
 }

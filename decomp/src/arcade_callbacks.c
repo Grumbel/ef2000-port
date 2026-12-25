@@ -13,7 +13,7 @@
  * (rank in word 0x121e48), substitute "Jemand" for an empty name, save
  * and redisplay the table and switch to the "arcade" screen. The rank is
  * read again for each use, as in the original. */
-void InitArcade(void)
+void gpwAcceptHiscore(void)
 {
     copy_string_9d749(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name),
                       get_icon_text(find_gui_icon(
@@ -33,7 +33,7 @@ void InitArcade(void)
  * "arctop.txt". The level is stored as a word over the difficulty byte.
  * Then reload the difficulty rows (0x7bee8), hand the selected 76-byte
  * row's text to the "summary" dialog and redraw it. */
-void gpwAcceptHiscore(ef_addr32 widget)
+void gpwChangeDifficulty(ef_addr32 widget)
 {
     ef_addr32 name = widget + 0x3fu;
     ef_addr32 file;
@@ -126,7 +126,7 @@ void select_kots_team_4f18(void)
  * mirror byte, wrapping both to 0 at 2, label the button with the side
  * name ("GRUN"/"ROT"), relabel the matching "abase<n>" widget with that
  * side's home base, and redraw the dialog. */
-void kotsClickBase(ef_addr32 widget)
+void kotsClickTeam(ef_addr32 widget)
 {
     char name[20];
     int16_t base;
@@ -155,7 +155,7 @@ void kotsClickBase(ef_addr32 widget)
  * "teamplay" shows ateam1 and abase1 with the row's side label; any
  * other name shows ateam1 and base1 with the side label and the side's
  * home base. The chosen mode 1/2/3 is stored in the kots mode byte. */
-void kotsAccept(ef_addr32 widget)
+void kotsClickPlayType(ef_addr32 widget)
 {
     ef_addr32 team = find_gui_icon(find_gui_window(0x0017f7f8u), 0x0017f824u);  /* "kots", "team1" */
     ef_addr32 ateam = find_gui_icon(find_gui_window(0x0017f7f8u), 0x0017f83cu); /* "ateam1" */
@@ -193,7 +193,7 @@ void kotsAccept(ef_addr32 widget)
     g_kots_mode = mode;
 }
 
-/* 0x494c, 323 bytes, behind the "gpwSelectLevel" thunk: end of an arcade mission. Show the
+/* 0x494c, 323 bytes, behind the "InitArcade2" thunk: end of an arcade mission. Show the
  * score; if the player was lost (0x11770 finds the player entry) or the
  * mission goal was not met, open the high scores and either take a new
  * entry or report the lost aircraft. Otherwise advance to the next
@@ -283,7 +283,7 @@ void show_next_arcade_mission(void)
 }
 
 /* 0x4a90, 16 bytes. Close the endgame dialog, then continue at 0x4aa0. */
-void arcEndgameAccept(ef_addr32 widget)
+void arcNextDifficulty(ef_addr32 widget)
 {
     close_gui_window(EF_WINDOW(EF_ICON(widget)->window)->number);
     show_next_arcade_mission();
@@ -292,7 +292,7 @@ void arcEndgameAccept(ef_addr32 widget)
 /* 0x51d4, 86 bytes. Cycle the toggle byte selected by the number parsed from
  * widget+0x43 (0 or 1, wrapping at 2) and show the widget with the matching
  * text from the 8-byte-stride table at 0x121e30. */
-void kots_click_play_type_51d4(ef_addr32 widget)
+void kotsClickBase(ef_addr32 widget)
 {
     int16_t idx = (int16_t)(parse_int(widget + 0x43u) - 1);
     uint8_t *slot = (uint8_t *)ef_guest_memory_ptr(0x00197090u + (uint32_t)(int32_t)idx);

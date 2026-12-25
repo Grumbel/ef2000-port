@@ -5,7 +5,7 @@
 
 /* 0x35e68, 37 bytes. EAX=widget. The final two zero stack words are
  * the 0.0 scale consumed by 35de0 with RET 8. */
-void net_open_rx_status_35e68(ef_addr32 widget)
+void onopenTxstatus(ef_addr32 widget)
 {
     set_named_icon_text(widget, 0x00182fa8u, 0);
     unselect_window_icons(widget);
@@ -14,7 +14,7 @@ void net_open_rx_status_35e68(ef_addr32 widget)
 
 /* 0x35e90, 37 bytes. EAX=widget. The final two zero stack words are
  * the 0.0 scale consumed by 35de0 with RET 8. */
-void net_set_nonentry_flag_35e90(ef_addr32 widget)
+void onopenRxstatus(ef_addr32 widget)
 {
     set_named_icon_text(widget, 0x00182fa8u, 0);
     unselect_window_icons(widget);

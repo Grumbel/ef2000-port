@@ -8,7 +8,7 @@
 
 /* Give the original scanner its output addresses in format order. Scanning
  * directly into game RAM retains prior values when a conversion fails. */
-void env_darkside_fade_da1b4(void)
+void env_fade_n_range_da1b4(void)
 {
     int32_t depth;
     guest_fn_df26f_x(env_take_line_090(), 0x18ff6cu,
@@ -17,7 +17,7 @@ void env_darkside_fade_da1b4(void)
     guest_set_scale_pair_x((uint32_t)(int32_t)(int16_t)depth);
 }
 
-void env_coltab_da224(void)
+void env_depth_fade_da224(void)
 {
     int32_t lower, upper;
     guest_fn_df26f_x(env_take_line_090(), 0x18ff74u,
@@ -28,7 +28,7 @@ void env_coltab_da224(void)
 }
 
 /* Reporting a full altitude table does not cancel the append. */
-void env_altitude_da2b8(void)
+void env_clouds_da2b8(void)
 {
     char name[80];
     uint32_t altitude;
@@ -59,12 +59,12 @@ static void parse_surface(ef_addr32 flag, ef_addr32 height,
     strcat_9ca57(texture, ef_guest_address(suffix));
 }
 
-void env_altitude2_da360(void)
+void env_altitude_da360(void)
 {
     parse_surface(0x425bc8u, 0x425bd0u, 0x425baau, 0x425490u);
 }
 
-void env_ground_da408(void)
+void env_altitude2_da408(void)
 {
     parse_surface(0x425ba6u, 0x425baeu, 0x425bb6u, 0x422348u);
 }
@@ -78,17 +78,17 @@ static void parse_negative_word(ef_addr32 flag, ef_addr32 destination)
     EF_U16(destination) = (uint16_t)(0u - EF_U16(destination));
 }
 
-void env_ceiling_da4b0(void)
+void env_ground_da4b0(void)
 {
     parse_negative_word(0x425bbeu, 0x425ba8u);
 }
 
-void env_planet_number_da518(void)
+void env_ceiling_da518(void)
 {
     parse_negative_word(0x425bc0u, 0x425bacu);
 }
 
-void env_game_type_da580(void)
+void env_planet_number_da580(void)
 {
     guest_fn_df26f_x(env_take_line_090(), 0x18fffcu, (uintptr_t)0x425be4u);
 }

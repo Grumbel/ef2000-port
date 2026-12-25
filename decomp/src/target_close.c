@@ -6,7 +6,7 @@
 #include "ef_globals.h"
 
 /* 0xb574, 89 bytes. EAX widget, EAX scratch; six GPRs preserved, RET. */
-void gui_close_target_view_b574(ef_addr32 widget)
+void gpwZoomTargetView(ef_addr32 widget)
 {
     ef_addr32 text = widget + 0x3fu;
     ef_addr32 window;

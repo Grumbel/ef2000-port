@@ -16,7 +16,7 @@ void gui_script_report_095(ef_addr32 format, unsigned arguments,
                            ef_addr32 token, ef_addr32 line);
 
 uint32_t gui_script_next_token_f46cc(void);
-void gui_script_rect_f5484(void);
+void gui_script_pointer_f5484(void);
 void process_command_dispatch_loop(void);
 
 #ifdef __cplusplus

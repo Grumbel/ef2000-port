@@ -53,10 +53,10 @@ uint32_t open_directplay_settings_98bec(void); /* 0x98bec */
 /* Named original implementations used by the map and menu callbacks. */
 void adjust_route_view_4dcd8(ef_addr32 widget); /* 0x4dcd8 */
 void update_route_summary(void); /* 0x4ec70 */
-void mpToggleIcons(void); /* 0x4eec0, route_summary.c */
+void mpDrawFuelBar(void); /* 0x4eec0, route_summary.c */
 void route_fuel_4f0d4(void); /* 0x4f0d4, route_summary.c */
-void open_hiscores_a870(ef_addr32 map); /* 0xa870 EAX, gpw_windows.c */
-void generate_gui_help_4595c(ef_addr32 widget); /* 0x4595c */
+void gcZoomMapInOut(ef_addr32 map); /* 0xa870 EAX, gpw_windows.c */
+void move_campaign_waypoint_4595c(ef_addr32 widget); /* 0x4595c */
 void present_frame_c9fc4(void); /* 0xc9fc4 */
 uint8_t hiscore_load_41fc(void); /* 0x41fc */
 uint8_t hiscore_save_42a4(void); /* 0x42a4 */
@@ -105,79 +105,79 @@ uint32_t guest_fn_aaee8(uint32_t argc, ef_addr32 argv); /* 0xaaee8 */
 /* Batch 089: recovered callback entries below have reviewed guest ABIs.
  * The legacy host hook remains declared for existing host models. */
 uint32_t gui_guest_call_089(uint32_t entry, uint32_t eax, uint32_t edx);
-void gui_kots_init_4b54(ef_addr32 widget);
+void arcEndgameAccept(ef_addr32 widget);
 /* Recovered frontend_warning.c entries use confirmed guest ABIs. */
-void gui_campaign_warning_ok_4b1a4(void);
-ef_addr32 gui_draw_fuel_bar_50638(void);
+void mpMissPlanTask(void);
+ef_addr32 mpNoQuit(void);
 /* Recovered type_actions.c entries use confirmed guest widget ABI. */
-void gui_type2_click_5089c(ef_addr32 widget);
-void gui_type3_click_508fc(ef_addr32 widget);
-void gui_type4_click_5095c(ef_addr32 widget);
+void mpType1Click(ef_addr32 widget);
+void mpType2Click(ef_addr32 widget);
+void mpType3Click(ef_addr32 widget);
 /* Recovered assignment_actions.c entries use confirmed guest ABIs. */
-void gui_previous_assignment_4d9cc(void);
-void gui_make_assignment_4da2c(void);
-void gui_view_assignment_4da90(void);
-void gui_show_summary_info_84ddc(ef_addr32 widget);
+void mpNextAssign(void);
+void mpPrevAssign(void);
+void mpMakeAssign(void);
+void guicheckver(ef_addr32 widget);
 /* EAX is an identity input/output so C preserves the original accumulator. */
-uint32_t env_clouds_da2b0(uint32_t preserved_eax);
+uint32_t env_darkside_fade_da2b0(uint32_t preserved_eax);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux env_clouds_da2b0 parm [eax] value [eax] modify []
+#pragma aux env_darkside_fade_da2b0 parm [eax] value [eax] modify []
 #endif
 /* Recovered credits_gate.c entries: no inputs, original guest ABI. */
-void gui_open_credits_37260(void);
-void gui_new_socket_37254(void);
+void gnReadyToFly(void);
+void gnStartNetArcadeGame(void);
 
 /* Batch 088: eight original environment commands and twelve GUI callbacks.
  * Hooks are host-only boundaries for unresolved original guest calls. */
-void env_normal_dbdd0(void);
-uint32_t env_spacecorr_dbe5c(uint32_t eax);
-uint32_t env_rings_dbe80(uint32_t eax);
-uint32_t env_moon_dbeac(uint32_t eax);
-void env_inferno_dbedc(void);
-void env_shield_dbee4(void);
-void env_city_dbeec(void);
-uint32_t env_day_dbef8(uint32_t eax);
-void env_day_flag_dbf24(void);
+void env_blank_line_dbdd0(void);
+uint32_t env_space_dbe5c(uint32_t eax);
+uint32_t env_spacecorr_dbe80(uint32_t eax);
+uint32_t env_rings_dbeac(uint32_t eax);
+void env_moon_dbedc(void);
+void env_inferno_dbee4(void);
+void env_shield_dbeec(void);
+uint32_t env_night_dbef8(uint32_t eax);
+void env_day_dbf24(void);
 void env_unknown_game_type_dbf2c(void);
 
-void gui_mainloop_4318(ef_addr32 widget);
-void gui_change_difficulty_4cf4(ef_addr32 widget);
-void gui_change_mode_a960(ef_addr32 widget);
-void gui_zoom_map_a974(ef_addr32 widget);
-void gui_close_target_view_b574(ef_addr32 widget);
-void gui_click_pilot1_bde8(void);
-void gpwOpenDebrief(ef_addr32 widget); /* 0xbe38 */
-void gui_click_pilot2_be48(ef_addr32 widget);
-void gui_click_pilot3_be8c(ef_addr32 widget);
-void gui_click_pilot4_bed8(ef_addr32 widget);
-void gui_save_conflict_bf24(ef_addr32 widget);
-void gui_show_debrief_c838(void);
-uint32_t gui_alter_size_ca40(uint32_t eax);
+void onopenHiscores(ef_addr32 widget);
+void gpwSelectLevel(ef_addr32 widget);
+void gcClickMap(ef_addr32 widget);
+void gcChangeMode(ef_addr32 widget);
+void gpwZoomTargetView(ef_addr32 widget);
+void gpwClosePilots(void);
+void onleaveOptions(ef_addr32 widget); /* 0xbe38 */
+void gpwClickPilot1(ef_addr32 widget);
+void gpwClickPilot2(ef_addr32 widget);
+void gpwClickPilot3(ef_addr32 widget);
+void gpwClickPilot4(ef_addr32 widget);
+void gpwNextFLight(void);
+uint32_t gpwRedrawRoute(uint32_t eax);
 
 /* Batch 087: 15 original damage/environment parameter readers. The parser
  * hook represents the untouched guest sscanf, not a confirmed Watcom ABI. */
 uint32_t environment_scan_value_087(ef_addr32 source, ef_addr32 format,
                                     ef_addr32 output); /* 0xdf26f */
-uint32_t env_craft_hit_water_db95c(void); /* 0xdb95c */
-uint32_t env_craft_hit_ground_db9a8(void); /* 0xdb9a8 */
-uint32_t env_cannon_hit_concrete_db9f4(void); /* 0xdb9f4 */
-uint32_t env_missile_hit_dba40(void); /* 0xdba40 */
-uint32_t env_cannon_hit_water_dba8c(void); /* 0xdba8c */
-uint32_t env_cannon_hit_ground_dbad8(void); /* 0xdbad8 */
-uint32_t env_missile_hit_concrete_dbb24(void); /* 0xdbb24 */
-uint32_t env_bomb_hit_dbb70(void); /* 0xdbb70 */
-uint32_t env_missile_hit_water_dbbbc(void); /* 0xdbbbc */
-uint32_t env_missile_hit_ground_dbc08(void); /* 0xdbc08 */
-uint32_t env_bomb_hit_concrete_dbc54(void); /* 0xdbc54 */
-uint32_t env_craft_hit_building_dbca0(void); /* 0xdbca0 */
-uint32_t env_bomb_hit_water_dbcec(void); /* 0xdbcec */
-uint32_t env_bomb_hit_ground_dbd38(void); /* 0xdbd38 */
-uint32_t env_depth_fade_dbd84(void); /* 0xdbd84 */
-void env_unfix_horizon_db8a8(void);
-uint32_t env_load_horizon_db8b0(uint32_t eax);
-void env_corridor_dbe28(void);
-uint32_t env_planet2_dbe30(uint32_t eax);
-void env_space_dbe54(void);
+uint32_t env_craft_hit_ground_db95c(void); /* 0xdb95c */
+uint32_t env_craft_hit_building_db9a8(void); /* 0xdb9a8 */
+uint32_t env_craft_hit_water_db9f4(void); /* 0xdb9f4 */
+uint32_t env_cannon_hit_dba40(void); /* 0xdba40 */
+uint32_t env_cannon_hit_ground_dba8c(void); /* 0xdba8c */
+uint32_t env_cannon_hit_concrete_dbad8(void); /* 0xdbad8 */
+uint32_t env_cannon_hit_water_dbb24(void); /* 0xdbb24 */
+uint32_t env_missile_hit_dbb70(void); /* 0xdbb70 */
+uint32_t env_missile_hit_ground_dbbbc(void); /* 0xdbbbc */
+uint32_t env_missile_hit_concrete_dbc08(void); /* 0xdbc08 */
+uint32_t env_missile_hit_water_dbc54(void); /* 0xdbc54 */
+uint32_t env_bomb_hit_dbca0(void); /* 0xdbca0 */
+uint32_t env_bomb_hit_ground_dbcec(void); /* 0xdbcec */
+uint32_t env_bomb_hit_concrete_dbd38(void); /* 0xdbd38 */
+uint32_t env_bomb_hit_water_dbd84(void); /* 0xdbd84 */
+void env_fix_horizon_db8a8(void);
+uint32_t env_unfix_horizon_db8b0(uint32_t eax);
+void env_normal_dbe28(void);
+uint32_t env_corridor_dbe30(uint32_t eax);
+void env_planet2_dbe54(void);
 
 /* Batch 086 multiplayer configuration and network UI callbacks. The call
  * hooks describe unresolved guest callees; they are NOT the guest Watcom ABI.
@@ -188,74 +188,74 @@ uint32_t net_ui_guest_call_086(uint32_t entry, uint32_t eax,
 int net_ui_parse_decimal_086(ef_addr32 text, uint32_t format,
                             int32_t *result);
 ef_addr32 net_ui_format_option_086(uint32_t format, uint32_t value);
-void net_new_baud_335c0(ef_addr32 widget);
-void net_new_parity_3361c(void);
-void net_new_fifo_len_336c0(void);
-void net_open_ipx_settings_336f0(void);
-void net_new_number_33720(ef_addr32 widget);
-void net_new_pt_33738(ef_addr32 widget);
-void net_open_loops_form_33ad8(ef_addr32 widget);
-void net_new_init_string_33760(ef_addr32 widget);
-void net_open_modem_status_337ac(ef_addr32 widget);
-void net_new_port_337c4(void);
-void net_directplay_game_selected_341d8(ef_addr32 widget);
-void net_start_arcade_34480(void);
-void net_new_channel_344a0(void);
-void net_new_end_string_345d4(void);
-void net_open_loops_347ac(ef_addr32 widget);
-void net_main_loop_349ec(ef_addr32 widget);
-void net_open_initialise_35128(void);
-void net_open_rx_status_35e68(ef_addr32 widget);
-void net_set_nonentry_flag_35e90(ef_addr32 widget);
-void net_new_type_35eb8(ef_addr32 widget);
+void gnNewPort(ef_addr32 widget);
+void gnNewBaud(void);
+void gnNewFifo(void);
+void gnNewFifoLen(void);
+void gnNewEndString(ef_addr32 widget);
+void gnNewNumber(ef_addr32 widget);
+void onopenModemSettings(ef_addr32 widget);
+void gnNewPt(ef_addr32 widget);
+void gnNewInitString(ef_addr32 widget);
+void gnNewType(void);
+void onopenDirectPlayGames(ef_addr32 widget);
+void gnRequestNewSocket(void);
+void gnNewServerFlag(void);
+void gnOpenLoops(void);
+void onleaveLoops(ef_addr32 widget);
+void gnInitPlayersWindow(ef_addr32 widget);
+void gnInitialiseAbort(void);
+void onopenTxstatus(ef_addr32 widget);
+void onopenRxstatus(ef_addr32 widget);
+void onopenInitialise(ef_addr32 widget);
 
 /* Batch 085 named campaign/aircraft GUI callbacks. This is a host-model
  * register hook, not a confirmed Watcom splice ABI. */
 uint32_t gc_ui_guest_call_085(uint32_t entry, uint32_t eax, uint32_t edx);
 uint32_t gpw_ui_guest_call_085(uint32_t entry, uint32_t eax, uint32_t edx);
-void gc_set_difficulty_40e50(void);
-void gc_start_new_campaign_40ebc(void);
-uint32_t gc_performance_yes_40ec4(uint32_t eax);
-int32_t gc_performance_no_40ed0(ef_addr32 widget);
-void gc_load_old_campaign_40ee4(void);
-void gc_loadfile_accepted_40f18(void);
-void gc_init_main_menu_40f64(void);
-void gc_set_campaign_difficulty_40f9c(void);
-void gpw_plane_side_on_68f40(void);
-void gpw_plane_underneath_68f6c(void);
-void gpw_plane_angled_68f98(void);
-void gpw_use_defaults_68fbc(void);
-void gpw_place_missile_68fe0(void);
-void gpw_set_clear_missile_6931c(void);
-void gpw_set_clear_all_missiles_69338(void);
-uint32_t gpw_check_hit_pylon_69354(void);
-void gpw_show_current_69914(void);
-void gpw_turn_y_plane_69920(ef_addr32 widget);
-void gpw_arcade_accepted_69978(ef_addr32 widget);
-void gpw_open_big_current_weapon_699d4(ef_addr32 widget);
+void gcSetCampaignDifficulty(void);
+void gcPerformanceYes(void);
+uint32_t gcPerformanceNo(uint32_t eax);
+int32_t gcSetDifficulty(ef_addr32 widget);
+void gcStartNewCampaign(void);
+void gcLoadOldCampaign(void);
+void gcLoadfileAccepted(void);
+void gpwClickCampaign(void);
+void gpwPlaneFrontOn(void);
+void gpwPlaneSideOn(void);
+void gpwPlaneUnderneath(void);
+void gpwShowCurrent(void);
+void gpwPlaneAngled(void);
+void gpwPlaceMissile(void);
+void gpwSetClearMissile(void);
+uint32_t gpwSetClearAllMissiles(void);
+void gpwCheckHitPylon(void);
+void gpwTurnXPlane(ef_addr32 widget);
+void gpwTurnYPlane(ef_addr32 widget);
+void onopenCurrentWeapon(ef_addr32 widget);
 
 /* Mission-planning GUI callback entries (batch 084). Guest UI callees are
  * explicit register-call hooks; no guest splice ABI is claimed yet. */
-void mp_zoom_in_map_4bc40(ef_addr32 widget);
-void mp_redraw_map_4bec0(void);
-void mp_map_select_4bef0(void);
-void mp_cycle_map_4c610(void);
-void mp_ewr_coverage_4c638(void);
-void mp_toggle_flags_4c66c(void);
-void mp_clear_wp_route_4dae8(void);
-void mp_redraw_wp_heights_4e768(void);
-uint32_t mp_inc_speed_4eb78(void);
-void mp_dec_speed_4ec14(void);
-void mp_mission_1_click_4ec44(void);
-void mp_click_v8_okay_4f2f8(void);
-void mp_warning_ok_click_4f36c(void);
-void mp_return_to_campaign_505e4(void);
-void mp_no_quit_50604(void);
-void mp_miss_plan_task_50750(void);
-void mp_set_role_507f4(void);
-void mp_set_ac_type_5080c(void);
-void mp_change_mode_50c2c(ef_addr32 widget);
-void mp_redraw_target_view_50c40(ef_addr32 widget);
+void mpMapSelect(ef_addr32 widget);
+void mpUpdateMap(void);
+void mpRedrawMap(void);
+void mpToggleFlags(void);
+void mpSamCoverage(void);
+void mpEWRCoverage(void);
+void mpViewAssign(void);
+void mpClearWPRoute(void);
+uint32_t mpWPZoomToggle(void);
+void mpIncSpeed(void);
+void mpDecSpeed(void);
+void mpWarningOkClick(void);
+void cgWarningOkClick(void);
+void mpClickCampaign(void);
+void mpReturnToCampaign(void);
+void mpToggleIcons(void);
+void mpClickV8Okay(void);
+void mpSetRole(void);
+void mpClickMap(ef_addr32 widget);
+void mpChangeMode(ef_addr32 widget);
 
 /* Renderer depth queue and endianness helpers, original entries c3fd4..c53cf.
  * The queue routines preserve guest-memory state, including the patched
@@ -386,7 +386,7 @@ void end_effect_sample(uint16_t code); /* 0x802ac */
 void play_menu_animation_sample(void); /* 0x803c4 */
 void close_menu_animation_sounds(void); /* 0x80400 */
 void ui_emit_selected_message(void); /* 0x42548 */
-void mpClickMap(void); /* 0x4c33c */
+void mpCycleMap(void); /* 0x4c33c */
 
 /* Original helper call interfaces, retained as guest dependencies. */
 void stop_sample_channel(uint32_t index); /* 0xd7490, EAX */
@@ -3478,12 +3478,12 @@ void update_scene_intro(void);
 void convert_entry_vector_9ffc8(int16_t index, int16_t value);
 void centre_window_view(ef_addr32 record, int16_t a, int16_t b);
 void set_window_scale(ef_addr32 record, double scale);
-void mp_zoom_out_map_4c6a0(void); /* 0x4c6a0 no args */
-void mp_strike_list_selected_4c718(void); /* 0x4c718 no args */
-void kots_click_play_type_51d4(ef_addr32 widget); /* 0x51d4 EAX */
-void onleaveOptions(void); /* 0xbf70 no inputs */
-void gnInitSettingsWindow(ef_addr32 root); /* 0xab908 EAX */
-void gpw_map_mode_selected_42a98(ef_addr32 root); /* 0x42a98 EAX */
+void mpZoomInMap(void); /* 0x4c6a0 no args */
+void mpZoomOutMap(void); /* 0x4c718 no args */
+void kotsClickBase(ef_addr32 widget); /* 0x51d4 EAX */
+void gpwSaveConflict(void); /* 0xbf70 no inputs */
+void guiUpdateMemoryUse(ef_addr32 root); /* 0xab908 EAX */
+void gpwUpdateTime(ef_addr32 root); /* 0x42a98 EAX */
 double distance_2d_b415c(ef_addr32 a, ef_addr32 b);
 double distance_3d_b41bc(ef_addr32 a, ef_addr32 b);
 double word_to_scaled_b4230(int16_t value);
@@ -3794,9 +3794,9 @@ void init_horizon_texture(void);
 uint32_t open_iglasses(void);
 void read_stream_header_d9dc0(void);
 void redraw_active_window_background(void);
-void mpWPZoomToggle(void); /* 0x4eb8c */
+void mpClickWPHeight(void); /* 0x4eb8c */
 void guest_fn_4f0d4(void); /* 0x4f0d4 */
-void WarWonLostStartup(uint32_t arg); /* 0x42b04 EAX */
+void gpwUpdateMap(uint32_t arg); /* 0x42b04 EAX */
 void build_war_replay_events(void);
 void draw_war_replay_456e8(void); /* 0x456e8 */
 ef_addr32 create_route_slots_fc1e8(uint8_t side, uint8_t kind);
@@ -4143,7 +4143,7 @@ void guest_fn_11d20_x(int32_t a, int32_t b); /* 0x11d20 EAX/EDX */
 /* Scene motion and HUD frame lines. */
 void update_scene_roll(void);
 void update_chase_distance(void);
-void draw_hud_frame_9bba4(void);
+void draw_summary_key_9bba4(void);
 void guest_fn_c4105_x(void); /* 0xc4105 */
 void guest_fn_c99ac_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s); /* 0xc99ac EAX/EDX/EBX/ECX + stack */
 void guest_fn_c9a98_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s); /* 0xc9a98 EAX/EDX/EBX/ECX + stack */
@@ -4674,7 +4674,7 @@ void dump_state_b3084(ef_addr32 name, ef_addr32 targets, ef_addr32 mobiles, uint
                       ef_addr32 territory, uint32_t day, uint32_t hour, uint32_t minute,
                       uint32_t orientation_kind, uint32_t orientation_spread,
                       uint32_t orientation_heading);
-void parse_angle_line_db32c(void);
+void env_setsun_db32c(void);
 void pick_target_at_4e204(int16_t x, int16_t y);
 uint8_t ray_hits_plane_cfde4(ef_addr32 out, ef_addr32 dir, ef_addr32 origin, ef_addr32 plane);
 void init_ground_nodes(ef_addr32 head, ef_addr32 table_a, ef_addr32 table_b);
@@ -4849,7 +4849,7 @@ void draw_waypoint_boxes_5f220(void);
 void guest_fn_59420_w(uint32_t a, uint32_t b, uint32_t c); /* 0x59420 EAX/EDX/EBX */
 void draw_tactical_gear_indicator_5c0cc(void); /* 0x5c0cc */
 void show_next_arcade_mission(void);
-void arcEndgameAccept(ef_addr32 widget);
+void arcNextDifficulty(ef_addr32 widget);
 void select_view_target_92290(uint32_t edxin);
 void guest_fn_d0fb8_q(uint32_t record, uint32_t value); /* 0xd0fb8 EAX/EDX */
 void guest_fn_d0b68_q(uint32_t record); /* 0xd0b68 EAX */
@@ -5348,11 +5348,11 @@ void guest_fn_97dcc_x(void); /* 0x97dcc no arguments */
 
 void draw_bar_9bca4(uint32_t colour, uint32_t unused, uint32_t x, uint32_t h);
 void draw_class_summary_98eac(ef_addr32 screen); /* 0x98eac EAX, summary_screen.c */
-void sumgengraph(ef_addr32 screen); /* 0x98c1c EAX, summary_screen.c */
+void sumbalance(ef_addr32 screen); /* 0x98c1c EAX, summary_screen.c */
 void guest_fn_c9734(uint32_t colour, uint32_t cx, uint32_t cy, int32_t start, int32_t end, uint32_t rx, uint32_t ry); /* 0xc9734 pie slice, EAX/EDX/EBX/ECX + 3 stack, callee pops */
 void draw_air_summary_9921c(ef_addr32 screen); /* 0x9921c EAX, summary_screen.c */
 void draw_site_summary_99660(ef_addr32 screen); /* 0x99660 EAX, summary_screen.c */
-void draw_summary_key_99c38(ef_addr32 screen); /* 0x99c38 EAX, summary_screen.c */
+void draw_ground_summary_99c38(ef_addr32 screen); /* 0x99c38 EAX, summary_screen.c */
 
 /* Text search and cell tests. */
 uint32_t find_modem_reply(ef_addr32 text);
@@ -6612,7 +6612,7 @@ uint32_t guest_fn_f118d_x(ef_addr32 tm); /* 0xf118d EAX -> EAX */
 void add_flak_burst(uint32_t s0, ef_addr32 s1);
 
 void rebuild_page_c868(void);
-uint32_t gpwRedrawRoute(ef_addr32 widget); /* 0xcccc EAX */
+uint32_t gpwShowDebrief(ef_addr32 widget); /* 0xcccc EAX */
 void guest_fn_cccc_x(ef_addr32 w); /* 0xcccc EAX */
 
 void apply_order_record_56890(ef_addr32 rec);
@@ -7128,30 +7128,30 @@ void draw_loadout_model(void);
 void guest_fn_c4167_x(void); /* 0xc4167 */
 
 void refresh_slot_list_69d10(void);
-uint32_t gpwRedrawPlaneWindow(void); /* 0x69f1c */
-uint32_t onopenCurrentMission(ef_addr32 root); /* 0x7cad4 */
-void gpwTurnXPlane(ef_addr32 widget); /* 0x7cb70 */
-void RedrawEnemyView(ef_addr32 widget); /* 0x7d138 */
-void AcceptCustom(void); /* 0x7d1f0, gpw_windows.c */
-void simSyncSlots(ef_addr32 widget); /* 0x7de5c */
-void InitArcade(void); /* 0x4c50 */
-void gpwAcceptHiscore(ef_addr32 widget); /* 0x4d4c */
-void kotsClickBase(ef_addr32 widget); /* 0x5110 */
-void gpwRedrawTargetWindow(ef_addr32 name); /* 0xb5d0 */
-void mpFlyMission(ef_addr32 widget); /* 0x4f994 */
-void GenGUIHelp(ef_addr32 widget); /* 0x4595c */
-void gpwCampAccepted(ef_addr32 widget); /* 0xa5d8 */
-void gpwRedrawCurrentWeaponWindow(ef_addr32 widget); /* 0x69bdc */
-void gpwClosePilots(void); /* 0x43020 */
-void gpwFlyMission(ef_addr32 widget); /* 0xa6fc */
-void gpwOnOpenTargetWindow(ef_addr32 widget); /* 0x431a4 */
-void mpTargetListSelected(ef_addr32 widget); /* 0x4bcd4 */
-void gpwMissionSelected(ef_addr32 widget); /* 0x7c328 */
-void gpwMissionAccepted(ef_addr32 widget); /* 0x7c574 */
-void simNextFlight(ef_addr32 widget); /* 0x7e0a4 */
-void kotsAccept(ef_addr32 widget); /* 0x522c */
-void gpwUpdateMap(ef_addr32 widget); /* 0x426a4 */
-void guiUpdateMemoryUse(ef_addr32 widget); /* 0xab95c */
+uint32_t gpwWeaponsAccepted(void); /* 0x69f1c */
+uint32_t onopenParams(ef_addr32 root); /* 0x7cad4 */
+void gpwClickWeaponReview(ef_addr32 widget); /* 0x7cb70 */
+void ChooseEnemy(ef_addr32 widget); /* 0x7d138 */
+void RedrawEnemyView(void); /* 0x7d1f0, gpw_windows.c */
+void simUpdateSlot(ef_addr32 widget); /* 0x7de5c */
+void gpwAcceptHiscore(void); /* 0x4c50 */
+void gpwChangeDifficulty(ef_addr32 widget); /* 0x4d4c */
+void kotsClickTeam(ef_addr32 widget); /* 0x5110 */
+void gpwOnOpenTargetWindow(ef_addr32 name); /* 0xb5d0 */
+void mpClickATC(ef_addr32 widget); /* 0x4f994 */
+void CampMoveWP(ef_addr32 widget); /* 0x4595c */
+void gpwCampMissionSelected(ef_addr32 widget); /* 0xa5d8 */
+void gpwMissileSelected(ef_addr32 widget); /* 0x69bdc */
+void gpwClickTimeAdjust(void); /* 0x43020 */
+void gpwMapModeSelected(ef_addr32 widget); /* 0xa6fc */
+void gpwTestClicked(ef_addr32 widget); /* 0x431a4 */
+void mpStrikeListSelected(ef_addr32 widget); /* 0x4bcd4 */
+void gpwSimTypeSelected(ef_addr32 widget); /* 0x7c328 */
+void gpwMissionSelected(ef_addr32 widget); /* 0x7c574 */
+void simSyncSlots(ef_addr32 widget); /* 0x7e0a4 */
+void kotsClickPlayType(ef_addr32 widget); /* 0x522c */
+void gpwRedrawMap(ef_addr32 widget); /* 0x426a4 */
+void UpdateMagnify(ef_addr32 widget); /* 0xab95c */
 void env_sun_flare_db4d4(void); /* 0xdb4d4 */
 void env_lightning_point_dad4c(void); /* 0xdad4c */
 void env_set_nb_craters_dae40(void); /* 0xdae40 */
@@ -7177,7 +7177,7 @@ ef_addr32 resize_heap_backing_10d4c4(ef_addr32 header, uint32_t size); /* 0x10d4
 int32_t find_env_entry_f44b6(ef_addr32 assignment, int32_t remove); /* 0xf44b6 */
 int32_t putenv_f4347(ef_addr32 assignment); /* 0xf4347 */
 void gui_cursor_step_f3d54(ef_addr32 x_out, ef_addr32 y_out, ef_addr32 button_out); /* 0xf3d54 */
-void opengamesell_34218(ef_addr32 widget); /* 0x34218 */
+void gpwDirectPlayGameSelected(ef_addr32 widget); /* 0x34218 */
 uint8_t load_archive_entry_eba64(ef_addr32 name, ef_addr32 dest, ef_addr32 context); /* 0xeba64 */
 uint32_t guest_fn_eba64_x(ef_addr32 a, ef_addr32 b, ef_addr32 c); /* 0xeba64 EAX/EDX/EBX */
 void draw_map_site(int16_t row);
@@ -7188,16 +7188,16 @@ void draw_map_event_markers_42004(void); /* 0x42004 */
 void fill_mission_overview_9820(void); /* 0x9820, campaign_briefing.c */
 void draw_target_zoom_b69c(void); /* 0xb69c, campaign_briefing.c */
 void fill_mission_brief_9ea0(void); /* 0x9ea0, campaign_briefing.c */
-void mpSamCoverage(ef_addr32 widget); /* 0x4d920 */
+void mpTargetListSelected(ef_addr32 widget); /* 0x4d920 */
 uint32_t set_widget_bit6_r(ef_addr32 widget, uint8_t value); /* 0xa739c EAX/DL, EAX result, EDX clobbered */
 uint32_t show_widget_a7588_r(ef_addr32 widget, ef_addr32 text); /* 0xa7588 EAX/EDX, EAX result */
-uint32_t mpMission2Click(ef_addr32 widget); /* 0x4f3e0 */
-void mpNextAssign(void); /* 0x4d2fc */
-void mpClickWPHeight(void); /* 0x4e80c */
-void mpSetWindows(void); /* 0x4b1f0 */
+uint32_t mpMission1Click(ef_addr32 widget); /* 0x4f3e0 */
+void mpRedrawTargetView(void); /* 0x4d2fc */
+void mpRedrawWPHeights(void); /* 0x4e80c */
+void mpInitMP(void); /* 0x4b1f0 */
 void fill_target_list_4d668(void); /* 0x4d668 */
 void fill_atc_list_4fa64(void); /* 0x4fa64 */
-void mpUpdateMap(ef_addr32 widget); /* 0x4b6a0 */
+void mpSetWindows(ef_addr32 widget); /* 0x4b6a0 */
 void spawn_record_flights_4aa4c(ef_addr32 record); /* 0x4aa4c */
 uint32_t make_ground_site(int32_t x, int32_t y, int32_t z, uint32_t heading, int32_t slot, uint32_t formation,
 	uint32_t side, uint32_t kind, uint32_t count, uint32_t site, uint32_t data, uint32_t flight,
@@ -7255,9 +7255,9 @@ void scene_view_dispatch_95e58(void); /* 0x95e58 */
 #pragma aux shift_triples_to_1590c0_c4680 parm routine [] modify [eax ebx ecx edx] /* 0xc4680, ret 4 */
 #pragma aux shift_triples_c59b7 parm [esi] [edi] [ecx] modify [eax ebx ecx edx esi edi] /* 0xc59b7 */
 #endif
-uint32_t mpMission3Click(ef_addr32 widget); /* 0x4f494 */
-uint32_t mpMission4Click(ef_addr32 widget); /* 0x4f548 */
-uint32_t mpClickATC(ef_addr32 widget); /* 0x4f608 */
+uint32_t mpMission2Click(ef_addr32 widget); /* 0x4f494 */
+uint32_t mpMission3Click(ef_addr32 widget); /* 0x4f548 */
+uint32_t mpMission4Click(ef_addr32 widget); /* 0x4f608 */
 uint8_t tfx2_weapon_type_8ac64(int32_t type); /* 0x8ac64 EAX -> AL */
 void guest_fn_b3168_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4); /* 0xb3168 EAX/EDX/EBX/ECX + 5 stack, callee cleanup */
 
@@ -8606,7 +8606,7 @@ void restart_object_8d11c(int16_t index); /* 0x8d11c AX */
 #pragma aux guest_fn_c8ccc_x parm routine [] modify [eax ebx ecx edx esi edi ebp]
 #pragma aux guest_fn_59420_w modify [eax ebx ecx edx esi edi ebp]
 #pragma aux show_next_arcade_mission modify exact [eax ecx]
-#pragma aux arcEndgameAccept modify exact [eax ecx]
+#pragma aux arcNextDifficulty modify exact [eax ecx]
 #pragma aux step_ground_site parm routine [eax] /* AX + 12 stack bytes, ret 0xc */
 #pragma aux move_ground_site parm routine [eax] /* AX + 8 stack bytes, ret 8 */
 #pragma aux guest_fn_dc21c_s parm routine [] modify [eax ebx ecx edx esi edi ebp]
@@ -8799,14 +8799,14 @@ void accept_network_mission_name_34844(ef_addr32 widget);
 #pragma aux accept_network_mission_name_34844 parm [eax] modify [eax ecx]
 #endif
 
-void show_serial_settings_337ec(ef_addr32 root);
+void onopenIpxSettings(ef_addr32 root);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux show_serial_settings_337ec parm [eax] modify [eax]
+#pragma aux onopenIpxSettings parm [eax] modify [eax]
 #endif
 
-void show_modem_settings_33888(ef_addr32 root);
+void onopenSerialSettings(ef_addr32 root);
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux show_modem_settings_33888 parm [eax] modify [eax]
+#pragma aux onopenSerialSettings parm [eax] modify [eax]
 #endif
 
 void show_network_service_list_340a4(ef_addr32 root);
@@ -8859,10 +8859,10 @@ void initialize_network_dialog_34bcc(void);
 #endif
 #endif
 
-void initialize_players_window_33c64(ef_addr32 root);
+void gnInitSettingsWindow(ef_addr32 root);
 #ifdef __WATCOMC__
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux initialize_players_window_33c64 parm [eax] modify [eax]
+#pragma aux gnInitSettingsWindow parm [eax] modify [eax]
 #endif
 #endif
 
@@ -8897,81 +8897,81 @@ void refresh_network_controls_33630(void);
 /* Modem text callbacks preserve all six non-EAX general registers. */
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_new_number_33720 parm [eax] modify [eax]
-#pragma aux net_new_pt_33738 parm [eax] modify [eax]
-#pragma aux net_open_modem_status_337ac parm [eax] modify [eax]
+#pragma aux gnNewEndString parm [eax] modify [eax]
+#pragma aux gnNewNumber parm [eax] modify [eax]
+#pragma aux gnNewInitString parm [eax] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_new_fifo_len_336c0 parm [] modify [eax]
-#pragma aux net_open_ipx_settings_336f0 parm [] modify [eax]
+#pragma aux gnNewFifo parm [] modify [eax]
+#pragma aux gnNewFifoLen parm [] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_new_init_string_33760 parm [eax] modify [eax]
+#pragma aux gnNewPt parm [eax] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_new_parity_3361c parm [] modify [eax]
-#pragma aux net_new_port_337c4 parm [] modify [eax]
+#pragma aux gnNewBaud parm [] modify [eax]
+#pragma aux gnNewType parm [] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_new_baud_335c0 parm [eax] modify [eax]
+#pragma aux gnNewPort parm [eax] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_start_arcade_34480 parm [] modify [eax]
-#pragma aux net_new_channel_344a0 parm [] modify [eax]
+#pragma aux gnRequestNewSocket parm [] modify [eax]
+#pragma aux gnNewServerFlag parm [] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_open_loops_form_33ad8 parm [eax] modify [eax]
+#pragma aux onopenModemSettings parm [eax] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_directplay_game_selected_341d8 parm [eax] modify [eax]
+#pragma aux onopenDirectPlayGames parm [eax] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_new_type_35eb8 parm [eax] modify [eax]
+#pragma aux onopenInitialise parm [eax] modify [eax]
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_open_rx_status_35e68 parm [eax] modify [eax]
-#pragma aux net_set_nonentry_flag_35e90 parm [eax] modify [eax]
+#pragma aux onopenTxstatus parm [eax] modify [eax]
+#pragma aux onopenRxstatus parm [eax] modify [eax]
 #endif
 #endif
 
 #ifdef __WATCOMC__
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_new_end_string_345d4 parm [] modify [eax];
-#pragma aux net_open_loops_347ac parm [eax] modify [eax];
+#pragma aux gnOpenLoops parm [] modify [eax];
+#pragma aux onleaveLoops parm [eax] modify [eax];
 #endif
 #endif
 
 #if defined(__WATCOMC__) && defined(__386__)
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
-#pragma aux net_main_loop_349ec parm [eax] modify [eax]
-#pragma aux net_open_initialise_35128 parm [] modify [eax]
+#pragma aux gnInitPlayersWindow parm [eax] modify [eax]
+#pragma aux gnInitialiseAbort parm [] modify [eax]
 #endif
 
 #endif
