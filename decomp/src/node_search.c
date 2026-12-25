@@ -161,67 +161,81 @@ uint32_t find_node_b4db0(uint32_t head_a, uint32_t head_b, uint32_t kind, uint32
     return 0u;
 }
 
-/* 0xb4ee0, 211 bytes. Pick the behaviour class of the object OBJ from its type byte (+2) and store the matching handler table in +0x74. Types 2 and 10 map the code byte at *(+0x51) through 0xba0e4 and use (result - 1): 0 and 6 give 1 (table 0x133a70), 1 gives 1 or, when bit 0x20 of the 0xa45b3 word is set, 3 (0x133e70), 2 gives 3, 4 gives 4 (0x1338ac) when +0x5b is 10 and else 3, 5 gives 2 (0x133c34), and 3 or anything above 6 gives -1 without a table. Type 1 gives 5 (0x133ec0), type 11 gives 4 (0x1338ac), others -1. */
+/* 0xb4ee0, 211 bytes. Choose how a flight attacks and return the number of
+ * the way: 1 (0x133a70), 2 (0x133c34, against radar), 3 (0x133e70), 4
+ * (0x1338ac, with Sea Eagles or in role 11) or 5 (0x133ec0, wild weasel).
+ * Flights without an attack get -1 and keep their route. Rockets are used in
+ * way 3 half of the time, in way 1 otherwise. */
 int32_t classify_object_b4ee0(uint32_t obj)
 {
     ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(obj);
-    uint32_t t = flight->role;
-    uint32_t cls;
-    int32_t r;
-    uint32_t table;
-    if (t == 2u || t == 10u) {
-        cls = (uint8_t)(map_code_ba0e4(EF_MISSION_TARGET(flight, 0)->kind) - 1u);
-        if (cls > 6u)
-            return -1;
-        switch (cls) {
-        case 0: case 6:
-            r = 1; table = 0x00133a70u; break;
-        case 1:
-            if ((step_generator_a45b3() & 0x20u) != 0u) { r = 3; table = 0x00133e70u; }
-            else { r = 1; table = 0x00133a70u; }
-            break;
-        case 2:
-            r = 3; table = 0x00133e70u; break;
-        case 3:
-            return -1;
-        case 4:
-            if (flight->pylons[6] == 10u) { r = 4; table = 0x001338acu; }
-            else { r = 3; table = 0x00133e70u; }
-            break;
+    uint32_t role = flight->role;
+
+    if (role == 2u || role == 10u) {
+        switch (load_kind_for_target(EF_MISSION_TARGET(flight, 0)->kind)) {
+        case EF_LOAD_ROCKETS:
+            if ((step_generator_a45b3() & 0x20u) != 0u) {
+                flight->attack_route = 0x00133e70u;
+                return 3;
+            }
+            /* fall through */
+        case EF_LOAD_BOMBS:
+        case EF_LOAD_RUNWAY:
+            flight->attack_route = 0x00133a70u;
+            return 1;
+        case EF_LOAD_SEA:
+            if (flight->pylons[6] == EF_WEAPON_SEA_EAGLE) {
+                flight->attack_route = 0x001338acu;
+                return 4;
+            }
+            /* fall through */
+        case EF_LOAD_GUIDED_BOMBS:
+            flight->attack_route = 0x00133e70u;
+            return 3;
+        case EF_LOAD_ANTI_RADAR:
+            flight->attack_route = 0x00133c34u;
+            return 2;
         default:
-            r = 2; table = 0x00133c34u; break;
+            return -1;
         }
-        flight->attack_route = table;
-        return r;
     }
-    if (t == 1u) {
+    if (role == 1u) {
         flight->attack_route = 0x00133ec0u;
         return 5;
     }
-    if (t == 11u) {
+    if (role == 11u) {
         flight->attack_route = 0x001338acu;
         return 4;
     }
     return -1;
 }
 
-/* 0xb9e9c, 164 bytes. Map a (class, selector) pair to a code: the class byte comes from the record at [obj+0x51] through 0xba0e4 (4 when absent), the selector 0..5 picks one of two 7-entry tables (selectors 0, 2, 5 use the first); selector above 5 gives 4, class out of range 0. */
-uint8_t class_selector_code_b9e9c(uint32_t obj, uint32_t sel)
+/* 0xb9e9c, 164 bytes. The weapon that the briefing names for a flight of
+ * SIDE, by the kind of load for its first target, or for the air without a
+ * target. Sides above 5 always get the S225.
+ * ORIGINAL BUG: the eastern sides get the Kilter against vehicles and the
+ * Archer against radar; the Kilter is their anti-radar missile. */
+uint8_t main_weapon_of_flight(uint32_t flight, uint32_t side)
 {
-    static const uint8_t tbl_a[7] = { 0x13, 9, 0x11, 2, 0xa, 8, 0x14 };
-    static const uint8_t tbl_b[7] = { 0x17, 0xc, 0x1a, 5, 0xf, 7, 0x18 };
-    uint8_t code = 4u;
-    uint8_t v;
-    uint32_t cls = EF_MISSION_FLIGHT_AT(obj)->targets;
-    if (cls != 0u)
-        code = map_code_ba0e4(EF_U8(cls));
-    sel &= 0xffu;
-    if (sel > 5u)
-        return 4u;
-    v = (uint8_t)(code - 1u);
-    if (v > 6u)
-        return 0u;
-    return (sel == 0u || sel == 2u || sel == 5u) ? tbl_a[v] : tbl_b[v];
+    static const uint8_t western[EF_LOAD_KINDS] = {
+        EF_WEAPON_NONE, EF_WEAPON_MK_83, EF_WEAPON_MAVERICK, EF_WEAPON_GBU_16,
+        EF_WEAPON_ASRAAM, EF_WEAPON_SEA_EAGLE, EF_WEAPON_ALARM, EF_WEAPON_DURANDAL
+    };
+    static const uint8_t eastern[EF_LOAD_KINDS] = {
+        EF_WEAPON_NONE, EF_WEAPON_FAB_500, EF_WEAPON_KILTER, EF_WEAPON_KAB_500,
+        EF_WEAPON_APHID, EF_WEAPON_MOSKIT, EF_WEAPON_ARCHER, EF_WEAPON_FAB_250_HD
+    };
+    uint8_t load = EF_LOAD_AIR;
+    uint32_t targets = EF_MISSION_FLIGHT_AT(flight)->targets;
+
+    if (targets != 0u)
+        load = load_kind_for_target(EF_MISSION_TARGET(EF_MISSION_FLIGHT_AT(flight), 0)->kind);
+    side &= 0xffu;
+    if (side > 5u)
+        return EF_WEAPON_S225;
+    if (load >= EF_LOAD_KINDS)
+        return EF_WEAPON_NONE;
+    return (side == 0u || side == 2u || side == 5u) ? western[load] : eastern[load];
 }
 
 /* 0xbef2c, 99 bytes. Sum, over up to 8 leading characters of the string returned by 0xfb87c (stopping at '%'), of the difference of two per-character byte tables at OBJ+0x33 and OBJ+0x37. */

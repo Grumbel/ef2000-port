@@ -76,98 +76,98 @@ uint32_t map_code_74448(uint32_t code)
     }
 }
 
-/* 0xba0e4, 43 bytes. Map a code (1-based) to a constant via a jump table (codes outside the range give 0). */
-uint8_t map_code_ba0e4(uint32_t code)
+/* 0xba0e4, 43 bytes. The kind of load for a target (EF_TARGET_...). */
+uint8_t load_kind_for_target(uint32_t target)
 {
-    switch ((uint8_t)code) {
-    case EF_TARGET_GLOBES: return 3;
-    case EF_TARGET_DISHES: return 3;
-    case EF_TARGET_DIRECTIONAL_RADAR: return 3;
-    case EF_TARGET_CONTROL_BUILDING: return 3;
-    case EF_TARGET_HQ_BUILDING: return 3;
-    case EF_TARGET_COMMAND_VEHICLE: return 2;
-    case EF_TARGET_COMMAND_BUNKER: return 3;
-    case EF_TARGET_COMMS_BUILDING: return 3;
-    case EF_TARGET_GLOBE_ARRAY: return 3;
-    case EF_TARGET_ACCESS_ROAD: return 7;
-    case EF_TARGET_HARDENED_WAREHOUSE: return 3;
-    case EF_TARGET_CAMOUFLAGED_WAREHOUSE: return 1;
-    case EF_TARGET_SMALL_WAREHOUSE: return 1;
-    case EF_TARGET_LARGE_WAREHOUSE: return 1;
-    case EF_TARGET_MUNITIONS_BUILDING: return 1;
-    case EF_TARGET_STACKED_CONTAINERS: return 1;
-    case EF_TARGET_ROAD_RAIL_BRIDGE: return 3;
-    case EF_TARGET_ROAD_BRIDGE: return 3;
-    case EF_TARGET_RAIL_BRIDGE: return 3;
-    case EF_TARGET_ROAD_TUNNEL: return 3;
-    case EF_TARGET_RAIL_TUNNEL: return 3;
-    case EF_TARGET_BRIDGING_VEHICLES: return 2;
-    case EF_TARGET_ROAD_JUNCTION: return 7;
-    case EF_TARGET_RAIL_CROSSING: return 1;
-    case EF_TARGET_SHELTERED_TERMINUS: return 3;
-    case EF_TARGET_TILE_ROOF_BUILDING: return 1;
-    case EF_TARGET_MULTI_STOREY_OFFICES: return 1;
-    case EF_TARGET_SMALL_FACTORY: return 3;
-    case EF_TARGET_LARGE_FACTORY: return 1;
-    case EF_TARGET_POWER_STATION_TOWERS: return 1;
-    case EF_TARGET_FACTORY_CHIMNEYS: return 1;
-    case EF_TARGET_TOWN_BUILDING: return 3;
-    case EF_TARGET_CITY_BUILDING: return 1;
-    case EF_TARGET_OIL_REFINERY: return 1;
-    case EF_TARGET_OIL_CONTAINERS: return 1;
-    case EF_TARGET_PUMPING_STATION: return 3;
-    case EF_TARGET_OILRIGS: return 3;
-    case EF_TARGET_CYLINDRICAL_VESSELS: return 1;
-    case EF_TARGET_CONNECTING_PIPE: return 1;
-    case EF_TARGET_NUCLEAR_POWER_BUILDING: return 1;
-    case EF_TARGET_COOLING_TOWER: return 1;
-    case EF_TARGET_MINERAL_BURN_BUILDING: return 1;
-    case EF_TARGET_HAS2: return 3;
-    case EF_TARGET_HANGAR8: return 1;
-    case EF_TARGET_HANGAR4: return 1;
-    case EF_TARGET_CONTROL_TOWER: return 1;
-    case EF_TARGET_APRON: return 7;
-    case EF_TARGET_RUNWAY: return 7;
-    case EF_TARGET_DISPERSED: return 1;
-    case EF_TARGET_SA_6: return 6;
-    case EF_TARGET_SA_11: return 6;
-    case EF_TARGET_PATRIOT: return 6;
-    case EF_TARGET_RAPIER: return 6;
-    case EF_TARGET_MARCONI_S723: return 6;
-    case EF_TARGET_MARCONI_S373: return 6;
-    case EF_TARGET_M_163_VULCAN: return 6;
-    case EF_TARGET_ZSU_23_4_SHILKA: return 2;
-    case EF_TARGET_T80: return 2;
-    case EF_TARGET_BRIDGING_VEHICLE: return 2;
-    case EF_TARGET_MOBILE_BRIDGE: return 2;
-    case EF_TARGET_FORTIFIED_MARINER: return 1;
-    case EF_TARGET_QUAY: return 1;
-    case EF_TARGET_POL_PLATFORM: return 1;
-    case EF_TARGET_DOCKSIDE_CRANE: return 1;
-    case EF_TARGET_DRY_DOCK: return 1;
-    case EF_TARGET_DAM_SLUICE_CONTROL: return 3;
-    case EF_TARGET_DAM_GENERATION_PLANT: return 3;
-    case EF_TARGET_TENT: return 1;
-    case EF_TARGET_POLITICAL_BUILDING: return 3;
-    case EF_TARGET_HOSPITAL: return 1;
-    case EF_TARGET_CHURCH: return 1;
-    case EF_TARGET_TRUCK: return 2;
-    case EF_TARGET_BMP_1: return 2;
-    case EF_TARGET_CHALLENGER: return 2;
-    case EF_TARGET_D_30: return 2;
-    case EF_TARGET_M198: return 2;
-    case EF_TARGET_MLRS: return 2;
-    case EF_TARGET_M110: return 2;
-    case EF_TARGET_M1973: return 2;
-    case EF_TARGET_RM70: return 2;
-    case EF_TARGET_ROLAND: return 2;
-    case EF_TARGET_WARRIOR: return 2;
-    case EF_TARGET_AWACS_TYPE: return 4;
-    case EF_TARGET_JSTARS_TYPE: return 4;
-    case EF_TARGET_REFUELLER_TYPE: return 4;
-    case EF_TARGET_AA_TYPE: return 4;
-    case EF_TARGET_NAVY_GROUP: return 5;
-    default: return 0;
+    switch ((uint8_t)target) {
+    case EF_TARGET_GLOBES: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_DISHES: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_DIRECTIONAL_RADAR: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_CONTROL_BUILDING: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_HQ_BUILDING: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_COMMAND_VEHICLE: return EF_LOAD_ROCKETS;
+    case EF_TARGET_COMMAND_BUNKER: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_COMMS_BUILDING: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_GLOBE_ARRAY: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_ACCESS_ROAD: return EF_LOAD_RUNWAY;
+    case EF_TARGET_HARDENED_WAREHOUSE: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_CAMOUFLAGED_WAREHOUSE: return EF_LOAD_BOMBS;
+    case EF_TARGET_SMALL_WAREHOUSE: return EF_LOAD_BOMBS;
+    case EF_TARGET_LARGE_WAREHOUSE: return EF_LOAD_BOMBS;
+    case EF_TARGET_MUNITIONS_BUILDING: return EF_LOAD_BOMBS;
+    case EF_TARGET_STACKED_CONTAINERS: return EF_LOAD_BOMBS;
+    case EF_TARGET_ROAD_RAIL_BRIDGE: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_ROAD_BRIDGE: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_RAIL_BRIDGE: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_ROAD_TUNNEL: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_RAIL_TUNNEL: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_BRIDGING_VEHICLES: return EF_LOAD_ROCKETS;
+    case EF_TARGET_ROAD_JUNCTION: return EF_LOAD_RUNWAY;
+    case EF_TARGET_RAIL_CROSSING: return EF_LOAD_BOMBS;
+    case EF_TARGET_SHELTERED_TERMINUS: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_TILE_ROOF_BUILDING: return EF_LOAD_BOMBS;
+    case EF_TARGET_MULTI_STOREY_OFFICES: return EF_LOAD_BOMBS;
+    case EF_TARGET_SMALL_FACTORY: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_LARGE_FACTORY: return EF_LOAD_BOMBS;
+    case EF_TARGET_POWER_STATION_TOWERS: return EF_LOAD_BOMBS;
+    case EF_TARGET_FACTORY_CHIMNEYS: return EF_LOAD_BOMBS;
+    case EF_TARGET_TOWN_BUILDING: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_CITY_BUILDING: return EF_LOAD_BOMBS;
+    case EF_TARGET_OIL_REFINERY: return EF_LOAD_BOMBS;
+    case EF_TARGET_OIL_CONTAINERS: return EF_LOAD_BOMBS;
+    case EF_TARGET_PUMPING_STATION: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_OILRIGS: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_CYLINDRICAL_VESSELS: return EF_LOAD_BOMBS;
+    case EF_TARGET_CONNECTING_PIPE: return EF_LOAD_BOMBS;
+    case EF_TARGET_NUCLEAR_POWER_BUILDING: return EF_LOAD_BOMBS;
+    case EF_TARGET_COOLING_TOWER: return EF_LOAD_BOMBS;
+    case EF_TARGET_MINERAL_BURN_BUILDING: return EF_LOAD_BOMBS;
+    case EF_TARGET_HAS2: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_HANGAR8: return EF_LOAD_BOMBS;
+    case EF_TARGET_HANGAR4: return EF_LOAD_BOMBS;
+    case EF_TARGET_CONTROL_TOWER: return EF_LOAD_BOMBS;
+    case EF_TARGET_APRON: return EF_LOAD_RUNWAY;
+    case EF_TARGET_RUNWAY: return EF_LOAD_RUNWAY;
+    case EF_TARGET_DISPERSED: return EF_LOAD_BOMBS;
+    case EF_TARGET_SA_6: return EF_LOAD_ANTI_RADAR;
+    case EF_TARGET_SA_11: return EF_LOAD_ANTI_RADAR;
+    case EF_TARGET_PATRIOT: return EF_LOAD_ANTI_RADAR;
+    case EF_TARGET_RAPIER: return EF_LOAD_ANTI_RADAR;
+    case EF_TARGET_MARCONI_S723: return EF_LOAD_ANTI_RADAR;
+    case EF_TARGET_MARCONI_S373: return EF_LOAD_ANTI_RADAR;
+    case EF_TARGET_M_163_VULCAN: return EF_LOAD_ANTI_RADAR;
+    case EF_TARGET_ZSU_23_4_SHILKA: return EF_LOAD_ROCKETS;
+    case EF_TARGET_T80: return EF_LOAD_ROCKETS;
+    case EF_TARGET_BRIDGING_VEHICLE: return EF_LOAD_ROCKETS;
+    case EF_TARGET_MOBILE_BRIDGE: return EF_LOAD_ROCKETS;
+    case EF_TARGET_FORTIFIED_MARINER: return EF_LOAD_BOMBS;
+    case EF_TARGET_QUAY: return EF_LOAD_BOMBS;
+    case EF_TARGET_POL_PLATFORM: return EF_LOAD_BOMBS;
+    case EF_TARGET_DOCKSIDE_CRANE: return EF_LOAD_BOMBS;
+    case EF_TARGET_DRY_DOCK: return EF_LOAD_BOMBS;
+    case EF_TARGET_DAM_SLUICE_CONTROL: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_DAM_GENERATION_PLANT: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_TENT: return EF_LOAD_BOMBS;
+    case EF_TARGET_POLITICAL_BUILDING: return EF_LOAD_GUIDED_BOMBS;
+    case EF_TARGET_HOSPITAL: return EF_LOAD_BOMBS;
+    case EF_TARGET_CHURCH: return EF_LOAD_BOMBS;
+    case EF_TARGET_TRUCK: return EF_LOAD_ROCKETS;
+    case EF_TARGET_BMP_1: return EF_LOAD_ROCKETS;
+    case EF_TARGET_CHALLENGER: return EF_LOAD_ROCKETS;
+    case EF_TARGET_D_30: return EF_LOAD_ROCKETS;
+    case EF_TARGET_M198: return EF_LOAD_ROCKETS;
+    case EF_TARGET_MLRS: return EF_LOAD_ROCKETS;
+    case EF_TARGET_M110: return EF_LOAD_ROCKETS;
+    case EF_TARGET_M1973: return EF_LOAD_ROCKETS;
+    case EF_TARGET_RM70: return EF_LOAD_ROCKETS;
+    case EF_TARGET_ROLAND: return EF_LOAD_ROCKETS;
+    case EF_TARGET_WARRIOR: return EF_LOAD_ROCKETS;
+    case EF_TARGET_AWACS_TYPE: return EF_LOAD_AIR;
+    case EF_TARGET_JSTARS_TYPE: return EF_LOAD_AIR;
+    case EF_TARGET_REFUELLER_TYPE: return EF_LOAD_AIR;
+    case EF_TARGET_AA_TYPE: return EF_LOAD_AIR;
+    case EF_TARGET_NAVY_GROUP: return EF_LOAD_SEA;
+    default: return EF_LOAD_STANDARD;
     }
 }
 
@@ -207,7 +207,7 @@ uint32_t roll_code_chance_bbf1c(uint8_t code)
 
 /* 0xbb7c0, 693 bytes. Code for the record at REC from its kind (byte 0,
  * 0..0x24) and a class 1..7: for record types 2 and 10 (byte 2) the class
- * is map_code_ba0e4 of the byte at the pointer +0x51, type 1 has class 6
+ * is load_kind_for_target of the byte at the pointer +0x51, type 1 has class 6
  * and every other type class 4. Unlisted kinds and classes give 0. */
 uint32_t record_class_code_bb7c0(ef_addr32 rec)
 {
@@ -255,7 +255,7 @@ uint32_t record_class_code_bb7c0(ef_addr32 rec)
     uint8_t cls;
 
     if (type == 2u || type == 10u)
-        cls = map_code_ba0e4(EF_U8(EF_U32(rec + 0x51u)));
+        cls = load_kind_for_target(EF_U8(EF_U32(rec + 0x51u)));
     else if (type == 1u)
         cls = 6u;
     else

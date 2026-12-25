@@ -103,7 +103,7 @@ static void write_sim_pylons(uint32_t handle, unsigned slot, uint8_t type)
     uint8_t stores[SIM_PYLON_COUNT];
     unsigned i;
 
-    init_event_record_bb324(ADDRESS(stores), type, 4);
+    load_plane_pylons(ADDRESS(stores), type, EF_LOAD_AIR);
     for (i = 0; i < SIM_PYLON_COUNT; ++i) {
         if (g_custom_slot_guns_only[slot] == 1)
             print_to_handle_b1bb0(handle, ADDRESS(g_sim_empty_pylon), i);

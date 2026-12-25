@@ -71,7 +71,7 @@ void scatter_probe_afbc(int16_t x, int16_t y, int16_t count, int16_t w, int16_t 
  * COUNT units of TYPE at the map cell (X, Y). A ground unit gets a single
  * waypoint, at the first free place (type 0xff) of the target area found
  * there in TARGETS; the others get a route at HEIGHT (0xb5d8c), and planes
- * also a weapon load from LOADOUT (0xbb324). SIDES tells whether the side of
+ * also the stores for a target of kind LOADOUT (EF_LOAD_...). SIDES tells whether the side of
  * a ground unit is hostile. Returns NUMBER + 1. */
 uint32_t spawn_event_record_befb8(uint32_t head, uint32_t tail, uint32_t targets, uint32_t sides,
 	uint32_t mission_type, uint32_t type, uint32_t side, uint32_t role, uint32_t loadout,
@@ -159,7 +159,7 @@ uint32_t spawn_event_record_befb8(uint32_t head, uint32_t tail, uint32_t targets
 		return number + 1u;
 	}
 	if (kind == EF_MISSION_ANTI_PLAYER_AA)
-		init_event_record_bb324(ef_guest_address(flight->pylons), (uint32_t)flight->type, loadout);
+		load_plane_pylons(ef_guest_address(flight->pylons), (uint32_t)flight->type, loadout);
 	build_waypoint_route_b5d8c(rec, (int16_t)px, (int16_t)py, (int16_t)height);
 	guest_fn_bc570_x(rec, head, tail);
 	return number + 1u;

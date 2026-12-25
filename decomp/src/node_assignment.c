@@ -70,23 +70,6 @@ void fill_slots_from_nearest_b686c(ef_addr32 rec, ef_addr32 obj, ef_addr32 listh
     }
 }
 
-/* 0xbb324, 353 bytes. Clear the 0x14-byte record REC and initialise it for event KIND (0..0x24) by calling the matching initialiser (EAX = REC, EDX = ARG byte); kinds without an initialiser (0x18..0x1b, 0x1d, 0x1e, 0x20..0x24) leave it cleared. */
-void init_event_record_bb324(uint32_t rec, uint32_t kind, uint32_t arg)
-{
-    static const uint32_t handlers[0x25] = {
-        0xba13cu, 0xba77cu, 0xba6a0u, 0xba580u, 0xba460u, 0xba40cu, 0xbad70u, 0xba804u,
-        0xba8dcu, 0xba9c4u, 0xbaa4cu, 0xbaad4u, 0xbab5cu, 0xbabd0u, 0xbac90u, 0xba2c0u,
-        0xbae34u, 0xbae4cu, 0xbae78u, 0xbaf24u, 0xbaf48u, 0xbafe4u, 0xbb1acu, 0xbb0acu,
-        0u, 0u, 0u, 0u, 0xba3bcu, 0u, 0u, 0xba3e4u, 0u, 0u, 0u, 0u, 0u
-    };
-    uint32_t fn = 0u;
-    fill_bytes_b3fb0(rec, 0u, 0x14u);
-    if ((kind & 0xffu) <= 0x24u)
-        fn = handlers[kind & 0xffu];
-    if (fn != 0u)
-        guest_callptr_eaxedx_x(fn, rec, arg & 0xffu);
-}
-
 /* 0xbc0dc, 247 bytes. Pick a response code from the 6 x 7 byte table at 0xb9e20: the column follows the difference D of the rating bytes 0x134012[A] - 0x134012[B] (A = EAX, B = DL; bands: <= -12, <= -7, <= -3, below 3, below 7, below 12, else 0..6) and the row is a random number (0xa45b3, 16 bit) modulo 6. */
 uint32_t pick_response_bc0dc(uint32_t a, uint32_t b)
 {
@@ -174,11 +157,13 @@ void claim_idle_nodes_be208(uint32_t owner, uint32_t target, uint32_t value, ef_
     }
 }
 
-/* 0xbe480, 281 bytes. Build a 0x78-byte record DST from SRC1 (EDX), SRC2 (EBX) and SRC3 (ECX): copy header bytes and 18 bytes from SRC2+0x11, then fill the type-specific part (types 2/10 via 0xbdeec, 1 via 0xbe438, 11, 5/0, others) and finish with 0xbb324(DST+0x55, kind, DST[0]) (ret 4, s0 = extra argument). */
+/* 0xbe480, 281 bytes. Fill the mission flight DST from the request SRC1, the
+ * base SRC2 and the target area SRC3 (S0 lists the missions), and load its
+ * pylons for the target. */
 void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32 src3, uint32_t s0)
 {
 	ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(dst);
-	uint32_t type, kind, i;
+	uint32_t type, load, i;
 	ef_addr32 t;
 
 	flight->type = EF_U8(src1 + 8u);
@@ -195,7 +180,7 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 		flight->area_name = EF_AREA(src3)->name;
 		for (i = 0; i < 18u; i++)
 			EF_U8(ef_guest_address(&flight->area) + i) = EF_U8(ef_guest_address(&EF_AREA(src3)->position) + i);
-		kind = fill_matches_bdeec(src3, dst, s0, (uint8_t)EF_AREA(src3)->name);
+		load = fill_matches_bdeec(src3, dst, s0, (uint8_t)EF_AREA(src3)->name);
 	} else if (type == 1u) {
 		flight->area_kind = EF_AREA(src3)->type;
 		for (i = 0; i < 18u; i++)
@@ -207,10 +192,10 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 		t = find_target_be438(EF_AREA(src3)->position.x, EF_AREA(src3)->position.y, s0);
 		flight->target_mission = EF_MISSION(t)->number;
 		flight->target_flight = 0u;
-		kind = 6u;
+		load = EF_LOAD_ANTI_RADAR;
 	} else if (type == 0xbu) {
 		flight->area_name = 0u;
-		kind = 5u;
+		load = EF_LOAD_SEA;
 		flight->targets = 0u;
 	} else {
 		if (type == 5u || type == 0u) {
@@ -220,10 +205,10 @@ void build_record_be480(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32
 			flight->area_name = 0u;
 		}
 		flight->targets = 0u;
-		kind = 4u;
+		load = EF_LOAD_AIR;
 		flight->attack_route = 0u;
 	}
-	init_event_record_bb324(ef_guest_address(flight->pylons), flight->type, kind);
+	load_plane_pylons(ef_guest_address(flight->pylons), flight->type, load);
 }
 
 /* 0xf8c98, 270 bytes. (ret 4) Walk the node list, claim each unclaimed matching node for the next index of the request and record the owner in its first free slot. */

@@ -21,39 +21,6 @@ ef_addr32 find_node_by_key(ef_addr32 head, ef_addr32 record, uint16_t word, uint
     return 0;
 }
 
-/* 0xba3bc, 40 bytes. Fill bytes 0..9 with 4. */
-void fill_ten_bytes_04(ef_addr32 destination)
-{
-    uint32_t i;
-    for (i = 0; i < 10; ++i)
-        EF_U8(destination + i) = 4;
-}
-
-/* 0xba3e4, 40 bytes. Fill bytes 0..9 with 0x0d. */
-void fill_ten_bytes_0d(ef_addr32 destination)
-{
-    uint32_t i;
-    for (i = 0; i < 10; ++i)
-        EF_U8(destination + i) = 0x0d;
-}
-
-/* 0xbae34, 23 bytes. Bytes 0 and 1 = 0x12 when DL is 1, else 0x11. */
-void fill_pair_by_flag(ef_addr32 destination, uint8_t flag)
-{
-    uint8_t value = flag == 1 ? 0x12 : 0x11;
-    EF_U8(destination) = value;
-    EF_U8(destination + 1u) = value;
-}
-
-/* 0xbae4c, 16 bytes. Bytes 0..3 = 2, 2, 3, 3. */
-void fill_four_bytes_2233(ef_addr32 destination)
-{
-    EF_U8(destination) = 2;
-    EF_U8(destination + 1u) = 2;
-    EF_U8(destination + 2u) = 3;
-    EF_U8(destination + 3u) = 3;
-}
-
 /* 0xbc34f, 27 bytes. Allocate a stream record and pass NAME (EAX), MODE
  * (EDX), SHARE (EBX), and the allocated record (ECX) to 0xbc287. */
 uint32_t open_stream_shared(ef_addr32 name, ef_addr32 mode, uint32_t share)

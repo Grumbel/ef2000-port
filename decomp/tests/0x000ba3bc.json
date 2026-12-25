@@ -1,1 +1,21 @@
-{"address":"0x000ba3bc","function_size":40,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000ba3bc",
+  "function_size": 40,
+  "max_instructions": 5000,
+  "notes": "Every kind of load and three numbers without one, over random bytes, so that pylons which the function leaves alone show up.",
+  "cases": [
+    {"name":"load_0","registers":{"eax":"0x1e3400","ebx":"0xfd5b04e6","ecx":"0xc4123773","edx":"0xc8a2600","esi":"0x378f649a","edi":"0x6017b07e","ebp":"0xf671c41f"},"memory":[{"address":"0x1e33fc","hex":"3809c0fe01ac71d2d3919197d4f56cd15fd6cfb79477caf868a3307d"}]},
+    {"name":"load_1","registers":{"eax":"0x1e3400","ebx":"0x5d9271de","ecx":"0x62f0c6bb","edx":"0x2d891301","esi":"0x8624162","edi":"0xb89a0c5","ebp":"0xdef64ff3"},"memory":[{"address":"0x1e33fc","hex":"cea80547ffebf30162857f91137a3185a5e53fc0165d696e3653a036"}]},
+    {"name":"load_2","registers":{"eax":"0x1e3400","ebx":"0xefadcc23","ecx":"0x55e918e8","edx":"0xe1483402","esi":"0xc88fb4f7","edi":"0xb29558a1","ebp":"0x190927f4"},"memory":[{"address":"0x1e33fc","hex":"63318660faa231885e4cd10eb2c6860b5cbea98e2119a4aa22c70fb6"}]},
+    {"name":"load_3","registers":{"eax":"0x1e3400","ebx":"0x84e69737","ecx":"0xa94ea010","edx":"0xcb259c03","esi":"0xb0caa534","edi":"0x4d0b6902","ebp":"0xb77474f5"},"memory":[{"address":"0x1e33fc","hex":"c62f08cbefbb51d08c2ab7a5d81c7f28aff966e0bce5cc2677cf8fb3"}]},
+    {"name":"load_4","registers":{"eax":"0x1e3400","ebx":"0x9e3367c0","ecx":"0x5aa2c88c","edx":"0xcc819704","esi":"0x5a9fc98c","edi":"0xbad4df98","ebp":"0xe26dc026"},"memory":[{"address":"0x1e33fc","hex":"3718db72fedfc3e20e0071c42a2560b394a6cd18945c56cd2462b833"}]},
+    {"name":"load_5","registers":{"eax":"0x1e3400","ebx":"0x5d522e39","ecx":"0x896df4e4","edx":"0xf413b205","esi":"0x1b47cc7a","edi":"0xfe7e8ed8","ebp":"0xfbe2e45e"},"memory":[{"address":"0x1e33fc","hex":"aa41456ff189aec3ee52e6b0f1df8fb432c918ddb16fb9b50ba50ac4"}]},
+    {"name":"load_6","registers":{"eax":"0x1e3400","ebx":"0xc6ab771a","ecx":"0x2fc62740","edx":"0xd57eec06","esi":"0xdf6ddf09","edi":"0xdda0f0f","ebp":"0x3f0002cf"},"memory":[{"address":"0x1e33fc","hex":"4bc19852c6936f1e076fe5bd05cb1f4f60884b4e7df8249fa3bab0fd"}]},
+    {"name":"load_7","registers":{"eax":"0x1e3400","ebx":"0xeccf7e82","ecx":"0xc103dfb","edx":"0xe78aa707","esi":"0xe48cf4","edi":"0x71db02c5","ebp":"0x79e981c3"},"memory":[{"address":"0x1e33fc","hex":"8dc55ba0d21652acb8c34069caef5ee078571075e31f8a22cc354244"}]},
+    {"name":"load_8","registers":{"eax":"0x1e3400","ebx":"0xfdb02d64","ecx":"0x3eca01da","edx":"0x9b9edf08","esi":"0xe148c96d","edi":"0x32815970","ebp":"0x24adf6dc"},"memory":[{"address":"0x1e33fc","hex":"cb891eddab67c940fb1999d009d2109b1a1105d2e165276c0fe264cd"}]},
+    {"name":"load_128","registers":{"eax":"0x1e3400","ebx":"0x754cf1ff","ecx":"0xf4da495b","edx":"0xdec92180","esi":"0x7c37eb6d","edi":"0xe7a4dbda","ebp":"0xdee81361"},"memory":[{"address":"0x1e33fc","hex":"b3beae8f673ec2af2576cd6d19057a72a4fd3e510558f22e195a428d"}]},
+    {"name":"load_255","registers":{"eax":"0x1e3400","ebx":"0x8c5ba239","ecx":"0x63e38075","edx":"0xa7b458ff","esi":"0xc3627ebd","edi":"0xf4a6fab6","ebp":"0x16aed29"},"memory":[{"address":"0x1e33fc","hex":"0f436fb6fb1ff9a6a8682f37c2f9bbc3896c9b1b70a589ec92a3be03"}]}
+  ]
+}

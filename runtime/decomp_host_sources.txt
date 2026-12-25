@@ -100,9 +100,6 @@ decomp/src/cockpit_windows.c
 decomp/src/code_addresses.c
 decomp/src/code_maps1.c
 decomp/src/collision_surface.c
-decomp/src/colour_tables.c
-decomp/src/colour_tables2.c
-decomp/src/colour_tables3.c
 decomp/src/combat_log.c
 decomp/src/combat_log_dump.c
 decomp/src/combat_result.c
@@ -546,6 +543,7 @@ decomp/src/projected_sprite.c
 decomp/src/projectile_step.c
 decomp/src/proportional_fonts.c
 decomp/src/purge_groups.c
+decomp/src/pylon_loads.c
 decomp/src/pursuit_controls.c
 decomp/src/pursuit_targets.c
 decomp/src/pylon_config.c

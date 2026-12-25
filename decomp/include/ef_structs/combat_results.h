@@ -6,6 +6,7 @@
 
 #include "ef_types.h"
 #include "ef_structs/mission_flights.h"
+#include "ef_structs/weapon_names.h"
 
 /* What was hit. The first three are the EF_MISSION_KIND_... of the unit. */
 enum {
@@ -13,22 +14,6 @@ enum {
     EF_RESULT_SHIP = EF_MISSION_KIND_SHIP,
     EF_RESULT_GROUND = EF_MISSION_KIND_GROUND,
     EF_RESULT_AREA = 3               /* STATIC, a target area */
-};
-
-/* The weapons that readers of the combat results tell apart (names in the
- * table at 0x133634). */
-enum {
-    EF_WEAPON_AIM_9S = 1,
-    EF_WEAPON_ASRAAM = 2,
-    EF_WEAPON_AMRAAM = 3,
-    EF_WEAPON_S225 = 4,
-    EF_WEAPON_ALARM = 8,
-    EF_WEAPON_SEA_EAGLE = 10,
-    EF_WEAPON_CANNON = 27,
-    EF_WEAPON_SA_6 = 33,
-    EF_WEAPON_SA_11 = 34,
-    EF_WEAPON_PATRIOT = 35,
-    EF_WEAPON_RAPIER = 36
 };
 
 /* The result of a hit, or of a weapon without one (array g_combat_results,

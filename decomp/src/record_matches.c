@@ -6,12 +6,12 @@
 
 #include "ef_abi.h"
 #include "ef_mem.h"
+#include "ef_structs/weapon_names.h"
 #include "ef_structs/campaign_nodes.h"
 
 #define ROLE_WILD_WEASEL     1u
 #define ROLE_STRIKE_A        2u
 #define ROLE_STRIKE_B        10u
-#define AIR_DEFENCE_LOADOUT  6u
 #define ALLOC_FAILED_TEXT    0x0018ec70u
 
 static int part_usable(const ef_mission_target *part)
@@ -24,7 +24,7 @@ static int part_usable(const ef_mission_target *part)
 /* Give each aircraft of FLIGHT a part of AREA, least used first: the first
  * usable part with fewer than THRESHOLD uses (raising THRESHOLD after each
  * pass), then parts that want the same weapons. Only the first one counts
- * as a use. Returns the first part's weapon class. */
+ * as a use. Returns the kind of load for the first part. */
 static uint8_t collect_parts(ef_addr32 area, ef_mission_flight *flight)
 {
 	ef_mission_target *part;
@@ -37,7 +37,7 @@ static uint8_t collect_parts(ef_addr32 area, ef_mission_flight *flight)
 		if (part_usable(part) && part->uses < threshold) {
 			*EF_MISSION_TARGET(flight, 0) = *part;
 			part->uses++;
-			weapons = map_code_ba0e4(EF_MISSION_TARGET(flight, 0)->kind);
+			weapons = load_kind_for_target(EF_MISSION_TARGET(flight, 0)->kind);
 			found = 1;
 		}
 		if (++index == EF_AREA(area)->part_count) {
@@ -49,7 +49,7 @@ static uint8_t collect_parts(ef_addr32 area, ef_mission_flight *flight)
 	while (flight->count > found) {
 		for (j = index; j < EF_AREA(area)->part_count && flight->count > found; j++) {
 			part = EF_AREA_PART(area, j);
-			if (part_usable(part) && map_code_ba0e4(part->kind) == weapons && part->uses < threshold) {
+			if (part_usable(part) && load_kind_for_target(part->kind) == weapons && part->uses < threshold) {
 				*EF_MISSION_TARGET(flight, found) = *part;
 				found++;
 			}
@@ -93,7 +93,7 @@ static void find_air_defence(ef_addr32 area, ef_mission_flight *flight, ef_addr3
 
 /* 0xbdeec, 780 bytes. Choose the targets of FLIGHT in the target area AREA
  * by its role: a strike (2 and 10) takes parts of the area and returns the
- * weapon class of the first one (0xba0e4); a wild weasel (1) takes an air
+ * kind of load for the first one; a wild weasel (1) takes an air
  * defence flight among the MISSIONS and returns 6; other roles return
  * FALLBACK. Like the original, the searches do not end until enough
  * targets exist. */
@@ -105,7 +105,7 @@ uint8_t fill_matches_bdeec(ef_addr32 area, ef_addr32 flight, ef_addr32 missions,
 		return collect_parts(area, to);
 	if (to->role == ROLE_WILD_WEASEL) {
 		find_air_defence(area, to, missions);
-		return AIR_DEFENCE_LOADOUT;
+		return EF_LOAD_ANTI_RADAR;
 	}
 	return fallback;
 }

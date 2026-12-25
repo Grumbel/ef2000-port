@@ -10,7 +10,7 @@
 #define ROUTE_SLOT_Y(i)      EF_U16(0x001a55d6u + 2u * (uint32_t)(i))  /* g_route_slot_y[i] */
 
 #define EVENT_ROLE           3
-#define EVENT_LOADOUT        4
+#define EVENT_LOADOUT        EF_LOAD_AIR
 #define DEFAULT_ROUTE_SIDE   1
 
 #define S16ARG(v)            ((uint32_t)(int32_t)(int16_t)(v))

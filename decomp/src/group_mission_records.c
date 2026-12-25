@@ -221,7 +221,7 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
     ef_addr32 sel;
     ef_addr32 target;
     uint8_t type;
-    uint8_t cls;
+    uint8_t load;
     int16_t i;
     int16_t j;
 
@@ -263,7 +263,7 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
         sel = g_assignment_selected_record;
         entry = EF_MISSION_FLIGHT(group, i);
         type = EF_U8(GROUP_SLOT_TYPE + i);
-        cls = 4;
+        load = EF_LOAD_AIR;
         if (sel != 0u) {
             switch (type) {
             case 0:
@@ -285,7 +285,7 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
                 entry = EF_MISSION_FLIGHT(group, i);
                 entry->target_mission = target != 0u ? EF_U16(target + 0x10u) : 0u;
                 entry->target_flight = 0;
-                cls = 6;
+                load = EF_LOAD_ANTI_RADAR;
                 break;
             case 2:
                 entry->area_kind = EF_AREA(sel)->type;
@@ -303,7 +303,7 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
                                          EF_U8(GROUP_SLOT_ROWS + (uint32_t)(int32_t)i * 4u + (uint32_t)(int32_t)j))),
                                      (uint32_t)sizeof(ef_mission_target));
                 }
-                cls = map_code_ba0e4(EF_MISSION_TARGET(entry, 0)->kind);
+                load = load_kind_for_target(EF_MISSION_TARGET(entry, 0)->kind);
                 break;
             default:
                 break;
@@ -317,11 +317,11 @@ uint32_t build_group_record_c1438(ef_addr32 list, ef_addr32 tail, ef_addr32 coll
             entry->targets = 0;
             entry->attack_route = 0;
             if (type == 0x0bu && EF_U8(target + 0x09u) == 1u)
-                cls = 5;
+                load = EF_LOAD_SEA;
         }
 
         entry = EF_MISSION_FLIGHT(group, i);
-        init_event_record_bb324(ef_guest_address(entry->pylons), entry->type, cls);
+        load_plane_pylons(ef_guest_address(entry->pylons), entry->type, load);
         entry = EF_MISSION_FLIGHT(group, i);
         entry->reserved_72 = entry->count;
         if (entry->role != 0u

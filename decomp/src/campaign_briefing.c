@@ -378,7 +378,7 @@ void fill_mission_overview_9820(void)
 	}
 
 	widget = find_gui_icon(dialog, 0x001805a8u /* "weapon" */);
-	set_icon_text(widget, EF_U32(WEAPON_NAMES + class_selector_code_b9e9c(
+	set_icon_text(widget, EF_U32(WEAPON_NAMES + main_weapon_of_flight(
 		ef_guest_address(picked_flight(group)), EF_MISSION(group)->side) * 4u));
 
 	widget = find_gui_icon(dialog, 0x001805b0u /* "base" */);

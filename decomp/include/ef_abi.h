@@ -1169,10 +1169,6 @@ uint32_t guest_fn_a4574(uint32_t value); /* 0xa4574 EAX -> EAX */
 
 /* list_lookup.c */
 ef_addr32 find_node_by_key(ef_addr32 head, ef_addr32 record, uint16_t word, uint8_t byte);
-void fill_ten_bytes_04(ef_addr32 destination);
-void fill_ten_bytes_0d(ef_addr32 destination);
-void fill_pair_by_flag(ef_addr32 destination, uint8_t flag);
-void fill_four_bytes_2233(ef_addr32 destination);
 uint32_t open_stream_shared(ef_addr32 name, ef_addr32 mode, uint32_t flags);
 uint32_t open_stream(ef_addr32 name, ef_addr32 mode);
 int32_t digit_character(int32_t value);
@@ -1986,7 +1982,6 @@ void free_object_array_b17d4(ef_addr32 record);
 void empty_stack_pool(void);
 void init_stack_pool(void);
 void release_stack_pool_b3f0c(void);
-void fill_level_table_ba40c(ef_addr32 table, uint8_t mode);
 void unlink_node_bc594(ef_addr32 node, ef_addr32 head_a, ef_addr32 head_b);
 uint32_t is_kind_bcbc0(uint32_t kind);
 uint32_t find_kind10_bd344(ef_addr32 ref, ef_addr32 list);
@@ -2069,7 +2064,6 @@ ef_addr32 select_named_gui_icon(ef_addr32 root, ef_addr32 name);
 uint32_t get_icon_text(ef_addr32 object);
 ef_addr32 default_path_a7b70(void);
 uint32_t read_counter_b3d68(void);
-void clear_two_bytes(ef_addr32 pair);
 uint32_t release_by_key_bc450(ef_addr32 key, uint32_t extra);
 void clear_gui_palette_name(void);
 void clear_byte_c8fdc(void);
@@ -5021,33 +5015,41 @@ void draw_extent_markers_43834(ef_addr32 head, ef_addr32 holder);
 void draw_extent_markers_439a4(ef_addr32 head, ef_addr32 holder);
 void draw_extent_markers_43c84(ef_addr32 head, ef_addr32 holder);
 
-/* colour_tables.c */
-void fill_colour_record_ba9c4(ef_addr32 rec, uint8_t key);
-void fill_colour_record_baa4c(ef_addr32 rec, uint8_t key);
-void fill_colour_record_baad4(ef_addr32 rec, uint8_t key);
+/* pylon_loads.c, kind is one of EF_LOAD_... */
+void load_ef2000_pylons(ef_addr32 pylons, uint8_t kind);
+void load_f14_pylons(ef_addr32 pylons, uint8_t kind);
+void load_f15_pylons(ef_addr32 pylons, uint8_t kind);
+void load_f16_pylons(ef_addr32 pylons, uint8_t kind);
+void load_f18_pylons(ef_addr32 pylons, uint8_t kind);
+void load_f22_pylons(ef_addr32 pylons, uint8_t kind);
+void load_jas39_pylons(ef_addr32 pylons, uint8_t kind);
+void load_harrier_pylons(ef_addr32 pylons, uint8_t kind);
+void load_sea_harrier_pylons(ef_addr32 pylons, uint8_t kind);
+void load_su27_pylons(ef_addr32 pylons, uint8_t kind);
+void load_su33_pylons(ef_addr32 pylons, uint8_t kind);
+void load_su35_pylons(ef_addr32 pylons, uint8_t kind);
+void load_mig21_pylons(ef_addr32 pylons, uint8_t kind);
+void load_mig27_pylons(ef_addr32 pylons, uint8_t kind);
+void load_mig29_pylons(ef_addr32 pylons, uint8_t kind);
+void load_mig31_pylons(ef_addr32 pylons, uint8_t kind);
+void load_f117_pylons(ef_addr32 pylons, uint8_t kind);
+void load_f111_pylons(ef_addr32 pylons, uint8_t kind);
+void load_tornado_pylons(ef_addr32 pylons, uint8_t kind);
+void load_tu16_pylons(ef_addr32 pylons, uint8_t kind);
+void load_tu26_pylons(ef_addr32 pylons, uint8_t kind);
+void load_su34_pylons(ef_addr32 pylons, uint8_t kind);
+void load_a10_pylons(ef_addr32 pylons, uint8_t kind);
+void load_su25_pylons(ef_addr32 pylons, uint8_t kind);
+void load_ah1_pylons(ef_addr32 pylons, uint8_t kind);
+void load_mi24_pylons(ef_addr32 pylons, uint8_t kind);
+void load_plane_pylons(uint32_t pylons, uint32_t plane, uint32_t kind);
 
-/* colour_tables2.c */
-void fill_colour_record_ba2c0(ef_addr32 rec, uint8_t key);
-void fill_colour_record_ba460(ef_addr32 rec, uint8_t key);
-void fill_colour_record_ba580(ef_addr32 rec, uint8_t key);
-void fill_colour_record_ba6a0(ef_addr32 rec, uint8_t key);
-void fill_colour_record_ba804(ef_addr32 rec, uint8_t key);
-void fill_colour_record_ba8dc(ef_addr32 rec, uint8_t key);
-void fill_colour_record_bab5c(ef_addr32 rec, uint8_t key);
-void fill_colour_record_babd0(ef_addr32 rec, uint8_t key);
-void fill_colour_record_bac90(ef_addr32 rec, uint8_t key);
-void fill_colour_record_bad70(ef_addr32 rec, uint8_t key);
-void fill_colour_record_bae78(ef_addr32 rec, uint8_t key);
-void fill_colour_record_baf48(ef_addr32 rec, uint8_t key);
-void fill_colour_record_bafe4(ef_addr32 rec, uint8_t key);
-void fill_colour_record_bb0ac(ef_addr32 rec, uint8_t key);
-void fill_colour_record_bb1ac(ef_addr32 rec, uint8_t key);
 
 /* code_maps1.c */
 uint8_t map_code_3aa8(uint32_t code);
 uint8_t map_code_3b1c(uint32_t code);
 uint32_t map_code_74448(uint32_t code);
-uint8_t map_code_ba0e4(uint32_t code);
+uint8_t load_kind_for_target(uint32_t target);
 
 /* Small forwarding wrappers. */
 void send_midi_message(uint32_t a, uint32_t b, uint32_t c);
@@ -5065,8 +5067,6 @@ void select_table_entry_10922c(ef_addr32 name);
 void release_matching_slots_11288c(ef_addr32 rec, uint32_t id);
 void redraw_message_line_77c34(void);
 void copy_rows_to_screen_eb0b0(uint32_t x, uint32_t y, uint32_t width, uint32_t rows, uint32_t src_stride, ef_addr32 src);
-
-
 
 /* Framebuffer row transfers. */
 void put_screen_rows_eb050(uint32_t x, uint32_t y, uint32_t width, uint32_t rows, ef_addr32 buf);
@@ -5090,8 +5090,6 @@ void fill_rect_ceccc(uint32_t colour, int32_t x0, int32_t y0, int32_t x1, int32_
 /* DOS error translation. */
 int32_t report_dos_error_1101e8(uint32_t code);
 
-
-
 /* table_switches1.c */
 void notify_record_action_8c988(ef_addr32 rec);
 uint32_t side_plans_mission_type(uint32_t side, uint32_t sides, uint32_t mission_type);
@@ -5102,8 +5100,6 @@ void guest_fn_3f8_x(uint32_t vector, uint32_t offset, uint32_t selector); /* 0x3
 
 uint32_t wait_ring_data_106dc4(ef_addr32 rec, uint32_t timeout);
 
-/* colour_tables3.c */
-void fill_colour_record_ba77c(ef_addr32 rec, uint32_t key);
 
 /* draw_loops1.c */
 void draw_record_entries_461e8(uint32_t x, uint32_t index, uint32_t y, uint32_t c, uint32_t s0, uint32_t s1);
@@ -5347,10 +5343,6 @@ void draw_air_summary_9921c(ef_addr32 screen); /* 0x9921c EAX, summary_screen.c 
 void draw_site_summary_99660(ef_addr32 screen); /* 0x99660 EAX, summary_screen.c */
 void draw_summary_key_99c38(ef_addr32 screen); /* 0x99c38 EAX, summary_screen.c */
 
-
-
-
-
 /* Text search and cell tests. */
 uint32_t find_modem_reply(ef_addr32 text);
 uint32_t site_side_differs_from_map(uint32_t index);
@@ -5367,8 +5359,6 @@ void fill_record_f8da8(ef_addr32 dst, ef_addr32 src1, ef_addr32 src2, ef_addr32 
 
 uint32_t AIL_API_allocate_sample_handle(ef_addr32 obj);
 
-
-
 void find_free_save_slot_ac57c(void);
 void guest_fn_d1c54_x(ef_addr32 name, uint32_t a, uint32_t mode); /* 0xd1c54 EAX/EDX/EBX */
 
@@ -5379,8 +5369,6 @@ void queue_request_36100(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx,
 void draw_mode_dispatch_a8660(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ecx, uint32_t index);
 void guest_fn_35de0_x(uint32_t s0, uint32_t s1); /* 0x35de0 2 stack, callee cleanup */
 void guest_fn_a8578_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d);
-
-
 
 void decode_rle_rows_c1e3c(uint32_t dst);
 void unit_owner_update_6b344(uint32_t unit);
@@ -5531,8 +5519,6 @@ void set_whole_screen_clip(void);
 uint32_t serial_put_byte(uint32_t obj, uint32_t ch);
 void guest_fn_117b18_x(uint32_t obj); /* 0x117b18 EAX */
 
-
-
 uint32_t layout_digits_11d322(uint32_t out, uint32_t src, int32_t intdigits, int32_t frac);
 
 void right_align_number_11d385(uint32_t buf, int32_t len, int32_t width);
@@ -5549,8 +5535,6 @@ uint32_t project_position_5cb1c(uint32_t arg, int32_t x, int32_t y, int32_t z);
 uint8_t within_unit_radius_66b74(uint32_t pos);
 void draw_ratio_text_40624(void);
 int32_t guest_fn_23760_x(ef_addr32 vec); /* 0x23760 EAX -> EAX */
-
-
 
 void write_marker_file_286c0(void);
 void show_window_family_in_front(uint32_t id);
@@ -5623,8 +5607,6 @@ double scaled_ratio_11bfc8(uint32_t p, double a0, double a1);
 double scaled_call_11b540(double x);
 double guest_fn_11af14_x(double x); /* 0x11af14 one double on the stack, callee cleanup, result in ST0 */
 
-
-
 void compute_side_force_1198ec(void);
 double sqrt_branch_11af14(double a);
 void fdiv_bug_probe_11016c(void);
@@ -5636,8 +5618,6 @@ double pow_b3fec(double x, double y);
 double guest_fn_fa362_x(double x); /* 0xfa362 ST0 -> ST0, natural logarithm */
 double guest_fn_dcb96_x(double x); /* 0xdcb96 ST0 -> ST0, exponential */
 void guest_callptr7_x(ef_addr32 fn, uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t f, uint32_t g); /* indirect cdecl call with seven stack arguments */
-
-
 
 double falloff_11bbdc(double a0, double a1);
 void project_triple_11c484(uint32_t dst, uint32_t src);
@@ -5664,9 +5644,7 @@ ef_addr32 build_transparent_masked_polygon_d321c(ef_addr32 list, uint32_t count)
 void guest_fn_d2130_x(ef_addr32 obj); /* 0xd2130 EAX */
 void guest_fn_d2320_x(ef_addr32 obj); /* 0xd2320 EAX */
 
-
-
-uint8_t class_selector_code_b9e9c(uint32_t obj, uint32_t sel);
+uint8_t main_weapon_of_flight(uint32_t flight, uint32_t side);
 void finish_resource_file_e3444(void);
 void guest_fn_e36bc_x(void); /* 0xe36bc no arguments */
 
@@ -5783,8 +5761,6 @@ void set_clip_rect_c94f4(uint32_t colour, uint32_t x0, uint32_t y0, uint32_t x1,
 #endif
 void prepare_shape_list_d2320(ef_addr32 obj);
 
-
-
 void clip_rect_to_screen_e58a8(void);
 void select_button_state_4f718(uint32_t idx, uint32_t mode);
 void decode_run_literal_e330c(uint32_t fill, uint32_t dst, uint32_t count);
@@ -5810,8 +5786,6 @@ void play_effect_sound(int32_t index, uint32_t arg, uint32_t flag);
 void draw_multiplayer_scoreboard_5795c(uint8_t paused);
 void draw_shadowed_text_48c90(uint32_t color, int32_t x, int32_t y, ef_addr32 fmt, ...);
 void read_pair_list_f314c(void);
-
-
 
 void fill_rect_clipped_cec00(uint32_t color, int32_t x0, int32_t y0, int32_t x1, int32_t y1);
 void draw_spatial_route_26424(uint32_t dim, uint32_t flags);
@@ -5843,8 +5817,6 @@ void draw_text_font0_dd788(uint32_t colour, uint32_t x, uint32_t y, uint32_t str
 void draw_text_font6_dd370(uint32_t colour, uint32_t x, uint32_t y, uint32_t str);
 void draw_text_upper_dd26c(uint32_t colour, uint32_t x, uint32_t y, uint32_t str);
 void draw_text_by_font_a8578(int32_t x, int32_t y, uint32_t colour, uint32_t text);
-
-
 
 ef_addr32 strcat_9ca57(ef_addr32 dst, ef_addr32 src); /* 0x9ca57 EAX/EDX */
 void outp_117b0c(uint32_t port, uint32_t value);
@@ -6090,8 +6062,6 @@ void bind_unit_entry_76b80(uint32_t id);
 
 void advance_playlist_a94e4(uint32_t list);
 
-
-
 void sort_nodes_by_order_e6848(uint32_t order, uint32_t count, uint32_t head_ptr, uint32_t key);
 
 void draw_table_sprite_cde00(uint32_t y, uint32_t x, uint32_t idx, uint32_t table);
@@ -6109,19 +6079,14 @@ void latch_control_bits_84788(uint32_t rec);
 
 void draw_map_markers_436dc(uint32_t head, uint32_t list);
 
-
-
 void play_sample(uint32_t chan, uint32_t pan, uint32_t rec, uint32_t vol);
 
 void projectile_ground_test_1df90(uint32_t rec);
 void record_area_result(int16_t outcome, int16_t damage); /* 0x110ec AX/DX, combat_result.c */
 void record_ground_unit_result(int16_t node_index, int16_t outcome, int16_t damage); /* 0x10a9c AX/DX/BX, combat_result.c */
 
-
-
 void draw_map_markers_4357c(uint32_t head, uint32_t list);
 
-void init_event_record_bb324(uint32_t rec, uint32_t kind, uint32_t arg);
 
 uint32_t get_video_mode_fe700(void);
 void set_patch_dword_a45e4(uint32_t value);
@@ -6216,8 +6181,6 @@ void guest_set_scale_pair_x(uint32_t value); /* 0xc486c, one callee-cleaned stac
 
 void unpack_settings_3519c(ef_addr32 src);
 
-
-
 void poll_modem_status_df738(void);
 void transmit_serial_df7b4(void); /* 0xdf7b4, serial_transmit.c */
 
@@ -6238,8 +6201,6 @@ void init_weapon_slots(uint32_t rec, uint32_t index);
 
 void open_stream_369fc(uint32_t name, uint32_t mode);
 
-
-
 uint32_t print_matching_records_b2758(uint32_t x, uint32_t y, uint32_t max, uint32_t head_ptr, uint32_t out);
 
 ef_addr32 build_render_object_d2584(ef_addr32 list, uint32_t count);
@@ -6254,8 +6215,6 @@ void draw_icon_1e6f0(uint32_t color, uint32_t shadow, uint32_t idx, uint32_t kin
 void draw_stores_page_1e7c0(int16_t index); /* 0x1e7c0, stores_page.c */
 
 uint32_t fopen_core_bc287(ef_addr32 name, ef_addr32 mode, uint32_t share, ef_addr32 file); /* 0xbc287 */
-
-
 
 int32_t find_icon_at_4dee0(uint32_t x, uint32_t y);
 
@@ -6439,8 +6398,6 @@ void update_gui_window(uint32_t obj);
 uint32_t guest_fn_e588c_ret_x(ef_addr32 record); /* 0xe588c EAX -> EAX */
 
 void draw_heading_marker_5de14(uint32_t x, uint32_t y, uint32_t size, uint32_t obj);
-
-
 
 void show_game_list(void);
 
@@ -6641,8 +6598,6 @@ void initialize_time_zone_10eda1(void); /* 0x10eda1 */
 void guest_fn_10e97f_x(ef_addr32 tm); /* 0x10e97f EAX */
 uint32_t guest_fn_f118d_x(ef_addr32 tm); /* 0xf118d EAX -> EAX */
 
-
-
 void add_flak_burst(uint32_t s0, ef_addr32 s1);
 
 void rebuild_page_c868(void);
@@ -6688,12 +6643,6 @@ void dump_mission_node_b2b00(ef_addr32 node, uint32_t pilot_list, uint32_t out);
 
 void rescale_dialog_widgets_35de0(double scale);
 
-
-
-
-
-
-
 void finish_trace_c594(void);
 void guest_fn_b3084_x(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6); /* 0xb3084 EAX/EDX/EBX/ECX, ret 0x1c */
 
@@ -6702,8 +6651,6 @@ void rebuild_angle_record_942cc(void);
 void rebuild_angle_record_rev_94370(void);
 
 uint32_t within_range_16b0c(uint32_t a, uint32_t b);
-
-
 
 void try_engagement_168d8(uint32_t a, uint32_t b, uint32_t skip);
 void guest_fn_16c7c_x(uint32_t record); /* 0x16c7c EAX */
@@ -6738,11 +6685,7 @@ void report_bad_record_d68(ef_addr32 p);
 uint32_t guest_fn_d08_x(uint32_t a); /* 0xd08 EAX -> EAX */
 void guest_callptr26_x(ef_addr32 fn, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10, uint32_t a11, uint32_t a12, uint32_t a13, uint32_t a14, uint32_t a15, uint32_t a16, uint32_t a17, uint32_t a18, uint32_t a19, uint32_t a20, uint32_t a21, uint32_t a22, uint32_t a23, uint32_t a24, uint32_t a25); /* indirect cdecl call with 26 stack arguments, caller cleanup */
 
-
-
 void parse_path_setting_e3f00(ef_addr32 text);
-
-
 
 void pack_settings_record_35c08(void);
 
@@ -6822,8 +6765,6 @@ void guest_fn_e9dcc_x(void); /* 0xe9dcc */
 void spawn_at_selected_872c8(uint32_t a, uint32_t b);
 void guest_fn_e9b38_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4); /* 0xe9b38 5 stack, ret 0x14 */
 
-
-
 void fill_slots_from_nearest_b686c(ef_addr32 rec, ef_addr32 obj, ef_addr32 listhead, uint32_t mask);
 
 void load_camera_92e30(uint32_t unit);
@@ -6878,8 +6819,6 @@ void next_target_65d24(void);
 ef_addr32 guest_fn_907f0_x(ef_addr32 cur); /* 0x907f0 EAX -> EAX: next node in the ring */
 uint8_t guest_fn_2e910_x(uint32_t a, uint32_t b); /* 0x2e910 EAX/EDX -> AL */
 
-
-
 void refresh_weapon_readout_597d8(void);
 double guest_fn_8a6d4_x(void); /* 0x8a6d4 -> ST0 */
 double player_weapon_range_8a6d4(void); /* 0x8a6d4 -> ST0, weapon_reach.c */
@@ -6920,8 +6859,6 @@ uint32_t pick_response_bc0dc(uint32_t a, uint32_t b);
 
 void draw_roster_list_7eda4(void);
 
-
-
 void integrate_drift_5375c(void); /* 0x5375c */
 void integrate_drift_538e4(void);
 
@@ -6954,10 +6891,6 @@ void load_table_3c5b8(void);
 void draw_overlay_polys_f3378(void);
 void draw_overlay_pages_f3214(void); /* 0xf3214 */
 
-
-
-
-
 int32_t hit_test_markers_45a54(uint32_t x, uint32_t y);
 
 void queue_effect_event_1d5f4(ef_addr32 vec, uint32_t type);
@@ -6965,11 +6898,7 @@ ef_addr32 guest_fn_7bb00_x(ef_addr32 vec); /* 0x7bb00 EAX -> EAX, preserves EDX 
 
 void check_contact_254e4(void);
 
-
-
 uint8_t read_axis_d6b80(ef_addr32 out);
-
-
 
 void step_approach_897c4(ef_addr32 u);
 
@@ -7002,8 +6931,6 @@ void draw_unit_debug_page_3f7fc(void); /* 0x3f7fc */
 
 void cd_read_disk_info(void);
 uint32_t guest_fn_604_x(uint32_t addr); /* 0x604 EAX -> EAX, linear address to segment:offset */
-
-
 
 uint8_t point_in_window_10f70(ef_addr32 base, uint32_t index);
 
@@ -7049,8 +6976,6 @@ ef_addr32 parse_table_line_3c994(ef_addr32 line);
 
 void outline_box_c9360(uint32_t color, uint32_t style);
 
-
-
 void draw_map_cursor_5a2d0(void);
 uint8_t guest_fn_5cb1c_x(uint32_t arg, int32_t x, int32_t y, int32_t z); /* 0x5cb1c EAX/EDX/EBX/ECX -> AL */
 
@@ -7070,8 +6995,6 @@ void click_panel_slot_4e0d0(uint32_t x, uint32_t y);
 
 void integrate_drift_53aec(void);
 
-
-
 void measure_view_range_67d4(void);
 
 void refresh_node_progress_1e28c(void);
@@ -7085,8 +7008,6 @@ void clear_loss_statistics(void);
 void transform_by_attitude_74228(ef_addr32 rec);
 
 void draw_node_markers_44aec(uint32_t group, ef_addr32 head_addr);
-
-
 
 void read_button_selection_7cf64(void);
 
@@ -7130,12 +7051,8 @@ uint32_t load_campaign_variables_1001c(uint32_t *target_count, ef_addr32 areas,
 
 uint32_t parse_component_record_f314(ef_addr32 rec, uint32_t parent);
 
-
-
 uint32_t load_data_file_f6a8(ef_addr32 count_a, ef_addr32 owner_a, ef_addr32 count_b, ef_addr32 owner_b,
 	ef_addr32 dst0, ef_addr32 dst1, ef_addr32 dst2, ef_addr32 dst3, ef_addr32 name);
-
-
 
 void process_packets_3527c(void);
 
@@ -7161,8 +7078,6 @@ uint32_t discover_session_a2f70(void);
 void write_settings_file_a2bdc(void);
 void guest_fn_a2a90_x(uint32_t name, uint32_t value, uint32_t table, uint32_t type); /* 0xa2a90 EAX/EDX/EBX/ECX: write one settings entry */
 
-
-
 void report_fatal_text_a9aa8(ef_addr32 text);
 
 void format_hex_padded_ed589(int32_t value, ef_addr32 buf, uint32_t width);
@@ -7171,8 +7086,6 @@ void select_first_entry_487c(void);
 uint16_t guest_fn_433c_x(uint32_t name); /* 0x433c EAX -> AX */
 void guest_fn_40dc_x(uint32_t a); /* 0x40dc EAX */
 void guest_fn_42a4_x(void); /* 0x42a4 */
-
-
 
 void load_saved_state_a99c0(uint32_t number);
 void load_flow_stream_aaa50(uint32_t handle);
@@ -7202,8 +7115,6 @@ void guest_fn_68a60_x(int32_t a, int32_t b); /* 0x68a60 EAX/EDX */
 
 void draw_loadout_model(void);
 void guest_fn_c4167_x(void); /* 0xc4167 */
-
-
 
 void refresh_slot_list_69d10(void);
 uint32_t gpwRedrawPlaneWindow(void); /* 0x69f1c */
@@ -7285,7 +7196,6 @@ uint32_t step_scene_script_975f0(ef_addr32 record); /* 0x975f0 */
 void set_pylon_shapes_8f07c(ef_addr32 unit); /* 0x8f07c */
 void detect_cpu_f2819(void); /* 0xf2819, ebx/ecx/ebp preserved */
 uint32_t unpack_ra_10da50(ef_addr32 packed, ef_addr32 out); /* 0x10da50, callee pops both */
-void fill_colour_record_ba13c(ef_addr32 rec, uint8_t key); /* 0xba13c */
 struct ef_tactical_ring_offset;
 void draw_tactical_range_line(uint16_t color, int32_t x0, int32_t y0,
                               int32_t x1, int32_t y1);
@@ -7416,8 +7326,6 @@ void guest_fn_6a538_x(ef_addr32 in, ef_addr32 out, int32_t b); /* 0x6a538 EAX/ED
 
 void update_atmosphere(void);
 
-
-
 void fly_to_group_point_6f2bc(void);
 void fly_high_to_group_point_6f3e0(void);
 void guest_fn_6ebe0_x(uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6, uint32_t s7, uint32_t s8, uint32_t s9); /* 0x6ebe0 ten stack dwords, callee cleanup (ret 0x28); s0 is the last pushed */
@@ -7473,11 +7381,7 @@ void steer_beside_unit_2611c(uint32_t ax);
 
 void drive_ground_unit(ef_addr32 rec);
 
-
-
 void evade_target_255f0(void);
-
-
 
 void steer_ground_unit(ef_addr32 rec);
 
@@ -7511,8 +7415,6 @@ void predict_unit_position_72f68(int32_t unit, double dt, ef_addr32 out);
 
 void slew_aim_angles_1db08(ef_addr32 ctx);
 
-
-
 void parse_command_line_a9724(ef_addr32 text);
 
 void destroy_unit_8cf10(int32_t unit);
@@ -7522,13 +7424,9 @@ void classify_scene_object_8935c(ef_addr32 obj);
 
 void fire_object_effects_882b0(ef_addr32 obj, int32_t arg);
 
-
-
 void init_record_slot_9fea8(uint32_t a, int32_t b, uint32_t c);
 
 void call_close_support(uint32_t a, uint32_t b);
-
-
 
 uint8_t flight_can_reach_base(int32_t unit);
 double guest_fn_2ccf0_x(int32_t unit, double a, double b); /* 0x2ccf0 AX, two stack doubles (ret 0x10) -> ST0 */
@@ -7566,8 +7464,6 @@ void rebuild_word_map_49e00(void);
 
 void set_active_window_area(ef_addr32 p);
 
-
-
 uint32_t alloc_object_entry_d36c4(uint32_t s0);
 
 void build_shade_tables_d6478(void);
@@ -7580,8 +7476,6 @@ uint32_t AIL_API_disable_interrupts(void);
 void load_ds_from_120cd4_222(void);
 
 void AIL_API_restore_interrupts(uint32_t flags);
-
-
 
 uint16_t bitstream_read_word_fa31b(uint32_t *esi, int32_t *edx);
 uint8_t bitstream_read_bits_fa2ce(uint8_t count, uint8_t *buf, uint32_t *esi, int32_t *edx);

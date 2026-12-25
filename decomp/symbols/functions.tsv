@@ -2931,36 +2931,36 @@ addr	size	name	module	state	kind	sig_status	test	notes
 0x000b97a4	768	build_slot_records_b97a4	group_mission_records	compiles	game	confirmed	decomp/tests/0x000b97a4.json	Original 0xb97a4 (768 bytes)
 0x000b9aa4	450	build_path_slot_records_b9aa4	group_mission_records	spliced	game	confirmed	decomp/tests/0x000b9aa4.json	
 0x000b9c68	426	build_object_records_b9c68	group_mission_records	compiles	game	confirmed	decomp/tests/0x000b9c68.json	Original 0xb9c68 (426 bytes)
-0x000b9e9c	164	class_selector_code_b9e9c	node_search	compiles	game	confirmed	decomp/tests/0x000b9e9c.json	docs/compiler-abi.md; Map a (class, selector) pair to a code: the class byte comes from the record at [obj+0x51] through 0xba0e4 (4 when absen; callers 9820@9bf9; guest pending
-0x000ba0e4	43	map_code_ba0e4	code_maps1	compiles	game	confirmed	decomp/tests/0x000ba0e4.json	docs/compiler-abi.md; Map a code (1-based) to a constant via a jump table (codes outside the range give 0).; callers b4ee0@b4f03,b9e9c@b9eb0,bb7c0@bb7dc; guest pending
-0x000ba13c	359	fill_colour_record_ba13c	colour_tables2	spliced	game	confirmed	decomp/tests/0x000ba13c.json	Fill a 13-byte colour record for a key 1..7 (jump table; key 6 picks a shade from the parity of step_generator_a45b3, key 2 leaves bytes 8 and 10); the segment triage was only the CS: jump table; structured C.
-0x000ba2c0	249	fill_colour_record_ba2c0	colour_tables2	compiles	game	confirmed	decomp/tests/0x000ba2c0.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000ba3bc	40	fill_ten_bytes_04	list_lookup	compiles	game	confirmed	decomp/tests/0x000ba3bc.json	docs/compiler-abi.md; Fill bytes 0..9 with 4.; callers bb324@bb47d; guest pending
-0x000ba3e4	40	fill_ten_bytes_0d	list_lookup	compiles	game	confirmed	decomp/tests/0x000ba3e4.json	docs/compiler-abi.md; Fill bytes 0..9 with 0x0d.; callers bb324@bb47d; guest pending
-0x000ba40c	56	fill_level_table_ba40c	colour_tables	compiles	game	confirmed	decomp/tests/0x000ba40c.json	docs/compiler-abi.md; Fill an 8-byte table depending on mode (3 selects the flat variant).; callers bb324@bb47d; guest pending
-0x000ba460	257	fill_colour_record_ba460	colour_tables2	compiles	game	confirmed	decomp/tests/0x000ba460.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000ba580	257	fill_colour_record_ba580	colour_tables2	compiles	game	confirmed	decomp/tests/0x000ba580.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000ba6a0	189	fill_colour_record_ba6a0	colour_tables2	compiles	game	confirmed	decomp/tests/0x000ba6a0.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000ba77c	105	fill_colour_record_ba77c	colour_tables3	compiles	game	confirmed	decomp/tests/0x000ba77c.json	docs/compiler-abi.md; Fill a six-byte colour record chosen by a 1-based key: two leading bytes from the key, four trailing bytes of 4, except ; callers bb324@bb47d; guest pending
-0x000ba804	185	fill_colour_record_ba804	colour_tables2	compiles	game	confirmed	decomp/tests/0x000ba804.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000ba8dc	201	fill_colour_record_ba8dc	colour_tables2	compiles	game	confirmed	decomp/tests/0x000ba8dc.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000ba9c4	107	fill_colour_record_ba9c4	colour_tables	compiles	game	confirmed	decomp/tests/0x000ba9c4.json	docs/compiler-abi.md; Fill a colour record for a key.; callers bb324@bb47d; guest pending
-0x000baa4c	107	fill_colour_record_baa4c	colour_tables	compiles	game	confirmed	decomp/tests/0x000baa4c.json	docs/compiler-abi.md; Fill a colour record for a key (identical copy).; callers bb324@bb47d; guest pending
-0x000baad4	107	fill_colour_record_baad4	colour_tables	compiles	game	confirmed	decomp/tests/0x000baad4.json	docs/compiler-abi.md; Fill a colour record for a key (identical copy).; callers bb324@bb47d; guest pending
-0x000bab5c	85	fill_colour_record_bab5c	colour_tables2	compiles	game	confirmed	decomp/tests/0x000bab5c.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000babd0	162	fill_colour_record_babd0	colour_tables2	compiles	game	confirmed	decomp/tests/0x000babd0.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000bac90	193	fill_colour_record_bac90	colour_tables2	compiles	game	confirmed	decomp/tests/0x000bac90.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000bad70	193	fill_colour_record_bad70	colour_tables2	compiles	game	confirmed	decomp/tests/0x000bad70.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000bae34	23	fill_pair_by_flag	list_lookup	compiles	game	confirmed	decomp/tests/0x000bae34.json	docs/compiler-abi.md; Bytes 0 and 1 = 0x12 when DL is 1, else 0x11.; callers bb324@bb47d; guest pending
-0x000bae4c	16	fill_four_bytes_2233	list_lookup	compiles	game	confirmed	decomp/tests/0x000bae4c.json	docs/compiler-abi.md; Bytes 0..3 = 2, 2, 3, 3.; callers bb324@bb47d; guest pending
-0x000bae78	169	fill_colour_record_bae78	colour_tables2	compiles	game	confirmed	decomp/tests/0x000bae78.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000baf24	8	clear_two_bytes	colour_tables	compiles	game	confirmed	decomp/tests/0x000baf24.json	docs/compiler-abi.md; Clear the two bytes at PAIR.; callers bb324@bb47d; guest pending
-0x000baf48	125	fill_colour_record_baf48	colour_tables2	compiles	game	confirmed	decomp/tests/0x000baf48.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000bafe4	169	fill_colour_record_bafe4	colour_tables2	compiles	game	confirmed	decomp/tests/0x000bafe4.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000bb0ac	225	fill_colour_record_bb0ac	colour_tables2	compiles	game	confirmed	decomp/tests/0x000bb0ac.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000bb1ac	225	fill_colour_record_bb1ac	colour_tables2	compiles	game	confirmed	decomp/tests/0x000bb1ac.json	docs/compiler-abi.md; Fill a colour record for a key 1..7 (other keys use the default shade).; callers bb324@bb47d; guest pending
-0x000bb324	353	init_event_record_bb324	node_assignment	compiles	game	confirmed	decomp/tests/0x000bb324.json	docs/compiler-abi.md; Clear the 0x14-byte record REC and initialise it for event KIND (0..0x24) by calling the matching initialiser (EAX = REC; callers 7d2f8@7d6d1,7d2f8@7d892,7d2f8@7daeb; guest pending
-0x000bb7c0	693	record_class_code_bb7c0	code_maps1	spliced	game	confirmed	decomp/tests/0x000bb7c0.json	Code for a record from its kind (byte 0) and a class 1..7 (map_code_ba0e4 of the +0x51 byte for types 2/10, else 6 or 4) via nested jump tables, as one 37x7 table; structured C.
+0x000b9e9c	164	main_weapon_of_flight	node_search	compiles	game	confirmed	decomp/tests/0x000b9e9c.json	Weapon that the briefing names for a flight
+0x000ba0e4	43	load_kind_for_target	code_maps1	compiles	game	confirmed	decomp/tests/0x000ba0e4.json	The kind of load (EF_LOAD_...) for a target
+0x000ba13c	359	load_ef2000_pylons	pylon_loads	spliced	game	confirmed	decomp/tests/0x000ba13c.json	Stores of the EF2000 for each kind of target
+0x000ba2c0	249	load_mig31_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba2c0.json	Stores of the MIG31 for each kind of target
+0x000ba3bc	40	load_ah1_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba3bc.json	Stores of the AH1 for each kind of target
+0x000ba3e4	40	load_mi24_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba3e4.json	Stores of the MI24 for each kind of target
+0x000ba40c	56	load_f22_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba40c.json	Stores of the F22 for each kind of target
+0x000ba460	257	load_f18_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba460.json	Stores of the F18 for each kind of target
+0x000ba580	257	load_f16_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba580.json	Stores of the F16 for each kind of target
+0x000ba6a0	189	load_f15_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba6a0.json	Stores of the F15 for each kind of target
+0x000ba77c	105	load_f14_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba77c.json	Stores of the F14 for each kind of target
+0x000ba804	185	load_harrier_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba804.json	Stores of the HARRIER for each kind of target
+0x000ba8dc	201	load_sea_harrier_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba8dc.json	Stores of the SEA HARRIER for each kind of target
+0x000ba9c4	107	load_su27_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000ba9c4.json	Stores of the SU27 for each kind of target
+0x000baa4c	107	load_su33_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000baa4c.json	Stores of the SU33 for each kind of target
+0x000baad4	107	load_su35_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000baad4.json	Stores of the SU35 for each kind of target
+0x000bab5c	85	load_mig21_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bab5c.json	Stores of the MIG21 for each kind of target
+0x000babd0	162	load_mig27_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000babd0.json	Stores of the MIG27 for each kind of target
+0x000bac90	193	load_mig29_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bac90.json	Stores of the MIG29 for each kind of target
+0x000bad70	193	load_jas39_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bad70.json	Stores of the JAS39 for each kind of target
+0x000bae34	23	load_f117_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bae34.json	Stores of the F117 for each kind of target
+0x000bae4c	16	load_f111_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bae4c.json	Stores of the F111 for each kind of target
+0x000bae78	169	load_tornado_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bae78.json	Stores of the TORNADO for each kind of target
+0x000baf24	8	load_tu16_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000baf24.json	Stores of the TU16 for each kind of target
+0x000baf48	125	load_tu26_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000baf48.json	Stores of the TU26 for each kind of target
+0x000bafe4	169	load_su34_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bafe4.json	Stores of the SU34 for each kind of target
+0x000bb0ac	225	load_su25_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bb0ac.json	Stores of the SU25 for each kind of target
+0x000bb1ac	225	load_a10_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bb1ac.json	Stores of the A10 for each kind of target
+0x000bb324	353	load_plane_pylons	pylon_loads	compiles	game	confirmed	decomp/tests/0x000bb324.json	Load the 20 pylons of an aircraft type for a kind of target
+0x000bb7c0	693	record_class_code_bb7c0	code_maps1	spliced	game	confirmed	decomp/tests/0x000bb7c0.json	Code for a record from its kind (byte 0) and a class 1..7 (load_kind_for_target of the +0x51 byte for types 2/10, else 6 or 4) via nested jump tables, as one 37x7 table; structured C.
 0x000bbae4	26	map_code_9_10_bbae4	code_maps1	compiles	game	confirmed	decomp/tests/0x000bbae4.json	docs/compiler-abi.md; Map a code 0..26 to 9 or 10 (0 when out of range).; callers bbdc4@bbdf3; guest pending
 0x000bbb34	26	map_code_5_6_bbb34	code_maps1	compiles	game	confirmed	decomp/tests/0x000bbb34.json	docs/compiler-abi.md; Map a code 0..12 to 5 or 6 (0 when out of range).; callers bbdc4@bbde6; guest pending
 0x000bbbe4	23	map_code_flag_bbbe4	code_maps1	compiles	game	confirmed	decomp/tests/0x000bbbe4.json	docs/compiler-abi.md; Map a code 0..36 to a flag.; callers bbdc4@bbdd9; guest pending
