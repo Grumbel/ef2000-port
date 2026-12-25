@@ -136,15 +136,15 @@ static void test_ui_list(void)
 static void test_panel_strips(void)
 {
     unsigned i;
-    for (i = 1; i <= 16; ++i) {
+    for (i = 0; i < 16; ++i) {
         *(uint8_t *)ef_guest_memory_ptr(0x001f90a0 + (16 + i) * 0x38) = 0x99;
     }
-    *(uint8_t *)ef_guest_memory_ptr(0x001f90a0 + 16 * 0x38) = 0x55;
+    *(uint8_t *)ef_guest_memory_ptr(0x001f90a0 + 32 * 0x38) = 0x55;
     assert(clear_panel_strip(17) == 3);
-    for (i = 1; i <= 16; ++i) {
+    for (i = 0; i < 16; ++i) {
         assert(*(uint8_t *)ef_guest_memory_ptr(0x001f90a0 + (16 + i) * 0x38) == 0);
     }
-    assert(*(uint8_t *)ef_guest_memory_ptr(0x001f90a0 + 16 * 0x38) == 0x55);
+    assert(*(uint8_t *)ef_guest_memory_ptr(0x001f90a0 + 32 * 0x38) == 0x55);
     assert(get16(0x001fc8a6 + 12) == 0);
     assert(get16(0x001fc8a2 + 12) == 0xffff);
     assert(clear_panel_strip(-1) == -3);

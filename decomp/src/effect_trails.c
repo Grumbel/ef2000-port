@@ -299,13 +299,13 @@ static void write_word(uint32_t address, uint16_t value)
 }
 
 /* 0x809bc, 0x59 bytes. C remainder is truncated toward zero, matching IDIV
- * for negative AX. Clears strip entries 1..16, not 0..15. The fixed addresses
+ * for negative AX. Clears the sixteen records of the band. The fixed addresses
  * may be indexed below their nominal start when the remainder is negative. */
 int32_t clear_panel_strip(int16_t slot)
 {
     int32_t band = (int32_t)slot % 16;
     int32_t i;
-    for (i = 1; i <= 16; ++i) {
+    for (i = 0; i < 16; ++i) {
         int32_t index = band * 16 + i;
         uint32_t address = (uint32_t)(0x001f90a0 + index * 0x38);
         *(uint8_t *)ef_guest_memory_ptr(address) = 0;
