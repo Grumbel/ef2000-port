@@ -301,6 +301,10 @@ addr	size	type	name	evidence	notes
 0x00484466	2	uint16_t	g_data_playback_tick_interval	original eac48 ASM	positive parsed option2 truncated to word; otherwise zero
 0x00484468	2	uint16_t	g_data_playback_pass	original eac48 ASM	initialized to2 after first-frame setup
 0x0048446a	2	uint16_t	g_data_playback_fade_applied	original eac48 ASM	cleared before palette copy; set1 after SLOW_FADE
+0x00484670	2	int16_t	g_window_resize_pointer_y	f12f0 stores it on event 0x80	where the pointer took hold of the corner
+0x00484672	2	int16_t	g_window_resize_pointer_x	f12f0 stores it on event 0x80	where the pointer took hold of the corner
+0x00484674	2	int16_t	g_window_resize_height	f12f0 stores it on event 0x80	of the window when the drag began
+0x00484676	2	int16_t	g_window_resize_width	f12f0 stores it on event 0x80	of the window when the drag began
 0x00484678	2	int16_t	g_xscroll_slider_grab	f1678 stores pointer minus thumb start; read as dword 0x484676 shifted 16	where the pointer holds the horizontal slider
 0x0048467a	2	int16_t	g_yscroll_slider_grab	f1728 stores pointer minus thumb start; read as dword 0x484678 shifted 16	where the pointer holds the vertical slider
 0x00464580	1	uint8_t	g_data_playback_decoded_block	original eac48 ASM	start of decompression output; capacity not established here

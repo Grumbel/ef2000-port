@@ -189,3 +189,28 @@ void discard_two_1105d4(uint32_t stack_a, uint32_t stack_b)
     (void)stack_a;
     (void)stack_b;
 }
+
+/* 0x33618, 1 byte. Empty routine of the menus: gnNewParity and gnNewStopbits. */
+void nop_33618(void)
+{
+}
+
+/* 0xbc18, 1 byte. Empty routine of the menus: gpwLoadSaveCampaign. */
+void nop_bc18(void)
+{
+}
+
+/* 0x84dd8, 1 byte. Empty routine of the menus: the help routines of four menus. */
+void nop_84dd8(void)
+{
+}
+
+/* 0x699d0, 1 byte. Empty routine of the menus: gpwRedrawCurrentWeaponWindow. */
+void nop_699d0(void)
+{
+}
+
+/* 0x699f0, 1 byte. Empty routine of the menus: onopenBigCurrentWeapon. */
+void nop_699f0(void)
+{
+}

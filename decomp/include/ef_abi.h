@@ -2089,6 +2089,10 @@ void scroll_line_down(ef_addr32 icon);
 void scroll_page_down(ef_addr32 icon);
 void drag_xscroll_slider(ef_addr32 icon);
 void drag_yscroll_slider(ef_addr32 icon);
+void close_window_of_icon(ef_addr32 icon);
+void send_window_of_icon_to_back(ef_addr32 icon);
+void fit_window_of_icon_to_contents(ef_addr32 icon);
+void drag_window_corner(ef_addr32 icon);
 void uninstall_x87_emulation_edd49(uint32_t incoming); /* 0xedd49 */
 uint8_t disable_x87_emulator_10e7b5(uint32_t offset, uint32_t selector); /* 0x10e7b5 */
 #ifdef __WATCOMC__
@@ -2453,6 +2457,13 @@ void nop_80d88(void);
 void nop_81864(void);
 void nop_866d4(void);
 void nop_9be0c(void);
+void nop_33618(void);
+void nop_bc18(void);
+void nop_84dd8(void);
+void nop_699d0(void);
+void nop_699f0(void);
+void close_credits_window(void);
+void show_campaign_generation(void); /* 0x9bcf8 */
 void nop_e7a30(void);
 void nop_eb259(void);
 void nop_fc8c0(void);

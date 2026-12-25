@@ -1,9 +1,10 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Routines of the window scroll icons that 0xf6e34 and 0xf70a4 define:
- * arrows scroll by a line, the bar by a page, the sliders follow the
- * pointer.  Each receives the icon in EAX; . */
+/* Routines of the icons in the frame of a window. Those that 0xf6e34 and
+ * 0xf70a4 define scroll: arrows by a line, the bar by a page, the sliders
+ * follow the pointer. The others close the window, send it to the back or
+ * change its size. Each receives the icon in EAX. */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
@@ -165,6 +166,53 @@ void drag_yscroll_slider(ef_addr32 icon)
         }
         limit_window_scroll(EF_ICON(icon)->window);
         redraw_scrolled_window(EF_ICON(icon)->window);
+    }
+}
+
+/* 0xf1840, 13 bytes. "Close": close the window of the icon. */
+void close_window_of_icon(ef_addr32 icon)
+{
+    close_gui_window(EF_ICON(icon)->window_number);
+}
+
+/* 0xa4b4c, 16 bytes. "Back": send the window of the icon to the back. The
+ * original runs on into 0xa4b5c. */
+void send_window_of_icon_to_back(ef_addr32 icon)
+{
+    send_gui_window_to_back(g_gui_windows[EF_ICON(icon)->window_number]);
+}
+
+/* 0xa534c, 180 bytes. "Fullsize": make the window large enough for all of its
+ * contents. */
+void fit_window_of_icon_to_contents(ef_addr32 icon)
+{
+    ef_addr32 address = g_gui_windows[EF_ICON(icon)->window_number];
+    const ef_gui_window *window = ef_guest_memory_ptr(address);
+    int32_t height = truncate_scroll_value((double)(int32_t)window->work_height * window->scale
+        + (double)(int32_t)window->margin_top + (double)(int32_t)window->margin_bottom);
+    int32_t width = truncate_scroll_value((double)(int32_t)window->work_width * window->scale
+        + (double)(int32_t)window->margin_left + (double)(int32_t)window->margin_right);
+
+    resize_gui_window(address, (uint32_t)(int32_t)(int16_t)width,
+                      (uint32_t)(int32_t)(int16_t)height, 1u);
+}
+
+/* 0xf12f0, 185 bytes. "Resize": the corner of the window follows the pointer. */
+void drag_window_corner(ef_addr32 icon)
+{
+    ef_addr32 address = g_gui_windows[EF_ICON(icon)->window_number];
+
+    if ((EF_ICON(icon)->call_events & EF_GUI_DRAG_ON) != 0u) {
+        g_window_resize_height = EF_WINDOW(address)->height;
+        g_window_resize_width = EF_WINDOW(address)->width;
+        g_window_resize_pointer_x = g_pointer_x;
+        g_window_resize_pointer_y = g_pointer_y;
+    }
+    if ((EF_ICON(icon)->call_events & EF_GUI_DRAG) != 0u) {
+        int16_t height = (int16_t)(g_window_resize_height + g_pointer_y - g_window_resize_pointer_y);
+        int16_t width = (int16_t)(g_window_resize_width + g_pointer_x - g_window_resize_pointer_x);
+
+        resize_gui_window(address, (uint32_t)(int32_t)width, (uint32_t)(int32_t)height, 0u);
     }
 }
 

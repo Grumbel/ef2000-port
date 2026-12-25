@@ -191,3 +191,14 @@ void sumgengraph(ef_addr32 screen)
     guest_sprintf_a4342(ef_guest_address(text), REST_FORMAT, PERCENT - (double)shown);
     set_icon_text(find_gui_icon(screen, ENEMY_WIDGET), ef_guest_address(text));
 }
+
+/* 0x9bcf8, 38 bytes. Show the window "generatecamp" and go to the screen
+ * "camp", which generates the campaign. */
+void show_campaign_generation(void)
+{
+    ef_addr32 window = find_gui_window(0x0018b134u);
+
+    open_gui_window(EF_WINDOW(window)->number);
+    present_frame_c9fc4();
+    guest_fn_ac7a8(0x0018b144u);
+}

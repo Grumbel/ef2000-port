@@ -310,5 +310,8 @@ void InitCustom(void)
     update_flight_options_widgets();
 }
 
-/* 0x84c4c jumps to 0x9bcf8. Its callback entry remains outside the
- * canonical inventory pending caller and boundary evidence. */
+/* 0x84c4c, 5 bytes. */
+void start_campaign_generation(void)
+{
+    show_campaign_generation();
+}

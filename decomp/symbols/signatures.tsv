@@ -1,6 +1,7 @@
 addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x00003e54	key_aid_group_mode_3e54			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00003e54; flight key handler; docs/compiler-abi.md
 0x00004010	key_aid_group_hold_4010			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00004010; flight key handler; docs/compiler-abi.md
+0x0000bc18	nop_bc18			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0000bc18 (1 bytes); Empty stub (single ret): gpwLoadSaveCampaign.
 0x000175a0	key_ignore_175a0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000175a0; flight key handler; docs/compiler-abi.md
 0x000175a4	key_bump_counter_175a4			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000175a4; flight key handler; docs/compiler-abi.md
 0x000175ac	key_cycle_highlight_175ac			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000175ac; flight key handler; docs/compiler-abi.md
@@ -127,11 +128,15 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0001ece0	draw_designator_page	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0001ef34	apply_thermal_camera	AX:int16_t,DX:int16_t,BX:int16_t,CX:int16_t,[ESP+4]:ef_addr32		ebx,esi,edi,ebp	4	Original entry and exit pushes; EAX scratch
 0x000222d0	draw_seeker_page	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00033618	nop_33618			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00033618 (1 bytes); Empty stub (single ret): gnNewParity and gnNewStopbits.
+0x00034388	close_credits_window			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00034388 (5 bytes); Tail jump to 0xac9e8: oncloseCredits and gncloselockedwindow of the routine table.
 0x00047efc	key_radio_menu_47efc			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00047efc; flight key handler; docs/compiler-abi.md
 0x00056d94	message_received_by_all_56d94		AL:uint8_t	ebx,ecx,edx,esi,edi,ebp	0	Original 0x00056d94 (52 bytes); whether every player confirmed the map message; docs/compiler-abi.md
 0x00056dc8	send_map_message_56dc8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00056dc8 (202 bytes); send the typed map message as packet 0x31; docs/compiler-abi.md
 0x00057110	send_aid_clock_packet_57110			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00057110; flight key handler; docs/compiler-abi.md
 0x00066130	update_seeker_target	AX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x000699d0	nop_699d0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000699d0 (1 bytes); Empty stub (single ret): gpwRedrawCurrentWeaponWindow.
+0x000699f0	nop_699f0			ebx,ecx,edx,esi,edi,ebp	0	Original 0x000699f0 (1 bytes); Empty stub (single ret): onopenBigCurrentWeapon.
 0x0007ff60	allocate_effect_samples			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0007ffc0	add_effect_sample			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x00080410	project_trail_pair_80410	EAX:ef_addr32,EDX:ef_addr32	EAX:uint32_t	ebx,ecx,esi,edi,ebp	0	Original 0x00080410 (344 bytes); Clip and project the view positions of two effect records to screen coordinates; 1 when on screen
@@ -170,10 +175,15 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008413c	draw_designator_cross			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000841a0	draw_designator_symbols	AX:int16_t,DX:int16_t		ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000841cc	draw_designator_labels			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
+0x00084c4c	start_campaign_generation			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084c4c (5 bytes); Tail jump to 0x9bcf8.
+0x00084dd8	nop_84dd8			ebx,ecx,edx,esi,edi,ebp	0	Original 0x00084dd8 (1 bytes); Empty stub (single ret): the help routines of four menus.
 0x00087554	drop_preview_weapon	AX:int16_t,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0008be6c	next_seeker_object	EAX:ef_addr32	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x0009850c	pool_alloc_zeroed_9850c	EAX:uint32_t	EAX:ef_addr32	ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009850c (63 bytes); called through 0x12dd9c
+0x0009bcf8	show_campaign_generation			ebx,ecx,edx,esi,edi,ebp	0	Original 0x0009bcf8 (38 bytes); Open the window "generatecamp", present a frame and ask for the screen "camp".
 0x000a0b5c	store_page_text_a0b5c	EAX:uint32_t,EDX:uint32_t		ebx,ecx,esi,edi,ebp	0	page text handler; EAX kind, EDX text pointer; EAX and EDX clobbered
+0x000a4b4c	send_window_of_icon_to_back	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a4b4c (16 bytes); window icon routine; icon in EAX, window number at +0x50.
+0x000a534c	fit_window_of_icon_to_contents	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000a534c (180 bytes); window icon routine; icon in EAX, window number at +0x50.
 0x000c461c	latch_view_vertex_c461c	[ESP+4]:uint32_t,[ESP+8]:uint32_t,[ESP+12]:uint32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000c461c (54 bytes); Copy the shape-stream transform immediates 0xc8c3f/0xc8c4b/0xc8c56 to 0x158f34; three stack arguments unread, RET 0xc
 0x000c6dac	select_world_remap_c6dac			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
 0x000c6dd0	select_panel_remap_c6dd0			ebx,ecx,edx,esi,edi,ebp	0	Original entry and exit pushes; EAX scratch
@@ -205,6 +215,8 @@ addr	name	inputs	outputs	preserved	stack_bytes	evidence
 0x0008e940	hit_unit_with_round_8e940	AX:int16_t,EDX:ef_addr32,EBX:int32_t,ECX:int32_t,[ESP+4]:int32_t		esi,edi,ebp	4	0x8e940..0x8ecdb ret 4; damage a unit hit by a round
 0x000b7d4c	build_random_route_slots_b7d4c	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t,[ESP+4]:uint32_t		esi,edi,ebp	4	0xb7d4c..0xb80a9 ret 4; per-slot routes along two random paths
 0x000b80ac	build_ferry_route_slots_b80ac	EAX:ef_addr32,EDX:ef_addr32,EBX:ef_addr32,CX:int16_t,[ESP+4]:uint32_t,[ESP+8]:ef_addr32,[ESP+12]:ef_addr32		esi,edi,ebp	12	0xb80ac..0xb850a ret 0xc; ferry route slots from a node path or the group planner
+0x000f12f0	drag_window_corner	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f12f0 (185 bytes); window icon routine; icon in EAX, window number at +0x50.
+0x000f1840	close_window_of_icon	EAX:ef_addr32		ebx,ecx,edx,esi,edi,ebp	0	Original 0x000f1840 (13 bytes); window icon routine; icon in EAX, window number at +0x50.
 0x000fedfc	plot_double_pixel_fedfc	[ESP+4]:uint32_t,[ESP+8]:int32_t,[ESP+12]:int32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000fedfc (52 bytes); Pixel callback: colour word in two screen rows at (x, y); RET 0xc
 0x000fee30	plot_pixel_fee30	[ESP+4]:uint32_t,[ESP+8]:int32_t,[ESP+12]:int32_t		eax,ebx,ecx,edx,esi,edi,ebp	12	Original 0x000fee30 (38 bytes); Pixel callback: one screen byte at (x, y); RET 0xc
 0x0010e6dd	store_parsed_double	EAX:ef_addr32,EDX:ef_addr32		ebx,ecx,esi,edi,ebp	0	Original pushes

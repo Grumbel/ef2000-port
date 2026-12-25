@@ -79,6 +79,7 @@ static void test_quit_wrappers(void)
     X(sumstaticgraph, draw_ground_loss_graph, 0x9a0dcu) \
     X(sumgenbar, draw_area_loss_graph, 0x9a1d8u) \
     X(sumgencamp, draw_hud_frame_9bba4, 0x9bba4u) \
+    X(start_campaign_generation, show_campaign_generation, 0x9bcf8u) \
     X(openservicesell, show_game_list, 0x34298u) \
     X(entergamename, show_notice_34390, 0x34390u) \
     X(simrecallmiss, toggle_debrief_group, 0x7bc00u) \

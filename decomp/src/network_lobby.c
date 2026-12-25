@@ -463,3 +463,10 @@ void step_setup_screen_36f84(void)
 		}
 	}
 }
+
+/* 0x34388, 5 bytes. Routine "oncloseCredits", and "gncloselockedwindow" of the
+ * network menus: draw on the whole screen again. */
+void close_credits_window(void)
+{
+    guest_fn_ac9e8();
+}

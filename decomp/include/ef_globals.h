@@ -1100,6 +1100,10 @@ extern int16_t g_window_area_width; /* 0x41eefa */
 extern int16_t g_pointer_y; /* 0x41eefc, stored by the hit test */
 extern int16_t g_pointer_x; /* 0x41eefe, stored by the hit test */
 /* Scroll slider grab offsets, 0xf1678 and 0xf1728. */
+extern int16_t g_window_resize_pointer_y; /* 0x484670 */
+extern int16_t g_window_resize_pointer_x; /* 0x484672 */
+extern int16_t g_window_resize_height; /* 0x484674 */
+extern int16_t g_window_resize_width; /* 0x484676 */
 extern int16_t g_xscroll_slider_grab; /* 0x484678 */
 extern int16_t g_yscroll_slider_grab; /* 0x48467a */
 extern int16_t g_ui_cursor_x;

@@ -40,6 +40,7 @@ void sumgroundgraph(void);
 void sumstaticgraph(void);
 void sumgenbar(void);
 void sumgencamp(void);
+void start_campaign_generation(void);
 void openservicesell(void);
 void entergamename(void);
 void simrecallmiss(void);
