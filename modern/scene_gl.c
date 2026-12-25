@@ -20,8 +20,9 @@
 #define PAGES_PER_ROW 8
 #define PAGE_SIZE 256
 #define ATLAS_SIZE (PAGES_PER_ROW * PAGE_SIZE)
+#define FINE_PER_ROW 2 /* the shader knows this too */
 
-enum texture_unit { UNIT_PALETTE, UNIT_LOOKUP, UNIT_PAGES, UNIT_BLEND, UNIT_LAYER, UNITS };
+enum texture_unit { UNIT_PALETTE, UNIT_LOOKUP, UNIT_PAGES, UNIT_BLEND, UNIT_LAYER, UNIT_FINE, UNITS };
 enum attribute { ATTRIBUTE_POSITION, ATTRIBUTE_TEXTURE, ATTRIBUTE_KIND };
 
 typedef struct remap_fit { uint8_t rgba[4]; } remap_fit;
@@ -30,7 +31,10 @@ static struct {
     GLuint world, layer, screen;
     GLint world_matrix, layer_matrix, screen_matrix, layer_key;
     GLuint buffer, quad, vertex_array;
-    GLuint palette, lookup, pages, blend, layers[EF_GL_LAYERS];
+    GLint layer_size;
+    GLuint palette, lookup, pages, blend, fine, layers[EF_GL_LAYERS];
+    unsigned layer_width[EF_GL_LAYERS], layer_height[EF_GL_LAYERS];
+    uint32_t fine_version[EF_SCENE_FINE_PAGES];
     unsigned vertices;
     uint8_t colours[256][3]; /* 8 bits per channel */
     int palette_changed;
@@ -40,7 +44,8 @@ static struct {
     remap_fit fits[2][256]; /* by lookup, by texel of the blend table */
 } state;
 
-/* The two shading languages differ in names only. */
+/* The two shading languages differ in names only. Without derivatives a
+ * reduced picture of the HUD or a display is a little rougher. */
 static const char header_330[] =
     "#version 330 core\n"
     "#ifdef VERTEX\n#define attribute in\n#define varying out\n"
@@ -48,8 +53,38 @@ static const char header_330[] =
     "#define texture2D texture\n";
 static const char header_100[] =
     "#version 100\n"
+    "#ifndef VERTEX\n#extension GL_OES_standard_derivatives : enable\n#endif\n"
     "#ifndef VERTEX\n#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n"
     "#else\nprecision mediump float;\n#endif\n#endif\n";
+
+/* Smooth pictures made of palette indices: look up the colours first, then
+ * blend them. A texel can be transparent, so the results are multiplied by
+ * the opacity, and alpha is the transparency. Needs "vec4 fine_texel(vec2)",
+ * which takes the middle of a texel. */
+#define SMOOTH_SAMPLING \
+    "vec4 blend_texels(vec2 at) {\n" \
+    "    vec2 corner = floor(at - 0.5) + 0.5;\n" \
+    "    vec2 part = at - corner;\n" \
+    "    return mix(mix(fine_texel(corner), fine_texel(corner + vec2(1.0, 0.0)), part.x),\n" \
+    "               mix(fine_texel(corner + vec2(0.0, 1.0)), fine_texel(corner + 1.0), part.x),\n" \
+    "               part.y);\n" \
+    "}\n" \
+    /* Several samples where the picture is reduced. */ \
+    "vec4 smooth_texels(vec2 at, vec2 dx, vec2 dy) {\n" \
+    "    if (max(dot(dx, dx), dot(dy, dy)) < 1.2)\n" \
+    "        return blend_texels(at);\n" \
+    "    dx *= 0.25;\n" \
+    "    dy *= 0.25;\n" \
+    "    return (blend_texels(at - dx - dy) + blend_texels(at + dx - dy) +\n" \
+    "            blend_texels(at - dx + dy) + blend_texels(at + dx + dy)) * 0.25;\n" \
+    "}\n" \
+    "#if __VERSION__ >= 330 || defined(GL_OES_standard_derivatives)\n" \
+    "#define STEP_X(at) dFdx(at)\n" \
+    "#define STEP_Y(at) dFdy(at)\n" \
+    "#else\n" \
+    "#define STEP_X(at) vec2(0.0)\n" \
+    "#define STEP_Y(at) vec2(0.0)\n" \
+    "#endif\n"
 
 static const char world_vertex[] =
     "uniform mat4 matrix;\n"
@@ -69,6 +104,7 @@ static const char world_fragment[] =
     "uniform sampler2D lookups;\n"
     "uniform sampler2D pages;\n"
     "uniform sampler2D blends;\n"
+    "uniform sampler2D fine_pages;\n"
     "varying vec4 tex;\n"
     "varying vec4 kind;\n"
     "vec3 colour(float index) {\n"
@@ -87,7 +123,21 @@ static const char world_fragment[] =
     "    vec2 at = floor(mod(tex.xy, floor(kind.zw + 0.5)));\n"
     "    return byte_at(pages, (cell + (at + 0.5) / 256.0) / 8.0);\n"
     "}\n"
+    /* A display of the cockpit: 1024x768 texels, two such pages side by side. */
+    "vec4 fine_texel(vec2 at) {\n"
+    "    float page = floor(kind.y + 0.5) - 1.0;\n"
+    "    vec2 cell = vec2(mod(page, 2.0), floor(page / 2.0));\n"
+    "    vec2 place = clamp(at, vec2(0.5), vec2(1023.5, 767.5));\n"
+    "    float index = byte_at(fine_pages, (cell * vec2(1024.0, 768.0) + place) /\n"
+    "                                      vec2(2048.0, 3072.0));\n"
+    "    return kind.x > 2.5 && index < 0.5 ? vec4(0.0, 0.0, 0.0, 1.0)\n"
+    "                                       : vec4(colour(shade(index)), 0.0);\n"
+    "}\n"
+    SMOOTH_SAMPLING
     "void main() {\n"
+    /* Before any branch, where derivatives are defined. */
+    "    vec2 dx = STEP_X(tex.xy * 4.0);\n"
+    "    vec2 dy = STEP_Y(tex.xy * 4.0);\n"
     "    if (kind.x < 0.5) {\n"        /* EF_SCENE_SOLID */
     "        gl_FragColor = vec4(colour(floor(kind.y + 0.5)), 0.0);\n"
     "    } else if (kind.x < 1.5) {\n" /* EF_SCENE_SHADED, blended between steps */
@@ -96,6 +146,8 @@ static const char world_fragment[] =
     "        vec3 low = colour(shade(below));\n"
     "        vec3 high = colour(shade(min(below + 1.0, 255.0)));\n"
     "        gl_FragColor = vec4(mix(low, high, value - below), 0.0);\n"
+    "    } else if (kind.x < 3.5 && kind.y > 0.5 && tex.y < 192.0) {\n"
+    "        gl_FragColor = smooth_texels(tex.xy * 4.0, dx, dy);\n"
     "    } else if (kind.x < 2.5) {\n" /* EF_SCENE_TEXTURED */
     "        gl_FragColor = vec4(colour(shade(texel())), 0.0);\n"
     "    } else if (kind.x < 3.5) {\n" /* EF_SCENE_MASKED */
@@ -124,12 +176,16 @@ static const char layer_fragment[] =
     "uniform sampler2D palette;\n"
     "uniform sampler2D indices;\n"
     "uniform float key;\n"
+    "uniform vec2 size;\n"
     "varying vec2 at;\n"
+    "vec4 fine_texel(vec2 place) {\n"
+    "    float index = floor(texture2D(indices, place / size).r * 255.0 + 0.5);\n"
+    "    return abs(index - key) < 0.5 ? vec4(0.0, 0.0, 0.0, 1.0)\n"
+    "        : vec4(texture2D(palette, vec2((index + 0.5) / 256.0, 0.5)).rgb, 0.0);\n"
+    "}\n"
+    SMOOTH_SAMPLING
     "void main() {\n"
-    "    float index = floor(texture2D(indices, at).r * 255.0 + 0.5);\n"
-    "    if (abs(index - key) < 0.5)\n"
-    "        discard;\n"
-    "    gl_FragColor = vec4(texture2D(palette, vec2((index + 0.5) / 256.0, 0.5)).rgb, 0.0);\n"
+    "    gl_FragColor = smooth_texels(at * size, STEP_X(at * size), STEP_Y(at * size));\n"
     "}\n";
 
 static const char screen_fragment[] =
@@ -168,7 +224,8 @@ static GLuint link_program(const char *vertex, const char *fragment)
 {
     static const struct { const char *name; int unit; } samplers[] = {
         { "palette", UNIT_PALETTE }, { "lookups", UNIT_LOOKUP }, { "pages", UNIT_PAGES },
-        { "blends", UNIT_BLEND }, { "indices", UNIT_LAYER }
+        { "blends", UNIT_BLEND }, { "indices", UNIT_LAYER },
+        { "fine_pages", UNIT_FINE }
     };
     GLuint vs = compile_shader(GL_VERTEX_SHADER, vertex);
     GLuint fs = vs ? compile_shader(GL_FRAGMENT_SHADER, fragment) : 0;
@@ -238,6 +295,7 @@ int ef_scene_gl_init(void)
     state.layer_matrix = gl.GetUniformLocation(state.layer, "matrix");
     state.screen_matrix = gl.GetUniformLocation(state.screen, "matrix");
     state.layer_key = gl.GetUniformLocation(state.layer, "key");
+    state.layer_size = gl.GetUniformLocation(state.layer, "size");
     if (gl.GenVertexArrays) {
         gl.GenVertexArrays(1, &state.vertex_array);
         gl.BindVertexArray(state.vertex_array);
@@ -253,6 +311,9 @@ int ef_scene_gl_init(void)
     state.pages = make_texture(UNIT_PAGES);
     index_image(ATLAS_SIZE, ATLAS_SIZE, NULL);
     state.blend = make_texture(UNIT_BLEND);
+    state.fine = make_texture(UNIT_FINE);
+    index_image(FINE_PER_ROW * EF_SCENE_FINE_WIDTH,
+                EF_SCENE_FINE_PAGES / FINE_PER_ROW * EF_SCENE_FINE_HEIGHT, NULL);
     for (i = 0; i < EF_GL_LAYERS; ++i)
         state.layers[i] = make_texture(UNIT_LAYER);
     state.palette_changed = 1;
@@ -337,6 +398,8 @@ static void update_layer(enum ef_gl_layer layer, const uint8_t *pixels, unsigned
     gl.ActiveTexture(GL_TEXTURE0 + UNIT_LAYER);
     gl.BindTexture(GL_TEXTURE_2D, state.layers[layer]);
     index_image(width, height, pixels);
+    state.layer_width[layer] = width;
+    state.layer_height[layer] = height;
 }
 
 void ef_scene_gl_frame(const ef_scene_frame *frame)
@@ -363,9 +426,20 @@ void ef_scene_gl_frame(const ef_scene_frame *frame)
                          (GLint)(i / PAGES_PER_ROW * PAGE_SIZE), PAGE_SIZE, PAGE_SIZE,
                          gl.es ? GL_LUMINANCE : GL_RED, GL_UNSIGNED_BYTE, frame->pages[i]);
     }
+    gl.ActiveTexture(GL_TEXTURE0 + UNIT_FINE);
+    for (i = 0; i < EF_SCENE_FINE_PAGES; ++i) {
+        if (state.fine_version[i] == frame->fine_version[i])
+            continue;
+        state.fine_version[i] = frame->fine_version[i];
+        gl.TexSubImage2D(GL_TEXTURE_2D, 0, (GLint)(i % FINE_PER_ROW * EF_SCENE_FINE_WIDTH),
+                         (GLint)(i / FINE_PER_ROW * EF_SCENE_FINE_HEIGHT), EF_SCENE_FINE_WIDTH,
+                         EF_SCENE_FINE_HEIGHT, gl.es ? GL_LUMINANCE : GL_RED, GL_UNSIGNED_BYTE,
+                         frame->fine_pages[i]);
+    }
     update_blends(frame);
     update_layer(EF_GL_BACKGROUND, frame->background, frame->width, frame->height);
-    update_layer(EF_GL_OVERLAY, frame->overlay, frame->width, frame->height);
+    update_layer(EF_GL_OVERLAY, frame->overlay, frame->width * frame->overlay_scale,
+                 frame->height * frame->overlay_scale);
 }
 
 void ef_scene_gl_screen(const uint8_t *rgb, unsigned width, unsigned height)
@@ -411,12 +485,18 @@ void ef_scene_gl_draw_layer(enum ef_gl_layer layer, const float matrix[16])
     gl.UseProgram(layer == EF_GL_SCREEN ? state.screen : state.layer);
     gl.UniformMatrix4fv(layer == EF_GL_SCREEN ? state.screen_matrix : state.layer_matrix, 1,
                         GL_FALSE, matrix);
-    if (layer != EF_GL_SCREEN)
+    if (layer != EF_GL_SCREEN) {
         gl.Uniform1f(state.layer_key, layer == EF_GL_OVERLAY ? (float)EF_SCENE_KEY : -1.0f);
+        gl.Uniform2f(state.layer_size, (float)state.layer_width[layer],
+                     (float)state.layer_height[layer]);
+    }
     gl.ActiveTexture(GL_TEXTURE0 + UNIT_LAYER);
     gl.BindTexture(GL_TEXTURE_2D, state.layers[layer]);
     gl.BindBuffer(GL_ARRAY_BUFFER, state.quad);
     gl.VertexAttribPointer(ATTRIBUTE_POSITION, 4, GL_FLOAT, GL_FALSE, 0, NULL);
     gl.EnableVertexAttribArray(ATTRIBUTE_POSITION);
+    gl.Enable(GL_BLEND);
+    gl.BlendFunc(GL_ONE, GL_SRC_ALPHA);
     gl.DrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    gl.Disable(GL_BLEND);
 }

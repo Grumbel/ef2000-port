@@ -14,7 +14,8 @@
  * original runs on with its rasterizer switched off, so that the vertex
  * flags its shape streams test later stay the same. The cockpit is part
  * of the aircraft mesh. The HUD and messages still draw into the game's
- * frame buffer, filled with EF_SCENE_KEY to tell them apart. */
+ * frame buffer, filled with EF_SCENE_KEY to tell them apart;
+ * fine_layer.c repeats them there with more pixels. */
 
 #include "scene_capture.h"
 
@@ -24,6 +25,8 @@
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
+#include "fine_layer.h"
+#include "span_style.h"
 
 /* Render object fields. */
 #define OBJECT_SPAN(o)     EF_U32((o) + 0x24u)
@@ -37,13 +40,7 @@
 #define VERTEX_V(v)     EF_S32((v) + 0x28u)
 #define VERTEX_SHADE(v) EF_S32((v) + 0x2cu)
 
-#define TEXTURE_BASE    EF_U32(0x00485fa0u)
-#define TEXTURE_OFFSET  EF_U32(0x00485fa4u)
 #define LOGIC_COLOUR    EF_U8(0x00159138u)
-#define SHADOW_REMAP    0x00164670u
-#define SEE_THROUGH     0x00164770u
-#define BLEND_TABLES    0x00433f34u
-#define BLEND_TABLE     EF_U32(0x00160000u)
 #define ROW_OFFSET(y)   EF_U32(0x00163200u + (uint32_t)(y) * 4u)
 #define CENTRE_X        EF_S32(0x00164658u)
 #define CENTRE_Y        EF_S32(0x0016465cu)
@@ -119,6 +116,7 @@ static struct {
 void ef_scene_enable(int enabled)
 {
     capture.disabled = !enabled;
+    ef_fine_enable(enabled);
 }
 
 const ef_scene_frame *ef_scene_current(uint64_t *serial)
@@ -159,6 +157,7 @@ static void begin_world(void)
     frame->centre_y = (float)CENTRE_Y / 65536.0f;
     copy_screen(frame->background, frame);
     fill_screen(EF_SCENE_KEY, frame);
+    ef_fine_begin_screen(frame->width, frame->height);
 }
 
 static int add_lookup(ef_scene_frame *frame, const uint8_t *table)
@@ -175,28 +174,8 @@ static int add_lookup(ef_scene_frame *frame, const uint8_t *table)
     return (int)frame->lookup_count++;
 }
 
-static int add_guest_lookup(ef_scene_frame *frame, ef_addr32 table)
+static int add_page(ef_scene_frame *frame, ef_addr32 address)
 {
-    return add_lookup(frame, ef_guest_memory_ptr(table));
-}
-
-enum logic_op { LOGIC_AND, LOGIC_OR, LOGIC_XOR };
-
-/* The logical spans combine palette indices, which is a remap too. */
-static int add_logic_lookup(ef_scene_frame *frame, enum logic_op op)
-{
-    uint8_t table[256];
-    unsigned i;
-
-    for (i = 0; i < 256u; ++i)
-        table[i] = (uint8_t)(op == LOGIC_AND ? i & LOGIC_COLOUR :
-                             op == LOGIC_OR ? i | LOGIC_COLOUR : i ^ LOGIC_COLOUR);
-    return add_lookup(frame, table);
-}
-
-static int add_page(ef_scene_frame *frame)
-{
-    uint32_t address = TEXTURE_BASE + TEXTURE_OFFSET;
     unsigned i;
 
     for (i = frame->page_count; i-- > 0u;)
@@ -206,96 +185,36 @@ static int add_page(ef_scene_frame *frame)
         return -1;
     frame->page_address[frame->page_count] = address;
     memcpy(frame->pages[frame->page_count], ef_guest_memory_ptr(address), EF_SCENE_PAGE_BYTES);
+    ef_fine_copy_page(frame, frame->page_count, address);
     return (int)frame->page_count++;
-}
-
-/* Shapes can select a part of a page (stream opcode 0x83), which then
- * repeats. Only these span routines apply its masks. */
-static void set_tile(uint32_t span, ef_scene_vertex *vertex)
-{
-    uint32_t mask = 0xffffu;
-
-    if (span == 0x000ff3bcu || span == 0x000ff498u)
-        mask = g_affine_texture_index_mask;
-    else if (span == 0x000d4370u || span == 0x000ff81cu)
-        mask = g_texture_coordinate_mask;
-    vertex->tile_u = (float)((mask & 0xffu) + 1u);
-    vertex->tile_v = (float)(((mask >> 8) & 0xffu) + 1u);
 }
 
 /* The span routine of a polygon says how it is filled. Returns 0 for one
  * that cannot be drawn. */
 static int describe_span(ef_scene_frame *frame, uint32_t span, ef_scene_vertex *vertex)
 {
+    ef_span_style style;
     int lookup = 0, page = 0;
 
-    set_tile(span, vertex);
-    switch (span) {
-    case 0x000d4510u: /* solid */
-        vertex->kind = EF_SCENE_SOLID;
-        vertex->value = LOGIC_COLOUR;
-        break;
-    case 0x000d4430u: /* shaded, dithered */
-    case 0x000d44b0u: /* shaded */
-    case 0x000ff214u:
-        vertex->kind = EF_SCENE_SHADED;
-        lookup = add_guest_lookup(frame, g_texture_shade_page);
-        break;
-    case 0x000d3cb0u:
-    case 0x000d3900u:
-    case 0x000ff3bcu:
-    case 0x000ff498u:
-        vertex->kind = EF_SCENE_TEXTURED;
-        lookup = add_guest_lookup(frame, g_texture_shade_page);
-        page = add_page(frame);
-        break;
-    case 0x000d4250u:
-    case 0x000d42b0u:
-    case 0x000d4370u:
-    case 0x000d3e50u:
-    case 0x000ff81cu:
-        vertex->kind = EF_SCENE_MASKED;
-        lookup = add_guest_lookup(frame, g_texture_shade_page);
-        page = add_page(frame);
-        break;
-    case 0x000d5a90u: /* blended with the screen, by texel */
-    case 0x000d53ffu:
-        vertex->kind = EF_SCENE_BLEND_TEXTURED;
-        memcpy(frame->blend_table,
-               ef_guest_memory_ptr(BLEND_TABLES + BLEND_TABLE * 0x4004u),
-               sizeof(frame->blend_table));
-        page = add_page(frame);
-        break;
-    case 0x000ff184u:
-        vertex->kind = EF_SCENE_REMAP;
-        lookup = add_guest_lookup(frame, SHADOW_REMAP);
-        break;
-    case 0x000ff1ccu:
-        vertex->kind = EF_SCENE_REMAP;
-        lookup = add_guest_lookup(frame, SEE_THROUGH);
-        break;
-    case 0x000ff0f4u:
-        vertex->kind = EF_SCENE_REMAP;
-        lookup = add_logic_lookup(frame, LOGIC_AND);
-        break;
-    case 0x000ff13cu:
-        vertex->kind = EF_SCENE_REMAP;
-        lookup = add_logic_lookup(frame, LOGIC_OR);
-        break;
-    case 0x000ff0acu:
-        vertex->kind = EF_SCENE_REMAP;
-        lookup = add_logic_lookup(frame, LOGIC_XOR);
-        break;
-    case 0x000ff054u:
-        vertex->kind = EF_SCENE_STIPPLE;
-        vertex->value = EF_U8(g_texture_shade_page + LOGIC_COLOUR);
-        break;
-    default:
+    if (!ef_read_span_style(&style, span))
         return 0;
-    }
+    vertex->kind = (float)style.kind;
+    vertex->value = style.colour;
+    vertex->tile_u = (float)style.tile_u;
+    vertex->tile_v = (float)style.tile_v;
+    if (style.has_lookup)
+        lookup = add_lookup(frame, style.lookup);
+    if (style.page)
+        page = add_page(frame, style.page);
+    if (style.blend_table)
+        memcpy(frame->blend_table, style.blend_table, sizeof(frame->blend_table));
+    if (lookup < 0 || page < 0)
+        return 0;
+    if (style.kind == EF_SCENE_TEXTURED || style.kind == EF_SCENE_MASKED)
+        vertex->value = (float)frame->page_fine[page];
     vertex->lookup = (float)lookup;
     vertex->page = (float)page;
-    return lookup >= 0 && page >= 0;
+    return 1;
 }
 
 static void read_vertex(ef_scene_vertex *out, ef_addr32 v)
@@ -487,7 +406,7 @@ static void record_band(uint32_t object)
 void process_render_object_d23d8(uint32_t object)
 {
     if (!recording()) {
-        ef_original_process_render_object_d23d8(object);
+        ef_fine_polygon(object, ef_original_process_render_object_d23d8);
         return;
     }
     if (capture.dome)
@@ -958,7 +877,7 @@ void fill_rect_ceccc(uint32_t colour, int32_t x0, int32_t y0, int32_t x1, int32_
     ef_scene_vertex style;
 
     if (!capture.dome) {
-        ef_original_fill_rect_ceccc(colour, x0, y0, x1, y1);
+        ef_fine_fill(colour, x0, y0, x1, y1, ef_original_fill_rect_ceccc);
         return;
     }
     memset(&style, 0, sizeof(style));
@@ -1010,7 +929,7 @@ void plot_byte_clipped(uint8_t value, int32_t x, int32_t y)
     if (is_widened() && (x < 0 || x >= (int32_t)g_video_width ||
                          y < 0 || y >= (int32_t)g_video_height))
         return;
-    ef_original_plot_byte_clipped(value, x, y);
+    ef_fine_plot(value, x, y, ef_original_plot_byte_clipped);
 }
 
 /* Only the mission loop calls this one, at the start of each frame. The
@@ -1056,7 +975,7 @@ void cycle_page_dc280(void)
     if (capture.recorded) {
         ef_scene_frame *frame = capture.back;
 
-        copy_screen(frame->overlay, frame);
+        ef_fine_end_screen(frame);
         capture.back = capture.front;
         capture.front = frame;
         ++capture.serial;
@@ -1071,7 +990,9 @@ void cycle_page_dc280(void)
 
 void mission_loop_3dd30(void)
 {
+    ef_fine_start_flight();
     ef_original_mission_loop_3dd30();
+    ef_fine_end_flight();
     capture.visible = 0;
     capture.recorded = 0;
     capture.in_pass = 0;

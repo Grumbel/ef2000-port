@@ -67,6 +67,18 @@ Details that are easy to get wrong:
   repeats (runways do). Only some span routines apply that mask.
 - **Points and dashes.** Both are measured in game pixels, centred on the
   projected position. Approach lights are dashed lines.
+- **HUD and displays.** The game draws the HUD at 320x200 or 640x480 and the
+  cockpit's displays into 256x192 texture pages. `decomp/modern/fine_layer.c`
+  keeps a copy of each with 3 to 6 times the pixels each way. The hooks let
+  the game draw, then repeat lines, text, rectangles and polygons in the copy.
+  Pixels drawn any other way (maps, button art, camera pictures) are found by
+  comparison and appear as squares, so a missing hook costs sharpness, not
+  content. Letters are strokes through the middles of the font's pixels.
+- **Rounding.** The game rounds projected points to its pixels.
+  `fine_layer.c` remembers the fractions, so target boxes, pitch ladder,
+  flight path marker and heading tape move smoothly. Symbols that share a
+  pixel of the game share one position: formations otherwise look like
+  several boxes.
 - **Sky.** The game draws a flat panel for a level camera. The capture bends
   it into a dome.
 - **Pacing.** `xrWaitFrame` runs in its own thread. In the game's thread it
@@ -79,6 +91,9 @@ Details that are easy to get wrong:
   default, which keeps the HUD on its targets; `--overlay-distance` brings
   all of it closer. The HUD is not cut off at the edge of its glass when the
   head moves aside.
+- Bitmaps on the displays and the instruments' artwork keep the resolution of
+  the game's files.
+- The question after Shift+Q shows the HUD on plain grey, without the world.
 - Not drawn: sun flare, water ripples, heat haze. HUD effects that read the
   picture behind them read the key colour.
 - Cockpit art that uses the key colour (0xff) would become transparent. None

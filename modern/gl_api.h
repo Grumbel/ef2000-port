@@ -48,6 +48,7 @@
     X(TexSubImage2D) \
     X(Uniform1f) \
     X(Uniform1i) \
+    X(Uniform2f) \
     X(Uniform4f) \
     X(UniformMatrix4fv) \
     X(UseProgram) \

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com>
 # SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception
 
-# Recovered functions that decomp/modern/scene_capture.c replaces: module and
+# Recovered functions that decomp/modern/*.c replaces: module and
 # function. tools/link_hooks.py makes each one weak in a copy of its object
 # file and keeps the original callable as ef_original_<function>.
 render_objects process_render_object_d23d8
@@ -27,3 +27,30 @@ scene_state request_scene_pair
 fill_rects1 fill_rect_ceccc
 math_string plot_byte_clipped
 effect_trails project_trail_pair_80410
+# For decomp/modern/fine_layer.c:
+graphics_driver_entries renderer_viewport_five_c8ccc
+graphics_driver_entries renderer_viewport_six_e7a34
+line_double_step draw_line_cf3a4
+screen_shapes draw_patterned_line_10d040
+screen_shapes fill_rect_clipped_cec00
+mono_glyph draw_mono_glyph_cf7c4
+glyph_draw draw_glyph_7x9_e5e90
+glyph_draw draw_glyph_clipped_e5f64
+glyph_draw draw_glyph_7x7_e5cf0
+copy_rects1 draw_glyph_e5c30
+glyph_draw draw_prop_text_15a14
+glyph_draw draw_clipped_text_e605c
+cockpit_windows draw_text_box_1f994
+renderer_vertices project_point_15c071
+compass_ladder draw_compass_strip_3bf44
+hud_scales draw_heading_tape_5b2f0
+hud_scales draw_offset_frame_5b080
+hud_corner_boxes draw_waypoint_boxes_5f220
+hud_target_boxes draw_contact_labels_5d1c4
+hud_target_boxes refresh_selected_label_5c354
+hud_target_boxes draw_tactical_marker_5c518
+tactical_marks1 draw_diamond_5d48c
+dial_gauge draw_dial_387e0
+status_overlay draw_framed_panel_38be8
+sprite_blit blit_masked_cd82c
+tactical_cursor update_tactical_cursor_59fa4
