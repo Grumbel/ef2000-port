@@ -5,231 +5,219 @@
 
 #include "ef_abi.h"
 #include "ef_globals.h"
+#include "ef_structs/map_entry.h"
 #include "ef_mem.h"
-
-static void put16(uint8_t *bytes, uint32_t offset, uint16_t value)
-{
-    bytes[offset] = (uint8_t)value;
-    bytes[offset + 1] = (uint8_t)(value >> 8);
-}
 
 /* 0x54688, 53 bytes. Mark the unit as pending (0xfe) and send command 0x0d. */
 void send_unit_pending_54688(int16_t unit_id, uint8_t value)
 {
     ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
-    uint8_t bytes[4] = {0};
+    ef_packet_unit_grant packet;
 
     if (unit == 0)
         return;
     EF_UNIT(unit)->owner = 0xfe;
-    bytes[0] = 0x0d;
-    put16(bytes, 1, (uint16_t)unit_id);
-    bytes[3] = value;
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.opcode = EF_PACKET_UNIT_GRANT;
+    packet.unit = unit_id;
+    packet.player = value;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x546e8, 56 bytes. Mark the owner record as pending (0xfe) and send command 0x17. */
 void send_owner_pending_546e8(int16_t owner, uint8_t value)
 {
-    uint8_t bytes[4] = {0};
+    ef_packet_flight_player packet;
 
     EF_FLIGHT_GROUP(owner)->owner = 0xfe;
-    bytes[0] = 0x17;
-    put16(bytes, 1, (uint16_t)owner);
-    bytes[3] = value;
-    emit_command_packet(bytes, sizeof(bytes));
-}
-
-static void put32(uint8_t *bytes, uint32_t offset, uint32_t value)
-{
-    put16(bytes, offset, (uint16_t)value);
-    put16(bytes, offset + 2, (uint16_t)(value >> 16));
+    packet.opcode = EF_PACKET_FLIGHT_GRANT;
+    packet.flight = owner;
+    packet.player = value;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54720, 100 bytes. Send the position block of object id (command 0x21). */
 void send_object_block_54720(int16_t object_id)
 {
     ef_addr32 object = guest_lookup_object_8ffe8((int32_t)object_id);
-    uint8_t bytes[0x19] = {0};
+    const ef_scene_node *node;
+    ef_packet_scene_node packet;
 
     if (object == 0)
         return;
-    bytes[0] = 0x21;
-    put16(bytes, 1, EF_U16(object + 0x16u));
-    put32(bytes, 3, EF_U32(object));
-    put32(bytes, 7, EF_U32(object + 4u));
-    put32(bytes, 0xb, EF_U32(object + 8u));
-    put16(bytes, 0xf, EF_U16(object + 0xcu));
-    put16(bytes, 0x11, EF_U16(object + 0xeu));
-    put16(bytes, 0x13, EF_U16(object + 0x10u));
-    put32(bytes, 0x15, EF_U32(object + 0x12u));
-    emit_command_packet(bytes, sizeof(bytes));
+    node = EF_SCENE_NODE(object);
+    packet.opcode = EF_PACKET_SCENE_NODE;
+    packet.node = node->number;
+    packet.position[0] = node->position[0];
+    packet.position[1] = node->position[1];
+    packet.position[2] = node->position[2];
+    packet.pitch = node->pitch;
+    packet.heading = node->heading;
+    packet.roll = node->roll;
+    packet.speed = node->speed;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54784, 125 bytes. Send one 0x44-byte sub-record of the object (command 0x22). */
 void send_object_part_54784(int16_t object_id, int16_t part)
 {
     ef_addr32 object = guest_lookup_object_8ffe8((int32_t)object_id);
-    uint8_t bytes[0xc] = {0};
-    uint32_t offset;
+    const ef_scene_child *turret;
+    ef_packet_turret packet;
 
     if (object == 0)
         return;
-    offset = (uint32_t)((int32_t)part * 0x44);
-    bytes[0] = 0x22;
-    put16(bytes, 1, (uint16_t)object_id);
-    put16(bytes, 3, (uint16_t)part);
-    put16(bytes, 5, EF_U16(EF_U32(object + 0x48u) + offset + 0xcu));
-    put16(bytes, 7, EF_U16(EF_U32(object + 0x48u) + offset + 0xeu));
-    bytes[9] = (uint8_t)((EF_U16(EF_U32(object + 0x48u) + offset + 0x16u) >> 2) & 1u);
-    put16(bytes, 0xa, EF_U16(EF_U32(object + 0x48u) + offset + 0x42u));
-    emit_command_packet(bytes, sizeof(bytes));
+    turret = (const ef_scene_child *)ef_guest_memory_ptr(EF_SCENE_NODE(object)->turrets) + part;
+    packet.opcode = EF_PACKET_TURRET;
+    packet.node = object_id;
+    packet.turret = part;
+    packet.aim = turret->aim;
+    packet.heading = turret->heading;
+    packet.fired = (uint8_t)((turret->flags >> 2) & 1u);
+    packet.target = turret->target_index;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x55aac, 152 bytes. Send the full state of a record (command 0x0e). */
 void send_record_state_55aac(ef_addr32 record)
 {
-    uint8_t bytes[0x1e] = {0};
+    ef_packet_missile_state packet = {0};
     uint8_t kind = EF_U8(record + 0x18u);
 
-    bytes[0] = 0x0e;
-    bytes[0x18] = kind;
-    put32(bytes, 1, EF_U32(record));
-    put32(bytes, 5, EF_U32(record + 4u));
-    put32(bytes, 9, EF_U32(record + 8u));
-    put16(bytes, 0xd, EF_U16(record + 0xcu));
-    put16(bytes, 0xf, EF_U16(record + 0xeu));
-    put16(bytes, 0x11, EF_U16(record + 0x10u));
-    bytes[0x13] = g_local_player;
-    put16(bytes, 0x14, EF_U16(record + 0x54u));
+    packet.opcode = EF_PACKET_MISSILE_STATE;
+    packet.weapon = kind;
+    packet.x = EF_S32(record);
+    packet.y = EF_S32(record + 4u);
+    packet.z = EF_S32(record + 8u);
+    packet.pitch = EF_U16(record + 0xcu);
+    packet.heading = EF_U16(record + 0xeu);
+    packet.roll = EF_U16(record + 0x10u);
+    packet.player = g_local_player;
+    packet.number = EF_U16(record + 0x54u);
     if (kind == 0x20 || kind == 0x1f) {
         ef_addr32 linked = EF_U32(record + 0x4bu);
 
         if (linked != 0)
-            put16(bytes, 0x16, EF_U16(linked + 0x16u));
+            packet.target = EF_UNIT(linked)->id;
     } else {
-        put16(bytes, 0x16, EF_U16(record + 0x56u));
+        packet.target = EF_S16(record + 0x56u);
     }
-    put32(bytes, 0x19, EF_U32(record + 0x26u));
-    bytes[0x1d] = EF_U8(record + 0x58u);
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.speed = EF_U32(record + 0x26u);
+    packet.unknown_1d = EF_U8(record + 0x58u);
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x55dac, 62 bytes. Send a position vector and a word (command 0x0f). */
 void send_vector_55dac(ef_addr32 vector, uint16_t value)
 {
-    uint8_t bytes[0x11] = {0};
+    ef_packet_effect packet = {0};
 
-    bytes[0] = 0x0f;
-    put32(bytes, 1, EF_U32(vector));
-    put32(bytes, 5, EF_U32(vector + 4u));
-    put32(bytes, 9, EF_U32(vector + 8u));
-    bytes[0xd] = g_local_player;
-    put16(bytes, 0xf, value);
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.opcode = EF_PACKET_EFFECT;
+    packet.position[0] = EF_U32(vector);
+    packet.position[1] = EF_U32(vector + 4u);
+    packet.position[2] = EF_U32(vector + 8u);
+    packet.player = g_local_player;
+    packet.kind = (int16_t)value;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x55dec, 45 bytes. Send the word at +0x54 of the record (command 0x10). */
 void send_record_word_55dec(ef_addr32 record)
 {
-    uint8_t bytes[0x10] = {0};
+    ef_packet_missile_gone packet = {0};
 
-    bytes[0] = 0x10;
-    bytes[0xd] = g_local_player;
-    put16(bytes, 0xe, EF_U16(record + 0x54u));
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.opcode = EF_PACKET_MISSILE_GONE;
+    packet.player = g_local_player;
+    packet.number = EF_S16(record + 0x54u);
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x55e1c, 120 bytes. Send the parameter block for an object (command 0x28). */
 void send_object_params_55e1c(int16_t object_id, uint8_t kind, uint16_t extra)
 {
-    uint8_t bytes[0x12] = {0};
+    ef_packet_node_hit packet;
 
     if (guest_lookup_object_8ffe8((int32_t)object_id) == 0)
         return;
-    bytes[0] = 0x28;
-    put16(bytes, 1, (uint16_t)object_id);
-    put16(bytes, 3, kind);
-    put16(bytes, 5, g_hit_shooter);
-    put16(bytes, 7, (uint16_t)g_hit_x);
-    put16(bytes, 9, (uint16_t)g_hit_z);
-    put16(bytes, 0xb, (uint16_t)g_runtime_residual_x);
-    put16(bytes, 0xd, (uint16_t)g_runtime_residual_y);
-    bytes[0xf] = g_hit_on_mapped_object;
-    put16(bytes, 0x10, extra);
-    emit_command_packet(bytes, sizeof(bytes));
-}
-
-/* Shared tail of the 0x197c24 parameter block, bytes 0x5..0xf (or 0x4..0xe). */
-static void put_params(uint8_t *bytes, uint32_t offset)
-{
-    put16(bytes, offset, g_hit_shooter);
-    put16(bytes, offset + 2, (uint16_t)g_hit_x);
-    put16(bytes, offset + 4, (uint16_t)g_hit_z);
-    put16(bytes, offset + 6, (uint16_t)g_runtime_residual_x);
-    put16(bytes, offset + 8, (uint16_t)g_runtime_residual_y);
-    bytes[offset + 10] = g_hit_on_mapped_object;
+    packet.opcode = EF_PACKET_NODE_HIT;
+    packet.node = object_id;
+    packet.code = kind;
+    packet.shooter = g_hit_shooter;
+    packet.x = g_hit_x;
+    packet.z = g_hit_z;
+    packet.residual_x = g_runtime_residual_x;
+    packet.residual_y = g_runtime_residual_y;
+    packet.on_mapped_object = g_hit_on_mapped_object;
+    packet.weapon = (int16_t)extra;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x55e94, 119 bytes. Send the parameter block for a unit (command 0x23). */
 void send_unit_params_55e94(int16_t unit_id, uint8_t kind)
 {
-    uint8_t bytes[0x10] = {0};
+    ef_packet_unit_hit packet;
 
     if (lookup_filtered_indexed_object((int32_t)unit_id) == 0)
         return;
-    bytes[0] = 0x23;
-    put16(bytes, 1, (uint16_t)unit_id);
-    bytes[3] = kind;
-    bytes[4] = g_local_player;
-    put_params(bytes, 5);
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.opcode = EF_PACKET_UNIT_HIT;
+    packet.unit = unit_id;
+    packet.weapon = kind;
+    packet.player = g_local_player;
+    packet.shooter = g_hit_shooter;
+    packet.x = g_hit_x;
+    packet.z = g_hit_z;
+    packet.residual_x = g_runtime_residual_x;
+    packet.residual_y = g_runtime_residual_y;
+    packet.on_mapped_object = g_hit_on_mapped_object;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x55f0c, 69 bytes. Send an object's parameters with four caller words (command 0x27). */
 void send_object_words_55f0c(int16_t object_id, uint16_t b, uint16_t c, uint16_t d)
 {
-    uint8_t bytes[0xe] = {0};
+    ef_packet_node_damage packet = {0};
 
     if (guest_lookup_object_8ffe8((int32_t)object_id) == 0)
         return;
-    bytes[0] = 0x27;
-    put16(bytes, 1, (uint16_t)object_id);
-    put16(bytes, 6, b);
-    put16(bytes, 8, c);
-    put16(bytes, 0xa, g_hit_shooter);
-    put16(bytes, 0xc, d);
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.opcode = EF_PACKET_NODE_DAMAGE;
+    packet.node = object_id;
+    packet.percent = (int16_t)b;
+    packet.state = (int16_t)c;
+    packet.shooter = (int16_t)g_hit_shooter;
+    packet.weapon = d;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x56444, 175 bytes. Send the unit's twelve option bytes and flag bits (command 0x11). */
 void send_unit_options_56444(int16_t unit_id, uint16_t word_a, uint16_t word_b)
 {
     ef_addr32 unit = lookup_filtered_indexed_object((int32_t)unit_id);
-    uint8_t bytes[0x14] = {0};
+    ef_packet_unit_damage packet;
     uint8_t flags;
     uint8_t i;
 
     if (unit == 0)
         return;
-    bytes[0] = 0x11;
-    put16(bytes, 1, (uint16_t)unit_id);
-    put16(bytes, 0x10, word_a);
-    for (i = 0; i < 0xc; i++)
-        bytes[3 + i] = EF_U8(unit + 0x18eu + i);
-    flags = (uint8_t)((bytes[0xf] & 0xfeu) | (EF_U8(unit + 0x19au) & 1u));
-    flags = (EF_UNIT(unit)->flags & EF_UNIT_DYING) ? (uint8_t)(flags | 2u) : (uint8_t)(flags & 0xfdu);
-    flags = (EF_UNIT(unit)->flags & EF_UNIT_CRIPPLED) ? (uint8_t)(flags | 4u) : (uint8_t)(flags & 0xfbu);
-    flags = (EF_UNIT(unit)->flags & EF_UNIT_FREE) ? (uint8_t)(flags | 8u) : (uint8_t)(flags & 0xf7u);
-    bytes[0xf] = flags;
-    put16(bytes, 0x12, word_b);
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.opcode = EF_PACKET_UNIT_DAMAGE;
+    packet.unit = unit_id;
+    packet.percent = word_a;
+    for (i = 0; i < 12; i++)
+        packet.damage[i] = EF_UNIT(unit)->damage[i];
+    flags = (uint8_t)(EF_UNIT(unit)->unknown_19a & 1u);
+    if (EF_UNIT(unit)->flags & EF_UNIT_DYING)
+        flags |= 2u;
+    if (EF_UNIT(unit)->flags & EF_UNIT_CRIPPLED)
+        flags |= 4u;
+    if (EF_UNIT(unit)->flags & EF_UNIT_FREE)
+        flags |= 8u;
+    packet.flags = flags;
+    packet.shooter = word_b;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x56ccc, 73 bytes. Send the stored chat line as packet 0x2f when chat is allowed. */
 void send_chat_line_56ccc(void)
 {
-    uint8_t packet[0x68];
+    ef_packet_pending_text packet = {0};
     uint32_t i;
 
     if (g_network_host == 0)
@@ -238,35 +226,31 @@ void send_chat_line_56ccc(void)
         return;
     if (g_player_slot_mask == 0)
         return;
-    for (i = 0; i < sizeof(packet); i++)
-        packet[i] = 0;
-    packet[0] = 0x2f;
-    for (i = 0; i < 0x64; i++) {
-        uint8_t c = EF_U8(0x001971b4u + i);
-
-        packet[1 + i] = c;
-        if (c == 0)
+    packet.opcode = EF_PACKET_PENDING_TEXT;
+    for (i = 0; i < sizeof(packet.text); i++) {
+        packet.text[i] = (char)EF_U8(0x001971b4u + i);
+        if (packet.text[i] == 0)
             break;
     }
-    emit_command_packet(packet, 0x65);
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x56f6c, 58 bytes. Send the three words at 0x12583c (command 0x34). */
 void send_triple_56f6c(void)
 {
-    uint8_t bytes[7] = {0};
+    ef_packet_mission_clock packet;
 
-    bytes[0] = 0x34;
-    put16(bytes, 1, g_mission_hour);
-    put16(bytes, 3, g_mission_minute);
-    put16(bytes, 5, g_mission_second);
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.opcode = EF_PACKET_MISSION_CLOCK;
+    packet.hour = g_mission_hour;
+    packet.minute = g_mission_minute;
+    packet.second = g_mission_second;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x57160, 55 bytes. */
 void notify_unit_57160(ef_addr32 message)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_S16(message + 1u));
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_PACKET(unit, message)->index);
     uint32_t kind;
 
     if (unit == 0)
@@ -279,7 +263,7 @@ void notify_unit_57160(ef_addr32 message)
 /* 0x571b8, 55 bytes. */
 void notify_unit_571b8(ef_addr32 message)
 {
-    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_S16(message + 1u));
+    ef_addr32 unit = lookup_filtered_indexed_object((int32_t)EF_PACKET(unit, message)->index);
     uint32_t kind;
 
     if (unit == 0)
@@ -292,23 +276,23 @@ void notify_unit_571b8(ef_addr32 message)
 /* 0x573d0, 176 bytes. Send entry idx of the 48-byte table at 0x211af0 (command 0x3f). */
 void send_table_entry_573d0(int16_t index, uint8_t value)
 {
-    ef_addr32 entry = 0x00211af0u + (uint32_t)((int32_t)index * 48);
-    uint8_t bytes[0x1c] = {0};
+    const ef_map_entry *entry = (const ef_map_entry *)ef_guest_memory_ptr(EF_MAP_ENTRY_TABLE) + index;
+    ef_packet_map_entry packet;
 
-    bytes[0] = 0x3f;
-    put32(bytes, 1, EF_U32(entry));
-    put32(bytes, 5, EF_U32(entry + 4u));
-    put32(bytes, 9, EF_U32(entry + 8u));
-    put16(bytes, 0xd, EF_U16(entry + 0xcu));
-    put16(bytes, 0xf, EF_U16(entry + 0xeu));
-    put16(bytes, 0x11, EF_U16(entry + 0x10u));
-    bytes[0x13] = (uint8_t)(EF_U16(entry + 0x24u) & 1u);
-    bytes[0x14] = (uint8_t)((EF_U16(entry + 0x24u) >> 1) & 1u);
-    put16(bytes, 0x15, (uint16_t)index);
-    put16(bytes, 0x19, g_local_player);
-    put16(bytes, 0x17, EF_U16(entry + 0x2eu));
-    bytes[0x1b] = value;
-    emit_command_packet(bytes, sizeof(bytes));
+    packet.opcode = EF_PACKET_MAP_ENTRY;
+    packet.position[0] = entry->x;
+    packet.position[1] = entry->z;
+    packet.position[2] = entry->y;
+    packet.words[0] = entry->words[0];
+    packet.words[1] = entry->words[1];
+    packet.words[2] = entry->words[2];
+    packet.flag_0 = (uint8_t)(entry->flags & 1u);
+    packet.flag_1 = (uint8_t)((entry->flags >> 1) & 1u);
+    packet.entry = index;
+    packet.player = g_local_player;
+    packet.id = entry->id;
+    packet.placed = value;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x748f4, 107 bytes. Send unit parameters when a remote unit is selected, otherwise defer to 0x74970. */

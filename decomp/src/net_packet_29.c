@@ -8,49 +8,45 @@
 /* Network packet 0x29: a projectile launched by another player. */
 
 #define NET_PROJECTILE_RECORD 0x1a663cu /* 43-byte copy of the last packet */
-#define NET_PROJECTILE_SIZE 0x2bu
 
-/* Packet layout (unaligned): +1 new x, +5 new y, +9 new z, +0xd old x,
-   +0x11 old y, +0x15 old z, +0x19 cell mode, +0x1b heading,
-   +0x1d progress, +0x1f turn, +0x21 cell y, +0x25 target marker
-   (-1 = any), +0x27 id. */
 void net_packet_29_56084(ef_addr32 data)
 {
+	const ef_packet_projectile *packet = EF_PACKET(projectile, data);
 	uint8_t saved_updates = g_animation_step_due;
-	int16_t target = EF_S16(data + 0x25);
+	int16_t target = packet->player;
 	uint32_t i;
 
 	if (target != -1 && (uint16_t)target != (uint16_t)g_local_player)
 		return;
-	if (remember_value_56018(EF_U32(data + 0x27)) != 0)
+	if (remember_value_56018(packet->id) != 0)
 		return;
 
-	g_projectile_new_x = EF_S32(data + 0x01);
-	g_projectile_new_y = EF_S32(data + 0x05);
-	g_projectile_new_z = EF_S32(data + 0x09);
-	g_projectile_old_x = EF_S32(data + 0x0d);
-	g_projectile_old_y = EF_S32(data + 0x11);
-	g_projectile_old_z = EF_S32(data + 0x15);
-	g_projectile_segment[0] = EF_S16(data + 0x01);
-	g_projectile_segment[1] = EF_S16(data + 0x05);
-	g_projectile_segment[2] = EF_S16(data + 0x09);
-	g_projectile_segment[3] = EF_S16(data + 0x0d);
-	g_projectile_segment[4] = EF_S16(data + 0x11);
-	g_projectile_segment[5] = EF_S16(data + 0x15);
+	g_projectile_new_x = packet->new_position[0];
+	g_projectile_new_y = packet->new_position[1];
+	g_projectile_new_z = packet->new_position[2];
+	g_projectile_old_x = packet->old_position[0];
+	g_projectile_old_y = packet->old_position[1];
+	g_projectile_old_z = packet->old_position[2];
+	g_projectile_segment[0] = (int16_t)packet->new_position[0];
+	g_projectile_segment[1] = (int16_t)packet->new_position[1];
+	g_projectile_segment[2] = (int16_t)packet->new_position[2];
+	g_projectile_segment[3] = (int16_t)packet->old_position[0];
+	g_projectile_segment[4] = (int16_t)packet->old_position[1];
+	g_projectile_segment[5] = (int16_t)packet->old_position[2];
 
-	if (lookup_plane_cell_7ae88((uint32_t)(int32_t)EF_S16(data + 0x19),
-	                            EF_S32(data + 0x0d), EF_U32(data + 0x21),
-	                            EF_S32(data + 0x15)) != 0) {
+	if (lookup_plane_cell_7ae88((uint32_t)(int32_t)packet->plane,
+	                            packet->old_position[0], packet->cell_y,
+	                            packet->old_position[2]) != 0) {
 		g_impact_cursor = cursor_word_at_2();
 		g_animation_step_due = 1;
-		pack_runtime_position(EF_S16(data + 0x1b), EF_S32(data + 0x0d),
-		                      EF_S32(data + 0x15), 0);
-		record_area_result((uint32_t)(int32_t)EF_S16(data + 0x1f),
-		                 (uint32_t)(int32_t)EF_S16(data + 0x1d));
-		add_progress_cd2e8((uint32_t)(int32_t)EF_S16(data + 0x1d));
-		for (i = 0; i < NET_PROJECTILE_SIZE; i++)
+		pack_runtime_position(packet->heading, packet->old_position[0],
+		                      packet->old_position[2], 0);
+		record_area_result((uint32_t)(int32_t)packet->turn,
+		                 (uint32_t)(int32_t)packet->progress);
+		add_progress_cd2e8((uint32_t)(int32_t)packet->progress);
+		for (i = 0; i < sizeof(*packet); i++)
 			EF_U8(NET_PROJECTILE_RECORD + i) = EF_U8(data + i);
 		g_animation_step_due = saved_updates;
 	}
-	send_dword_marker_packet_2a(EF_U32(data + 0x27));
+	send_dword_marker_packet_2a(packet->id);
 }

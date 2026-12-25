@@ -137,8 +137,11 @@ EF_STATIC_ASSERT(ef_scene_node_size, sizeof(ef_scene_node) == 0x60);
 
 /* A turret or launcher of a ground unit. */
 typedef struct EF_PACKED ef_scene_child {
-    uint8_t unknown_00[0x16];
-    uint8_t flags;                    /* +0x16 */
+    int32_t position[3];
+    int16_t aim;                      /* +0x0c */
+    int16_t heading;                  /* +0x0e */
+    uint8_t unknown_10[6];
+    uint8_t flags;                    /* +0x16, 4: fired */
     uint8_t unknown_17[2];
     uint8_t weapon;                  /* +0x19, weapon type */
     uint8_t unknown_1a[2];

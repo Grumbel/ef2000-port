@@ -13,11 +13,6 @@
 #define MESSAGE_TEXT      0x001a65e6u
 #define MESSAGE_FORMAT    0x00185c60u /* "%s: %s" */
 
-#define PACKET_MESSAGE    0x31u
-#define PACKET_PLAYER     1u
-#define PACKET_TEXT       2u
-#define PACKET_CHANNEL    0x7au
-#define PACKET_SIZE       0x7bu
 
 #define ANSWER_TICKS      100u
 #define RESEND_TICKS      2u
@@ -39,7 +34,7 @@ uint8_t message_received_by_all_56d94(void)
  * or 100 ticks have passed. */
 void send_map_message_56dc8(void)
 {
-	uint8_t packet[PACKET_SIZE + 1u];
+	ef_packet_text packet;
 	int16_t i;
 	uint32_t deadline;
 
@@ -47,16 +42,16 @@ void send_map_message_56dc8(void)
 		RECEIVED_BY(i) = 0;
 	RECEIVED_BY(g_local_player) = 1;
 
-	packet[0] = PACKET_MESSAGE;
-	packet[PACKET_PLAYER] = g_local_player;
-	packet[PACKET_CHANNEL] = g_message_channel;
-	guest_sprintf_a4342(ef_guest_address(packet + PACKET_TEXT), MESSAGE_FORMAT,
-	                    PLAYER_NAME(packet[PACKET_PLAYER]), MESSAGE_TEXT);
+	packet.opcode = EF_PACKET_TEXT;
+	packet.player = g_local_player;
+	packet.own_side_only = g_message_channel;
+	guest_sprintf_a4342(ef_guest_address(packet.text), MESSAGE_FORMAT,
+	                    PLAYER_NAME(packet.player), MESSAGE_TEXT);
 
 	deadline = guest_callptr0_ret_x(g_clock_callback) + ANSWER_TICKS;
 	while (!message_received_by_all_56d94() && g_flight_finished == 0 &&
 	       guest_callptr0_ret_x(g_clock_callback) < deadline) {
-		append_packet_a3f74(ef_guest_address(packet), PACKET_SIZE);
+		append_packet_a3f74(ef_guest_address(&packet), sizeof(packet));
 		flush_pending_bytes_a3f30();
 		wait_for_counter_15f748(RESEND_TICKS);
 		get_net_data_581b0();

@@ -18,7 +18,6 @@ enum {
     OBJECT_GONE = 0x08,
     OBJECT_GROUP = 0x28,
     NO_OBJECT = 0xff,
-    PACKET_SKIP_TIME = 0x35,
     TEXT_LIMIT = 40,
     SETTINGS_MAX = 0x400,
     DOS_EOF = 0x1a
@@ -77,9 +76,10 @@ void view_previous_unit(void)
 /* 0x56fcc, 26 bytes. Ask the other players to skip ahead in time. */
 void send_time_skip_request(void)
 {
-    uint8_t packet = PACKET_SKIP_TIME;
+    ef_packet_plain packet;
 
-    append_packet_a3f74(ef_guest_address(&packet), 1);
+    packet.opcode = EF_PACKET_SKIP_TIME;
+    append_packet_a3f74(ef_guest_address(&packet), sizeof(packet));
 }
 
 /* 0xcd5e8, 12 bytes. Empty the typed key queue read by 0xcd5f4. */

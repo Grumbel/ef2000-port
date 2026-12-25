@@ -14,69 +14,187 @@
 static uint32_t handle_net_packet_581b0(ef_addr32 data, uint8_t slot)
 {
     switch (EF_U8(data)) {
-    case 0x0b: net_packet_0b_55144(data, slot); return 0x2a;
-    case 0x0c: apply_unit_message_54f4c(data); return 5;
-    case 0x0d: mark_filtered_object(data); return 4;
-    case 0x0e: build_unit_from_record_55928(data, slot); return 0x1e;
-    case 0x0f: dispatch_event_triple(data); return 0x11;
-    case 0x10: notify_if_scene_pair(data); return 0x10;
-    case 0x11: apply_unit_status_packet_5674c(data); return 0x14;
-    case 0x12: apply_owner_summary_56af4(data); return 0x1f;
-    case 0x14: net_packet_14_554b0(data); return 0x39;
-    case 0x15: receive_unit_event(data); return 0x12;
-    case 0x16: receive_flight_state_request(data); return 4;
-    case 0x17: take_over_granted_flight(data); return 4;
-    case 0x18: request_name_54e80(data); return 0x101;
-    case 0x19: mark_slot_54eb4(data); return 2;
-    case 0x1a: set_flag_54efc(); return 1;
-    case 0x1b: mark_slot_54f04(data); return 2;
-    case 0x1c: commit_marker_selection(data); return 2;
-    case 0x1d: finish_client_round(); return 1;
-    case 0x1e: set_activity_record_flag(data); return 2;
-    case 0x1f: finish_marker_round_558b0(); return 1;
-    case 0x21: receive_scene_node_position(data); return 0x19;
-    case 0x22: apply_part_message_54804(data); return 0x0c;
-    case 0x23: handle_unit_state_packet_564f4(data); return 0x10;
-    case 0x24: receive_takeover_refusal(data); return 4;
-    case 0x25: receive_ground_site_position(data); return 0x10;
-    case 0x26: clear_activity_record_flag(data); return 2;
-    case 0x27: apply_order_record_56890(data); return 0x0e;
-    case 0x28: apply_params_message_566b4(data); return 0x12;
-    case 0x29: net_packet_29_56084(data); return 0x2b;
-    case 0x2a: receive_player_marker_update(data); return 6;
-    case 0x2b: apply_position_record_569b4(data); return 0x0a;
-    case 0x2c: count_and_forward_577e8(data); return 6;
-    case 0x2d: receive_ring_record(data); return 0x19;
-    case 0x2e: receive_object_action(data); return 3;
-    case 0x2f: set_name_56d18(data); return 0x65;
-    case 0x30: receive_player_left(data); return 3;
-    case 0x31: receive_player_text(data); return 0x7b;
-    case 0x32: receive_station_empty(data); return 4;
-    case 0x33: mark_text_received(data); return 3;
-    case 0x34: receive_mission_clock(data); return 7;
-    case 0x35: flag_marker_zero(); return 1;
-    case 0x36: send_player_57_570c8(); return 1;
-    case 0x37: mark_ready_570fc(data); return 2;
-    case 0x38: receive_time_acceleration(data); return 2;
-    case 0x39: notify_unit_57160(data); return 3;
-    case 0x3a: notify_unit_571b8(data); return 3;
-    case 0x3b: forward_command_message_572b4(data); return 6;
-    case 0x3d: clear_owner_slot_5736c(data); return 4;
-    case 0x3e: handle_owner_message_57218(data); return 5;
-    case 0x3f: receive_map_entry(data); return 0x1c;
-    case 0x40: receive_map_entry_damage(data); return 5;
-    case 0x41: apply_action_55b80(data); return 9;
-    case 0x42: net_packet_42_55bf8(data); return 6;
+    case EF_PACKET_UNIT_STATE:
+        net_packet_0b_55144(data, slot);
+        return sizeof(ef_packet_unit_state);
+    case EF_PACKET_UNIT_REQUEST:
+        apply_unit_message_54f4c(data);
+        return sizeof(ef_packet_unit_request);
+    case EF_PACKET_UNIT_GRANT:
+        mark_filtered_object(data);
+        return sizeof(ef_packet_unit_grant);
+    case EF_PACKET_MISSILE_STATE:
+        build_unit_from_record_55928(data, slot);
+        return sizeof(ef_packet_missile_state);
+    case EF_PACKET_EFFECT:
+        dispatch_event_triple(data);
+        return sizeof(ef_packet_effect);
+    case EF_PACKET_MISSILE_GONE:
+        notify_if_scene_pair(data);
+        return sizeof(ef_packet_missile_gone);
+    case EF_PACKET_UNIT_DAMAGE:
+        apply_unit_status_packet_5674c(data);
+        return sizeof(ef_packet_unit_damage);
+    case EF_PACKET_SCORE:
+        apply_owner_summary_56af4(data);
+        return sizeof(ef_packet_score);
+    case EF_PACKET_FLIGHT_STATE:
+        net_packet_14_554b0(data);
+        return sizeof(ef_packet_flight_state);
+    case EF_PACKET_UNIT_EVENT:
+        receive_unit_event(data);
+        return sizeof(ef_packet_unit_event);
+    case EF_PACKET_FLIGHT_REQUEST:
+        receive_flight_state_request(data);
+        return sizeof(ef_packet_flight_player);
+    case EF_PACKET_FLIGHT_GRANT:
+        take_over_granted_flight(data);
+        return sizeof(ef_packet_flight_player);
+    case EF_PACKET_SETUP:
+        request_name_54e80(data);
+        return 0x101;
+    case EF_PACKET_SETUP_READY:
+        mark_slot_54eb4(data);
+        return sizeof(ef_packet_player);
+    case EF_PACKET_SETUP_DONE:
+        set_flag_54efc();
+        return sizeof(ef_packet_plain);
+    case EF_PACKET_SETTING_RECEIVED:
+        mark_slot_54f04(data);
+        return sizeof(ef_packet_player);
+    case EF_PACKET_SETTING:
+        commit_marker_selection(data);
+        return sizeof(ef_packet_player);
+    case EF_PACKET_END_ROUND:
+        finish_client_round();
+        return sizeof(ef_packet_plain);
+    case EF_PACKET_PLAYER_READY:
+        set_activity_record_flag(data);
+        return sizeof(ef_packet_player);
+    case EF_PACKET_START_ROUND:
+        finish_marker_round_558b0();
+        return sizeof(ef_packet_plain);
+    case EF_PACKET_SCENE_NODE:
+        receive_scene_node_position(data);
+        return sizeof(ef_packet_scene_node);
+    case EF_PACKET_TURRET:
+        apply_part_message_54804(data);
+        return sizeof(ef_packet_turret);
+    case EF_PACKET_UNIT_HIT:
+        handle_unit_state_packet_564f4(data);
+        return sizeof(ef_packet_unit_hit);
+    case EF_PACKET_UNIT_REFUSED:
+        receive_takeover_refusal(data);
+        return sizeof(ef_packet_unit_refused);
+    case EF_PACKET_GROUND_SITE:
+        receive_ground_site_position(data);
+        return sizeof(ef_packet_ground_site);
+    case EF_PACKET_PLAYER_NOT_READY:
+        clear_activity_record_flag(data);
+        return sizeof(ef_packet_player);
+    case EF_PACKET_NODE_DAMAGE:
+        apply_order_record_56890(data);
+        return sizeof(ef_packet_node_damage);
+    case EF_PACKET_NODE_HIT:
+        apply_params_message_566b4(data);
+        return sizeof(ef_packet_node_hit);
+    case EF_PACKET_PROJECTILE:
+        net_packet_29_56084(data);
+        return sizeof(ef_packet_projectile);
+    case EF_PACKET_PROJECTILE_ACK:
+        receive_player_marker_update(data);
+        return sizeof(ef_packet_projectile_ack);
+    case EF_PACKET_UNIT_RESULT:
+        apply_position_record_569b4(data);
+        return sizeof(ef_packet_unit_result);
+    case EF_PACKET_KILL:
+        count_and_forward_577e8(data);
+        return sizeof(ef_packet_kill);
+    case EF_PACKET_FADING_EFFECT:
+        receive_ring_record(data);
+        return 0x19;
+    case EF_PACKET_UNIT_ACTION:
+        receive_object_action(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_PENDING_TEXT:
+        set_name_56d18(data);
+        return sizeof(ef_packet_pending_text);
+    case EF_PACKET_PLAYER_LEFT:
+        receive_player_left(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_TEXT:
+        receive_player_text(data);
+        return sizeof(ef_packet_text);
+    case EF_PACKET_STATION_EMPTY:
+        receive_station_empty(data);
+        return sizeof(ef_packet_station_empty);
+    case EF_PACKET_TEXT_RECEIVED:
+        mark_text_received(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_MISSION_CLOCK:
+        receive_mission_clock(data);
+        return sizeof(ef_packet_mission_clock);
+    case EF_PACKET_SKIP_TIME:
+        flag_marker_zero();
+        return sizeof(ef_packet_plain);
+    case EF_PACKET_QUERY_READY:
+        send_player_57_570c8();
+        return sizeof(ef_packet_plain);
+    case EF_PACKET_ANSWER_READY:
+        mark_ready_570fc(data);
+        return sizeof(ef_packet_player);
+    case EF_PACKET_TIME_ACCELERATION:
+        receive_time_acceleration(data);
+        return sizeof(ef_packet_player);
+    case EF_PACKET_TANKER_TEXT_29:
+        notify_unit_57160(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_TANKER_TEXT_28:
+        notify_unit_571b8(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_TANKER_CONTACT:
+        forward_command_message_572b4(data);
+        return sizeof(ef_packet_tanker_contact);
+    case EF_PACKET_TANKER_LEAVE:
+        clear_owner_slot_5736c(data);
+        return sizeof(ef_packet_tanker_leave);
+    case EF_PACKET_FLIGHT_ORDER:
+        handle_owner_message_57218(data);
+        return sizeof(ef_packet_flight_order);
+    case EF_PACKET_MAP_ENTRY:
+        receive_map_entry(data);
+        return sizeof(ef_packet_map_entry);
+    case EF_PACKET_MAP_ENTRY_DAMAGE:
+        receive_map_entry_damage(data);
+        return sizeof(ef_packet_map_entry_damage);
+    case EF_PACKET_DECOY:
+        apply_action_55b80(data);
+        return sizeof(ef_packet_decoy);
+    case EF_PACKET_WAYPOINT:
+        net_packet_42_55bf8(data);
+        return sizeof(ef_packet_waypoint);
     case 0x43: case 0x44: case 0x45: case 0x46: case 0x47: case 0x48:
         /* End of this slot's packets. */
         g_net_stop = 1;
         return 0x13;
-    case 0x4a: bump_counter_19b960(data); return 3;
-    case 0x4b: bump_counter_19b96c(data); return 3;
-    case 0x4c: bump_counter_19b966(data); return 3;
-    case 0x4d: run_mode_one_56c7c(data); return 1;
-    case 0x4e: mark_ready_56cbc(data); return 3;
-    case 0x4f: release_slot_55784(data); return 5;
+    case EF_PACKET_GUN_FIRED:
+        bump_counter_19b960(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_BOMB_DROPPED:
+        bump_counter_19b96c(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_MISSILE_FIRED:
+        bump_counter_19b966(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_END_FLIGHT:
+        run_mode_one_56c7c(data);
+        return sizeof(ef_packet_plain);
+    case EF_PACKET_END_FLIGHT_RECEIVED:
+        mark_ready_56cbc(data);
+        return sizeof(ef_packet_unit);
+    case EF_PACKET_UNIT_LEFT:
+        release_slot_55784(data);
+        return sizeof(ef_packet_unit_left);
     default:
         return 0;
     }

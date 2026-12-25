@@ -71,62 +71,44 @@ void bump_counter_562d8(uint32_t key, int16_t slot)
 /* 0x56a4c, 166 bytes. Send packet 0x12 with the local owner's name and counters. */
 void send_owner_summary_56a4c(void)
 {
-    uint8_t packet[0x20];
+    ef_packet_score packet = {0};
     uint32_t owner = g_local_player;
     uint32_t i;
-    uint8_t flag;
 
     if ((int32_t)owner >= 8)
         return;
-    for (i = 0; i < sizeof(packet); i++)
-        packet[i] = 0;
-    packet[0] = 0x12;
-    packet[1] = (uint8_t)owner;
-    packet[2] = 0;
-    packet[3] = (uint8_t)g_player_unit;
-    packet[4] = (uint8_t)(g_player_unit >> 8);
-    for (i = 0; i < 0x11; i++) {
-        uint8_t c = EF_U8(0x001a62f0u + owner * 17u + i);
-
-        packet[5 + i] = c;
-        if (c == 0)
+    packet.opcode = EF_PACKET_SCORE;
+    packet.player = (int16_t)owner;
+    packet.unit = (int16_t)g_player_unit;
+    for (i = 0; i < sizeof(packet.name); i++) {
+        packet.name[i] = g_custom_player_names[owner][i];
+        if (packet.name[i] == 0)
             break;
     }
     owner = g_local_player;
-    packet[0x16] = (uint8_t)EF_U16(0x001a6388u + owner * 2u);
-    packet[0x17] = (uint8_t)(EF_U16(0x001a6388u + owner * 2u) >> 8);
-    packet[0x18] = (uint8_t)EF_U16(0x001a6378u + owner * 2u);
-    packet[0x19] = (uint8_t)(EF_U16(0x001a6378u + owner * 2u) >> 8);
-    packet[0x1a] = (uint8_t)EF_U16(0x001a6398u + owner * 2u);
-    packet[0x1b] = (uint8_t)(EF_U16(0x001a6398u + owner * 2u) >> 8);
-    packet[0x1c] = g_local_paused;
-    packet[0x1e] = EF_U8(0x00126518u);
-    flag = packet[0x1c];
-    EF_U8(0x001a63a8u + owner) = (uint8_t)(flag * 0xf4u);
-    emit_command_packet(packet, 0x1f);
+    packet.kills = (uint16_t)g_scoreboard_kills[owner];
+    packet.losses = (uint16_t)g_scoreboard_losses[owner];
+    packet.bonus = (uint16_t)g_scoreboard_bonus[owner];
+    packet.paused = g_local_paused;
+    packet.finished = EF_U8(0x00126518u);
+    g_player_pause_timer[owner] = (uint8_t)(packet.paused * 0xf4u);
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x56af4, 179 bytes. Store an owner summary message: name, counters and flags. */
 void apply_owner_summary_56af4(ef_addr32 message)
 {
-    int32_t owner = (int16_t)EF_U16(message + 1u);
+    const ef_packet_score *packet = EF_PACKET(score, message);
 
-    copy_string_9d749((uint32_t)(owner * 17) + 0x001a62f0u, message + 5u);
-    owner = (int16_t)EF_U16(message + 1u);
-    if (owner < 8) {
-        if (EF_U8(message + 0x1eu) != 0 &&
-            ((uint32_t)unit_is_a_players((int32_t)(int16_t)EF_U16(message + 3u)) & 0xffu) != 0)
+    copy_string_9d749(ef_guest_address(g_custom_player_names[packet->player]), ef_guest_address(packet->name));
+    if (packet->player < 8) {
+        if (packet->finished != 0 && ((uint32_t)unit_is_a_players(packet->unit) & 0xffu) != 0)
             g_flight_finished = 1;
-        owner = (int16_t)EF_U16(message + 1u);
-        EF_U16(0x001a63b0u + (uint32_t)(owner * 2)) = EF_U16(message + 3u);
-        owner = (int16_t)EF_U16(message + 1u);
-        EF_U16(0x001a6388u + (uint32_t)(owner * 2)) = EF_U16(message + 0x16u);
-        owner = (int16_t)EF_U16(message + 1u);
-        EF_U16(0x001a6378u + (uint32_t)(owner * 2)) = EF_U16(message + 0x18u);
-        owner = (int16_t)EF_U16(message + 1u);
-        EF_U16(0x001a6398u + (uint32_t)(owner * 2)) = EF_U16(message + 0x1au);
-        owner = (int16_t)EF_U16(message + 1u);
-        EF_U8(0x001a63a8u + (uint32_t)owner) = (uint8_t)(EF_U8(message + 0x1cu) * 0xf4u);
+        EF_S16(0x001a63b0u + (uint32_t)(packet->player * 2)) = packet->unit;
+        g_scoreboard_kills[packet->player] = (int16_t)packet->kills;
+        g_scoreboard_losses[packet->player] = (int16_t)packet->losses;
+        g_scoreboard_bonus[packet->player] = (int16_t)packet->bonus;
+        g_player_pause_timer[packet->player] = (uint8_t)(packet->paused * 0xf4u);
     }
     if (g_network_host != 0)
         g_scoreboard_cooldown = 0xc8;

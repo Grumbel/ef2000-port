@@ -20,53 +20,54 @@
 
 void net_packet_14_554b0(ef_addr32 data)
 {
+	const ef_packet_flight_state *packet = EF_PACKET(flight_state, data);
 	uint8_t i;
 	uint8_t side;
 	int32_t target;
 	ef_addr32 object;
 
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->mode = EF_U8(data + 0x0f);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->position[0] = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x0b);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->position[1] = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x03);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->position[2] = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x07);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->owner = g_net_sender;
+	EF_FLIGHT_GROUP(packet->flight)->mode = packet->mode;
+	EF_FLIGHT_GROUP(packet->flight)->position[0] = EF_F64(POSITION_SCALE) * (double)packet->position_x;
+	EF_FLIGHT_GROUP(packet->flight)->position[1] = EF_F64(POSITION_SCALE) * (double)packet->position_y;
+	EF_FLIGHT_GROUP(packet->flight)->position[2] = EF_F64(POSITION_SCALE) * (double)packet->position_z;
+	EF_FLIGHT_GROUP(packet->flight)->owner = g_net_sender;
 
 	for (i = 0; i < UNIT_LINKS; i++) {
-		EF_FLIGHT_GROUP(EF_S16(data + 1))->units[i] = EF_U16(data + 0x10 + 2 * i);
-		object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(EF_S16(data + 1))->units[i]);
+		EF_FLIGHT_GROUP(packet->flight)->units[i] = packet->units[i];
+		object = lookup_filtered_indexed_object(EF_FLIGHT_GROUP(packet->flight)->units[i]);
 		if (object != 0)
 			EF_UNIT(object)->member = i;
 	}
 
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->base = EF_U8(data + 0x1e);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->runway = EF_U8(data + 0x1f);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->intercept_target = EF_U16(data + 0x20);
-	side = EF_U8(data + 0x22);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->intercept_kind = side;
+	EF_FLIGHT_GROUP(packet->flight)->base = packet->base;
+	EF_FLIGHT_GROUP(packet->flight)->runway = packet->runway;
+	EF_FLIGHT_GROUP(packet->flight)->intercept_target = packet->intercept_target;
+	side = packet->intercept_kind;
+	EF_FLIGHT_GROUP(packet->flight)->intercept_kind = side;
 
 	/* Claim the target record for this unit when it is in range. */
-	target = EF_S16(data + 0x20);
+	target = packet->intercept_target;
 	if (side == 0) {
-		if (target != 0xff && g_flight_count > EF_S16(data + 0x20))
-			EF_FLIGHT_GROUP(target)->intercepted_by = EF_U16(data + 1);
+		if (target != 0xff && g_flight_count > packet->intercept_target)
+			EF_FLIGHT_GROUP(target)->intercepted_by = packet->flight;
 	} else if (side == 1) {
-		if (target != 0xff && g_ground_site_count > EF_S16(data + 0x20))
-			EF_GROUND_SITE(target)->intercepted_by = EF_U8(data + 1);
+		if (target != 0xff && g_ground_site_count > packet->intercept_target)
+			EF_GROUND_SITE(target)->intercepted_by = (uint8_t)packet->flight;
 	}
 
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->target = EF_U16(data + 0x23);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->target_kind = EF_U8(data + 0x25);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->active = EF_U8(data + 0x26);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->waypoint = EF_U8(data + 0x27);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->formation = EF_U8(data + 0x28);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->intercept_position[0] = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x29);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->intercept_position[1] = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x2d);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->intercept_position[2] = EF_F64(POSITION_SCALE) * (double)EF_S32(data + 0x31);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->attack_heading =
-		(double)EF_S16(data + 0x35) * EF_F64(ANGLE_PI) * EF_F64(ANGLE_WORD_SCALE);
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->attack_weapon = EF_U8(data + 0x37);
+	EF_FLIGHT_GROUP(packet->flight)->target = packet->target;
+	EF_FLIGHT_GROUP(packet->flight)->target_kind = packet->target_kind;
+	EF_FLIGHT_GROUP(packet->flight)->active = packet->active;
+	EF_FLIGHT_GROUP(packet->flight)->waypoint = packet->waypoint;
+	EF_FLIGHT_GROUP(packet->flight)->formation = packet->formation;
+	EF_FLIGHT_GROUP(packet->flight)->intercept_position[0] = EF_F64(POSITION_SCALE) * (double)packet->intercept_position[0];
+	EF_FLIGHT_GROUP(packet->flight)->intercept_position[1] = EF_F64(POSITION_SCALE) * (double)packet->intercept_position[1];
+	EF_FLIGHT_GROUP(packet->flight)->intercept_position[2] = EF_F64(POSITION_SCALE) * (double)packet->intercept_position[2];
+	EF_FLIGHT_GROUP(packet->flight)->attack_heading =
+		(double)packet->attack_heading * EF_F64(ANGLE_PI) * EF_F64(ANGLE_WORD_SCALE);
+	EF_FLIGHT_GROUP(packet->flight)->attack_weapon = packet->attack_weapon;
 	/* Degrees to radians in -pi..pi, truncated and kept as a byte. */
-	EF_FLIGHT_GROUP(EF_S16(data + 1))->heading = (double)(uint8_t)(int32_t)truncate_9d72c(
-		(double)EF_U8(data + 0x38) * EF_F64(ANGLE_TWO_PI) * EF_F64(ANGLE_PER_DEGREE)
+	EF_FLIGHT_GROUP(packet->flight)->heading = (double)(uint8_t)(int32_t)truncate_9d72c(
+		(double)packet->heading * EF_F64(ANGLE_TWO_PI) * EF_F64(ANGLE_PER_DEGREE)
 		+ EF_F64(ANGLE_MINUS_PI));
 }

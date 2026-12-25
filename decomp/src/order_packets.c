@@ -11,37 +11,38 @@
 /* 0x55928, 385 bytes. Build (or refresh) the unit described by the mission record R (EAX) of type TYPE (DL): look for an existing unit with the tag byte +0x13 / word +0x14 (0x87f9c) or take a fresh one (0x879c4) whose +0x50 comes from the type table 0x135878 (entry + 6) and +0x51 from R+0x14. Copy class (+0x18 -> +0x18, with its word from the 145 byte table at 0x12bc8c into +0x2e), position (+1, +5, +9), heading words (+0xd, +0xf, +0x11), clear +0x53, +0x42, +0x19, mark +0x47/+0x49 as 0x1234; classes 0x1f and 0x20 get +0x56 = 0xff and the unit of the dword +0x14 >> 16 as +0x4b, others take +0x56 from R+0x16. A valid word in +0x54 >> 16 links that unit back (+0x30, its +0x1c). Then copy +0x14 to +0x51, +0x19 to +0x26, +0x1d to +0x58, give the type's word +0xb to +0x8b (+0x8d = 0) and, for a new class-1 unit (table byte 0x12bca7), refresh its +0x68 strip word via 0x80d40/0x80abc. Finishes with 0x89e08. */
 void build_unit_from_record_55928(ef_addr32 r, uint32_t type)
 {
+    const ef_packet_missile_state *packet = EF_PACKET(missile_state, r);
     uint8_t created = 0u;
     uint8_t t = (uint8_t)type;
-    ef_addr32 u = find_ui_linked_tag(EF_U8(r + 0x13u), (int16_t)((int32_t)EF_U32(r + 0x12u) >> 16));
+    ef_addr32 u = find_ui_linked_tag(packet->player, (int16_t)packet->number);
     uint32_t cls;
     ef_addr32 ti;
     if (u == 0u) {
         u = guest_fn_879c4_x();
         ti = EF_U32(0x00135878u + (uint32_t)t * 32u);
         EF_U8(u + 0x50u) = EF_U8(ti + 6u);
-        EF_U16(u + 0x51u) = EF_U16(r + 0x14u);
+        EF_U16(u + 0x51u) = packet->number;
         created = 1u;
     }
-    cls = EF_U8(r + 0x18u);
+    cls = packet->weapon;
     EF_U8(u + 0x18u) = (uint8_t)cls;
     EF_U16(u + 0x2eu) = EF_U16(0x0012bc8cu + cls * 145u);
-    EF_U32(u) = EF_U32(r + 1u);
-    EF_U32(u + 4u) = EF_U32(r + 5u);
-    EF_U32(u + 8u) = EF_U32(r + 9u);
-    EF_U16(u + 0xcu) = EF_U16(r + 0xdu);
-    EF_U16(u + 0xeu) = EF_U16(r + 0xfu);
+    EF_U32(u) = packet->x;
+    EF_U32(u + 4u) = packet->y;
+    EF_U32(u + 8u) = packet->z;
+    EF_U16(u + 0xcu) = packet->pitch;
+    EF_U16(u + 0xeu) = packet->heading;
     EF_U8(u + 0x53u) = 0u;
     EF_U16(u + 0x47u) = 0x1234u;
     EF_U16(u + 0x49u) = 0x1234u;
     EF_U8(u + 0x42u) = 0u;
     EF_U8(u + 0x19u) = 0u;
-    EF_U16(u + 0x10u) = EF_U16(r + 0x11u);
-    if (EF_U8(r + 0x18u) == 0x20u || EF_U8(r + 0x18u) == 0x1fu) {
+    EF_U16(u + 0x10u) = packet->roll;
+    if (packet->weapon == 0x20u || packet->weapon == 0x1fu) {
         EF_U16(u + 0x56u) = 0xffu;
-        EF_U32(u + 0x4bu) = lookup_filtered_indexed_object((int32_t)EF_U32(r + 0x14u) >> 16);
+        EF_U32(u + 0x4bu) = lookup_filtered_indexed_object(packet->target);
     } else {
-        EF_U16(u + 0x56u) = EF_U16(r + 0x16u);
+        EF_U16(u + 0x56u) = packet->target;
     }
     {
         int32_t link = (int32_t)EF_U32(u + 0x54u) >> 16;
@@ -53,12 +54,12 @@ void build_unit_from_record_55928(ef_addr32 r, uint32_t type)
             }
         }
     }
-    EF_U16(u + 0x51u) = EF_U16(r + 0x14u);
-    EF_U32(u + 0x26u) = EF_U32(r + 0x19u);
+    EF_U16(u + 0x51u) = packet->number;
+    EF_U32(u + 0x26u) = packet->speed;
     ti = EF_U32(0x00135878u + (uint32_t)t * 32u);
     EF_U16(u + 0x8du) = 0u;
     EF_U16(u + 0x8bu) = EF_U16(ti + 0xbu);
-    EF_U8(u + 0x58u) = EF_U8(r + 0x1du);
+    EF_U8(u + 0x58u) = packet->unknown_1d;
     if (created != 0u && EF_U8(0x0012bca7u + (uint32_t)EF_U8(u + 0x18u) * 145u) == 1u) {
         update_ui_record_from_template((int16_t)((int32_t)EF_U32(u + 0x2cu) >> 16), u + 0x68u);
         EF_U16(u + 0x68u) = (uint16_t)advance_panel_strip();
@@ -71,28 +72,29 @@ void send_command_packet_55f54(uint32_t a, uint32_t b, uint32_t c, uint32_t d,
                                uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3,
                                uint32_t s4, uint32_t s5, uint32_t s6)
 {
-    uint8_t p[0x2b];
+    ef_packet_projectile packet;
     uint32_t i, counter;
-    p[0] = 0x29u;
-    *(uint32_t *)&p[1] = a;
-    *(uint32_t *)&p[5] = b;
-    *(uint32_t *)&p[9] = c;
-    *(uint32_t *)&p[0xd] = d;
-    *(uint32_t *)&p[0x11] = s0;
-    *(uint32_t *)&p[0x15] = s1;
-    *(uint16_t *)&p[0x19] = (uint16_t)s2;
-    *(uint32_t *)&p[0x21] = s3;
-    *(uint16_t *)&p[0x1d] = (uint16_t)s4;
-    *(uint16_t *)&p[0x25] = 0xffffu;
-    *(uint16_t *)&p[0x1f] = (uint16_t)s5;
-    *(uint16_t *)&p[0x1b] = (uint16_t)s6;
+
+    packet.opcode = EF_PACKET_PROJECTILE;
+    packet.new_position[0] = (int32_t)a;
+    packet.new_position[1] = (int32_t)b;
+    packet.new_position[2] = (int32_t)c;
+    packet.old_position[0] = (int32_t)d;
+    packet.old_position[1] = (int32_t)s0;
+    packet.old_position[2] = (int32_t)s1;
+    packet.plane = (int16_t)s2;
+    packet.cell_y = s3;
+    packet.progress = (int16_t)s4;
+    packet.player = -1;
+    packet.turn = (int16_t)s5;
+    packet.heading = (int16_t)s6;
     counter = EF_U32(0x00127db0u);
-    *(uint32_t *)&p[0x27] = (counter << 4) + g_local_player;
+    packet.id = (counter << 4) + g_local_player;
     EF_U32(0x00127db0u) = counter + 1u;
-    append_packet_a3f74((uint32_t)(uintptr_t)p, 0x2bu);
-    push_message_entry_56268((uint32_t)(uintptr_t)p);
-    for (i = 0u; i < 0x2bu; i++)
-        EF_U8(0x001a663cu + i) = p[i];
+    append_packet_a3f74(ef_guest_address(&packet), sizeof(packet));
+    push_message_entry_56268(ef_guest_address(&packet));
+    for (i = 0u; i < sizeof(packet); i++)
+        EF_U8(0x001a663cu + i) = ((const uint8_t *)&packet)[i];
 }
 
 /* 0x56268, 109 bytes. Append a message entry to the ring of ten 55-byte records at 0x1a63c0 (next index in dword 0x127db4): clear the first eight bytes, set the words +8 = 0x14 and +0xa = 5, copy the 43 bytes at SRC to +0xc, advance the index modulo ten. */
@@ -149,7 +151,8 @@ void tick_broadcast_ring_56318(void)
 /* 0x564f4, 446 bytes. Handle an incoming unit state packet REC (EAX; signed unit id word +1, kind byte +3, reply code byte +4, words +5, +7, +9, +0xb, +0xd, byte +0xf). Ignored when the unit is missing, or when it is the selected unit (word 0x1f71ca), flag 0x127da8 is set and word 0x127dae is non-zero. Otherwise the packet words are copied to 0x197c28, 0x197c2a, 0x197c2c, 0x197c24, 0x197c26 and byte 0x121ec6 and the unit is updated with 0x74970. With flag 0x127da8 set, when byte 0x1a666b equals the unit's word +0x18 and the unit's bit 2 of word +0x24 differs from its value before the update, a reply is sent (0x577ac): -1 for another unit; for the selected unit code 0 when byte 0x12584b is 1 or when the unit named by word 0x197c28 is on another side, otherwise the score word 0x1a6398[owner of that unit] is reduced by 5. The player's counter word 0x1a6378[0x1a666b] is then incremented and word 0x127dae is set to 1500. */
 void handle_unit_state_packet_564f4(ef_addr32 rec)
 {
-	int32_t id = (int32_t)(int16_t)EF_U16(rec + 1u);
+	const ef_packet_unit_hit *packet = EF_PACKET(unit_hit, rec);
+	int32_t id = packet->unit;
 	uint32_t unit = lookup_filtered_indexed_object(id);
 	uint32_t other;
 	ef_flight_group *rowb;
@@ -161,96 +164,97 @@ void handle_unit_state_packet_564f4(ef_addr32 rec)
 		return;
 	if ((uint16_t)g_watched_unit == (uint16_t)EF_UNIT(unit)->id && g_linked_session != 0u && g_player_loss_lockout != 0u)
 		return;
-	before = (uint8_t)((EF_U16(unit + 0x24u) >> 2) & 1u);
-	g_hit_shooter = EF_U16(rec + 5u);
-	g_hit_x = EF_U16(rec + 7u);
-	g_hit_z = EF_U16(rec + 9u);
-	g_runtime_residual_x = EF_U16(rec + 0xbu);
-	g_runtime_residual_y = EF_U16(rec + 0xdu);
-	g_hit_on_mapped_object = EF_U8(rec + 0xfu);
-	apply_unit_damage_74970(id, 0u, 0u, EF_U8(rec + 3u));
+	before = (uint8_t)((EF_UNIT(unit)->flags >> 2) & 1u);
+	g_hit_shooter = packet->shooter;
+	g_hit_x = packet->x;
+	g_hit_z = packet->z;
+	g_runtime_residual_x = packet->residual_x;
+	g_runtime_residual_y = packet->residual_y;
+	g_hit_on_mapped_object = packet->on_mapped_object;
+	apply_unit_damage_74970(id, 0u, 0u, packet->weapon);
 	if (g_linked_session == 0u)
 		return;
 	if (g_local_player != EF_UNIT(unit)->owner)
 		return;
-	if ((uint32_t)((EF_U16(unit + 0x24u) >> 2) & 1u) == before)
+	if ((uint32_t)((EF_UNIT(unit)->flags >> 2) & 1u) == before)
 		return;
-	if ((uint16_t)g_watched_unit != EF_U16(rec + 1u)) {
-		send_packet_2c(EF_U8(rec + 4u), 0xffu, 0u, 0u, 0u);
+	if (g_watched_unit != packet->unit) {
+		send_packet_2c(packet->player, 0xffu, 0u, 0u, 0u);
 		return;
 	}
 	player = g_local_player;
 	if (g_kots_mode == 1u) {
-		send_packet_2c(EF_U8(rec + 4u), (uint8_t)player, 0u, 0u, 0u);
+		send_packet_2c(packet->player, (uint8_t)player, 0u, 0u, 0u);
 	} else {
 		other = lookup_filtered_indexed_object((int16_t)g_hit_shooter);
 		if (other != 0u) {
 			rowa = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 			rowb = EF_FLIGHT_GROUP(EF_UNIT(other)->flight);
 			if ((uint16_t)rowa->side != (uint16_t)rowb->side)
-				send_packet_2c(EF_U8(rec + 4u), (uint8_t)player, 0u, 0u, 0u);
+				send_packet_2c(packet->player, (uint8_t)player, 0u, 0u, 0u);
 			else
-				EF_U16(0x001a6398u + (uint32_t)(((int32_t)EF_U32(other + 0x16u) >> 16) * 2)) =
-				    (uint16_t)(EF_U16(0x001a6398u + (uint32_t)(((int32_t)EF_U32(other + 0x16u) >> 16) * 2)) - 5u);
+				g_scoreboard_bonus[(int16_t)EF_UNIT(other)->owner] -= 5;
 		}
 	}
-	EF_U16(0x001a6378u + player * 2u) = (uint16_t)(EF_U16(0x001a6378u + player * 2u) + 1u);
+	g_scoreboard_losses[player]++;
 	g_player_loss_lockout = 0x5dcu;
 }
 
 /* 0x56890, 152 bytes. Apply the order record REC (EAX; unit id word +1) to its unit (0x8ffe8) unless the unit's word +0x18 equals byte 0x1a666b: select the unit's cell (high half of dword +0x1e, 0xcd150), add the difference of the record word +6 and the cell value (0xcd258) to the progress (0xcd2e8), clear the unit's scene children (0x90074) when the record word +8 is 1, run 0x106b0 with the record word +0xa, the unit position >> 8 and the record byte +0xc, and finally 0x10a9c with the unit id, record word +8 and word +6. */
 void apply_order_record_56890(ef_addr32 rec)
 {
-    int32_t id = (int16_t)EF_U16(rec + 1u);
+    const ef_packet_node_damage *packet = EF_PACKET(node_damage, rec);
+    int32_t id = packet->node;
     ef_addr32 obj = lookup_scene_node(id);
     uint32_t v;
     if (obj == 0u)
         return;
-    if ((uint16_t)g_local_player == EF_U16(obj + 0x18u))
+    if ((uint16_t)g_local_player == EF_SCENE_NODE(obj)->owner)
         return;
-    (void)open_entry_cd150((int32_t)EF_U32(obj + 0x1eu) >> 16);
+    (void)open_entry_cd150(EF_SCENE_NODE(obj)->shape);
     v = cursor_table_word() & 0xffffu;
-    add_progress_cd2e8((int16_t)(EF_U16(rec + 6u) - v));
-    if (((int32_t)EF_U32(rec + 6u) >> 16) == 1)
-        clear_scene_node_children((int16_t)EF_U16(rec + 1u));
-    guest_fn_106b0_x((uint32_t)((int32_t)EF_U32(rec + 8u) >> 16), (uint32_t)((int32_t)EF_U32(obj) >> 8),
-                     (uint32_t)((int32_t)EF_U32(obj + 4u) >> 8), (uint32_t)((int32_t)EF_U32(obj + 8u) >> 8),
-                     EF_U8(rec + 0xcu));
-    guest_fn_10a9c_x((int16_t)EF_U16(rec + 1u), (int32_t)EF_U32(rec + 6u) >> 16, (int32_t)EF_U32(rec + 4u) >> 16);
+    add_progress_cd2e8((int16_t)(packet->percent - v));
+    if (packet->state == 1)
+        clear_scene_node_children(packet->node);
+    guest_fn_106b0_x((uint32_t)(int32_t)packet->shooter, (uint32_t)(EF_SCENE_NODE(obj)->position[0] >> 8),
+                     (uint32_t)(EF_SCENE_NODE(obj)->position[1] >> 8), (uint32_t)(EF_SCENE_NODE(obj)->position[2] >> 8),
+                     (uint8_t)packet->weapon);
+    guest_fn_10a9c_x(packet->node, packet->state, packet->percent);
 }
 
 /* 0x57820, 315 bytes. Build the status message for the event record REC (bytes: +1 first slot, +2 second slot, signed, -1 = none; +3/+4/+5 select the message form) into the text buffer 0x1a5d20 from the 17-byte names at 0x1a62f0 (an empty name shows as "UNKNOWN"), store the matching colour byte (table 0x12584c) at 0x1a6667 and set the message timers (word 0x127dac = 300, word 0x1a662c = 200). Does nothing when a slot is out of range of the word at 0x1357b0. */
 void format_event_message_57820(uint32_t rec)
 {
+    const ef_packet_kill *packet = EF_PACKET(kill, rec);
     char unknown[8] = { 'U', 'N', 'K', 'N', 'O', 'W', 'N', 0 };
     uint32_t n1, n2, name1, name2;
     uint32_t colour;
     int32_t limit = g_tactical_lookup_count;
     g_scoreboard_caption[0] = 0u;
-    if ((int32_t)EF_U8(rec + 1u) >= limit)
+    if ((int32_t)packet->player >= limit)
         return;
-    if ((int8_t)EF_U8(rec + 2u) < 0)
+    if (packet->victim < 0)
         return;
-    if ((int32_t)(int8_t)EF_U8(rec + 2u) >= limit)
+    if ((int32_t)packet->victim >= limit)
         return;
-    n1 = 0x001a62f0u + EF_U8(rec + 1u) * 17u;
-    n2 = 0x001a62f0u + (uint32_t)((int32_t)(int8_t)EF_U8(rec + 2u) * 17);
+    n1 = 0x001a62f0u + packet->player * 17u;
+    n2 = 0x001a62f0u + (uint32_t)((int32_t)packet->victim * 17);
     name1 = EF_U8(n1) != 0u ? n1 : (uint32_t)(uintptr_t)unknown;
     name2 = EF_U8(n2) != 0u ? n2 : (uint32_t)(uintptr_t)unknown;
-    if (EF_U8(rec + 3u) != 0u) {
+    if (packet->crashed != 0u) {
         guest_sprintf_a4342(0x001a5d20u, 0x00132727u, name2);
-        colour = EF_U8(0x0012584cu + (uint32_t)(int32_t)(int8_t)EF_U8(rec + 2u));
-    } else if (EF_U8(rec + 4u) != 0u) {
+        colour = EF_U8(0x0012584cu + (uint32_t)(int32_t)packet->victim);
+    } else if (packet->target_destroyed != 0u) {
         guest_sprintf_a4342(0x001a5d20u, 0x00132748u, name1);
-        colour = EF_U8(0x0012584cu + EF_U8(rec + 1u));
+        colour = EF_U8(0x0012584cu + packet->player);
     } else {
-        if (EF_U8(rec + 5u) != 0u) {
-            uint32_t s = EF_U8(0x0012584cu + EF_U8(rec + 1u)) != 0u ? 0x00185c68u : 0x00185c70u;
+        if (packet->base_reached != 0u) {
+            uint32_t s = EF_U8(0x0012584cu + packet->player) != 0u ? 0x00185c68u : 0x00185c70u;
             guest_sprintf_a4342(0x001a5d20u, 0x00132761u, name1, s);
         } else {
             guest_sprintf_a4342(0x001a5d20u, 0x0012fee7u, name2, name1);
         }
-        colour = EF_U8(0x0012584cu + EF_U8(rec + 1u));
+        colour = EF_U8(0x0012584cu + packet->player);
     }
     g_scoreboard_red_caption = (uint8_t)colour;
     g_scoreboard_timer = 0x12cu;
@@ -325,11 +329,12 @@ uint32_t record_type_size_8fdb8(uint32_t rec)
  * the signed high word of dword +0xd to 0x1d5f4. */
 void dispatch_event_triple(ef_addr32 record)
 {
+    const ef_packet_effect *packet = EF_PACKET(effect, record);
     uint32_t triple[3];
-    triple[0] = EF_U32(record + 1u);
-    triple[1] = EF_U32(record + 5u);
-    triple[2] = EF_U32(record + 9u);
-    guest_dispatch_event_triple(triple, EF_S32(record + 0xdu) >> 16);
+    triple[0] = packet->position[0];
+    triple[1] = packet->position[1];
+    triple[2] = packet->position[2];
+    guest_dispatch_event_triple(triple, packet->kind);
 }
 
 /* 0x6b444, 104 bytes. */

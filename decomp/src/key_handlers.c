@@ -556,11 +556,11 @@ void key_release_flight_stores(void)
 /* 0x57110: send the aid slow-clock state to the other players. */
 void send_aid_clock_packet_57110(void)
 {
-    uint8_t packet[2];
+    ef_packet_player packet;
 
-    packet[0] = 0x38u;
-    packet[1] = g_time_acceleration_on;
-    append_packet_a3f74(ef_guest_address(packet), 2u);
+    packet.opcode = EF_PACKET_TIME_ACCELERATION;
+    packet.value = g_time_acceleration_on;
+    append_packet_a3f74(ef_guest_address(&packet), sizeof(packet));
 }
 
 /* 0x1897c: toggle the slow clock; a linked session without the map

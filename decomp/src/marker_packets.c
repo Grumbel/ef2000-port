@@ -9,64 +9,67 @@
 /* 0x545e4, 26 bytes. One-byte packet 0x1d; the original builds it in AH. */
 void send_command_1d(void)
 {
-    uint8_t bytes[1];
-    bytes[0] = 0x1d;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_plain packet;
+
+    packet.opcode = EF_PACKET_END_ROUND;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54600, 34 bytes. Two-byte packet 0x26 plus the grid marker. */
 void send_marker_packet_26(void)
 {
-    uint8_t bytes[2];
-    bytes[0] = 0x26;
-    bytes[1] = g_local_player;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_player packet;
+
+    packet.opcode = EF_PACKET_PLAYER_NOT_READY;
+    packet.value = g_local_player;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54624, 34 bytes. Two-byte packet 0x1e plus the grid marker. */
 void send_marker_packet_1e(void)
 {
-    uint8_t bytes[2];
-    bytes[0] = 0x1e;
-    bytes[1] = g_local_player;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_player packet;
+
+    packet.opcode = EF_PACKET_PLAYER_READY;
+    packet.value = g_local_player;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54648, 26 bytes. One-byte packet 0x1f. */
 void send_command_1f(void)
 {
-    uint8_t bytes[1];
-    bytes[0] = 0x1f;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_plain packet;
+
+    packet.opcode = EF_PACKET_START_ROUND;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54664, 33 bytes. Four-byte packet 0x24, AX little-endian, then DL. */
 void send_word_byte_packet_24(int16_t value, uint8_t flag)
 {
-    uint16_t word = (uint16_t)value;
-    uint8_t bytes[4];
-    bytes[0] = 0x24;
-    bytes[1] = (uint8_t)word;
-    bytes[2] = (uint8_t)(word >> 8);
-    bytes[3] = flag;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_unit_refused packet;
+
+    packet.opcode = EF_PACKET_UNIT_REFUSED;
+    packet.unit = (uint16_t)value;
+    packet.player = flag;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54e5c, 34 bytes. Two-byte packet 0x1b plus the grid marker. */
 void send_marker_packet_1b(void)
 {
-    uint8_t bytes[2];
-    bytes[0] = 0x1b;
-    bytes[1] = g_local_player;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_player packet;
+
+    packet.opcode = EF_PACKET_SETTING_RECEIVED;
+    packet.value = g_local_player;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54e9c, 21 bytes. Copy record byte +1 to 0x12583b, send packet 0x1b,
  * then set the pending latch at 0x1a5d1c. */
 void commit_marker_selection(ef_addr32 record)
 {
-    *(uint8_t *)ef_guest_memory_ptr(0x0012583bu) =
-        *(const uint8_t *)ef_guest_memory_ptr(record + 1u);
+    *(uint8_t *)ef_guest_memory_ptr(0x0012583bu) = EF_PACKET(player, record)->value;
     send_marker_packet_1b();
     *(uint8_t *)ef_guest_memory_ptr(0x001a5d1cu) = 1;
 }
@@ -75,24 +78,21 @@ void commit_marker_selection(ef_addr32 record)
  * the flight here from now on. */
 void take_over_granted_flight(ef_addr32 record)
 {
-    const uint8_t *source = (const uint8_t *)ef_guest_memory_ptr(record);
-    if (g_local_player == source[3]) {
-        int32_t index = (int16_t)(source[1] | (uint16_t)(source[2] << 8));
-        ef_flight_group *flight = EF_FLIGHT_GROUP(index);
-        *(uint8_t *)&flight->owner = g_local_player;
-    }
+    const ef_packet_flight_player *packet = EF_PACKET(flight_player, record);
+
+    if (g_local_player == packet->player)
+        EF_FLIGHT_GROUP(packet->flight)->owner = g_local_player;
 }
 
 /* 0x55760, 36 bytes. Five-byte packet 0x4f: AX then DX, little-endian. */
 void send_two_word_packet_4f(uint16_t first, uint16_t second)
 {
-    uint8_t bytes[5];
-    bytes[0] = 0x4f;
-    bytes[1] = (uint8_t)first;
-    bytes[2] = (uint8_t)(first >> 8);
-    bytes[3] = (uint8_t)second;
-    bytes[4] = (uint8_t)(second >> 8);
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_unit_left packet;
+
+    packet.opcode = EF_PACKET_UNIT_LEFT;
+    packet.flight = (int16_t)first;
+    packet.unit = (int16_t)second;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x55bd0, 38 bytes. Packet 0x42, a flight has another waypoint: the
@@ -100,14 +100,13 @@ void send_two_word_packet_4f(uint16_t first, uint16_t second)
  * loads the opcode through BH and so leaves EBX bits 8..15 changed. */
 void send_waypoint_packet_42(uint16_t flight, uint16_t waypoint, uint8_t next)
 {
-    uint8_t bytes[6];
-    bytes[0] = 0x42;
-    bytes[1] = (uint8_t)flight;
-    bytes[2] = (uint8_t)(flight >> 8);
-    bytes[3] = (uint8_t)waypoint;
-    bytes[4] = (uint8_t)(waypoint >> 8);
-    bytes[5] = next;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_waypoint packet;
+
+    packet.opcode = EF_PACKET_WAYPOINT;
+    packet.flight = (int16_t)flight;
+    packet.waypoint = (int16_t)waypoint;
+    packet.next = next;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x56004, 19 bytes. Clear two word latches. */
@@ -120,33 +119,30 @@ void clear_scene_word_latches(void)
 /* 0x561bc, 39 bytes. Six-byte packet 0x2a: EAX little-endian, grid marker. */
 void send_dword_marker_packet_2a(uint32_t value)
 {
-    uint8_t bytes[6];
-    bytes[0] = 0x2a;
-    bytes[1] = (uint8_t)value;
-    bytes[2] = (uint8_t)(value >> 8);
-    bytes[3] = (uint8_t)(value >> 16);
-    bytes[4] = (uint8_t)(value >> 24);
-    bytes[5] = g_local_player;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_projectile_ack packet;
+
+    packet.opcode = EF_PACKET_PROJECTILE_ACK;
+    packet.id = value;
+    packet.player = g_local_player;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x56d40, 37 bytes. Three-byte packet 0x30 carrying the marker as a
  * zero-extended word. */
 void send_marker_word_packet_30(void)
 {
-    uint8_t bytes[3];
-    bytes[0] = 0x30;
-    bytes[1] = g_local_player;
-    bytes[2] = 0;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_unit packet;
+
+    packet.opcode = EF_PACKET_PLAYER_LEFT;
+    packet.index = g_local_player;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x55860, 35 bytes. Clear byte 0 of the 27-byte activity record selected by
  * record byte +1, then refresh through the guest routine 0x544c0. */
 void clear_activity_record_flag(ef_addr32 record)
 {
-    uint32_t index = *(const uint8_t *)ef_guest_memory_ptr(record + 1u);
-    *(uint8_t *)ef_guest_memory_ptr(0x001a5c32u + index * 27u) = 0;
+    g_network_players[EF_PACKET(player, record)->value].ready = 0;
     guest_refresh_activity_records();
 }
 
@@ -154,87 +150,84 @@ void clear_activity_record_flag(ef_addr32 record)
  * marker, forward that dword and the byte at +5 to guest routine 0x562d8. */
 void receive_player_marker_update(ef_addr32 record)
 {
-    const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(record);
-    uint32_t value = (uint32_t)p[1] | (uint32_t)p[2] << 8 |
-                     (uint32_t)p[3] << 16 | (uint32_t)p[4] << 24;
+    const ef_packet_projectile_ack *packet = EF_PACKET(projectile_ack, record);
+    uint32_t value = packet->id;
+
     if ((value & 0xfu) == (uint32_t)g_local_player)
-        guest_apply_marker_update(value, p[5]);
+        guest_apply_marker_update(value, packet->player);
 }
 
 /* 0x56954, 31 bytes. Query with the byte at +0xd and signed high word of
  * the dword at +0xc; a nonzero EAX result is released by 0x878c8. */
 void notify_if_scene_pair(ef_addr32 record)
 {
-    const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(record + 0xcu);
-    int32_t dword = (int32_t)((uint32_t)p[0] | (uint32_t)p[1] << 8 |
-                              (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24);
-    uint32_t object = guest_query_scene_pair(p[1], dword >> 16);
+    const ef_packet_missile_gone *packet = EF_PACKET(missile_gone, record);
+    uint32_t object = guest_query_scene_pair(packet->player, packet->number);
 
     if (object != 0)
         guest_notify_scene_pair(object);
 }
 
-static void put_word(uint8_t *bytes, uint16_t value)
-{
-    bytes[0] = (uint8_t)value;
-    bytes[1] = (uint8_t)(value >> 8);
-}
-
 /* 0x571f0, 37 bytes. Five-byte packet 0x3e: AL, DX word, BL. */
 void send_byte_word_byte_packet_3e(uint8_t first, uint16_t second, uint8_t third)
 {
-    uint8_t bytes[5];
-    bytes[0] = 0x3e;
-    bytes[1] = first;
-    put_word(bytes + 2, second);
-    bytes[4] = third;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_flight_order packet;
+
+    packet.opcode = EF_PACKET_FLIGHT_ORDER;
+    packet.player = first;
+    packet.unit = (int16_t)second;
+    packet.value = third;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x5728c, 38 bytes. Six-byte packet 0x3b: AX, DX, BL; BH is clobbered. */
 void send_two_word_byte_packet_3b(uint16_t first, uint16_t second, uint8_t flag)
 {
-    uint8_t bytes[6];
-    bytes[0] = 0x3b;
-    put_word(bytes + 1, first);
-    put_word(bytes + 3, second);
-    bytes[5] = flag;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_tanker_contact packet;
+
+    packet.opcode = EF_PACKET_TANKER_CONTACT;
+    packet.tanker = (int16_t)first;
+    packet.unit = (int16_t)second;
+    packet.hose = flag;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x57348, 33 bytes. Four-byte packet 0x3d: AX word, DL. */
 void send_word_byte_packet_3d(uint16_t value, uint8_t flag)
 {
-    uint8_t bytes[4];
-    bytes[0] = 0x3d;
-    put_word(bytes + 1, value);
-    bytes[3] = flag;
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_tanker_leave packet;
+
+    packet.opcode = EF_PACKET_TANKER_LEAVE;
+    packet.tanker = (int16_t)value;
+    packet.slot = flag;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x575fc, 36 bytes. Five-byte packet 0x40: AX then DX words. */
 void send_two_word_packet_40(uint16_t first, uint16_t second)
 {
-    uint8_t bytes[5];
-    bytes[0] = 0x40;
-    put_word(bytes + 1, first);
-    put_word(bytes + 3, second);
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_map_entry_damage packet;
+
+    packet.opcode = EF_PACKET_MAP_ENTRY_DAMAGE;
+    packet.entry = (int16_t)first;
+    packet.damage = (int16_t)second;
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x57650, 31 bytes. Three-byte packet 0x2e: AX word. */
 void send_word_packet_2e(uint16_t value)
 {
-    uint8_t bytes[3];
-    bytes[0] = 0x2e;
-    put_word(bytes + 1, value);
-    emit_command_packet(bytes, sizeof(bytes));
+    ef_packet_unit packet;
+
+    packet.opcode = EF_PACKET_UNIT_ACTION;
+    packet.index = (int16_t)value;
+    EF_SEND_PACKET(packet);
 }
 
 static void bump_counter(ef_addr32 record, ef_addr32 base)
 {
-    int32_t index = (int16_t)(*(const uint8_t *)ef_guest_memory_ptr(record + 1u) |
-                              (uint16_t)(*(const uint8_t *)ef_guest_memory_ptr(record + 2u) << 8));
+    int32_t index = EF_PACKET(unit, record)->index;
+
     /* ORIGINAL BUG: only the upper bound is checked; negative indexes
      * write below the table. */
     if (index < 4)
@@ -365,7 +358,7 @@ void finish_client_round(void)
         }
         player = g_local_player;
         g_round_finish_pending = 1;
-        EF_U8(0x001a5c32u + player * 27u) = 0;
+        g_network_players[player].ready = 0;
         count_ready_network_players();
     }
     send_marker_packet_26();

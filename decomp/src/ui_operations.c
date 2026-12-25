@@ -36,15 +36,16 @@ static void store32(ef_addr32 address, uint32_t value)
 void send_packet_2c(uint8_t a, uint8_t d, uint8_t b, uint8_t c,
                     uint8_t stack_code)
 {
-    uint8_t packet[6];
-    packet[0] = 0x2c;
-    packet[1] = a;
-    packet[2] = d;
-    packet[3] = b;
-    packet[4] = c;
-    packet[5] = stack_code;
-    emit_command_packet(packet, sizeof(packet));
-    guest_packet_after_send(packet);
+    ef_packet_kill packet;
+
+    packet.opcode = EF_PACKET_KILL;
+    packet.player = a;
+    packet.victim = (int8_t)d;
+    packet.crashed = b;
+    packet.target_destroyed = c;
+    packet.base_reached = stack_code;
+    EF_SEND_PACKET(packet);
+    guest_packet_after_send((const uint8_t *)&packet);
 }
 
 /* 0x5dbc8, 87 bytes. Radius is (word + 2) shifted by the display

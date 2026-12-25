@@ -14,20 +14,6 @@
 #define THROTTLE_SCALE_A    0x00185be4u /* double */
 #define THROTTLE_SCALE_B    0x00185becu /* double */
 
-#define UNIT_STATE_PACKET   0x14u
-#define UNIT_STATE_SIZE     0x39u
-
-static void put_word(uint8_t *bytes, uint16_t value)
-{
-    bytes[0] = (uint8_t)value;
-    bytes[1] = (uint8_t)(value >> 8);
-}
-
-static void put_dword(uint8_t *bytes, uint32_t value)
-{
-    put_word(bytes, (uint16_t)value);
-    put_word(bytes + 2, (uint16_t)(value >> 16));
-}
 
 static int32_t scaled(double value, double scale)
 {
@@ -42,7 +28,7 @@ static int32_t scaled(double value, double scale)
  * (stack garbage); they are zero here. */
 void send_unit_state_packet_54c10(uint32_t index)
 {
-    uint8_t bytes[UNIT_STATE_SIZE] = { 0 };
+    ef_packet_flight_state packet = {0};
     ef_flight_group *unit = EF_FLIGHT_GROUP((int16_t)index);
     double k;
     uint32_t i;
@@ -52,42 +38,43 @@ void send_unit_state_packet_54c10(uint32_t index)
         return;
 
     k = EF_F64(WORLD_SCALE);
-    bytes[0x00] = UNIT_STATE_PACKET;
-    put_word(bytes + 0x01, (uint16_t)index);
-    put_dword(bytes + 0x03, (uint32_t)scaled(unit->position[1], k));
-    put_dword(bytes + 0x07, (uint32_t)scaled(unit->position[2], k));
-    put_dword(bytes + 0x0b, (uint32_t)scaled(unit->position[0], k));
-    bytes[0x0f] = unit->mode;
+    packet.opcode = EF_PACKET_FLIGHT_STATE;
+    packet.flight = (int16_t)index;
+    packet.position_y = scaled(unit->position[1], k);
+    packet.position_z = scaled(unit->position[2], k);
+    packet.position_x = scaled(unit->position[0], k);
+    packet.mode = unit->mode;
     for (i = 0; i < 6u; i++)
-        put_word(bytes + 0x10 + 2u * i, (uint16_t)unit->units[i]);
-    bytes[0x1e] = unit->base;
-    bytes[0x1f] = unit->runway;
-    put_word(bytes + 0x20, (uint16_t)unit->intercept_target);
-    bytes[0x22] = unit->intercept_kind;
-    put_word(bytes + 0x23, (uint16_t)unit->target);
-    bytes[0x25] = unit->target_kind;
-    bytes[0x26] = unit->active;
-    bytes[0x27] = unit->waypoint;
-    bytes[0x28] = unit->formation;
-    put_dword(bytes + 0x29, (uint32_t)scaled(unit->intercept_position[0], k));
-    put_dword(bytes + 0x2d, (uint32_t)scaled(unit->intercept_position[1], k));
-    put_dword(bytes + 0x31, (uint32_t)scaled(unit->intercept_position[2], k));
-    put_word(bytes + 0x35, (uint16_t)(int32_t)truncate_9d72c(
-        unit->attack_heading * EF_F64(HEADING_SCALE_A) * EF_F64(HEADING_SCALE_B)));
-    bytes[0x37] = unit->attack_weapon;
-    bytes[0x38] = (uint8_t)(int32_t)truncate_9d72c(
+        packet.units[i] = unit->units[i];
+    packet.base = unit->base;
+    packet.runway = unit->runway;
+    packet.intercept_target = unit->intercept_target;
+    packet.intercept_kind = unit->intercept_kind;
+    packet.target = unit->target;
+    packet.target_kind = unit->target_kind;
+    packet.active = unit->active;
+    packet.waypoint = unit->waypoint;
+    packet.formation = unit->formation;
+    packet.intercept_position[0] = scaled(unit->intercept_position[0], k);
+    packet.intercept_position[1] = scaled(unit->intercept_position[1], k);
+    packet.intercept_position[2] = scaled(unit->intercept_position[2], k);
+    packet.attack_heading = (int16_t)(int32_t)truncate_9d72c(
+        unit->attack_heading * EF_F64(HEADING_SCALE_A) * EF_F64(HEADING_SCALE_B));
+    packet.attack_weapon = unit->attack_weapon;
+    packet.heading = (uint8_t)(int32_t)truncate_9d72c(
         (unit->heading + EF_F64(THROTTLE_BIAS))
         * EF_F64(THROTTLE_SCALE_A) * EF_F64(THROTTLE_SCALE_B));
-    emit_command_packet(bytes, UNIT_STATE_SIZE);
+    EF_SEND_PACKET(packet);
 }
 
 /* 0x54ba0, 109 bytes. Packet 0x25: the position of a ground site and
  * whether it has units left. */
 void receive_ground_site_position(ef_addr32 message)
 {
-    ef_ground_site *site = EF_GROUND_SITE(EF_S16(message + 1u));
-    site->position_y = EF_S32(message + 3u);
-    site->position_height = EF_S32(message + 7u);
-    site->position_x = EF_S32(message + 0xbu);
-    site->active = EF_U8(message + 0xfu);
+    const ef_packet_ground_site *packet = EF_PACKET(ground_site, message);
+    ef_ground_site *site = EF_GROUND_SITE(packet->site);
+    site->position_y = packet->position_y;
+    site->position_height = packet->position_height;
+    site->position_x = packet->position_x;
+    site->active = packet->active;
 }
