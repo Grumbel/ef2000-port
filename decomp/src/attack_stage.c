@@ -11,7 +11,6 @@
 
 /* Object record fields. */
 #define OBJECT_POSITION 0x49u
-#define OBJECT_HEADING 0x162u /* double */
 
 static uint16_t grid_key(ef_addr32 object)
 {
@@ -70,8 +69,7 @@ void run_attack_stage_25c98(uint8_t side)
     case 2:
         pursue_object_24e58((uint32_t)(int32_t)EF_UNIT(g_current_object)->target);
         g_speed_demand = (g_ai_target_range * 12.0 * 1e-05 + 0.995) * EF_F64(0x001f6fe0u);
-        EF_U32(g_current_object + OBJECT_HEADING) = EF_U32(0x001f70f8u);
-        EF_U32(g_current_object + OBJECT_HEADING + 4u) = EF_U32(0x001f70fcu);
+        EF_UNIT(g_current_object)->pass_heading = EF_F64(0x001f70f8u);
         if (!(EF_UNIT(g_current_object)->tracking > 0.01))
             break;
         if (check_current_object_relation() != 0u)
@@ -81,7 +79,7 @@ void run_attack_stage_25c98(uint8_t side)
         break;
     case 3:
         g_pursuit_skill_weight = guest_fn_dcb96_x(-distance_2d_b415c(g_current_object + OBJECT_POSITION, 0x001f7020u) * 0.0025);
-        g_ai_heading_target = EF_F64(g_current_object + OBJECT_HEADING);
+        g_ai_heading_target = EF_UNIT(g_current_object)->pass_heading;
         if (side == 1u)
             g_ai_heading_target += 0.6283185307200001;
         if (side == 0u)

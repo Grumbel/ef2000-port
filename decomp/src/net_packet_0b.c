@@ -10,8 +10,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define NET_SLOTS 0x135878u         /* 32-byte slots, +0 header pointer */
-#define OWNER_TRACKS 0x1a5c30u      /* 27-byte entries per owner */
-#define OWNER_TRACK_SIZE 27
 #define OBJECT_FLAGS 0x24           /* flag byte pairs at +0x24 and +0x26 */
 
 #define SPEED_WORD_SCALE 0x185bf4u  /* 2^-16 */
@@ -29,7 +27,7 @@ void net_packet_0b_55144(ef_addr32 data, uint32_t slot)
 {
 	const ef_packet_unit_state *packet = EF_PACKET(unit_state, data);
 	ef_addr32 object = lookup_filtered_indexed_object(packet->unit);
-	ef_addr32 track;
+	ef_network_player *player;
 	double scale;
 	uint8_t flags;
 	uint8_t state;
@@ -91,12 +89,9 @@ void net_packet_0b_55144(ef_addr32 data, uint32_t slot)
 	if ((packet->parts_and_player & 7) == 0)
 		return;
 	/* Remember the owner's view of this object: id and three doubles. */
-	track = OWNER_TRACKS + (int32_t)(int16_t)EF_UNIT(object)->owner * OWNER_TRACK_SIZE;
-	EF_U16(track) = packet->unit;
-	EF_U32(track + 0x03) = EF_U32(object + 0x49);
-	EF_U32(track + 0x07) = EF_U32(object + 0x4d);
-	EF_U32(track + 0x0b) = EF_U32(object + 0x51);
-	EF_U32(track + 0x0f) = EF_U32(object + 0x55);
-	EF_U32(track + 0x13) = EF_U32(object + 0x59);
-	EF_U32(track + 0x17) = EF_U32(object + 0x5d);
+	player = &g_network_players[(int16_t)EF_UNIT(object)->owner];
+	player->unit = packet->unit;
+	player->position[0] = EF_UNIT(object)->position[0];
+	player->position[1] = EF_UNIT(object)->position[1];
+	player->position[2] = EF_UNIT(object)->position[2];
 }

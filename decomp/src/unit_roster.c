@@ -344,7 +344,7 @@ void draw_roster_list_7eda4(void)
     int16_t i;
     clear_screen_buffer();
     for (i = 0; i < (int16_t)g_network_player_count; i++) {
-        uint32_t flag = EF_U8((uint32_t)(int32_t)i * 0x1bu + 0x001a5c32u);
+        uint32_t flag = g_network_players[i].ready;
         int32_t w;
         int32_t x;
         copy_string_9d749(name, EF_U32((uint32_t)(int32_t)i * 4u + 0x001368bcu));

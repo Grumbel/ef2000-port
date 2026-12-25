@@ -36,7 +36,6 @@
 #define TYPE_NAMES        0x0012bc68u /* dword name pointer in each type record */
 #define TYPE_CLASSES      0x0012bc94u /* byte class: 1 weapon-on-target, 2 weapon-on-ground */
 #define OBJECT_NAMES      0x00132d34u
-#define CALLSIGN_IDS      0x001a5c30u /* word, 0x1b-byte stride */
 #define CALLSIGN_NAMES    0x001a62f0u /* 0x11-byte strings */
 
 #define STR_S             0x0017f5d8u /* "%s" */
@@ -104,7 +103,7 @@ static void use_callsign(ef_addr32 text, ef_addr32 slot)
 			return;
 		i = 0;
 		do {
-			if (EF_U16(obj(slot) + OBJECT_ID) == EF_U16(CALLSIGN_IDS + (int32_t)i * 0x1b))
+			if (EF_U16(obj(slot) + OBJECT_ID) == (uint16_t)g_network_players[i].unit)
 				guest_sprintf_a4342(text, STR_S, CALLSIGN_NAMES + (int32_t)i * 0x11);
 			++i;
 		} while (i < (int16_t)(uint16_t)g_dialog_active_index_count);

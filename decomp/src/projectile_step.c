@@ -16,7 +16,6 @@
 #define OBJ_OWNER           0x18u    /* int16: player slot, or 0xff when unowned */
 #define OBJ_FLAG_GHOST      0x04u    /* passes through everything */
 #define OBJ_FLAG_GONE       0x08u
-#define OBJ_SPEED           0x91u    /* double */
 
 #define UNIT_NONE           0xff
 #define SPEED_SCALE         0x0018a8f3u /* double 0.41010498687664 */
@@ -31,7 +30,7 @@ static void load_position(int32_t pos[3], ef_addr32 obj)
 
 static int speed_is_zero(ef_addr32 obj)
 {
-    return (EF_U32(obj + OBJ_SPEED + 4u) & 0x7fffffffu) == 0 && EF_U32(obj + OBJ_SPEED) == 0;
+    return EF_UNIT(obj)->speed == 0.0;
 }
 
 /* Stop the object, put it back and raise EVENT at its position. */
@@ -108,8 +107,7 @@ void advance_projectile_8de9c(int32_t id_in)
     }
     if (-(int32_t)cell_distance_at_7b16c((uint32_t)(int32_t)(int16_t)(g_scene_metric_ref_packed >> 16), pos[0],
                                          pos[2]) < pos[1]) {
-        EF_U32(obj + OBJ_SPEED) = 0;
-        EF_U32(obj + OBJ_SPEED + 4u) = 0;
+        EF_UNIT(obj)->speed = 0.0;
         impact(id, obj, g_projectile_ground_event);
         return;
     }

@@ -33,8 +33,7 @@ void update_threat_value(uint32_t ax, uint32_t dx)
 		rb = EF_FLIGHT_GROUP(EF_UNIT(ub)->flight);
 		ra = EF_FLIGHT_GROUP(EF_UNIT(ua)->flight);
 		if ((uint16_t)rb->side == (uint16_t)ra->side) {
-			EF_U32(ua + 0x150u) = 0u;
-			EF_U32(ua + 0x154u) = 0u;
+			EF_UNIT(ua)->tracking = 0.0;
 			return;
 		}
 	}
@@ -77,8 +76,7 @@ void update_threat_value(uint32_t ax, uint32_t dx)
 	memcpy(&EF_UNIT(ua)->tracking, &v, 8);
 	sel = g_pursuit_flight_state;
 	if (sel == 3.0) {
-		EF_U32(ua + 0x150u) = 0u;
-		EF_U32(ua + 0x154u) = 0u;
+		EF_UNIT(ua)->tracking = 0.0;
 	}
 }
 
@@ -100,8 +98,7 @@ void propagate_target_record_242b8(uint32_t ax, uint32_t dx)
 	if ((uint16_t)rb->side == (uint16_t)ra->side)
 		return;
 	if ((uint16_t)EF_UNIT(b)->threat == (uint32_t)(EF_UNIT(a)->id & 0xffff)) {
-		EF_U32(b + 0x15au) = EF_U32(a + 0x150u);
-		EF_U32(b + 0x15eu) = EF_U32(a + 0x154u);
+		EF_UNIT(b)->threat_tracking = EF_UNIT(a)->tracking;
 		return;
 	}
 	if (EF_UNIT(a)->dogfight_mode == 3u)
@@ -147,8 +144,7 @@ void steer_to_unit_24c40(uint32_t ax)
 	dy = dy - c;
 	h = wrap_angle_b42f0(atan2_b4620(dy, dx));
 	g_ai_heading_target = h;
-	EF_U32(0x001f7088u) = EF_U32(u + 0x59u);
-	EF_U32(0x001f708cu) = EF_U32(u + 0x5du);
+	g_ai_height_target = EF_UNIT(u)->position[2];
 	base = g_ai_ground_ahead;
 	lim = base + -200.0;
 	h = g_ai_height_target;
@@ -158,15 +154,13 @@ void steer_to_unit_24c40(uint32_t ax)
 	if (!EF_FLIGHT_MEMBER_IS(flight, 0, g_current_unit_index)) {
 		v = lookup_filtered_indexed_object(flight->units[0]);
 		if (v != 0u && (EF_UNIT(v)->flags & EF_UNIT_CRIPPLED) == 0u && (EF_UNIT(v)->flags & EF_UNIT_DYING) == 0u) {
-			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
-			EF_U32(0x001f708cu) = EF_U32(v + 0x5du);
+			g_ai_height_target = EF_UNIT(v)->position[2];
 			base = g_ai_ground_ahead;
 			lim = base + -200.0;
 			h = g_ai_height_target;
 			if (h > lim)
 				g_ai_height_target = lim;
-			EF_U32(0x001f7100u) = EF_U32(v + 0x91u);
-			EF_U32(0x001f7104u) = EF_U32(v + 0x95u);
+			g_speed_demand = EF_UNIT(v)->speed;
 			h = g_speed_demand;
 			c = g_ai_minimum_speed;
 			if (h < c)
@@ -208,8 +202,7 @@ void pursue_object_24e58(uint32_t id)
         dy = oy - cy;
         bearing = atan2_b4620(dy, dx);
         g_ai_heading_target = bearing;
-        EF_U32(0x001f7088u) = EF_U32(obj + 0x59u);
-        EF_U32(0x001f708cu) = EF_U32(obj + 0x5du);
+        g_ai_height_target = EF_UNIT(obj)->position[2];
         t = g_ai_ground_ahead;
         limit = -80.0;
         limit += t;
@@ -302,8 +295,7 @@ void evade_target_255f0(void)
 		update_current_mode_2546c();
 		return;
 	}
-	EF_U32(0x001f7088u) = EF_U32(u + 0x59u);
-	EF_U32(0x001f708cu) = EF_U32(u + 0x5du);
+	g_ai_height_target = EF_UNIT(u)->position[2];
 	base = g_ai_ground_ahead;
 	lim = base + -200.0;
 	h = g_ai_height_target;
@@ -344,8 +336,7 @@ void steer_beside_unit_2611c(uint32_t ax)
 	dy = dy - c;
 	h = wrap_angle_b42f0(atan2_b4620(dy, dx) + -1.5707963268);
 	g_ai_heading_target = h;
-	EF_U32(0x001f7088u) = EF_U32(u + 0x59u);
-	EF_U32(0x001f708cu) = EF_U32(u + 0x5du);
+	g_ai_height_target = EF_UNIT(u)->position[2];
 	base = g_ai_ground_ahead;
 	lim = base + -200.0;
 	h = g_ai_height_target;
@@ -356,15 +347,13 @@ void steer_beside_unit_2611c(uint32_t ax)
 		v = lookup_filtered_indexed_object(flight->units[0]);
 		if (v != 0u && (EF_UNIT(v)->flags & EF_UNIT_DYING) == 0u && (EF_UNIT(v)->flags & EF_UNIT_FREE) == 0u &&
 		    ((EF_UNIT(v)->flags & EF_UNIT_CRIPPLED) == 0u || (uint8_t)unit_is_a_players(EF_UNIT(v)->id) != 0u)) {
-			EF_U32(0x001f7088u) = EF_U32(v + 0x59u);
-			EF_U32(0x001f708cu) = EF_U32(v + 0x5du);
+			g_ai_height_target = EF_UNIT(v)->position[2];
 			base = g_ai_ground_ahead;
 			lim = base + -200.0;
 			h = g_ai_height_target;
 			if (h > lim)
 				g_ai_height_target = lim;
-			EF_U32(0x001f7100u) = EF_U32(v + 0x91u);
-			EF_U32(0x001f7104u) = EF_U32(v + 0x95u);
+			g_speed_demand = EF_UNIT(v)->speed;
 			h = g_speed_demand;
 			c = g_ai_minimum_speed;
 			if (h < c)

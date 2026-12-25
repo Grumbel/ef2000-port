@@ -18,7 +18,6 @@
 #define TYPE_SIZE 0xe5u
 
 #define OBJ_POSITION 0x49u
-#define OBJ_ANGLES 0x61u
 #define OBJ_MATRIX 0xa1u
 
 /* 0x000725dc, 787 bytes. Hold aircraft OBJECT at the drogue of its tanker:
@@ -58,7 +57,7 @@ void refuel_from_tanker_725dc(int16_t object)
     for (i = 0; i < 3u; ++i)
         position[i] += EF_F64(tanker + OBJ_POSITION + i * 8u);
     place_object_6d38c(object, ef_guest_address(position), EF_UNIT(tanker)->heading,
-                   EF_F64(tanker + OBJ_ANGLES + 8u), EF_F64(tanker + OBJ_ANGLES + 16u),
+                   EF_UNIT(tanker)->pitch, EF_UNIT(tanker)->roll,
                    EF_UNIT(tanker)->speed,
                    g_ai_frame_seconds * EF_F64(FUEL_PER_SECOND) + EF_UNIT(aircraft)->fuel,
                    0u);
@@ -76,8 +75,8 @@ void refuel_from_tanker_725dc(int16_t object)
     g_player_attitude_21 = attitude[7];
     g_player_attitude_22 = attitude[8];
     g_player_heading_angle = EF_UNIT(aircraft)->heading;
-    g_player_pitch_angle = EF_F64(aircraft + OBJ_ANGLES + 8u);
-    g_player_roll_angle = EF_F64(aircraft + OBJ_ANGLES + 16u);
+    g_player_pitch_angle = EF_UNIT(aircraft)->pitch;
+    g_player_roll_angle = EF_UNIT(aircraft)->roll;
     publish_view_799d4();
 }
 

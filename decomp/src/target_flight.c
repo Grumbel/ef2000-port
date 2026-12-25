@@ -12,13 +12,12 @@
 
 #define FLIGHT_WAYPOINTS 0x18   /* int16 x, y, z offsets, 6 bytes each */
 #define WAYPOINT_SIZE 6
-#define OBJ_CELL 0x26           /* cell index in the high half */
 #define WAYPOINT_SCALE 0x18678au /* 2.4384 */
 #define NULL_FLIGHT_MESSAGE 0x186774u /* "Null Target Flight %d" */
 
 static ef_flight_group *current_flight(void)
 {
-	return EF_FLIGHT_GROUP(EF_S16(g_current_object + OBJ_CELL + 2u));
+	return EF_FLIGHT_GROUP(EF_UNIT(g_current_object)->flight);
 }
 
 /* Fly the current object towards the active waypoint of its cell's

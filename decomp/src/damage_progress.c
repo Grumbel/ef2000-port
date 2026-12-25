@@ -13,7 +13,6 @@
 
 #define OBJ_POSITION 0x49u
 #define OBJ_FUEL 0x177u
-#define OBJ_DAMAGE 0x18eu           /* 12 damage percentages */
 #define OBJ_LEFT_ENGINE 0x190u
 #define OBJ_RIGHT_ENGINE 0x191u
 #define OBJ_LEFT_INTAKE 0x192u
@@ -94,8 +93,8 @@ void progress_damage_74fb4(int16_t slot)
         }
     }
     for (i = 0u; i < DAMAGE_COUNT; ++i) {
-        if (EF_U8(aircraft + OBJ_DAMAGE + i) > DESTROYED)
-            EF_U8(aircraft + OBJ_DAMAGE + i) = DESTROYED;
+        if (EF_UNIT(aircraft)->damage[i] > DESTROYED)
+            EF_UNIT(aircraft)->damage[i] = DESTROYED;
     }
 }
 

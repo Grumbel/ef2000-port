@@ -5,12 +5,10 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 
 #define O_OWNER 0x18u        /* word, 0xff = nobody */
 #define O_FLAGS 0x24u        /* byte: 4 = immune, 0x10 = hit credited */
-#define O_TEXT_ODD 0x19au    /* byte */
 
 static int object_is_local(ef_addr32 object)
 {
@@ -20,7 +18,7 @@ static int object_is_local(ef_addr32 object)
 static void damage_page_text(ef_addr32 object, uint32_t odd_page, uint32_t even_page)
 {
 	if (EF_UNIT(object)->aircraft == 0 && g_flight_world_active != 0)
-		run_page_text_9e508(EF_UNIT(object)->page, EF_U8(object + O_TEXT_ODD) != 0 ? odd_page : even_page);
+		run_page_text_9e508(EF_UNIT(object)->page, EF_UNIT(object)->text_variant != 0 ? odd_page : even_page);
 }
 
 static void credit_hit(ef_addr32 object, int16_t id)
@@ -59,9 +57,9 @@ void apply_unit_damage_74970(int16_t id, ef_addr32 va, ef_addr32 vb, uint8_t wea
 	open_entry_cd150(EF_UNIT(object)->page);
 	entry = cursor_table_word();
 	if ((int16_t)entry == 0) {
-		EF_U8(object + O_TEXT_ODD) = 0;
+		EF_UNIT(object)->text_variant = 0;
 		if ((half_word_9c960() & 1u) != 0)
-			EF_U8(object + O_TEXT_ODD) = 1;
+			EF_UNIT(object)->text_variant = 1;
 	}
 	if (add_progress_cd2e8(weapon) == 0) {
 		entry = cursor_table_word();

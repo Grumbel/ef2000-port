@@ -121,7 +121,7 @@ void decline_radio_message(void)
             sender = lookup_filtered_indexed_object(g_radio_message.sender);
             if (sender != 0) {
                 g_unit_event_cooldown_active = 1;
-                g_unit_event_cooldowns[EF_U8(sender + OBJECT_TYPE)][g_radio_message.code] =
+                g_unit_event_cooldowns[EF_UNIT(sender)->member][g_radio_message.code] =
                     DECLINE_COOLDOWN;
             }
         }

@@ -19,7 +19,6 @@
 #define OBJECT_LEADER 0x43u  /* s16 */
 #define OBJECT_POSITION 0x49u /* x, y, z doubles */
 #define OBJECT_TARGET 0x146u /* s16 */
-#define OBJECT_CLOSING 0x150u /* double */
 
 #define FLAG_DAMAGED 0x02u
 #define FLAG_DYING 0x04u
@@ -55,8 +54,7 @@ static ef_addr32 leader_with_target(int16_t index, ef_addr32 object)
 
 static void share_target(ef_addr32 object, ef_addr32 leader)
 {
-	EF_U32(object + OBJECT_CLOSING) = 0;
-	EF_U32(object + OBJECT_CLOSING + 4u) = 0;
+	EF_UNIT(object)->tracking = 0.0;
 	EF_UNIT(object)->target = (uint16_t)EF_UNIT(leader)->target;
 }
 
@@ -172,8 +170,7 @@ void update_current_mode_2546c(void)
     if ((choose_fighter_target_6aeb4(index) & 0xffu) == 0) {
         transition_indexed_object_state(index, 1);
         EF_UNIT(g_current_object)->target = 0xff;
-        EF_U32(g_current_object + 0x150u) = 0;
-        EF_U32(g_current_object + 0x154u) = 0;
+        EF_UNIT(g_current_object)->tracking = 0.0;
         return;
     }
     EF_UNIT(g_current_object)->mode = EF_MODE_DOGFIGHT;

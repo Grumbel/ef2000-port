@@ -13,7 +13,6 @@
 #define OBJ_POS 0x49
 
 /* Leader fields. */
-#define LEADER_POS 0x49
 #define LEADER_HEADING 0x61
 #define LEADER_PITCH 0x69
 #define LEADER_ROLL 0x91
@@ -56,8 +55,8 @@ uint8_t formation_offset_6e1c4(ef_addr32 station)
 
 	self = g_current_object;
 	offset[0] = EF_UNIT(self)->position[0] - EF_UNIT(leader)->position[0];
-	offset[1] = EF_F64(self + OBJ_POS + 8) - EF_F64(leader + LEADER_POS + 8);
-	offset[2] = EF_F64(self + OBJ_POS + 16) - EF_F64(leader + LEADER_POS + 16);
+	offset[1] = EF_UNIT(self)->position[1] - EF_UNIT(leader)->position[1];
+	offset[2] = EF_UNIT(self)->position[2] - EF_UNIT(leader)->position[2];
 	c = cos_b45a2(EF_UNIT(leader)->heading);
 	s = sin_b45ac(EF_UNIT(leader)->heading);
 	along = s * offset[1] + c * offset[0];

@@ -354,24 +354,21 @@ void update_unit_vector_75344(int16_t unit)
 	}
 	k1 = 0.4101049868766404;
 	k2 = 256.0;
-	EF_S32(obj + 0x1e8) = (int32_t)truncate_9d72c(d8 * k1 * k2);
-	EF_U32(obj + 0x1f4) = 0;
-	EF_S32(obj + 0x1ec) = (int32_t)truncate_9d72c(d10 * k1 * k2);
-	EF_U32(obj + 0x1f8) = 0;
-	EF_U32(obj + 0x1fc) = 0;
-	EF_S32(obj + 0x1f0) = (int32_t)truncate_9d72c(k2 * (k1 * d0));
+	EF_UNIT(obj)->aim_offset[0] = (int32_t)truncate_9d72c(d8 * k1 * k2);
+	EF_UNIT(obj)->unknown_1f4[0] = 0;
+	EF_UNIT(obj)->aim_offset[1] = (int32_t)truncate_9d72c(d10 * k1 * k2);
+	EF_UNIT(obj)->unknown_1f4[1] = 0;
+	EF_UNIT(obj)->unknown_1f4[2] = 0;
+	EF_UNIT(obj)->aim_offset[2] = (int32_t)truncate_9d72c(k2 * (k1 * d0));
 }
 
 /* 0x70698, 67 bytes. Clear the motion accumulators and set the default scale limits. */
 void hold_on_ground_70698(void)
 {
-    EF_U32(0x001f7100u) = 0;
-    EF_U32(0x001f7104u) = 0;
-    EF_U32(0x001f70b0u) = 0;
-    EF_U32(0x001f70b4u) = 0;
+    g_speed_demand = 0.0;
+    g_ai_pitch_target = 0.0;
     guest_fn_6e8d8_w(0, 0, 0, 0, 2.5);
-    EF_U32(0x001f7110u) = 0;
-    EF_U32(0x001f7114u) = 0;
+    g_ai_bank_target = 0.0;
     guest_fn_6eaf4_w(0, 0, 0, 0, 1.3);
 }
 

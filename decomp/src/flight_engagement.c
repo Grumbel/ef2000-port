@@ -258,7 +258,7 @@ uint32_t flight_far_from_players(uint32_t id)
     if (g_network_game == 0u)
         return ok;
     for (i = 0; i < (int32_t)g_network_player_count; i++) {
-        int32_t oid = (int32_t)EF_U32((uint32_t)(int32_t)i * 0x1bu + 0x001a5c2eu) >> 16;
+        int32_t oid = g_network_players[i].unit;
         ef_addr32 obj;
         if (oid == 0xff)
             return 1u;

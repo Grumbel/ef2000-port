@@ -13,12 +13,9 @@ enum {
     OBJECT_Y = 0x04,
     OBJECT_Z = 0x08,
     OBJECT_INDEX = 0x16,
-    OBJECT_STATE = 0x24,
     OBJECT_STATE_IGNORED = 0x0c,
-    OBJECT_GROUP = 0x28,
     OBJECT_FLAGS = 0x30,
     OBJECT_HIDDEN = 0x02,
-    GROUP_SIDE = 0x15,
     FIRST_SCENE_NODE_INDEX = 0x2000,
     SEEKER_RANGE = 0x500000,
     FARTHEST = 1000000
@@ -40,9 +37,9 @@ ef_addr32 next_seeker_object(ef_addr32 object)
         if (index >= g_indexed_object_count)
             break;
         unit = lookup_filtered_indexed_object(index);
-        if (unit == 0 || (EF_U8(unit + OBJECT_STATE) & OBJECT_STATE_IGNORED) != 0)
+        if (unit == 0 || (EF_UNIT(unit)->flags & OBJECT_STATE_IGNORED) != 0)
             continue;
-        group = EF_FLIGHT_GROUP(EF_S16(unit + OBJECT_GROUP));
+        group = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
         if (group->active != 0 &&
             (uint16_t)group->side != g_watched_side)
             return unit;

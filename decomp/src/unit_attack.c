@@ -14,7 +14,6 @@
 #define SKILL_SCALE 0x001824bcu
 #define AIR_SCALE 0x001824b4u
 #define GROUND_SCALE 0x001824acu
-#define OBJECT_SHOTS 0x1dau
 #define TARGET_KIND 0x18u
 #define KIND_AIRCRAFT 0x13u
 #define MAX_RANGE 0x002b40d5
@@ -72,7 +71,7 @@ void unit_attack_tick_29b14(int32_t index)
     if (target == 0u) {
         if ((uint16_t)EF_UNIT(object)->flares != 0u) {
             unit_event_886d0(object, 0u);
-            EF_U16(object + OBJECT_SHOTS)--;
+            EF_UNIT(object)->flares--;
         } else if (g_key_scancode == COCKPIT_SCREEN) {
             play_voice_warning(OUT_OF_AMMO_SOUND);
         }
@@ -115,5 +114,5 @@ void unit_attack_tick_29b14(int32_t index)
     if (percent > 100)
         percent = 100;
     unit_event_886d0(object, (uint32_t)(int32_t)percent);
-    EF_U16(object + OBJECT_SHOTS)--;
+    EF_UNIT(object)->flares--;
 }

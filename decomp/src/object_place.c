@@ -123,8 +123,7 @@ void place_object_6d38c(int16_t object, ef_addr32 position, double angle_x, doub
                 EF_U32(MODEL_TABLE + (uint32_t)EF_UNIT(aircraft)->aircraft * MODEL_SIZE + 4u);
             EF_UNIT(aircraft)->on_ground = 1u;
             EF_UNIT(aircraft)->flags |= FLAG_ON_GROUND;
-            EF_U32(aircraft + OBJ_ACCEL_SCALE) = 0u;
-            EF_U32(aircraft + OBJ_ACCEL_SCALE + 4u) = 0u;
+            EF_UNIT(aircraft)->speed = 0.0;
             running = mode == STATE_TAXI ? 1u : 0u;
             if (mode == STATE_CARRIER)
                 refuel_unit(object);

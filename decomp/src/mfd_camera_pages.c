@@ -416,8 +416,8 @@ void draw_seeker_page(int16_t page)
     update_seeker_target(page);
     g_seeker_lock = 0;
     if (!follow_seeker_target(unit)) {
-        g_seeker_cursor_x = (int16_t)(g_seeker_cursor_x + (EF_U8(unit + 4u) & DRIFT_MASK));
-        g_seeker_cursor_y = (int16_t)(g_seeker_cursor_y + (EF_U8(unit) & DRIFT_MASK));
+        g_seeker_cursor_x = (int16_t)(g_seeker_cursor_x + (EF_UNIT(unit)->y & DRIFT_MASK));
+        g_seeker_cursor_y = (int16_t)(g_seeker_cursor_y + (EF_UNIT(unit)->x & DRIFT_MASK));
     }
     g_seeker_cursor_x = clamp_word(g_seeker_cursor_x, view.left, view.right);
     g_seeker_cursor_y = clamp_word(g_seeker_cursor_y, view.top, view.bottom);

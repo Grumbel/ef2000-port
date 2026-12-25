@@ -38,7 +38,6 @@
 #define OBJECT_YAW 0x61u       /* double */
 #define OBJECT_PITCH 0x69u     /* double */
 #define OBJECT_ROLL 0x71u      /* double */
-#define OBJECT_PLAYER_SIDE 0x19au /* byte */
 
 #define FLAG_DAMAGED 0x02u
 #define FLAG_DYING 0x04u
@@ -105,8 +104,7 @@ void integrate_ai_attitude_71cb8(void)
 		g_body_rate_q = (PITCH_DEMAND - g_body_rate_q) * blend + g_body_rate_q;
 		RATE_P = (ROLL_DEMAND - RATE_P) * blend + RATE_P;
 	} else {
-		EF_U32(0x001284ccu) = 0;
-		EF_U32(0x001284d0u) = 0;
+		g_body_rate_q = 0.0;
 	}
 
 	if (g_ai_speed > SLOW_SPEED)
@@ -117,7 +115,7 @@ void integrate_ai_attitude_71cb8(void)
 	if ((EF_UNIT(object)->flags & FLAG_DAMAGED) != 0u) {
 		g_body_rate_q = (-EF_UNIT(object)->pitch + -HALF_PI) * 0.05;
 		RATE_P = (0.2 - EF_UNIT(object)->pitch * 2.0 * 0.3183098861827565) * 2.7;
-		if (EF_UNIT(object)->aircraft == 0u && EF_U8(object + OBJECT_PLAYER_SIDE) == 0u)
+		if (EF_UNIT(object)->aircraft == 0u && EF_UNIT(object)->text_variant == 0u)
 			RATE_P_SIGN ^= 0x80u;
 	}
 	weapon = EF_UNIT(object)->mode;

@@ -7,6 +7,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
 /* 0x65a88, 402 bytes. Advance the current target selection (word 0x1a823e, mirrored to 0x1a8238): starting from the retry budget 0x2119f4 (decremented by 0x1a822a per round), step to the next unit with 0x663a4 (mode 0 when 0x1a8246 is set, or 0x127da8 with 0x12584b == 1; otherwise mode 2 keeping the old value on failure) and reject the candidate object (0x7489c of the index in the high word of 0x1a823c) when it is the player's own record (+0x16 == 0x1f71ca), has byte +0x18d set, its record is inactive or farther than 0x2800 (0x23760 of the position >> 8), has flag 8 at +0x24, or is refused by 0x66bf4. Ends with 0xffff when no candidate is left. */
 void select_next_target_65a88(void)
 {
@@ -114,8 +116,7 @@ void update_ai_target(void)
 		transition_indexed_object_state(HI(0x001f71c6u), 1u);
 		P = g_current_object;
 		EF_UNIT(P)->target = 0xffu;
-		EF_U32(P + 0x150u) = 0;
-		EF_U32(P + 0x154u) = 0;
+		EF_UNIT(P)->tracking = 0.0;
 		return;
 	}
 	P = g_current_object;
@@ -130,8 +131,7 @@ void update_ai_target(void)
 		if (!matched) {
 			P = g_current_object;
 			EF_UNIT(P)->target = 0xffu;
-			EF_U32(P + 0x150u) = 0;
-			EF_U32(P + 0x154u) = 0;
+			EF_UNIT(P)->tracking = 0.0;
 			if (choose_fighter_target_6aeb4(HI(0x001f71c6u)) != 0)
 				goto copy;
 			goto call_clear;
@@ -144,16 +144,12 @@ void update_ai_target(void)
 			transition_indexed_object_state(HI(0x001f71c6u), 1u);
 			P = g_current_object;
 			EF_UNIT(P)->target = 0xffu;
-			EF_U32(P + 0x150u) = 0;
+			EF_UNIT(P)->tracking = 0.0;
 			obj = 0;
-			EF_U32(P + 0x154u) = 0;
 		}
 		P = g_current_object;
 		if ((uint32_t)EF_UNIT_ID(P, target) != (uint32_t)(int32_t)(int16_t)si)
-			EF_U32(P + 0x150u) = 0;
-		else
-			goto copy;
-		EF_U32(P + 0x154u) = 0;
+			EF_UNIT(P)->tracking = 0.0;
 		goto copy;
 	} else {
 		uint8_t fl = EF_UNIT(obj)->flags;
@@ -168,20 +164,15 @@ call_clear:
 clear:
 	P = g_current_object;
 	EF_UNIT(P)->target = 0xffu;
-	EF_U32(P + 0x150u) = 0;
+	EF_UNIT(P)->tracking = 0.0;
 	obj = 0;
-	EF_U32(P + 0x154u) = 0;
 copy:
 	if (obj == 0)
 		return;
-	EF_U32(0x001f7020u) = EF_U32(obj + 0x49u);
-	EF_U32(0x001f7024u) = EF_U32(obj + 0x4du);
-	EF_U32(0x001f7028u) = EF_U32(obj + 0x51u);
-	EF_U32(0x001f702cu) = EF_U32(obj + 0x55u);
-	EF_U32(0x001f7030u) = EF_U32(obj + 0x59u);
-	EF_U32(0x001f7034u) = EF_U32(obj + 0x5du);
-	EF_U32(0x001f6fe0u) = EF_U32(obj + 0x91u);
-	EF_U32(0x001f6fe4u) = EF_U32(obj + 0x95u);
+	g_pursuit_target_x = EF_UNIT(obj)->position[0];
+	g_pursuit_target_y = EF_UNIT(obj)->position[1];
+	EF_F64(0x001f7030u) = EF_UNIT(obj)->position[2];
+	EF_F64(0x001f6fe0u) = EF_UNIT(obj)->speed;
 }
 
 /* 0x73964: unit `a` is spotted by unit `b`; update the contact record or start the radio call. */
@@ -285,8 +276,7 @@ void release_object_74584(int16_t id)
     if ((uint16_t)EF_UNIT(obj)->target != 0xffu) {
         other = lookup_filtered_indexed_object(EF_UNIT(obj)->target);
         if (other != 0u && (uint32_t)EF_U16(other + 0x158u) == (uint32_t)(int32_t)id) {
-            EF_U32(other + 0x15au) = 0;
-            EF_U32(other + 0x15eu) = 0;
+            EF_UNIT(other)->threat_tracking = 0.0;
             EF_UNIT(other)->threat = 0xffu;
         }
     }
@@ -305,7 +295,7 @@ void release_object_74584(int16_t id)
     if (EF_UNIT(obj)->wreck_timer == 0u && (EF_UNIT(obj)->flags & EF_UNIT_DYING) == 0u) {
         if (g_network_game != 0u) {
             if ((uint32_t)g_local_player == (uint32_t)EF_UNIT(obj)->owner ||
-                ((int32_t)EF_U32(obj + 0x16u) >> 16) == 0xff)
+                (int16_t)EF_UNIT(obj)->owner == 0xff)
                 send_word_packet_2e((uint16_t)id);
         }
         EF_UNIT(obj)->wreck_timer = 0x113u;

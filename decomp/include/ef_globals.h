@@ -377,7 +377,7 @@ extern double g_escort_report_distance_scale; /* 0x001803a4 */
 extern ef_addr32 g_mission_groups; /* 0x001fcb40, pointer to the ef_mission_group records */
 extern int16_t g_current_unit_index; /* 0x001f71c8, unit index of g_current_object; g_watched_unit follows */
 extern ef_weapon_type g_weapon_type_records[]; /* 0x0012bc94, stride 0x91 */
-extern ef_network_player g_network_players[]; /* 0x001a5c2e, stride 0x1b */
+extern ef_network_player g_network_players[]; /* 0x001a5c30, stride 0x1b */
 extern int16_t g_aid_player_index; /* 0x0019705f */
 extern int16_t g_aid_group_index; /* 0x00197081 */
 extern int16_t g_aid_reference_index; /* 0x00197083 */

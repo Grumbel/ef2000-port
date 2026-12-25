@@ -7,14 +7,12 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define FEET_TO_METRES 2.4384 /* waypoint units (8 ft) to metres */
 
 /* Flight record fields (0xca bytes per flight). */
 
 /* Object record fields. */
-#define OBJECT_POSITION 0x49u /* three doubles */
 
 /* The object of member I of FLIGHT, 0 when the slot is empty. */
 static ef_addr32 member_object(const ef_flight_group *flight, int16_t i)
@@ -89,8 +87,8 @@ void track_flight_2c778(int16_t index)
 		if (object == 0u)
 			continue;
 		sum[0] += EF_UNIT(object)->position[0];
-		sum[1] += EF_F64(object + OBJECT_POSITION + 8u);
-		sum[2] += EF_F64(object + OBJECT_POSITION + 16u);
+		sum[1] += EF_UNIT(object)->position[1];
+		sum[2] += EF_UNIT(object)->position[2];
 		speed += EF_UNIT(object)->speed;
 		count = 1.0 + count;
 	}
@@ -110,8 +108,8 @@ void track_flight_2c778(int16_t index)
 	object = member_object(flight, 0);
 	if (object != 0u) {
 		flight->position[0] = EF_UNIT(object)->position[0];
-		flight->position[1] = EF_F64(object + OBJECT_POSITION + 8u);
-		flight->position[2] = EF_F64(object + OBJECT_POSITION + 16u);
+		flight->position[1] = EF_UNIT(object)->position[1];
+		flight->position[2] = EF_UNIT(object)->position[2];
 		flight->speed = EF_UNIT(object)->speed;
 		flight->heading = EF_UNIT(object)->heading;
 	}

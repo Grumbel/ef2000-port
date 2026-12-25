@@ -202,7 +202,7 @@ void send_unit_options_56444(int16_t unit_id, uint16_t word_a, uint16_t word_b)
     packet.percent = word_a;
     for (i = 0; i < 12; i++)
         packet.damage[i] = EF_UNIT(unit)->damage[i];
-    flags = (uint8_t)(EF_UNIT(unit)->unknown_19a & 1u);
+    flags = (uint8_t)(EF_UNIT(unit)->text_variant & 1u);
     if (EF_UNIT(unit)->flags & EF_UNIT_DYING)
         flags |= 2u;
     if (EF_UNIT(unit)->flags & EF_UNIT_CRIPPLED)
@@ -304,7 +304,7 @@ void send_or_defer_748f4(int16_t unit_id, uint32_t b, uint32_t c, uint8_t kind)
         return;
     if (g_network_game != 0 &&
         EF_UNIT(unit)->owner != (uint16_t)g_local_player &&
-        ((int32_t)EF_U32(unit + 0x16u) >> 16) != 0xff) {
+        (int16_t)EF_UNIT(unit)->owner != 0xff) {
         send_unit_params_55e94(unit_id, kind);
         return;
     }

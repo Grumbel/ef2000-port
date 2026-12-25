@@ -113,8 +113,7 @@ static void check_all_landed(void)
 	uint8_t flags;
 
 	for (i = 0; i < g_dialog_active_index_count; i++) {
-		object = lookup_filtered_indexed_object(
-			high_word(EF_U32(0x001a5c2eu + (uint32_t)(int32_t)i * 0x1bu)));
+		object = lookup_filtered_indexed_object(g_network_players[i].unit);
 		if (object == 0)
 			continue;
 		flags = EF_UNIT(object)->flags;

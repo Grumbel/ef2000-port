@@ -15,8 +15,6 @@ enum {
     FRAME_UNUSED = -1,
     FRAME_LIMIT = 1000,
     SPEECH_EJECT = 0x69,
-    OBJECT_ANGLES = 0x0c,
-    OBJECT_SPEED = 0x12,
     SEAT_OFFSET = -17000
 };
 
@@ -107,9 +105,9 @@ void eject_watched_pilot(void)
     store_triple_ea864(ef_guest_address(position), (uint32_t)EF_UNIT(object)->x, (uint32_t)EF_UNIT(object)->y,
                        (uint32_t)EF_UNIT(object)->z);
     set_identity_matrix(matrix_address);
-    update_scene_angle_first(matrix_address, (uint16_t)-EF_S16(object + OBJECT_ANGLES + 2u));
-    update_scene_angle_second(matrix_address, (uint16_t)-EF_S16(object + OBJECT_ANGLES));
-    update_scene_angle_third(matrix_address, EF_U16(object + OBJECT_ANGLES + 4u));
+    update_scene_angle_first(matrix_address, (uint16_t)-(int16_t)EF_UNIT(object)->heading_word);
+    update_scene_angle_second(matrix_address, (uint16_t)-EF_UNIT(object)->pitch_word);
+    update_scene_angle_third(matrix_address, EF_UNIT(object)->roll_word);
 
     store_triple_ea864(ef_guest_address(up), 0, (uint32_t)SEAT_OFFSET, 0);
     transform_vector_by_matrix_ea9ec(ef_guest_address(up), matrix_address);
@@ -117,13 +115,13 @@ void eject_watched_pilot(void)
     lift = (up[1] * 5.88235294117647e-05 + -1.0) * 0.5 + -0.001;
     store_triple_ea864(ef_guest_address(velocity), 0,
                        (uint32_t)(int32_t)truncate_9d72c(lift * 17000.0f),
-                       (uint32_t)(int32_t)truncate_9d72c(EF_S32(object + OBJECT_SPEED) * 0.001));
+                       (uint32_t)(int32_t)truncate_9d72c(EF_UNIT(object)->speed_word * 0.001));
     transform_vector_by_matrix_ea9ec(ef_guest_address(velocity), matrix_address);
 
     store_triple_ea864(ef_guest_address(angles),
-                       (uint32_t)(int32_t)EF_S16(object + OBJECT_ANGLES),
-                       (uint32_t)(int32_t)EF_S16(object + OBJECT_ANGLES + 2u),
-                       (uint32_t)(int32_t)EF_S16(object + OBJECT_ANGLES + 4u));
+                       (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->pitch_word,
+                       (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->heading_word,
+                       (uint32_t)(int32_t)(int16_t)EF_UNIT(object)->roll_word);
     store_triple_ea864(ef_guest_address(angle_rates), 0, 0, 0);
     launch_camera_chain_record(ef_guest_address(position), ef_guest_address(velocity),
                                ef_guest_address(angles), ef_guest_address(angle_rates));

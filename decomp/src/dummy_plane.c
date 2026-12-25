@@ -19,7 +19,6 @@
 
 /* Object fields (doubles). */
 #define OBJ_MATRIX 0xa1 /* 3x3 */
-#define OBJ_RATE 0x150
 
 static double scaled_angle(int32_t value)
 {
@@ -63,6 +62,5 @@ void place_dummy_plane_73084(ef_addr32 source)
 	EF_F64(m + 0x30u) = -sc;
 	EF_F64(m + 0x38u) = cc * sb;
 	EF_F64(m + 0x40u) = cc * cb;
-	EF_U32(object + OBJ_RATE) = 0;
-	EF_U32(object + OBJ_RATE + 4u) = 0;
+	EF_UNIT(object)->tracking = 0.0;
 }

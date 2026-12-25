@@ -65,11 +65,11 @@ void draw_debug_overlay_58714(void)
         int32_t owner;
 
         g_tactical_text_shadow = 1u;
-        draw_shadowed_text_48c90(0x0cu, 0, 0x10, 0x00185d64u, EF_S32(obj + 0x16u) >> 16, g_local_player);
+        draw_shadowed_text_48c90(0x0cu, 0, 0x10, 0x00185d64u, (int32_t)(int16_t)EF_UNIT(obj)->owner, g_local_player);
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0x0cu, 0, 0x18, 0x00185d7cu, EF_UNIT(obj)->id,
                                  g_watched_unit);
-        flags = EF_U16(obj + 0x24u);
+        flags = EF_UNIT(obj)->flags;
         g_tactical_text_shadow = 1u;
         draw_shadowed_text_48c90(0x0cu, 0, 0x20, 0x00185d8cu, (uint32_t)((flags >> 3) & 1u),
                                  (uint32_t)((flags >> 2) & 1u), (uint32_t)((flags >> 1) & 1u));
@@ -152,7 +152,7 @@ void draw_unit_info_78f3c(void)
     if (g_network_game == 0u)
         return;
     for (i = 0u; i < 8u; i++) {
-        if ((uint16_t)EF_UNIT(object)->id == EF_U16(0x001a5c30u + (uint32_t)i * 27u)) {
+        if (EF_UNIT(object)->id == g_network_players[i].unit) {
             g_tactical_text_shadow = 1u;
             draw_shadowed_text_48c90(0xcu, 0xa, 0x32, 0x001a62f0u + (uint32_t)i * 17u);
         }

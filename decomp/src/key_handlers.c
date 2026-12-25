@@ -893,7 +893,7 @@ static void camera_page(int16_t slot_flag, int16_t page)
 
 static uint8_t selected_store_category(ef_addr32 object)
 {
-    int32_t slot = (int32_t)EF_U32(object + OWNER_TYPE_FIELD) >> 24;
+    int32_t slot = EF_UNIT(object)->selected_store;
 
     return store_category((int8_t)((int32_t)EF_U32(object + (ef_addr32)(slot * 3) + STORE_RECORD) >> 24));
 }
@@ -1538,7 +1538,7 @@ void target_view_1b6b0(void)
         return;
     }
     {
-        int32_t slot = (int32_t)EF_U32(object + OWNER_TYPE_FIELD) >> 24;
+        int32_t slot = EF_UNIT(object)->selected_store;
 
         if (slot != OWNER_TYPE_AAM)
             store = (int8_t)EF_U8(object + (ef_addr32)(slot * 3) + 0x19bu);

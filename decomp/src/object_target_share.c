@@ -8,7 +8,6 @@
 #define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* Object record fields. */
-#define OBJECT_TARGET_SCORE  0x15au /* double: current object's target score */
 
 #define KIND_FOLLOWER        3u
 #define NO_TARGET            0xffu
@@ -34,8 +33,7 @@ void update_indexed_object_relation(int16_t index)
 	assigned = lookup_filtered_indexed_object(EF_UNIT(obj)->target);
 	if (!check_current_object_relation()) {
 		EF_UNIT(g_current_object)->threat = NO_TARGET;
-		EF_U32(g_current_object + OBJECT_TARGET_SCORE) = 0u;
-		EF_U32(g_current_object + OBJECT_TARGET_SCORE + 4u) = 0u;
+		EF_UNIT(g_current_object)->threat_tracking = 0.0;
 		return;
 	}
 	if (EF_UNIT(obj)->tracking + EF_F64(THREAT_MARGIN) <

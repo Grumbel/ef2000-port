@@ -115,9 +115,8 @@ void reset_object_position(int16_t id)
 	result = read_plane_cell(0, EF_UNIT(obj)->x >> 0x13, EF_UNIT(obj)->z >> 0x13);
 	EF_UNIT(obj)->speed_word = 0;
 	EF_U8(0x001a3608u) = 1;
-	EF_U32(obj + 0x91u) = 0;
+	EF_UNIT(obj)->speed = 0.0;
 	EF_U16(0x001a3615u) = (uint16_t)result;
-	EF_U32(obj + 0x95u) = 0;
 	EF_UNIT(obj)->flags3 &= 0xf7u;
 	EF_U32(0x001a3609u) = (uint32_t)x;
 	EF_U32(0x001a360du) = (uint32_t)y;

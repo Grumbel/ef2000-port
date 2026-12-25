@@ -9,6 +9,8 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
+#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
+
 /* 0x6b620, 196 bytes. Store the result of the flight step in aircraft AX:
  * speed, thrust, the three body rates, the remaining double 0x1f7018 at
  * +0x148, and flag bit 0 of +0x24 while the afterburner is on. The angles are
@@ -19,23 +21,17 @@ void store_ai_state_6b620(uint32_t ax)
 
 	if (unit == 0u)
 		return;
-	EF_U32(unit + 0x91u) = EF_U32(0x001f71b0u);
-	EF_U32(unit + 0x95u) = EF_U32(0x001f71b4u);
-	EF_U32(unit + 0x16fu) = EF_U32(0x0012850cu);
-	EF_U32(unit + 0x173u) = EF_U32(0x00128510u);
+	EF_UNIT(unit)->speed = g_ai_speed;
+	EF_UNIT(unit)->demanded_height = g_ai_thrust;
 	normalise_angles_6bca8();
-	EF_U32(unit + 0x79u) = EF_U32(0x001284ccu);
-	EF_U32(unit + 0x7du) = EF_U32(0x001284d0u);
-	EF_U32(unit + 0x81u) = EF_U32(0x001284c4u);
-	EF_U32(unit + 0x85u) = EF_U32(0x001284c8u);
-	EF_U32(unit + 0x89u) = EF_U32(0x001f71a8u);
-	EF_U32(unit + 0x8du) = EF_U32(0x001f71acu);
+	EF_UNIT(unit)->rates[0] = g_body_rate_q;
+	EF_UNIT(unit)->rates[1] = EF_F64(0x001284c4u);
+	EF_UNIT(unit)->rates[2] = EF_F64(0x001f71a8u);
 	if ((EF_U32(0x001f6f54u) & 0x7fffffffu) != 0u || EF_U32(0x001f6f50u) != 0u)
 		EF_UNIT(unit)->flags |= 1u;
 	else
 		EF_UNIT(unit)->flags &= 0xfeu;
-	EF_U32(unit + 0x148u) = EF_U32(0x001f7018u);
-	EF_U32(unit + 0x14cu) = EF_U32(0x001f701cu);
+	EF_UNIT(unit)->target_angle = g_tactical_target_angle;
 }
 
 /* 0x6bca8, 221 bytes. Normalise the three angle-like doubles of the current object (dword pointer 0x1f71bc; fields +0x69, +0x71, +0x61 = X, Y, Z) into range: if X is above the limit at 0x1863cc it is mirrored (X = k - X, with Y and Z each advanced by k = double 0x1863d4); if X is below 0x1863dc it is mirrored about 0x1863e4 with the same Y/Z advance; then Z and Y are wrapped by the period (0x1863ec / 0x1863f4) when above 0x1863d4 or below 0x1863e4. */
@@ -188,10 +184,8 @@ uint8_t offset_in_unit_frame_6e0b0(ef_addr32 out, int32_t a_id, int32_t b_id, ui
     double heading, mx, my, mz, c, s, x, y, z, px, py, pz;
     if (ua == 0u || ub == 0u)
         return 0u;
-    EF_U32(0x001f6fd0u) = EF_U32(ub + 0x71u);
-    EF_U32(0x001f6fd4u) = EF_U32(ub + 0x75u);
-    EF_U32(0x001f7060u) = EF_U32(ub + 0x69u);
-    EF_U32(0x001f7064u) = EF_U32(ub + 0x6du);
+    EF_F64(0x001f6fd0u) = EF_UNIT(ub)->roll;
+    EF_F64(0x001f7060u) = EF_UNIT(ub)->pitch;
     row = 0x001252acu + (index & 0xffu) * 279u + (sel & 0xffu) * 8u;
     memcpy(&heading, &EF_UNIT(ub)->heading, sizeof heading);
     memcpy(ef_guest_memory_ptr(0x001f6ff0u), &heading, sizeof heading);
@@ -398,13 +392,11 @@ void prepare_ai_limits_6bd88(void)
 {
     ef_addr32 unit = g_current_object;
 
-    EF_U32(0x001f7130u) = EF_U32(unit + 0x61u);
-    EF_U32(0x001f7134u) = EF_U32(unit + 0x65u);
+    g_ai_heading = EF_UNIT(unit)->heading;
     if (1.0 < g_ai_speed) {
         g_ai_pitch_rate_limit = (g_pursuit_prediction_divisor + g_pursuit_skill_weight) * 9.81 / g_ai_speed;
     } else {
-        EF_U32(0x001f7138u) = 0;
-        EF_U32(0x001f713cu) = 0;
+        g_ai_pitch_rate_limit = 0.0;
     }
     EF_U32(0x001f7050u) = 0;
     EF_U32(0x001f7054u) = 0x3ff00000u;

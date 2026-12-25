@@ -118,8 +118,8 @@ int main(void)
     assert(unit_is_a_players(6) == 0);
     g_network_game = 1;
     g_network_player_count = 2;
-    g_network_players[0].unit_packed = 12 << 16;
-    g_network_players[1].unit_packed = 6 << 16;
+    g_network_players[0].unit = 12;
+    g_network_players[1].unit = 6;
     assert(unit_is_a_players(6) == 1);
     assert(unit_is_a_players(7) == 0);
     assert(unit_is_a_players(12) == 0);

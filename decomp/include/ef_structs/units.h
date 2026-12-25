@@ -84,7 +84,7 @@ typedef struct EF_PACKED ef_unit {
     double tracking;                  /* +0x150, how well it tracks its target */
     int16_t threat;                   /* +0x158, unit that tracks it, or 0xff */
     double threat_tracking;           /* +0x15a, how well that one tracks it */
-    uint8_t unknown_162[8];           /* +0x162 */
+    double pass_heading;              /* +0x162, heading at the start of a gun pass */
     int16_t ground_target;            /* +0x16a, scene node, or 0xff */
     uint8_t mode;                     /* +0x16c, EF_MODE_... */
     uint8_t dogfight_mode;            /* +0x16d */
@@ -99,14 +99,16 @@ typedef struct EF_PACKED ef_unit {
     uint8_t hose_slot;                /* +0x18c */
     uint8_t on_ground;                /* +0x18d */
     uint8_t damage[12];               /* +0x18e, percent per part */
-    uint8_t unknown_19a;              /* +0x19a */
+    uint8_t text_variant;             /* +0x19a, which of two damage texts */
     ef_unit_store stores[EF_UNIT_STORES]; /* +0x19b */
     int8_t selected_store;            /* +0x1d7, or EF_UNIT_NO_STORE */
     int16_t chaff;                    /* +0x1d8 */
     int16_t flares;                   /* +0x1da */
     double indicator;                 /* +0x1dc */
     int32_t attack_x;                 /* +0x1e4 */
-    uint8_t unknown_1e8[25];          /* +0x1e8 */
+    int32_t aim_offset[3];            /* +0x1e8, target point of this aircraft */
+    int32_t unknown_1f4[3];           /* +0x1f4, set to 0 with it */
+    uint8_t unknown_200;              /* +0x200 */
     uint32_t attack_y;                /* +0x201 */
     uint32_t attack_height;           /* +0x205 */
     uint8_t taxiway;                  /* +0x209, or 0xff */

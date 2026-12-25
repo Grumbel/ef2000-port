@@ -47,9 +47,9 @@ void show_ai_airbrake(int16_t unit)
     uint16_t bit;
     if (record == 0)
         return;
-    bit = (uint16_t)(EF_U16(record + 0x24u) >> 15);
+    bit = (uint16_t)(EF_UNIT(record)->flags2 >> 7);
     EF_UNIT(record)->flags3 = (uint8_t)(EF_UNIT(record)->flags3 & 0xfeu);
-    EF_U16(record + 0x26u) = (uint16_t)(EF_U16(record + 0x26u) | bit);
+    EF_UNIT(record)->flags3 |= (uint8_t)bit;
     if (g_flight_world_active != 0)
         run_page_text_9e508(EF_UNIT(record)->page, ((EF_UNIT(record)->flags3 & 1u) == 0) + 7u);
 }

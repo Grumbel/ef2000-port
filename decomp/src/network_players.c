@@ -77,9 +77,9 @@ void reset_unit_owners(void)
     }
 }
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
-/* 0x544f8, 170 bytes. Copy six owner words into each 0x1b-byte entry of the table at 0x1a5c2e. */
+/* 0x544f8, 170 bytes. Keep the position of the flight of each
+ * network player. */
 void refresh_owner_entries_544f8(void)
 {
     uint8_t i;
@@ -87,15 +87,15 @@ void refresh_owner_entries_544f8(void)
     if (g_network_player_count == 0)
         return;
     for (i = 0; i < g_network_player_count; i++) {
-        ef_addr32 entry = 0x001a5c2eu + (uint32_t)i * 0x1bu;
-        ef_addr32 unit = lookup_filtered_indexed_object((int16_t)EF_U16(entry + 2u));
+        ef_network_player *player = &g_network_players[i];
+        ef_addr32 unit = lookup_filtered_indexed_object(player->unit);
 
         if (unit != 0) {
             ef_flight_group *owner = EF_FLIGHT_GROUP(EF_UNIT(unit)->flight);
 
-            EF_F64(entry + 5u) = owner->position[0];
-            EF_F64(entry + 0xdu) = owner->position[1];
-            EF_F64(entry + 0x15u) = owner->position[2];
+            player->position[0] = owner->position[0];
+            player->position[1] = owner->position[1];
+            player->position[2] = owner->position[2];
         }
     }
 }

@@ -12,13 +12,13 @@
 uint8_t flight_near_network_player(int16_t index, uint8_t unit)
 {
     uint8_t result = 0;
-    uint32_t off = (uint32_t)unit * 27u;
+    const ef_network_player *player = &g_network_players[unit];
 
     if (index == 0xff)
         return 0;
-    if (lookup_filtered_indexed_object(EF_S32(0x001a5c2eu + off) >> 16) != 0) {
+    if (lookup_filtered_indexed_object(player->unit) != 0) {
         if (distance_2d_b415c(ef_guest_address(EF_FLIGHT_GROUP(index)->position),
-                           0x001a5c30u + off + 3u) < g_flight_activation_distance)
+                           ef_guest_address(player->position)) < g_flight_activation_distance)
             result = 1;
     }
     if (EF_FLIGHT_GROUP(index)->mode == EF_MODE_NONE)
@@ -79,7 +79,7 @@ uint8_t site_near_network_player(int16_t index, uint8_t unit)
     v[0] = (double)site->position_x * scale;
     v[1] = (double)site->position_y * scale;
     v[2] = (double)site->position_height * scale;
-    d = distance_2d_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
+    d = distance_2d_b415c(ef_guest_address(v), ef_guest_address(g_network_players[unit].position));
     return !(d >= 120000.0);
 }
 
@@ -109,7 +109,7 @@ uint8_t site_far_from_network_player(int16_t index, uint8_t unit)
     v[0] = (double)site->position_x * scale;
     v[1] = (double)site->position_y * scale;
     v[2] = (double)site->position_height * scale;
-    d = distance_2d_b415c(ef_guest_address(v), 0x001a5c30u + (uint32_t)unit * 27u + 3u);
+    d = distance_2d_b415c(ef_guest_address(v), ef_guest_address(g_network_players[unit].position));
     return d >= 140000.0;
 }
 

@@ -225,7 +225,7 @@ uint32_t combat_near_player(void)
         found = 1u;
     if (g_network_game != 0u) {
         for (n = 0u; n < g_network_player_count; n++) {
-            ef_addr32 u = lookup_filtered_indexed_object((int32_t)EF_U32((uint32_t)n * 0x1bu + 0x001a5c2eu) >> 16);
+            ef_addr32 u = lookup_filtered_indexed_object(g_network_players[n].unit);
             if (u != 0u && (uint8_t)flight_near_combat(EF_UNIT(u)->flight) != 0u)
                 found = 1u;
         }

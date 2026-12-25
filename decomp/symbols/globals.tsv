@@ -33,7 +33,7 @@ addr	size	type	name	evidence	notes
 0x0019bb5e	2	int16_t	g_active_group	0x2dba4 compares signed AX	group of the watched unit, row of g_flights
 0x001a14f8	4	ef_addr32	g_ground_sites	0x2b5f2/0x2b6b8 loads	pointer to 0x45-byte ground site records
 0x001a3020	24	double[3]	g_player_position	0x2dca7 uses immediate as 2D point	world position of the player's aircraft in metres, z down
-0x001a5c2e	8 * 0x1b	struct ef_network_player[]	g_network_players	0x2dc26 probes index*27	unit, ready flag and position of each network player
+0x001a5c30	8 * 0x1b	struct ef_network_player[]	g_network_players	0x2dc26 probes index*27	unit, ready flag and position of each network player
 0x001a3580	4	uint32_t	g_filtered_object_lookup_calls	0x7489e INC	lookup counter increases even for invalid indices; wraps modulo 2^32
 0x001a666b	1	uint8_t	g_local_player	0x2b558 compares neighbor byte 0	player number of this machine in a network game
 0x001f71bc	4	ef_addr32	g_current_object	0x238aa reads; 0x23800 reads	current object pointer; slot-sync uses byte offsets +0x146/+0x158

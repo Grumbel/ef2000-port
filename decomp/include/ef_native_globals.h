@@ -420,7 +420,7 @@
 
 #define g_weapon_type_records ((ef_weapon_type *)ef_guest_memory_ptr(0x0012bc94u))
 
-#define g_network_players ((ef_network_player *)ef_guest_memory_ptr(0x001a5c2eu))
+#define g_network_players ((ef_network_player *)ef_guest_memory_ptr(0x001a5c30u))
 
 #define g_flak_burst_free EF_U32(0x0019bb40u)
 

@@ -303,8 +303,6 @@ void rank_air_contacts_633ac(void)
 #define SCAN_HEIGHT          (*(double *)ef_guest_memory_ptr(0x0012822cu))
 #define RADAR_MODE_SEARCH    1u
 
-#define UNIT_POS             0x00u  /* three int32, 24.8 fixed point */
-#define UNIT_ID              0x12u  /* word */
 #define UNIT_DYING           0x04u
 #define UNIT_DEAD            0x08u
 #define UNIT_HEADING(i)      (*(double *)ef_guest_memory_ptr(unit + 0xa1u + (uint32_t)(i) * 8u))
@@ -312,7 +310,6 @@ void rank_air_contacts_633ac(void)
 #define CONTACT_FLAGS        0x08u  /* byte */
 #define CONTACT_FRIENDLY     0x09u  /* byte */
 #define CONTACT_DISTANCE     0x0eu  /* int32, squared view distance */
-#define CONTACT_SELECTED     0x01u
 #define CONTACT_ATTACKING    0x02u
 #define CONTACT_LOCKED       0x04u
 
@@ -378,7 +375,7 @@ static void add_unit_contact(ef_addr32 unit, const int32_t *view)
             scale = 1;
         EF_S32(record + CONTACT_SCORE) = EF_S32(record + CONTACT_SCORE) / scale;
     }
-    EF_U16(record + 0x00u) = EF_U16(unit + UNIT_ID);
+    EF_U16(record + 0x00u) = (uint16_t)(EF_UNIT(unit)->speed_word);
     store_heading(record, unit);
     EF_U16(record + CONTACT_ID) = (uint16_t)EF_UNIT(unit)->id;
     EF_U8(record + CONTACT_KIND) = KIND_AIRCRAFT;
@@ -431,8 +428,8 @@ void collect_radar_contacts_625d8(void)
                 continue;
 
             rel[0] = ((EF_UNIT(unit)->x >> 8) - g_player_x) / 64;
-            rel[1] = ((EF_S32(unit + UNIT_POS + 4u) >> 8) - g_player_height) / 64;
-            rel[2] = ((EF_S32(unit + UNIT_POS + 8u) >> 8) - g_player_y) / 64;
+            rel[1] = ((EF_UNIT(unit)->y >> 8) - g_player_height) / 64;
+            rel[2] = ((EF_UNIT(unit)->z >> 8) - g_player_y) / 64;
             if ((int32_t)((uint32_t)(rel[0] * rel[0]) + (uint32_t)(rel[1] * rel[1]) + (uint32_t)(rel[2] * rel[2])) >=
                 (int32_t)g_cockpit_range_squared)
                 continue;

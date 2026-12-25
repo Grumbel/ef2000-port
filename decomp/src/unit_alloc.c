@@ -4,6 +4,8 @@
 /* Allocating and resetting a unit record in the first free unit slot
  * (0x8c0f0). */
 
+#include <string.h>
+
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
@@ -37,22 +39,20 @@ static void set_identity(ef_addr32 matrix)
 
 static void reset_unit_record(ef_addr32 unit)
 {
-	EF_U32(unit + 0x17fu) = 0;
-	EF_U32(unit + 0x183u) = 0;
+	EF_UNIT(unit)->airbrake = 0.0;
 	EF_UNIT(unit)->tanker_row = 0xff;
 	EF_UNIT(unit)->owner = 0xff;
-	EF_U16(unit + 0x24u) &= 0x201eu;
+	EF_UNIT(unit)->flags &= 0x1eu;
+	EF_UNIT(unit)->flags2 &= 0x20u;
 	EF_UNIT(unit)->flight = 0xff;              /* type */
 	EF_UNIT(unit)->member = 0xff;               /* member index */
 	EF_UNIT(unit)->flags3 &= 0xf2u;
-	EF_U32(unit + 0x2bu) = EF_U32(DEFAULT_SHORT_NAME);
-	EF_U8(unit + 0x2fu) = EF_U8(DEFAULT_SHORT_NAME + 4u);
+	memcpy(EF_UNIT(unit)->name, ef_guest_memory_ptr(DEFAULT_SHORT_NAME), 5);
 	EF_UNIT(unit)->id = 0xff;              /* slot */
 	EF_UNIT(unit)->wingman = 0xff;              /* partner */
 	clear_dwords(unit + 0x49u, 20);           /* 0x49..0x98 */
 	EF_UNIT(unit)->speed_word = 0;
-	EF_U32(unit + 0x99u) = 0;
-	EF_U32(unit + 0x9du) = 0;
+	EF_UNIT(unit)->speed2 = 0.0;
 	set_identity(unit + 0xa1u);
 	EF_UNIT(unit)->aircraft = 0xff;               /* class */
 	EF_UNIT(unit)->radar_mode = 1;
@@ -63,12 +63,11 @@ static void reset_unit_record(ef_addr32 unit)
 	EF_UNIT(unit)->ecm_power = 0;
 	EF_UNIT(unit)->ecm_cursor = 0;
 	EF_UNIT(unit)->radar_lock = 0;
-	EF_U8(unit + 0x145u) = 0;
+	EF_UNIT(unit)->unknown_145 = 0;
 	EF_UNIT(unit)->target = 0;
 	clear_dwords(unit + 0x148u, 4);
 	EF_UNIT(unit)->threat = 0;
-	EF_U32(unit + 0x15au) = 0;
-	EF_U32(unit + 0x15eu) = 0;
+	EF_UNIT(unit)->threat_tracking = 0.0;
 	EF_UNIT(unit)->taxiway = 0;
 	EF_UNIT(unit)->taxi_counter = 0;
 	EF_UNIT(unit)->apron = 0;

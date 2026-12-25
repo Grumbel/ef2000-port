@@ -226,7 +226,6 @@ enum {
     LOCK_TRACK_COARSE = 0x30,
     LOCK_TRACK_FINE = 0x40,
     LOCK_LASER = 0x80,
-    OBJECT_ECM = 0x141,
     TIALD_FOV_COUNT = 3,
     JTIDS_MAX_RANGE = 6,
     DASS_MAX_RANGE = 3
@@ -519,7 +518,6 @@ enum {
     STATION_COUNT = 20,
     WEAPON_CATEGORY_LASER_GUIDED = 3,
     OBJECT_STATIONS = 0x198,
-    OBJECT_SELECTED_STATION = 0x1d7,
     ENTRY_FLAGS_HIGH = 0x23,
     ENTRY_POSITION_VALID = 0x10,
     TIALD_NEAR_RANGE = 0x2c79,
@@ -546,7 +544,7 @@ uint8_t aim_tiald_at_waypoint(void)
 
     if (object == 0)
         return 0;
-    station = (int8_t)EF_U8(object + OBJECT_SELECTED_STATION);
+    station = EF_UNIT(object)->selected_store;
     if (station_weapon_category(object, station) != WEAPON_CATEGORY_LASER_GUIDED)
         station = next_station_of_category(WEAPON_CATEGORY_LASER_GUIDED);
     g_cockpit_mode = 4;
@@ -714,7 +712,7 @@ void select_ecm(void)
     }
     object = lookup_filtered_indexed_object(g_watched_unit);
     if (object != 0)
-        EF_U8(object + OBJECT_ECM) = g_ecm_enabled;
+        EF_UNIT(object)->ecm_on = g_ecm_enabled;
 }
 
 /* Third-MFD pages; the radar-panel byte selects which one is drawn. */

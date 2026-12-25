@@ -13,7 +13,6 @@ enum {
     REFERENCE_RECORD_SIZE = 171,
     REFERENCE_HIDDEN = 0x47,
     REFERENCE_READY = 0x48,
-    OBJECT_INDEX = 0x16,
     OBJECT_FLAGS = 0x24,
     OBJECT_GONE = 0x08,
     OBJECT_GROUP = 0x28,
@@ -65,7 +64,7 @@ void view_previous_unit(void)
         object = lookup_filtered_indexed_object(index);
         remaining--;
         if (object_is_viewable(object)) {
-            g_view_target_unit = EF_S16(object + OBJECT_INDEX);
+            g_view_target_unit = EF_UNIT(object)->id;
             break;
         }
     }

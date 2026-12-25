@@ -24,7 +24,6 @@
 #define CLASS_PENDING        0x20u
 
 #define UNIT_NAME            0x2bu
-#define UNIT_FLAG            0x45u  /* word */
 
 /* Add SLOT to the first free member word of TYPE; returns its index. */
 static uint8_t add_member(int16_t type, int16_t slot)
@@ -98,7 +97,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
         return;
     unit = indexed_object_direct_slot(slot);
     EF_UNIT(unit)->id = (uint16_t)slot;
-    EF_U16(unit + 0x1au) = 0;
+    EF_UNIT(unit)->unknown_1a = 0;
     EF_UNIT(unit)->flags &= 0xe3u;
     EF_UNIT(unit)->flags3 &= 0x9fu;
     if (name != 0u) {
@@ -112,7 +111,7 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     }
     EF_UNIT(unit)->name_entry = find_named_entry_81354(key);
     EF_UNIT(unit)->aircraft = EF_FLIGHT_GROUP(type)->aircraft;
-    EF_U16(unit + UNIT_FLAG) = flag;
+    EF_UNIT(unit)->unknown_45 = flag;
     if (g_flight_world_active != 0u) {
         EF_UNIT(unit)->page = (uint16_t)lookup_record_value(EF_UNIT(unit)->aircraft);
         select_page_9e3f8((uint32_t)(int32_t)EF_UNIT(unit)->page);
@@ -125,12 +124,9 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
     EF_UNIT(unit)->member = add_member(type, slot);
     pair_with_member(unit, type);
 
-    EF_U32(unit + 0x61u) = 0;
-    EF_U32(unit + 0x65u) = 0;
-    EF_U32(unit + 0x69u) = 0;
-    EF_U32(unit + 0x6du) = 0;
-    EF_U32(unit + 0x71u) = 0;
-    EF_U32(unit + 0x75u) = 0;
+    EF_UNIT(unit)->heading = 0.0;
+    EF_UNIT(unit)->pitch = 0.0;
+    EF_UNIT(unit)->roll = 0.0;
     EF_UNIT(unit)->mode = EF_FLIGHT_GROUP(type)->mode;
     place_unit(unit, type);
     init_weapon_slots(unit, (uint32_t)(int32_t)type);
@@ -139,14 +135,11 @@ void create_unit_8c49c(int16_t type, ef_addr32 name, uint8_t flag, uint32_t unus
 
     EF_UNIT(unit)->target = NO_SLOT;
     EF_UNIT(unit)->threat = NO_SLOT;
-    EF_U32(unit + 0x15au) = 0;
-    EF_U32(unit + 0x15eu) = 0;
+    EF_UNIT(unit)->threat_tracking = 0.0;
     EF_UNIT(unit)->ground_target = NO_SLOT;
     EF_UNIT(unit)->missile = 0;
-    EF_U32(unit + 0x148u) = 0;
-    EF_U32(unit + 0x14cu) = 0;
-    EF_U32(unit + 0x150u) = 0;
-    EF_U32(unit + 0x154u) = 0;
+    EF_UNIT(unit)->target_angle = 0.0;
+    EF_UNIT(unit)->tracking = 0.0;
     reset_unit_links(slot);
     set_unit_speed_8cc40(slot);
 

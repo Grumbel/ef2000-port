@@ -94,15 +94,15 @@ void fire_object_slot_2a1fc(int16_t id, uint8_t slot, uint32_t arg)
 				lim = 8;
 			if ((int32_t)n >= lim)
 				break;
-			create_unit_87db8((uint32_t)pos[0], (uint32_t)pos[1], (uint32_t)pos[2], (uint32_t)(EF_S32(obj + 0xau) >> 16),
-			                 (uint32_t)(EF_S32(obj + 0xcu) >> 16), 0u, (uint32_t)(EF_UNIT(obj)->speed_word >> 16),
+			create_unit_87db8((uint32_t)pos[0], (uint32_t)pos[1], (uint32_t)pos[2], (uint32_t)((int32_t)(int16_t)EF_UNIT(obj)->pitch_word),
+			                 (uint32_t)((int32_t)(int16_t)EF_UNIT(obj)->heading_word), 0u, (uint32_t)(EF_UNIT(obj)->speed_word >> 16),
 			                 (uint32_t)(EF_S32(ent + 0x198u) >> 24), arg, obj);
 			n = (int16_t)(n + 1);
 			EF_U16(ent + 0x19cu) = (uint16_t)(EF_U16(ent + 0x19cu) - 1u);
 		}
 	} else {
-		create_unit_87db8((uint32_t)pos[0], (uint32_t)pos[1], (uint32_t)pos[2], (uint32_t)(EF_S32(obj + 0xau) >> 16),
-		                 (uint32_t)(EF_S32(obj + 0xcu) >> 16), 0u, (uint32_t)(EF_UNIT(obj)->speed_word >> 16),
+		create_unit_87db8((uint32_t)pos[0], (uint32_t)pos[1], (uint32_t)pos[2], (uint32_t)((int32_t)(int16_t)EF_UNIT(obj)->pitch_word),
+		                 (uint32_t)((int32_t)(int16_t)EF_UNIT(obj)->heading_word), 0u, (uint32_t)(EF_UNIT(obj)->speed_word >> 16),
 		                 (uint32_t)k, arg, obj);
 		EF_U16(ent + 0x19cu) = (uint16_t)(EF_U16(ent + 0x19cu) - 1u);
 	}

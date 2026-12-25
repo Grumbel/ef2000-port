@@ -191,7 +191,7 @@ void apply_unit_status_packet_5674c(ef_addr32 message)
 	for (i = 0; i < 12u; ++i)
 		EF_UNIT(unit)->damage[i] = packet->damage[i];
 	flags = packet->flags;
-	EF_UNIT(unit)->unknown_19a = (uint8_t)(flags & 1u);
+	EF_UNIT(unit)->text_variant = (uint8_t)(flags & 1u);
 
 	open_entry_cd150(EF_UNIT(unit)->page);
 	cursor = cursor_table_word();

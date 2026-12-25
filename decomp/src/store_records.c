@@ -65,9 +65,9 @@ void update_player_weapon(void)
     z += (int32_t)((uint32_t)m[7] * (uint32_t)b + (uint32_t)m[6] * (uint32_t)c + (uint32_t)m[8] * (uint32_t)a) / 0x6900;
     if ((int16_t)EF_U16(SLOT_86110(p) + 0x19cu) > 0) {
         create_unit_87db8((uint32_t)x, (uint32_t)y, (uint32_t)z,
-                         (uint32_t)((int32_t)EF_U32(p + 0xau) >> 16),
-                         (uint32_t)((int32_t)EF_U32(p + 0xcu) >> 16),
-                         (uint32_t)((int32_t)EF_U32(p + 0xeu) >> 16),
+                         (uint32_t)((int32_t)(int16_t)EF_UNIT(p)->pitch_word),
+                         (uint32_t)((int32_t)(int16_t)EF_UNIT(p)->heading_word),
+                         (uint32_t)((int32_t)(int16_t)EF_UNIT(p)->roll_word),
                          (uint32_t)g_player_speed, (uint32_t)KIND_86110(p),
                          g_tactical_cursor_lock, p);
         kind = KIND_86110(p);

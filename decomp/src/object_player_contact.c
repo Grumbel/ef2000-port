@@ -21,7 +21,6 @@
 #define NO_TARGET 0xff
 
 /* Unit fields. */
-#define UNIT_POS 0x49 /* x, y, z doubles */
 
 #define TYPE_TABLE 0x12bc94u /* g_weapon_type_records, 0x91 bytes per type */
 #define TYPE_RECORD_SIZE 0x91
@@ -65,7 +64,7 @@ void check_missile_contact(ef_addr32 object)
 
 	convert_scene_vector(object, ef_guest_address(scene));
 	memcpy(eye, &EF_UNIT(player)->position[0], 2 * sizeof(double));
-	eye[2] = EF_F64(player + UNIT_POS + 16) + EF_F64(PLAYER_EYE_OFFSET);
+	eye[2] = EF_UNIT(player)->position[2] + EF_F64(PLAYER_EYE_OFFSET);
 	if ((uint8_t)store_scaled_vectors_7b08c((uint32_t)(uintptr_t)eye, (uint32_t)(uintptr_t)scene) != 0)
 		return;
 

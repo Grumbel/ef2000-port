@@ -183,8 +183,8 @@ double player_weapon_range_8a6d4(void)
 		return result;
 
 	shooter_pos[0] = EF_UNIT(shooter)->position[0];
-	shooter_pos[1] = EF_F64(shooter + OBJECT_POSITION + 8u);
-	shooter_pos[2] = EF_F64(shooter + OBJECT_POSITION + 16u);
+	shooter_pos[1] = EF_UNIT(shooter)->position[1];
+	shooter_pos[2] = EF_UNIT(shooter)->position[2];
 	reach = missile_reach(shooter, type);
 
 	position[0] = (double)EF_UNIT(target)->z * 2.4384 * (1.0 / 256.0);

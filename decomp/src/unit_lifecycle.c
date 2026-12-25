@@ -143,7 +143,7 @@ void credit_hit_74480(int32_t a)
     owner = EF_FLIGHT_GROUP(EF_UNIT(rb)->flight);
     owner->unknown_c9++;
     if (g_network_game != 0u && EF_UNIT(rb)->owner != g_local_player) {
-        send_byte_word_byte_packet_3e(EF_U8(rb + 0x18u), (uint32_t)(int32_t)EF_UNIT(rb)->id, owner->unknown_c9);
+        send_byte_word_byte_packet_3e((uint8_t)EF_UNIT(rb)->owner, (uint32_t)(int32_t)EF_UNIT(rb)->id, owner->unknown_c9);
         return;
     }
     draw_object_entries_46168((int32_t)EF_UNIT(rb)->id, 0x23u, owner->unknown_c9, 0u, 0u);
@@ -165,8 +165,7 @@ void destroy_unit_74718(uint32_t id)
         if ((uint16_t)EF_UNIT(u)->target != 0xffu) {
             ef_addr32 p = lookup_filtered_indexed_object(EF_UNIT(u)->target);
             if (p != 0u && EF_U16(p + 0x158u) == (uint16_t)uid) {
-                EF_U32(p + 0x15au) = 0u;
-                EF_U32(p + 0x15eu) = 0u;
+                EF_UNIT(p)->threat_tracking = 0.0;
                 EF_UNIT(p)->threat = 0xffu;
             }
         }
@@ -178,7 +177,7 @@ void destroy_unit_74718(uint32_t id)
                 send_packet_2b((int16_t)uid, 1, 0x64);
         }
     }
-    if (((int32_t)EF_U32(u + 0x16u) >> 16) == 0xff || (uint16_t)g_local_player == EF_UNIT(u)->owner) {
+    if ((int16_t)EF_UNIT(u)->owner == 0xff || (uint16_t)g_local_player == EF_UNIT(u)->owner) {
         if ((EF_UNIT(u)->flags & EF_UNIT_CRIPPLED) == 0u && unit_is_a_players((int16_t)uid) == 0u) {
             uint32_t m = map_code_74448(EF_UNIT(u)->aircraft);
             EF_UNIT(u)->wreck_timer = 0x96u;
@@ -296,11 +295,11 @@ uint32_t run_unit_setup_7e670(void)
             ef_addr32 u = lookup_filtered_indexed_object((int32_t)i);
             if (u == 0u)
                 continue;
-            if (((int32_t)EF_U32(u + 0x16u) >> 16) == 0xfe)
+            if ((int16_t)EF_UNIT(u)->owner == 0xfe)
                 EF_UNIT(u)->owner = (uint16_t)g_local_player;
             if ((uint16_t)g_local_player == EF_UNIT(u)->owner)
                 continue;
-            if (((int32_t)EF_U32(u + 0x16u) >> 16) == 0xff)
+            if ((int16_t)EF_UNIT(u)->owner == 0xff)
                 continue;
             if ((EF_UNIT(u)->flags & EF_UNIT_FREE) != 0u)
                 continue;
@@ -394,8 +393,7 @@ void destroy_unit_8cf10(int32_t unit)
 		}
 	}
 	EF_UNIT(u)->speed_word = 0u;
-	EF_U32(u + 0x91u) = 0u;
-	EF_U32(u + 0x95u) = 0u;
+	EF_UNIT(u)->speed = 0.0;
 	EF_UNIT(u)->flags3 = (uint8_t)(EF_UNIT(u)->flags3 & 0xf7u);
 	update_view_sound();
 	pack_runtime_position(-1, EF_UNIT(u)->x >> 8, EF_UNIT(u)->z >> 8, 0u);

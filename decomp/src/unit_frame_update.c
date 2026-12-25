@@ -206,8 +206,7 @@ void refresh_selection_frame_8bb50(void)
     }
     if (g_network_game != 0) {
         uint8_t i = g_local_player;
-        uint32_t base = (uint32_t)i * 27u + 0x001a5c33u;
-        double *position = ef_guest_memory_ptr(base);
+        double *position = g_network_players[i].position;
 
         position[0] = g_player_position[0];
         position[1] = g_player_position[1];

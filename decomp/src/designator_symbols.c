@@ -227,7 +227,7 @@ void draw_release_cue(void)
 
     if (object == 0)
         return;
-    station = (int8_t)EF_U8(object + OBJECT_SELECTED_STATION);
+    station = EF_UNIT(object)->selected_store;
     if (station == NO_STATION)
         return;
     weapon = (int8_t)EF_U8(object + OBJECT_STATIONS + (uint32_t)(station * STATION_SIZE));

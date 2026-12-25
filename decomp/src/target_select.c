@@ -11,8 +11,6 @@
 #define UNIT_SLOT            0x16u   /* word */
 #define UNIT_FLAGS           0x24u   /* byte */
 #define UNIT_HIDDEN          0x08u
-#define UNIT_TARGET_A        0x150u  /* dword */
-#define UNIT_TARGET_B        0x154u  /* dword */
 
 #define MIN_LOCK_ALTITUDE    0x2800
 #define ENTRY_BLOCK          EF_U32(0x000831a0u)
@@ -165,8 +163,7 @@ void select_panel_target_66548(void)
 	if (g_tactical_selected_object != 0u) {
 		EF_UNIT(player)->target = EF_U16(g_tactical_selected_object + UNIT_SLOT);
 	} else {
-		EF_U32(player + UNIT_TARGET_A) = 0;
-		EF_U32(player + UNIT_TARGET_B) = 0;
+		EF_UNIT(player)->tracking = 0.0;
 	}
 }
 

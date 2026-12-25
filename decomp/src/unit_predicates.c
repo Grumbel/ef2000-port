@@ -84,8 +84,8 @@ uint32_t network_player_in_flight(int16_t id, uint32_t slot)
     if (id == 0xff)
         return 0;
     slot &= 0xffu;
-    unit = lookup_filtered_indexed_object(EF_S16(0x001a5c30u + slot * 27u));
-    return unit != 0 && EF_U16(unit + 0x28u) == (uint16_t)id;
+    unit = lookup_filtered_indexed_object(g_network_players[slot].unit);
+    return unit != 0 && EF_UNIT(unit)->flight == id;
 }
 
 /* 0x7556c, 90 bytes. Return the pointer or value associated with the unit's slot. */

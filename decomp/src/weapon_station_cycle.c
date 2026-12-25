@@ -9,7 +9,6 @@ enum {
     STATION_COUNT = 20,
     OBJECT_STATION_TYPE = 0x19b,   /* 3-byte stations: type, then a count word */
     OBJECT_STATION_COUNT = 0x19c,
-    OBJECT_SELECTED_STATION = 0x1d7,
     WEAPON_RECORD_SIZE = 0x91,
     SKIPPED_TYPE_A = 0x21,
     SKIPPED_TYPE_B = 0x22
@@ -40,9 +39,9 @@ int16_t next_station_of_category(uint8_t category)
     int16_t selected_type;
     int8_t type;
 
-    if ((int8_t)EF_U8(object + OBJECT_SELECTED_STATION) >= STATION_COUNT)
-        EF_U8(object + OBJECT_SELECTED_STATION) = 0;
-    selected = (int8_t)EF_U8(object + OBJECT_SELECTED_STATION);
+    if (EF_UNIT(object)->selected_store >= STATION_COUNT)
+        EF_UNIT(object)->selected_store = 0;
+    selected = EF_UNIT(object)->selected_store;
     if (selected == STATION_COUNT)
         return STATION_COUNT;
     selected_type = station_type(object, selected);
@@ -52,7 +51,7 @@ int16_t next_station_of_category(uint8_t category)
         station++;
         if (station >= STATION_COUNT)
             station = 0;
-        if (station == (int8_t)EF_U8(object + OBJECT_SELECTED_STATION))
+        if (station == EF_UNIT(object)->selected_store)
             break;
         type = station_type(object, station);
         if (weapon_category(type) != category || station_count(object, station) == 0)

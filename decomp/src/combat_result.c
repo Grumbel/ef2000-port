@@ -180,7 +180,7 @@ static void score_team_hit(ef_addr32 shooter, int32_t x, int32_t z)
 		on_target = g_kots_side_bases[0].position[0] == x && g_kots_side_bases[0].position[1] == z;
 	if (on_target) {
 		SCORE(side) = (uint16_t)(SCORE(side) + TARGET_BONUS);
-		send_packet_2c(EF_U8(shooter + OBJECT_SIDE), 0, 0, 1, 0);
+		send_packet_2c((uint8_t)EF_UNIT(shooter)->owner, 0, 0, 1, 0);
 	} else {
 		SCORE(EF_S16(shooter + OBJECT_SIDE)) = (uint16_t)(SCORE(EF_S16(shooter + OBJECT_SIDE)) - WRONG_TARGET);
 	}
@@ -370,7 +370,7 @@ void record_ground_unit_result(int16_t node_index, int16_t outcome, int16_t dama
 	if (outcome == EF_STATUS_DEAD && g_linked_session != 0u && g_kots_mode == SCORE_LOSSES && shooter != 0u) {
 		if ((uint16_t)EF_FLIGHT_GROUP(EF_UNIT(shooter)->flight)->side != (uint16_t)EF_SCENE_NODE(node)->side) {
 			SCORE((int16_t)EF_UNIT(shooter)->owner) = (uint16_t)(SCORE((int16_t)EF_UNIT(shooter)->owner) + NODE_SCORE);
-			send_packet_2c(EF_U8(shooter + OBJECT_SIDE), 0, 0, 1, 0);
+			send_packet_2c((uint8_t)EF_UNIT(shooter)->owner, 0, 0, 1, 0);
 		} else {
 			SCORE((int16_t)EF_UNIT(shooter)->owner) = (uint16_t)(SCORE((int16_t)EF_UNIT(shooter)->owner) - NODE_PENALTY);
 		}

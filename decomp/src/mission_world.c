@@ -5,7 +5,6 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define CONFIG_NAME 0x125828u        /* string */
 
@@ -280,15 +279,11 @@ void setup_mission_world_49228(void)
 
 	g_message_filter = g_connection_mode_was_3 != 0;
 	for (i = 0; i < 8; ++i) {
-		rec = 0x1a5c30u + (uint32_t)i * 0x1bu;
-		EF_U16(rec) = NO_ID;
-		EF_U32(rec + 3u) = 0;
-		EF_U32(rec + 7u) = 0;
-		EF_U32(rec + 11u) = 0;
-		EF_U32(rec + 15u) = 0;
-		EF_U32(rec + 19u) = 0;
-		EF_U32(rec + 23u) = 0;
-		EF_U8(rec + 2u) = 0;
+		g_network_players[i].unit = NO_ID;
+		g_network_players[i].position[0] = 0.0;
+		g_network_players[i].position[1] = 0.0;
+		g_network_players[i].position[2] = 0.0;
+		g_network_players[i].ready = 0;
 	}
 	if (g_flight_world_active != 0)
 		collect_marked_objects_7775c();

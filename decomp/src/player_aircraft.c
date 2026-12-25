@@ -7,17 +7,13 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 #define NO_OBJECT 0xff
-#define SLOT_TABLE 0x001a5c30u
-#define SLOT_SIZE 27u
 #define WEAPON_KINDS 0x0012bc94u
 #define WEAPON_KIND_SIZE 0x91u
 #define SCENE_TAKEOVER 0x12
 
 #define OBJ_POSITION 0x49u
-#define OBJ_ANGLES 0x61u
 #define OBJ_STORES 0x19bu
 #define OBJ_DEAD 0x08u
 #define OBJ_GEAR_DOWN 0x40u
@@ -43,7 +39,6 @@ void take_control_8f644(int16_t object)
 {
     ef_addr32 aircraft;
     ef_addr32 previous;
-    ef_addr32 slot;
     uint8_t airborne_mode;
     int8_t store;
 
@@ -82,16 +77,15 @@ void take_control_8f644(int16_t object)
     aircraft = lookup_filtered_indexed_object(object);
     g_active_group = (uint16_t)EF_UNIT(aircraft)->flight;
     g_watched_group = (uint16_t)EF_UNIT(aircraft)->flight;
-    slot = SLOT_TABLE + (uint32_t)g_local_player * SLOT_SIZE;
-    EF_U8(slot + 2u) = 1u;
-    EF_U16(slot) = (uint16_t)object;
+    g_network_players[g_local_player].ready = 1u;
+    g_network_players[g_local_player].unit = (int16_t)object;
     g_landing_gear_down = (EF_UNIT(aircraft)->flags & OBJ_GEAR_DOWN) != 0u ? 1u : 0u;
     EF_UNIT(aircraft)->owner = g_local_player;
     g_watched_unit = (uint16_t)object;
     airborne_mode = 1.0 > EF_UNIT(aircraft)->speed ? 0u : 1u;
     clear_flight_model_state();
     start_flight_79d18(aircraft + OBJ_POSITION, EF_UNIT(aircraft)->heading,
-                       EF_F64(aircraft + OBJ_ANGLES + 8u), EF_F64(aircraft + OBJ_ANGLES + 16u),
+                       EF_UNIT(aircraft)->pitch, EF_UNIT(aircraft)->roll,
                        EF_UNIT(aircraft)->speed, EF_UNIT(aircraft)->fuel,
                        EF_UNIT(aircraft)->on_ground, airborne_mode, 0u);
     publish_entry_position_8f930();

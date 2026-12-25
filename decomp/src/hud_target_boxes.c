@@ -413,7 +413,7 @@ void draw_range_marker_5df08(void)
 	obj = lookup_filtered_indexed_object(HI(0x001f71c8u));
 	if (obj == 0)
 		return;
-	sel = ((int32_t)EF_U32(obj + 0x1d4u)) >> 24;
+	sel = EF_UNIT(obj)->selected_store;
 	if (sel == 0x14)
 		return;
 	EF_U8(0x001a6d20u) = 0;

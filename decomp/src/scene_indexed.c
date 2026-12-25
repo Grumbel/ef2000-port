@@ -37,7 +37,7 @@ uint8_t unit_is_a_players(int16_t index)
     if (index == g_watched_unit) { return 1; }
     if (g_network_game != 0) {
         for (unsigned i = 0; i < g_network_player_count; ++i) {
-            int16_t matched = (int16_t)(g_network_players[i].unit_packed >> 16);
+            int16_t matched = g_network_players[i].unit;
             if (index == matched) { return 1; }
         }
     }

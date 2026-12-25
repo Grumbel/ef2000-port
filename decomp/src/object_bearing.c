@@ -60,8 +60,8 @@ void update_indexed_projection_globals(int16_t index, ef_addr32 point)
 	if (obj == 0u)
 		return;
 	EF_F64(WORLD_OFFSET) = EF_F64(point) - EF_UNIT(obj)->position[0];
-	EF_F64(WORLD_OFFSET + 8u) = EF_F64(point + 8u) - EF_F64(obj + OBJECT_POSITION + 8u);
-	EF_F64(WORLD_OFFSET + 16u) = EF_F64(point + 16u) - EF_F64(obj + OBJECT_POSITION + 16u);
+	EF_F64(WORLD_OFFSET + 8u) = EF_F64(point + 8u) - EF_UNIT(obj)->position[1];
+	EF_F64(WORLD_OFFSET + 16u) = EF_F64(point + 16u) - EF_UNIT(obj)->position[2];
 	mul_object_matrix_transpose_vector(WORLD_OFFSET, LOCAL_OFFSET, index);
 
 	g_bearing_range_yz = range_of(EF_F64(LOCAL_Y), EF_F64(LOCAL_Z));
@@ -91,8 +91,8 @@ uint8_t test_indexed_spatial_overlap(int16_t index, ef_addr32 point, double limi
 	if (obj == 0u)
 		return 0;
 	EF_F64(WORLD_OFFSET) = EF_F64(point) - EF_UNIT(obj)->position[0];
-	EF_F64(WORLD_OFFSET + 8u) = EF_F64(point + 8u) - EF_F64(obj + OBJECT_POSITION + 8u);
-	EF_F64(WORLD_OFFSET + 16u) = EF_F64(point + 16u) - EF_F64(obj + OBJECT_POSITION + 16u);
+	EF_F64(WORLD_OFFSET + 8u) = EF_F64(point + 8u) - EF_UNIT(obj)->position[1];
+	EF_F64(WORLD_OFFSET + 16u) = EF_F64(point + 16u) - EF_UNIT(obj)->position[2];
 	if (whole_magnitude(EF_F64(WORLD_OFFSET)) > limit)
 		inside = 0;
 	else if (whole_magnitude(EF_F64(WORLD_OFFSET + 8u)) > limit)

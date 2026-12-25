@@ -210,15 +210,15 @@ EF_STATIC_ASSERT(ef_weapon_type_guidance_off, offsetof(ef_weapon_type, guidance)
 EF_STATIC_ASSERT(ef_weapon_type_range_off, offsetof(ef_weapon_type, range) == 0x0f);
 EF_STATIC_ASSERT(ef_weapon_type_size, sizeof(ef_weapon_type) == 0x91);
 
-/* A player of a network game, 27 bytes each at 0x1a5c2e. */
+/* A player of a network game, 27 bytes each at 0x1a5c30. The record holds the
+ * unit that player flies and where it was last seen. */
 typedef struct EF_PACKED ef_network_player {
-    uint32_t unit_packed;            /* unit id in the high word */
-    uint8_t ready;                   /* +0x04 */
-    double position[2];              /* +0x05 */
-    uint8_t unknown_15[6];
+    int16_t unit;                    /* or 0xff */
+    uint8_t ready;                   /* +0x02 */
+    double position[3];              /* +0x03 */
 } ef_network_player;
 EF_STATIC_ASSERT(ef_network_player_size, sizeof(ef_network_player) == 0x1b);
-EF_STATIC_ASSERT(ef_network_player_position_off, offsetof(ef_network_player, position) == 5);
+EF_STATIC_ASSERT(ef_network_player_position_off, offsetof(ef_network_player, position) == 3);
 
 /* A flak burst, 22 bytes; twenty of them at 0x19b980. */
 typedef struct EF_PACKED ef_flak_burst {
