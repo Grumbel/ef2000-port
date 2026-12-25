@@ -96,6 +96,41 @@ differential testing before treating recovered C functions as verified.
   requests maximal warnings. Compiler and patch results must still be
   tested function by function.
 
+### The original compiler (measured 2026-12-25)
+
+`tools/compiler_match.py` compiles all recovered functions and counts those
+that give the original bytes, with relocations resolved:
+
+| Compiler and switches | Identical | Identical but for unresolved names |
+| --- | ---: | ---: |
+| OpenWatcom 2.0, our switches (`-3r -fp3 -ob -ot`) | 190 | 24 |
+| OpenWatcom 2.0, `-ms -5r -fp3 -oelrt` | 329 | 35 |
+
+These are counts of 4,780 functions. Most matches are short; the longest are
+280, 253 and 155 bytes. OpenWatcom 1.9 gives nearly the same result as 2.0
+(365 against 362 in an earlier count with relocations masked).
+
+- The switches that match best are `-5r -ot -oe -or`: leaving out any of
+  them, or adding `-ob` or `-ox`, loses matches. `-ol` gains few. The game
+  code has no `cdq`, which OpenWatcom avoids only with `-5r -ot` together,
+  and hardly any inline string instructions, which speaks against `-oi`.
+- Switches jump through `cs:`, as with the small memory model (`-ms`).
+- The code generator is probably older than OpenWatcom 1.9. The game code
+  never compares a byte behind a register with a constant other than zero but
+  loads and extends it first (OpenWatcom: 310 such compares), and never
+  stores a constant zero byte in a global (OpenWatcom: 233). At least 569 of
+  2,283 game functions, with 53 % of the bytes, contain such a form and are
+  unlikely to match with OpenWatcom unless the C is bent to it. The runtime's
+  copyright text (1989, 1994) suggests Watcom C/C++32 10.x; the release is
+  not proven, and no copy was available to test.
+- Other differences come from the C: its order of statements, types and
+  local variables were not written to match.
+
+Do not build the hybrid with these switches yet: the Quick Fight regression
+fails at the start of the flight with `-5r -fp3 -ot -oe -or`, also without
+`-ms` and `-ol`. The cause is not known; a wrong register declaration or
+another mistake in a recovered function is possible.
+
 The Nixpkgs wrapped compiler supplies `WATCOM`, `INCLUDE` and the host
 `binl64`/`binl` search path. The v2 wrapper is explicitly selected even when
 the 1.9 compatibility compiler is also in the development shell.
