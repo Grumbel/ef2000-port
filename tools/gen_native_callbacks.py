@@ -385,9 +385,16 @@ def main(argv):
     items = [] if args.empty else entries(ROOT)
     stubs, direct = {}, {}
     if args.baseline:
+        wanted = items
         items, stubs, good = linkable(items, args.objects, args.baseline,
                                       stub_declarations(ROOT))
         direct = direct_forwards(ROOT, stubs, good)
+        # The game stops when it calls one of these through a pointer.
+        kept = {item[0] for item in items}
+        for address, name, _ in wanted:
+            if address not in kept:
+                print(f'no native callback for 0x{address:x} {name}: '
+                      'something it calls or uses does not link')
     args.output.write_text(render(items, stubs, direct))
     print(f'{args.output}: {len(items)} callbacks, {len(stubs)} stubs, '
           f'{len(direct)} forwarded')
