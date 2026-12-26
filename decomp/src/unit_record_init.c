@@ -1,112 +1,102 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* Filling in a unit record from its class and start position. */
-
 #include "ef_abi.h"
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-#define CLASS_RECORD(k) (0x0012bc64u + (uint32_t)(k) * 0x91u) /* 0x91-byte class records */
-
-/* 0x87a20, 821 bytes. Fill in the unit record UNIT at position X, Y, Z
- * (24.8 fixed point) with the angle words A0, A1, the speed S, the class
- * KIND, the route ROUTE and the owning object OWNER; A2 is only compared
- * with the current view angles. The class record supplies the page word
- * (+0x28, missing ones are fatal unless units are being placed), the
- * model (+0x0, or 0x12d804 in the replay mode 0x12d7a8) and +0x3f.
- * Without a route the unit flies a straight one at 0x1fccb0 ending
- * S * 1000 * view distance ahead. When not merely placing units, the page
- * text is shown, the object under the selection becomes the focus unit
- * and owners of linked classes are re-linked; the unit then takes its
- * page template (0x80d40) and the selected player unit raises the menu
- * item 0x80314 once. */
-void init_round_record(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
-                            uint32_t a0, uint32_t a1, uint32_t a2, uint32_t s,
-                            uint32_t kind, ef_addr32 route, ef_addr32 owner)
+/* 0x87a20, 821 bytes. Prepare a live round or a sight preview. The
+ * third angle identifies the current view, but a round starts level
+ * in roll. Without a target the seeker points along the launch axis. */
+void init_round_record(ef_addr32 address, uint32_t x, uint32_t y, uint32_t z,
+                       uint32_t pitch, uint32_t heading, uint32_t roll, uint32_t speed,
+                       uint32_t kind, ef_addr32 target, ef_addr32 owner)
 {
+    ef_projectile *round = EF_PROJECTILE(address);
     uint8_t cls;
-    uint16_t page;
+    int16_t page;
     int16_t k = (int16_t)kind;
     uint8_t flags;
     uint8_t link;
 
-    EF_U8(unit + 0x18u) = (uint8_t)kind;
-    EF_U32(unit + 0x4bu) = owner;
-    cls = EF_U8(unit + 0x18u);
-    EF_U8(unit + 0x19u) = 0;
-    EF_U8(unit + 0x42u) = 0;
-    EF_U8(unit + 0x58u) = 0;
-    page = EF_U16(CLASS_RECORD(cls) + 0x28u);
-    EF_U16(unit + 0x2eu) = page;
+    round->type = (uint8_t)kind;
+    round->owner = owner;
+    cls = round->type;
+    round->unknown_19 = 0;
+    round->done = 0;
+    round->smoke_active = 0;
+    page = g_weapon_type_records[cls].page;
+    round->page = page;
     if (g_preview_initializing == 0u && page == 0u)
-        guest_callptr3_x(g_gui_error_hook, 0x0018a428u, cls,
-                         (uint32_t)(int32_t)(int16_t)EF_U16(CLASS_RECORD(cls) + 0x28u));
-    EF_U16(unit + 0x2au) = 0;
-    EF_U32(unit) = x;
-    EF_U32(unit + 4u) = y;
-    EF_U32(unit + 8u) = z;
-    EF_U32(unit + 0x1au) = EF_U32(unit);
-    EF_U32(unit + 0x1eu) = EF_U32(unit + 4u);
-    EF_U32(unit + 0x22u) = EF_U32(unit + 8u);
-    EF_U16(unit + 0xcu) = (uint16_t)a0;
-    EF_U16(unit + 0xeu) = (uint16_t)a1;
-    EF_U32(unit + 0x26u) = s;
-    EF_U16(unit + 0x2cu) = 0x19;
-    EF_U16(unit + 0x10u) = 0;
-    EF_U32(unit + 0x63u) = 0x7fffffffu;
-    EF_U32(unit + 0x5fu) = 0;
-    EF_U32(unit + 0x5bu) = 0;
-    EF_U16(unit + 0x16u) = 0;
-    EF_U32(unit + 0x43u) = EF_U32(CLASS_RECORD(EF_U8(unit + 0x18u)) + 0x3fu);
-    EF_U32(unit + 0x12u) = EF_U32(CLASS_RECORD(EF_U8(unit + 0x18u)));
-    EF_U8(0x0020f230u) = 0;
-    if (EF_U16(0x0012d7a8u) != 0u) {
-        EF_U32(unit + 0x12u) = 0x0012d804u;
-        EF_U8(0x0020f230u) = 1;
+        guest_callptr3_x(g_gui_error_hook, ef_guest_address(g_bad_missile_handle_text), cls,
+                         (uint32_t)(int32_t)page);
+    round->unknown_2a = 0;
+    round->x = x;
+    round->y = y;
+    round->z = z;
+    round->last_x = round->x;
+    round->last_y = round->y;
+    round->last_z = round->z;
+    round->pitch = (int16_t)pitch;
+    round->heading = (int16_t)heading;
+    round->speed = speed;
+    round->unknown_2c = 0x19;
+    round->roll = 0;
+    round->nearest_distance_sq = 0x7fffffffu;
+    round->unknown_5f = 0;
+    round->nearest_target = 0;
+    round->next_stage = 0;
+    round->range = g_weapon_type_records[round->type].range;
+    round->stages = g_weapon_type_records[round->type].stages;
+    g_alternate_ballistics = 0;
+    if (g_override_weapon_stages != 0u) {
+        round->stages = ef_guest_address(g_alternate_weapon_stages);
+        g_alternate_ballistics = 1;
     }
-    flags = EF_U8(unit + 0x67u);
-    EF_U8(unit + 0x59u) = 0;
-    flags &= 0xfcu;
-    EF_U8(unit + 0x67u) = flags;
-    if (g_network_game != 0u && k == 1) {
-        EF_U8(unit + 0x67u) = flags | 1u;
-        if ((uint16_t)g_local_player != EF_U16(owner + 0x18u) &&
-            (g_network_host == 0u || (int16_t)EF_U16(owner + 0x18u) != 0xff))
-            EF_U8(unit + 0x67u) |= 2u;
+    flags = round->flags;
+    round->decoy = 0;
+    flags &= ~(EF_ROUND_NO_SEND | EF_ROUND_NO_HITS);
+    round->flags = flags;
+    if (g_network_game != 0u && k == EF_ROUND_CANNON) {
+        round->flags = flags | EF_ROUND_NO_SEND;
+        if ((uint16_t)g_local_player != EF_UNIT(owner)->owner &&
+            (g_network_host == 0u || (int16_t)EF_UNIT(owner)->owner != 0xff))
+            round->flags |= EF_ROUND_NO_HITS;
     }
-    refresh_record_selection(unit);
-    EF_U32(unit + 0x30u) = route;
-    EF_U8(unit + 0x5au) = 0;
-    if (EF_U32(unit + 0x30u) == 0u) {
-        EF_U8(unit + 0x5au) = 1;
-        EF_U32(0x001fccb8u) = z;
-        EF_U32(0x001fccb0u) = x;
-        EF_U32(0x001fccb4u) = y;
-        advance_position_cef3c(0x001fccb0u, unit + 0xcu,
-                               (uint32_t)g_simulation_tick_step * (EF_U32(unit + 0x26u) * 1000u));
-        EF_U32(0x001fccb4u) = 0;
-        EF_U32(unit + 0x30u) = 0x001fccb0u;
+    refresh_record_selection(address);
+    round->target = target;
+    round->suppress_steering = 0;
+    if (round->target == 0u) {
+        round->suppress_steering = 1;
+        g_projectile_aim_point[2] = z;
+        g_projectile_aim_point[0] = x;
+        g_projectile_aim_point[1] = y;
+        advance_position_cef3c(ef_guest_address(g_projectile_aim_point),
+                               address + offsetof(ef_projectile, pitch),
+                               (uint32_t)g_simulation_tick_step * (round->speed * 1000u));
+        g_projectile_aim_point[1] = 0;
+        round->target = ef_guest_address(g_projectile_aim_point);
     }
     if (g_preview_initializing == 0u && g_flight_world_active != 0u) {
-        run_page_text_9e508((int16_t)EF_U16(unit + 0x2eu), 0u);
-        select_page_9e3f8((uint32_t)(int32_t)(int16_t)EF_U16(unit + 0x2eu));
+        run_page_text_9e508(round->page, 0u);
+        select_page_9e3f8((uint32_t)(int32_t)round->page);
     }
-    if ((uint16_t)a0 == (uint16_t)g_view_pitch && (uint16_t)a1 == (uint16_t)g_view_heading &&
-        (uint16_t)a2 == (uint16_t)g_view_roll)
-        EF_U8(unit + 0x4fu) = EF_U8(g_player_object + 0x1d7u);
+    if ((uint16_t)pitch == (uint16_t)g_view_pitch && (uint16_t)heading == (uint16_t)g_view_heading &&
+        (uint16_t)roll == (uint16_t)g_view_roll)
+        round->selected_store = EF_UNIT(g_player_object)->selected_store;
     if (g_preview_initializing == 0u) {
-        if (lookup_filtered_indexed_object((int16_t)g_watched_unit) == EF_U32(unit + 0x4bu) &&
-            k != 0x20 && k != 0x1f && k != 1 && EF_U16(0x0012d7a8u) == 0u)
-            g_follow_target = unit;
-        link = EF_U8(CLASS_RECORD(k) + 0x30u);
-        if (link != 4u && link != 0u && k != 1)
-            update_object_remove_link(route, unit);
+        if (lookup_filtered_indexed_object((int16_t)g_watched_unit) == round->owner &&
+            k != EF_ROUND_CHAFF && k != EF_ROUND_FLARE && k != EF_ROUND_CANNON &&
+            g_override_weapon_stages == 0u)
+            g_follow_target = address;
+        link = g_weapon_type_records[k].target_class;
+        if (link != 4u && link != 0u && k != EF_ROUND_CANNON)
+            update_object_remove_link(target, address);
     }
-    update_ui_record_from_template((int16_t)EF_U16(unit + 0x2eu), unit + 0x68u);
+    update_ui_record_from_template(round->page, address + offsetof(ef_projectile, smoke_id));
     if (g_preview_initializing == 0u &&
-        lookup_filtered_indexed_object((int16_t)g_watched_unit) == EF_U32(unit + 0x4bu) &&
-        (uint16_t)kind == 1u) {
+        lookup_filtered_indexed_object((int16_t)g_watched_unit) == round->owner &&
+        (uint16_t)kind == EF_ROUND_CANNON) {
         if (g_gun_sound_state == 0u)
             play_gun_sound();
         g_gun_sound_state = 1;

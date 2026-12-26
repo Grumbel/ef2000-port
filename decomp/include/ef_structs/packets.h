@@ -152,7 +152,7 @@ typedef struct EF_PACKED ef_packet_missile_state {
     int16_t target;                   /* +0x16, unit */
     uint8_t weapon;                   /* +0x18 */
     uint32_t speed;                   /* +0x19 */
-    uint8_t unknown_1d;               /* +0x1d */
+    uint8_t smoke_active;               /* +0x1d */
 } ef_packet_missile_state;
 EF_STATIC_ASSERT(ef_packet_missile_state_size, sizeof(ef_packet_missile_state) == 0x1e);
 

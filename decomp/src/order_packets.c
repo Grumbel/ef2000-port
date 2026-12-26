@@ -8,61 +8,64 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-/* 0x55928, 385 bytes. Build (or refresh) the unit described by the mission record R (EAX) of type TYPE (DL): look for an existing unit with the tag byte +0x13 / word +0x14 (0x87f9c) or take a fresh one (0x879c4) whose +0x50 comes from the type table 0x135878 (entry + 6) and +0x51 from R+0x14. Copy class (+0x18 -> +0x18, with its word from the 145 byte table at 0x12bc8c into +0x2e), position (+1, +5, +9), heading words (+0xd, +0xf, +0x11), clear +0x53, +0x42, +0x19, mark +0x47/+0x49 as 0x1234; classes 0x1f and 0x20 get +0x56 = 0xff and the unit of the dword +0x14 >> 16 as +0x4b, others take +0x56 from R+0x16. A valid word in +0x54 >> 16 links that unit back (+0x30, its +0x1c). Then copy +0x14 to +0x51, +0x19 to +0x26, +0x1d to +0x58, give the type's word +0xb to +0x8b (+0x8d = 0) and, for a new class-1 unit (table byte 0x12bca7), refresh its +0x68 strip word via 0x80d40/0x80abc. Finishes with 0x89e08. */
+/* 0x55928, 385 bytes. Update a remote projectile, allocating it on
+ * the first packet. Flares and chaff carry the firing unit's id in
+ * the target field. The local pool slot survives every update. */
 void build_unit_from_record_55928(ef_addr32 r, uint32_t type)
 {
     const ef_packet_missile_state *packet = EF_PACKET(missile_state, r);
     uint8_t created = 0u;
     uint8_t t = (uint8_t)type;
     ef_addr32 u = find_ui_linked_tag(packet->player, (int16_t)packet->number);
-    uint32_t cls;
-    ef_addr32 ti;
+    ef_projectile *round;
+    ef_addr32 header;
+
     if (u == 0u) {
-        u = guest_fn_879c4_x();
-        ti = EF_U32(0x00135878u + (uint32_t)t * 32u);
-        EF_U8(u + 0x50u) = EF_U8(ti + 6u);
-        EF_U16(u + 0x51u) = packet->number;
+        u = rotate_ui_record_ring();
+        header = g_network_slots[t][0];
+        EF_PROJECTILE(u)->player = EF_U8(header + 6u);
+        EF_PROJECTILE(u)->number = packet->number;
         created = 1u;
     }
-    cls = packet->weapon;
-    EF_U8(u + 0x18u) = (uint8_t)cls;
-    EF_U16(u + 0x2eu) = EF_U16(0x0012bc8cu + cls * 145u);
-    EF_U32(u) = packet->x;
-    EF_U32(u + 4u) = packet->y;
-    EF_U32(u + 8u) = packet->z;
-    EF_U16(u + 0xcu) = packet->pitch;
-    EF_U16(u + 0xeu) = packet->heading;
-    EF_U8(u + 0x53u) = 0u;
-    EF_U16(u + 0x47u) = 0x1234u;
-    EF_U16(u + 0x49u) = 0x1234u;
-    EF_U8(u + 0x42u) = 0u;
-    EF_U8(u + 0x19u) = 0u;
-    EF_U16(u + 0x10u) = packet->roll;
-    if (packet->weapon == 0x20u || packet->weapon == 0x1fu) {
-        EF_U16(u + 0x56u) = 0xffu;
-        EF_U32(u + 0x4bu) = lookup_filtered_indexed_object(packet->target);
+    round = EF_PROJECTILE(u);
+    round->type = packet->weapon;
+    round->page = g_weapon_type_records[packet->weapon].page;
+    round->x = packet->x;
+    round->y = packet->y;
+    round->z = packet->z;
+    round->pitch = packet->pitch;
+    round->heading = packet->heading;
+    round->unknown_53 = 0u;
+    round->slot_a = EF_ROUND_NO_SLOT;
+    round->slot_b = EF_ROUND_NO_SLOT;
+    round->done = 0u;
+    round->unknown_19 = 0u;
+    round->roll = packet->roll;
+    if (packet->weapon == EF_ROUND_CHAFF || packet->weapon == EF_ROUND_FLARE) {
+        round->target_index = 0xffu;
+        round->owner = lookup_filtered_indexed_object(packet->target);
     } else {
-        EF_U16(u + 0x56u) = packet->target;
+        round->target_index = packet->target;
     }
     {
-        int32_t link = (int32_t)EF_U32(u + 0x54u) >> 16;
+        int32_t link = round->target_index;
         if (link != 0xff) {
             ef_addr32 other = lookup_filtered_indexed_object(link);
             if (other != 0u) {
-                EF_U32(u + 0x30u) = other;
+                round->target = other;
                 EF_UNIT(other)->missile = u;
             }
         }
     }
-    EF_U16(u + 0x51u) = packet->number;
-    EF_U32(u + 0x26u) = packet->speed;
-    ti = EF_U32(0x00135878u + (uint32_t)t * 32u);
-    EF_U16(u + 0x8du) = 0u;
-    EF_U16(u + 0x8bu) = EF_U16(ti + 0xbu);
-    EF_U8(u + 0x58u) = packet->unknown_1d;
-    if (created != 0u && EF_U8(0x0012bca7u + (uint32_t)EF_U8(u + 0x18u) * 145u) == 1u) {
-        update_ui_record_from_template((int16_t)((int32_t)EF_U32(u + 0x2cu) >> 16), u + 0x68u);
-        EF_U16(u + 0x68u) = (uint16_t)advance_panel_strip();
+    round->number = packet->number;
+    round->speed = packet->speed;
+    header = g_network_slots[t][0];
+    round->ticks_since_packet = 0u;
+    round->last_tick = EF_U16(header + 0xbu);
+    round->smoke_active = packet->smoke_active;
+    if (created != 0u && g_weapon_type_records[round->type].smoke == 1u) {
+        update_ui_record_from_template(round->page, u + offsetof(ef_projectile, smoke_id));
+        round->smoke_id = (uint16_t)advance_panel_strip();
     }
     advance_object_89e08(u);
 }

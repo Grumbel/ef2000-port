@@ -81,28 +81,29 @@ void send_object_part_54784(int16_t object_id, int16_t part)
 void send_record_state_55aac(ef_addr32 record)
 {
     ef_packet_missile_state packet = {0};
-    uint8_t kind = EF_U8(record + 0x18u);
+    const ef_projectile *round = EF_PROJECTILE(record);
+    uint8_t kind = round->type;
 
     packet.opcode = EF_PACKET_MISSILE_STATE;
     packet.weapon = kind;
-    packet.x = EF_S32(record);
-    packet.y = EF_S32(record + 4u);
-    packet.z = EF_S32(record + 8u);
-    packet.pitch = EF_U16(record + 0xcu);
-    packet.heading = EF_U16(record + 0xeu);
-    packet.roll = EF_U16(record + 0x10u);
+    packet.x = round->x;
+    packet.y = round->y;
+    packet.z = round->z;
+    packet.pitch = (uint16_t)round->pitch;
+    packet.heading = (uint16_t)round->heading;
+    packet.roll = (uint16_t)round->roll;
     packet.player = g_local_player;
-    packet.number = EF_U16(record + 0x54u);
-    if (kind == 0x20 || kind == 0x1f) {
-        ef_addr32 linked = EF_U32(record + 0x4bu);
+    packet.number = round->pool_slot;
+    if (kind == EF_ROUND_CHAFF || kind == EF_ROUND_FLARE) {
+        ef_addr32 linked = round->owner;
 
         if (linked != 0)
             packet.target = EF_UNIT(linked)->id;
     } else {
-        packet.target = EF_S16(record + 0x56u);
+        packet.target = round->target_index;
     }
-    packet.speed = EF_U32(record + 0x26u);
-    packet.unknown_1d = EF_U8(record + 0x58u);
+    packet.speed = round->speed;
+    packet.smoke_active = round->smoke_active;
     EF_SEND_PACKET(packet);
 }
 
@@ -120,14 +121,14 @@ void send_vector_55dac(ef_addr32 vector, uint16_t value)
     EF_SEND_PACKET(packet);
 }
 
-/* 0x55dec, 45 bytes. Send the word at +0x54 of the record (command 0x10). */
+/* 0x55dec, 45 bytes. Retire the local projectile slot (command 0x10). */
 void send_record_word_55dec(ef_addr32 record)
 {
     ef_packet_missile_gone packet = {0};
 
     packet.opcode = EF_PACKET_MISSILE_GONE;
     packet.player = g_local_player;
-    packet.number = EF_S16(record + 0x54u);
+    packet.number = EF_PROJECTILE(record)->pool_slot;
     EF_SEND_PACKET(packet);
 }
 

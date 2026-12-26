@@ -30,12 +30,12 @@ ef_addr32 lookup_filtered_indexed_object(int16_t index)
 ef_addr32 find_tagged_node_3cd6c(void)
 {
     ef_addr32 stop = g_object_list_end;
-    ef_addr32 node = EF_U32(g_object_list_head + 0x34u);
+    ef_addr32 node = EF_PROJECTILE(g_object_list_head)->next;
 
     while (node != stop) {
-        if (EF_U32(node + 0x30u) == 0x002117b0u)
+        if (EF_PROJECTILE(node)->target == ef_guest_address(g_tactical_view_origin))
             return node;
-        node = EF_U32(node + 0x34u);
+        node = EF_PROJECTILE(node)->next;
     }
     return 0;
 }

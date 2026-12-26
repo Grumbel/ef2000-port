@@ -200,34 +200,35 @@ void classify_scene_object_8935c(ef_addr32 obj)
 {
 	double dx, dy, dist, z;
 
-	if (EF_U8(obj + 0x5au) != 0u) {
+	if (EF_PROJECTILE(obj)->suppress_steering != 0u) {
 		force_select_898d4(obj);
 		return;
 	}
-	if (((int32_t)EF_U32(obj + 0x3eu) >> 16) > 0x5b4f) {
+	if (EF_PROJECTILE(obj)->ticks_left > 0x5b4f) {
 		activate_89990(obj);
 		return;
 	}
-	convert_scene_vector(obj, 0x001fcf58u);
-	transform_child_coordinates(obj, 0x001fcf88u);
-	subtract_scene_vectors(0x001fcfa0u, 0x001fcf58u, 0x001fcf88u);
+	convert_scene_vector(obj, ef_guest_address(g_flight_world_position));
+	transform_child_coordinates(obj, ef_guest_address(g_flight_target_position));
+	subtract_scene_vectors(ef_guest_address(g_flight_target_delta), ef_guest_address(g_flight_world_position),
+	                       ef_guest_address(g_flight_target_position));
 	dx = g_flight_target_delta[0];
 	dy = g_flight_target_delta[1];
 	dist = guest_fn_a4470(square_double_b3fd0(dy) + square_double_b3fd0(dx));
 	z = g_flight_world_position[2];
 	if (dist >= 9000.0) {
 		if (z < -2700.0) {
-			EF_U8(0x0012d7b2u) = 1u;
+			g_projectile_approach_mode = 1u;
 			force_select_898d4(obj);
 		} else {
-			EF_U8(0x0012d7b2u) = 2u;
+			g_projectile_approach_mode = 2u;
 			activate_89990(obj);
 		}
 	} else if (z < -100.0) {
-		EF_U8(0x0012d7b2u) = 3u;
+		g_projectile_approach_mode = 3u;
 		force_select_898d4(obj);
 	} else {
-		EF_U8(0x0012d7b2u) = 4u;
+		g_projectile_approach_mode = 4u;
 		activate_89990(obj);
 	}
 }

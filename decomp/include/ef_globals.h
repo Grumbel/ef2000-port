@@ -72,9 +72,27 @@ extern char g_clip_parallel_message[]; /* 0x18f670 */
 /* These describe guest addresses, not linked host storage. The patch linker
  * must resolve each symbol to its original address (symbols/globals.tsv).
  * An unresolved struct layout is deliberately represented as raw bytes. */
-#include "ef_structs/preview_record.h"
+#include "ef_structs/projectiles.h"
 
-extern ef_preview_record g_preview_record;      /* 0x20f1a0 */
+extern int32_t g_projectile_position[3]; /* 0x0020f16c */
+extern ef_addr32 g_last_projectile; /* 0x001fd9f8 */
+extern ef_projectile g_projectiles[500]; /* 0x001fd9fc */
+extern uint16_t g_pylon_shape; /* 0x0020f192 */
+extern char g_pylon_shape_name[8]; /* 0x0018a420 */
+extern char g_weapon_progress_text[20]; /* 0x00132958 */
+extern uint16_t g_round_state_20f198; /* 0x0020f198 */
+extern char g_bad_missile_handle_text[38]; /* 0x0018a428 */
+extern double g_missile_eye_offset; /* 0x0018a44e */
+extern uint32_t g_projectile_aim_point[3]; /* 0x001fccb0 */
+extern uint16_t g_override_weapon_stages; /* 0x0012d7a8 */
+extern ef_projectile_stage g_alternate_weapon_stages[2]; /* 0x0012d804 */
+extern uint8_t g_alternate_ballistics; /* 0x0020f230 */
+extern double g_seeker_angle_limit; /* 0x001fcee8 */
+extern uint8_t g_projectile_approach_mode; /* 0x0012d7b2 */
+extern int16_t g_terrain_plane; /* 0x001a35fa */
+extern int16_t g_carrier_deck_height; /* 0x00425bd0 */
+extern ef_addr32 g_network_slots[][8]; /* 0x00135878 */
+extern ef_projectile g_preview_record;      /* 0x20f1a0 */
 extern uint16_t g_preview_initializing;         /* 0x20f194 */
 extern uint8_t g_preview_approach_phase;        /* 0x20f22f */
 extern ef_addr32 g_player_object;      /* 0x1f71c4 */
@@ -376,7 +394,7 @@ extern uint8_t g_contact_reply_odds; /* 0x00197269 */
 extern double g_escort_report_distance_scale; /* 0x001803a4 */
 extern ef_addr32 g_mission_groups; /* 0x001fcb40, pointer to the ef_mission_group records */
 extern int16_t g_current_unit_index; /* 0x001f71c8, unit index of g_current_object; g_watched_unit follows */
-extern ef_weapon_type g_weapon_type_records[]; /* 0x0012bc94, stride 0x91 */
+extern ef_weapon_type g_weapon_type_records[]; /* 0x0012bc64, stride 0x91 */
 extern ef_network_player g_network_players[]; /* 0x001a5c30, stride 0x1b */
 extern int16_t g_aid_player_index; /* 0x0019705f */
 extern int16_t g_aid_group_index; /* 0x00197081 */
@@ -693,7 +711,7 @@ extern double g_flight_acceleration; /* 0x001fcca8 */
 extern double g_flight_thrust; /* 0x001fcef8 */
 extern double g_flight_world_position[3]; /* 0x001fcf58 */
 extern double g_flight_target_position[3]; /* 0x001fcf88 */
-extern uint8_t g_weapon_types[]; /* 0x0012bc94 */
+
 extern double g_ai_frame_seconds; /* 0x001f7188 */
 extern double g_total_drag; /* 0x0012848c */
 extern double g_ai_thrust; /* 0x0012850c */

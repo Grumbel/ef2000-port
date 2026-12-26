@@ -1,1 +1,18 @@
-{"address":"0x00089e08","function_size":325,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x89e08",
+  "function_size": 325,
+  "max_instructions": 30000,
+  "notes": "Run the original position, speed, angle and trigonometric helpers. Capture the address of a retired round at 0x2b0000. Exercise wraparound, backwards time, pause and both sides of the 50 tick timeout.",
+  "cases": [
+    {"name":"forward","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x878c8","hex":"a300002b00c3"},{"address":"0x122c5c","hex":"00"},{"address":"0x1357d6","hex":"0b00"},{"address":"0x2a0000","hex":"e93d0000907dfcffb0e00e00810f8cd16001"},{"address":"0x2a0026","hex":"b0040000"},{"address":"0x2a008b","hex":"0a000000"}]},
+    {"name":"backward","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x878c8","hex":"a300002b00c3"},{"address":"0x122c5c","hex":"00"},{"address":"0x1357d6","hex":"0900"},{"address":"0x2a0000","hex":"e93d0000907dfcffb0e00e00810f8cd16001"},{"address":"0x2a0026","hex":"b0040000"},{"address":"0x2a008b","hex":"0a000d00"}]},
+    {"name":"wrap","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x878c8","hex":"a300002b00c3"},{"address":"0x122c5c","hex":"00"},{"address":"0x1357d6","hex":"0400"},{"address":"0x2a0000","hex":"e93d0000907dfcffb0e00e00810f8cd16001"},{"address":"0x2a0026","hex":"b0040000"},{"address":"0x2a008b","hex":"fcff0000"}]},
+    {"name":"last_live_tick","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x878c8","hex":"a300002b00c3"},{"address":"0x122c5c","hex":"00"},{"address":"0x1357d6","hex":"3200"},{"address":"0x2a0000","hex":"e93d0000907dfcffb0e00e00810f8cd16001"},{"address":"0x2a0026","hex":"b0040000"},{"address":"0x2a008b","hex":"0b000a00"}]},
+    {"name":"timeout","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x878c8","hex":"a300002b00c3"},{"address":"0x122c5c","hex":"00"},{"address":"0x1357d6","hex":"3200"},{"address":"0x2a0000","hex":"e93d0000907dfcffb0e00e00810f8cd16001"},{"address":"0x2a0026","hex":"b0040000"},{"address":"0x2a008b","hex":"0a000a00"}]},
+    {"name":"large_delta","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x878c8","hex":"a300002b00c3"},{"address":"0x122c5c","hex":"00"},{"address":"0x1357d6","hex":"1000"},{"address":"0x2a0000","hex":"e93d0000907dfcffb0e00e00810f8cd16001"},{"address":"0x2a0026","hex":"b0040000"},{"address":"0x2a008b","hex":"00ff0000"}]},
+    {"name":"zero","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x878c8","hex":"a300002b00c3"},{"address":"0x122c5c","hex":"00"},{"address":"0x1357d6","hex":"0100"},{"address":"0x2a0000","hex":"e93d0000907dfcffb0e00e00810f8cd16001"},{"address":"0x2a0026","hex":"b0040000"},{"address":"0x2a008b","hex":"01000000"}]},
+    {"name":"paused","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x878c8","hex":"a300002b00c3"},{"address":"0x122c5c","hex":"01"},{"address":"0x1357d6","hex":"1c00"},{"address":"0x2a0000","hex":"e93d0000907dfcffb0e00e00810f8cd16001"},{"address":"0x2a0026","hex":"b0040000"},{"address":"0x2a008b","hex":"14000800"}]}
+  ]
+}

@@ -124,81 +124,54 @@ void update_player_weapon(void)
     sum_store_weights_86720();
 }
 
-/* 0x87700, 454 bytes. Load the shapes of the weapon classes (0x91-byte
- * records at 0x12bc68), showing the progress, load the pylon shape, fill the
- * gun and link the pool of 0x8f-byte rounds into its free list. */
+/* 0x87700, 454 bytes. Load the weapon shapes and pages, then link
+ * the projectile pool in reverse order, skipping both sentinels. */
 void init_round_tables(void)
 {
-	int32_t i, base, rec, link;
-	uint32_t p;
-	uint16_t node;
+    int16_t i, count;
+    ef_addr32 free_head = 0;
 
-	EF_U16(0x0020f192u) = (uint16_t)load_shape_de864(0x0018a420u);
-	g_player_gun_rounds = 0x06e0u;
-	EF_U16(0x0012d7a8u) = 0u;
-	g_follow_target = 0u;
-	i = 1;
-	for (;;) {
-		base = (int16_t)i;
-		if (EF_U32(0x0012bc68u + (uint32_t)(base * 0x91)) == 0u)
-			break;
-		i++;
-	}
-	start_progress(2u, 0x00132958u, 1u, (uint32_t)(base - 1));
-	i = 1;
-	for (;;) {
-		rec = (int16_t)i * 0x91;
-		if (EF_U32(0x0012bc68u + (uint32_t)rec) == 0u)
-			break;
-		show_progress(2u, (int32_t)(int16_t)i);
-		EF_U16(0x0012bc8au + (uint32_t)rec) =
-			(uint16_t)load_shape_de864(EF_U32(0x0012bc74u + (uint32_t)rec));
-		EF_U16(0x0012bc92u + (uint32_t)rec) = 0u;
-		EF_U16(0x0012bc90u + (uint32_t)rec) = 0u;
-		EF_U16(0x0012bc8eu + (uint32_t)rec) = 0u;
-		p = EF_U32(0x0012bc70u + (uint32_t)rec);
-		EF_U16(0x0012bc88u + (uint32_t)rec) = 0u;
-		if (p != 0u)
-			EF_U16(0x0012bc88u + (uint32_t)rec) = (uint16_t)load_shape_de864(p);
-		rec = (int16_t)i * 0x91;
-		p = EF_U32(0x0012bc7cu + (uint32_t)rec);
-		if (p != 0u)
-			EF_U16(0x0012bc8eu + (uint32_t)rec) = (uint16_t)load_shape_de864(p);
-		rec = (int16_t)i * 0x91;
-		p = EF_U32(0x0012bc80u + (uint32_t)rec);
-		if (p != 0u)
-			EF_U16(0x0012bc90u + (uint32_t)rec) = (uint16_t)load_shape_de864(p);
-		rec = (int16_t)i * 0x91;
-		p = EF_U32(0x0012bc84u + (uint32_t)rec);
-		if (p != 0u)
-			EF_U16(0x0012bc92u + (uint32_t)rec) = (uint16_t)load_shape_de864(p);
-		rec = (int16_t)i * 0x91;
-		p = EF_U32(0x0012bc78u + (uint32_t)rec);
-		i++;
-		EF_U16(0x0012bc8cu + (uint32_t)rec) = (uint16_t)load_page(p);
-	}
-	g_object_list_end = 0x001fd9fcu;
-	g_object_list_head = 0x001fda8bu;
-	g_ui_record_head = 0x001fd9fcu;
-	EF_U32(0x001fda30u) = 0x001fd9fcu;
-	EF_U32(0x001fda34u) = 0x001fd9fcu;
-	EF_U32(0x001fdabfu) = 0x001fd9fcu;
-	EF_U32(0x001fdac3u) = 0x001fd9fcu;
-	link = 0;
-	for (node = 2u; (int16_t)node < 0x1f4; node++) {
-		uint32_t n = (uint32_t)((int32_t)(int16_t)node * 0x8f) + 0x001fd9fcu;
-		EF_U32(n + 0x34u) = (uint32_t)link;
-		EF_U16(n + 0x54u) = node;
-		link = (int32_t)n;
-	}
-	EF_U16(0x0020f198u) = 0u;
-	g_ui_record_cursor = (uint32_t)link;
+    g_pylon_shape = (uint16_t)load_shape_de864(ef_guest_address(g_pylon_shape_name));
+    g_player_gun_rounds = 0x06e0;
+    g_override_weapon_stages = 0;
+    g_follow_target = 0;
+    for (count = 1; g_weapon_type_records[count].name != 0; ++count)
+        ;
+    start_progress(2, ef_guest_address(g_weapon_progress_text), 1, count - 1);
+    for (i = 1; g_weapon_type_records[i].name != 0; ++i) {
+        ef_weapon_type *weapon = &g_weapon_type_records[i];
+        int j;
+
+        show_progress(2, i);
+        weapon->shape = (uint16_t)load_shape_de864(weapon->shape_name);
+        weapon->alternate_shapes[2] = 0;
+        weapon->alternate_shapes[1] = 0;
+        weapon->alternate_shapes[0] = 0;
+        weapon->pylon_shape = 0;
+        if (weapon->pylon_name != 0)
+            weapon->pylon_shape = (uint16_t)load_shape_de864(weapon->pylon_name);
+        for (j = 0; j < 3; ++j) {
+            if (weapon->alternate_names[j] != 0)
+                weapon->alternate_shapes[j] = (uint16_t)load_shape_de864(weapon->alternate_names[j]);
+        }
+        weapon->page = (int16_t)load_page(weapon->page_name);
+    }
+
+    g_object_list_end = ef_guest_address(&g_projectiles[0]);
+    g_object_list_head = ef_guest_address(&g_projectiles[1]);
+    g_ui_record_head = g_object_list_end;
+    g_projectiles[0].next = g_object_list_end;
+    g_projectiles[0].prev = g_object_list_end;
+    g_projectiles[1].next = g_object_list_end;
+    g_projectiles[1].prev = g_object_list_end;
+    for (i = 2; i < 500; ++i) {
+        g_projectiles[i].next = free_head;
+        g_projectiles[i].pool_slot = i;
+        free_head = ef_guest_address(&g_projectiles[i]);
+    }
+    g_round_state_20f198 = 0;
+    g_ui_record_cursor = free_head;
 }
-
-/* Store-type records loaded above: 0x91 bytes each from 0x12bc68, with the
- * main shape handle at +0x22 and alternative shapes at +0x26, +0x28 and
- * +0x2a (zero when absent). */
-#define STORE_TYPE_RECORD(type) (0x0012bc68u + (uint32_t)((int32_t)(type) * 0x91))
 
 /* 0x8f07c, 377 bytes: show the stores of UNIT on its 20 pylons. Unless the
  * unit is hidden (+0x24 bit 3), every pylon is first cleared to -1 and then,
@@ -215,35 +188,35 @@ void set_pylon_shapes_8f07c(ef_addr32 unit)
 	if (unit == 0 || (EF_UNIT(unit)->flags & EF_UNIT_FREE) != 0)
 		return;
 	for (i = 0; i < 20; ++i) {
-		ef_addr32 pylon = unit + (uint32_t)(i * 3);
+		const ef_unit_store *pylon = &EF_UNIT(unit)->stores[i];
 		int32_t type;
-		ef_addr32 store;
+		const ef_weapon_type *store;
 		uint16_t shape;
 
 		if (g_flight_world_active != 0)
 			set_page_word_e7c50(EF_UNIT(unit)->page, 0xffffu, i);
-		if (EF_U16(pylon + 0x19cu) == 0)
+		if (pylon->count == 0)
 			continue;
-		type = (int8_t)EF_U8(pylon + 0x19bu);
+		type = (int8_t)pylon->weapon;
 		if (type == 0 || type == 1 || type == 0x14 || g_flight_world_active == 0)
 			continue;
-		store = STORE_TYPE_RECORD(type);
-		shape = EF_U16(store + 0x22u);
+		store = &g_weapon_type_records[type];
+		shape = store->shape;
 		if (EF_UNIT(unit)->aircraft == 0) {
 			switch (i) {
 			case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
 				break;
 			case 8: case 9:
-				if (EF_U16(store + 0x26u) != 0)
-					shape = EF_U16(store + 0x26u);
+				if (store->alternate_shapes[0] != 0)
+					shape = store->alternate_shapes[0];
 				break;
 			case 10: case 11:
-				if (EF_U16(store + 0x28u) != 0)
-					shape = EF_U16(store + 0x28u);
+				if (store->alternate_shapes[1] != 0)
+					shape = store->alternate_shapes[1];
 				break;
 			case 12:
-				if (EF_U16(store + 0x2au) != 0)
-					shape = EF_U16(store + 0x2au);
+				if (store->alternate_shapes[2] != 0)
+					shape = store->alternate_shapes[2];
 				break;
 			default:
 				continue;
@@ -252,8 +225,6 @@ void set_pylon_shapes_8f07c(ef_addr32 unit)
 		set_page_word_e7c50(EF_UNIT(unit)->page, shape, i);
 	}
 }
-
-#define EF_F64(a) (*(double *)ef_guest_memory_ptr((ef_addr32)(a)))
 
 /* 0x86720, 146 bytes. Sum the mass and the drag of the stores on the player's aircraft. */
 void sum_store_weights_86720(void)
@@ -266,12 +237,11 @@ void sum_store_weights_86720(void)
     g_player_store_mass = 0.0;
     g_player_store_drag = 0.0;
     for (i = 0; i < 0x14; i++) {
-        ef_addr32 slot = unit + (uint32_t)i * 3u;
-        uint32_t row = (uint32_t)(EF_S32(slot + 0x198u) >> 24) * 0x91u;
-        double w = (double)EF_S16(slot + 0x19cu);
+        const ef_unit_store *slot = &EF_UNIT(unit)->stores[i];
+        const ef_weapon_type *weapon = &g_weapon_type_records[(int8_t)slot->weapon];
+        double w = (double)slot->count;
 
-        g_player_store_mass = w * EF_F64(row + 0x0012bc99u) + g_player_store_mass;
-        g_player_store_drag = (double)(w * (double)*(float *)ef_guest_memory_ptr(row + 0x0012bca8u))
-                              + g_player_store_drag;
+        g_player_store_mass = w * weapon->mass + g_player_store_mass;
+        g_player_store_drag = (double)(w * (double)weapon->drag) + g_player_store_drag;
     }
 }

@@ -1,49 +1,35 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: LicenseRef-EF2000-Derived */
 
-/* The circular list of links between units and markers. */
+/* Projectile and target links. */
 
 #include "ef_abi.h"
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-static uint16_t read_word(const uint8_t *p)
-{
-    return (uint16_t)((uint16_t)p[0] | ((uint16_t)p[1] << 8));
-}
-
-static uint32_t read_dword(const uint8_t *p)
-{
-    return (uint32_t)read_word(p) | ((uint32_t)read_word(p + 2) << 16);
-}
-
-/* 0x87f9c, 0x47 bytes. This is a circular list with the sentinel held in
- * a separate global; the header's +0x34 field points to the first node. */
+/* 0x87f9c, 71 bytes. A remote round is identified by the firing
+ * player and its number in that player's pool. */
 ef_addr32 find_ui_linked_tag(uint8_t tag, int16_t value)
 {
-    const uint8_t *head = (const uint8_t *)ef_guest_memory_ptr(g_object_list_head);
-    ef_addr32 node = read_dword(head + 0x34);
+    ef_addr32 node = EF_PROJECTILE(g_object_list_head)->next;
     while (node != g_object_list_end) {
-        const uint8_t *p = (const uint8_t *)ef_guest_memory_ptr(node);
-        if (p[0x50] == tag && (int16_t)read_word(p + 0x51) == value) {
+        const ef_projectile *round = EF_PROJECTILE(node);
+        if (round->player == tag && (int16_t)round->number == value)
             return node;
-        }
-        node = read_dword(p + 0x34);
+        node = round->next;
     }
     return 0;
 }
 
-/* 0x8d0e0, 0x39 bytes. Visit every linked element, including duplicates;
- * EAX returns the sentinel after the final +0x34 traversal. */
+/* 0x8d0e0, 57 bytes. Retire every round aimed at this unit. */
 ef_addr32 mark_ui_links_by_slot(int16_t slot)
 {
-    const uint8_t *head = (const uint8_t *)ef_guest_memory_ptr(g_object_list_head);
-    ef_addr32 node = read_dword(head + 0x34);
+    ef_addr32 node = EF_PROJECTILE(g_object_list_head)->next;
     while (node != g_object_list_end) {
-        uint8_t *p = (uint8_t *)ef_guest_memory_ptr(node);
-        ef_addr32 next = read_dword(p + 0x34);
-        if ((int16_t)read_word(p + 0x56) == slot) { p[0x42] = 1; }
-        node = next;
+        ef_projectile *round = EF_PROJECTILE(node);
+        if (round->target_index == slot)
+            round->done = 1;
+        node = round->next;
     }
     return node;
 }

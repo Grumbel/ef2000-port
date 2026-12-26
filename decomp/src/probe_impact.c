@@ -44,9 +44,9 @@ static uint8_t selected_weapon_class(void)
 
 static int32_t probe_distance_squared(ef_addr32 shooter)
 {
-	uint32_t dz = (uint32_t)((int32_t)(EF_U32(shooter + 8u) - (uint32_t)g_preview_record.y) >> 8);
+	uint32_t dz = (uint32_t)((int32_t)(EF_U32(shooter + 8u) - (uint32_t)g_preview_record.z) >> 8);
 	uint32_t dx = (uint32_t)((int32_t)(EF_U32(shooter) - (uint32_t)g_preview_record.x) >> 8);
-	uint32_t dy = (uint32_t)((int32_t)(EF_U32(shooter + 4u) - (uint32_t)g_preview_record.altitude) >> 8);
+	uint32_t dy = (uint32_t)((int32_t)(EF_U32(shooter + 4u) - (uint32_t)g_preview_record.y) >> 8);
 
 	return (int32_t)(dz * dz + dx * dx + dy * dy);
 }
@@ -98,7 +98,7 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 			continue;
 		if (g_preview_record.step == 0)
 			break;
-		if (g_preview_record.altitude >= 0)
+		if (g_preview_record.y >= 0)
 			break;
 		if (selected_weapon_class() == CLASS_AIR)
 			break;
@@ -108,9 +108,11 @@ uint8_t project_gun_impact_86968(int32_t range_squared, ef_addr32 out)
 	if (g_probe_trail_index >= TRAIL_COUNT)
 		g_probe_trail_index = 0;
 	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12)) = (uint32_t)g_preview_record.x;
-	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 4u) = (uint32_t)g_preview_record.altitude;
-	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 8u) = (uint32_t)g_preview_record.y;
-	guest_fn_15c0ea_x((uint32_t)g_preview_record.y << 8, (uint32_t)g_preview_record.altitude << 8, (uint32_t)g_preview_record.x << 8, out);
+	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 4u) = (uint32_t)g_preview_record.y;
+	EF_U32(TRAIL + (uint32_t)(g_probe_trail_index * 12) + 8u) = (uint32_t)g_preview_record.z;
+	rotate_project_15c0ea((uint32_t)g_preview_record.z << 8,
+	                      (uint32_t)g_preview_record.y << 8,
+	                      (uint32_t)g_preview_record.x << 8, out);
 	g_simulation_tick_step = saved_step;
 
 	/* Average the flight time over the last five shots. */

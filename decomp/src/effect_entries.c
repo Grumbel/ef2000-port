@@ -191,38 +191,40 @@ void flash_random_lightning(void)
 	g_palette_flash_request = 2u;
 }
 
-/* 0x882b0, 282 bytes. Fire the placement effects of object OBJ (EAX) with parameter ARG (DX, sign extended). The object position >> 8 is copied to 0x20f16c..0x20f174. For kind 1 (+0x18) the result of 0x39548 (-1 = none) is dispatched through 0x1d5cc. For other kinds the map entry at the object's x/z is looked up (0x82b8) and, if found, its parameters are stored (0x10710) and 0x110ec run; afterwards kinds whose table byte (0x12bc94 + 145*kind) is 1, 2 or 3 dispatch the 0x39548 result for effect 0xf. */
+/* 0x882b0, 282 bytes. Dispatch the impact effect and record any
+ * scenery hit by a weapon other than the cannon. */
 void fire_object_effects_882b0(ef_addr32 obj, int32_t arg)
 {
-	uint32_t kind = EF_U8(obj + 0x18u);
+	const ef_projectile *round = EF_PROJECTILE(obj);
+	uint32_t kind = round->type;
 	ef_addr32 e;
 	int32_t r;
 	uint32_t k;
 
-	EF_U32(0x0020f16cu) = (uint32_t)((int32_t)EF_U32(obj) >> 8);
-	EF_U32(0x0020f170u) = (uint32_t)((int32_t)EF_U32(obj + 4u) >> 8);
-	EF_U32(0x0020f174u) = (uint32_t)((int32_t)EF_U32(obj + 8u) >> 8);
-	if (kind == 1u) {
-		r = (int32_t)(int16_t)guest_fn_39548_x(obj, kind, (int32_t)(int16_t)arg);
+	g_projectile_position[0] = (round->x >> 8);
+	g_projectile_position[1] = (round->y >> 8);
+	g_projectile_position[2] = (round->z >> 8);
+	if (kind == EF_ROUND_CANNON) {
+		r = classify_view_sample_39548(obj, kind, (int32_t)(int16_t)arg);
 		if (r != -1)
-			dispatch_two_object_events(0x0020f16cu, r);
+			dispatch_two_object_events(ef_guest_address(g_projectile_position), r);
 		return;
 	}
-	e = mark_entry_at_point_82b8((int32_t)EF_U32(obj), (int32_t)EF_U32(obj + 8u));
+	e = mark_entry_at_point_82b8(round->x, round->z);
 	if (e != 0u) {
 		uint32_t b = tfx2_weapon_type_8ac64((int32_t)kind) & 0xffu;
-		record_hit((uint16_t)((int32_t)EF_U32(EF_U32(obj + 0x4bu) + 0x14u) >> 16),
+		record_hit((uint16_t)EF_UNIT(round->owner)->id,
 		                   (uint16_t)(int16_t)EF_U16(e),
 		                   (uint16_t)((int32_t)EF_U32(e + 2u) >> 16),
 		                   (uint16_t)((int32_t)EF_U32(e + 6u) >> 16),
 		                   (uint16_t)((int32_t)EF_U32(e + 0xau) >> 16), (uint8_t)b);
 		record_area_result(1u, 0x64u);
 	}
-	k = EF_U8(0x0012bc94u + kind * 145u);
+	k = g_weapon_type_records[kind].target_class;
 	if (k == 1u || k == 2u || k == 3u) {
-		r = (int32_t)(int16_t)guest_fn_39548_x(obj, 0xfu, (int32_t)(int16_t)arg);
+		r = classify_view_sample_39548(obj, 0xfu, (int32_t)(int16_t)arg);
 		if (r != -1)
-			dispatch_two_object_events(0x0020f16cu, r);
+			dispatch_two_object_events(ef_guest_address(g_projectile_position), r);
 	}
 }
 

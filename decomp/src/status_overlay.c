@@ -289,18 +289,22 @@ void draw_nearby_entries_87fe4(void)
     g_player_height = g_camera_height;
     g_player_y = g_camera_ground_position[1];
     for (;;) {
-        e = EF_U32(e + 0x34u);
+        const ef_projectile *round;
+
+        e = EF_PROJECTILE(e)->next;
         if (e == g_object_list_end)
             break;
+        round = EF_PROJECTILE(e);
         nop_866d4();
-        vec[0] = (uint32_t)((int32_t)EF_U32(e) >> 8);
-        vec[1] = (uint32_t)((int32_t)EF_U32(e + 4u) >> 8);
-        vec[2] = (uint32_t)((int32_t)EF_U32(e + 8u) >> 8);
+        vec[0] = (uint32_t)(round->x >> 8);
+        vec[1] = (uint32_t)(round->y >> 8);
+        vec[2] = (uint32_t)(round->z >> 8);
         if (position_delta_metric((uint32_t)(uintptr_t)vec) >= 10000)
             continue;
-        set_record_words((int32_t)EF_U32(e + 0x2cu) >> 16, (uint32_t)((int32_t)EF_U32(e + 0xau) >> 16),
-                       (int32_t)EF_U32(e + 0xcu) >> 16, (uint32_t)((int32_t)EF_U32(e + 0xeu) >> 16));
-        render_page_9e0c4((int32_t)EF_U32(e + 0x2cu) >> 16, EF_U32(e) << 8, EF_U32(e + 4u) << 8, EF_U32(e + 8u) << 8);
+        set_record_words(round->page, (uint32_t)round->pitch,
+                       round->heading, (uint32_t)round->roll);
+        render_page_9e0c4(round->page, (uint32_t)round->x << 8,
+                           (uint32_t)round->y << 8, (uint32_t)round->z << 8);
     }
     g_player_x = save_a;
     g_player_height = save_b;

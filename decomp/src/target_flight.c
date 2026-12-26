@@ -108,38 +108,13 @@ void steer_flight_vector_89fbc(void)
     g_flight_heading = atan2_b4620(g_flight_world_velocity[1], g_flight_world_velocity[0]);
 }
 
-typedef struct EF_PACKED flight_step_record {
-    uint8_t reserved_00[0x18];
-    uint8_t type;
-    uint8_t reserved_19[0x17];
-    ef_addr32 target;
-    uint8_t reserved_34[0x0c];
-    int16_t selection_ticks;
-    uint8_t reserved_42[9];
-    ef_addr32 owner;
-    uint8_t reserved_4f[7];
-    uint16_t target_index;
-    uint8_t climb_state;
-    uint8_t alternate_target;
-    uint8_t suppress_steering;
-} flight_step_record;
-
-EF_STATIC_ASSERT(flight_step_type_off, offsetof(flight_step_record, type) == 0x18);
-EF_STATIC_ASSERT(flight_step_target_off, offsetof(flight_step_record, target) == 0x30);
-EF_STATIC_ASSERT(flight_step_ticks_off, offsetof(flight_step_record, selection_ticks) == 0x40);
-EF_STATIC_ASSERT(flight_step_owner_off, offsetof(flight_step_record, owner) == 0x4b);
-EF_STATIC_ASSERT(flight_step_index_off, offsetof(flight_step_record, target_index) == 0x56);
-EF_STATIC_ASSERT(flight_step_climb_off, offsetof(flight_step_record, climb_state) == 0x58);
-EF_STATIC_ASSERT(flight_step_alternate_off, offsetof(flight_step_record, alternate_target) == 0x59);
-EF_STATIC_ASSERT(flight_step_suppress_off, offsetof(flight_step_record, suppress_steering) == 0x5a);
-
-static void update_flight_step_speed(flight_step_record *record)
+static void update_flight_step_speed(ef_projectile *record)
 {
     volatile double density_scale;
     double acceleration;
 
     if (record->type == 14 && g_flight_pitch > g_flight_climb_pitch_threshold) {
-        record->climb_state = 0;
+        record->smoke_active = 0;
         if (g_flight_speed > g_flight_climb_speed_threshold)
             g_flight_speed += g_flight_climb_speed_adjustment;
         return;
@@ -153,7 +128,7 @@ static void update_flight_step_speed(flight_step_record *record)
     g_flight_speed = acceleration * g_flight_frame_time + g_flight_speed;
 }
 
-static void steer_flight_step(flight_step_record *record, ef_addr32 address)
+static void steer_flight_step(ef_projectile *record, ef_addr32 address)
 {
     ef_addr32 target = record->target;
     uint8_t mode;
@@ -177,7 +152,7 @@ static void steer_flight_step(flight_step_record *record, ef_addr32 address)
                            FLIGHT_ADDRESS(g_flight_target_position));
     if (normalize_vector_b4424(FLIGHT_ADDRESS(g_flight_target_direction),
                                FLIGHT_ADDRESS(g_flight_target_delta))) {
-        g_flight_turn_limit = guest_fn_88ff8_x(FLIGHT_ADDRESS(g_flight_forward_direction),
+        g_flight_turn_limit = angle_between_88ff8(FLIGHT_ADDRESS(g_flight_forward_direction),
                                              FLIGHT_ADDRESS(g_flight_target_direction));
     }
     if (!(g_flight_turn_limit >= g_flight_min_steering_angle)) {
@@ -185,13 +160,13 @@ static void steer_flight_step(flight_step_record *record, ef_addr32 address)
         return;
     }
 
-    if (record->alternate_target != 0)
+    if (record->decoy != 0)
         try_take_target_89ac0(address);
     else
         lock_on_target_899d8(address);
 
-    mode = g_weapon_types[(uint32_t)record->type * 145u];
-    if ((mode == 1 || mode == 3) && record->alternate_target == 0 &&
+    mode = g_weapon_type_records[record->type].target_class;
+    if ((mode == 1 || mode == 3) && record->decoy == 0 &&
         indexed_object_is_canonical(record->target) && g_flight_speed != 0.0)
         update_best_direction(address);
 
@@ -201,16 +176,16 @@ static void steer_flight_step(flight_step_record *record, ef_addr32 address)
 /* 0x8a318, 956 bytes. Advance a flight object's speed, heading and position. */
 void step_flight_object_8a318(ef_addr32 address)
 {
-    flight_step_record *record = ef_guest_memory_ptr(address);
+    ef_projectile *record = ef_guest_memory_ptr(address);
     ef_addr32 owner = record->owner;
     double pitch_ratio = 0.0;
 
     if (owner != 0 && (record->type == 10 || record->type == 11) &&
-        g_watched_unit != EF_S16(owner + 0x16u))
+        g_watched_unit != EF_UNIT(owner)->id)
         record->suppress_steering = 1;
 
-    record->selection_ticks = (int16_t)(record->selection_ticks - g_simulation_tick_step);
-    if (record->selection_ticks <= 0)
+    record->ticks_left = (int16_t)(record->ticks_left - g_simulation_tick_step);
+    if (record->ticks_left <= 0)
         refresh_record_selection(address);
     load_flight_model_89c64(address);
 
@@ -228,7 +203,7 @@ void step_flight_object_8a318(ef_addr32 address)
         pitch_ratio = 1.0;
     if (!(pitch_ratio >= g_flight_min_pitch_ratio))
         pitch_ratio = -1.0;
-    g_flight_pitch = guest_fn_deb1a_x(pitch_ratio);
+    g_flight_pitch = asin_deb1a(pitch_ratio);
 
     g_flight_world_position[0] += g_flight_world_velocity[0] * g_flight_frame_time;
     g_flight_world_position[1] += g_flight_world_velocity[1] * g_flight_frame_time;

@@ -6715,12 +6715,14 @@ void place_group_members_2e184(int16_t group); /* 0x2e184, group_spawn.c */
 void step_ground_site(int16_t index, double value, uint32_t immediate); /* 0x37eac AX + stack double and dword, ret 0xc */
 void move_ground_site(int16_t index, double value);
 
-void create_unit_87db8(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5);
+void create_unit_87db8(uint32_t x, uint32_t y, uint32_t z, uint32_t pitch,
+                       uint32_t heading, uint32_t roll, uint32_t speed, uint32_t kind,
+                       ef_addr32 target, ef_addr32 owner);
 ef_addr32 guest_fn_879c4_x(void); /* 0x879c4 -> EAX */
 void guest_fn_87a20_x(ef_addr32 obj, uint32_t a, uint32_t b, uint32_t c, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5, uint32_t s6); /* 0x87a20 EAX/EDX/EBX/ECX + 7 stack, ret 0x1c */
-void init_round_record(ef_addr32 unit, uint32_t x, uint32_t y, uint32_t z,
-                            uint32_t a0, uint32_t a1, uint32_t a2, uint32_t s,
-                            uint32_t kind, ef_addr32 route, ef_addr32 owner); /* 0x87a20 EAX/EDX/EBX/ECX + 7 stack, ret 0x1c */
+void init_round_record(ef_addr32 address, uint32_t x, uint32_t y, uint32_t z,
+                       uint32_t pitch, uint32_t heading, uint32_t roll, uint32_t speed,
+                       uint32_t kind, ef_addr32 target, ef_addr32 owner); /* 0x87a20 EAX/EDX/EBX/ECX + 7 stack, ret 0x1c */
 #if defined(__WATCOMC__) && !defined(__GNUC__) && !defined(__clang__)
 #pragma aux init_round_record parm routine [eax] [edx] [ebx] [ecx]
 #endif

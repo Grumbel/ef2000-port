@@ -7,76 +7,35 @@
 #include "ef_mem.h"
 #include "ef_globals.h"
 
-/* Rounds form a list linked through +0x34 from the head record at *0x20f160
- * up to the sentinel *0x20f164. */
-
-#define ROUND_X 0x00u /* 24.8 fixed point position */
-#define ROUND_Y 0x04u
-#define ROUND_Z 0x08u
-#define ROUND_TYPE 0x18u /* byte, weapon type */
-#define ROUND_LAST_X 0x1au /* position of the previous frame */
-#define ROUND_LAST_Y 0x1eu
-#define ROUND_LAST_Z 0x22u
-#define ROUND_NEXT 0x34u
-#define ROUND_DONE 0x42u  /* byte, set once the round hit something */
-#define ROUND_OWNER 0x4bu /* the firing object */
-#define ROUND_SIDE 0x50u  /* byte */
-#define ROUND_FLAGS 0x67u /* byte */
-#define ROUND_FLAG_REMOTE 0x01u
-#define ROUND_FLAG_NO_HITS 0x02u
-
-#define OWNER_HEADING 0x14u /* word in the high half */
-
-#define TYPE_FLARE 0x1fu
-#define TYPE_CHAFF 0x20u
-
-#define WEAPON_GUIDANCE(type) EF_U8(0x0012bc97u + (uint32_t)(type) * 0x91u)
 #define GUIDANCE_NONE 4u
-
-
-/* The ground, or the deck of the carrier when one is in play. */
-#define GROUND_HEIGHT EF_U16(0x001a35fau)
-#define CARRIER_DECK EF_S16(0x00425bd0u)
-
-/* The terrain line query in progress. */
-#define QUERY_WORDS 0x00420930u /* from x, y, z, to x, y, z as words */
-
-/* Where the ground hit of the marker line lies. */
 
 /* Hit kinds passed to the effects. */
 #define HIT_OBJECT 1
 #define HIT_GROUND 2
 #define HIT_SURFACE 3
 
-#define POS(round, field) (EF_S32((round) + (field)) >> 8)
-
-static void set_query(ef_addr32 round)
+static void set_query(const ef_projectile *p)
 {
-	g_projectile_new_x = (uint32_t)POS(round, ROUND_LAST_X);
-	g_projectile_new_y = (uint32_t)POS(round, ROUND_LAST_Y);
-	g_projectile_new_z = (uint32_t)POS(round, ROUND_LAST_Z);
-	g_projectile_old_x = (uint32_t)POS(round, ROUND_X);
-	g_projectile_old_y = (uint32_t)POS(round, ROUND_Y);
-	g_projectile_old_z = (uint32_t)POS(round, ROUND_Z);
-	g_projectile_segment[0] = (uint16_t)(uint32_t)g_projectile_new_x;
-	EF_U16(QUERY_WORDS + 2u) = (uint16_t)(uint32_t)g_projectile_new_y;
-	EF_U16(QUERY_WORDS + 4u) = (uint16_t)(uint32_t)g_projectile_new_z;
-	EF_U16(QUERY_WORDS + 6u) = (uint16_t)(uint32_t)g_projectile_old_x;
-	EF_U16(QUERY_WORDS + 8u) = (uint16_t)(uint32_t)g_projectile_old_y;
-	EF_U16(QUERY_WORDS + 10u) = (uint16_t)(uint32_t)g_projectile_old_z;
+	g_projectile_new_x = (uint32_t)(p->last_x >> 8);
+	g_projectile_new_y = (uint32_t)(p->last_y >> 8);
+	g_projectile_new_z = (uint32_t)(p->last_z >> 8);
+	g_projectile_old_x = (uint32_t)(p->x >> 8);
+	g_projectile_old_y = (uint32_t)(p->y >> 8);
+	g_projectile_old_z = (uint32_t)(p->z >> 8);
+	g_projectile_segment[0] = (int16_t)g_projectile_new_x;
+	g_projectile_segment[1] = (int16_t)g_projectile_new_y;
+	g_projectile_segment[2] = (int16_t)g_projectile_new_z;
+	g_projectile_segment[3] = (int16_t)g_projectile_old_x;
+	g_projectile_segment[4] = (int16_t)g_projectile_old_y;
+	g_projectile_segment[5] = (int16_t)g_projectile_old_z;
 }
 
-static int16_t owner_heading(ef_addr32 round)
-{
-	return (int16_t)(EF_S32(EF_U32(round + ROUND_OWNER) + OWNER_HEADING) >> 16);
-}
-
-static void move_to_marker_hit(ef_addr32 round)
+static void move_to_marker_hit(ef_projectile *p)
 {
 	if (draw_marker_line_7b7d8() != 0u) {
-		EF_U32(round + ROUND_X) = (uint32_t)g_cursor_target_x << 8;
-		EF_U32(round + ROUND_Y) = (uint32_t)g_cursor_target_y << 8;
-		EF_U32(round + ROUND_Z) = (uint32_t)g_cursor_target_z << 8;
+		p->x = (uint32_t)g_cursor_target_x << 8;
+		p->y = (uint32_t)g_cursor_target_y << 8;
+		p->z = (uint32_t)g_cursor_target_z << 8;
 	}
 }
 
@@ -97,79 +56,80 @@ void update_round_impacts(void)
 	uint8_t target;
 	uint8_t type;
 
-	height = (int16_t)GROUND_HEIGHT;
+	height = g_terrain_plane;
 	hit = 0;
 	deck = 0;
-	if ((uint16_t)g_cloud_layer_enabled != 0u && CARRIER_DECK > g_player_height) {
-		deck = g_cloud_layer_offset + CARRIER_DECK;
+	if ((uint16_t)g_cloud_layer_enabled != 0u && g_carrier_deck_height > g_player_height) {
+		deck = g_cloud_layer_offset + g_carrier_deck_height;
 		height = (int16_t)(uint16_t)g_cloud_layer_scenery;
 	}
 
-	for (round = EF_U32(g_object_list_head + ROUND_NEXT); round != g_object_list_end; round = EF_U32(round + ROUND_NEXT)) {
-		if (EF_U8(round + ROUND_SIDE) != g_local_player)
+	for (round = EF_PROJECTILE(g_object_list_head)->next; round != g_object_list_end; round = EF_PROJECTILE(round)->next) {
+		ef_projectile *p = EF_PROJECTILE(round);
+		if (p->player != g_local_player)
 			continue;
-		if (EF_U8(round + ROUND_DONE) != 0u)
+		if (p->done != 0u)
 			continue;
-		set_query(round);
-		type = EF_U8(round + ROUND_TYPE);
-		if (type == TYPE_CHAFF || type == TYPE_FLARE)
+		set_query(p);
+		type = p->type;
+		if (type == EF_ROUND_CHAFF || type == EF_ROUND_FLARE)
 			continue;
 
 		flag_first_hit_887d0();
-		set_current_scene_node(EF_U32(round + ROUND_OWNER));
-		g_hit_was_unguided = WEAPON_GUIDANCE(type) != GUIDANCE_NONE;
-		pack_runtime_position(owner_heading(round), POS(round, ROUND_X), POS(round, ROUND_Z),
+		set_current_scene_node(p->owner);
+		g_hit_was_unguided = g_weapon_type_records[type].guidance != GUIDANCE_NONE;
+		pack_runtime_position(EF_UNIT(p->owner)->id, (p->x >> 8), (p->z >> 8),
 		                      tfx2_weapon_type_8ac64(type));
-		if ((EF_U8(round + ROUND_FLAGS) & ROUND_FLAG_NO_HITS) == 0u &&
-		    (uint16_t)sum_scores_8bde8(round, EF_U32(round + ROUND_X), EF_U32(round + ROUND_Y),
-		                               EF_U32(round + ROUND_Z), type) != 0u) {
+		if ((p->flags & EF_ROUND_NO_HITS) == 0u &&
+		    (uint16_t)sum_scores_8bde8(round, p->x, p->y,
+		                               p->z, type) != 0u) {
 			hit = HIT_OBJECT;
-			EF_U8(round + ROUND_DONE) = 1u;
+			p->done = 1u;
 		}
 		set_current_scene_node(0u);
-		if ((EF_U8(round + ROUND_FLAGS) & ROUND_FLAG_NO_HITS) == 0u &&
-		    hit_map_entry_910f4(round, EF_S32(round + ROUND_X), EF_U32(round + ROUND_Y),
-		                        EF_S32(round + ROUND_Z), type) != 0u) {
+		if ((p->flags & EF_ROUND_NO_HITS) == 0u &&
+		    hit_map_entry_910f4(round, p->x, p->y,
+		                        p->z, type) != 0u) {
 			hit = HIT_OBJECT;
-			EF_U8(round + ROUND_DONE) = 1u;
+			p->done = 1u;
 		}
 
-		if (lookup_plane_cell_7ae88((uint32_t)height, POS(round, ROUND_X), (uint32_t)deck,
-		                            POS(round, ROUND_Z)) != 0u) {
-			EF_U8(round + ROUND_DONE) = 1u;
-			if ((EF_U8(round + ROUND_FLAGS) & ROUND_FLAG_NO_HITS) == 0u) {
+		if (lookup_plane_cell_7ae88((uint32_t)height, (p->x >> 8), (uint32_t)deck,
+		                            (p->z >> 8)) != 0u) {
+			p->done = 1u;
+			if ((p->flags & EF_ROUND_NO_HITS) == 0u) {
 				g_impact_cursor = cursor_word_at_2();
 				hit = HIT_SURFACE;
-				pack_runtime_position(owner_heading(round), POS(round, ROUND_X), POS(round, ROUND_Z),
-				                      tfx2_weapon_type_8ac64(EF_U8(round + ROUND_TYPE)));
+				pack_runtime_position(EF_UNIT(p->owner)->id, (p->x >> 8), (p->z >> 8),
+				                      tfx2_weapon_type_8ac64(p->type));
 				classify_radio_target_8883c(round, ef_guest_address(&kind),
 				                            ef_guest_address(&target));
 				record_area_result(kind, target);
 				if (g_network_game != 0u)
 					send_command_packet_55f54(
-						(uint32_t)POS(round, ROUND_LAST_X), (uint32_t)POS(round, ROUND_LAST_Y),
-						(uint32_t)POS(round, ROUND_LAST_Z), (uint32_t)POS(round, ROUND_X),
-						(uint32_t)POS(round, ROUND_Y), (uint32_t)POS(round, ROUND_Z), (uint32_t)height,
-						(uint32_t)deck, target, kind, (uint32_t)(int32_t)owner_heading(round));
+						(uint32_t)(p->last_x >> 8), (uint32_t)(p->last_y >> 8),
+						(uint32_t)(p->last_z >> 8), (uint32_t)(p->x >> 8),
+						(uint32_t)(p->y >> 8), (uint32_t)(p->z >> 8), (uint32_t)height,
+						(uint32_t)deck, target, kind, (uint32_t)(int32_t)EF_UNIT(p->owner)->id);
 			}
 		}
 
-		if (EF_U8(round + ROUND_DONE) == 0u &&
-		    lookup_plane_cell_7af60(0u, POS(round, ROUND_X), 0u, POS(round, ROUND_Z)) != 0u) {
-			move_to_marker_hit(round);
+		if (p->done == 0u &&
+		    lookup_plane_cell_7af60(0u, (p->x >> 8), 0u, (p->z >> 8)) != 0u) {
+			move_to_marker_hit(p);
 			hit = HIT_GROUND;
-			EF_U8(round + ROUND_DONE) = 1u;
+			p->done = 1u;
 		}
-		if (EF_U8(round + ROUND_DONE) == 0u && EF_S32(round + ROUND_Y) >= 0) {
-			move_to_marker_hit(round);
+		if (p->done == 0u && p->y >= 0) {
+			move_to_marker_hit(p);
 			hit = HIT_GROUND;
-			EF_U8(round + ROUND_DONE) = 1u;
+			p->done = 1u;
 		}
 
-		if (EF_U8(round + ROUND_DONE) != 0u) {
-			if ((EF_U8(round + ROUND_FLAGS) & ROUND_FLAG_NO_HITS) == 0u)
+		if (p->done != 0u) {
+			if ((p->flags & EF_ROUND_NO_HITS) == 0u)
 				fire_object_effects_882b0(round, hit);
-			if (g_network_game != 0u && (EF_U8(round + ROUND_FLAGS) & ROUND_FLAG_REMOTE) == 0u)
+			if (g_network_game != 0u && (p->flags & EF_ROUND_NO_SEND) == 0u)
 				send_record_word_55dec(round);
 		}
 	}

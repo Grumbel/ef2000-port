@@ -418,7 +418,7 @@
 
 #define g_site_clock EF_S32(0x001a14f0u)
 
-#define g_weapon_type_records ((ef_weapon_type *)ef_guest_memory_ptr(0x0012bc94u))
+#define g_weapon_type_records ((ef_weapon_type *)ef_guest_memory_ptr(0x0012bc64u))
 
 #define g_network_players ((ef_network_player *)ef_guest_memory_ptr(0x001a5c30u))
 
@@ -1819,7 +1819,7 @@
 
 #define g_preview_initializing (*(uint16_t *)ef_guest_memory_ptr(0x0020f194u))
 
-#define g_preview_record (*(ef_preview_record *)ef_guest_memory_ptr(0x0020f1a0u))
+#define g_preview_record (*(ef_projectile *)ef_guest_memory_ptr(0x0020f1a0u))
 
 #define g_tactical_airspeed_format ((char *)ef_guest_memory_ptr(0x00185f34u))
 
@@ -1915,7 +1915,7 @@
 
 #define g_flight_min_steering_angle (*(double *)ef_guest_memory_ptr(0x0018a618u))
 
-#define g_weapon_types ((uint8_t *)ef_guest_memory_ptr(0x0012bc94u))
+
 
 #define g_flight_pitch (*(double *)ef_guest_memory_ptr(0x001fd020u))
 

@@ -50,18 +50,18 @@ uint8_t waypoint_time_reached(int32_t index)
  * returns exactly the same child pointer. Null parent leaves everything. */
 void refresh_object_child_slot(ef_addr32 object)
 {
-    uint8_t *p;
-    ef_addr32 child;
+    ef_addr32 target;
     int16_t index;
-    if (object == 0) { return; }
-    p = (uint8_t *)ef_guest_memory_ptr(object);
-    child = read32(p + 0x30);
-    write16(object + 0x56, 0x00ff);
-    if (child == 0) { return; }
-    index = (int16_t)read16((uint8_t *)ef_guest_memory_ptr(child + 0x16));
-    if (lookup_filtered_indexed_object(index) == child) {
-        write16(object + 0x56, (uint16_t)index);
-    }
+
+    if (object == 0)
+        return;
+    target = EF_PROJECTILE(object)->target;
+    EF_PROJECTILE(object)->target_index = 0xff;
+    if (target == 0)
+        return;
+    index = EF_UNIT(target)->id;
+    if (lookup_filtered_indexed_object(index) == target)
+        EF_PROJECTILE(object)->target_index = index;
 }
 
 /* 0x860c0, 80 bytes. AX is sign extended for filtered lookup. A missing
@@ -116,15 +116,14 @@ uint16_t advance_panel_strip(void)
  * exact intermediate extended precision remains guest-differential work. */
 void transform_child_coordinates(ef_addr32 object, ef_addr32 output)
 {
-    uint8_t *p = (uint8_t *)ef_guest_memory_ptr(object);
-    ef_addr32 child = read32(p + 0x30);
+    ef_addr32 child = EF_PROJECTILE(object)->target;
     const uint8_t *c;
     const unsigned offsets[3] = {8, 0, 4};
     unsigned i;
     if (child == 0) { return; }
     c = (const uint8_t *)ef_guest_memory_ptr(child);
     g_last_transform_child = child;
-    if (read32(c + 4) == 0x80000000u) { p[0x5a] = 1; }
+    if (read32(c + 4) == 0x80000000u) { EF_PROJECTILE(object)->suppress_steering = 1; }
     for (i = 0; i < 3; ++i) {
         double value = (double)(int32_t)read32(c + offsets[i]);
         write_double(output + i * 8u,

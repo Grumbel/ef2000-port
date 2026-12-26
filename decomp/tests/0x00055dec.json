@@ -1,1 +1,14 @@
-{"address":"0x00055dec","function_size":45,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x55dec",
+  "function_size": 45,
+  "max_instructions": 30000,
+  "notes": "The send stub at 0xa3f74 copies EDX and the packet at EAX to 0x2b0000. Local slot and remote number differ. Positions and angles are seeded random data. The original leaves bytes 1..12 untouched on the zeroed test stack.",
+  "cases": [
+    {"name":"weapon_1_slot_2","registers":{"eax":"0x2a0000"},"memory":[{"address":"0xa3f74","hex":"56575189c6bf00002b00891783c70489d1f3a4595f5ec3"},{"address":"0x1a666b","hex":"00"},{"address":"0x2a0000","hex":"c3ad8831b4978be52d8a81875a3c2623e119"},{"address":"0x2a0018","hex":"01"},{"address":"0x2a0026","hex":"9d0b9380"},{"address":"0x2a004b","hex":"00102a00"},{"address":"0x2a0050","hex":"08fa0f000200ff0000"},{"address":"0x2a1016","hex":"8080"}]},
+    {"name":"weapon_2_slot_3","registers":{"eax":"0x2a0000"},"memory":[{"address":"0xa3f74","hex":"56575189c6bf00002b00891783c70489d1f3a4595f5ec3"},{"address":"0x1a666b","hex":"01"},{"address":"0x2a0000","hex":"8030a6734ab74814b1be2040de23ca4e78c3"},{"address":"0x2a0018","hex":"02"},{"address":"0x2a0026","hex":"b3ef9242"},{"address":"0x2a004b","hex":"00102a00"},{"address":"0x2a0050","hex":"08f90f000300060001"},{"address":"0x2a1016","hex":"8180"}]},
+    {"name":"weapon_31_slot_4","registers":{"eax":"0x2a0000"},"memory":[{"address":"0xa3f74","hex":"56575189c6bf00002b00891783c70489d1f3a4595f5ec3"},{"address":"0x1a666b","hex":"02"},{"address":"0x2a0000","hex":"75c3a88591bcaf3b40e3b047b8b6f820cfdd"},{"address":"0x2a0018","hex":"1f"},{"address":"0x2a0026","hex":"bd048670"},{"address":"0x2a004b","hex":"00102a00"},{"address":"0x2a0050","hex":"08f80f000400070000"},{"address":"0x2a1016","hex":"8280"}]},
+    {"name":"weapon_32_slot_5","registers":{"eax":"0x2a0000"},"memory":[{"address":"0xa3f74","hex":"56575189c6bf00002b00891783c70489d1f3a4595f5ec3"},{"address":"0x1a666b","hex":"03"},{"address":"0x2a0000","hex":"62e054c8881c354729a2064e41eb2158d7af"},{"address":"0x2a0018","hex":"20"},{"address":"0x2a0026","hex":"1a2b24ce"},{"address":"0x2a004b","hex":"00102a00"},{"address":"0x2a0050","hex":"08f70f000500080001"},{"address":"0x2a1016","hex":"8380"}]}
+  ]
+}

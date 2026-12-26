@@ -158,11 +158,11 @@ static uint8_t step_preview_record(ef_addr32 address)
             finished = EF_PREVIEW_CALLBACK(g_preview_record.step)(address, finished);
 #endif
 
-        altitude = g_preview_record.altitude;
+        altitude = g_preview_record.y;
         if (altitude > 0) {
             finished = 1;
         } else {
-            ground = cell_distance_at_7b16c(0, g_preview_record.x >> 8, g_preview_record.y >> 8);
+            ground = cell_distance_at_7b16c(0, g_preview_record.x >> 8, g_preview_record.z >> 8);
             if ((int32_t)(ground + (uint32_t)(altitude >> 8)) >= 0)
                 finished = 1;
         }
@@ -186,17 +186,17 @@ void project_preview_record_873a4(int16_t kind, ef_addr32 out)
 
     if (step_preview_record(address) == 0 && (kind == 45 || kind == 46)) {
         g_preview_initializing = 1;
-        guest_fn_87a20_x(address, g_preview_record.x, g_preview_record.altitude, g_preview_record.y,
-                         g_preview_record.orientation[0], g_preview_record.orientation[1],
-                         g_preview_record.orientation[2], g_preview_record.step_parameter,
+        init_round_record(address, g_preview_record.x, g_preview_record.y, g_preview_record.z,
+                         g_preview_record.pitch, g_preview_record.heading,
+                         g_preview_record.roll, g_preview_record.speed,
                          16, 0, g_player_object);
         g_preview_initializing = 0;
         step_preview_record(address);
     }
 
     g_simulation_tick_step = tick_step;
-    project_fixedpoint_pair_from_stack((int16_t)(g_preview_record.y >> 8),
-                                       (int16_t)(g_preview_record.altitude >> 8),
+    project_fixedpoint_pair_from_stack((int16_t)(g_preview_record.z >> 8),
+                                       (int16_t)(g_preview_record.y >> 8),
                                        (int16_t)(g_preview_record.x >> 8), out);
 }
 

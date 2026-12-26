@@ -197,17 +197,67 @@ typedef struct EF_PACKED ef_mission_group {
 EF_STATIC_ASSERT(ef_mission_group_size, sizeof(ef_mission_group) == 0x11);
 EF_STATIC_ASSERT(ef_mission_group_flights_off, offsetof(ef_mission_group, flights) == 1);
 
-/* A weapon type, 0x91 bytes each at 0x12bc94. */
+/* Flight weapon table. The stage list precedes the names and shape
+ * handles loaded at 0x87700. The target class at 0x12bc94 is part
+ * of the same row. */
 typedef struct EF_PACKED ef_weapon_type {
-    uint8_t target_class;            /* 1 air, 2 ground, 4 nothing */
-    uint8_t unknown_01[2];
-    uint8_t guidance;                /* +3, 4 = none */
-    uint8_t unknown_04[0x0b];
-    int32_t range;                   /* +0x0f, in map units of 8 feet */
-    uint8_t unknown_13[0x7e];
+    ef_addr32 stages;                /* +0x00 */
+    ef_addr32 name;                  /* +0x04 */
+    ef_addr32 short_name;            /* +0x08 */
+    ef_addr32 pylon_name;            /* +0x0c */
+    ef_addr32 shape_name;            /* +0x10 */
+    ef_addr32 page_name;             /* +0x14 */
+    ef_addr32 alternate_names[3];    /* +0x18 */
+    uint16_t pylon_shape;            /* +0x24 */
+    uint16_t shape;                  /* +0x26 */
+    int16_t page;                    /* +0x28 */
+    uint16_t alternate_shapes[3];    /* +0x2a */
+    uint8_t target_class;            /* +0x30, 1 air, 2 ground, 4 nothing */
+    uint8_t unknown_31[2];           /* +0x31 */
+    uint8_t guidance;                /* +0x33, 4 = none */
+    uint8_t unknown_34;              /* +0x34 */
+    double mass;                     /* +0x35 */
+    uint8_t unknown_3d[2];           /* +0x3d */
+    int32_t range;                   /* +0x3f, in map units of 8 feet */
+    uint8_t smoke;                   /* +0x43 */
+    float drag;                      /* +0x44 */
+    uint8_t unknown_48;              /* +0x48 */
+    double load_limit;               /* +0x49 */
+    double alternate_drag;           /* +0x51 */
+    double drag_coefficient;         /* +0x59 */
+    double turn_coefficient;         /* +0x61 */
+    double thrust;                   /* +0x69 */
+    double seeker_angle;             /* +0x71, degrees */
+    uint8_t unknown_79[0x18];        /* +0x79 */
 } ef_weapon_type;
-EF_STATIC_ASSERT(ef_weapon_type_guidance_off, offsetof(ef_weapon_type, guidance) == 3);
-EF_STATIC_ASSERT(ef_weapon_type_range_off, offsetof(ef_weapon_type, range) == 0x0f);
+EF_STATIC_ASSERT(ef_weapon_type_stages_off, offsetof(ef_weapon_type, stages) == 0x00);
+EF_STATIC_ASSERT(ef_weapon_type_name_off, offsetof(ef_weapon_type, name) == 0x04);
+EF_STATIC_ASSERT(ef_weapon_type_short_name_off, offsetof(ef_weapon_type, short_name) == 0x08);
+EF_STATIC_ASSERT(ef_weapon_type_pylon_name_off, offsetof(ef_weapon_type, pylon_name) == 0x0c);
+EF_STATIC_ASSERT(ef_weapon_type_shape_name_off, offsetof(ef_weapon_type, shape_name) == 0x10);
+EF_STATIC_ASSERT(ef_weapon_type_page_name_off, offsetof(ef_weapon_type, page_name) == 0x14);
+EF_STATIC_ASSERT(ef_weapon_type_alternate_names_off, offsetof(ef_weapon_type, alternate_names) == 0x18);
+EF_STATIC_ASSERT(ef_weapon_type_pylon_shape_off, offsetof(ef_weapon_type, pylon_shape) == 0x24);
+EF_STATIC_ASSERT(ef_weapon_type_shape_off, offsetof(ef_weapon_type, shape) == 0x26);
+EF_STATIC_ASSERT(ef_weapon_type_page_off, offsetof(ef_weapon_type, page) == 0x28);
+EF_STATIC_ASSERT(ef_weapon_type_alternate_shapes_off, offsetof(ef_weapon_type, alternate_shapes) == 0x2a);
+EF_STATIC_ASSERT(ef_weapon_type_target_class_off, offsetof(ef_weapon_type, target_class) == 0x30);
+EF_STATIC_ASSERT(ef_weapon_type_unknown_31_off, offsetof(ef_weapon_type, unknown_31) == 0x31);
+EF_STATIC_ASSERT(ef_weapon_type_guidance_off, offsetof(ef_weapon_type, guidance) == 0x33);
+EF_STATIC_ASSERT(ef_weapon_type_unknown_34_off, offsetof(ef_weapon_type, unknown_34) == 0x34);
+EF_STATIC_ASSERT(ef_weapon_type_mass_off, offsetof(ef_weapon_type, mass) == 0x35);
+EF_STATIC_ASSERT(ef_weapon_type_unknown_3d_off, offsetof(ef_weapon_type, unknown_3d) == 0x3d);
+EF_STATIC_ASSERT(ef_weapon_type_range_off, offsetof(ef_weapon_type, range) == 0x3f);
+EF_STATIC_ASSERT(ef_weapon_type_smoke_off, offsetof(ef_weapon_type, smoke) == 0x43);
+EF_STATIC_ASSERT(ef_weapon_type_drag_off, offsetof(ef_weapon_type, drag) == 0x44);
+EF_STATIC_ASSERT(ef_weapon_type_unknown_48_off, offsetof(ef_weapon_type, unknown_48) == 0x48);
+EF_STATIC_ASSERT(ef_weapon_type_load_limit_off, offsetof(ef_weapon_type, load_limit) == 0x49);
+EF_STATIC_ASSERT(ef_weapon_type_alternate_drag_off, offsetof(ef_weapon_type, alternate_drag) == 0x51);
+EF_STATIC_ASSERT(ef_weapon_type_drag_coefficient_off, offsetof(ef_weapon_type, drag_coefficient) == 0x59);
+EF_STATIC_ASSERT(ef_weapon_type_turn_coefficient_off, offsetof(ef_weapon_type, turn_coefficient) == 0x61);
+EF_STATIC_ASSERT(ef_weapon_type_thrust_off, offsetof(ef_weapon_type, thrust) == 0x69);
+EF_STATIC_ASSERT(ef_weapon_type_seeker_angle_off, offsetof(ef_weapon_type, seeker_angle) == 0x71);
+EF_STATIC_ASSERT(ef_weapon_type_unknown_79_off, offsetof(ef_weapon_type, unknown_79) == 0x79);
 EF_STATIC_ASSERT(ef_weapon_type_size, sizeof(ef_weapon_type) == 0x91);
 
 /* A player of a network game, 27 bytes each at 0x1a5c30. The record holds the

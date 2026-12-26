@@ -9,7 +9,7 @@ addr	size	type	name	evidence	notes
 0x0012583a	1	uint8_t	g_network_player_count	0x2dba4 reads count	players in the session
 0x00127da9	1	uint8_t	g_network_game	0x2b558/0x2dba4/0x2e030 read	set while a network game runs
 0x001285d5	256 * 0xe5	struct ef_fuel_capacity[]	g_fuel_capacities	0x2e0bc/0x2e0c2/0x2e0c8 typed threshold reads	fuel capacity of each aircraft type, at +0x71 of the type record
-0x0012bc94	256 * 0x91	struct ef_weapon_type[]	g_weapon_type_records	0x2dacf reads type*0x91+0x12bc94	weapon types, 0x91 bytes each; g_weapon_types is the same table as bytes
+0x0012bc64	count * 0x91	struct ef_weapon_type[]	g_weapon_type_records	0x2dacf reads type*0x91+0x12bc94	weapon types, 0x91 bytes each
 0x00128636	256 * 0xe5	uint8_t[]	g_object_type_flags	0x6a3ad reads kind*0xe5 byte	base points at flag byte within repeated 0xe5-byte records; remaining layout unknown
 0x00132a28	4	uint32_t	__x32_stack_size	startup loads it before AX=0x3509	docs/startup-symbols.md
 0x00132a2c	4	uint32_t	_dynend	source-matched startup sequence	docs/startup-symbols.md
@@ -1298,7 +1298,7 @@ addr	size	type	name	evidence	notes
 0x00128637	variable	ef_unit_link_range[]	g_unit_link_ranges	73210 and 73500 use range parameters by aircraft class	0xe5-byte aircraft profile stride
 0x001f71d4	1	uint8_t	g_ai_link_mode	73646 gates event 0x80	link mode byte of the current object, 1 reports new contacts
 0x00186b1c	8	double	g_unit_link_axis_tolerance	734b1 compares the source axis offset difference	near-axis tolerance for mode 1 contact checks
-0x0020f1a0	64	ef_preview_record	g_preview_record	873a4 updates and projects the preview	scratch scene record with per-frame callback
+0x0020f1a0	143	ef_projectile	g_preview_record	873a4 updates and projects the preview	scratch scene record with per-frame callback
 0x0020f194	2	uint16_t	g_preview_initializing	873a4 and 872c8 set around 87a20	scratch record initialization flag
 0x0020f22f	1	uint8_t	g_preview_approach_phase	873a4 clears and 897c4 tests	approach controller phase
 0x001f71c4	4	ef_addr32	g_player_object	87461 forwards to record initialization	object record of the player's aircraft
@@ -1423,7 +1423,6 @@ addr	size	type	name	evidence	notes
 0x001fcef8	8	double	g_flight_thrust	0x8a318	Flight model thrust coefficient
 0x001fcf58	24	double[3]	g_flight_world_position	0x8a318	Integrated flight position
 0x001fcf88	24	double[3]	g_flight_target_position	0x8a318	Target position for aim vector calculation
-0x0012bc94	145	uint8_t[]	g_weapon_types	0x8a318	145-byte weapon type rows, guidance kind at +0
 0x001f7188	8	double	g_ai_frame_seconds	0x6cc5c	frame time of the AI flight model
 0x0012848c	8	double	g_total_drag	0x6cc5c	drag: induced by lift demand plus parasite drag
 0x0012850c	8	double	g_ai_thrust	0x6cc5c	thrust of the current object
@@ -3236,3 +3235,21 @@ addr	size	type	name	evidence	notes
 0x0041ed84	32	uint16_t[16]	g_open_menus	0xa4b80, 0xa4cb4	numbers of the open menus, g_open_menu_count of them
 0x0041f2e0	1	uint8_t	g_gui_menu_open	0xa4cb4, 0xacbe4	1 while a menu is open; only menus get the pointer then
 0x0041ed7c	4	ef_addr32	g_help_shown	0xabc34	help text in the window "Help"
+0x0020f16c	12	int32_t[3]	g_projectile_position	0x8846c	position in whole map units for trails and impacts
+0x001fd9f8	4	ef_addr32	g_last_projectile	0x87db8	most recently fired round
+0x001fd9fc	71500	ef_projectile[500]	g_projectiles	0x87700	projectile pool including two list sentinels
+0x0020f192	2	uint16_t	g_pylon_shape	0x87700	shape of the pylon
+0x0018a420	8	char[8]	g_pylon_shape_name	0x87700	pylon shape file
+0x00132958	20	char[20]	g_weapon_progress_text	0x87700	progress caption while loading weapons
+0x0020f198	2	uint16_t	g_round_state_20f198	0x87700	cleared after linking the free list
+0x0018a428	38	char[38]	g_bad_missile_handle_text	0x87a20	missing page diagnostic
+0x0018a44e	8	double	g_missile_eye_offset	0x88134	vertical offset for the player warning test
+0x001fccb0	12	uint32_t[3]	g_projectile_aim_point	0x87a20	aim point for an untargeted round
+0x0012d7a8	2	uint16_t	g_override_weapon_stages	0x87a20	use the alternate flight sequence
+0x0012d804	12	ef_projectile_stage[2]	g_alternate_weapon_stages	0x87a20	alternate sequence and terminator
+0x0020f230	1	uint8_t	g_alternate_ballistics	0x89c64	use alternate drag and gravity
+0x001a35fa	2	int16_t	g_terrain_plane	0x888cc	terrain plane for the impact query
+0x00425bd0	2	int16_t	g_carrier_deck_height	0x888cc	carrier deck height
+0x00135878	variable	ef_addr32[][8]	g_network_slots	0x55928	network slots, first word points to the packet header
+0x001fcee8	8	double	g_seeker_angle_limit	0x89c64	seeker half angle in radians
+0x0012d7b2	1	uint8_t	g_projectile_approach_mode	0x8935c	selects the approach of the missile

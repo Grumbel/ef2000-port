@@ -333,28 +333,33 @@ void spawn_at_selected_872c8(uint32_t a, uint32_t b)
     guest_fn_e9b38_x(page_row_85c90((int16_t)EF_UNIT(obj)->selected_store), w3e, w3c, w3a,
                      (uint32_t)(uintptr_t)vec);
     g_preview_initializing = 1u;
-    guest_fn_87a20_x(0x0020f1a0u, vec[0], vec[1], vec[2], w3a, w3c, w3e, (uint32_t)g_player_speed,
+    init_round_record(ef_guest_address(&g_preview_record), vec[0], vec[1], vec[2], w3a, w3c, w3e, (uint32_t)g_player_speed,
                      (uint32_t)(int32_t)(int16_t)a, b, obj);
     g_preview_initializing = 0u;
 }
 
-/* 0x87db8, 196 bytes. Create and initialise a unit record: allocate one (0x879c4), mark the words at +0x47/+0x49 as 0x1234 and remember it in 0x1fd9f8, then fill it in with 0x87a20 (EAX = A, EDX = B, EBX = C, ECX = D plus the six stack arguments S0..S5, several reduced to signed words) while the word 0x20f194 is zero. Afterwards set +0x50 from byte 0x1a666b and +0x56 to 0xff, give a class-1 unit (class byte at +0x18 indexing the 0x91 byte table at 0x12bca7) its word at +0x68 from 0x80abc, run 0x88100 and, when byte 0x127da9 is set and bit 0 of +0x67 is clear, send its state with 0x55aac. */
-void create_unit_87db8(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t s0, uint32_t s1, uint32_t s2, uint32_t s3, uint32_t s4, uint32_t s5)
+/* 0x87db8, 196 bytes. Launch a local projectile and announce it
+ * to the other players unless the weapon suppresses transmission. */
+void create_unit_87db8(uint32_t x, uint32_t y, uint32_t z, uint32_t pitch,
+                       uint32_t heading, uint32_t roll, uint32_t speed, uint32_t kind,
+                       ef_addr32 target, ef_addr32 owner)
 {
-    ef_addr32 unit = guest_fn_879c4_x();
-    EF_U16(unit + 0x47u) = 0x1234u;
-    EF_U32(0x001fd9f8u) = unit;
-    EF_U16(unit + 0x49u) = 0x1234u;
+    ef_addr32 unit = rotate_ui_record_ring();
+    ef_projectile *round = EF_PROJECTILE(unit);
+
+    round->slot_a = EF_ROUND_NO_SLOT;
+    g_last_projectile = unit;
+    round->slot_b = EF_ROUND_NO_SLOT;
     g_preview_initializing = 0u;
-    guest_fn_87a20_x(unit, a, b, c, (uint32_t)(int32_t)(int16_t)d, (uint32_t)(int32_t)(int16_t)s0,
-                     (uint32_t)(int32_t)(int16_t)s1, s2, (uint32_t)(int32_t)(int16_t)s3, s4, s5);
+    init_round_record(unit, x, y, z, (int16_t)pitch, (int16_t)heading, (int16_t)roll,
+                      speed, (int16_t)kind, target, owner);
     g_preview_initializing = 1u;
-    EF_U8(unit + 0x50u) = g_local_player;
-    EF_U16(unit + 0x56u) = 0xffu;
-    if (EF_U8((uint32_t)EF_U8(unit + 0x18u) * 0x91u + 0x0012bca7u) == 1u)
-        EF_U16(unit + 0x68u) = (uint16_t)advance_panel_strip();
+    round->player = g_local_player;
+    round->target_index = 0xffu;
+    if (g_weapon_type_records[round->type].smoke == 1u)
+        round->smoke_id = (uint16_t)advance_panel_strip();
     refresh_object_child_slot(unit);
-    if (g_network_game != 0u && (EF_U8(unit + 0x67u) & 1u) == 0u)
+    if (g_network_game != 0u && (round->flags & EF_ROUND_NO_SEND) == 0u)
         send_record_state_55aac(unit);
 }
 

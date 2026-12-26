@@ -1,1 +1,13 @@
-{"address":"0x00087700","function_size":454,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000","ecx":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x87700",
+  "function_size": 454,
+  "max_instructions": 30000,
+  "notes": "Synthetic weapon rows with optional shapes. Shape and page loaders return their input as a handle. Log count and last progress index at 0x2b0000. Compare all 500 pool entries, both anchors and the free cursor.",
+  "cases": [
+    {"name":"weapons_0","memory":[{"address":"0x985b0","hex":"890d00002b00c3"},{"address":"0x985f4","hex":"891504002b00c3"},{"address":"0x9ddfc","hex":"c3"},{"address":"0xde864","hex":"c3"},{"address":"0x12bcf9","hex":"00000000"},{"address":"0x12d7a8","hex":"0100"},{"address":"0x20f15c","hex":"00002a00"},{"address":"0x20f168","hex":"00102a00"},{"address":"0x20f198","hex":"3412"}]},
+    {"name":"weapons_2","memory":[{"address":"0x985b0","hex":"890d00002b00c3"},{"address":"0x985f4","hex":"891504002b00c3"},{"address":"0x9ddfc","hex":"c3"},{"address":"0xde864","hex":"c3"},{"address":"0x12bcf9","hex":"010000000000000065000000c90000002d010000910100000000000000000000ffffffffffffffffffffffff"},{"address":"0x12bd8a","hex":"020000000000000000000000ca0000002e01000000000000f601000000000000ffffffffffffffffffffffff"},{"address":"0x12be1b","hex":"00000000"},{"address":"0x12d7a8","hex":"0100"},{"address":"0x20f15c","hex":"00002a00"},{"address":"0x20f168","hex":"00102a00"},{"address":"0x20f198","hex":"3412"}]},
+    {"name":"weapons_5","memory":[{"address":"0x985b0","hex":"890d00002b00c3"},{"address":"0x985f4","hex":"891504002b00c3"},{"address":"0x9ddfc","hex":"c3"},{"address":"0xde864","hex":"c3"},{"address":"0x12bcf9","hex":"010000000000000065000000c90000002d010000910100000000000000000000ffffffffffffffffffffffff"},{"address":"0x12bd8a","hex":"020000000000000000000000ca0000002e01000000000000f601000000000000ffffffffffffffffffffffff"},{"address":"0x12be1b","hex":"030000000000000067000000cb0000002f01000093010000f70100005b020000ffffffffffffffffffffffff"},{"address":"0x12beac","hex":"040000000000000000000000cc0000003001000000000000f80100005c020000ffffffffffffffffffffffff"},{"address":"0x12bf3d","hex":"050000000000000069000000cd0000003101000095010000f90100005d020000ffffffffffffffffffffffff"},{"address":"0x12bfce","hex":"00000000"},{"address":"0x12d7a8","hex":"0100"},{"address":"0x20f15c","hex":"00002a00"},{"address":"0x20f168","hex":"00102a00"},{"address":"0x20f198","hex":"3412"}]}
+  ]
+}

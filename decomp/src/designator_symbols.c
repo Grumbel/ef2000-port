@@ -170,19 +170,19 @@ void drop_preview_weapon(int16_t kind, ef_addr32 point)
         g_preview_approach_phase = 0;
         if (ui_record_current_is_active(record) == 1)
             guest_callptr_eax_x((ef_addr32)g_preview_record.step, record);
-        reach = (int32_t)g_preview_record.step_parameter;
+        reach = (int32_t)g_preview_record.speed;
         if (EF_S32(point) - reach < g_preview_record.x &&
             EF_S32(point) + reach > g_preview_record.x &&
-            EF_S32(point + 4u) - reach < g_preview_record.altitude &&
-            EF_S32(point + 4u) + reach > g_preview_record.altitude &&
-            EF_S32(point + 8u) - reach < g_preview_record.y &&
-            EF_S32(point + 8u) + reach > g_preview_record.y)
+            EF_S32(point + 4u) - reach < g_preview_record.y &&
+            EF_S32(point + 4u) + reach > g_preview_record.y &&
+            EF_S32(point + 8u) - reach < g_preview_record.z &&
+            EF_S32(point + 8u) + reach > g_preview_record.z)
             break;
-    } while (g_preview_record.step != 0 && g_preview_record.altitude < EF_S32(point + 4u));
+    } while (g_preview_record.step != 0 && g_preview_record.y < EF_S32(point + 4u));
     EF_S32(point) = g_preview_record.x;
-    EF_S32(point + 4u) = g_preview_record.altitude;
+    EF_S32(point + 4u) = g_preview_record.y;
     g_simulation_tick_step = tick_step;
-    EF_S32(point + 8u) = g_preview_record.y;
+    EF_S32(point + 8u) = g_preview_record.z;
 }
 
 /* 0x83c8c, 203 bytes. Ground distance a laser-guided bomb released now

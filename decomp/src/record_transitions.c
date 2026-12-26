@@ -18,19 +18,6 @@ static uint32_t read32(ef_addr32 address)
     return (uint32_t)read16(address) | ((uint32_t)read16(address + 2u) << 16);
 }
 
-static void write16(ef_addr32 address, uint16_t value)
-{
-    uint8_t *p = (uint8_t *)ef_guest_memory_ptr(address);
-    p[0] = (uint8_t)value;
-    p[1] = (uint8_t)(value >> 8);
-}
-
-static void write32(ef_addr32 address, uint32_t value)
-{
-    write16(address, (uint16_t)value);
-    write16(address + 2u, (uint16_t)(value >> 16));
-}
-
 /* 0x59420, 99 bytes. The game doubles low words only in display mode 1;
  * addition and sign extension wrap at 16 bits for both coordinates. The
  * caller's original EBX is the fifth stack argument of 0x48bb0. */
@@ -88,19 +75,18 @@ ef_addr32 build_status_description(ef_addr32 suffix)
     return 0x001f8ec4;
 }
 
-/* 0x87970, 81 bytes. The selected index is signed high word of +0x14.
- * Its 6-byte record entry stores a dword child and a word state. */
+/* 0x87970, 81 bytes. Install a timed step from the weapon's sequence.
+ * A null callback ends the sequence without advancing the index. */
 void refresh_record_selection(ef_addr32 record)
 {
-    int32_t index = (int32_t)read32(record + 0x14) >> 16;
-    ef_addr32 slots = read32(record + 0x12);
-    ef_addr32 entry = slots + (uint32_t)(index * 6);
-    ef_addr32 child = read32(entry + 2);
-    write32(record + 0x3c, child);
-    write16(record + 0x40, read16(entry));
-    if (child != 0 && original_record_selection_check(record) == 1) {
-        write16(record + 0x16, (uint16_t)(read16(record + 0x16) + 1u));
-    }
+    ef_projectile *round = EF_PROJECTILE(record);
+    const ef_projectile_stage *stages = ef_guest_memory_ptr(round->stages);
+    const ef_projectile_stage *stage = &stages[round->next_stage];
+
+    round->step = stage->step;
+    round->ticks_left = stage->ticks;
+    if (round->step != 0 && original_record_selection_check(record) == 1)
+        ++round->next_stage;
 }
 
 /* 0x879c4, 89 bytes. Take the first node of the free list (releasing the
@@ -113,17 +99,16 @@ ef_addr32 rotate_ui_record_ring(void)
         initialize_ui_record_ring(g_ui_record_head);
     }
     current = g_ui_record_cursor;
-    g_ui_record_cursor = read32(current + 0x34);
+    g_ui_record_cursor = EF_PROJECTILE(current)->next;
     anchor = g_object_list_head;
-    if (g_object_list_end == read32(anchor + 0x34)) {
+    after_anchor = EF_PROJECTILE(anchor)->next;
+    if (after_anchor == g_object_list_end)
         g_ui_record_head = current;
-    }
-    after_anchor = read32(anchor + 0x34);
-    write32(current + 0x34, after_anchor);
-    write32(after_anchor + 0x38, current);
-    write32(current + 0x38, anchor);
-    write32(anchor + 0x34, current);
-    write16(current + 0x51, read16(current + 0x54));
+    EF_PROJECTILE(current)->next = after_anchor;
+    EF_PROJECTILE(after_anchor)->prev = current;
+    EF_PROJECTILE(current)->prev = anchor;
+    EF_PROJECTILE(anchor)->next = current;
+    EF_PROJECTILE(current)->number = EF_PROJECTILE(current)->pool_slot;
     return current;
 }
 

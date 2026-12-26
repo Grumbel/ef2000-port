@@ -10,42 +10,34 @@
 #include "ef_guest_double.h"
 #include "ef_mem.h"
 
-/* 0x89060, 221 bytes. Test whether the unit record R (EAX) can reach the point: store the target dword T (EDX, when nonzero and R's class byte +0x18 is 6) at +0x30, fetch three vectors of R (0x88c54, 0x88c80, 0x88d4c), build the direction 0x88fb4 from two of them against 0x1fcf58/0x1fcf88, subtract (0x88d30), normalise (0xb4424) and return 1 when the distance 0x88ff8 is below the class limit: the double at class*0x91+0x12bcd5 times 0x18a4d0 times 0x18a4d8. */
+/* 0x89060, 221 bytes. Test whether the point is inside the seeker cone. */
 uint8_t can_reach_target_89060(ef_addr32 rec, uint32_t target)
 {
-    double v48[3];
-    double v60[3];
-    double v78[3];
-    double v80[3];
-    double v2c[6];
-    double v18[3];
-    double v00[3];
-    double v30[3];
-    double c1;
-    double c2;
+    ef_projectile *round = EF_PROJECTILE(rec);
+    double position[3], target_position[3], pitch, heading;
+    double forward[3], delta[3], direction[3];
     double limit;
-    uint32_t cls;
-    if (target != 0u && EF_U8(rec + 0x18u) == 6u)
-        EF_U32(rec + 0x30u) = target;
-    convert_scene_vector(rec, ef_guest_address(v48));
-    transform_child_coordinates(rec, ef_guest_address(v60));
-    transform_signed_angle_pair(rec, ef_guest_address(v78), ef_guest_address(v80));
-    direction_vector_88fb4(ef_guest_address(v2c), v80[0], v78[0]);
-    subtract_scene_vectors(ef_guest_address(v18), 0x001fcf58u, 0x001fcf88u);
-    if (normalize_vector_b4424(ef_guest_address(v00), ef_guest_address(v18)) == 0u)
-        return 0u;
-    cls = EF_U8(rec + 0x18u);
-    memcpy(&limit, ef_guest_memory_ptr(cls * 0x91u + 0x0012bcd5u), sizeof limit);
-    c1 = 3.1415926536;
-    c2 = 0.005555555555555555;
-    limit = limit * c1 * c2;
-    return angle_between_88ff8(ef_guest_address(v30), ef_guest_address(v00)) < limit ? 1u : 0u;
+
+    if (target != 0 && round->type == 6)
+        round->target = target;
+    /* The original converts both positions here, but subtracts the
+     * flight model globals. The target conversion can inhibit steering. */
+    convert_scene_vector(rec, ef_guest_address(position));
+    transform_child_coordinates(rec, ef_guest_address(target_position));
+    transform_signed_angle_pair(rec, ef_guest_address(&pitch), ef_guest_address(&heading));
+    direction_vector_88fb4(ef_guest_address(forward), heading, pitch);
+    subtract_scene_vectors(ef_guest_address(delta), ef_guest_address(g_flight_world_position),
+                           ef_guest_address(g_flight_target_position));
+    if (!normalize_vector_b4424(ef_guest_address(direction), ef_guest_address(delta)))
+        return 0;
+    limit = g_weapon_type_records[round->type].seeker_angle * 3.1415926536 * 0.005555555555555555;
+    return angle_between_88ff8(ef_guest_address(forward), ef_guest_address(direction)) < limit;
 }
 
-/* 0x89478, 321 bytes. Per-frame damping of the heading double at 0x1fd020 (X) by mode byte 0x12d7b2 (1..4; the mode is rewritten unchanged). Mode 1: X above -0.7453981634000001 or below -0.8253981634 becomes X - (X + 0.7853981634) * 0.16 * 0.3183098861827565. Mode 2: the double 0x1fcf98 gets -2200.0 added and, when X < -0.1745329252, X becomes X - X * 0.135 * 0.3183098861827565. Mode 3: like mode 1 with the bounds -0.2455993321454546 / -0.3255993321454546 and the offset 0.2855993321454546. Mode 4: 0x1fcf98 gets -10.0 added and, when X < -0.1745329252, X becomes X - X * 0.225 * 0.3183098861827565. */
+/* 0x89478, 321 bytes. Dampen pitch or lower the aim point for this approach. */
 void damp_heading_89478(void)
 {
-	uint8_t mode = EF_U8(0x0012d7b2u);
+	uint8_t mode = g_projectile_approach_mode;
 	double x, y;
 
 	x = g_flight_pitch;
@@ -72,22 +64,24 @@ void damp_heading_89478(void)
 			x = x - x * 0.225 * 0.3183098861827565;
 	}
 	g_flight_pitch = x;
-	EF_U8(0x0012d7b2u) = mode;
+	g_projectile_approach_mode = mode;
 }
 
-/* 0x89698, 300 bytes. Pick the closest enemy for the unit OBJ: for every group of the table 0x1a14f8 (0x45-byte entries, 0x1a1506 of them) whose squared distance (position longs at +7, +0xb, +0xf scaled by >> 8 against the unit's position words) is inside the squared range taken from the unit-type table 0x12bca3[type * 0x91], test its ten member slots (words at +0x28): a live record (0x8ffe8) accepted by 0x906b4 that is not flagged 2 and closer than the current best (+0x63) and approved by 0x89060 becomes the new target (+0x5b) with its distance (+0x63). Returns whether a target was found. */
+/* 0x89698, 300 bytes. Choose the nearest visible site member in range and inside the seeker cone. */
 uint8_t find_nearest_target_89698(uint32_t obj)
 {
+    ef_projectile *round = EF_PROJECTILE(obj);
     int16_t g;
     int16_t s;
-    EF_U32(obj + 0x5bu) = 0u;
+
+    round->nearest_target = 0u;
     for (g = 0; g < g_ground_site_count; g++) {
         const ef_ground_site *site = EF_GROUND_SITE(g);
-        int32_t dx = (int32_t)(int16_t)EF_U16(obj + 2u) - (site->position_y >> 8);
-        int32_t dy = (int32_t)(int16_t)EF_U16(obj + 6u) - (site->position_height >> 8);
-        int32_t dz = (int32_t)(int16_t)EF_U16(obj + 0xau) - (site->position_x >> 8);
+        int32_t dx = (round->x >> 16) - (site->position_y >> 8);
+        int32_t dy = (round->y >> 16) - (site->position_height >> 8);
+        int32_t dz = (round->z >> 16) - (site->position_x >> 8);
         int32_t d2 = dx * dx + dy * dy + dz * dz;
-        int32_t range = EF_S32(0x0012bca3u + (uint32_t)EF_U8(obj + 0x18u) * 0x91u) >> 8;
+        int32_t range = g_weapon_type_records[round->type].range >> 8;
         if (g == 0xff)
             continue;
         if (d2 >= range * range)
@@ -99,22 +93,22 @@ uint8_t find_nearest_target_89698(uint32_t obj)
             unit = guest_lookup_object_8ffe8(site->units[s]);
             if (unit == 0u)
                 continue;
-            if ((guest_fn_906b4_x((uint32_t)(int32_t)EF_SCENE_NODE(unit)->number) & 0xffu) == 0u)
+            if (scene_node_has_active_children(EF_SCENE_NODE(unit)->number) == 0u)
                 continue;
             if ((EF_SCENE_NODE(unit)->flags & EF_SCENE_NODE_GONE) != 0u)
                 continue;
-            if (d2 >= EF_S32(obj + 0x63u))
+            if (d2 >= round->nearest_distance_sq)
                 continue;
             if ((can_reach_target_89060(obj, unit) & 0xffu) == 0u)
                 continue;
-            EF_U32(obj + 0x5bu) = unit;
-            EF_U32(obj + 0x63u) = (uint32_t)d2;
+            round->nearest_target = unit;
+            round->nearest_distance_sq = d2;
         }
     }
-    return EF_U32(obj + 0x5bu) != 0u ? 1u : 0u;
+    return round->nearest_target != 0u ? 1u : 0u;
 }
 
-/* 0x897c4, 270 bytes. Per-frame step of the approach controller of unit U (EAX) driven by the phase byte 0x20f22f. Phase 1: while the double 0x1fcf68 exceeds the double 0x18a580 integrate d = ((0x1fcf08 * 0x1fcf10) / ((0x18a588 - 0x1fd020) * 0x1fcf48, a zero divisor replaced by 1.0) * 0x18a590), store it in 0x1fcef0 and add d * 0x1fcca0 to 0x1fd020; otherwise finish with 0x87970(U). Phase 2: raise 0x1fcf48 by the double 0x18a5a0 while it is above 0x18a598 and, once 0x1fd020 drops below 0x18a5a8 and 0x89698(U) succeeds, jump to the unit's alternate target (+0x5b into +0x30, clearing +0x5a, then 0x87970) or, without one, mark it unreachable (+0x63 = 0x7fffffff, +0x5f = 0). */
+/* 0x897c4, 270 bytes. Steer the approach and switch to the nearest target on the final descent. */
 void step_approach_897c4(ef_addr32 u)
 {
     double a, b, c, d, e, f, g, h;
@@ -153,26 +147,25 @@ void step_approach_897c4(ef_addr32 u)
         z = g_flight_pitch;
         zl = -1.4835298642;
         if (z < zl && find_nearest_target_89698(u) != 0u) {
-            ef_addr32 alt = EF_U32(u + 0x5bu);
+            ef_addr32 alt = EF_PROJECTILE(u)->nearest_target;
             if (alt != 0u) {
-                EF_U8(u + 0x5au) = 0u;
-                EF_U32(u + 0x30u) = alt;
+                EF_PROJECTILE(u)->suppress_steering = 0u;
+                EF_PROJECTILE(u)->target = alt;
                 refresh_record_selection(u);
             } else {
-                EF_U32(u + 0x63u) = 0x7fffffffu;
-                EF_U32(u + 0x5fu) = alt;
+                EF_PROJECTILE(u)->nearest_distance_sq = 0x7fffffffu;
+                EF_PROJECTILE(u)->unknown_5f = alt;
             }
         }
     }
 }
 
-/* 0x899d8, 231 bytes. Let the unit record R (EAX) lock on to its target T (+0x30) when T is valid (0x8c09c) and has neither bit 2 nor bit 3 of +0x24 set: fetch T's vectors (0x8fa58) and R's (0x88d4c), build the direction 0x88fb4 against 0x1fcf58 into 0x1fcfd8, subtract, normalise (0xb4424) and, when the distance 0x88ff8 is at least the class limit (double at class*0x91+0x12bcd5 times 0x18a5b0 times 0x18a5b8), clear the word R+0x56 to 0xff, set byte R+0x5a and call 0x8be54(T, R). */
+/* 0x899d8, 231 bytes. Break lock if the target has left the seeker cone. */
 void lock_on_target_899d8(ef_addr32 rec)
 {
-    ef_addr32 t = EF_U32(rec + 0x30u);
+    ef_addr32 t = EF_PROJECTILE(rec)->target;
     double v00[3];
-    double v50[1];
-    double v48[1];
+    double heading, pitch;
     double v30[3];
     double v18[3];
     double limit;
@@ -180,147 +173,136 @@ void lock_on_target_899d8(ef_addr32 rec)
     double c2;
     if ((uint8_t)indexed_object_is_canonical(t) == 0u)
         return;
-    if ((EF_U8(t + 0x24u) & 4u) != 0u || (EF_U8(t + 0x24u) & 8u) != 0u)
+    if ((EF_UNIT(t)->flags & (EF_UNIT_DYING | EF_UNIT_FREE)) != 0)
         return;
     convert_navigation_vector(t, ef_guest_address(v00));
-    transform_signed_angle_pair(rec, ef_guest_address(v48), ef_guest_address(v50));
-    direction_vector_88fb4(0x001fcfd8u, v50[0], v48[0]);
-    subtract_scene_vectors(ef_guest_address(v30), 0x001fcf58u, ef_guest_address(v00));
+    transform_signed_angle_pair(rec, ef_guest_address(&pitch), ef_guest_address(&heading));
+    direction_vector_88fb4(ef_guest_address(g_flight_forward_direction), heading, pitch);
+    subtract_scene_vectors(ef_guest_address(v30), ef_guest_address(g_flight_world_position), ef_guest_address(v00));
     if (normalize_vector_b4424(ef_guest_address(v18), ef_guest_address(v30)) == 0u)
         return;
-    memcpy(&limit, ef_guest_memory_ptr((uint32_t)EF_U8(rec + 0x18u) * 0x91u + 0x0012bcd5u), sizeof limit);
+    limit = g_weapon_type_records[EF_PROJECTILE(rec)->type].seeker_angle;
     c1 = 3.1415926536;
     c2 = 0.005555555555555555;
     limit = limit * c1 * c2;
-    if (angle_between_88ff8(0x001fcfd8u, ef_guest_address(v18)) < limit)
+    if (angle_between_88ff8(ef_guest_address(g_flight_forward_direction), ef_guest_address(v18)) < limit)
         return;
-    EF_U16(rec + 0x56u) = 0xffu;
-    EF_U8(rec + 0x5au) = 1u;
+    EF_PROJECTILE(rec)->target_index = 0xffu;
+    EF_PROJECTILE(rec)->suppress_steering = 1u;
     update_object_with_link(t, rec);
 }
 
-/* 0x89ac0, 151 bytes. When the object's target record (object+0x30 -> +0x4b) is in range (0x89b58), may be swapped in as the object's own target: done when the target's heading object passes 0x7574c and the period check 0x89bf0, or else by a random roll (word from 0x9c960 modulo 0x5c not above the step word 0x127d92 of at most 10). The takeover copies the link, clears +0x59, copies the target word +0x16 to +0x56 and points the target's back-link +0x1c at the object. */
+/* 0x89ac0, 151 bytes. A missile following a decoy may reacquire the unit that launched it. The random roll also runs after a successful timed check. */
 void try_take_target_89ac0(uint32_t obj)
 {
-    uint32_t cur = EF_U32(obj + 0x30u);
-    uint32_t tgt = EF_U32(cur + 0x4bu);
+    ef_projectile *round = EF_PROJECTILE(obj);
+    ef_addr32 cur = round->target;
+    ef_addr32 tgt = EF_PROJECTILE(cur)->owner;
     uint32_t rem;
     uint32_t step;
     if (tgt == 0u)
         return;
     if ((still_aligned_89b58(obj) & 0xffu) == 0u)
         return;
-    if ((unit_is_a_players((int32_t)(EF_S32(tgt + 0x14u) >> 16)) & 0xffu) != 0u && (period_elapsed_89bf0() & 0xffu) != 0u) {
-        EF_U32(obj + 0x30u) = EF_U32(cur + 0x4bu);
-        EF_U8(obj + 0x59u) = 0u;
-        EF_U16(obj + 0x56u) = EF_U16(tgt + 0x16u);
-        EF_U32(tgt + 0x1cu) = obj;
+    if ((unit_is_a_players(EF_UNIT(tgt)->id) & 0xffu) != 0u && (period_elapsed_89bf0() & 0xffu) != 0u) {
+        round->target = EF_PROJECTILE(cur)->owner;
+        round->decoy = 0u;
+        round->target_index = EF_UNIT(tgt)->id;
+        EF_UNIT(tgt)->missile = obj;
     }
     rem = (half_word_9c960() & 0xffffu) % 0x5cu;
     step = g_simulation_tick_step;
     if ((int32_t)rem > (int32_t)step || (int32_t)step > 10)
         return;
-    EF_U32(obj + 0x30u) = EF_U32(cur + 0x4bu);
-    EF_U8(obj + 0x59u) = 0u;
-    EF_U16(obj + 0x56u) = EF_U16(tgt + 0x16u);
-    EF_U32(tgt + 0x1cu) = obj;
+    round->target = EF_PROJECTILE(cur)->owner;
+    round->decoy = 0u;
+    round->target_index = EF_UNIT(tgt)->id;
+    EF_UNIT(tgt)->missile = obj;
 }
 
-/* 0x89b58, 151 bytes. Is the unit U (EAX) still pointing at its target? Take the target word at [[U+0x30]+0x4b] (0 gives 0), convert the navigation vector with 0x8fa58, subtract it from 0x1fcf58, normalise and compare the angle to the aim vector 0x1fcfd8 against the double at 0x12bcd5 + 145 * (byte U+0x18) scaled by 0x18a5c0 and 0x18a5c8. A degenerate vector counts as aligned (1); within the limit returns 1; outside it clears byte U+0x59 and returns 0. */
+/* 0x89b58, 151 bytes. Check whether the launcher of the decoy is still inside the seeker cone. */
 uint8_t still_aligned_89b58(ef_addr32 u)
 {
     uint8_t v0[0x18];
     uint8_t v1[0x18];
     uint8_t v2[0x18];
-    ef_addr32 t = EF_U32(EF_U32(u + 0x30u) + 0x4bu);
+    ef_addr32 t = EF_PROJECTILE(EF_PROJECTILE(u)->target)->owner;
     double k1, k2, lim;
     if (t == 0u)
         return 0u;
     convert_navigation_vector(t, ef_guest_address(v0));
-    subtract_scene_vectors(ef_guest_address(v2), 0x001fcf58u, ef_guest_address(v0));
+    subtract_scene_vectors(ef_guest_address(v2), ef_guest_address(g_flight_world_position), ef_guest_address(v0));
     if (normalize_vector_b4424(ef_guest_address(v1), ef_guest_address(v2)) == 0u)
         return 1u;
-    memcpy(&lim, ef_guest_memory_ptr(0x0012bcd5u + (uint32_t)EF_U8(u + 0x18u) * 145u), sizeof lim);
+    lim = g_weapon_type_records[EF_PROJECTILE(u)->type].seeker_angle;
     k1 = 3.1415926536;
     k2 = 0.005555555555555555;
     lim = lim * k1 * k2;
-    if (angle_between_88ff8(0x001fcfd8u, ef_guest_address(v1)) < lim)
+    if (angle_between_88ff8(ef_guest_address(g_flight_forward_direction), ef_guest_address(v1)) < lim)
         return 1u;
-    EF_U8(u + 0x59u) = 0u;
+    EF_PROJECTILE(u)->decoy = 0u;
     return 0u;
 }
 
-/* 0x89c64, 418 bytes. Load the flight model of aircraft record REC (EAX; type byte +0x18 selects the 145-byte row at 0x12bc99 + 145 * type): double 0x1fcca0 = frame time word 0x127d92 * 0.02, double 0x1fcf50 = row double +0, the dword pairs 0x1fcef8, 0x1fcc80 (or the row's alternates when byte 0x20f230 is set), 0x1fcf08, 0x1fcc88 are copied from the row, double 0x1fcee8 = row double (+0x3c) * pi * (1/180). The derived blocks are then computed (0x88c54 -> 0x1fcf58, 0x88c80 -> 0x1fcf88/0x1fcfd0, 0x88d4c -> 0x1fd020, 0x88d84 -> 0x1fcf48), the coefficient 0x1fcc90 = 0x6c1f0(double 0x1fcf68), the doubles 0x1fcc98 and 0x1fcf10 are set to constants (the latter 9.81 unless the type is 1, 9 or 0x14 and byte 0x20f230 is clear: then 0.0). */
+/* 0x89c64, 418 bytes. Load the weapon's flight coefficients and
+ * convert the projectile and target to the flight model's coordinates. */
 void load_flight_model_89c64(ef_addr32 rec)
 {
-	uint32_t t = EF_U8(rec + 0x18u);
-	uint32_t row = t * 145u;
-	double d, x;
+    const ef_weapon_type *weapon = &g_weapon_type_records[EF_PROJECTILE(rec)->type];
+    uint8_t t;
 
-	d = (double)(uint32_t)g_simulation_tick_step * 0.02;
-	g_flight_frame_time = d;
-	memcpy(ef_guest_memory_ptr(0x001fcf50u), ef_guest_memory_ptr(row + 0x0012bc99u), 8);
-	EF_U32(0x001fcef8u) = EF_U32(row + 0x0012bccdu);
-	EF_U32(0x001fcefcu) = EF_U32(row + 0x0012bcd1u);
-	EF_U32(0x001fcc80u) = EF_U32(row + 0x0012bcbdu);
-	EF_U32(0x001fcc84u) = EF_U32(row + 0x0012bcc1u);
-	if (EF_U8(0x0020f230u) != 0u) {
-		EF_U32(0x001fcc80u) = EF_U32(row + 0x0012bcb5u);
-		EF_U32(0x001fcc84u) = EF_U32(row + 0x0012bcb9u);
-	}
-	EF_U32(0x001fcf08u) = EF_U32(row + 0x0012bcadu);
-	EF_U32(0x001fcf0cu) = EF_U32(row + 0x0012bcb1u);
-	EF_U32(0x001fcc88u) = EF_U32(row + 0x0012bcc5u);
-	EF_U32(0x001fcc8cu) = EF_U32(row + 0x0012bcc9u);
-	memcpy(&x, ef_guest_memory_ptr(row + 0x0012bcd5u), 8);
-	d = x * 3.1415926536 * 0.005555555555555555;
-	memcpy(ef_guest_memory_ptr(0x001fcee8u), &d, 8);
-	convert_scene_vector(rec, 0x001fcf58u);
-	transform_child_coordinates(rec, 0x001fcf88u);
-	transform_signed_angle_pair(rec, 0x001fd020u, 0x001fcfd0u);
-	convert_scene_scalar(rec, 0x001fcf48u);
-	x = g_flight_world_position[2];
-	d = estimate_coefficient_6c1f0(x);
-	g_flight_density = d;
-	EF_U32(0x001fcc98u) = 0x211975d4u;
-	EF_U32(0x001fcf14u) = 0x40239eb8u;
-	EF_U32(0x001fcc9cu) = 0x3ee24d15u;
-	EF_U32(0x001fcf10u) = 0x51eb851fu;
-	t = EF_U8(rec + 0x18u);
-	if ((t == 1u || t == 9u || t == 0x14u) && EF_U8(0x0020f230u) == 0u) {
-		g_flight_gravity = 0.0;
-	}
+    g_flight_frame_time = (double)(uint32_t)g_simulation_tick_step * 0.02;
+    memcpy(&g_flight_mass, &weapon->mass, sizeof(double));
+    memcpy(&g_flight_thrust, &weapon->thrust, sizeof(double));
+    memcpy(&g_flight_drag_coefficient, &weapon->drag_coefficient, sizeof(double));
+    if (g_alternate_ballistics != 0)
+        memcpy(&g_flight_drag_coefficient, &weapon->alternate_drag, sizeof(double));
+    memcpy(&g_flight_load_limit, &weapon->load_limit, sizeof(double));
+    memcpy(&g_flight_turn_coefficient, &weapon->turn_coefficient, sizeof(double));
+    g_seeker_angle_limit = weapon->seeker_angle * 3.1415926536 * 0.005555555555555555;
+    convert_scene_vector(rec, ef_guest_address(g_flight_world_position));
+    transform_child_coordinates(rec, ef_guest_address(g_flight_target_position));
+    transform_signed_angle_pair(rec, ef_guest_address(&g_flight_pitch), ef_guest_address(&g_flight_heading));
+    convert_scene_scalar(rec, ef_guest_address(&g_flight_speed));
+    g_flight_density = estimate_coefficient_6c1f0(g_flight_world_position[2]);
+    g_flight_turn_limit = 8.72664626e-06;
+    g_flight_gravity = 9.81;
+    t = EF_PROJECTILE(rec)->type;
+    if ((t == EF_ROUND_CANNON || t == 9 || t == 0x14) && !g_alternate_ballistics)
+        g_flight_gravity = 0.0;
 }
 
-/* 0x89e08, 325 bytes. EAX = object. Advances the object's position by a velocity derived from the elapsed time since obj+0x8b (clamped to 0x96 ticks); once accumulated time at obj+0x8d would reach 0x32 the object is released instead. */
+/* 0x89e08, 325 bytes. Extrapolate a remote round between packets. Retire it after 50 ticks. */
 void advance_object_89e08(ef_addr32 obj)
 {
-	uint8_t tmp[0x54];
+	ef_projectile *round;
+	double tmp[7];
 	ef_addr32 t = ef_guest_address(tmp);
 	uint16_t dt;
 	uint32_t sum;
 	double d38, a20, a28, v30, c20, s20, c28, s28;
-	double *p = (double *)tmp;
+	double *p = tmp;
 
 	if (obj == 0 || g_local_paused != 0) return;
-	dt = (uint16_t)(g_comms_initial_clock_dx - EF_U16(obj + 0x8b));
-	EF_U16(obj + 0x8b) = g_comms_initial_clock_dx;
+	round = EF_PROJECTILE(obj);
+	dt = (uint16_t)(g_comms_initial_clock_dx - round->last_tick);
+	round->last_tick = g_comms_initial_clock_dx;
 	if (dt & 0x8000) dt = 0;
 	if (dt > 0x96) dt = 0x96;
-	sum = (uint32_t)dt + EF_U16(obj + 0x8d);
+	sum = (uint32_t)dt + round->ticks_since_packet;
 	if (sum >= 0x32) {
-		EF_U16(obj + 0x8d) = 0x32;
+		round->ticks_since_packet = 0x32;
 		release_object_878c8(obj);
 		return;
 	}
-	EF_U16(obj + 0x8d) = (uint16_t)sum;
+	round->ticks_since_packet = (uint16_t)sum;
 	d38 = (double)dt * 0.02;
 	convert_scene_vector(obj, t);
 	convert_scene_scalar(obj, t + 0x30);
 	transform_signed_angle_pair(obj, t + 0x20, t + 0x28);
-	EF_U32(obj + 0x1a) = EF_U32(obj);
-	EF_U32(obj + 0x1e) = EF_U32(obj + 4);
-	EF_U32(obj + 0x22) = EF_U32(obj + 8);
+	round->last_x = round->x;
+	round->last_y = round->y;
+	round->last_z = round->z;
 	a20 = p[4]; a28 = p[5]; v30 = p[6];
 	c20 = cos_b45a2(a20); s20 = sin_b45ac(a20);
 	c28 = cos_b45a2(a28); s28 = sin_b45ac(a28);
@@ -360,11 +342,6 @@ void project_aim_vector_89f50(void)
     g_flight_world_velocity[2] = r;
 }
 
-static void md_wr_f64(uint32_t addr, double v)
-{
-	*(double *)ef_guest_memory_ptr((ef_addr32)addr) = v;
-}
-
 /* 0x8a1dc, 313 bytes. Updates the best (smallest-angle) target direction for
  * an object that has a detail block, using its three detail fields. */
 void update_best_direction(ef_addr32 obj)
@@ -373,24 +350,24 @@ void update_best_direction(ef_addr32 obj)
 	double v0[3], v18[3], v30[3];
 	uint64_t bits = 0x3ee24d15211975d4ull;
 
-	if (EF_U32(obj + 0x30u) == 0)
+	if (EF_PROJECTILE(obj)->target == 0)
 		return;
 	memcpy(&limit, &bits, sizeof limit);
 	copy_detail_fields_88cd0(obj, ef_guest_address(&d50), ef_guest_address(&d58), ef_guest_address(&d60));
 	c50 = cos_b45a2(d50);
-	len = vector_length_b4364(0x1fcfa0u) / g_flight_speed;
+	len = vector_length_b4364(ef_guest_address(g_flight_target_delta)) / g_flight_speed;
 	v30[0] = len * d60 * cos_b45a2(d58) * c50 + g_flight_target_position[0];
-	len = vector_length_b4364(0x1fcfa0u) / g_flight_speed;
+	len = vector_length_b4364(ef_guest_address(g_flight_target_delta)) / g_flight_speed;
 	v30[1] = len * d60 * sin_b45ac(d58) * c50 + g_flight_target_position[1];
-	len = vector_length_b4364(0x1fcfa0u) / g_flight_speed;
+	len = vector_length_b4364(ef_guest_address(g_flight_target_delta)) / g_flight_speed;
 	v30[2] = len * d60 * (-sin_b45ac(d50)) + g_flight_target_position[2];
-	subtract_scene_vectors(ef_guest_address(v0), 0x1fcf58u, ef_guest_address(v30));
+	subtract_scene_vectors(ef_guest_address(v0), ef_guest_address(g_flight_world_position), ef_guest_address(v30));
 	if (normalize_vector_b4424(ef_guest_address(v18), ef_guest_address(v0)) != 0)
-		limit = angle_between_88ff8(0x1fcfd8u, ef_guest_address(v18));
-	if (limit < md_rd_f64(0x1fcee8u)) {
-		copy_24_bytes(0x1fcfa0u, ef_guest_address(v0));
-		copy_24_bytes(0x1fcf30u, ef_guest_address(v18));
-		md_wr_f64(0x1fcc98u, limit);
+		limit = angle_between_88ff8(ef_guest_address(g_flight_forward_direction), ef_guest_address(v18));
+	if (limit < g_seeker_angle_limit) {
+		copy_24_bytes(ef_guest_address(g_flight_target_delta), ef_guest_address(v0));
+		copy_24_bytes(ef_guest_address(g_flight_target_direction), ef_guest_address(v18));
+		g_flight_turn_limit = limit;
 	}
 }
 
@@ -399,9 +376,9 @@ void activate_8965c(ef_addr32 object)
 {
     g_ui_active_record_scan_latch = 1;
     g_preview_approach_phase = 0;
-    EF_U8(object + 0x58u) = 1;
+    EF_PROJECTILE(object)->smoke_active = 1;
     if (g_flight_world_active != 0)
-        run_page_text_9e508(EF_S16(object + 0x2eu), 3);
+        run_page_text_9e508(EF_PROJECTILE(object)->page, 3);
     step_flight_object_8a318(object);
 }
 
@@ -411,11 +388,11 @@ void activate_89990(ef_addr32 object)
     uint32_t kind;
 
     g_ui_active_record_scan_latch = 1;
-    EF_U8(object + 0x58u) = 1;
-    kind = EF_U8(object + 0x18u);
+    EF_PROJECTILE(object)->smoke_active = 1;
+    kind = EF_PROJECTILE(object)->type;
     if (kind == 5 || kind == 8)
-        EF_U8(object + 0x58u) = 0;
+        EF_PROJECTILE(object)->smoke_active = 0;
     if (g_flight_world_active != 0)
-        run_page_text_9e508(EF_S16(object + 0x2eu), 3);
+        run_page_text_9e508(EF_PROJECTILE(object)->page, 3);
     step_flight_object_8a318(object);
 }

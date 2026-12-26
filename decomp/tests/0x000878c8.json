@@ -1,1 +1,14 @@
-{"address":"0x000878c8","function_size":165,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x878c8",
+  "function_size": 165,
+  "max_instructions": 30000,
+  "notes": "Unlink from both neighbors and prepend to a nonempty free list. Slot, target, page and smoke stubs log arguments at 0x2b0000..0x2b001b. Exercise each slot sentinel separately.",
+  "cases": [
+    {"name":"only_round","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x809bc","hex":"a318002b00c3"},{"address":"0x8be54","hex":"a308002b0089150c002b00c3"},{"address":"0x9e508","hex":"a310002b00891514002b00c3"},{"address":"0xa1770","hex":"a300002b00891504002b00c3"},{"address":"0x125847","hex":"01"},{"address":"0x20f158","hex":"00002a0000002a0000032a0000022a0000092a00"},{"address":"0x2a002e","hex":"ecff00102a0000022a0000032a00"},{"address":"0x2a0047","hex":"01000200"},{"address":"0x2a0058","hex":"01"},{"address":"0x2a0068","hex":"5487"},{"address":"0x2a0238","hex":"00002a00"},{"address":"0x2a0334","hex":"00002a00"}]},
+    {"name":"followed_no_page","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x809bc","hex":"a318002b00c3"},{"address":"0x8be54","hex":"a308002b0089150c002b00c3"},{"address":"0x9e508","hex":"a310002b00891514002b00c3"},{"address":"0xa1770","hex":"a300002b00891504002b00c3"},{"address":"0x125847","hex":"01"},{"address":"0x20f158","hex":"00052a0000002a0000032a0000022a0000092a00"},{"address":"0x2a002e","hex":"000000102a0000052a0000042a00"},{"address":"0x2a0047","hex":"34120300"},{"address":"0x2a0058","hex":"00"},{"address":"0x2a0068","hex":"5487"},{"address":"0x2a0434","hex":"00002a00"},{"address":"0x2a0538","hex":"00002a00"}]},
+    {"name":"world_inactive","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x809bc","hex":"a318002b00c3"},{"address":"0x8be54","hex":"a308002b0089150c002b00c3"},{"address":"0x9e508","hex":"a310002b00891514002b00c3"},{"address":"0xa1770","hex":"a300002b00891504002b00c3"},{"address":"0x125847","hex":"00"},{"address":"0x20f158","hex":"00002a0000032a0000032a0000022a0000092a00"},{"address":"0x2a002e","hex":"040000102a0000022a0000032a00"},{"address":"0x2a0047","hex":"02003412"},{"address":"0x2a0058","hex":"00"},{"address":"0x2a0068","hex":"5487"},{"address":"0x2a0238","hex":"00002a00"},{"address":"0x2a0334","hex":"00002a00"}]},
+    {"name":"interior_with_trail","registers":{"eax":"0x2a0000"},"memory":[{"address":"0x809bc","hex":"a318002b00c3"},{"address":"0x8be54","hex":"a308002b0089150c002b00c3"},{"address":"0x9e508","hex":"a310002b00891514002b00c3"},{"address":"0xa1770","hex":"a300002b00891504002b00c3"},{"address":"0x125847","hex":"01"},{"address":"0x20f158","hex":"00052a0000042a0000032a0000022a0000092a00"},{"address":"0x2a002e","hex":"2a0000102a0000052a0000042a00"},{"address":"0x2a0047","hex":"fdfffeff"},{"address":"0x2a0058","hex":"01"},{"address":"0x2a0068","hex":"5487"},{"address":"0x2a0434","hex":"00002a00"},{"address":"0x2a0538","hex":"00002a00"}]}
+  ]
+}

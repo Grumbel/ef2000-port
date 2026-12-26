@@ -10,11 +10,7 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define OBJECT_NEXT          0x34u
 #define OBJECT_POS           0x00u  /* three int32, 24.8 fixed point */
-#define OBJECT_TYPE          0x18u  /* byte: index into the type table */
-#define OBJECT_ID_HIGH       0x50u  /* byte */
-#define OBJECT_ID_LOW        0x51u  /* word */
 
 #define TYPE_CLASS(type)     EF_U8(0x0012bc97u + (uint32_t)(type) * 0x91u)
 #define CLASS_NONE           0u
@@ -64,14 +60,15 @@ void collect_view_contacts_62b84(void)
     int16_t turned[2];
     uint8_t second;
 
-    for (object = EF_U32(g_object_list_head + OBJECT_NEXT); object != g_object_list_end;
-         object = EF_U32(object + OBJECT_NEXT)) {
-        uint8_t class = TYPE_CLASS(EF_U8(object + OBJECT_TYPE));
+    for (object = EF_PROJECTILE(g_object_list_head)->next; object != g_object_list_end;
+         object = EF_PROJECTILE(object)->next) {
+        const ef_projectile *round = EF_PROJECTILE(object);
+        uint8_t class = g_weapon_type_records[round->type].guidance;
         int32_t depth;
 
-        rel[0] = ((EF_S32(object + OBJECT_POS) >> 8) - g_player_x) / 64;
-        rel[1] = ((EF_S32(object + OBJECT_POS + 4u) >> 8) - g_player_height) / 64;
-        rel[2] = ((EF_S32(object + OBJECT_POS + 8u) >> 8) - g_player_y) / 64;
+        rel[0] = ((round->x >> 8) - g_player_x) / 64;
+        rel[1] = ((round->y >> 8) - g_player_height) / 64;
+        rel[2] = ((round->z >> 8) - g_player_y) / 64;
         if (class == CLASS_NONE || class == CLASS_HIDDEN)
             continue;
         if ((int32_t)((uint32_t)(rel[1] * rel[1]) + (uint32_t)(rel[0] * rel[0]) + (uint32_t)(rel[2] * rel[2])) >=
@@ -93,7 +90,7 @@ void collect_view_contacts_62b84(void)
             view[1] = turned[0];
             view[2] = turned[1];
         }
-        second = TYPE_CLASS(EF_U8(object + OBJECT_TYPE)) == CLASS_SECOND;
+        second = g_weapon_type_records[round->type].guidance == CLASS_SECOND;
 
         if (g_radar_surface_mode != 0u && ((int32_t)abs_a28f2(view[0]) > (int32_t)g_cockpit_range || (int32_t)abs_a28f2(view[1]) > (int32_t)g_cockpit_range ||
                                 (int32_t)abs_a28f2(view[2]) > (int32_t)g_cockpit_range)) {
@@ -120,7 +117,7 @@ void collect_view_contacts_62b84(void)
             EF_U16(record + 0x00u) = 0;
             EF_U8(record + 0x08u) = 0;
             EF_U16(record + 0x0cu) =
-                (uint16_t)(((uint32_t)EF_U8(object + OBJECT_ID_HIGH) << 12) + EF_U16(object + OBJECT_ID_LOW));
+                (uint16_t)(((uint32_t)round->player << 12) + round->number);
             EF_U8(record + 0x0bu) = (uint8_t)(second + 3u);
             CONTACT_COUNT++;
         }

@@ -24,8 +24,8 @@
 
 static void project_probe(ef_addr32 out)
 {
-	if (!project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(g_preview_record.y >> 8),
-	                                        (uint32_t)(int32_t)(int16_t)(g_preview_record.altitude >> 8),
+	if (!project_fixedpoint_pair_from_stack((uint32_t)(int32_t)(int16_t)(g_preview_record.z >> 8),
+	                                        (uint32_t)(int32_t)(int16_t)(g_preview_record.y >> 8),
 	                                        (uint32_t)(int32_t)(int16_t)(g_preview_record.x >> 8), out)) {
 		EF_U16(out) = NO_POINT;
 		EF_U16(out + 2u) = NO_POINT;
@@ -86,8 +86,8 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 	count = (uint16_t)((int32_t)steps * 5);
 	for (;;) {
 		x = g_preview_record.x >> 8;
-		y = g_preview_record.altitude >> 8;
-		z = g_preview_record.y >> 8;
+		y = g_preview_record.y >> 8;
+		z = g_preview_record.z >> 8;
 		if (count == 0u)
 			break;
 		if (g_preview_record.step != 0) {
@@ -103,24 +103,24 @@ int32_t query_projected_object_position(int16_t kind, ef_addr32 out, int16_t ste
 			EF_U16(QUERY_WORDS + 2u) = (uint16_t)y;
 			g_projectile_old_x = (uint32_t)(g_preview_record.x >> 8);
 			EF_U16(QUERY_WORDS + 4u) = (uint16_t)z;
-			g_projectile_old_y = (uint32_t)(g_preview_record.altitude >> 8);
-			g_projectile_old_z = (uint32_t)(g_preview_record.y >> 8);
+			g_projectile_old_y = (uint32_t)(g_preview_record.y >> 8);
+			g_projectile_old_z = (uint32_t)(g_preview_record.z >> 8);
 			EF_U16(QUERY_WORDS + 6u) = (uint16_t)(uint32_t)g_projectile_old_x;
 			EF_U16(QUERY_WORDS + 8u) = (uint16_t)(uint32_t)g_projectile_old_y;
 			EF_U16(QUERY_WORDS + 10u) = (uint16_t)(uint32_t)g_projectile_old_z;
 			if (lookup_plane_cell_7ae88(0u, g_projectile_old_x, 0u, g_projectile_old_z) != 0u)
 				hit = 1;
-			if (lookup_plane_cell_7af60(0u, g_preview_record.x >> 8, 0u, g_preview_record.y >> 8) != 0u) {
+			if (lookup_plane_cell_7af60(0u, g_preview_record.x >> 8, 0u, g_preview_record.z >> 8) != 0u) {
 				if (draw_marker_line_7b7d8() != 0u) {
 					g_preview_record.x = (uint32_t)g_cursor_target_x << 8;
-					g_preview_record.altitude = (uint32_t)g_cursor_target_y << 8;
-					g_preview_record.y = (uint32_t)g_cursor_target_z << 8;
+					g_preview_record.y = (uint32_t)g_cursor_target_y << 8;
+					g_preview_record.z = (uint32_t)g_cursor_target_z << 8;
 				}
 				hit = 1;
 			}
 			if (hit) {
 				project_probe(out);
-				result = probe_distance(g_preview_record.x >> 8, g_preview_record.altitude >> 8, g_preview_record.y >> 8);
+				result = probe_distance(g_preview_record.x >> 8, g_preview_record.y >> 8, g_preview_record.z >> 8);
 			}
 		}
 		count--;

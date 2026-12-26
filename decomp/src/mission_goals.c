@@ -26,11 +26,6 @@
 #define TAXI_SPEED 6
 #define SAFE_ALTITUDE -40.0
 
-/* Rounds in flight, linked through +0x34 between the head and the
- * sentinel record. */
-#define ROUND_NEXT 0x34u
-#define ROUND_OWNER 0x4bu
-
 #define TEXT_TARGET_DESTROYED 0x00130befu /* "ZIEL ZERSTORT! ..." */
 #define TEXT_ENOUGH_KILLS 0x00130c1du     /* "GENUG FIENDE ZERSTORT! ..." */
 #define TEXT_LEVEL_COMPLETE 0x00130c53u   /* "NIVEAU KOMPLETT! SPITZE!" */
@@ -97,9 +92,9 @@ static int round_in_flight(void)
 	ef_addr32 next;
 	int found = 0;
 
-	for (round = EF_U32(g_object_list_head + ROUND_NEXT); round != g_object_list_end; round = next) {
-		next = EF_U32(round + ROUND_NEXT);
-		if (player_object() == EF_U32(round + ROUND_OWNER))
+	for (round = EF_PROJECTILE(g_object_list_head)->next; round != g_object_list_end; round = next) {
+		next = EF_PROJECTILE(round)->next;
+		if (player_object() == EF_PROJECTILE(round)->owner)
 			found = 1;
 	}
 	return found;

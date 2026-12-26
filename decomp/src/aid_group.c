@@ -218,18 +218,6 @@ void select_aid_group_2e04(void)
         g_aid_group_interval = (uint32_t)((int32_t)(half_word_9c960() & 0xffffu) % 30 * 50 + 1500);
 }
 
-typedef struct EF_PACKED ef_aid_scene_entry {
-    uint8_t reserved_00[0x18];
-    uint8_t kind;
-    uint8_t reserved_19[0x17];
-    ef_addr32 reference;
-    ef_addr32 next;
-    uint8_t reserved_38[0x13];
-    ef_addr32 owner;
-    uint8_t reserved_4f[7];
-    int16_t target_index;
-} ef_aid_scene_entry;
-
 typedef struct EF_PACKED ef_aid_reference_block {
     int16_t cell_z;
     int16_t cell_x;
@@ -241,11 +229,6 @@ typedef struct EF_PACKED ef_aid_reference_block {
     } waypoints[1];
 } ef_aid_reference_block;
 
-EF_STATIC_ASSERT(aid_scene_kind_off, offsetof(ef_aid_scene_entry, kind) == 0x18);
-EF_STATIC_ASSERT(aid_scene_reference_off, offsetof(ef_aid_scene_entry, reference) == 0x30);
-EF_STATIC_ASSERT(aid_scene_next_off, offsetof(ef_aid_scene_entry, next) == 0x34);
-EF_STATIC_ASSERT(aid_scene_owner_off, offsetof(ef_aid_scene_entry, owner) == 0x4b);
-EF_STATIC_ASSERT(aid_scene_target_off, offsetof(ef_aid_scene_entry, target_index) == 0x56);
 EF_STATIC_ASSERT(aid_waypoints_off, offsetof(ef_aid_reference_block, waypoints) == 0x18);
 EF_STATIC_ASSERT(aid_waypoint_stride, sizeof(((ef_aid_reference_block *)0)->waypoints[0]) == 6);
 
@@ -295,7 +278,7 @@ static ef_addr32 build_aid_grid_reference(ef_addr32 address)
 /* 0x3668, 1022 bytes. Refresh aid contacts from the player, map and scene. */
 uint8_t update_aid_situation_3668(void)
 {
-    const ef_aid_scene_entry *head = ef_guest_memory_ptr(g_object_list_head);
+    const ef_projectile *head = ef_guest_memory_ptr(g_object_list_head);
     ef_addr32 scene_address = head->next;
     const ef_unit *player = ef_guest_memory_ptr(g_aid_player);
     const ef_flight_group *group = current_aid_group();
@@ -316,18 +299,19 @@ uint8_t update_aid_situation_3668(void)
     g_aid_target_switch_blocked = 0;
     map_contact = find_aid_map_contact();
     while (scene_address != g_object_list_end) {
-        const ef_aid_scene_entry *scene = ef_guest_memory_ptr(scene_address);
+        const ef_projectile *scene = ef_guest_memory_ptr(scene_address);
 
-        if (scene->kind != 0x20 && scene->kind != 0x1f && scene->kind != 1 && scene->owner != 0) {
+        if (scene->type != EF_ROUND_CHAFF && scene->type != EF_ROUND_FLARE &&
+            scene->type != EF_ROUND_CANNON && scene->owner != 0) {
             const ef_unit *owner = ef_guest_memory_ptr(scene->owner);
 
             if (owner->id == g_aid_player_index) {
                 weapon = scene_address;
-                if (g_weapon_type_records[scene->kind].target_class == 1) {
+                if (g_weapon_type_records[scene->type].target_class == 1) {
                     target = lookup_filtered_indexed_object(scene->target_index);
                     drop_target_if_far_3df8(scene_address, ef_guest_address(&target), 50000u);
                 } else {
-                    reference = scene->reference;
+                    reference = scene->target;
                     drop_target_if_far_3df8(scene_address, ef_guest_address(&reference), 50000u);
                     target = 0;
                 }
