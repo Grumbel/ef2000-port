@@ -16,18 +16,18 @@ void draw_tactical_header_3b58(void)
     uint8_t live;
     draw_aid_filter_banner_3ea8();
     g_tactical_text_shadow = 1u;
-    draw_shadowed_text_48c90(12u, 0x112, 1, 0x001320d7u);
+    draw_shadowed_text_48c90(12u, 0x112, 1, EF_LOCALIZED(0x001320d7u));
     live = unit_is_a_players((int32_t)EF_UNIT(g_aid_player)->id) != 0u ? 1u : 0u;
     buf[0] = 0;
     if (g_aid_rule == 0xffu)
-        guest_fn_a4342_va(b, 0x00131fe6u);
+        guest_fn_a4342_va(b, EF_LOCALIZED(0x00131fe6u));
     if (!live)
-        guest_fn_a4342_va(b, 0x0017f620u, 0x0013208fu, EF_U32(0x00121110u + (uint32_t)g_aid_situation * 4u));
+        guest_fn_a4342_va(b, 0x0017f620u, EF_LOCALIZED(0x0013208fu), EF_U32(0x00121110u + (uint32_t)g_aid_situation * 4u));
     uppercase_string(b);
     w = formatted_width_48d5c(b);
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(7u, (int16_t)(0x13bu - w), 10, b);
-    guest_fn_a4342_va(b, 0x0017f628u, 0x00132088u, 0x00196ffbu, 0x0019702du);
+    guest_fn_a4342_va(b, 0x0017f628u, EF_LOCALIZED(0x00132088u), 0x00196ffbu, 0x0019702du);
     uppercase_string(b);
     w = formatted_width_48d5c(b);
     g_tactical_text_shadow = 1u;
@@ -163,9 +163,9 @@ void draw_status_overlay_59334(void)
         a = g_player_ground_speed;
         b = 1.941747572815534;
         v = a * b;
-        guest_sprintf_a4342(ef_guest_address(buf), 0x00185e60u, 0x0012f43eu, v);
+        guest_sprintf_a4342(ef_guest_address(buf), 0x00185e60u, EF_LOCALIZED(0x0012f43eu), v);
     } else {
-        guest_sprintf_a4342(ef_guest_address(buf), 0x00185e6cu, 0x0012f43eu, lim);
+        guest_sprintf_a4342(ef_guest_address(buf), 0x00185e6cu, EF_LOCALIZED(0x0012f43eu), lim);
     }
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(0xfu, 0, 0xb4, ef_guest_address(buf));

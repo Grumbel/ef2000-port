@@ -57,6 +57,37 @@ seconds banked the aircraft in both apps. An isolated differential comparison
 executed both redirects and matched the original general-purpose registers,
 EFLAGS, stack pointer, and return address for 261 inputs per helper.
 
+### Standalone English loader
+
+`ef2000-modern` and `ef2000-decomp` use the recovered C for both
+editions. The English installation works on its own.
+
+```sh
+nix run .#ef2000-modern -- ../EF2000-rdeprera/
+```
+
+After checking the executable digest, the loader places the English
+initialized data at the addresses used by the recovered code. The CRT
+data moves up by `0x97c`, most tables by `0x980`, and the block after
+the German language directory name by `0x988`. The mapped BSS and arena
+boundaries are the same for both editions. The loader adjusts only the
+identified pointer fields, including pointers into BSS.
+
+The English text stays in its original order. Pointers read from the
+game's text tables already refer to it. Wrap direct references into the
+localized pool in `EF_LOCALIZED(address)` so the native build can look up
+the English address before indexing or copying a string. Watcom still
+uses the original German constant. English resources load directly from
+the archives without a language directory prefix.
+
+The checked-in address map contains no game text. To verify it against
+both pinned executables, run
+
+```sh
+python3 tools/gen_english_layout.py --check \
+  ../EF2000/c/EF2000/_EF2000.EXE ../EF2000-rdeprera/_EF2000.EXE
+```
+
 ## Verified observations
 
 - `EF2000.BAT` sets `DID=.` and `quick_flag=1`, then runs `_ef2000.exe gui`.

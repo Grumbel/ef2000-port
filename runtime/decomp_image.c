@@ -4,6 +4,7 @@
 #define _GNU_SOURCE
 #include "decomp_image.h"
 #include "ef_guest_memory.h"
+#include "ef_english_layout.h"
 
 #include <errno.h>
 #if defined(_WIN32)
@@ -18,6 +19,7 @@
 #include <string.h>
 
 static uint8_t *guest_ram;
+static int english_image;
 
 static uint16_t read_u16(const uint8_t *src)
 {
@@ -72,6 +74,7 @@ int ef_decomp_memory_load(const uint8_t *bytes, size_t length, uint32_t bss_end)
     memcpy(replacement, bytes, length);
     free(guest_ram);
     guest_ram = replacement;
+    english_image = 0;
     return 0;
 }
 
@@ -79,6 +82,65 @@ void ef_decomp_memory_release(void)
 {
     free(guest_ram);
     guest_ram = NULL;
+    english_image = 0;
+}
+
+/* Keep the English text pool intact. The order and lengths of the strings
+ * differ, so a direct reference in recovered C needs its own translation.
+ * Return the actual guest address before any string traversal or copying. */
+ef_addr32 ef_decomp_localized(ef_addr32 address)
+{
+    size_t lo = 0, hi = sizeof(localized_addresses) / sizeof(localized_addresses[0]);
+    if (!english_image)
+        return address;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        if (address == localized_addresses[mid].german)
+            return localized_addresses[mid].english;
+        if (address < localized_addresses[mid].german)
+            hi = mid;
+        else
+            lo = mid + 1;
+    }
+    fprintf(stderr, "ef2000-decomp: missing English address for 0x%08x\n", address);
+    abort();
+}
+
+/* Keep the recovered addresses for globals, callbacks and the arena.
+ * The shorter English text pool shifts the CRT data. Alignment changes
+ * again before the name tables, and English omits the language directory
+ * name at 0x18b14c. Its last eight bytes are padding before BSS. */
+int ef_decomp_load_english_payload(const uint8_t *payload, ef_decomp_image_info *layout)
+{
+    size_t i;
+    if (!layout || layout->initialized_size != 0x195630 || layout->bss_end != 0x4dd970)
+        return -1;
+
+    /* Load the common prefix and English text into zeroed guest memory.
+     * Copy the remaining sections directly from the read-only input. */
+    if (ef_decomp_memory_load(payload, 0x132070, layout->bss_end) != 0)
+        return -1;
+    memcpy(guest_ram + 0x1329ec, payload + 0x132070, 0x1321e4 - 0x132070);
+    memcpy(guest_ram + 0x132b64, payload + 0x1321e4, 0x18a7cc - 0x1321e4);
+    memcpy(guest_ram + 0x18b154, payload + 0x18a7cc, 0x195628 - 0x18a7cc);
+
+    /* Apply only known pointer fixups. Packed records can be unaligned. */
+    for (i = 0; i < sizeof(english_relocations) / sizeof(english_relocations[0]); ++i) {
+        uint32_t pos = english_relocations[i].first;
+        uint32_t j;
+        for (j = 0; j < english_relocations[i].count; ++j) {
+            uint32_t value = read_u32(guest_ram + pos) + english_relocations[i].displacement;
+            guest_ram[pos] = (uint8_t)value;
+            guest_ram[pos + 1] = (uint8_t)(value >> 8);
+            guest_ram[pos + 2] = (uint8_t)(value >> 16);
+            guest_ram[pos + 3] = (uint8_t)(value >> 24);
+            pos += english_relocations[i].stride;
+        }
+    }
+    layout->initialized_size += 0x980;
+    layout->bss_end += 0x980;
+    english_image = 1;
+    return 0;
 }
 
 static int guest_stack_mapped;
@@ -256,8 +318,11 @@ static void set_reason(char *reason, size_t capacity, const char *message)
 int ef_decomp_load_executable(const char *path, ef_decomp_image_info *info,
                               char *reason, size_t reason_capacity)
 {
-    static const char expected_digest[] =
+    static const char german_digest[] =
         "f21a72d82d768f8990f14a3af9e98caa06c0c08457ab1898ca8d2b50badd7afd";
+    static const char english_digest[] =
+        "ff245c9f812d4113c4a2a8fe60fb9a0e45687bc6ae73c19e4c23c32bccd2ec49";
+    int english;
     FILE *input;
     long file_size;
     uint8_t *bytes;
@@ -301,17 +366,18 @@ int ef_decomp_load_executable(const char *path, ef_decomp_image_info *info,
     }
     for (i = 0; i < DIGEST_LENGTH; ++i)
         snprintf(actual_digest + i * 2, 3, "%02x", digest[i]);
-    if (strcmp(actual_digest, expected_digest) != 0) {
+    english = strcmp(actual_digest, english_digest) == 0;
+    if (!english && strcmp(actual_digest, german_digest) != 0) {
         if (reason && reason_capacity)
             snprintf(reason, reason_capacity,
-                     "unsupported executable SHA-256 %s; only the German _EF2000.EXE "
-                     "%.16s... is supported (see docs/executable.md)",
-                     actual_digest, expected_digest);
+                     "unsupported executable SHA-256 %s. Expected German or English "
+                     "TACTCOM (see docs/executable.md)", actual_digest);
         goto finish;
     }
     if (ef_decomp_decode_layout(bytes, (size_t)file_size, &layout) != 0 ||
-        ef_decomp_memory_load(bytes + layout.payload_file_offset,
-                              layout.initialized_size, layout.bss_end) != 0) {
+        (english ? ef_decomp_load_english_payload(bytes + layout.payload_file_offset, &layout)
+                 : ef_decomp_memory_load(bytes + layout.payload_file_offset,
+                                         layout.initialized_size, layout.bss_end)) != 0) {
         set_reason(reason, reason_capacity, "invalid X-32 layout or memory allocation");
         goto finish;
     }

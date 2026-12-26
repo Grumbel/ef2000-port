@@ -78,6 +78,7 @@ nix run .#ef2000-decomp -- --dump-frames /tmp/frames ../EF2000/c/EF2000  # save 
 nix run .#ef2000-decomp -- --probe main ../EF2000/c/EF2000  # other probes: --list-probes
 nix run .#ef2000-decomp -- --self-test   # GCC Linux standalone bootstrap self-test
 nix run .#ef2000-modern -- ../EF2000/c/EF2000          # recovered C with OpenGL; --vr for a headset
+nix run .#ef2000-modern -- ../EF2000-rdeprera/         # English TACTCOM with OpenGL
 NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-watcom -- ../EF2000/c/EF2000  # recovered C compiled by OpenWatcom, as a DOS game in DOSBox-X
 nix run .#ef2000-dosbox -- ../EF2000/c/EF2000          # unmodified original game in DOSBox-X; --help for CD images and setup
 NIXPKGS_ALLOW_UNFREE=1 nix develop --impure  # Python, GCC/binutils, QEMU, DOSBox-X, GDB, Ghidra
@@ -204,9 +205,11 @@ through native64.
 NIXPKGS_ALLOW_UNFREE=1 nix run --impure .#ef2000-native -- ../EF2000-rdeprera/
 ```
 
-Run the standalone Linux build with a directory containing the original
-game files. For example, the second command selects keyboard controls
-and disables sound.
+Both `ef2000-modern` and `ef2000-decomp` accept either of the
+[German and English TACTCOM releases](docs/executable.md). Point the app
+at the directory containing that edition's `_EF2000.EXE`, `DID.DAT` and
+`DID1ST.DAT`. The app detects the edition automatically. The second
+command below selects keyboard controls and disables sound.
 
 ```sh
 nix run .#ef2000-decomp -- /path/to/EF2000

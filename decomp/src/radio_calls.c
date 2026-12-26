@@ -149,7 +149,7 @@ void queue_message_47764(uint32_t di, uint32_t si, uint32_t ebx, uint32_t ecx, u
         return;
     if (id <= 0 || id >= 0x85)
         return;
-    if (EF_U32(0x00126a5cu + (uint32_t)id * 7u) == 0x0012f3d2u)
+    if (EF_U32(0x00126a5cu + (uint32_t)id * 7u) == EF_LOCALIZED(0x0012f3d2u))
         return;
     for (dl = 0; dl < 9u; dl++) {
         uint32_t rec = 0x0012668eu + (uint32_t)dl * 0x14u;

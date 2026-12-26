@@ -66,7 +66,7 @@ void show_campaign_briefing_357ec(ef_addr32 root)
                                 EF_U32(TARGET_NAMES +
                                        EF_MISSION_TARGET(EF_MISSION_FLIGHT(group, flight), target)->kind * 4u));
     } else {
-        set_icon_text(widget, 0x0012f6abu /* "Null" */);
+        set_icon_text(widget, EF_LOCALIZED(0x0012f6abu) /* "Null" */);
         if (file != 0u)
             stream_printf_bc400(file, 0x00183018u /* "TARGET:>NONE#" */);
     }
@@ -84,7 +84,7 @@ void show_campaign_briefing_357ec(ef_addr32 root)
                 stream_printf_bc400(file, 0x0018304cu /* "LOCATION:>%s#" */,
                                     EF_MISSION_FLIGHT(group, flight)->area_name);
         } else {
-            set_icon_text(widget, 0x0012f69du /* "Keine Angaben" */);
+            set_icon_text(widget, EF_LOCALIZED(0x0012f69du) /* "Keine Angaben" */);
             if (file != 0u)
                 stream_printf_bc400(file, 0x0018305cu /* "LOCATION:>N/A#" */);
         }
@@ -104,9 +104,9 @@ void show_campaign_briefing_357ec(ef_addr32 root)
 /* The mission picked on the campaign map. */
 
 
-#define NO_DATA 0x0012f69du /* "Keine Angaben" */
-#define TEXT_YES 0x0012f6b0u /* "JA" */
-#define TEXT_NO 0x0012f6b3u  /* "NEIN" */
+#define NO_DATA EF_LOCALIZED(0x0012f69du) /* "Keine Angaben" */
+#define TEXT_YES EF_LOCALIZED(0x0012f6b0u) /* "JA" */
+#define TEXT_NO EF_LOCALIZED(0x0012f6b3u)  /* "NEIN" */
 
 static ef_mission_flight *picked_flight(ef_addr32 group)
 {
@@ -211,7 +211,7 @@ void fill_mission_brief_9ea0(void)
 			stream_printf_bc400(file, 0x001806c4u /* "TARGET:>%s#" */, name);
 		}
 	} else {
-		set_icon_text(widget, 0x0012f6abu /* "Null" */);
+		set_icon_text(widget, EF_LOCALIZED(0x0012f6abu) /* "Null" */);
 		if (file != 0u)
 			stream_printf_bc400(file, 0x001806d0u /* "TARGET:>NONE#" */);
 	}
@@ -374,7 +374,7 @@ void fill_mission_overview_9820(void)
 	widget = find_gui_icon(dialog, 0x001805a0u /* "target1" */);
 	if (widget != 0u) {
 		target = picked_flight(group)->targets;
-		set_icon_text(widget, target != 0u ? EF_U32(TARGET_NAMES + EF_U8(target) * 4u) : 0x0012f6abu /* "Null" */);
+		set_icon_text(widget, target != 0u ? EF_U32(TARGET_NAMES + EF_U8(target) * 4u) : EF_LOCALIZED(0x0012f6abu) /* "Null" */);
 	}
 
 	widget = find_gui_icon(dialog, 0x001805a8u /* "weapon" */);

@@ -75,9 +75,9 @@ uint32_t open_loss_report(void)
     h = guest_fn_bc36a_w(f, 0x0018b0f0u);
     if (h == 0u)
         guest_callptr1_x(g_gui_error_hook, 0x0018b0f4u);
-    stream_printf_bc400(h, 0x00131754u);
-    stream_printf_bc400(h, 0x0013177fu);
-    stream_printf_bc400(h, 0x00131792u, g_campaign_day + 1);
+    stream_printf_bc400(h, EF_LOCALIZED(0x00131754u));
+    stream_printf_bc400(h, EF_LOCALIZED(0x0013177fu));
+    stream_printf_bc400(h, EF_LOCALIZED(0x00131792u), g_campaign_day + 1);
     stream_printf_bc400(h, 0x0018b114u, g_campaign_hour, g_campaign_minute, g_campaign_second);
     return h;
 }
@@ -86,42 +86,42 @@ uint32_t open_loss_report(void)
  * by kind. */
 void write_loss_totals(uint32_t stream)
 {
-    stream_printf_bc400(stream, 0x0013179bu);
-    stream_printf_bc400(stream, 0x001317b8u, (int16_t)g_loss_totals[0]);
-    stream_printf_bc400(stream, 0x001317cau, (int16_t)g_loss_totals[1]);
-    stream_printf_bc400(stream, 0x001317e0u, (int16_t)g_loss_totals[2]);
-    stream_printf_bc400(stream, 0x0013180cu);
-    stream_printf_bc400(stream, 0x001317f9u, (int16_t)g_losses_by_kind[0][0], (int16_t)g_losses_by_kind[1][0], (int16_t)g_losses_by_kind[2][0]);
-    stream_printf_bc400(stream, 0x00131823u, (int16_t)g_losses_by_kind[0][1], (int16_t)g_losses_by_kind[1][1], (int16_t)g_losses_by_kind[2][1]);
-    stream_printf_bc400(stream, 0x00131835u, (int16_t)g_losses_by_kind[0][2], (int16_t)g_losses_by_kind[1][2], (int16_t)g_losses_by_kind[2][2]);
-    stream_printf_bc400(stream, 0x00131846u, (int16_t)g_losses_by_kind[0][3], (int16_t)g_losses_by_kind[1][3], (int16_t)g_losses_by_kind[2][3]);
+    stream_printf_bc400(stream, EF_LOCALIZED(0x0013179bu));
+    stream_printf_bc400(stream, EF_LOCALIZED(0x001317b8u), (int16_t)g_loss_totals[0]);
+    stream_printf_bc400(stream, EF_LOCALIZED(0x001317cau), (int16_t)g_loss_totals[1]);
+    stream_printf_bc400(stream, EF_LOCALIZED(0x001317e0u), (int16_t)g_loss_totals[2]);
+    stream_printf_bc400(stream, EF_LOCALIZED(0x0013180cu));
+    stream_printf_bc400(stream, EF_LOCALIZED(0x001317f9u), (int16_t)g_losses_by_kind[0][0], (int16_t)g_losses_by_kind[1][0], (int16_t)g_losses_by_kind[2][0]);
+    stream_printf_bc400(stream, EF_LOCALIZED(0x00131823u), (int16_t)g_losses_by_kind[0][1], (int16_t)g_losses_by_kind[1][1], (int16_t)g_losses_by_kind[2][1]);
+    stream_printf_bc400(stream, EF_LOCALIZED(0x00131835u), (int16_t)g_losses_by_kind[0][2], (int16_t)g_losses_by_kind[1][2], (int16_t)g_losses_by_kind[2][2]);
+    stream_printf_bc400(stream, EF_LOCALIZED(0x00131846u), (int16_t)g_losses_by_kind[0][3], (int16_t)g_losses_by_kind[1][3], (int16_t)g_losses_by_kind[2][3]);
     stream_printf_bc400(stream, 0x0018b128u);
 }
 
 /* 0x9ac84, 448 bytes. Write the lost aircraft of each side by type to STREAM. */
 void write_plane_losses(ef_addr32 stream)
 {
-	stream_printf_bc400(stream, 0x0013185cu);
-	stream_printf_bc400(stream, 0x00131871u);
-	stream_printf_bc400(stream, 0x00131894u, (uint32_t)(int16_t)g_lost_fighters[0]);
-	stream_printf_bc400(stream, 0x001318abu, (uint32_t)(int16_t)g_lost_fighters[1]);
-	stream_printf_bc400(stream, 0x001318c5u, (uint32_t)(int16_t)g_lost_fighters[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x0013185cu));
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131871u));
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131894u), (uint32_t)(int16_t)g_lost_fighters[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001318abu), (uint32_t)(int16_t)g_lost_fighters[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001318c5u), (uint32_t)(int16_t)g_lost_fighters[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x001318deu, (uint32_t)(int16_t)g_lost_bombers[0]);
-	stream_printf_bc400(stream, 0x001318f0u, (uint32_t)(int16_t)g_lost_bombers[1]);
-	stream_printf_bc400(stream, 0x00131905u, (uint32_t)(int16_t)g_lost_bombers[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001318deu), (uint32_t)(int16_t)g_lost_bombers[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001318f0u), (uint32_t)(int16_t)g_lost_bombers[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131905u), (uint32_t)(int16_t)g_lost_bombers[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131919u, (uint32_t)(int16_t)g_lost_transport_planes[0]);
-	stream_printf_bc400(stream, 0x00131930u, (uint32_t)(int16_t)g_lost_transport_planes[1]);
-	stream_printf_bc400(stream, 0x0013194au, (uint32_t)(int16_t)g_lost_transport_planes[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131919u), (uint32_t)(int16_t)g_lost_transport_planes[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131930u), (uint32_t)(int16_t)g_lost_transport_planes[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x0013194au), (uint32_t)(int16_t)g_lost_transport_planes[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131963u, (uint32_t)(int16_t)g_lost_tankers[0]);
-	stream_printf_bc400(stream, 0x0013197cu, (uint32_t)(int16_t)g_lost_tankers[1]);
-	stream_printf_bc400(stream, 0x00131998u, (uint32_t)(int16_t)g_lost_tankers[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131963u), (uint32_t)(int16_t)g_lost_tankers[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x0013197cu), (uint32_t)(int16_t)g_lost_tankers[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131998u), (uint32_t)(int16_t)g_lost_tankers[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x001319b3u, (uint32_t)(int16_t)g_lost_awacs[0]);
-	stream_printf_bc400(stream, 0x001319c4u, (uint32_t)(int16_t)g_lost_awacs[1]);
-	stream_printf_bc400(stream, 0x001319d8u, (uint32_t)(int16_t)g_lost_awacs[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001319b3u), (uint32_t)(int16_t)g_lost_awacs[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001319c4u), (uint32_t)(int16_t)g_lost_awacs[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001319d8u), (uint32_t)(int16_t)g_lost_awacs[2]);
 	stream_printf_bc400(stream, 0x0018b128u);
 }
 
@@ -129,30 +129,30 @@ void write_plane_losses(ef_addr32 stream)
  * STREAM. */
 void write_surface_unit_losses(ef_addr32 stream)
 {
-	stream_printf_bc400(stream, 0x001319ebu);
-	stream_printf_bc400(stream, 0x001319fdu, (uint32_t)(int16_t)g_lost_air_defences[0]);
-	stream_printf_bc400(stream, 0x00131a14u, (uint32_t)(int16_t)g_lost_air_defences[1]);
-	stream_printf_bc400(stream, 0x00131a2du, (uint32_t)(int16_t)g_lost_air_defences[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001319ebu));
+	stream_printf_bc400(stream, EF_LOCALIZED(0x001319fdu), (uint32_t)(int16_t)g_lost_air_defences[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131a14u), (uint32_t)(int16_t)g_lost_air_defences[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131a2du), (uint32_t)(int16_t)g_lost_air_defences[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131a46u, (uint32_t)(int16_t)g_lost_transporters[0]);
-	stream_printf_bc400(stream, 0x00131a5du, (uint32_t)(int16_t)g_lost_transporters[1]);
-	stream_printf_bc400(stream, 0x00131a77u, (uint32_t)(int16_t)g_lost_transporters[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131a46u), (uint32_t)(int16_t)g_lost_transporters[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131a5du), (uint32_t)(int16_t)g_lost_transporters[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131a77u), (uint32_t)(int16_t)g_lost_transporters[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131a90u, (uint32_t)(int16_t)g_lost_tanks[0]);
-	stream_printf_bc400(stream, 0x00131aa3u, (uint32_t)(int16_t)g_lost_tanks[1]);
-	stream_printf_bc400(stream, 0x00131ab9u, (uint32_t)(int16_t)g_lost_tanks[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131a90u), (uint32_t)(int16_t)g_lost_tanks[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131aa3u), (uint32_t)(int16_t)g_lost_tanks[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131ab9u), (uint32_t)(int16_t)g_lost_tanks[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131aceu, (uint32_t)(int16_t)g_lost_supply_ships[0]);
-	stream_printf_bc400(stream, 0x00131aedu, (uint32_t)(int16_t)g_lost_supply_ships[1]);
-	stream_printf_bc400(stream, 0x00131b0fu, (uint32_t)(int16_t)g_lost_supply_ships[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131aceu), (uint32_t)(int16_t)g_lost_supply_ships[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131aedu), (uint32_t)(int16_t)g_lost_supply_ships[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131b0fu), (uint32_t)(int16_t)g_lost_supply_ships[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131b30u, (uint32_t)(int16_t)g_lost_carriers[0]);
-	stream_printf_bc400(stream, 0x00131b4au, (uint32_t)(int16_t)g_lost_carriers[1]);
-	stream_printf_bc400(stream, 0x00131b66u, (uint32_t)(int16_t)g_lost_carriers[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131b30u), (uint32_t)(int16_t)g_lost_carriers[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131b4au), (uint32_t)(int16_t)g_lost_carriers[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131b66u), (uint32_t)(int16_t)g_lost_carriers[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131b82u, (uint32_t)(int16_t)g_lost_battleships[0]);
-	stream_printf_bc400(stream, 0x00131b9eu, (uint32_t)(int16_t)g_lost_battleships[1]);
-	stream_printf_bc400(stream, 0x00131bbdu, (uint32_t)(int16_t)g_lost_battleships[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131b82u), (uint32_t)(int16_t)g_lost_battleships[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131b9eu), (uint32_t)(int16_t)g_lost_battleships[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131bbdu), (uint32_t)(int16_t)g_lost_battleships[2]);
 	stream_printf_bc400(stream, 0x0018b128u);
 }
 
@@ -160,34 +160,34 @@ void write_surface_unit_losses(ef_addr32 stream)
  * STREAM. */
 void write_area_losses(ef_addr32 stream)
 {
-	stream_printf_bc400(stream, 0x00131bdbu);
-	stream_printf_bc400(stream, 0x00131bf6u, (uint32_t)(int16_t)g_destroyed_ewr_sites[0]);
-	stream_printf_bc400(stream, 0x00131c11u, (uint32_t)(int16_t)g_destroyed_ewr_sites[1]);
-	stream_printf_bc400(stream, 0x00131c2fu, (uint32_t)(int16_t)g_destroyed_ewr_sites[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131bdbu));
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131bf6u), (uint32_t)(int16_t)g_destroyed_ewr_sites[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131c11u), (uint32_t)(int16_t)g_destroyed_ewr_sites[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131c2fu), (uint32_t)(int16_t)g_destroyed_ewr_sites[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131c4cu, (uint32_t)(int16_t)g_destroyed_choke_points[0]);
-	stream_printf_bc400(stream, 0x00131c67u, (uint32_t)(int16_t)g_destroyed_choke_points[1]);
-	stream_printf_bc400(stream, 0x00131c85u, (uint32_t)(int16_t)g_destroyed_choke_points[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131c4cu), (uint32_t)(int16_t)g_destroyed_choke_points[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131c67u), (uint32_t)(int16_t)g_destroyed_choke_points[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131c85u), (uint32_t)(int16_t)g_destroyed_choke_points[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131ca2u, (uint32_t)(int16_t)g_destroyed_political_sites[0]);
-	stream_printf_bc400(stream, 0x00131cbcu, (uint32_t)(int16_t)g_destroyed_political_sites[1]);
-	stream_printf_bc400(stream, 0x00131cd9u, (uint32_t)(int16_t)g_destroyed_political_sites[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131ca2u), (uint32_t)(int16_t)g_destroyed_political_sites[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131cbcu), (uint32_t)(int16_t)g_destroyed_political_sites[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131cd9u), (uint32_t)(int16_t)g_destroyed_political_sites[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131cf5u, (uint32_t)(int16_t)g_destroyed_oil_rigs[0]);
-	stream_printf_bc400(stream, 0x00131d0eu, (uint32_t)(int16_t)g_destroyed_oil_rigs[1]);
-	stream_printf_bc400(stream, 0x00131d2au, (uint32_t)(int16_t)g_destroyed_oil_rigs[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131cf5u), (uint32_t)(int16_t)g_destroyed_oil_rigs[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131d0eu), (uint32_t)(int16_t)g_destroyed_oil_rigs[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131d2au), (uint32_t)(int16_t)g_destroyed_oil_rigs[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131d45u, (uint32_t)(int16_t)g_destroyed_airfields[0]);
-	stream_printf_bc400(stream, 0x00131d5bu, (uint32_t)(int16_t)g_destroyed_airfields[1]);
-	stream_printf_bc400(stream, 0x00131d72u, (uint32_t)(int16_t)g_destroyed_airfields[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131d45u), (uint32_t)(int16_t)g_destroyed_airfields[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131d5bu), (uint32_t)(int16_t)g_destroyed_airfields[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131d72u), (uint32_t)(int16_t)g_destroyed_airfields[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131d88u, (uint32_t)(int16_t)g_destroyed_ports[0]);
-	stream_printf_bc400(stream, 0x00131d99u, (uint32_t)(int16_t)g_destroyed_ports[1]);
-	stream_printf_bc400(stream, 0x00131dadu, (uint32_t)(int16_t)g_destroyed_ports[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131d88u), (uint32_t)(int16_t)g_destroyed_ports[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131d99u), (uint32_t)(int16_t)g_destroyed_ports[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131dadu), (uint32_t)(int16_t)g_destroyed_ports[2]);
 	stream_printf_bc400(stream, 0x0018b12cu);
-	stream_printf_bc400(stream, 0x00131dc0u, (uint32_t)(int16_t)g_destroyed_dams[0]);
-	stream_printf_bc400(stream, 0x00131dd1u, (uint32_t)(int16_t)g_destroyed_dams[1]);
-	stream_printf_bc400(stream, 0x00131de5u, (uint32_t)(int16_t)g_destroyed_dams[2]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131dc0u), (uint32_t)(int16_t)g_destroyed_dams[0]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131dd1u), (uint32_t)(int16_t)g_destroyed_dams[1]);
+	stream_printf_bc400(stream, EF_LOCALIZED(0x00131de5u), (uint32_t)(int16_t)g_destroyed_dams[2]);
 	stream_printf_bc400(stream, 0x0018b128u);
 }
 

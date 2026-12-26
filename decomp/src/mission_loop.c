@@ -58,12 +58,12 @@ static void draw_scores(void)
 	store_four_dwords_17cf9c(0, g_video_width - 1, 0, g_video_height - 1);
 	if (g_kots_mode == 1) {
 		if (g_watched_unit <= 8) {
-			guest_sprintf_a4342(buffer, 0x0012fdacu, (int32_t)(int16_t)SCORE_KILLS(g_local_player));
+			guest_sprintf_a4342(buffer, EF_LOCALIZED(0x0012fdacu), (int32_t)(int16_t)SCORE_KILLS(g_local_player));
 			g_tactical_text_shadow = 1;
 			draw_shadowed_text_48c90(0xf, 10, 10, buffer);
 		}
 		if (g_watched_unit <= 8) {
-			guest_sprintf_a4342(buffer, 0x0012fdb9u, (int32_t)(int16_t)SCORE_LOSSES(g_local_player));
+			guest_sprintf_a4342(buffer, EF_LOCALIZED(0x0012fdb9u), (int32_t)(int16_t)SCORE_LOSSES(g_local_player));
 			g_tactical_text_shadow = 1;
 			draw_shadowed_text_48c90(0xf, right_aligned(buffer), 10, buffer);
 		}
@@ -86,7 +86,7 @@ static void draw_scores(void)
 	g_scoreboard_team_points[1] = team_b;
 	g_scoreboard_team_points[0] = team_a;
 	if (g_watched_unit <= 8) {
-		guest_sprintf_a4342(buffer, 0x00132196u, (int32_t)(int16_t)team_a);
+		guest_sprintf_a4342(buffer, EF_LOCALIZED(0x00132196u), (int32_t)(int16_t)team_a);
 		g_tactical_text_shadow = 1;
 		if (TEAM(g_local_player) == 0)
 			draw_shadowed_text_48c90(2, 10, 10, buffer);
@@ -94,7 +94,7 @@ static void draw_scores(void)
 			draw_shadowed_text_48c90(2, right_aligned(buffer), 10, buffer);
 	}
 	if (g_watched_unit <= 8) {
-		guest_sprintf_a4342(buffer, 0x001321a7u, (int32_t)(int16_t)g_scoreboard_team_points[1]);
+		guest_sprintf_a4342(buffer, EF_LOCALIZED(0x001321a7u), (int32_t)(int16_t)g_scoreboard_team_points[1]);
 		g_tactical_text_shadow = 1;
 		if (TEAM(g_local_player) != 0)
 			draw_shadowed_text_48c90(0xc, 10, 10, buffer);

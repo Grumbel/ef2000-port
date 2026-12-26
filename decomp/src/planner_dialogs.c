@@ -125,17 +125,17 @@ void fill_dialog_labels_4cff4(void)
     if (node == 0u) {
         w = find_gui_icon(root, 0x00184cf8u);
         switch (g_planner_target_kind) {
-        case 1: text = 0x0013058du; break;
-        case 2: text = 0x0013059eu; break;
-        case 3: case 4: text = 0x00131fccu; break;
+        case 1: text = EF_LOCALIZED(0x0013058du); break;
+        case 2: text = EF_LOCALIZED(0x0013059eu); break;
+        case 3: case 4: text = EF_LOCALIZED(0x00131fccu); break;
         default: text = 0u; break;
         }
         if (text != 0u)
             set_icon_text(w, text);
         w = find_gui_icon(root, 0x00184d00u);
-        set_icon_text(w, 0x0013231cu);
+        set_icon_text(w, EF_LOCALIZED(0x0013231cu));
         w = find_gui_icon(root, 0x00184d0cu);
-        set_icon_text(w, 0x00132326u);
+        set_icon_text(w, EF_LOCALIZED(0x00132326u));
         return;
     }
     w = find_gui_icon(root, 0x00184cf8u);
@@ -143,7 +143,7 @@ void fill_dialog_labels_4cff4(void)
     w = find_gui_icon(root, 0x00184d00u);
     (void)guest_sprintf_a4342(b, 0x00184c94u, (uint32_t)EF_AREA(node)->mission_count);
     set_icon_text(w, b);
-    copy_string_9d749(b, (uint16_t)guest_fn_bc7ec(node) != 0u ? 0x00132335u : 0x00132326u);
+    copy_string_9d749(b, (uint16_t)guest_fn_bc7ec(node) != 0u ? EF_LOCALIZED(0x00132335u) : EF_LOCALIZED(0x00132326u));
     w = find_gui_icon(root, 0x00184d0cu);
     set_icon_text(w, b);
 }
@@ -191,7 +191,7 @@ void fill_selection_dialog_4db60(void)
     w = find_gui_icon(root, 0x00184d38u);
     slot = EF_U8(0x001a5544u + g_planner_flight_cursor);
     if (slot == 0xffu) {
-        guest_bind_dialog_widget(w, 0x001323a3u);
+        guest_bind_dialog_widget(w, EF_LOCALIZED(0x001323a3u));
         return;
     }
     obj = g_assignment_selected_record;
@@ -201,10 +201,10 @@ void fill_selection_dialog_4db60(void)
         return;
     }
     switch ((uint8_t)(g_planner_target_kind - 1u)) {
-    case 0: guest_bind_dialog_widget(w, 0x0013058du); break;
-    case 1: guest_bind_dialog_widget(w, 0x0013059eu); break;
-    case 2: guest_bind_dialog_widget(w, 0x001323c8u); break;
-    case 3: guest_bind_dialog_widget(w, 0x001323b4u); break;
+    case 0: guest_bind_dialog_widget(w, EF_LOCALIZED(0x0013058du)); break;
+    case 1: guest_bind_dialog_widget(w, EF_LOCALIZED(0x0013059eu)); break;
+    case 2: guest_bind_dialog_widget(w, EF_LOCALIZED(0x001323c8u)); break;
+    case 3: guest_bind_dialog_widget(w, EF_LOCALIZED(0x001323b4u)); break;
     default: break;
     }
 }
@@ -451,7 +451,7 @@ void clear_pending_4ca90(void)
         }
     }
     if (any) {
-        guest_fn_4f314(0x001322ceu, 0x001322f4u);
+        guest_fn_4f314(EF_LOCALIZED(0x001322ceu), EF_LOCALIZED(0x001322f4u));
         guest_fn_4f7d0();
     }
 }
@@ -509,7 +509,7 @@ uint32_t flush_active_dialog_slots(void)
         uint8_t slot = read8(0x001a5510u + index);
         if (read8(0x001a553bu + slot) != 0) {
             write8(0x001a553bu + slot, 0);
-            update_dialog_bindings(0x001323da, 0x001323f6);
+            update_dialog_bindings(EF_LOCALIZED(0x001323da), EF_LOCALIZED(0x001323f6));
         }
         ++index;
     }

@@ -1590,7 +1590,7 @@ void guest_tactcom_missing_resource_8b464(ef_addr32 message)
 {
     const char *format;
     const char *end;
-    if (message != 0x00132884u || EF_U32(0x00132a74u) != 0x000ea50cu)
+    if (message != EF_LOCALIZED(0x00132884u) || EF_U32(0x00132a74u) != 0x000ea50cu)
         fatal_unexpected("unexpected TACTCOM missing-resource diagnostic");
 
     /* Original 0xea50c is a variadic formatter backed by Watcom's 32-bit
@@ -1713,10 +1713,8 @@ uint32_t guest_fn_d66c2_x(void)
 
 uint8_t guest_fn_e94ec(ef_addr32 path, uint32_t flags)
 {
-    /* Any text file (the options, the network setup) loads through the
-     * default size/read hooks; other hooks would need their own binding. */
-    if (EF_U32(0x00132ab4u) != 0x0009cf74u || EF_U32(0x00132ab8u) != 0x0009cfa4u)
-        fatal_unexpected("options text-file loader (0xe94ec)");
+    /* The callback dispatchers handle both direct archive reads (English)
+     * and language-directory lookups (German). */
     return load_text_file_e94ec(path, flags);
 }
 
@@ -2406,7 +2404,7 @@ static int sound_page_active(void)
 {
     return x32_virtual_ail_module && EF_U8(0x0015f751u) == 0u &&
            (EF_U8(0x0015bac6u) || EF_U8(0x0015bac7u)) &&
-           EF_U32(0x0015bac8u) == 0x001327d8u;
+           EF_U32(0x0015bac8u) == EF_LOCALIZED(0x001327d8u);
 }
 
 uint32_t guest_fn_d6e58_w(void)

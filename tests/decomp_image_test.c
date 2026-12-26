@@ -47,6 +47,49 @@ static void test_layout(void)
     assert(ef_decomp_decode_layout(executable, sizeof(executable), &info) != 0);
 }
 
+static void test_english_layout(void)
+{
+    static uint8_t payload[0x195630];
+    ef_decomp_image_info info = { 0x54a1, sizeof(payload), 0x4dd970 };
+
+    /* A direct reference and an indirect one into the English text pool. */
+    memcpy(payload + 0x131fe2, "example", 8);
+    write_u32(payload + 0x132bd4 - 0x980, 0x131fe2);
+    /* One unchanged callback and pointers to the CRT, renderer, name
+     * table and BSS. A pointer-shaped number outside the fixup list
+     * must survive unchanged. */
+    write_u32(payload + 0x12b4d0, 0x34567);
+    write_u32(payload + 0x132ac8 - 0x97c, 0x132ac0 - 0x97c);
+    write_u32(payload + 0x132b14 - 0x97c, 0x16010e - 0x980);
+    write_u32(payload + 0x132b64 - 0x980, 0x18b394 - 0x988);
+    write_u32(payload + 0x12dda4, 0x40c000);
+    write_u32(payload + 0x12dda8, 0x40c000);
+    payload[0x18a7cc] = 0x41;
+    payload[0x195627] = 0x42;
+    payload[0x195628] = 0xff;
+
+    info.initialized_size--;
+    assert(ef_decomp_load_english_payload(payload, &info) != 0);
+    info.initialized_size++;
+    assert(ef_decomp_load_english_payload(payload, &info) == 0);
+    assert(info.initialized_size == 0x195fb0 && info.bss_end == 0x4de2f0);
+    assert(EF_LOCALIZED(0x132958) == 0x131fe2);
+    assert(EF_U32(0x132bd4) == EF_LOCALIZED(0x132958));
+    assert(strcmp(ef_decomp_memory_string(EF_U32(0x132bd4), 8), "example") == 0);
+    assert(EF_U32(0x12b4d0) == 0x34567);
+    assert(EF_U32(0x132ac8) == 0x132ac0);
+    assert(EF_U32(0x132b14) == 0x16010e);
+    assert(EF_U32(0x132b64) == 0x18b394);
+    assert(EF_U32(0x12dda4) == 0x40c980);
+    assert(EF_U32(0x12dda8) == 0x40c000);
+    assert(EF_U8(0x18b14c) == 0 && EF_U8(0x18b154) == 0x41);
+    assert(EF_U8(0x195faf) == 0x42 && EF_U8(0x195fb0) == 0);
+
+    assert(ef_decomp_memory_load(payload, sizeof(payload), 0x4de2f0) == 0);
+    assert(EF_LOCALIZED(0x132958) == 0x132958);
+    ef_decomp_memory_release();
+}
+
 static void test_ram(void)
 {
     const uint8_t original[5] = { 1, 2, 3, 4, 5 };
@@ -102,6 +145,7 @@ static void test_recovered_guest_functions(void)
 int main(void)
 {
     test_layout();
+    test_english_layout();
     test_ram();
     test_recovered_guest_functions();
     return 0;

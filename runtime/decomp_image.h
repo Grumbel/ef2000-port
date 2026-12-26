@@ -36,6 +36,9 @@ int ef_decomp_decode_layout(const uint8_t *exe, size_t length,
 /* Install initialized guest bytes at offset zero and zero all remaining RAM.
  * The real original image is supplied by the user, never embedded in code. */
 int ef_decomp_memory_load(const uint8_t *bytes, size_t length, uint32_t bss_end);
+/* Install an English payload and return the mapped sizes in layout.
+ * The production caller checks the executable digest before loading. */
+int ef_decomp_load_english_payload(const uint8_t *payload, ef_decomp_image_info *layout);
 void ef_decomp_memory_release(void);
 
 /* A checked host span for native service bindings that access more than one

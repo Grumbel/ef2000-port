@@ -15,7 +15,7 @@ void mpNextAssign(void)
     uint8_t kind;
 
     if (ASSIGN_U8(0x001a5532u) == 0u) {
-        update_dialog_bindings(0x00132351u, 0x00132373u);
+        update_dialog_bindings(EF_LOCALIZED(0x00132351u), EF_LOCALIZED(0x00132373u));
         return;
     }
     /* ORIGINAL BUG: no exit if no category three/four entry exists. */
@@ -40,7 +40,7 @@ void mpPrevAssign(void)
     uint8_t kind;
 
     if (ASSIGN_U8(0x001a5532u) == 0u) {
-        update_dialog_bindings(0x00132351u, 0x00132373u);
+        update_dialog_bindings(EF_LOCALIZED(0x00132351u), EF_LOCALIZED(0x00132373u));
         return;
     }
     /* ORIGINAL BUG: retain the unbounded category search. */
@@ -68,7 +68,7 @@ void mpMakeAssign(void)
     uint32_t value;
 
     if (ASSIGN_U8(0x001a5532u) == 0u) {
-        update_dialog_bindings(0x00132351u, 0x00132373u);
+        update_dialog_bindings(EF_LOCALIZED(0x00132351u), EF_LOCALIZED(0x00132373u));
         return;
     }
     index = ASSIGN_U8(0x001a5598u);

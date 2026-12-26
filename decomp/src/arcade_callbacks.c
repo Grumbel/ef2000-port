@@ -21,7 +21,7 @@ void gpwAcceptHiscore(void)
                           0x0017f7dcu)));                          /* "nametext" */
     if (strlen_ds(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name)) == 0u)
         copy_string_9d749(ef_guest_address(g_hiscore_table[g_hiscore_new_rank].name),
-                          0x00130be8u);                            /* "Jemand" */
+                          EF_LOCALIZED(0x00130be8u));                            /* "Jemand" */
     hiscore_save_42a4();
     hiscore_refresh_display_40dc(0u);
     set_pending_name_ac7a8(0x0017f79cu);                           /* "arcade" */
@@ -181,7 +181,7 @@ void kotsClickPlayType(ef_addr32 widget)
         disable_gui_icon(ateam, mode != 1u);
         disable_gui_icon(base, mode == 3u);
         disable_gui_icon(abase, mode != 3u);
-        set_icon_text(team, mode == 1u ? 0x0012f69du      /* "Keine Angaben" */
+        set_icon_text(team, mode == 1u ? EF_LOCALIZED(0x0012f69du)      /* "Keine Angaben" */
                                            : g_kots_side_labels[side]);
         if (mode == 3u)
             set_icon_text(abase, g_kots_side_bases[side].name);
@@ -206,7 +206,7 @@ void select_arcade_level_494c(void)
 
     widget = find_gui_icon(find_gui_window(0x0017f75cu), /* "score" */
                                        0x0017f764u);                          /* "scoreval" */
-    guest_sprintf_a4342(ef_guest_address(text), 0x0012f65eu,              /* "Punktestand %0.8d" */
+    guest_sprintf_a4342(ef_guest_address(text), EF_LOCALIZED(0x0012f65eu),              /* "Punktestand %0.8d" */
                         (uint32_t)g_hiscore_current);
     set_icon_text(widget, ef_guest_address(text));
     if ((uint16_t)unit_was_destroyed(0u, 0u, 0u) != 0u || g_arcade_mission_won == 0u) {
@@ -217,7 +217,7 @@ void select_arcade_level_494c(void)
         } else {
             widget = find_gui_icon(open_named_gui_window(0x0017f740u), /* "gameoverwin" */
                                                0x0017f74cu);                  /* "gameovertext" */
-            set_icon_text(widget, 0x00130bceu);    /* "Ihr Flugzeug ist zerstört" */
+            set_icon_text(widget, EF_LOCALIZED(0x00130bceu));    /* "Ihr Flugzeug ist zerstört" */
             close_named_gui_window(0x0017f734u);            /* "Arcadewin" */
             open_named_gui_window(0x0017f77cu);            /* "Arcadewin2" */
         }
@@ -255,23 +255,23 @@ void show_next_arcade_mission(void)
     open_named_gui_window(0x0017f734u);  /* "Arcadewin" */
     mission_text = find_gui_icon(open_named_gui_window(0x0017f728u),
                                             0x0017f7acu);  /* "missiontext" */
-    guest_sprintf_a4342(title_addr, 0x0012f670u, (int32_t)g_arcade_mission);
+    guest_sprintf_a4342(title_addr, EF_LOCALIZED(0x0012f670u), (int32_t)g_arcade_mission);
 
     switch (g_difficulty_word) {
     case 1:
-        difficulty_text = 0x0012f631u;  /* "Rookie" */
+        difficulty_text = EF_LOCALIZED(0x0012f631u);  /* "Rookie" */
         score_file = 0x0017f7b8u;
         break;
     case 2:
-        difficulty_text = 0x0012f638u;  /* "Profi" */
+        difficulty_text = EF_LOCALIZED(0x0012f638u);  /* "Profi" */
         score_file = 0x0017f7c4u;
         break;
     case 3:
-        difficulty_text = 0x0012f63eu;  /* "Topgun" */
+        difficulty_text = EF_LOCALIZED(0x0012f63eu);  /* "Topgun" */
         score_file = 0x0017f7d0u;
         break;
     default:
-        difficulty_text = 0x0012f645u;  /* Unknown difficulty */
+        difficulty_text = EF_LOCALIZED(0x0012f645u);  /* Unknown difficulty */
         break;
     }
     strcat_9ca57(title_addr, difficulty_text);

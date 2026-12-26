@@ -134,16 +134,16 @@ void draw_unit_info_78f3c(void)
     rec = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
     state = (uint16_t)rec->side;
     if (state == 1u || state == 4u)
-        fmt = 0x0012f4c8u;
+        fmt = EF_LOCALIZED(0x0012f4c8u);
     else if (state == 0u)
-        fmt = 0x0012f4cdu;
+        fmt = EF_LOCALIZED(0x0012f4cdu);
     else
-        fmt = 0x0012f4d7u;
+        fmt = EF_LOCALIZED(0x0012f4d7u);
     guest_sprintf_a4342(buf, fmt);
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(0xfu, 0xa, 0x1e, buf);
     rec = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
-    guest_sprintf_a4342(buf, 0x0012f4e0u, (int32_t)rec->mission_group + 1);
+    guest_sprintf_a4342(buf, EF_LOCALIZED(0x0012f4e0u), (int32_t)rec->mission_group + 1);
     rec = EF_FLIGHT_GROUP(EF_UNIT(object)->flight);
     copy_string_9d749(ef_guest_address(name), 0x00125708u + (uint32_t)rec->mission * 20u);
     strcat_9ca57(buf, ef_guest_address(name));

@@ -96,5 +96,5 @@ void mpChangeMode(ef_addr32 widget)
 {
     uint8_t mode = (uint8_t)(1u - EF_U8(0x1a53deu));
     EF_U8(0x1a53deu) = mode;
-    set_icon_text(widget, mode == 0u ? 0x13211eu : 0x132119u);
+    set_icon_text(widget, mode == 0u ? EF_LOCALIZED(0x13211eu) : EF_LOCALIZED(0x132119u));
 }

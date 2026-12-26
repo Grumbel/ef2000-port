@@ -40,7 +40,7 @@ static void report_far_contact(const int32_t *view)
     int32_t limit = (int32_t)g_cockpit_range;
 
     store_four_dwords_17cf9c(0, g_video_width - 1u, 0, g_video_height - 1u);
-    draw_formatted_text_mode_48bb0(0, 0, 0x28, DEBUG_TEXT_Y, 0x0012ff73u,
+    draw_formatted_text_mode_48bb0(0, 0, 0x28, DEBUG_TEXT_Y, EF_LOCALIZED(0x0012ff73u),
                                    (int32_t)abs_a28f2(view[0]) - limit, (int32_t)abs_a28f2(view[1]) - limit,
                                    (int32_t)abs_a28f2(view[2]) - limit, abs_a28f2(view[0]), abs_a28f2(view[1]),
                                    abs_a28f2(view[2]));
@@ -133,7 +133,7 @@ void collect_view_contacts_62b84(void)
 #define NODE_OWNER           0x34u  /* pointer; side word at +0x1d */
 #define OWNER_SIDE           0x1du
 #define SIDE_NEUTRAL         4
-#define FAR_NODE_TEXT        0x0012ffb5u
+#define FAR_NODE_TEXT        EF_LOCALIZED(0x0012ffb5u)
 
 /* 0x62edc, 702 bytes. For every active scene node (0x9065c) within range
  * of the camera, rotate the camera-relative position (1/64 units) into

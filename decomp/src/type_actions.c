@@ -23,7 +23,7 @@ static void select_widget_type(ef_addr32 widget, uint32_t group)
             item = digit - 38u;
     }
     if (tactical_lookup_contains((uint8_t)group) != 0u) {
-        update_dialog_bindings(0x001326e7u, 0x00132704u);
+        update_dialog_bindings(EF_LOCALIZED(0x001326e7u), EF_LOCALIZED(0x00132704u));
         return;
     }
     set_slot_state_50b68(group, item & 255u);
@@ -60,7 +60,7 @@ void apply_tactical_code_509bc(ef_addr32 record)
             n = (int32_t)b - 0x26;
     }
     if (tactical_lookup_contains(2) != 0) {
-        update_dialog_bindings(0x001326e7u, 0x00132704u);
+        update_dialog_bindings(EF_LOCALIZED(0x001326e7u), EF_LOCALIZED(0x00132704u));
         return;
     }
     guest_fn_50b68_w(2, (uint32_t)n & 0xffu);

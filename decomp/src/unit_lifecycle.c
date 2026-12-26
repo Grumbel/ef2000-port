@@ -201,7 +201,7 @@ void build_unit_name_7548c(uint32_t dest, uint32_t index)
         if (name != 0u) {
             copy_string_9d749(dest, name);
         } else if (kind == 0u) {
-            guest_sprintf_a4342((uint32_t)(uintptr_t)tmp, 0x0012f44du);
+            guest_sprintf_a4342((uint32_t)(uintptr_t)tmp, EF_LOCALIZED(0x0012f44du));
         } else {
             copy_string_9d749((uint32_t)(uintptr_t)tmp, EF_U32(0x0012684cu + kind * 4u));
         }
@@ -213,7 +213,7 @@ void build_unit_name_7548c(uint32_t dest, uint32_t index)
         copy_string_9d749((uint32_t)(uintptr_t)tmp, name);
     } else {
         if (kind == 0u) {
-            guest_sprintf_a4342((uint32_t)(uintptr_t)tmp, 0x0012f44du);
+            guest_sprintf_a4342((uint32_t)(uintptr_t)tmp, EF_LOCALIZED(0x0012f44du));
         } else {
             copy_string_9d749((uint32_t)(uintptr_t)tmp, EF_U32(0x0012684cu + kind * 4u));
         }

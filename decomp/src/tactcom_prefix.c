@@ -35,7 +35,7 @@ void tactcom_prefix_8b39c(ef_addr32 frame)
         format_number_commas_8b328(frame, 40, 30000 - available_kb);
         format_number_commas_8b328(frame + 0x50u, 40, 30000);
 #ifdef __WATCOMC__
-        ((TactcomDiagnostic)(uintptr_t)g_gui_error_hook)(0x0013106au, frame + 0x50u, frame);
+        ((TactcomDiagnostic)(uintptr_t)g_gui_error_hook)(EF_LOCALIZED(0x0013106au), frame + 0x50u, frame);
 #else
         guest_tactcom_low_memory_8b417(frame + 0x50u, frame);
 #endif
@@ -51,10 +51,10 @@ void tactcom_prefix_8b39c(ef_addr32 frame)
      * and 0xb3b90, falling back to the read-only host filesystem. */
 #ifdef __WATCOMC__
     if (((TactcomResourceSize)(uintptr_t)g_resource_size_hook)(frame + 0xa0u) == 0)
-        ((TactcomDiagnostic)(uintptr_t)g_gui_error_hook)(0x00132884u);
+        ((TactcomDiagnostic)(uintptr_t)g_gui_error_hook)(EF_LOCALIZED(0x00132884u));
 #else
     if (guest_tactcom_file_probe_8b45a(frame + 0xa0u) == 0)
-        guest_tactcom_missing_resource_8b464(0x00132884u);
+        guest_tactcom_missing_resource_8b464(EF_LOCALIZED(0x00132884u));
 #endif
 
     /* 0x8b472: proceed through recovered 0x82cec until the first unbound

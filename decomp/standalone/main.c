@@ -199,7 +199,7 @@ static void print_usage(FILE *out)
           "\n"
           "Run the recovered EF2000 C code natively against an original installation.\n"
           "GAME_DIR is the EF2000 directory holding _EF2000.EXE and the game data\n"
-          "(only the German executable listed in docs/executable.md is supported).\n"
+          "(German or English TACTCOM, see docs/executable.md).\n"
           "The game runs in a window (keyboard, mouse and joystick) until it reaches code that\n"
           "is not recovered yet; without a display it runs headless.\n"
           "\n"

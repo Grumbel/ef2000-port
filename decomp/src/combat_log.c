@@ -8,18 +8,18 @@
 #include "ef_globals.h"
 #include "ef_mem.h"
 
-#define FMT_HEADER        0x00131df8u /* "Übersicht Zusammenstöße\n\n\n" */
-#define FMT_MISSIONS      0x00131e13u /* "ZIELEINSÄTZE #%d : ABSCHUSSEINSÄTZE #%d" */
-#define FMT_GROUPS        0x00131e3bu /* "ZIELGRUPPE #%d : ABSCHUSSGRUPPE #%d" */
-#define FMT_UNITS         0x00132850u /* "ZIEL #%d : ANGREIFER #%d\n" */
-#define FMT_CATEGORY      0x00131e60u /* "ZIELKATEGORIE %s \n" */
-#define FMT_NAMES         0x00131e85u /* "Ziel: %s  Abschuß: %s\n" */
-#define FMT_TIME          0x00131e9cu /* "KOLLISIONSZEIT: Tag %d   %d Uhr ..." */
-#define FMT_WEAPON        0x00131ec9u /* "BENUTZTE WAFFE: %s\n" */
-#define FMT_OUTCOME       0x00131eddu /* "ERGEBNIS %s\n\n" */
+#define FMT_HEADER        EF_LOCALIZED(0x00131df8u) /* "Übersicht Zusammenstöße\n\n\n" */
+#define FMT_MISSIONS      EF_LOCALIZED(0x00131e13u) /* "ZIELEINSÄTZE #%d : ABSCHUSSEINSÄTZE #%d" */
+#define FMT_GROUPS        EF_LOCALIZED(0x00131e3bu) /* "ZIELGRUPPE #%d : ABSCHUSSGRUPPE #%d" */
+#define FMT_UNITS         EF_LOCALIZED(0x00132850u) /* "ZIEL #%d : ANGREIFER #%d\n" */
+#define FMT_CATEGORY      EF_LOCALIZED(0x00131e60u) /* "ZIELKATEGORIE %s \n" */
+#define FMT_NAMES         EF_LOCALIZED(0x00131e85u) /* "Ziel: %s  Abschuß: %s\n" */
+#define FMT_TIME          EF_LOCALIZED(0x00131e9cu) /* "KOLLISIONSZEIT: Tag %d   %d Uhr ..." */
+#define FMT_WEAPON        EF_LOCALIZED(0x00131ec9u) /* "BENUTZTE WAFFE: %s\n" */
+#define FMT_OUTCOME       EF_LOCALIZED(0x00131eddu) /* "ERGEBNIS %s\n\n" */
 #define STR_NA            0x0018b130u /* "NA" */
-#define STR_FLAK          0x00131f26u /* "Flak-Geschütze" */
-#define STR_SAM           0x00131f35u /* "SAM-Raketenwerfer" */
+#define STR_FLAK          EF_LOCALIZED(0x00131f26u) /* "Flak-Geschütze" */
+#define STR_SAM           EF_LOCALIZED(0x00131f35u) /* "SAM-Raketenwerfer" */
 
 #define NAMES_PLANE       0x00132dd0u /* string pointers indexed by unit type */
 #define NAMES_SHIP        0x00133440u

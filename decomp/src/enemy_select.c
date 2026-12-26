@@ -13,8 +13,8 @@
 #define ENEMY_TYPES          0x0012afdcu   /* int16 unit type per enemy entry */
 #define ENEMY_ENTRIES        36
 #define TYPE_NAMES           0x00132dd0u   /* string pointer per unit type */
-#define FULL_ARMAMENT_TEXT   0x00131eebu
-#define MEDIUM_ALTITUDE_TEXT 0x00131f0bu
+#define FULL_ARMAMENT_TEXT   EF_LOCALIZED(0x00131eebu)
+#define MEDIUM_ALTITUDE_TEXT EF_LOCALIZED(0x00131f0bu)
 #define CUSTOM_PENDING_A     EF_U8(0x001f9004u)
 #define SLOTS                5
 

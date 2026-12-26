@@ -177,7 +177,7 @@ void start_midi_music(void)
 {
     uint32_t device = 0xffffffffu;
 
-    EF_U32(0x0015b964u) = 0x00130eadu;
+    EF_U32(0x0015b964u) = EF_LOCALIZED(0x00130eadu);
     if (g_music_available != 0)
         device = guest_fn_d5d18(0x0018ad04u);
     if (device != 0xffffffffu) {

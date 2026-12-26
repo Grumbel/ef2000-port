@@ -28,5 +28,5 @@ void gcChangeMode(ef_addr32 widget)
 {
     uint16_t mode = (uint16_t)(1u - g_map_zoom_mode);
     g_map_zoom_mode = mode;
-    set_icon_text(widget, mode != 0u ? 0x00132119u : 0x0013211eu);
+    set_icon_text(widget, mode != 0u ? EF_LOCALIZED(0x00132119u) : EF_LOCALIZED(0x0013211eu));
 }

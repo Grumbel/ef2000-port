@@ -12,12 +12,12 @@ void mpMissPlanTask(void)
     int16_t difference;
 
     if (g_campaign_step_state != 0u) {
-        bind_dialog_values_4f388(0x00132202u, 0x00132223u);
+        bind_dialog_values_4f388(EF_LOCALIZED(0x00132202u), EF_LOCALIZED(0x00132223u));
         return;
     }
     difference = (int16_t)max_difference_50770();
     if (difference < g_dialog_active_index_count) {
-        bind_dialog_values_4f388(0x001321b7u, 0x001321d8u);
+        bind_dialog_values_4f388(EF_LOCALIZED(0x001321b7u), EF_LOCALIZED(0x001321d8u));
         return;
     }
     close_all_gui_windows();

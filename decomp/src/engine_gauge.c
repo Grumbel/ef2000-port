@@ -229,11 +229,11 @@ void draw_fuel_gauges_1ff0c(uint32_t large_arg, uint32_t x_arg, uint32_t y_arg)
     if (EF_U8(0x001237feu) == 0u)
         build_circle_1fe4c();
     if (large)
-        draw_fuel_gauge_label(x, y, 12u, 0x0012e005u, 0x00181af4u, fuel);
+        draw_fuel_gauge_label(x, y, 12u, EF_LOCALIZED(0x0012e005u), 0x00181af4u, fuel);
     draw_fuel_segments(x, y, fuel_fill, large, 0);
 
     x = (int16_t)(x + 50);
     if (large)
-        draw_fuel_gauge_label(x, y, 2u, 0x0012f964u, 0x00181afcu, rate);
+        draw_fuel_gauge_label(x, y, 2u, EF_LOCALIZED(0x0012f964u), 0x00181afcu, rate);
     draw_fuel_segments(x, y, rate_fill, large, 1);
 }

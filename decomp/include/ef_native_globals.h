@@ -744,25 +744,25 @@
 
 #define g_radio_altitude_speech EF_U32(0x001a5210u)
 
-#define g_radio_business ((char *)ef_guest_memory_ptr(0x00130d78u))
+#define g_radio_business ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x00130d78u)))
 
 #define g_radio_business_speech EF_U32(0x001a5200u)
 
 #define g_radio_callsign_separator ((char *)ef_guest_memory_ptr(0x00187adcu))
 
-#define g_radio_clock_high ((char *)ef_guest_memory_ptr(0x0012f45bu))
+#define g_radio_clock_high ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x0012f45bu)))
 
-#define g_radio_clock_low ((char *)ef_guest_memory_ptr(0x0012f461u))
+#define g_radio_clock_low ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x0012f461u)))
 
 #define g_radio_clock_number_format ((char *)ef_guest_memory_ptr(0x00187aecu))
 
 #define g_radio_clock_speech EF_U32(0x001a51f8u)
 
-#define g_radio_clock_suffix ((char *)ef_guest_memory_ptr(0x00130d40u))
+#define g_radio_clock_suffix ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x00130d40u)))
 
 #define g_radio_code_speech EF_U32(0x001a5218u)
 
-#define g_radio_degrees_format ((char *)ef_guest_memory_ptr(0x00130d45u))
+#define g_radio_degrees_format ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x00130d45u)))
 
 #define g_radio_degrees_speech EF_U32(0x001a51fcu)
 
@@ -780,7 +780,7 @@
 
 #define g_radio_ground_names_extended ((ef_addr32 *)ef_guest_memory_ptr(0x001333d4u))
 
-#define g_radio_group_at ((char *)ef_guest_memory_ptr(0x0012f5d6u))
+#define g_radio_group_at ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x0012f5d6u)))
 
 #define g_radio_language EF_U32(0x0012aeb0u)
 
@@ -796,9 +796,9 @@
 
 #define g_radio_previous_text ((char *)ef_guest_memory_ptr(0x0012ad94u))
 
-#define g_radio_range_altitude_format ((char *)ef_guest_memory_ptr(0x00130d68u))
+#define g_radio_range_altitude_format ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x00130d68u)))
 
-#define g_radio_score_format ((char *)ef_guest_memory_ptr(0x00130b9du))
+#define g_radio_score_format ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x00130b9du)))
 
 #define g_radio_space ((char *)ef_guest_memory_ptr(0x00187b08u))
 
@@ -810,7 +810,7 @@
 
 #define g_radio_tower_speech ((uint16_t *)ef_guest_memory_ptr(0x0012b11cu))
 
-#define g_radio_tower_text ((char *)ef_guest_memory_ptr(0x0012f5ceu))
+#define g_radio_tower_text ((char *)ef_guest_memory_ptr(EF_LOCALIZED(0x0012f5ceu)))
 
 #define g_radio_unit_row_speech ((uint16_t *)ef_guest_memory_ptr(0x0012679cu))
 
@@ -1700,7 +1700,7 @@
 
 #define g_runtime_slot_records ((uint8_t (*)[29])ef_guest_memory_ptr(0x00121fb4u))
 
-#define g_scroll_default_text ((uint8_t *)ef_guest_memory_ptr(0x00130e46u))
+#define g_scroll_default_text ((uint8_t *)ef_guest_memory_ptr(EF_LOCALIZED(0x00130e46u)))
 
 #define g_scroll_last_text (*(ef_addr32 *)ef_guest_memory_ptr(0x001237f4u))
 

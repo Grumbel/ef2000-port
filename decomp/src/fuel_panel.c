@@ -103,7 +103,7 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
     latch_values_ce328((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
     store_four_dwords_17cf9c((uint32_t)left, (uint32_t)right, (uint32_t)top, (uint32_t)bottom);
 
-    draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, label_x, (int16_t)(top + 20), 0x0012f91eu);
+    draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, label_x, (int16_t)(top + 20), EF_LOCALIZED(0x0012f91eu));
     draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, value_x, (int16_t)(top + 20),
                                  FUEL_VALUE_FORMAT, g_fuel_remaining);
     for (i = 0; i < 3; ++i) {
@@ -127,17 +127,17 @@ void draw_fuel_panel_21654(uint32_t panel_arg)
     if (EF_U8(panel + 9u) != 0u) {
         int16_t distance_x = (int16_t)(centre_x + 5);
         draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, label_x, (int16_t)(top + 45),
-                                     0x0012f928u, selected_waypoint_number());
+                                     EF_LOCALIZED(0x0012f928u), selected_waypoint_number());
         draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, value_x, (int16_t)(top + 45),
                                      FUEL_VALUE_FORMAT, waypoint_fuel);
-        draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, label_x, (int16_t)(top + 70), 0x0012f93cu);
+        draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, label_x, (int16_t)(top + 70), EF_LOCALIZED(0x0012f93cu));
         draw_formatted_text_mode_48bb0(FUEL_COLOUR_TEXT, 1u, value_x, (int16_t)(top + 70),
                                      FUEL_VALUE_FORMAT, base_fuel);
         draw_formatted_text_mode_48bb0(1u, 1u, label_x, (int16_t)(top + 95),
-                                     0x0012f949u, selected_waypoint_number());
+                                     EF_LOCALIZED(0x0012f949u), selected_waypoint_number());
         draw_formatted_text_mode_48bb0(1u, 1u, distance_x, (int16_t)(top + 95),
                                      DISTANCE_VALUE_FORMAT, waypoint_distance);
-        draw_formatted_text_mode_48bb0(1u, 1u, label_x, (int16_t)(top + 105), 0x0012f956u);
+        draw_formatted_text_mode_48bb0(1u, 1u, label_x, (int16_t)(top + 105), EF_LOCALIZED(0x0012f956u));
         draw_formatted_text_mode_48bb0(1u, 1u, distance_x, (int16_t)(top + 105),
                                      DISTANCE_VALUE_FORMAT, base_distance);
         label_box_5fc80((uint32_t)(int32_t)panel_index);

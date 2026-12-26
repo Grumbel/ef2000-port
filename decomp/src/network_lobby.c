@@ -191,11 +191,11 @@ void step_menu_screen_35590(void)
 		widget = find_gui_icon(dlg, 0x00182fa8u);
 		if (widget != 0u) {
 			switch (g_menu_screen_state) {
-			case 1: text = 0x00130f5cu; break;
-			case 2: text = 0x00130f78u; break;
-			case 3: text = 0x00131030u; break;
-			case 4: text = 0x00130f92u; break;
-			case 5: text = 0x00130fa8u; break;
+			case 1: text = EF_LOCALIZED(0x00130f5cu); break;
+			case 2: text = EF_LOCALIZED(0x00130f78u); break;
+			case 3: text = EF_LOCALIZED(0x00131030u); break;
+			case 4: text = EF_LOCALIZED(0x00130f92u); break;
+			case 5: text = EF_LOCALIZED(0x00130fa8u); break;
 			default: return;
 			}
 			guest_bind_dialog_widget(widget, text);
@@ -452,11 +452,11 @@ void step_setup_screen_36f84(void)
 		widget = find_gui_icon(dlg, 0x00182fa8u);
 		if (widget != 0u) {
 			switch (g_setup_screen_state) {
-			case 1: text = 0x00130fdeu; break;
-			case 2: text = 0x00130ff1u; break;
-			case 4: text = 0x0013101fu; break;
-			case 5: text = 0x0013100au; break;
-			case 6: text = 0x00130fa8u; break;
+			case 1: text = EF_LOCALIZED(0x00130fdeu); break;
+			case 2: text = EF_LOCALIZED(0x00130ff1u); break;
+			case 4: text = EF_LOCALIZED(0x0013101fu); break;
+			case 5: text = EF_LOCALIZED(0x0013100au); break;
+			case 6: text = EF_LOCALIZED(0x00130fa8u); break;
 			default: return;
 			}
 			guest_bind_dialog_widget(widget, text);

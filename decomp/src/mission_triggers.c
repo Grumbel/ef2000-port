@@ -31,7 +31,7 @@ void tick_timer_3ce30(void)
     int32_t timer = (int32_t)g_mission_timer;
 
     if (timer > 0 && timer - (int32_t)g_simulation_tick_step <= 0)
-        guest_fn_151c4(0x0012fc88u);
+        guest_fn_151c4(EF_LOCALIZED(0x0012fc88u));
     g_mission_timer = g_mission_timer - g_simulation_tick_step;
 }
 
@@ -69,7 +69,7 @@ void check_player_leaves_map(void)
         return;
     if (g_time_accelerated != 0)
         g_time_accelerated = 0;
-    configure_navigation_record(0x00130e15u);
+    configure_navigation_record(EF_LOCALIZED(0x00130e15u));
     if (x < 0x18e && y < 0x18e && x >= 1 && y >= 1)
         return;
     EF_U8(0x001a3623u) = 1;

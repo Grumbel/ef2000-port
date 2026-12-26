@@ -139,7 +139,7 @@ void populate_slots_2aa34(uint32_t ax, uint32_t dl, uint32_t bl, ef_addr32 recs,
 	for (si = 0; si < (int16_t)(dl & 0xffu); si++) {
 		if ((dl & 0xffu) > 1u) {
 			if (si == 0)
-				guest_sprintf_a4342(ef_guest_address(buf), 0x0012f44du);
+				guest_sprintf_a4342(ef_guest_address(buf), EF_LOCALIZED(0x0012f44du));
 			else
 				copy_string_9d749(ef_guest_address(buf), EF_U32(0x0012684cu + (uint32_t)si * 4u));
 		}

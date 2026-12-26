@@ -23,47 +23,47 @@ static int validate_campaign_launch(void)
     int i;
 
     if (g_atc_selected_slot == 20u) {
-        update_dialog_bindings(0x00132476u, 0x0013248eu);
+        update_dialog_bindings(EF_LOCALIZED(0x00132476u), EF_LOCALIZED(0x0013248eu));
         return 0;
     }
     if (leader_count != group_count) {
-        update_dialog_bindings(0x001324bbu, 0x001324e4u);
+        update_dialog_bindings(EF_LOCALIZED(0x001324bbu), EF_LOCALIZED(0x001324e4u));
         return 0;
     }
     if (group_count == 0u) {
-        update_dialog_bindings(0x0013251bu, 0x00132535u);
+        update_dialog_bindings(EF_LOCALIZED(0x0013251bu), EF_LOCALIZED(0x00132535u));
         return 0;
     }
     for (i = 0; i < g_tactical_lookup_count; ++i) {
         if (g_tactical_lookup_codes[i] == 0u) {
-            update_dialog_bindings(0x0013255cu, 0x00132588u);
+            update_dialog_bindings(EF_LOCALIZED(0x0013255cu), EF_LOCALIZED(0x00132588u));
             return 0;
         }
     }
     if (g_assignment_entry_count < g_tactical_lookup_count) {
-        update_dialog_bindings(0x001325b1u, 0x001325d7u);
+        update_dialog_bindings(EF_LOCALIZED(0x001325b1u), EF_LOCALIZED(0x001325d7u));
         return 0;
     }
     for (i = 0; i < 4; ++i) {
         if (GROUP_SIZE(i) > 4u) {
-            update_dialog_bindings(0x00132604u, 0x00132628u);
+            update_dialog_bindings(EF_LOCALIZED(0x00132604u), EF_LOCALIZED(0x00132628u));
             return 0;
         }
     }
     for (i = 1; i < 25; ++i) {
         if (g_waypoint_types[i] == 8u && g_waypoint_types[i - 1] != 18u) {
-            update_dialog_bindings(0x00132655u, 0x00132669u);
+            update_dialog_bindings(EF_LOCALIZED(0x00132655u), EF_LOCALIZED(0x00132669u));
             return 0;
         }
     }
     if (g_tactical_status_changed == 0u) {
-        update_dialog_bindings(0x001328d3u, 0x001328eeu);
+        update_dialog_bindings(EF_LOCALIZED(0x001328d3u), EF_LOCALIZED(0x001328eeu));
         return 0;
     }
     for (i = 0; i < g_assignment_entry_count; ++i) {
         uint8_t group = g_tactical_lookup_codes[i];
         if ((group == 3u || group == 4u) && g_tactical_slots[i] == 255u) {
-            update_dialog_bindings(0x00132692u, 0x001326c5u);
+            update_dialog_bindings(EF_LOCALIZED(0x00132692u), EF_LOCALIZED(0x001326c5u));
             return 0;
         }
     }

@@ -115,7 +115,7 @@ void mpClickATC(ef_addr32 widget)
     unselect_window_icons(list);
     slot = (int16_t)(EF_U8(widget + 0x40u) - 0x30u);
     if (g_atc_slot_flights[slot] == -1) {
-        update_dialog_bindings(0x00132410u, 0x0013243au); /* mission-time warning texts */
+        update_dialog_bindings(EF_LOCALIZED(0x00132410u), EF_LOCALIZED(0x0013243au)); /* mission-time warning texts */
         return;
     }
     guest_sprintf_a4342(ef_guest_address(name), 0x00184e78u, (int32_t)slot); /* "t%d" */
@@ -418,7 +418,7 @@ void mpRedrawWPHeights(void)
 static void name_spare_flight(int16_t i, int32_t number)
 {
 	guest_sprintf_a4342(PLANNER_FLIGHT_NAMES + 17u * i, 0x00184a7cu, /* "%s %d" */
-		0x0013223bu, number);
+		EF_LOCALIZED(0x0013223bu), number);
 }
 
 /* Reset the planner selection, route and waypoint state. */
@@ -658,14 +658,14 @@ void fill_target_list_4d668(void)
 		case 1:
 		case 2:
 			set_icon_text(row, g_planner_target_kind == 1u
-				? 0x0013058du   /* "AWACS-Patrouille" */
-				: 0x0013059eu); /* "Betankungsflugzeug- Patrouille" */
+				? EF_LOCALIZED(0x0013058du)   /* "AWACS-Patrouille" */
+				: EF_LOCALIZED(0x0013059eu)); /* "Betankungsflugzeug- Patrouille" */
 			g_sam_coverage_width = (int16_t)((int32_t)(uint16_t)half_word_9c960() % 0x8000 - 0x4000);
 			g_sam_coverage_range = (int32_t)(uint16_t)half_word_9c960() % 5000 + 5000;
 			break;
 		case 3:
 		case 4:
-			set_icon_text(row, 0x0013234au); /* "Schiff" */
+			set_icon_text(row, EF_LOCALIZED(0x0013234au)); /* "Schiff" */
 			g_sam_coverage_width = (int16_t)((int32_t)(uint16_t)half_word_9c960() % 0x3000 + 0x800);
 			g_sam_coverage_range = (int32_t)(uint16_t)half_word_9c960() % 30000 + 10000;
 			break;
@@ -791,11 +791,11 @@ void fill_atc_list_4fa64(void)
 		row = atc_row_widget(list, buf, 0x00184e84u, slot); /* "w%d" */
 		weather = EF_U8(PLANNER_WEATHER + weather_hour);
 		if (weather == 0)
-			set_icon_text(row, 0x00132462u);      /* "Gut" */
+			set_icon_text(row, EF_LOCALIZED(0x00132462u));      /* "Gut" */
 		else if (weather == 1)
-			set_icon_text(row, 0x00132466u);      /* "Mittel" */
+			set_icon_text(row, EF_LOCALIZED(0x00132466u));      /* "Mittel" */
 		else if (weather == 2)
-			set_icon_text(row, 0x0013246du);      /* "Schlecht" */
+			set_icon_text(row, EF_LOCALIZED(0x0013246du));      /* "Schlecht" */
 	}
 	g_atc_selected_slot = 0x14;
 }
@@ -842,15 +842,15 @@ void mpSetWindows(ef_addr32 widget)
 	g_planner_map_changed = 1;
 	if (widget_named(widget, MP_TARGETS) && g_assignment_selected_record == 0
 	    && g_assignment_target_record == 0) {
-		update_dialog_bindings(0x00132289u, 0x001322a2u);
+		update_dialog_bindings(EF_LOCALIZED(0x00132289u), EF_LOCALIZED(0x001322a2u));
 		widget = enable_option_button(MP_STRIKE);
 	}
 	if (widget_named(widget, MP_ATC) && g_planner_airbase_node == 0) {
-		update_dialog_bindings(0x00132244u, 0x00132264u);
+		update_dialog_bindings(EF_LOCALIZED(0x00132244u), EF_LOCALIZED(0x00132264u));
 		widget = enable_option_button(MP_BASE);
 	}
 	if (widget_named(widget, MP_WP) && g_planner_airbase_node == 0) {
-		update_dialog_bindings(0x00132244u, 0x00132264u);
+		update_dialog_bindings(EF_LOCALIZED(0x00132244u), EF_LOCALIZED(0x00132264u));
 		widget = enable_option_button(MP_BASE);
 	}
 

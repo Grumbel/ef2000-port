@@ -210,7 +210,7 @@ void setup_mission_world_49228(void)
 	g_active_group = NO_ID;
 	select_object_8cd48();
 	if (g_campaign_step_state == 0)
-		start_progress(2, 0x13296cu, 0, (uint32_t)(EF_S16(GROUP_COUNT) - 1));
+		start_progress(2, EF_LOCALIZED(0x13296cu), 0, (uint32_t)(EF_S16(GROUP_COUNT) - 1));
 	rec = groups;
 	for (i = 0; i < EF_S16(GROUP_COUNT); ++i) {
 		if (g_campaign_step_state == 0)

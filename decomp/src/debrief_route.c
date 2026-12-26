@@ -10,8 +10,8 @@
 #define FORMAT_NUMBER  0x00180608u
 #define FORMAT_PERCENT 0x00180948u
 #define FORMAT_STRING  0x00180afcu
-#define STATUS_MISSING 0x0013210au
-#define STATUS_ACTIVE  0x00132113u
+#define STATUS_MISSING EF_LOCALIZED(0x0013210au)
+#define STATUS_ACTIVE  EF_LOCALIZED(0x00132113u)
 #define WIDGET_SLOT_LABEL 0x3fu
 #define WIDGET_Y_OFFSET   0x45u
 
@@ -84,7 +84,7 @@ uint32_t gpwShowDebrief(ef_addr32 widget)
         resize_gui_window(dialog, EF_S16(dialog + WIDGET_Y_OFFSET), 0xc9, 0);
         player = g_debrief_custom_player[(int16_t)g_debrief_player_slot];
         field = find_gui_icon(dialog, 0x00180aecu); /* player */
-        set_icon_text(field, player == 0 ? 0x0013111bu
+        set_icon_text(field, player == 0 ? EF_LOCALIZED(0x0013111bu)
                          : ef_guest_address(g_custom_player_names[player - 1]));
     } else {
         resize_gui_window(dialog, EF_S16(dialog + WIDGET_Y_OFFSET), 0xaf, 0);

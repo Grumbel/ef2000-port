@@ -22,7 +22,7 @@ void draw_clock_text_78934(void)
         v = (int16_t)(v - 0x18);
     while (v < 0)
         v = (int16_t)(v + 0x18);
-    guest_sprintf_a4342((uint32_t)(uintptr_t)buf, 0x0012f4a1u, (uint32_t)(int32_t)v, (uint32_t)(int32_t)(int16_t)g_mission_minute);
+    guest_sprintf_a4342((uint32_t)(uintptr_t)buf, EF_LOCALIZED(0x0012f4a1u), (uint32_t)(int32_t)v, (uint32_t)(int32_t)(int16_t)g_mission_minute);
     g_tactical_text_shadow = 1u;
     draw_shadowed_text_48c90(15u, 10u, 0x6eu, (uint32_t)(uintptr_t)buf);
 }

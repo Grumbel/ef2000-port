@@ -10,6 +10,16 @@
 /* Guest memory is 32-bit, even when host-side tools are 64-bit. */
 typedef uint32_t ef_addr32;
 
+/* Direct references into TACTCOM's localized data. The Watcom build
+ * always uses the German layout. Native code selects the loaded edition.
+ * Pointers read from a table in the image are already edition-specific. */
+#if defined(EF_DECOMP_NATIVE)
+ef_addr32 ef_decomp_localized(ef_addr32 address);
+#define EF_LOCALIZED(address) ef_decomp_localized(address)
+#else
+#define EF_LOCALIZED(address) (address)
+#endif
+
 /* Watcom's normal register convention is the guest default. Mark the few
  * original stack-ABI bodies explicitly; host builds treat this as ordinary C. */
 #if defined(__WATCOMC__)

@@ -101,7 +101,10 @@ def source_names():
 
 
 def macro(kind, dims, address):
-    pointer = f'ef_guest_memory_ptr(0x{address:08x}u)'
+    location = f'0x{address:08x}u'
+    if 0x12ddb5 <= address < 0x1329ec:
+        location = f'EF_LOCALIZED({location})'
+    pointer = f'ef_guest_memory_ptr({location})'
     if not dims:
         return f'(*({kind} *){pointer})'
     if dims[0] == '':

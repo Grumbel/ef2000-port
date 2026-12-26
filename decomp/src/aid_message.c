@@ -45,14 +45,14 @@
 #define STR_EMPTY         0x0017f5f8u
 #define STR_AID_FIXED     0x0017f5fcu /* "AID_FIXED" */
 #define STR_AID_PARA      0x0017f608u /* "AID_PARA_FIXED" */
-#define STR_BAILED_PILOT  0x001320a2u /* "ABGESPRUNGENER PILOT" */
-#define STR_WEAPON        0x001320b7u /* "WAFFE" */
-#define STR_TARGET        0x001320bdu /* "ZIEL" */
-#define STR_WINGMAN       0x001320c2u /* "FLUEGELMANN" */
-#define STR_THREAT        0x001320cdu /* "BEDROHUNG" */
-#define STR_TARGET2       0x0012dfa4u /* "ZIEL" */
-#define STR_GROUND_TARGET 0x0012fa20u /* "BODENZIEL" */
-#define STR_PLAYER        0x0012ff09u /* "SPIELER" */
+#define STR_BAILED_PILOT  EF_LOCALIZED(0x001320a2u) /* "ABGESPRUNGENER PILOT" */
+#define STR_WEAPON        EF_LOCALIZED(0x001320b7u) /* "WAFFE" */
+#define STR_TARGET        EF_LOCALIZED(0x001320bdu) /* "ZIEL" */
+#define STR_WINGMAN       EF_LOCALIZED(0x001320c2u) /* "FLUEGELMANN" */
+#define STR_THREAT        EF_LOCALIZED(0x001320cdu) /* "BEDROHUNG" */
+#define STR_TARGET2       EF_LOCALIZED(0x0012dfa4u) /* "ZIEL" */
+#define STR_GROUND_TARGET EF_LOCALIZED(0x0012fa20u) /* "BODENZIEL" */
+#define STR_PLAYER        EF_LOCALIZED(0x0012ff09u) /* "SPIELER" */
 
 #define TEXT_SIZE 0x34u
 

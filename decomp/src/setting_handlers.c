@@ -350,7 +350,7 @@ void load_settings_39254(void)
  * are written. */
 void start_speech(void)
 {
-    EF_U32(0x0015bac8u) = 0x001327d8u;
+    EF_U32(0x0015bac8u) = EF_LOCALIZED(0x001327d8u);
     if (guest_fn_d6e58_w() != 0) {
         g_effects_available = 0;
         g_speech_available = 0;

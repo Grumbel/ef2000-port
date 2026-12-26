@@ -54,7 +54,7 @@ uint32_t build_scenery_map_7a844(void)
     if (EF_U8(0x0012afbcu) == 1u && g_scenery_stream_slot == 0u)
         open_state_file_a1bf4(0x001f8db0u, 2u);
     reseed_generator_a45a8();
-    start_progress(2u, 0x0013292cu, 0u, 0x18fu);
+    start_progress(2u, EF_LOCALIZED(0x0013292cu), 0u, 0x18fu);
     for (col = 0; col < 0x190; col++) {
         uint32_t off;
         show_progress(2u, col);

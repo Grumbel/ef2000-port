@@ -29,7 +29,7 @@ void set_session_text_7c4fc(ef_addr32 name, uint32_t target)
     uint8_t path[0x90];
     ef_addr32 buf = ef_guest_address(path);
     uint32_t length;
-    ef_addr32 copy = 0x001301bau;
+    ef_addr32 copy = EF_LOCALIZED(0x001301bau);
 
     build_default_path_9c980(buf);
     guest_fn_9ca57(buf, 0x00187ce4u);

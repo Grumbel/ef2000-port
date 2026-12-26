@@ -54,5 +54,5 @@ void gnInitSettingsWindow(ef_addr32 root)
     set_icon_text(driver, text);
 update_name:
     set_icon_text(name, 0x0013579bu);
-    set_icon_text(status, g_network_host != 0 ? 0x00130268u : 0x0013026bu);
+    set_icon_text(status, g_network_host != 0 ? EF_LOCALIZED(0x00130268u) : EF_LOCALIZED(0x0013026bu));
 }

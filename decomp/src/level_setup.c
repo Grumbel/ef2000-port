@@ -24,7 +24,7 @@ void setup_level_3cfc0(ef_addr32 scenery)
     build_default_path_9c980(ef_guest_address(path));
     strcat_9ca57(ef_guest_address(path), 0x00183808u /* "\\check.cd" */);
     if (guest_callptr_eax_ret_x(g_resource_size_hook, ef_guest_address(path)) == 0u)
-        guest_callptr1_x(g_gui_error_hook, 0x00132884u /* "Datenset nicht gefunden. ..." */);
+        guest_callptr1_x(g_gui_error_hook, EF_LOCALIZED(0x00132884u) /* "Datenset nicht gefunden. ..." */);
     reset_ui_record_pool();
     init_flight_game_state();
     store_runtime_control_word(0u);

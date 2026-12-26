@@ -95,7 +95,7 @@ void fill_mission_list_94fc(void)
     sort_pairs_946c();
     icon = find_gui_icon(window, 0x00180580u /* "1" */);
     for (i = 0; i < (int16_t)(uint16_t)g_target_window_open; ++i) {
-        guest_sprintf_a4342(ef_guest_address(line), 0x0012f682u /* "Einsatz  %d,   Gruppe#  %d" */,
+        guest_sprintf_a4342(ef_guest_address(line), EF_LOCALIZED(0x0012f682u) /* "Einsatz  %d,   Gruppe#  %d" */,
                             (int32_t)(int16_t)EF_U16(PAIRS + (uint32_t)(int32_t)i * 4u) + 1,
                             (int32_t)(int16_t)EF_U16(PAIRS + 2u + (uint32_t)(int32_t)i * 4u) + 1);
         if (icon != 0u) {

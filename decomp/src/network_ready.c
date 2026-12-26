@@ -121,7 +121,7 @@ void send_player_57_570c8(void)
 {
     ef_packet_player packet;
 
-    configure_navigation_record(0x0012f3d3u);
+    configure_navigation_record(EF_LOCALIZED(0x0012f3d3u));
     packet.opcode = EF_PACKET_ANSWER_READY;
     packet.value = g_local_player;
     EF_SEND_PACKET(packet);

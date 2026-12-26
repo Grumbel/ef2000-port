@@ -44,7 +44,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
             set_icon_text(find_gui_icon(screen, 0x00187c9cu),
                               CUSTOM_PLAYER_NAMES + (uint32_t)((int32_t)player * 17));
         else
-            set_icon_text(find_gui_icon(screen, 0x00187c9cu), 0x0013111bu); /* "Computer" */
+            set_icon_text(find_gui_icon(screen, 0x00187c9cu), EF_LOCALIZED(0x0013111bu)); /* "Computer" */
     } else {
         resize_gui_window(screen, (uint32_t)(int32_t)(int16_t)EF_U16(screen + WIDGET_Y), 0xaf, 0);
     }
@@ -73,7 +73,7 @@ void show_debrief_status_7bc40(ef_addr32 widget)
     screen = find_gui_window(DEBRIEF_SCREEN);
     status = find_gui_icon(screen, 0x00187ca4u); /* "status" */
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cacu, /* "%s" */
-                        missing == 1 ? 0x0013210au : 0x00132113u); /* "VERMISST" / "AKTIV" */
+                        missing == 1 ? EF_LOCALIZED(0x0013210au) : EF_LOCALIZED(0x00132113u)); /* "VERMISST" / "AKTIV" */
     set_icon_text(status, ef_guest_address(text));
     guest_sprintf_a4342(ef_guest_address(text), 0x00187cb0u, (int32_t)kills); /* "%d" */
     set_named_icon_text(screen, 0x00187cb4u, ef_guest_address(text)); /* "nenemy" */

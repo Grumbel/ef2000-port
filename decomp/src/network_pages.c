@@ -29,7 +29,7 @@ void show_status_34a04(void)
     ef_addr32 widget = find_gui_window(0x00182e64u);
 
     if (widget != 0) {
-        set_window_text(widget, 0x00130ef6u, 0);
+        set_window_text(widget, EF_LOCALIZED(0x00130ef6u), 0);
         open_gui_window(EF_U8(widget + 0x10u));
         EF_U8(0x0019f59du) = 1;
     }
@@ -41,7 +41,7 @@ void show_status_34a38(void)
     ef_addr32 widget = find_gui_window(0x00182e64u);
 
     if (widget != 0) {
-        set_window_text(widget, 0x00130f14u, 0);
+        set_window_text(widget, EF_LOCALIZED(0x00130f14u), 0);
         open_gui_window(EF_U8(widget + 0x10u));
     }
 }
@@ -52,7 +52,7 @@ void show_status_34a68(void)
     ef_addr32 widget = find_gui_window(0x00182e64u);
 
     if (widget != 0) {
-        set_window_text(widget, 0x00130f35u, 0);
+        set_window_text(widget, EF_LOCALIZED(0x00130f35u), 0);
         open_gui_window(EF_U8(widget + 0x10u));
     }
 }
@@ -319,15 +319,15 @@ void select_screen_35ab8(ef_addr32 widget)
     uint8_t mode = g_frontend_connection_mode;
     uint32_t text;
     if (mode == 2) {
-        set_window_text(widget, 0x00130fc8u, 0);
+        set_window_text(widget, EF_LOCALIZED(0x00130fc8u), 0);
     } else if (mode == 1) {
         uint8_t variant = g_kots_mode;
         if (variant == 1)
-            text = 0x00132137u;
+            text = EF_LOCALIZED(0x00132137u);
         else if (variant == 2)
-            text = 0x00132155u;
+            text = EF_LOCALIZED(0x00132155u);
         else
-            text = 0x00132171u;
+            text = EF_LOCALIZED(0x00132171u);
         set_window_text(widget, text, 0);
         g_player_mission_group = g_local_player;
         g_player_mission_flight = 0;

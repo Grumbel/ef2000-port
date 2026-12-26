@@ -85,7 +85,7 @@ void mpViewAssign(void)
     uint8_t item;
     ef_addr32 node;
     if (g_tactical_reset_mode == 0u) {
-        update_dialog_bindings(0x132351u, 0x132373u);
+        update_dialog_bindings(EF_LOCALIZED(0x132351u), EF_LOCALIZED(0x132373u));
         return;
     }
     if (g_assignment_selected_record == 0u)

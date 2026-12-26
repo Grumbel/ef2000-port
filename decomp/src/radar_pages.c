@@ -325,7 +325,7 @@ static void draw_map_page_610a8(uint8_t page)
     if (g_radar_page_mode == 2u && g_radar_zoom != 0u && g_radar_zoom_target != -1)
         text(0xfu, EF_S16(CENTRE_X) - (EF_S16(PAGE_WIDTH) >> 1) + 5,
              (int16_t)(EF_S16(CENTRE_Y) + (EF_S16(PAGE_HEIGHT) >> 1) - 10),
-             0x0012ff24u /* "8-FACHES ZOOM" */);
+             EF_LOCALIZED(0x0012ff24u) /* "8-FACHES ZOOM" */);
     draw_range_labels_5fd28(page);
 }
 
@@ -460,7 +460,7 @@ static void draw_contact_symbol_616e4(const radar_blip *blip, ef_addr32 rec)
                         cue = (int16_t)-cue;
                     fill_rect_clipped_cec00(0xcu, x + cue - 0xb, y - 1, x + cue + 0xa, y + 5);
                     if (g_radar_page_mode != 0u)
-                        text(0xfu, x + cue - 10, y, 0x0012ff32u /* "SCHUSS" */);
+                        text(0xfu, x + cue - 10, y, EF_LOCALIZED(0x0012ff32u) /* "SCHUSS" */);
                 }
             }
         }

@@ -63,7 +63,7 @@ void show_title_sequence_97dcc(void)
 			toggle = (uint16_t)~toggle;
 			guest_fn_c4167_x();
 			if (toggle != 0)
-				draw_pair_97d90(0x11c, 0, 0x0012fc24u);
+				draw_pair_97d90(0x11c, 0, EF_LOCALIZED(0x0012fc24u));
 			flip_video_page();
 			do {
 				now = sample_tick_counter();

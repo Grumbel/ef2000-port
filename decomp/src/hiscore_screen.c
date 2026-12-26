@@ -26,7 +26,7 @@ void apply_total_adjustment_4430(uint32_t sel, uint32_t id, uint32_t level, uint
 			if ((int16_t)mode == 1)
 				v = -v;
 			g_hiscore_current = g_hiscore_current + (uint32_t)v;
-			guest_fn_a4342_va(bufp, 0x00130b9du, EF_U32(0x00132dd0u + (uint32_t)(i * 4)), (uint32_t)v);
+			guest_fn_a4342_va(bufp, EF_LOCALIZED(0x00130b9du), EF_U32(0x00132dd0u + (uint32_t)(i * 4)), (uint32_t)v);
 			configure_navigation_record(bufp);
 		}
 		break;
@@ -39,7 +39,7 @@ void apply_total_adjustment_4430(uint32_t sel, uint32_t id, uint32_t level, uint
 			if ((int16_t)mode == 1)
 				v = -v;
 			g_hiscore_current = g_hiscore_current + (uint32_t)v;
-			guest_fn_a4342_va(bufp, 0x00130b9du,
+			guest_fn_a4342_va(bufp, EF_LOCALIZED(0x00130b9du),
 			    EF_U32((i < 0x1b ? 0x001334f4u : 0x001333d4u) + (uint32_t)(i * 4)), (uint32_t)v);
 			configure_navigation_record(bufp);
 		}
@@ -76,7 +76,7 @@ void select_first_entry_487c(void)
 	close_named_gui_window(0x0017f734u);
 	dlg = open_named_gui_window(0x0017f740u);
 	widget = find_gui_icon(dlg, 0x0017f74cu);
-	guest_bind_dialog_widget(widget, 0x00130bacu);
+	guest_bind_dialog_widget(widget, EF_LOCALIZED(0x00130bacu));
 }
 
 /* 0x4e14, 260 bytes. Enter the high-score screen: load the table, pick the arcade text file for the difficulty and enable the summary widgets. */

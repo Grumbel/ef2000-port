@@ -7,7 +7,7 @@
 
 /* Network packet reader state. */
 #define NET_SLOTS        0x00135878u /* 32-byte slots: +0 header, +4 packet data */
-#define NET_LOST_MESSAGE 0x001327b7u /* "Multiplay-Verbindung abgebrochen" */
+#define NET_LOST_MESSAGE EF_LOCALIZED(0x001327b7u) /* "Multiplay-Verbindung abgebrochen" */
 
 /* Handle the packet at DATA from SLOT and return its length; 0 for an
  * unknown packet type. */

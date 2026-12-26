@@ -14,7 +14,7 @@ void notify_record_action_8c988(ef_addr32 rec)
     if (EF_U16(rec + 0x20u) == 0u)
         return;
     switch (EF_U16(rec + 0x45u)) {
-    case 0: sel = EF_U8(0x00130b9cu); break;
+    case 0: sel = EF_U8(EF_LOCALIZED(0x00130b9cu)); break;
     case 1: sel = 0x1bu; break;
     case 2: case 3: case 4: case 5: sel = 0x1eu; break;
     case 6: sel = 0x20u; break;

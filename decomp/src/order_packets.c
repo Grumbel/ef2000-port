@@ -245,17 +245,17 @@ void format_event_message_57820(uint32_t rec)
     name1 = EF_U8(n1) != 0u ? n1 : (uint32_t)(uintptr_t)unknown;
     name2 = EF_U8(n2) != 0u ? n2 : (uint32_t)(uintptr_t)unknown;
     if (packet->crashed != 0u) {
-        guest_sprintf_a4342(0x001a5d20u, 0x00132727u, name2);
+        guest_sprintf_a4342(0x001a5d20u, EF_LOCALIZED(0x00132727u), name2);
         colour = EF_U8(0x0012584cu + (uint32_t)(int32_t)packet->victim);
     } else if (packet->target_destroyed != 0u) {
-        guest_sprintf_a4342(0x001a5d20u, 0x00132748u, name1);
+        guest_sprintf_a4342(0x001a5d20u, EF_LOCALIZED(0x00132748u), name1);
         colour = EF_U8(0x0012584cu + packet->player);
     } else {
         if (packet->base_reached != 0u) {
             uint32_t s = EF_U8(0x0012584cu + packet->player) != 0u ? 0x00185c68u : 0x00185c70u;
-            guest_sprintf_a4342(0x001a5d20u, 0x00132761u, name1, s);
+            guest_sprintf_a4342(0x001a5d20u, EF_LOCALIZED(0x00132761u), name1, s);
         } else {
-            guest_sprintf_a4342(0x001a5d20u, 0x0012fee7u, name2, name1);
+            guest_sprintf_a4342(0x001a5d20u, EF_LOCALIZED(0x0012fee7u), name2, name1);
         }
         colour = EF_U8(0x0012584cu + packet->player);
     }

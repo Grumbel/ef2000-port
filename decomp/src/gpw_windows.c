@@ -41,7 +41,7 @@ uint32_t gpwWeaponsAccepted(void)
     return show_widget_a7588_r(find_gui_icon(
                                    find_gui_window(0x0018635cu), /* "loadingwin2" */
                                    0x00186368u),                      /* "loading" */
-                               0x00131102u);
+                               EF_LOCALIZED(0x00131102u));
 }
 
 /* 0x7cad4, 153 bytes, open callback of the current-mission dialog ROOT.

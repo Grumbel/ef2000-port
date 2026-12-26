@@ -57,8 +57,8 @@ void simUpdateSlot(ef_addr32 widget)
     guest_sprintf_a4342(ef_guest_address(text), 0x0018860cu,    /* "%d %s %s %s" */
                         (uint32_t)g_custom_slot_count[slot],
                         g_text_strings[g_aircraft_type_text[g_custom_slot_type[slot]]],
-                        g_custom_slot_guns_only[slot] != 0u ? 0x0013291au   /* guns only */
-                                                            : 0x00131eebu,  /* full armament */
+                        g_custom_slot_guns_only[slot] != 0u ? EF_LOCALIZED(0x0013291au)   /* guns only */
+                                                            : EF_LOCALIZED(0x00131eebu),  /* full armament */
                         g_skill_names[g_custom_slot_skill[slot]]);
     set_icon_text(entry, ef_guest_address(text));
 }

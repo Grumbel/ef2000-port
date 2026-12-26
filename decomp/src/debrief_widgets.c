@@ -86,7 +86,7 @@ void refresh_status_widgets_d550(void)
         if (idx <= (int32_t)g_network_player_count - 1)
             set_icon_text(child, 0x001a62f0u + (uint32_t)(idx * 17));
         else
-            set_icon_text(child, 0x0013111bu);
+            set_icon_text(child, EF_LOCALIZED(0x0013111bu));
     } else {
         resize_gui_window(window, EF_WINDOW(window)->width, 0x83u, 0u);
     }

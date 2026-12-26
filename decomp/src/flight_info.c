@@ -62,12 +62,12 @@ void show_flight_info_421c0(void)
 
 	field = find_gui_icon(window, FIELD_MODE);
 	kind = EF_FLIGHT_GROUP(g_selected_flight)->mode;
-	guest_sprintf_a4342(buf, FMT_STRING, kind < 18u ? mode_names[kind] : MODE_NONE_NAME);
+	guest_sprintf_a4342(buf, FMT_STRING, EF_LOCALIZED(kind < 18u ? mode_names[kind] : MODE_NONE_NAME));
 	set_icon_text(field, buf);
 
 	field = find_gui_icon(window, FIELD_MISSION);
 	kind = EF_FLIGHT_GROUP(g_selected_flight)->mission;
-	guest_sprintf_a4342(buf, FMT_STRING, kind < 13u ? mission_names[kind] : MISSION_PATROL_NAME);
+	guest_sprintf_a4342(buf, FMT_STRING, EF_LOCALIZED(kind < 13u ? mission_names[kind] : MISSION_PATROL_NAME));
 	set_icon_text(field, buf);
 
 	field = find_gui_icon(window, FIELD_FLIGHT);

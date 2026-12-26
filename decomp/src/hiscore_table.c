@@ -58,13 +58,13 @@ void hiscore_refresh_display_40dc(ef_addr32 window)
     for (row = 0; row < HISCORE_ROWS && icon != 0u; ++row) {
         switch (g_hiscore_table[row].difficulty) {
         case 1:
-            set_icon_text(icon, 0x0012f631u);           /* "Rookie" */
+            set_icon_text(icon, EF_LOCALIZED(0x0012f631u));           /* "Rookie" */
             break;
         case 2:
-            set_icon_text(icon, 0x0012f638u);           /* "Profi" */
+            set_icon_text(icon, EF_LOCALIZED(0x0012f638u));           /* "Profi" */
             break;
         case 3:
-            set_icon_text(icon, 0x0012f63eu);           /* "Topgun" */
+            set_icon_text(icon, EF_LOCALIZED(0x0012f63eu));           /* "Topgun" */
             break;
         default:
             guest_callptr1_x(g_gui_error_hook, 0x0017f664u);  /* "Invalid difficulty level in arcade!" */

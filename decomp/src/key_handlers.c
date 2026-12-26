@@ -958,7 +958,7 @@ void key_skip_time_198f4(void)
         g_time_skip_running != 0u || g_round_finish_pending != 0u)
         return;
     if (g_linked_session != 0u) {
-        configure_navigation_record(0x12f3d3u);
+        configure_navigation_record(EF_LOCALIZED(0x12f3d3u));
         return;
     }
     if (g_frame_paused != 0u)
@@ -968,7 +968,7 @@ void key_skip_time_198f4(void)
         return;
     }
     if ((double)(int32_t)EF_U32(0x12b06cu) * 0.6 >= g_fuel_remaining) {
-        configure_navigation_record(0x12f3ecu);
+        configure_navigation_record(EF_LOCALIZED(0x12f3ecu));
         return;
     }
     if (skip_time_7e8c0((int32_t)EF_U32(0x12b06cu)) == 0u && g_network_game != 0u)
@@ -1183,7 +1183,7 @@ void key_repeat_message_1a0fc(void)
     if (flight_keys_blocked() || guest_strcmp(0x125828u, 0x181860u) == 0 ||
         g_mission_message_text == 0u)
         return;
-    push_event_1f878(0x12f969u);
+    push_event_1f878(EF_LOCALIZED(0x12f969u));
     push_event_1f878(g_mission_message_text);
     if ((g_scene_transition_flags & 4u) == 0u)
         key_camera_dir4_191cc();
