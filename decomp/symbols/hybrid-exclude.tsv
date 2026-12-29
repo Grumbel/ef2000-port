@@ -82,8 +82,6 @@ addr	reason
 0x000c6800	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xc64d0: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000c680b	tools/func_fuzz.py isolated run (only this redirect): 1: guest RAM 0x158f40: original 0x90, patched 0xc4; keep original pending triage
 0x000cec00	tools/func_fuzz.py isolated run (only this redirect): 0: guest RAM 0x3fff004: original 0x0c, patched 0x05; keep original pending triage
-0x000dc334	tools/func_fuzz.py isolated run (only this redirect): 4: patched: fuzz4: guest fault at 0xedb11: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x000eb0b0	tools/func_fuzz.py isolated run (only this redirect): 5: patched: fuzz5: guest fault at 0xe9a82: Invalid memory write (UC_ERR_WRITE_UNMAPPED); keep original pending triage
 0x000eb174	tools/func_fuzz.py isolated run (only this redirect): 15: ESP cleanup expected 0x3fff024, got 0x3fff004/0x3fff004; keep original pending triage
 0x000ef942	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0xd6026fe6: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x000ef950	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x751795a1: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
@@ -93,15 +91,11 @@ addr	reason
 0x000fa2ce	tools/func_fuzz.py isolated run (only this redirect): 23: AL: original 0xe8, patched 0x0; keep original pending triage
 0x000fa2e4	tools/func_fuzz.py isolated run (only this redirect): 1: EAX: original 0xfcfc, patched 0xffff; keep original pending triage
 0x000fa31b	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3052bd0: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000fc8cc	tools/func_fuzz.py isolated run (only this redirect): 29: guest RAM 0x3fff008: original 0x94, patched 0x34; keep original pending triage
-0x00102590	tools/func_fuzz.py isolated run (only this redirect): 4: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
-0x0010303c	tools/func_fuzz.py isolated run (only this redirect): 1: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004 | EAX: original 0xffffffff, patched 0x0 | guest RAM 0x3: original 0x02, patched 0; keep original pending triage
 0x0010db10	tools/func_fuzz.py isolated run (only this redirect): 0: EAX: original 0x487de5fc, patched 0xe8 | guest RAM 0x5: original 0x90, patched 0x40; keep original pending triage
 0x0010db7e	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3055aed: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0010dc0d	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3052e1c: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0010dc1d	tools/func_fuzz.py isolated run (only this redirect): 9: EAX: original 0x4051, patched 0x0; keep original pending triage
 0x0010e2f5	tools/func_fuzz.py isolated run (only this redirect): 31: patched: fuzz31: instruction budget 20000 exceeded (ip=0x306e56c); keep original pending triage
-0x00114170	tools/func_fuzz.py isolated run (only this redirect): 24: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004 | guest RAM 0x164bac: original 0x02, patched 0x00; keep original pending triage
 0x00000222	X-32 initialization at 0xefd validates the GETDS stub opcode at CS:0x222 and reads its displacement at CS:0x226. An entry redirect triggers invalid GETDS before the menu; preserve the original segment-load stub and its inspected bytes.
 0x00000235	The X-32 break-growth entry supplies CMP flags to the already-excluded shared tail 0x23b, and callers consume returned carry. Its C wrapper cannot call that original flag-dependent fragment through register arguments; preserve the original entry/tail together until their flag interface is recovered.
 0x000347bc	Manual source with concrete lookup/formatter/show calls compiles; scoped original/Watcom-body comparisons model callees and exclude scratch EAX, flags and stack scratch. Actual callees, integration and replay remain unproven.
@@ -220,6 +214,4 @@ addr	reason
 0x0011f2d5	entry slot is shorter than the five-byte rel32 jump
 0x00120a07	abi_check: stack/x87 convention differs from the original (original 0, compiled 12  ); declare before linking; no compiled hand-written public definition found
 0x0016000c	stack arguments need a stack-aware trampoline
-0x000955c0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x2014cbb: Unhandled CPU exception (UC_ERR_EXCEPTION); keep original pending triage
-0x00095704	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x159094: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0011b6bc	fuzz on live RAM: extreme exponents overflow in the C (ST0: original 874122.8, patched inf); ordinary arguments match
