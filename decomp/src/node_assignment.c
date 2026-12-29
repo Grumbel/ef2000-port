@@ -23,7 +23,7 @@ void add_time_offset_b54d0(ef_addr32 hours, ef_addr32 minutes, ef_addr32 seconds
 }
 
 /* 0xb5640, 142 bytes. (ret 4) Fill the sub-record at [obj+0x20] from the object in edx: find a free slot run (0xb58a8 with start bx and count s0), store the run at +0xe, compute the extent with 0xb54d0, then set the byte +0x18 (cl), clear words +0x16 and +0xc and copy +0x11/+0x15/+0x1d/+0x1f of the object into +0, +4, +8, +0xa. */
-void init_slot_record_b5640(uint32_t obj, uint32_t src, uint32_t ecx, uint32_t ebx, uint32_t need)
+void init_slot_record_b5640(uint32_t obj, uint32_t src, uint32_t ebx, uint32_t ecx, uint32_t need)
 {
     const ef_mission_flight *flight = EF_MISSION_FLIGHT_AT(obj);
     ef_mission_waypoint *rec;

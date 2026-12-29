@@ -76,7 +76,6 @@ addr	reason
 0x000f8278	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x0010db58	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x0010e4dd	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
-0x000b5640	tools/func_fuzz.py isolated run (only this redirect): 9: patched: fuzz9: guest fault at 0xb58ed: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000c54ef	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x000c6428	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3053056: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000c64d0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x305307a: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
