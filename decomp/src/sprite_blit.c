@@ -48,11 +48,12 @@ void blit_masked_cd82c(uint32_t y, uint32_t x, uint32_t height, uint32_t width,
     } while (rows != 0u);
 }
 
-/* 0xcd957, 79 bytes. Copy a SRC block of ROWS rows of WIDTH bytes to the frame buffer at (X, Y), skipping zero (transparent) source bytes; SKIP is added to the source pointer after each row (ret 24). */
+/* 0xcd957, 79 bytes. Copy a SRC block of ROWS rows of WIDTH bytes to the frame buffer at (X, Y) (signed words), skipping zero (transparent) source bytes; SKIP is added to the source pointer after each row (ret 24). */
 void blit_transparent_cd957(uint32_t skip, uint32_t rows, uint32_t width, int32_t y, int32_t x, ef_addr32 src)
 {
     uint32_t pitch = g_raster_pitch;
-    uint32_t dst = EF_U32(0x00163200u + (uint32_t)y * 4u) + g_raster_framebuffer + (uint32_t)x;
+    uint32_t dst = EF_U32(0x00163200u + (uint32_t)(int32_t)(int16_t)y * 4u) + g_raster_framebuffer +
+                 (uint32_t)(int32_t)(int16_t)x;
     rows &= 0xffffu;
     width &= 0xffffu;
     do {

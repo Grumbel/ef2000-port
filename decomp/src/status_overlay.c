@@ -34,11 +34,11 @@ void draw_tactical_header_3b58(void)
     draw_shadowed_text_48c90(7u, (int16_t)(0x13bu - w), 0x12, b);
 }
 
-/* 0x1e6f0, 207 bytes. Draw an icon (sprite pair) for COLOR (EAX) with SHADOW flag (EDX) at the position (X, Y) (stack arguments, ret 8) displaced by the word pair 0x123688[IDX]: the sprite index comes from the word table 0x1235e0[KIND] (0 = nothing, otherwise minus one); the sprite from the pointer table 0x123640 is drawn centred (position minus half its byte width/height) with 0xcf7c4 in colour 3 when SHADOW is set, else COLOR; with SHADOW set the sprite from table 0x123664 is drawn on top in COLOR. */
-void draw_icon_1e6f0(uint32_t color, uint32_t shadow, uint32_t idx, uint32_t kind, uint32_t x, uint32_t y)
+/* 0x1e6f0, 207 bytes. Draw an icon (sprite pair) for COLOR (EAX) with SHADOW flag (EDX) at the position (X, Y) (stack arguments, ret 8) displaced by the word pair 0x123688[IDX] (ECX): the sprite index comes from the word table 0x1235e0[KIND] (EBX; 0 = nothing, otherwise minus one); the sprite from the pointer table 0x123640 is drawn centred (position minus half its byte width/height) with 0xcf7c4 in colour 3 when SHADOW is set, else COLOR; with SHADOW set the sprite from table 0x123664 is drawn on top in COLOR. */
+void draw_icon_1e6f0(uint32_t color, uint32_t shadow, uint32_t kind, uint32_t idx, uint32_t x, uint32_t y)
 {
-    int16_t i = (int16_t)idx;
     int16_t k = (int16_t)kind;
+    int16_t i = (int16_t)idx;
     int16_t px = (int16_t)(x + EF_U16(0x00123688u + (uint32_t)(int32_t)i * 4u));
     int16_t py = (int16_t)(y + EF_U16(0x0012368au + (uint32_t)(int32_t)i * 4u));
     int16_t s = (int16_t)EF_U16(0x001235e0u + (uint32_t)(int32_t)k * 2u);

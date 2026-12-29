@@ -1,1 +1,218 @@
-{"address":"0x000cd957","function_size":79,"max_instructions":180000,"cases":[{"name":"drafted_probe","registers":{"eax":"0x00001000","edx":"0x00001000","ebx":"0x00001000","ecx":"0x00001000"},"memory":[]}]}
+{
+  "SPDX-FileCopyrightText": "2026 Ingo Ruhnke <grumbel@gmail.com>",
+  "SPDX-License-Identifier": "LicenseRef-EF2000-Derived",
+  "address": "0x000cd957",
+  "function_size": 79,
+  "max_instructions": 180000,
+  "notes": "Transparent block blit: skip zero bytes, advance source by skip per row, sign-extend x and y words.",
+  "cases": [
+    {
+      "name": "plain_3x4_skip2",
+      "registers": {},
+      "stack_args": [
+        "0x2",
+        "0x3",
+        "0x4",
+        "0x1",
+        "0x3",
+        "0x00462000"
+      ],
+      "memory": [
+        {
+          "address": "0x0015b754",
+          "hex": "00004600"
+        },
+        {
+          "address": "0x001631f4",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x00163200",
+          "hex": "0000000010000000200000003000000040000000500000006000000070000000"
+        },
+        {
+          "address": "0x00460000",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "address": "0x00462000",
+          "hex": "11002233eeee00440055dddd66778800cccc"
+        }
+      ]
+    },
+    {
+      "name": "high_bits_in_x_and_y",
+      "registers": {},
+      "stack_args": [
+        "0x2",
+        "0x2",
+        "0x4",
+        "0x12340001",
+        "0xffff0002",
+        "0x00462000"
+      ],
+      "memory": [
+        {
+          "address": "0x0015b754",
+          "hex": "00004600"
+        },
+        {
+          "address": "0x001631f4",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x00163200",
+          "hex": "0000000010000000200000003000000040000000500000006000000070000000"
+        },
+        {
+          "address": "0x00460000",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "address": "0x00462000",
+          "hex": "11002233eeee00440055dddd66778800cccc"
+        }
+      ]
+    },
+    {
+      "name": "signed_negative_y_word",
+      "registers": {},
+      "stack_args": [
+        "0x0",
+        "0x1",
+        "0x4",
+        "0x0000ffff",
+        "0x00000004",
+        "0x00462000"
+      ],
+      "memory": [
+        {
+          "address": "0x0015b754",
+          "hex": "00004600"
+        },
+        {
+          "address": "0x001631f4",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x00163200",
+          "hex": "0000000010000000200000003000000040000000500000006000000070000000"
+        },
+        {
+          "address": "0x00460000",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "address": "0x00462000",
+          "hex": "11002233eeee00440055dddd66778800cccc"
+        },
+        {
+          "address": "0x001631fc",
+          "hex": "20000000"
+        }
+      ]
+    },
+    {
+      "name": "signed_negative_x_word",
+      "registers": {},
+      "stack_args": [
+        "0x2",
+        "0x2",
+        "0x4",
+        "0x00000002",
+        "0x0000fffe",
+        "0x00462000"
+      ],
+      "memory": [
+        {
+          "address": "0x0015b754",
+          "hex": "00004600"
+        },
+        {
+          "address": "0x001631f4",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x00163200",
+          "hex": "0000000010000000200000003000000040000000500000006000000070000000"
+        },
+        {
+          "address": "0x00460000",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "address": "0x00462000",
+          "hex": "11002233eeee00440055dddd66778800cccc"
+        }
+      ]
+    },
+    {
+      "name": "high_bits_in_rows_and_width",
+      "registers": {},
+      "stack_args": [
+        "0x2",
+        "0xdead0002",
+        "0xbeef0003",
+        "0x00000000",
+        "0x00000001",
+        "0x00462000"
+      ],
+      "memory": [
+        {
+          "address": "0x0015b754",
+          "hex": "00004600"
+        },
+        {
+          "address": "0x001631f4",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x00163200",
+          "hex": "0000000010000000200000003000000040000000500000006000000070000000"
+        },
+        {
+          "address": "0x00460000",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "address": "0x00462000",
+          "hex": "11002233eeee00440055dddd66778800cccc"
+        }
+      ]
+    },
+    {
+      "name": "single_row_no_skip",
+      "registers": {},
+      "stack_args": [
+        "0x0",
+        "0x1",
+        "0x4",
+        "0x00000004",
+        "0x00000005",
+        "0x00462000"
+      ],
+      "memory": [
+        {
+          "address": "0x0015b754",
+          "hex": "00004600"
+        },
+        {
+          "address": "0x001631f4",
+          "hex": "10000000"
+        },
+        {
+          "address": "0x00163200",
+          "hex": "0000000010000000200000003000000040000000500000006000000070000000"
+        },
+        {
+          "address": "0x00460000",
+          "hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "address": "0x00462000",
+          "hex": "11002233eeee00440055dddd66778800cccc"
+        }
+      ]
+    }
+  ]
+}
