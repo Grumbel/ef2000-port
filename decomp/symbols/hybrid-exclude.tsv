@@ -7,9 +7,7 @@ addr	reason
 0x0009c23d	Original entry is a stack-preserving tail jump to 0x9c224; the C replacement trampoline pushes preserved registers ahead of its stack arguments and faults at 0x9c231 with a shifted selector. Keep the original JMP bytes.
 0x0000023b	M1 replay bisector isolates this replacement as sufficient for startup failure at INT 0 (IP 0x9c55a); keep the original flag-dependent interrupt-vector fragment until its DOS interrupt bridge is recovered.
 0x00000e20	initialize_x32_services_e20 is a Linux-startup-probe reconstruction; as a hybrid redirect it faults on an unmapped read in the cockpit replay (bisect m2-bisect-002). Keep original pre-main X-32 setup.
-0x000e5c30	Member of an unresolved six-function cluster that fails the cockpit replay (bisect m2-bisect-016); excluded together, narrow later.
 0x00090a70	Single-redirect culprit for cockpit replay (bisect m2-bisect-036); cause unreviewed; keep original.
-0x00080d40	Single-redirect culprit for cockpit replay (bisect m2-bisect-037); cause unreviewed; keep original.
 0x000c409c	Single-redirect culprit for cockpit replay (bisect m2-bisect-039); cause unreviewed; keep original.
 0x0000bc38	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
 0x0000bf70	Unreviewed mechanical body (not hand-verified); keep original until reviewed (policy after bisect m2-bisect-050 went unresolved).
@@ -75,16 +73,10 @@ addr	reason
 0x001177ad	abi_check --inputs: C reads different entry registers than the original (reads esi, C reads eax,ebx); fix the register declaration before linking
 0x00120a2d	abi_check --inputs: C reads different entry registers than the original (reads ebx, C reads eax); fix the register declaration before linking
 0x001600c4	abi_check --inputs: C reads different entry registers than the original (reads edi,edx,esi, C reads eax,ebx,edx); fix the register declaration before linking
-0x000bc287	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
-0x000bc450	main-menu replay bisect (round 2) isolates this replacement as sufficient to break the replay
 0x000f8278	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x0010db58	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
 0x0010e4dd	abi_check --x87/--stack-clobbers: original and C disagree on x87 register-stack use or clobber an extra register on a stack-cleaning function; unreviewed
-0x000a788c	tools/func_fuzz.py isolated run (only this redirect): 11: patched: fuzz11: guest fault at 0x9d525: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000b0718	tools/func_fuzz.py isolated run (only this redirect): 3: EAX: original 0x0, patched 0x168614; keep original pending triage
-0x000b07b4	tools/func_fuzz.py isolated run (only this redirect): 15: EAX: original 0x0, patched 0x169ff0; keep original pending triage
 0x000b5640	tools/func_fuzz.py isolated run (only this redirect): 9: patched: fuzz9: guest fault at 0xb58ed: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
-0x000beebc	tools/func_fuzz.py isolated run (only this redirect): 38: EAX: original 0x2004504, patched 0x4504; keep original pending triage
 0x000c54ef	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x44289ff: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED); keep original pending triage
 0x000c6428	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3053056: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x000c64d0	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x305307a: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
@@ -110,10 +102,7 @@ addr	reason
 0x0010dc0d	tools/func_fuzz.py isolated run (only this redirect): 0: patched: fuzz0: guest fault at 0x3052e1c: Invalid memory read (UC_ERR_READ_UNMAPPED); keep original pending triage
 0x0010dc1d	tools/func_fuzz.py isolated run (only this redirect): 9: EAX: original 0x4051, patched 0x0; keep original pending triage
 0x0010e2f5	tools/func_fuzz.py isolated run (only this redirect): 31: patched: fuzz31: instruction budget 20000 exceeded (ip=0x306e56c); keep original pending triage
-0x00112bd8	tools/func_fuzz.py isolated run (only this redirect): 10: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004; keep original pending triage
 0x00114170	tools/func_fuzz.py isolated run (only this redirect): 24: ESP cleanup expected 0x3fff008, got 0x3fff004/0x3fff004 | guest RAM 0x164bac: original 0x02, patched 0x00; keep original pending triage
-0x0011ac3c	tools/func_fuzz.py isolated run (only this redirect): 2: EAX: original 0x7, patched 0x773a; keep original pending triage
-0x0011b5a8	tools/func_fuzz.py isolated run (only this redirect): 0: ESP cleanup expected 0x3fff00c, got 0x3fff014/0x3fff014 | EAX: original 0xffff8000, patched 0x2017760; keep original pending triage
 0x00000222	X-32 initialization at 0xefd validates the GETDS stub opcode at CS:0x222 and reads its displacement at CS:0x226. An entry redirect triggers invalid GETDS before the menu; preserve the original segment-load stub and its inspected bytes.
 0x00000235	The X-32 break-growth entry supplies CMP flags to the already-excluded shared tail 0x23b, and callers consume returned carry. Its C wrapper cannot call that original flag-dependent fragment through register arguments; preserve the original entry/tail together until their flag interface is recovered.
 0x000347bc	Manual source with concrete lookup/formatter/show calls compiles; scoped original/Watcom-body comparisons model callees and exclude scratch EAX, flags and stack scratch. Actual callees, integration and replay remain unproven.
