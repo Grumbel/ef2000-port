@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "settings.h"
 #include "startup_report.h"
 #include "user_dirs.h"
 #include "video_gl.h"
@@ -217,6 +218,7 @@ static void axes_argument(const char *value)
     }
     ef_video_gl.joystick_axis_count = count;
     ef_video_gl.gamepad_raw = 1;
+    ef_video_gl.cli_overrides |= (1u << EF_SET_PAD_PROFILE);
 }
 
 int main(int argc, char **argv)
@@ -224,7 +226,6 @@ int main(int argc, char **argv)
     char **forward = (char **)calloc((size_t)argc + 8u, sizeof(char *));
     int kept = 1, i, m;
     int show_paths = 0, quiet_run = 0, state_dir_given = 0;
-    int mute = 0;
     const char *val = NULL;
 
     if (!forward)
@@ -256,20 +257,30 @@ int main(int argc, char **argv)
             show_paths = 1;
         } else if (strcmp(arg, "-f") == 0 || strcmp(arg, "--fullscreen") == 0) {
             ef_video_gl.fullscreen = 1;
+            ef_video_gl.cli_overrides |= (1u << EF_SET_FULLSCREEN);
         } else if (strcmp(arg, "-w") == 0 || strcmp(arg, "--windowed") == 0) {
             ef_video_gl.fullscreen = 0;
+            ef_video_gl.cli_overrides |= (1u << EF_SET_FULLSCREEN);
         } else if (strcmp(arg, "--mute") == 0) {
-            mute = 1;
+            ef_video_gl.mute = 1;
+            ef_video_gl.cli_overrides |= (1u << EF_SET_MUTE);
+        } else if (strcmp(arg, "--no-save") == 0) {
+            ef_video_gl.no_save = 1;
+            forward[kept++] = argv[i];
         } else if (strcmp(arg, "--gles") == 0) {
             ef_video_gl.gles = 1;
         } else if (strcmp(arg, "--original") == 0) {
             ef_video_gl.software = 1;
+            ef_video_gl.cli_overrides |= (1u << EF_SET_RENDERER);
         } else if (strcmp(arg, "--smooth-scaling") == 0) {
             ef_video_gl.smooth_scaling = 1;
+            ef_video_gl.cli_overrides |= (1u << EF_SET_SMOOTH_SCALING);
         } else if (strcmp(arg, "--show-fps") == 0) {
             ef_video_gl.show_fps = 1;
+            ef_video_gl.cli_overrides |= (1u << EF_SET_SHOW_FPS);
         } else if (strcmp(arg, "--gamepad-raw") == 0) {
             ef_video_gl.gamepad_raw = 1;
+            ef_video_gl.cli_overrides |= (1u << EF_SET_PAD_PROFILE);
         } else if (strcmp(arg, "--trace-joystick") == 0) {
             ef_video_gl.trace_joystick = 1;
         } else if (strcmp(arg, "--vr") == 0) {
@@ -285,6 +296,7 @@ int main(int argc, char **argv)
                 return 2;
             }
             ef_video_gl.vsync = !strcmp(val, "on");
+            ef_video_gl.cli_overrides |= (1u << EF_SET_VSYNC);
         } else if ((m = match_option(argc, argv, &i, "--aspect-ratio", &val)) != 0) {
             if (m < 0) { fputs("ef2000-modern: --aspect-ratio needs 4:3, native, or stretch\n", stderr); return 2; }
             if (strcmp(val, "4:3") == 0)
@@ -297,6 +309,7 @@ int main(int argc, char **argv)
                 fputs("ef2000-modern: --aspect-ratio needs 4:3, native, or stretch\n", stderr);
                 return 2;
             }
+            ef_video_gl.cli_overrides |= (1u << EF_SET_ASPECT);
         } else if ((m = match_option(argc, argv, &i, "--config-dir", &val)) != 0) {
             if (m < 0) { fputs("ef2000-modern: --config-dir needs a directory\n", stderr); return 2; }
             user_dirs_option("--config-dir", val);
@@ -361,10 +374,6 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    if (mute) {
-        forward[kept++] = (char *)"--sound";
-        forward[kept++] = (char *)"off";
-    }
     /* Forward resolved state dir when explicitly overridden or in portable mode (DIR-11). */
     if (state_dir_given || user_dirs_is_portable()) {
         const char *state = user_dir(USER_STATE);

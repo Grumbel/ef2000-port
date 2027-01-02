@@ -82,10 +82,15 @@ python3 tools/gen_native_callbacks.py "$build/callbacks.c" \
 "$cc" "${cflags[@]}" -c "$build/callbacks.c" -o "$build/callbacks.o"
 "$cc" "${host[@]}" "${game[@]}" "$build/callbacks.o" "${libs[@]}" -o "$output"
 
-# Exercise the real interpreter with a synthetic stream and a test dispatcher.
+# Exercise the real interpreter with a synthetic stream and a test dispatcher,
+# plus the gamepad mapping, key sequencer, and persistent settings tests.
 if [ -n "${CHECK_SHAPE_SCALE:-}" ]; then
 	"$cc" "${cflags[@]}" decomp/modern/tests/shape_scale.c "${host[@]}" "${game[@]}" \
 		"$build/callbacks.o" "${libs[@]}" -Wl,--wrap=main,--wrap=guest_callptr0_x \
 		-o "$build/shape-scale-test"
 	"$build/shape-scale-test"
+	"$cc" -std=c11 -O2 -Wall -Wextra -Werror -Imodern \
+		modern/tests/test_gamepad.c modern/pad_keys.c modern/settings.c \
+		-o "$build/gamepad-test"
+	"$build/gamepad-test"
 fi

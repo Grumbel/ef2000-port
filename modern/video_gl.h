@@ -30,6 +30,9 @@ typedef struct ef_video_gl_options {
     int show_fps;             /* show the top-left FPS HUD (--show-fps) */
     int vsync;                /* 1 = vsync on when not in VR (OPT-4, VR-8) */
     int smooth_scaling;       /* linear filtering on the 2D screen */
+    int mute;                 /* start muted (--mute) */
+    int no_save;              /* do not write config/state (--no-save) */
+    unsigned cli_overrides;   /* bitmask of enum ef_setting overridden on CLI */
     enum ef_aspect_mode aspect;
     int width, height;        /* --geometry WxH, 0 = use --scale */
     int overlay_frame_border; /* 9-slice border width (1..32, default 12) */

@@ -18,6 +18,14 @@ void ef_decomp_sdl_set_joystick_hook(int (*hook)(int16_t axes[4], uint8_t *butto
 /* Optional hook called on ef_decomp_sdl_joystick(index); returns axis count >= 0
  * if the frontend manages the controller itself. */
 void ef_decomp_sdl_set_joystick_init_hook(int (*hook)(int index));
+/* Optional pause predicate (used by ef2000-modern while its menu is open).
+ * While it returns non-zero, virtual time stops and events/frames keep pumping. */
+void ef_decomp_sdl_set_pause_hook(int (*hook)(void));
+/* Set SDL audio output gain (0.0 = muted, 1.0 = full volume). */
+void ef_decomp_sdl_set_audio_gain(float gain);
+/* Query or update the shared virtual mouse state (for gamepad mouse emulation). */
+void ef_decomp_sdl_get_mouse(float *x, float *y, uint32_t *buttons);
+void ef_decomp_sdl_set_mouse(float x, float y, uint32_t buttons);
 int ef_decomp_sdl_audio(void);
 void ef_decomp_sdl_close(void);
 

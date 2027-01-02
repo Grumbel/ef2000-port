@@ -93,4 +93,7 @@ void ef_scene_set_view(const ef_scene_view *view);
 /* Off: the game's own rasterizer draws everything, as in ef2000-decomp. */
 void ef_scene_enable(int enabled);
 
+/* Non-zero while the game is inside a flight mission loop (even in software mode). */
+int ef_scene_in_flight(void);
+
 #endif

@@ -14,12 +14,50 @@ nix run .#ef2000-modern -- --help                 # all options
 
 | Key / Button | Effect |
 | --- | --- |
-| F12 / Start | toggle the host overlay (Flight Controls / System Monitor) |
+| F12 / Start / Guide | open or close the port menu (pauses gameplay) |
 | F11 / Alt+Enter | toggle fullscreen |
 | Alt+G | switch between OpenGL and the game's own renderer |
 | Ctrl+R | the direction you look in becomes straight ahead (headset active) |
-| Back (gamepad) | send Esc to the game |
 | F10 / Shift+F12 | passed through to EF2000 (padlock / screenshot) |
+
+## Gamepad support and port menu
+
+`ef2000-modern` supports full gamepad play across menus, briefings, and flight
+without extra setup (connect or unplug at any time; unplugging during flight
+opens the port menu to pause).
+
+- **Port menu (`F12` / `Start` / `Guide`)**: navigable with D-pad, left stick,
+  `A` (select), `B` (back), arrow keys, Enter/Space, Esc, or mouse. Changes to
+  Graphics, Sound, and Controls apply immediately and save to
+  `$XDG_CONFIG_HOME/ef2000/config`.
+- **2D menu mouse emulation**: outside of 3D flight, the left stick and D-pad
+  move EF2000's mouse cursor (`LB` slows for precision, `RB` speeds up, `L3`
+  centers), `A` / `B` are left / right click, `X` = Enter, `Y` = Space, and
+  `Back` = Esc. Real mouse and keyboard keep working alongside it.
+- **4-layer flight profile**: `LB` and `RB` act as shift layers (holding `LB`
+  or `RB` in flight shows an optional live help card with controller-matched
+  button names). A button keeps its pressed layer even if `LB`/`RB` is released
+  first, and the right stick keeps its mode until centered. Holding one shoulder
+  button and tapping the other cycles views.
+
+| Control | Alone | LB (Aircraft & Avionics) | RB (Weapons & Views) | LB + RB (Rare / Irreversible) |
+| --- | --- | --- | --- | --- |
+| Left stick | Roll / pitch | Roll / pitch | Roll / pitch | Roll / pitch |
+| Right stick Y | Latched throttle (+ AB detent) | HUD brightness (`U`) / declutter (`Alt+H`) | Pan up / down (`Shift+Up/Down`) | Pan up / down |
+| Right stick X | Rudder | MFD 1 (`KP 1`) / MFD 3 (`KP 3`) | Pan left / right (`Shift+Left/Right`) | Look left / right (`KP 7`/`9`) |
+| LT / RT | Analog rudder L / R | Wheel brake (`W`) / AB toggle (`KP *`/`/`) | Zoom out / in (`Shift+KP 1`/`7`) | Left / right engine (`[`/`]`) |
+| A | Fire (`Space`) | Autopilot (`A`) | Fire (`Space`) | Autopilot mode (`Alt+A`) |
+| B | Next AA weapon (`Enter`) | Auto-level (`L`) | Next AG weapon (`Backspace`) | Deploy brake chute (`Shift+B`) |
+| X | Next target (`C`) | Chaff (`Insert`) | TIALD (`T`) | Jettison tanks (`Shift+J`) |
+| Y | Radar (`R`) | Flares (`Delete`) | Padlock view (`F10`) | Drop all stores (`Alt+J`) |
+| D-pad Up / Down | Air brake (`B`) / Gear (`G`) | Night vision (`V`) / ECM (`E`) | HUD views (`F1`) / External (`F4`) | Time warp (`Shift+T`) / Skip (`Shift+S`) |
+| D-pad Left / Right | ILS (`I`) / JTIDS (`J`) | DASS (`D`) / MFD 2 (`KP 2`) | Prev / next waypoint (`Alt+W`/`Shift+W`) | Refuel probe (`'`) / Briefing (`KP 0`) |
+| L3 / R3 | Wingman (`Q`) / Look ahead or VR recenter | HUD overlay (`Shift+A`) / Warning panel (`KP 4`) | VR cockpit (`Shift+F1`) / Rear view (`F3`) | Release chute (`Alt+B`) / Satellite (`Shift+F4`) |
+| Back | Map (`M`) | Pause (`P`) | Game `Esc` | **Eject** (`Shift+Esc`) |
+| Start / Guide | Port menu | Port menu | Port menu | Port menu |
+
+Use `--gamepad-raw` (or `Controls -> Gamepad mode -> Raw`) for raw axis/button
+passthrough.
 
 `--vr` needs a running OpenXR runtime (Monado, SteamVR) and OpenGL 3.3. Menus
 appear on a flat screen 2 m away. The mouse uses the whole window.

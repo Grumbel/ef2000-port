@@ -1,8 +1,8 @@
 /* SPDX-FileCopyrightText: 2026 Ingo Ruhnke <grumbel@gmail.com> */
 /* SPDX-License-Identifier: GPL-3.0-or-later WITH GPL-3.0-linking-exception */
 
-/* Host-only 640x480 overlay window manager, software rasterizer, optional
- * BMP skin/font/9-slice loader, and FPS HUD for ef2000-modern. */
+/* Gamepad-, keyboard-, and mouse-driven port menu, LB/RB held gamepad help HUD,
+ * optional BMP skin/font/9-slice loader, and FPS HUD for ef2000-modern. */
 
 #include "overlay.h"
 
@@ -12,34 +12,76 @@
 #include <string.h>
 
 #include "decomp_startup.h"
+#include "gamepad.h"
+#include "gamepad_map.h"
 
-#define EF_PATH_MAX   4096
-
-#define TITLE_HEIGHT  24.0f
-#define RESIZE_SIZE   16.0f
-#define LINE_HEIGHT   16.0f
-
-#define FONT_FIRST    32
-#define FONT_LAST     126
-#define FONT_CELL_W   8
-#define FONT_CELL_H   12
-#define FONT_COLUMNS  16
-#define FONT_ATLAS_W  (FONT_CELL_W * FONT_COLUMNS)
-#define FONT_ATLAS_H  (FONT_CELL_H * 6)
-#define FONT_ASPECT   (6.0f / 5.0f)
-
+#define EF_PATH_MAX     4096
+#define FONT_FIRST      32
+#define FONT_LAST       126
+#define FONT_CELL_W     8
+#define FONT_CELL_H     12
+#define FONT_COLUMNS    16
+#define FONT_ATLAS_W    (FONT_CELL_W * FONT_COLUMNS)
+#define FONT_ATLAS_H    (FONT_CELL_H * 6)
+#define FONT_ASPECT     (6.0f / 5.0f)
 #define FPS_HISTORY_CAP 256
 
-enum { PANEL_CONTROLS = 0, PANEL_DIAGNOSTICS = 1 };
-enum { GRAB_NONE = 0, GRAB_MOVE = 1, GRAB_RESIZE = 2 };
+#define MENU_DEPTH      4
+#define MAX_MENU_ITEMS  16
+#define MAX_TEXT_LINES  96
 
-typedef struct overlay_panel {
-    int kind;
-    float x, y, w, h;
-    int scroll;
-    int open;
-    int minimized, maximized;
-} overlay_panel;
+/* Layout constants on the 640x480 overlay canvas. */
+#define BOX_X           70
+#define BOX_Y           42
+#define BOX_W           500
+#define BOX_H           384
+#define HEADER_H        30
+#define FOOTER_H        28
+#define ITEM_H          24
+#define ITEM_TOP        (BOX_Y + HEADER_H + 14)
+#define TEXT_LINE_H     15
+#define TEXT_TOP        (BOX_Y + HEADER_H + 12)
+#define TEXT_ROWS       20
+
+enum menu_page {
+    PAGE_MAIN = 0,
+    PAGE_GRAPHICS,
+    PAGE_SOUND,
+    PAGE_CONTROLS,
+    PAGE_GAMEPAD,
+    PAGE_KEYBOARD,
+    PAGE_HEADSET,
+    PAGE_SYSTEM
+};
+
+enum item_kind {
+    ITEM_CONTINUE = 0,
+    ITEM_SUBMENU,
+    ITEM_SETTING,
+    ITEM_INFO,
+    ITEM_RECENTER,
+    ITEM_QUIT
+};
+
+typedef struct menu_item {
+    enum item_kind kind;
+    char label[48];
+    char value[40];
+    enum menu_page target_page;
+    enum ef_setting setting;
+    int step, low, high;
+    const char *const *names;
+    int name_count;
+} menu_item;
+
+typedef struct page_view {
+    const char *title;
+    int is_text;
+    menu_item items[MAX_MENU_ITEMS];
+    int item_count;
+    char lines[MAX_TEXT_LINES][96];
+    int line_count;
+} page_view;
 
 typedef struct bitmap_surface {
     uint32_t *pixels;
@@ -51,203 +93,117 @@ typedef struct time_ring {
     int head, count;
 } time_ring;
 
-static const char *const controls_lines[] = {
-    "Host controls",
-    "F12 / Start        Toggle overlay",
-    "F11 / Alt+Enter    Fullscreen",
-    "Alt+G              OpenGL / original",
-    "Ctrl+R             VR recenter",
-    "F10 / Shift+F12    Padlock / shot",
-    "Esc / B            Close overlay",
-    "Tab                Next window",
-    "H / D              Open help / stats",
-    "Up/Down, PgUp/PgDn Scroll help",
+static const char *const keyboard_lines[] = {
+    "Host shortcuts",
+    "  F12 / Start / Guide  Open or close this menu",
+    "  F11 / Alt+Enter      Toggle fullscreen",
+    "  Alt+G                Toggle OpenGL / Original renderer",
+    "  Ctrl+R               Recenter VR headset",
+    "  F10 / Shift+F12      EF2000 padlock / screenshot",
     "",
-    "Gamepad flight",
-    "Left stick         Roll / pitch",
-    "Right X            Rudder axis 4",
-    "Right Y            Latched throttle",
-    "A / B / X / Y      Gameport buttons",
-    "LB + A/B/X/Y       Gear/brake/ECM/radar",
-    "RB + A/B/X/Y       Target/air/AG/view",
-    "Start / Back       Overlay / Esc",
-    "--gamepad-raw      Original mapping",
+    "2D Menu gamepad mouse emulation",
+    "  Left stick / D-pad   Move cursor (LB slow, RB fast)",
+    "  L3 (stick click)     Center cursor",
+    "  A / B                Left / Right mouse click",
+    "  X / Y / Back         Enter / Space / Esc",
     "",
-    "EF2000 keyboard - main flight",
-    "P                  Pause",
-    "A                  Autopilot",
-    "L                  Auto level",
-    "G                  Landing gear",
-    "B                  Air brake",
-    "W                  Wheel brake",
-    "E                  ECM",
-    "R                  Radar",
-    "T                  TIALD",
-    "I                  ILS",
-    "D                  DASS",
-    "J                  JTIDS",
-    "U                  HUD brightness",
-    "V                  Night vision",
-    "M                  Map",
-    "Q                  Wingman commands",
-    "1-9 / 0            Wingman menu / back",
-    "Y / N              Yes / no",
-    "C                  Next target",
-    "Enter              Next air weapon",
-    "Backspace          Next ground weapon",
-    "Space              Fire weapon",
-    "- / =              Throttle down / up",
-    ", / .              Rudder left / right",
-    "[ / ]              Engine left / right",
-    "`                  Setup menu",
+    "EF2000 flight controls",
+    "  Space                Fire selected weapon",
+    "  Enter / Backspace    Cycle AA / AG weapons",
+    "  C / T                Next target / TIALD sight",
+    "  R / D / E / I / J    Radar / DASS / ECM / ILS / JTIDS",
+    "  Insert / Delete      Release chaff / flares",
+    "  G / B / W            Landing gear / Air brake / Wheel brake",
+    "  Shift+B / Alt+B      Deploy / release brake chute",
+    "  A / Alt+A / L        Autopilot / AP mode / Auto-level",
+    "  - / =  (KP - / +)    Throttle down / up",
+    "  KP * / KP /          Afterburner on / off",
+    "  , / .                Rudder left / right",
+    "  [ / ]                Toggle left / right engine",
+    "  M / KP .             Tactical map",
+    "  P / `                Pause / In-flight setup",
+    "  Q / 1-9 / 0          Wingman commands",
+    "  U / V / Alt+H        HUD brightness / Night vision / Declutter",
+    "  Shift+W / Alt+W      Next / Previous waypoint",
+    "  Shift+T / Shift+S    Time warp / Skip to next event",
+    "  Shift+J / Alt+J      Jettison tanks / Drop all stores",
+    "  Shift+Esc            Eject",
     "",
-    "Views",
-    "F1                 HUD views",
-    "F2                 Wide cockpit",
-    "F3                 Rear view",
-    "F4                 Player external",
-    "F5                 Wingman external",
-    "F6                 Fly-by",
-    "F7                 Target view",
-    "F8                 Weapon view",
-    "F9                 Browse aircraft",
-    "F10                Padlock views",
-    "",
-    "Other useful shortcuts",
-    "Shift+Esc          Eject",
-    "Shift+Q            Quit to DOS",
-    "Shift+W            Next waypoint",
-    "Alt+W              Previous waypoint",
-    "Alt+R              Video mode",
-    "Alt+D              Graphics detail",
-    "Insert / Delete    Chaff / flares",
-    "KP / / *           AB off / on",
-    "KP - / +           Throttle down / up",
-    "KP 1/2/3           MFD 1/2/3",
-    "KP 0               Briefing",
-    "",
-    "Based on original keyboard chart",
-    "Control details may vary by version"
+    "Views & MFDs",
+    "  F1 / Shift+F1        HUD views / VR cockpit",
+    "  F2 / F3 / F4         Wide cockpit / Rear / External",
+    "  F5 / F6 / F7 / F8    Wingman / Fly-by / Target / Weapon",
+    "  F9 / F10             Browse aircraft / Padlock",
+    "  Shift+F4             Satellite view",
+    "  Shift+Arrows         Pan camera",
+    "  Shift+KP 7 / KP 1    Zoom external view in / out",
+    "  KP 1 / 2 / 3 / 4     MFD 1 / 2 / 3 / Warning panel",
+    "  KP 7 / 8 / 9 / 0     Look L / Ahead / R / Briefing"
 };
 
-#define CONTROLS_LINE_COUNT ((int)(sizeof(controls_lines) / sizeof(controls_lines[0])))
+#define KEYBOARD_LINE_COUNT ((int)(sizeof(keyboard_lines) / sizeof(keyboard_lines[0])))
 
-/* Compact built-in 5x7 ASCII font (chars 32..126), rendered in an 8px cell
- * when no --overlay-font-bmp is supplied. Each byte is one column (LSB top). */
+/* Compact built-in 5x7 ASCII font (chars 32..126). */
 static const uint8_t builtin_font[95][5] = {
-    {0x00,0x00,0x00,0x00,0x00}, /*   */
-    {0x00,0x00,0x5f,0x00,0x00}, /* ! */
-    {0x00,0x07,0x00,0x07,0x00}, /* " */
-    {0x14,0x7f,0x14,0x7f,0x14}, /* # */
-    {0x24,0x2a,0x7f,0x2a,0x12}, /* $ */
-    {0x23,0x13,0x08,0x64,0x62}, /* % */
-    {0x36,0x49,0x55,0x22,0x50}, /* & */
-    {0x00,0x05,0x03,0x00,0x00}, /* ' */
-    {0x00,0x1c,0x22,0x41,0x00}, /* ( */
-    {0x00,0x41,0x22,0x1c,0x00}, /* ) */
-    {0x14,0x08,0x3e,0x08,0x14}, /* * */
-    {0x08,0x08,0x3e,0x08,0x08}, /* + */
-    {0x00,0x50,0x30,0x00,0x00}, /* , */
-    {0x08,0x08,0x08,0x08,0x08}, /* - */
-    {0x00,0x60,0x60,0x00,0x00}, /* . */
-    {0x20,0x10,0x08,0x04,0x02}, /* / */
-    {0x3e,0x51,0x49,0x45,0x3e}, /* 0 */
-    {0x00,0x42,0x7f,0x40,0x00}, /* 1 */
-    {0x42,0x61,0x51,0x49,0x46}, /* 2 */
-    {0x21,0x41,0x45,0x4b,0x31}, /* 3 */
-    {0x18,0x14,0x12,0x7f,0x10}, /* 4 */
-    {0x27,0x45,0x45,0x45,0x39}, /* 5 */
-    {0x3c,0x4a,0x49,0x49,0x30}, /* 6 */
-    {0x01,0x71,0x09,0x05,0x03}, /* 7 */
-    {0x36,0x49,0x49,0x49,0x36}, /* 8 */
-    {0x06,0x49,0x49,0x29,0x1e}, /* 9 */
-    {0x00,0x36,0x36,0x00,0x00}, /* : */
-    {0x00,0x56,0x36,0x00,0x00}, /* ; */
-    {0x08,0x14,0x22,0x41,0x00}, /* < */
-    {0x14,0x14,0x14,0x14,0x14}, /* = */
-    {0x00,0x41,0x22,0x14,0x08}, /* > */
-    {0x02,0x01,0x51,0x09,0x06}, /* ? */
-    {0x32,0x49,0x79,0x41,0x3e}, /* @ */
-    {0x7e,0x11,0x11,0x11,0x7e}, /* A */
-    {0x7f,0x49,0x49,0x49,0x36}, /* B */
-    {0x3e,0x41,0x41,0x41,0x22}, /* C */
-    {0x7f,0x41,0x41,0x22,0x1c}, /* D */
-    {0x7f,0x49,0x49,0x49,0x41}, /* E */
-    {0x7f,0x09,0x09,0x09,0x01}, /* F */
-    {0x3e,0x41,0x49,0x49,0x7a}, /* G */
-    {0x7f,0x08,0x08,0x08,0x7f}, /* H */
-    {0x00,0x41,0x7f,0x41,0x00}, /* I */
-    {0x20,0x40,0x41,0x3f,0x01}, /* J */
-    {0x7f,0x08,0x14,0x22,0x41}, /* K */
-    {0x7f,0x40,0x40,0x40,0x40}, /* L */
-    {0x7f,0x02,0x0c,0x02,0x7f}, /* M */
-    {0x7f,0x04,0x08,0x10,0x7f}, /* N */
-    {0x3e,0x41,0x41,0x41,0x3e}, /* O */
-    {0x7f,0x09,0x09,0x09,0x06}, /* P */
-    {0x3e,0x41,0x51,0x21,0x5e}, /* Q */
-    {0x7f,0x09,0x19,0x29,0x46}, /* R */
-    {0x46,0x49,0x49,0x49,0x31}, /* S */
-    {0x01,0x01,0x7f,0x01,0x01}, /* T */
-    {0x3f,0x40,0x40,0x40,0x3f}, /* U */
-    {0x1f,0x20,0x40,0x20,0x1f}, /* V */
-    {0x3f,0x40,0x38,0x40,0x3f}, /* W */
-    {0x63,0x14,0x08,0x14,0x63}, /* X */
-    {0x07,0x08,0x70,0x08,0x07}, /* Y */
-    {0x61,0x51,0x49,0x45,0x43}, /* Z */
-    {0x00,0x7f,0x41,0x41,0x00}, /* [ */
-    {0x02,0x04,0x08,0x10,0x20}, /* \ */
-    {0x00,0x41,0x41,0x7f,0x00}, /* ] */
-    {0x04,0x02,0x01,0x02,0x04}, /* ^ */
-    {0x40,0x40,0x40,0x40,0x40}, /* _ */
-    {0x00,0x01,0x02,0x04,0x00}, /* ` */
-    {0x20,0x54,0x54,0x54,0x78}, /* a */
-    {0x7f,0x48,0x44,0x44,0x38}, /* b */
-    {0x38,0x44,0x44,0x44,0x20}, /* c */
-    {0x38,0x44,0x44,0x48,0x7f}, /* d */
-    {0x38,0x54,0x54,0x54,0x18}, /* e */
-    {0x08,0x7e,0x09,0x01,0x02}, /* f */
-    {0x0c,0x52,0x52,0x52,0x3e}, /* g */
-    {0x7f,0x08,0x04,0x04,0x78}, /* h */
-    {0x00,0x44,0x7d,0x40,0x00}, /* i */
-    {0x20,0x40,0x44,0x3d,0x00}, /* j */
-    {0x7f,0x10,0x28,0x44,0x00}, /* k */
-    {0x00,0x41,0x7f,0x40,0x00}, /* l */
-    {0x7c,0x04,0x18,0x04,0x78}, /* m */
-    {0x7c,0x08,0x04,0x04,0x78}, /* n */
-    {0x38,0x44,0x44,0x44,0x38}, /* o */
-    {0x7c,0x14,0x14,0x14,0x08}, /* p */
-    {0x08,0x14,0x14,0x18,0x7c}, /* q */
-    {0x7c,0x08,0x04,0x04,0x08}, /* r */
-    {0x48,0x54,0x54,0x54,0x20}, /* s */
-    {0x04,0x3f,0x44,0x40,0x20}, /* t */
-    {0x3c,0x40,0x40,0x20,0x7c}, /* u */
-    {0x1c,0x20,0x40,0x20,0x1c}, /* v */
-    {0x3c,0x40,0x30,0x40,0x3c}, /* w */
-    {0x44,0x28,0x10,0x28,0x44}, /* x */
-    {0x0c,0x50,0x50,0x50,0x3c}, /* y */
-    {0x44,0x64,0x54,0x4c,0x44}, /* z */
-    {0x00,0x08,0x36,0x41,0x00}, /* { */
-    {0x00,0x00,0x7f,0x00,0x00}, /* | */
-    {0x00,0x41,0x36,0x08,0x00}, /* } */
-    {0x08,0x04,0x08,0x10,0x08}, /* ~ */
+    {0x00,0x00,0x00,0x00,0x00}, {0x00,0x00,0x5f,0x00,0x00}, {0x00,0x07,0x00,0x07,0x00},
+    {0x14,0x7f,0x14,0x7f,0x14}, {0x24,0x2a,0x7f,0x2a,0x12}, {0x23,0x13,0x08,0x64,0x62},
+    {0x36,0x49,0x55,0x22,0x50}, {0x00,0x05,0x03,0x00,0x00}, {0x00,0x1c,0x22,0x41,0x00},
+    {0x00,0x41,0x22,0x1c,0x00}, {0x14,0x08,0x3e,0x08,0x14}, {0x08,0x08,0x3e,0x08,0x08},
+    {0x00,0x50,0x30,0x00,0x00}, {0x08,0x08,0x08,0x08,0x08}, {0x00,0x60,0x60,0x00,0x00},
+    {0x20,0x10,0x08,0x04,0x02}, {0x3e,0x51,0x49,0x45,0x3e}, {0x00,0x42,0x7f,0x40,0x00},
+    {0x42,0x61,0x51,0x49,0x46}, {0x21,0x41,0x45,0x4b,0x31}, {0x18,0x14,0x12,0x7f,0x10},
+    {0x27,0x45,0x45,0x45,0x39}, {0x3c,0x4a,0x49,0x49,0x30}, {0x01,0x71,0x09,0x05,0x03},
+    {0x36,0x49,0x49,0x49,0x36}, {0x06,0x49,0x49,0x29,0x1e}, {0x00,0x36,0x36,0x00,0x00},
+    {0x00,0x56,0x36,0x00,0x00}, {0x08,0x14,0x22,0x41,0x00}, {0x14,0x14,0x14,0x14,0x14},
+    {0x00,0x41,0x22,0x14,0x08}, {0x02,0x01,0x51,0x09,0x06}, {0x32,0x49,0x79,0x41,0x3e},
+    {0x7e,0x11,0x11,0x11,0x7e}, {0x7f,0x49,0x49,0x49,0x36}, {0x3e,0x41,0x41,0x41,0x22},
+    {0x7f,0x41,0x41,0x22,0x1c}, {0x7f,0x49,0x49,0x49,0x41}, {0x7f,0x09,0x09,0x09,0x01},
+    {0x3e,0x41,0x49,0x49,0x7a}, {0x7f,0x08,0x08,0x08,0x7f}, {0x00,0x41,0x7f,0x41,0x00},
+    {0x20,0x40,0x41,0x3f,0x01}, {0x7f,0x08,0x14,0x22,0x41}, {0x7f,0x40,0x40,0x40,0x40},
+    {0x7f,0x02,0x0c,0x02,0x7f}, {0x7f,0x04,0x08,0x10,0x7f}, {0x3e,0x41,0x41,0x41,0x3e},
+    {0x7f,0x09,0x09,0x09,0x06}, {0x3e,0x41,0x51,0x21,0x5e}, {0x7f,0x09,0x19,0x29,0x46},
+    {0x46,0x49,0x49,0x49,0x31}, {0x01,0x01,0x7f,0x01,0x01}, {0x3f,0x40,0x40,0x40,0x3f},
+    {0x1f,0x20,0x40,0x20,0x1f}, {0x3f,0x40,0x38,0x40,0x3f}, {0x63,0x14,0x08,0x14,0x63},
+    {0x07,0x08,0x70,0x08,0x07}, {0x61,0x51,0x49,0x45,0x43}, {0x00,0x7f,0x41,0x41,0x00},
+    {0x02,0x04,0x08,0x10,0x20}, {0x00,0x41,0x41,0x7f,0x00}, {0x04,0x02,0x01,0x02,0x04},
+    {0x40,0x40,0x40,0x40,0x40}, {0x00,0x01,0x02,0x04,0x00}, {0x20,0x54,0x54,0x54,0x78},
+    {0x7f,0x48,0x44,0x44,0x38}, {0x38,0x44,0x44,0x44,0x20}, {0x38,0x44,0x44,0x48,0x7f},
+    {0x38,0x54,0x54,0x54,0x18}, {0x08,0x7e,0x09,0x01,0x02}, {0x0c,0x52,0x52,0x52,0x3e},
+    {0x7f,0x08,0x04,0x04,0x78}, {0x00,0x44,0x7d,0x40,0x00}, {0x20,0x40,0x44,0x3d,0x00},
+    {0x7f,0x10,0x28,0x44,0x00}, {0x00,0x41,0x7f,0x40,0x00}, {0x7c,0x04,0x18,0x04,0x78},
+    {0x7c,0x08,0x04,0x04,0x78}, {0x38,0x44,0x44,0x44,0x38}, {0x7c,0x14,0x14,0x14,0x08},
+    {0x08,0x14,0x14,0x18,0x7c}, {0x7c,0x08,0x04,0x04,0x08}, {0x48,0x54,0x54,0x54,0x20},
+    {0x04,0x3f,0x44,0x40,0x20}, {0x3c,0x40,0x40,0x20,0x7c}, {0x1c,0x20,0x40,0x20,0x1c},
+    {0x3c,0x40,0x30,0x40,0x3c}, {0x44,0x28,0x10,0x28,0x44}, {0x0c,0x50,0x50,0x50,0x3c},
+    {0x44,0x64,0x54,0x4c,0x44}, {0x00,0x08,0x36,0x41,0x00}, {0x00,0x00,0x7f,0x00,0x00},
+    {0x00,0x41,0x36,0x08,0x00}, {0x08,0x04,0x08,0x10,0x08}
 };
 
 static struct {
     SDL_Window *window;
+    ef_settings *settings;
     int show_fps;
+    int has_openxr;
     int visible;
     int dirty;
     int had_active;
     int fullscreen_enter;
     int frame_border;
-    int focused;
-    int order[2]; /* back-to-front */
-    int grab;
-    float start_x, start_y;
-    overlay_panel panels[2];
-    overlay_panel initial;
-    overlay_panel maximize_restore[2];
-    float minimize_restore_h[2];
+    void (*on_setting)(enum ef_setting key, int value);
+    void (*on_recenter)(void);
+    void (*on_quit)(void);
+
+    struct {
+        enum menu_page page;
+        int at;
+        int scroll;
+    } stack[MENU_DEPTH];
+    int depth;
+    int confirm_quit;
+    char status_msg[96];
+
+    ef_overlay_stats last_stats;
+    int last_help_lb, last_help_rb;
 
     bitmap_surface frame_bmp;
     bitmap_surface font_bmp;
@@ -270,11 +226,6 @@ static struct {
 static inline uint32_t pack_rgba(uint8_t r, uint8_t g, uint8_t b, uint8_t a)
 {
     return (uint32_t)r | ((uint32_t)g << 8) | ((uint32_t)b << 16) | ((uint32_t)a << 24);
-}
-
-static float clampf(float v, float lo, float hi)
-{
-    return v < lo ? lo : (v > hi ? hi : v);
 }
 
 static int clampi(int v, int lo, int hi)
@@ -301,10 +252,8 @@ static int load_bmp_rgba(const char *path, bitmap_surface *out, int colorkey_bla
     }
     conv = SDL_ConvertSurface(raw, SDL_PIXELFORMAT_RGBA32);
     SDL_DestroySurface(raw);
-    if (!conv) {
-        fprintf(stderr, "ef2000-modern: overlay: cannot convert %s (%s)\n", path, SDL_GetError());
+    if (!conv)
         return 0;
-    }
     n = conv->w * conv->h;
     out->pixels = (uint32_t *)malloc((size_t)n * sizeof(uint32_t));
     if (!out->pixels) {
@@ -342,14 +291,11 @@ static int load_font_widths(const char *font_path)
     memcpy(widths_path, font_path, base_len);
     strcpy(widths_path + base_len, ".widths.txt");
     f = fopen(widths_path, "r");
-    if (!f) {
-        fprintf(stderr, "ef2000-modern: overlay: cannot open font widths %s\n", widths_path);
+    if (!f)
         return 0;
-    }
     for (i = 0; i < count; ++i) {
         int w = 0;
         if (fscanf(f, "%d", &w) != 1 || w < -1 || w > FONT_CELL_W) {
-            fprintf(stderr, "ef2000-modern: overlay: invalid font width in %s\n", widths_path);
             fclose(f);
             return 0;
         }
@@ -368,8 +314,7 @@ static void load_skin_file(const char *dir, const char *name, bitmap_surface *ou
     if (!probe)
         return;
     fclose(probe);
-    if (load_bmp_rgba(path, out, 0))
-        fprintf(stderr, "ef2000-modern: overlay: loaded %s (%dx%d)\n", path, out->w, out->h);
+    load_bmp_rgba(path, out, 0);
 }
 
 void ef_overlay_init(SDL_Window *window, const ef_overlay_options *options)
@@ -381,14 +326,18 @@ void ef_overlay_init(SDL_Window *window, const ef_overlay_options *options)
     ef_overlay_close();
     memset(&ov, 0, sizeof(ov));
     ov.window = window;
-    ov.show_fps = options ? options->show_fps : 0;
-    ov.frame_border = (options && options->frame_border >= 1 && options->frame_border <= 32)
-        ? options->frame_border : 12;
-    ov.order[0] = 0;
-    ov.order[1] = 1;
-    ov.focused = 1;
-    ov.panels[0] = (overlay_panel){ PANEL_CONTROLS, 28, 45, 385, 360, 0, 1, 0, 0 };
-    ov.panels[1] = (overlay_panel){ PANEL_DIAGNOSTICS, 420, 70, 200, 190, 0, 1, 0, 0 };
+    if (options) {
+        ov.settings = options->settings;
+        ov.show_fps = options->show_fps;
+        ov.has_openxr = options->has_openxr;
+        ov.frame_border = (options->frame_border >= 1 && options->frame_border <= 32)
+            ? options->frame_border : 12;
+        ov.on_setting = options->on_setting;
+        ov.on_recenter = options->on_recenter;
+        ov.on_quit = options->on_quit;
+    } else {
+        ov.frame_border = 12;
+    }
     ov.dirty = 1;
 
     if (options && options->fullscreen && window)
@@ -400,54 +349,29 @@ void ef_overlay_init(SDL_Window *window, const ef_overlay_options *options)
         if (!font_path &&
             snprintf(auto_font, sizeof(auto_font), "%s/menu-font.bmp", options->skin_dir) < (int)sizeof(auto_font)) {
             FILE *probe = fopen(auto_font, "rb");
-            if (probe) {
-                fclose(probe);
-                font_path = auto_font;
-            }
+            if (probe) { fclose(probe); font_path = auto_font; }
         }
         if (!symbols_path &&
             snprintf(auto_symbols, sizeof(auto_symbols), "%s/menu-symbols.bmp", options->skin_dir) < (int)sizeof(auto_symbols)) {
             FILE *probe = fopen(auto_symbols, "rb");
-            if (probe) {
-                fclose(probe);
-                symbols_path = auto_symbols;
-            }
+            if (probe) { fclose(probe); symbols_path = auto_symbols; }
         }
     }
-
     if (options && options->frame_bmp && options->frame_bmp[0]) {
-        if (load_bmp_rgba(options->frame_bmp, &ov.frame_bmp, 0)) {
-            if (ov.frame_bmp.w <= ov.frame_border * 2 || ov.frame_bmp.h <= ov.frame_border * 2) {
-                fprintf(stderr, "ef2000-modern: overlay: frame BMP too small for border %d\n",
-                        ov.frame_border);
-                free_bitmap(&ov.frame_bmp);
-            } else {
-                fprintf(stderr, "ef2000-modern: overlay: loaded 9-slice frame %s (%dx%d)\n",
-                        options->frame_bmp, ov.frame_bmp.w, ov.frame_bmp.h);
-            }
-        }
+        if (load_bmp_rgba(options->frame_bmp, &ov.frame_bmp, 0) &&
+            (ov.frame_bmp.w <= ov.frame_border * 2 || ov.frame_bmp.h <= ov.frame_border * 2))
+            free_bitmap(&ov.frame_bmp);
     }
-
     if (font_path && font_path[0]) {
         if (load_font_widths(font_path) && load_bmp_rgba(font_path, &ov.font_bmp, 1)) {
-            if (ov.font_bmp.w != FONT_ATLAS_W || ov.font_bmp.h != FONT_ATLAS_H) {
-                fprintf(stderr, "ef2000-modern: overlay: font BMP must be %dx%d\n",
-                        FONT_ATLAS_W, FONT_ATLAS_H);
+            if (ov.font_bmp.w != FONT_ATLAS_W || ov.font_bmp.h != FONT_ATLAS_H)
                 free_bitmap(&ov.font_bmp);
-            } else {
-                fprintf(stderr, "ef2000-modern: overlay: loaded menu font %s\n", font_path);
-            }
         }
     }
-
     if (symbols_path && symbols_path[0]) {
         if (load_bmp_rgba(symbols_path, &ov.symbols_bmp, 1)) {
-            if (ov.symbols_bmp.w < 96 || ov.symbols_bmp.h < 32) {
-                fprintf(stderr, "ef2000-modern: overlay: symbols BMP too small\n");
+            if (ov.symbols_bmp.w < 96 || ov.symbols_bmp.h < 32)
                 free_bitmap(&ov.symbols_bmp);
-            } else {
-                fprintf(stderr, "ef2000-modern: overlay: loaded menu symbols %s\n", symbols_path);
-            }
         }
     }
 }
@@ -466,14 +390,382 @@ int ef_overlay_visible(void)
     return ov.visible;
 }
 
+void ef_overlay_set_show_fps(int enabled)
+{
+    ov.show_fps = enabled ? 1 : 0;
+    ov.dirty = 1;
+}
+
+/* --- Controller glyph naming (Xbox / PlayStation / Nintendo) --- */
+
+typedef struct pad_glyphs {
+    const char *a, *b, *x, *y;
+    const char *lb, *rb, *lt, *rt;
+    const char *back, *start, *l3, *r3;
+} pad_glyphs;
+
+static const pad_glyphs *glyphs_for_style(int style)
+{
+    static const pad_glyphs xbox = {
+        "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "Back", "Start", "L3", "R3"
+    };
+    static const pad_glyphs sony = {
+        "Cross", "Circle", "Square", "Tri", "L1", "R1", "L2", "R2", "Share", "Opt", "L3", "R3"
+    };
+    static const pad_glyphs nintendo = {
+        "B", "A", "Y", "X", "L", "R", "ZL", "ZR", "-", "+", "L3", "R3"
+    };
+    if (style == EF_PAD_SONY)
+        return &sony;
+    if (style == EF_PAD_NINTENDO)
+        return &nintendo;
+    return &xbox;
+}
+
+/* --- Page construction (MENU-2 / MENU-8 / PAD-13) --- */
+
+static menu_item *add_item(page_view *pv, enum item_kind kind, const char *label)
+{
+    menu_item *it;
+    if (pv->item_count >= MAX_MENU_ITEMS)
+        return NULL;
+    it = &pv->items[pv->item_count++];
+    memset(it, 0, sizeof(*it));
+    it->kind = kind;
+    snprintf(it->label, sizeof(it->label), "%s", label);
+    return it;
+}
+
+static void add_submenu(page_view *pv, const char *label, enum menu_page page)
+{
+    menu_item *it = add_item(pv, ITEM_SUBMENU, label);
+    if (it)
+        it->target_page = page;
+}
+
+static void add_setting(page_view *pv, const char *label, enum ef_setting key,
+                        int step, int low, int high,
+                        const char *const *names, int name_count)
+{
+    menu_item *it = add_item(pv, ITEM_SETTING, label);
+    int val = ov.settings ? ov.settings->now[key] : low;
+    if (!it)
+        return;
+    it->setting = key;
+    it->step = step;
+    it->low = low;
+    it->high = high;
+    it->names = names;
+    it->name_count = name_count;
+    if (names && val >= 0 && val < name_count)
+        snprintf(it->value, sizeof(it->value), "< %s >", names[val]);
+    else
+        snprintf(it->value, sizeof(it->value), "< %d%% >", val);
+}
+
+static void add_info(page_view *pv, const char *label, const char *value)
+{
+    menu_item *it = add_item(pv, ITEM_INFO, label);
+    if (it)
+        snprintf(it->value, sizeof(it->value), "%s", value ? value : "");
+}
+
+static void add_text_line(page_view *pv, const char *line)
+{
+    if (pv->line_count < MAX_TEXT_LINES)
+        snprintf(pv->lines[pv->line_count++], sizeof(pv->lines[0]), "%.95s", line);
+}
+
+static void build_page(enum menu_page which, page_view *pv)
+{
+    static const char *const off_on[] = { "off", "on" };
+    static const char *const renderers[] = { "Original", "OpenGL" };
+    static const char *const aspects[] = { "4:3", "Native", "Stretch" };
+    static const char *const pad_modes[] = { "Raw", "Flight" };
+    const pad_glyphs *g = glyphs_for_style(ov.last_stats.gamepad_style);
+    char buf[96];
+
+    memset(pv, 0, sizeof(*pv));
+    switch (which) {
+    case PAGE_MAIN:
+        pv->title = "EF2000";
+        add_item(pv, ITEM_CONTINUE, "Continue");
+        add_submenu(pv, "Graphics...", PAGE_GRAPHICS);
+        add_submenu(pv, "Sound...", PAGE_SOUND);
+        add_submenu(pv, "Controls...", PAGE_CONTROLS);
+        if (ov.has_openxr || ov.last_stats.view_mode == 2)
+            add_submenu(pv, "Headset...", PAGE_HEADSET);
+        add_submenu(pv, "System Info...", PAGE_SYSTEM);
+        add_item(pv, ITEM_QUIT, "Quit");
+        break;
+
+    case PAGE_GRAPHICS:
+        pv->title = "Graphics";
+        add_setting(pv, "Full screen", EF_SET_FULLSCREEN, 1, 0, 1, off_on, 2);
+        add_setting(pv, "Renderer", EF_SET_RENDERER, 1, 0, 1, renderers, 2);
+        add_setting(pv, "Aspect ratio", EF_SET_ASPECT, 1, 0, 2, aspects, 3);
+        add_setting(pv, "Smooth scaling", EF_SET_SMOOTH_SCALING, 1, 0, 1, off_on, 2);
+        add_setting(pv, "Wait for monitor (VSync)", EF_SET_VSYNC, 1, 0, 1, off_on, 2);
+        add_setting(pv, "Show FPS", EF_SET_SHOW_FPS, 1, 0, 1, off_on, 2);
+        break;
+
+    case PAGE_SOUND:
+        pv->title = "Sound";
+        add_setting(pv, "Volume", EF_SET_VOLUME, 10, 0, 100, NULL, 0);
+        add_setting(pv, "Mute", EF_SET_MUTE, 1, 0, 1, off_on, 2);
+        break;
+
+    case PAGE_CONTROLS:
+        pv->title = "Controls";
+        add_submenu(pv, "Gamepad layout...", PAGE_GAMEPAD);
+        add_submenu(pv, "Keyboard shortcuts...", PAGE_KEYBOARD);
+        add_setting(pv, "Gamepad mode", EF_SET_PAD_PROFILE, 1, 0, 1, pad_modes, 2);
+        add_setting(pv, "Stick sensitivity", EF_SET_PAD_SENSITIVITY, 20, 20, 100, NULL, 0);
+        add_setting(pv, "LB/RB help HUD", EF_SET_PAD_HELP, 1, 0, 1, off_on, 2);
+        add_setting(pv, "Menu cursor speed", EF_SET_PAD_MOUSE_SPEED, 20, 40, 200, NULL, 0);
+        add_info(pv, "Gamepad",
+                 (ov.last_stats.gamepad_name && ov.last_stats.gamepad_name[0])
+                     ? ov.last_stats.gamepad_name : "none");
+        break;
+
+    case PAGE_GAMEPAD: {
+        static const struct { int btn; const char *name_override; } rows[] = {
+            { EF_GP_A, NULL }, { EF_GP_B, NULL }, { EF_GP_X, NULL }, { EF_GP_Y, NULL },
+            { EF_GP_DUP, "D-Up" }, { EF_GP_DDOWN, "D-Down" },
+            { EF_GP_DLEFT, "D-Left" }, { EF_GP_DRIGHT, "D-Right" },
+            { EF_GP_LT, NULL }, { EF_GP_RT, NULL },
+            { EF_GP_LSTICK, NULL }, { EF_GP_RSTICK, NULL },
+            { EF_GP_BACK, NULL },
+            { EF_GP_SUP, "R-Up" }, { EF_GP_SDOWN, "R-Down" },
+            { EF_GP_SLEFT, "R-Left" }, { EF_GP_SRIGHT, "R-Right" },
+        };
+        pv->title = "Gamepad Layout (Flight)";
+        pv->is_text = 1;
+        snprintf(buf, sizeof(buf), "%-8s %-11s %-11s %-11s %-11s",
+                 "Button", "Alone", g->lb, g->rb, "Both");
+        add_text_line(pv, buf);
+        add_text_line(pv, "-------------------------------------------------------");
+        for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+            int b = rows[i].btn;
+            const char *nm = rows[i].name_override;
+            if (!nm) {
+                switch (b) {
+                case EF_GP_A: nm = g->a; break;
+                case EF_GP_B: nm = g->b; break;
+                case EF_GP_X: nm = g->x; break;
+                case EF_GP_Y: nm = g->y; break;
+                case EF_GP_LT: nm = g->lt; break;
+                case EF_GP_RT: nm = g->rt; break;
+                case EF_GP_LSTICK: nm = g->l3; break;
+                case EF_GP_RSTICK: nm = g->r3; break;
+                case EF_GP_BACK: nm = g->back; break;
+                default: nm = "?"; break;
+                }
+            }
+            snprintf(buf, sizeof(buf), "%-8s %-11s %-11s %-11s %-11s",
+                     nm,
+                     ef_gamepad_action_label(b, 0, 0),
+                     ef_gamepad_action_label(b, 1, 0),
+                     ef_gamepad_action_label(b, 0, 1),
+                     ef_gamepad_action_label(b, 1, 1));
+            add_text_line(pv, buf);
+        }
+        add_text_line(pv, "");
+        add_text_line(pv, "Left stick: Roll / Pitch   L+R tap: Next view");
+        add_text_line(pv, "2D menus: L-Stick/D-Pad cursor, A/B click, L3 center");
+        add_text_line(pv, "Start / Guide: Open or close this menu");
+        break;
+    }
+
+    case PAGE_KEYBOARD:
+        pv->title = "Keyboard & Menu Controls";
+        pv->is_text = 1;
+        for (int i = 0; i < KEYBOARD_LINE_COUNT; ++i)
+            add_text_line(pv, keyboard_lines[i]);
+        break;
+
+    case PAGE_HEADSET:
+        pv->title = "Headset (VR)";
+        add_info(pv, "Status", ov.last_stats.view_mode == 2 ? "OpenXR active" : "Inactive (--vr)");
+        add_item(pv, ITEM_RECENTER, "Recenter headset view");
+        break;
+
+    case PAGE_SYSTEM: {
+        const char *mode = ov.last_stats.view_mode == 2 ? "OpenXR"
+                         : ov.last_stats.view_mode == 1 ? "Stereo" : "Flat";
+        pv->title = "System Info";
+        snprintf(buf, sizeof(buf), "%d (changed %d)", ov.last_present_fps, ov.last_changed_fps);
+        add_info(pv, "FPS", buf);
+        snprintf(buf, sizeof(buf), "%ux%u", ov.last_stats.video_width, ov.last_stats.video_height);
+        add_info(pv, "Video", buf);
+        add_info(pv, "Renderer", ov.last_stats.software ? "Original" : "OpenGL");
+        add_info(pv, "View mode", mode);
+        add_info(pv, "Game mode", ov.last_stats.in_flight ? "3D Flight" : "2D Menu (pad mouse)");
+        if (ov.last_stats.gamepad_active) {
+            snprintf(buf, sizeof(buf), "%d%%%s", ov.last_stats.throttle_percent,
+                     ov.last_stats.afterburner ? " (AB)" : "");
+            add_info(pv, "Throttle", buf);
+        }
+        add_info(pv, "Gamepad",
+                 (ov.last_stats.gamepad_name && ov.last_stats.gamepad_name[0])
+                     ? ov.last_stats.gamepad_name : "none");
+        break;
+    }
+    }
+}
+
+/* --- Menu navigation & actions --- */
+
+static void apply_setting_delta(const menu_item *it, int dir, int wrap)
+{
+    int val, next;
+    if (!ov.settings)
+        return;
+    val = ov.settings->now[it->setting];
+    next = val + dir * it->step;
+    if (wrap) {
+        if (next > it->high) next = it->low;
+        if (next < it->low) next = it->high;
+    } else {
+        next = clampi(next, it->low, it->high);
+    }
+    if (next == val)
+        return;
+    ef_settings_set(ov.settings, it->setting, next);
+    if (!ef_settings_save(ov.settings))
+        snprintf(ov.status_msg, sizeof(ov.status_msg), "Could not save config file");
+    if (ov.on_setting)
+        ov.on_setting(it->setting, next);
+    ov.dirty = 1;
+}
+
+static void close_menu(void)
+{
+    ov.visible = 0;
+    ov.depth = 0;
+    ov.confirm_quit = 0;
+    ov.status_msg[0] = '\0';
+    ov.dirty = 1;
+    SDL_HideCursor();
+}
+
+void ef_overlay_menu_key(enum ef_menu_key key)
+{
+    page_view pv;
+    int top_idx;
+
+    if (!ov.visible || ov.depth <= 0)
+        return;
+    top_idx = ov.depth - 1;
+    build_page(ov.stack[top_idx].page, &pv);
+
+    if (key != EF_MENU_SELECT)
+        ov.confirm_quit = 0;
+    ov.status_msg[0] = '\0';
+
+    if (pv.is_text) {
+        int max_scroll = pv.line_count > TEXT_ROWS ? pv.line_count - TEXT_ROWS : 0;
+        if (key == EF_MENU_UP)
+            ov.stack[top_idx].scroll = clampi(ov.stack[top_idx].scroll - 1, 0, max_scroll);
+        else if (key == EF_MENU_DOWN)
+            ov.stack[top_idx].scroll = clampi(ov.stack[top_idx].scroll + 1, 0, max_scroll);
+        else if (key == EF_MENU_LEFT)
+            ov.stack[top_idx].scroll = clampi(ov.stack[top_idx].scroll - 6, 0, max_scroll);
+        else if (key == EF_MENU_RIGHT)
+            ov.stack[top_idx].scroll = clampi(ov.stack[top_idx].scroll + 6, 0, max_scroll);
+        else if (key == EF_MENU_BACK || key == EF_MENU_SELECT) {
+            if (ov.depth > 1)
+                --ov.depth;
+            else
+                close_menu();
+        }
+        ov.dirty = 1;
+        return;
+    }
+
+    if (pv.item_count <= 0) {
+        if (key == EF_MENU_BACK) {
+            if (ov.depth > 1) --ov.depth;
+            else close_menu();
+            ov.dirty = 1;
+        }
+        return;
+    }
+
+    ov.stack[top_idx].at = clampi(ov.stack[top_idx].at, 0, pv.item_count - 1);
+    menu_item *cur = &pv.items[ov.stack[top_idx].at];
+
+    switch (key) {
+    case EF_MENU_UP:
+        ov.stack[top_idx].at = (ov.stack[top_idx].at + pv.item_count - 1) % pv.item_count;
+        break;
+    case EF_MENU_DOWN:
+        ov.stack[top_idx].at = (ov.stack[top_idx].at + 1) % pv.item_count;
+        break;
+    case EF_MENU_LEFT:
+        if (cur->kind == ITEM_SETTING)
+            apply_setting_delta(cur, -1, 0);
+        break;
+    case EF_MENU_RIGHT:
+        if (cur->kind == ITEM_SETTING)
+            apply_setting_delta(cur, 1, 0);
+        break;
+    case EF_MENU_SELECT:
+        switch (cur->kind) {
+        case ITEM_CONTINUE:
+            close_menu();
+            return;
+        case ITEM_SUBMENU:
+            if (ov.depth < MENU_DEPTH) {
+                ov.stack[ov.depth].page = cur->target_page;
+                ov.stack[ov.depth].at = 0;
+                ov.stack[ov.depth].scroll = 0;
+                ++ov.depth;
+            }
+            break;
+        case ITEM_SETTING:
+            apply_setting_delta(cur, 1, 1);
+            break;
+        case ITEM_RECENTER:
+            if (ov.on_recenter) {
+                ov.on_recenter();
+                snprintf(ov.status_msg, sizeof(ov.status_msg), "Headset view recentered");
+            }
+            break;
+        case ITEM_QUIT:
+            if (!ov.confirm_quit) {
+                ov.confirm_quit = 1;
+                snprintf(ov.status_msg, sizeof(ov.status_msg), "Select Quit again to exit");
+            } else if (ov.on_quit) {
+                ov.on_quit();
+            } else {
+                SDL_Event ev = { .type = SDL_EVENT_QUIT };
+                SDL_PushEvent(&ev);
+            }
+            break;
+        case ITEM_INFO:
+            break;
+        }
+        break;
+    case EF_MENU_BACK:
+        if (ov.depth > 1)
+            --ov.depth;
+        else
+            close_menu();
+        break;
+    }
+    ov.dirty = 1;
+}
+
+/* --- Guest key tracking & toggle --- */
+
 static void ring_push(time_ring *r, Uint64 stamp)
 {
     int idx = (r->head + r->count) % FPS_HISTORY_CAP;
-    if (r->count == FPS_HISTORY_CAP) {
+    if (r->count == FPS_HISTORY_CAP)
         r->head = (r->head + 1) % FPS_HISTORY_CAP;
-    } else {
+    else
         ++r->count;
-    }
     r->stamps[idx] = stamp;
 }
 
@@ -485,101 +777,6 @@ static void ring_prune(time_ring *r, Uint64 oldest)
     }
 }
 
-static int panel_contains(const overlay_panel *p, float x, float y)
-{
-    return x >= p->x && x < p->x + p->w && y >= p->y && y < p->y + p->h;
-}
-
-static void panel_focus(int index)
-{
-    ov.focused = index;
-    if (ov.order[1] != index) {
-        int tmp = ov.order[0];
-        ov.order[0] = ov.order[1];
-        ov.order[1] = tmp;
-    }
-    ov.dirty = 1;
-}
-
-static void panel_minimize(int index)
-{
-    overlay_panel *p = &ov.panels[index];
-    if (p->maximized)
-        *p = ov.maximize_restore[index];
-    if (p->minimized) {
-        p->h = ov.minimize_restore_h[index];
-        p->minimized = 0;
-    } else {
-        ov.minimize_restore_h[index] = p->h;
-        p->h = TITLE_HEIGHT;
-        p->minimized = 1;
-    }
-    ov.dirty = 1;
-}
-
-static void panel_maximize(int index)
-{
-    overlay_panel *p = &ov.panels[index];
-    if (p->maximized) {
-        *p = ov.maximize_restore[index];
-        ov.dirty = 1;
-        return;
-    }
-    ov.maximize_restore[index] = *p;
-    p->x = 0;
-    p->y = 0;
-    p->w = EF_OVERLAY_WIDTH;
-    p->h = EF_OVERLAY_HEIGHT - TITLE_HEIGHT;
-    p->minimized = 0;
-    p->maximized = 1;
-    ov.dirty = 1;
-}
-
-static int overlay_max_scroll(void)
-{
-    const overlay_panel *p = &ov.panels[0];
-    int rows;
-    if (ov.focused != 0)
-        return 0;
-    rows = (int)((p->h - TITLE_HEIGHT - 35.0f) / LINE_HEIGHT);
-    if (rows < 1)
-        rows = 1;
-    return CONTROLS_LINE_COUNT > rows ? CONTROLS_LINE_COUNT - rows : 0;
-}
-
-static void overlay_wheel(int lines)
-{
-    overlay_panel *p = &ov.panels[ov.focused];
-    int max_s = overlay_max_scroll();
-    if (!p->open || p->minimized)
-        return;
-    p->scroll = clampi(p->scroll - lines, 0, max_s);
-    ov.dirty = 1;
-}
-
-static void overlay_focus_next(void)
-{
-    int i;
-    for (i = 0; i < 2; ++i) {
-        int next = (ov.focused + i + 1) % 2;
-        if (ov.panels[next].open) {
-            panel_focus(next);
-            return;
-        }
-    }
-}
-
-static void overlay_open_panel(int kind)
-{
-    int index = kind == PANEL_CONTROLS ? 0 : 1;
-    ov.panels[index].open = 1;
-    if (ov.panels[index].minimized)
-        panel_minimize(index);
-    panel_focus(index);
-    ov.dirty = 1;
-}
-
-/* SDL scancode to PC set-1 make code (mirrors runtime/decomp_sdl.c). */
 static int overlay_pc_scancode(SDL_Scancode scan, int *extended)
 {
     static const uint8_t letters[26] = {
@@ -647,39 +844,43 @@ static void release_held_guest_keys(void)
     }
 }
 
-static void toggle_overlay(void)
-{
-    ov.visible = !ov.visible;
-    if (ov.visible && !ov.panels[0].open && !ov.panels[1].open) {
-        ov.panels[0].open = 1;
-        ov.panels[1].open = 1;
-    }
-    ov.grab = GRAB_NONE;
-    ov.dirty = 1;
-    if (ov.visible) {
-        /* Release held guest keys, mouse buttons, and grab so nothing stays latched (MENU-4). */
-        release_held_guest_keys();
-        ef_decomp_set_mouse(0, 0, 0);
-        if (ov.window) {
-            SDL_SetWindowMouseGrab(ov.window, false);
-            SDL_SetWindowRelativeMouseMode(ov.window, false);
-        }
-        SDL_ShowCursor();
-    } else {
-        SDL_HideCursor();
-    }
-}
-
 void ef_overlay_toggle(void)
 {
-    toggle_overlay();
+    if (ov.visible) {
+        close_menu();
+        return;
+    }
+    ov.visible = 1;
+    ov.depth = 1;
+    ov.stack[0].page = PAGE_MAIN;
+    ov.stack[0].at = 0;
+    ov.stack[0].scroll = 0;
+    ov.confirm_quit = 0;
+    ov.status_msg[0] = '\0';
+    ov.dirty = 1;
+
+    /* MENU-4: release held guest keys, mouse buttons, and grab. */
+    release_held_guest_keys();
+    ef_decomp_set_mouse(0, 0, 0);
+    if (ov.window) {
+        SDL_SetWindowMouseGrab(ov.window, false);
+        SDL_SetWindowRelativeMouseMode(ov.window, false);
+    }
+    SDL_ShowCursor();
 }
 
 static void toggle_fullscreen(SDL_Window *window)
 {
+    int next;
     if (!window)
         return;
-    SDL_SetWindowFullscreen(window, !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN));
+    next = !(SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN);
+    SDL_SetWindowFullscreen(window, next != 0);
+    if (ov.settings) {
+        ef_settings_set(ov.settings, EF_SET_FULLSCREEN, next);
+        ef_settings_save(ov.settings);
+    }
+    ov.dirty = 1;
 }
 
 static void window_to_canvas(SDL_Window *window, float wx, float wy, float *cx, float *cy)
@@ -695,75 +896,23 @@ static void window_to_canvas(SDL_Window *window, float wx, float wy, float *cx, 
     *cy = wy * (float)EF_OVERLAY_HEIGHT / (float)h;
 }
 
-static int handle_overlay_button(float x, float y, int down, int left)
+static int hit_menu_row(float cx, float cy)
 {
-    int z;
-    if (!left)
-        return 1;
-    if (!down) {
-        ov.grab = GRAB_NONE;
-        return 1;
-    }
-    ov.grab = GRAB_NONE;
-    for (z = 1; z >= 0; --z) {
-        int index = ov.order[z];
-        overlay_panel *p = &ov.panels[index];
-        if (!p->open || !panel_contains(p, x, y))
-            continue;
-        panel_focus(index);
-        if (y >= p->y + 4.0f && y < p->y + TITLE_HEIGHT - 2.0f) {
-            if (x >= p->x + p->w - 18.0f) {
-                p->open = 0;
-                ov.grab = GRAB_NONE;
-                if (ov.panels[1 - index].open)
-                    panel_focus(1 - index);
-                ov.dirty = 1;
-                return 1;
-            }
-            if (x >= p->x + p->w - 33.0f) {
-                panel_maximize(index);
-                return 1;
-            }
-            if (x >= p->x + p->w - 48.0f) {
-                panel_minimize(index);
-                return 1;
-            }
-        }
-        ov.start_x = x;
-        ov.start_y = y;
-        ov.initial = *p;
-        if (!p->maximized && !p->minimized &&
-            x >= p->x + p->w - RESIZE_SIZE && y >= p->y + p->h - RESIZE_SIZE)
-            ov.grab = GRAB_RESIZE;
-        else if (!p->maximized && y < p->y + TITLE_HEIGHT)
-            ov.grab = GRAB_MOVE;
-        return 1;
-    }
-    return 1;
-}
-
-static void handle_overlay_motion(float x, float y)
-{
-    overlay_panel *p;
-    float dx, dy, min_w;
-    if (ov.grab == GRAB_NONE)
-        return;
-    p = &ov.panels[ov.focused];
-    if (!p->open)
-        return;
-    dx = x - ov.start_x;
-    dy = y - ov.start_y;
-    if (ov.grab == GRAB_MOVE) {
-        p->x = clampf(ov.initial.x + dx, -ov.initial.w + 90.0f, EF_OVERLAY_WIDTH - 90.0f);
-        p->y = clampf(ov.initial.y + dy, 0.0f, EF_OVERLAY_HEIGHT - TITLE_HEIGHT);
-    } else {
-        min_w = p->kind == PANEL_CONTROLS ? 220.0f : 165.0f;
-        p->w = clampf(ov.initial.w + dx, min_w,
-                      fmaxf(min_w, (float)EF_OVERLAY_WIDTH - p->x));
-        p->h = clampf(ov.initial.h + dy, 120.0f,
-                      fmaxf(120.0f, (float)EF_OVERLAY_HEIGHT - p->y));
-    }
-    ov.dirty = 1;
+    page_view pv;
+    int row;
+    if (ov.depth <= 0)
+        return -1;
+    build_page(ov.stack[ov.depth - 1].page, &pv);
+    if (pv.is_text)
+        return -1;
+    if (cx < BOX_X + 12 || cx > BOX_X + BOX_W - 12)
+        return -1;
+    if (cy < ITEM_TOP)
+        return -1;
+    row = (int)((cy - ITEM_TOP) / ITEM_H);
+    if (row < 0 || row >= pv.item_count)
+        return -1;
+    return row;
 }
 
 int ef_overlay_filter_event(SDL_Window *window, const SDL_Event *event)
@@ -776,13 +925,13 @@ int ef_overlay_filter_event(SDL_Window *window, const SDL_Event *event)
         int ctrl = (event->key.mod & SDL_KMOD_CTRL) != 0;
         int alt = (event->key.mod & SDL_KMOD_ALT) != 0;
 
-        /* F10 (padlock) and Shift+F12 (screenshot) belong to EF2000. */
+        /* F10 (padlock) and Shift+F12 (screenshot) always belong to EF2000. */
         if (scan == SDL_SCANCODE_F10 || (scan == SDL_SCANCODE_F12 && shift && !ctrl && !alt))
             return 1;
 
         if (scan == SDL_SCANCODE_F12 && !ctrl && !alt) {
             if (down && !repeat)
-                toggle_overlay();
+                ef_overlay_toggle();
             return 0;
         }
         if (scan == SDL_SCANCODE_F11 && !ctrl && !alt) {
@@ -797,23 +946,23 @@ int ef_overlay_filter_event(SDL_Window *window, const SDL_Event *event)
             return 0;
         }
         if (ov.visible) {
-            if (down && !repeat) {
-                if (scan == SDL_SCANCODE_ESCAPE)
-                    toggle_overlay();
-                else if (scan == SDL_SCANCODE_TAB)
-                    overlay_focus_next();
-                else if (scan == SDL_SCANCODE_H)
-                    overlay_open_panel(PANEL_CONTROLS);
-                else if (scan == SDL_SCANCODE_D)
-                    overlay_open_panel(PANEL_DIAGNOSTICS);
-                else if (scan == SDL_SCANCODE_DOWN || scan == SDL_SCANCODE_PAGEDOWN)
-                    overlay_wheel(scan == SDL_SCANCODE_DOWN ? -1 : -8);
-                else if (scan == SDL_SCANCODE_UP || scan == SDL_SCANCODE_PAGEUP)
-                    overlay_wheel(scan == SDL_SCANCODE_UP ? 1 : 8);
+            if (down) {
+                if (scan == SDL_SCANCODE_UP)
+                    ef_overlay_menu_key(EF_MENU_UP);
+                else if (scan == SDL_SCANCODE_DOWN)
+                    ef_overlay_menu_key(EF_MENU_DOWN);
+                else if (scan == SDL_SCANCODE_LEFT || scan == SDL_SCANCODE_PAGEUP)
+                    ef_overlay_menu_key(EF_MENU_LEFT);
+                else if (scan == SDL_SCANCODE_RIGHT || scan == SDL_SCANCODE_PAGEDOWN)
+                    ef_overlay_menu_key(EF_MENU_RIGHT);
+                else if (!repeat && (scan == SDL_SCANCODE_RETURN || scan == SDL_SCANCODE_SPACE))
+                    ef_overlay_menu_key(EF_MENU_SELECT);
+                else if (!repeat && (scan == SDL_SCANCODE_ESCAPE || scan == SDL_SCANCODE_BACKSPACE))
+                    ef_overlay_menu_key(EF_MENU_BACK);
             }
             return 0;
         }
-        /* Track keys forwarded to the guest so opening the overlay can release them. */
+        /* Track keys forwarded to the guest so opening the menu can release them. */
         if (!repeat) {
             int extended = 0;
             int code = overlay_pc_scancode(scan, &extended);
@@ -833,45 +982,74 @@ int ef_overlay_filter_event(SDL_Window *window, const SDL_Event *event)
     if (event->type == SDL_EVENT_MOUSE_WHEEL) {
         float amount = event->wheel.direction == SDL_MOUSEWHEEL_FLIPPED
             ? -event->wheel.y : event->wheel.y;
-        int ticks = amount > 0 ? (int)fmaxf(1.0f, roundf(amount))
-                  : amount < 0 ? (int)fminf(-1.0f, roundf(amount)) : 0;
-        overlay_wheel(ticks * 3);
+        if (amount > 0.0f)
+            ef_overlay_menu_key(EF_MENU_UP);
+        else if (amount < 0.0f)
+            ef_overlay_menu_key(EF_MENU_DOWN);
         return 0;
     }
     if (event->type == SDL_EVENT_MOUSE_MOTION) {
         float cx, cy;
+        int row;
         window_to_canvas(window, event->motion.x, event->motion.y, &cx, &cy);
-        handle_overlay_motion(cx, cy);
+        row = hit_menu_row(cx, cy);
+        if (row >= 0 && ov.depth > 0 && ov.stack[ov.depth - 1].at != row) {
+            ov.stack[ov.depth - 1].at = row;
+            ov.confirm_quit = 0;
+            ov.dirty = 1;
+        }
         return 0;
     }
-    if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN || event->type == SDL_EVENT_MOUSE_BUTTON_UP) {
-        float cx, cy;
-        window_to_canvas(window, event->button.x, event->button.y, &cx, &cy);
-        handle_overlay_button(cx, cy, event->type == SDL_EVENT_MOUSE_BUTTON_DOWN,
-                              event->button.button == SDL_BUTTON_LEFT);
+    if (event->type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+        if (event->button.button == SDL_BUTTON_RIGHT) {
+            ef_overlay_menu_key(EF_MENU_BACK);
+        } else if (event->button.button == SDL_BUTTON_LEFT) {
+            float cx, cy;
+            int row;
+            window_to_canvas(window, event->button.x, event->button.y, &cx, &cy);
+            row = hit_menu_row(cx, cy);
+            if (row >= 0 && ov.depth > 0) {
+                ov.stack[ov.depth - 1].at = row;
+                ef_overlay_menu_key(EF_MENU_SELECT);
+            }
+        }
         return 0;
     }
+    if (event->type == SDL_EVENT_MOUSE_BUTTON_UP)
+        return 0;
+
     return 1;
 }
 
 /* --- Software rasterizer (640x480 RGBA32) --- */
 
-static void fill_rect(float xf, float yf, float wf, float hf, uint8_t r, uint8_t g, uint8_t b)
+static void fill_rect_alpha(int x0, int y0, int w, int h,
+                            uint8_t r, uint8_t g, uint8_t b, uint8_t a)
 {
-    int x0 = (int)xf, y0 = (int)yf;
-    int x1 = (int)(xf + wf), y1 = (int)(yf + hf);
-    uint32_t c = pack_rgba(r, g, b, 255);
-    int x, y;
-
+    int x1 = x0 + w, y1 = y0 + h;
+    uint32_t c = pack_rgba(r, g, b, a);
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
     if (x1 > EF_OVERLAY_WIDTH) x1 = EF_OVERLAY_WIDTH;
     if (y1 > EF_OVERLAY_HEIGHT) y1 = EF_OVERLAY_HEIGHT;
-    for (y = y0; y < y1; ++y) {
+    for (int y = y0; y < y1; ++y) {
         uint32_t *row = ov.pixels + y * EF_OVERLAY_WIDTH;
-        for (x = x0; x < x1; ++x)
+        for (int x = x0; x < x1; ++x)
             row[x] = c;
     }
+}
+
+static void fill_rect(int x, int y, int w, int h, uint8_t r, uint8_t g, uint8_t b)
+{
+    fill_rect_alpha(x, y, w, h, r, g, b, 255);
+}
+
+static void draw_border(int x, int y, int w, int h, uint8_t r, uint8_t g, uint8_t b)
+{
+    fill_rect(x, y, w, 1, r, g, b);
+    fill_rect(x, y + h - 1, w, 1, r, g, b);
+    fill_rect(x, y, 1, h, r, g, b);
+    fill_rect(x + w - 1, y, 1, h, r, g, b);
 }
 
 static void blit_scaled_tinted(const bitmap_surface *src,
@@ -881,7 +1059,6 @@ static void blit_scaled_tinted(const bitmap_surface *src,
 {
     int x0 = (int)dx, y0 = (int)dy;
     int x1 = (int)(dx + dw + 0.5f), y1 = (int)(dy + dh + 0.5f);
-    int x, y;
 
     if (!src->pixels || sw <= 0 || sh <= 0 || dw <= 0 || dh <= 0)
         return;
@@ -890,11 +1067,11 @@ static void blit_scaled_tinted(const bitmap_surface *src,
     if (x1 > EF_OVERLAY_WIDTH) x1 = EF_OVERLAY_WIDTH;
     if (y1 > EF_OVERLAY_HEIGHT) y1 = EF_OVERLAY_HEIGHT;
 
-    for (y = y0; y < y1; ++y) {
+    for (int y = y0; y < y1; ++y) {
         int iy = (int)(sy + ((float)y + 0.5f - dy) * sh / dh);
         if (iy < 0) iy = 0;
         if (iy >= src->h) iy = src->h - 1;
-        for (x = x0; x < x1; ++x) {
+        for (int x = x0; x < x1; ++x) {
             int ix = (int)(sx + ((float)x + 0.5f - dx) * sw / dw);
             uint32_t p;
             uint8_t a, r, g, b;
@@ -915,16 +1092,14 @@ static void blit_scaled_tinted(const bitmap_surface *src,
 static void draw_builtin_char(int x, int y, unsigned char ch, uint8_t r, uint8_t g, uint8_t b)
 {
     uint32_t c = pack_rgba(r, g, b, 255);
-    int col, row;
-
     if (ch < FONT_FIRST || ch > FONT_LAST)
         return;
-    for (col = 0; col < 5; ++col) {
+    for (int col = 0; col < 5; ++col) {
         uint8_t bits = builtin_font[ch - FONT_FIRST][col];
         int px = x + col;
         if (px < 0 || px >= EF_OVERLAY_WIDTH)
             continue;
-        for (row = 0; row < 7; ++row) {
+        for (int row = 0; row < 7; ++row) {
             int py = y + row;
             if ((bits & (1u << row)) && py >= 0 && py < EF_OVERLAY_HEIGHT)
                 ov.pixels[py * EF_OVERLAY_WIDTH + px] = c;
@@ -943,29 +1118,31 @@ static int menu_glyph_advance(unsigned char code)
     return (w > 0 && w <= FONT_CELL_W) ? w + 2 : 8;
 }
 
-static int measure_text(const char *text)
+static int measure_text(const char *text, int monospace)
 {
     int w = 0;
     const unsigned char *p = (const unsigned char *)text;
-    if (!ov.font_bmp.pixels)
-        return (int)strlen(text) * 8;
+    if (monospace || !ov.font_bmp.pixels)
+        return (int)strlen(text) * 7;
     while (*p)
         w += menu_glyph_advance(*p++);
     return w;
 }
 
-static void draw_text_pass(float x, float y, const char *text, int max_pixels,
-                           uint8_t r, uint8_t g, uint8_t b)
+static void draw_text_ex(int x, int y, const char *text, int max_pixels,
+                         uint8_t r, uint8_t g, uint8_t b, int monospace)
 {
-    float offset = 0;
+    int offset = 0;
     const unsigned char *p = (const unsigned char *)text;
+    if (max_pixels <= 0 || !text || !*text)
+        return;
 
     while (*p) {
         unsigned char code = *p++;
-        int adv = ov.font_bmp.pixels ? menu_glyph_advance(code) : 8;
-        if ((int)(offset + (float)adv) > max_pixels)
+        int adv = (!monospace && ov.font_bmp.pixels) ? menu_glyph_advance(code) : 7;
+        if (offset + adv > max_pixels)
             break;
-        if (ov.font_bmp.pixels) {
+        if (!monospace && ov.font_bmp.pixels) {
             if (code != ' ' && code >= FONT_FIRST && code <= FONT_LAST) {
                 int idx = (int)code - FONT_FIRST;
                 int gw = ov.font_widths[idx];
@@ -973,141 +1150,161 @@ static void draw_text_pass(float x, float y, const char *text, int max_pixels,
                     float sx = (float)((idx % FONT_COLUMNS) * FONT_CELL_W);
                     float sy = (float)((idx / FONT_COLUMNS) * FONT_CELL_H);
                     blit_scaled_tinted(&ov.font_bmp, sx, sy, (float)gw, (float)FONT_CELL_H,
-                                       x + offset, y, (float)gw, (float)FONT_CELL_H * FONT_ASPECT,
+                                       (float)(x + offset), (float)y,
+                                       (float)gw, (float)FONT_CELL_H * FONT_ASPECT,
                                        r, g, b, 1);
                 } else {
-                    draw_builtin_char((int)(x + offset), (int)y, code, r, g, b);
+                    draw_builtin_char(x + offset, y, code, r, g, b);
                 }
             }
         } else {
-            draw_builtin_char((int)(x + offset), (int)y, code, r, g, b);
+            draw_builtin_char(x + offset, y, code, r, g, b);
         }
-        offset += (float)adv;
+        offset += adv;
     }
 }
 
-static void draw_text(float x, float y, const char *text, int max_pixels,
-                      uint8_t r, uint8_t g, uint8_t b)
+/* Draw the compact LB/RB held help HUD card in the top-right corner during flight. */
+static void render_help_hud(const ef_overlay_stats *stats)
 {
-    if (max_pixels <= 0 || !text || !*text)
-        return;
-    if (ov.font_bmp.pixels)
-        draw_text_pass(x + 1.0f, y + FONT_ASPECT, text, max_pixels, 0, 0, 0);
-    draw_text_pass(x, y, text, max_pixels, r, g, b);
-}
+    static const struct { int btn; const char *name_override; } items[] = {
+        { EF_GP_A, NULL }, { EF_GP_B, NULL }, { EF_GP_X, NULL }, { EF_GP_Y, NULL },
+        { EF_GP_DUP, "D-Up" }, { EF_GP_DDOWN, "D-Dn" },
+        { EF_GP_DLEFT, "D-Lt" }, { EF_GP_DRIGHT, "D-Rt" },
+        { EF_GP_LT, NULL }, { EF_GP_RT, NULL },
+        { EF_GP_LSTICK, NULL }, { EF_GP_RSTICK, NULL },
+        { EF_GP_BACK, NULL },
+        { EF_GP_SUP, "R-Up" }, { EF_GP_SDOWN, "R-Dn" },
+        { EF_GP_SLEFT, "R-Lt" }, { EF_GP_SRIGHT, "R-Rt" }
+    };
+    const pad_glyphs *g = glyphs_for_style(stats->gamepad_style);
+    const char *title = (stats->help_lb && stats->help_rb) ? "LB+RB: Rare / Irreversible"
+                      : stats->help_lb ? "LB: Aircraft & Avionics"
+                      : "RB: Weapons & Views";
+    const int card_w = 296;
+    const int card_h = 152;
+    const int card_x = EF_OVERLAY_WIDTH - card_w - 10;
+    const int card_y = 10;
 
-static void draw_skin_fill(const bitmap_surface *tex, float x, float y, float w, float h,
-                           uint8_t r, uint8_t g, uint8_t b)
-{
-    float left, top, right, bottom;
-    fill_rect(x, y, w, h, r, g, b);
-    if (!tex->pixels)
-        return;
-    left = clampf(x, 0.0f, 640.0f);
-    top = clampf(y, 0.0f, 480.0f);
-    right = clampf(x + w, 0.0f, 640.0f);
-    bottom = clampf(y + h, 0.0f, 480.0f);
-    if (right <= left || bottom <= top)
-        return;
-    blit_scaled_tinted(tex, left, top * (400.0f / 480.0f),
-                       right - left, (bottom - top) * (400.0f / 480.0f),
-                       left, top, right - left, bottom - top, 255, 255, 255, 0);
-}
+    fill_rect_alpha(card_x, card_y, card_w, card_h, 18, 26, 20, 224);
+    fill_rect_alpha(card_x, card_y, card_w, 20, 38, 66, 44, 240);
+    draw_border(card_x, card_y, card_w, card_h, 110, 150, 120);
+    draw_text_ex(card_x + 8, card_y + 6, title, card_w - 16, 240, 255, 240, 1);
 
-static void draw_chrome_button(float x, float y, int kind, int toggled)
-{
-    const uint8_t fg = 19;
-    fill_rect(x + 1, y + 1, 15, 17, 18, 18, 23);
-    fill_rect(x, y, 14, 16, 172, 174, 191);
-    fill_rect(x + 1, y + 1, 12, 14, 100, 102, 121);
-    fill_rect(x + 2, y + 2, 10, 12, 138, 141, 160);
-    fill_rect(x + 12, y + 1, 1, 14, 49, 52, 64);
-    fill_rect(x + 1, y + 14, 12, 1, 49, 52, 64);
-    if (ov.symbols_bmp.pixels && (kind == 1 || kind == 2)) {
-        if (kind == 1)
-            blit_scaled_tinted(&ov.symbols_bmp, 76, 16, 16, 14, x + 3, y + 3, 9, 10,
-                               255, 255, 255, 1);
-        else
-            blit_scaled_tinted(&ov.symbols_bmp, 64, 16, 12, 14, x + 1, y + 1, 12, 14,
-                               255, 255, 255, 1);
-        return;
+    int col = 0, row = 0;
+    for (size_t i = 0; i < sizeof(items) / sizeof(items[0]); ++i) {
+        int b = items[i].btn;
+        const char *act = ef_gamepad_action_label(b, stats->help_lb, stats->help_rb);
+        const char *nm = items[i].name_override;
+        char line[40];
+        if (!act || !act[0])
+            continue;
+        if (!nm) {
+            switch (b) {
+            case EF_GP_A: nm = g->a; break;
+            case EF_GP_B: nm = g->b; break;
+            case EF_GP_X: nm = g->x; break;
+            case EF_GP_Y: nm = g->y; break;
+            case EF_GP_LT: nm = g->lt; break;
+            case EF_GP_RT: nm = g->rt; break;
+            case EF_GP_LSTICK: nm = g->l3; break;
+            case EF_GP_RSTICK: nm = g->r3; break;
+            case EF_GP_BACK: nm = g->back; break;
+            default: nm = "?"; break;
+            }
+        }
+        snprintf(line, sizeof(line), "%-5s %s", nm, act);
+        draw_text_ex(card_x + 8 + col * 144, card_y + 26 + row * 13,
+                     line, 138, 220, 242, 224, 1);
+        ++row;
+        if (row >= 9) {
+            row = 0;
+            ++col;
+            if (col >= 2)
+                break;
+        }
     }
-    if (kind == 0) {
-        fill_rect(x + 3, y + 3, 9, 11, 31, 33, 40);
-        fill_rect(x + 4, y + 4, 7, 9, 97, 100, 116);
-        fill_rect(x + 4, y + 3, 7, 1, 185, 189, 204);
-        fill_rect(x + 11, y + 3, 1, 10, 185, 189, 204);
-        fill_rect(x + 4, y + 13, 8, 1, 47, 49, 59);
-    } else if (kind == 1) {
-        if (toggled) {
-            fill_rect(x + 5, y + 3, 6, 1, fg, fg, fg);
-            fill_rect(x + 5, y + 3, 1, 6, fg, fg, fg);
-            fill_rect(x + 3, y + 5, 6, 1, fg, fg, fg);
-            fill_rect(x + 3, y + 5, 1, 6, fg, fg, fg);
-        } else {
-            fill_rect(x + 3, y + 3, 8, 1, fg, fg, fg);
-            fill_rect(x + 3, y + 3, 1, 8, fg, fg, fg);
-            fill_rect(x + 10, y + 3, 1, 8, fg, fg, fg);
-            fill_rect(x + 3, y + 10, 8, 1, fg, fg, fg);
+}
+
+static void render_menu(void)
+{
+    page_view pv;
+    int top_idx;
+
+    if (ov.depth <= 0)
+        return;
+    top_idx = ov.depth - 1;
+    build_page(ov.stack[top_idx].page, &pv);
+
+    /* Subtle dark backdrop behind the menu so text stays crisp over any scene. */
+    fill_rect_alpha(0, 0, EF_OVERLAY_WIDTH, EF_OVERLAY_HEIGHT, 8, 12, 10, 150);
+
+    /* Menu box with subtle drop shadow. */
+    fill_rect_alpha(BOX_X + 4, BOX_Y + 4, BOX_W, BOX_H, 0, 0, 0, 180);
+    fill_rect_alpha(BOX_X, BOX_Y, BOX_W, BOX_H, 24, 34, 28, 242);
+    fill_rect_alpha(BOX_X, BOX_Y, BOX_W, HEADER_H, 42, 74, 50, 250);
+    fill_rect_alpha(BOX_X, BOX_Y + BOX_H - FOOTER_H, BOX_W, FOOTER_H, 28, 42, 34, 250);
+    draw_border(BOX_X, BOX_Y, BOX_W, BOX_H, 120, 162, 132);
+    fill_rect(BOX_X + 1, BOX_Y + HEADER_H, BOX_W - 2, 1, 90, 130, 100);
+    fill_rect(BOX_X + 1, BOX_Y + BOX_H - FOOTER_H, BOX_W - 2, 1, 70, 104, 80);
+
+    /* Header title. */
+    draw_text_ex(BOX_X + 16, BOX_Y + 10, pv.title, BOX_W - 32, 248, 255, 248, 0);
+
+    if (pv.is_text) {
+        int max_scroll = pv.line_count > TEXT_ROWS ? pv.line_count - TEXT_ROWS : 0;
+        int scroll = clampi(ov.stack[top_idx].scroll, 0, max_scroll);
+        ov.stack[top_idx].scroll = scroll;
+        for (int i = 0; i < TEXT_ROWS && scroll + i < pv.line_count; ++i) {
+            const char *line = pv.lines[scroll + i];
+            int is_hdr = (line[0] != '\0' && line[0] != ' ' && line[0] != '-');
+            draw_text_ex(BOX_X + 16, TEXT_TOP + i * TEXT_LINE_H, line, BOX_W - 32,
+                         is_hdr ? 245 : 210, is_hdr ? 255 : 230, is_hdr ? 190 : 215, 1);
+        }
+        if (max_scroll > 0) {
+            char ind[32];
+            snprintf(ind, sizeof(ind), "%d/%d", scroll + 1, max_scroll + 1);
+            draw_text_ex(BOX_X + BOX_W - 60, BOX_Y + 10, ind, 52, 195, 220, 200, 1);
         }
     } else {
-        int step;
-        for (step = 0; step < 8; ++step) {
-            fill_rect(x + 3 + step, y + 3 + step, 1, 1, fg, fg, fg);
-            fill_rect(x + 10 - step, y + 3 + step, 1, 1, fg, fg, fg);
+        int at = clampi(ov.stack[top_idx].at, 0, pv.item_count > 0 ? pv.item_count - 1 : 0);
+        ov.stack[top_idx].at = at;
+        for (int i = 0; i < pv.item_count; ++i) {
+            const menu_item *it = &pv.items[i];
+            int y = ITEM_TOP + i * ITEM_H;
+            int selected = (i == at);
+            if (selected) {
+                fill_rect_alpha(BOX_X + 10, y - 3, BOX_W - 20, ITEM_H - 2, 58, 108, 72, 245);
+                draw_border(BOX_X + 10, y - 3, BOX_W - 20, ITEM_H - 2, 140, 210, 155);
+            }
+            draw_text_ex(BOX_X + 22, y + 4, it->label, 270,
+                         selected ? 255 : 218, selected ? 255 : 234, selected ? 255 : 220, 0);
+            if (it->value[0]) {
+                int vw = measure_text(it->value, 1);
+                int vx = BOX_X + BOX_W - 22 - vw;
+                if (vx < BOX_X + 240) vx = BOX_X + 240;
+                draw_text_ex(vx, y + 4, it->value, BOX_X + BOX_W - 20 - vx,
+                             selected ? 160 : 175, selected ? 245 : 205, selected ? 255 : 185, 1);
+            }
         }
     }
-}
 
-static void draw_panel_frame(const overlay_panel *p)
-{
-    float border = (float)ov.frame_border;
-    float bw, bh, sx[4], sy[4], dx[4], dy[4];
-    int row, col;
-
-    if (!ov.frame_bmp.pixels) {
-        fill_rect(p->x, p->y, p->w, p->h, 40, 40, 52);
-        if (p->h > TITLE_HEIGHT + 1.0f)
-            draw_skin_fill(&ov.panel_bmp, p->x + 1.0f, p->y + TITLE_HEIGHT,
-                           p->w - 2.0f, p->h - TITLE_HEIGHT - 1.0f, 115, 115, 115);
-        fill_rect(p->x, p->y, p->w, 1.0f, 159, 159, 175);
-        fill_rect(p->x + p->w - 1.0f, p->y, 1.0f, p->h, 159, 159, 175);
-        return;
+    /* Footer: status message or navigation hints (MENU-6). */
+    if (ov.status_msg[0]) {
+        draw_text_ex(BOX_X + 16, BOX_Y + BOX_H - FOOTER_H + 10, ov.status_msg,
+                     BOX_W - 32, 255, 225, 120, 1);
+    } else if (pv.is_text) {
+        draw_text_ex(BOX_X + 16, BOX_Y + BOX_H - FOOTER_H + 10,
+                     "Up/Down: Scroll   B/Esc: Back   Start/F12: Close",
+                     BOX_W - 32, 178, 204, 184, 1);
+    } else {
+        draw_text_ex(BOX_X + 16, BOX_Y + BOX_H - FOOTER_H + 10,
+                     "D-Pad/Arrows: Move  A/Enter: Select  B/Esc: Back",
+                     BOX_W - 32, 178, 204, 184, 1);
     }
-
-    bw = fminf(border, p->w / 2.0f);
-    bh = fminf(border, p->h / 2.0f);
-    sx[0] = 0; sx[1] = border; sx[2] = (float)ov.frame_bmp.w - border; sx[3] = (float)ov.frame_bmp.w;
-    sy[0] = 0; sy[1] = border; sy[2] = (float)ov.frame_bmp.h - border; sy[3] = (float)ov.frame_bmp.h;
-    dx[0] = p->x; dx[1] = p->x + bw; dx[2] = p->x + p->w - bw; dx[3] = p->x + p->w;
-    dy[0] = p->y; dy[1] = p->y + bh; dy[2] = p->y + p->h - bh; dy[3] = p->y + p->h;
-
-    for (row = 0; row < 3; ++row) {
-        for (col = 0; col < 3; ++col) {
-            float dw = dx[col + 1] - dx[col];
-            float dh = dy[row + 1] - dy[row];
-            if (dw > 0 && dh > 0)
-                blit_scaled_tinted(&ov.frame_bmp,
-                                   sx[col], sy[row], sx[col + 1] - sx[col], sy[row + 1] - sy[row],
-                                   dx[col], dy[row], dw, dh, 255, 255, 255, 0);
-        }
-    }
-    if (p->h > TITLE_HEIGHT + border + 2.0f)
-        fill_rect(p->x + border, p->y + TITLE_HEIGHT + 1.0f,
-                  p->w - 2.0f * border, p->h - TITLE_HEIGHT - border - 2.0f, 91, 91, 91);
 }
 
-static int is_heading(const char *s)
-{
-    return !strcmp(s, "Host controls") ||
-           !strcmp(s, "Gamepad flight") ||
-           !strcmp(s, "EF2000 keyboard - main flight") ||
-           !strcmp(s, "Views") ||
-           !strcmp(s, "Other useful shortcuts") ||
-           !strcmp(s, "Video / OpenGL");
-}
-
-static void render_overlay(const ef_overlay_stats *stats)
+static void render_all(const ef_overlay_stats *stats)
 {
     memset(ov.pixels, 0, sizeof(ov.pixels));
 
@@ -1115,122 +1312,27 @@ static void render_overlay(const ef_overlay_stats *stats)
         char label[64];
         snprintf(label, sizeof(label), "SDL FPS %d   CHANGED FPS %d",
                  ov.last_present_fps, ov.last_changed_fps);
-        fill_rect(5, 5, 240, 20, 0, 0, 0);
-        draw_text(10, 11, label, 230, 255, 255, 255);
+        fill_rect_alpha(6, 6, 220, 18, 0, 0, 0, 210);
+        draw_text_ex(12, 11, label, 208, 255, 255, 255, 1);
     }
 
-    if (!ov.visible)
-        return;
-
-    for (int z = 0; z < 2; ++z) {
-        int index = ov.order[z];
-        overlay_panel *p = &ov.panels[index];
-        int focused = ov.focused == index;
-        const char *title = index == 0 ? "Flight Controls" : "System Monitor";
-        float title_w, tab_w, inset;
-        int rows, max_scroll, scroll, max_px, line;
-        char diag_buf[10][64];
-        const char *diag_lines[10];
-        const char *const *lines;
-        int line_count;
-
-        if (!p->open)
-            continue;
-
-        /* Original windows cast their solid offset shadow to the left. */
-        fill_rect(p->x - 4.0f, p->y + 4.0f, p->w, p->h, 0, 0, 0);
-        draw_panel_frame(p);
-
-        title_w = (float)measure_text(title);
-        tab_w = fminf(p->w - 67.0f, title_w + 20.0f);
-        if (ov.title_bmp.pixels) {
-            draw_skin_fill(&ov.title_bmp, p->x + 1.0f, p->y + 1.0f,
-                           p->w - 2.0f, TITLE_HEIGHT - 3.0f, 45, 59, 35);
-            fill_rect(p->x + 1.0f, p->y, p->w - 2.0f, 1.0f, 159, 159, 175);
-            fill_rect(p->x + 1.0f, p->y + TITLE_HEIGHT - 2.0f, p->w - 2.0f, 2.0f, 40, 40, 52);
-            draw_text(p->x + 13.0f, p->y + 6.0f, title, (int)(p->w - 68.0f), 255, 255, 255);
-        } else {
-            draw_skin_fill(&ov.title_bmp, p->x + 5.0f, p->y + 5.0f,
-                           tab_w - 9.0f, 17.0f, focused ? 62 : 46,
-                           focused ? 69 : 51, focused ? 42 : 31);
-            draw_skin_fill(&ov.title_bmp, p->x + 5.0f + tab_w - 9.0f, p->y + 8.0f,
-                           9.0f, 14.0f, focused ? 62 : 46,
-                           focused ? 69 : 51, focused ? 42 : 31);
-            fill_rect(p->x + 5.0f, p->y + 4.0f, tab_w - 12.0f, 1.0f, 173, 185, 159);
-            fill_rect(p->x + 5.0f + tab_w - 12.0f, p->y + 5.0f, 5.0f, 1.0f, 173, 185, 159);
-            fill_rect(p->x + 5.0f + tab_w - 7.0f, p->y + 6.0f, 4.0f, 1.0f, 173, 185, 159);
-            draw_text(p->x + 10.0f, p->y + 9.0f, title, (int)(tab_w - 10.0f), 255, 255, 255);
-        }
-
-        draw_chrome_button(p->x + p->w - 47.0f, p->y + 4.0f, 0, p->minimized);
-        draw_chrome_button(p->x + p->w - 32.0f, p->y + 4.0f, 1, p->maximized);
-        draw_chrome_button(p->x + p->w - 17.0f, p->y + 4.0f, 2, 0);
-        if (p->minimized)
-            continue;
-
-        fill_rect(p->x + p->w - 13.0f, p->y + p->h - 7.0f, 8.0f, 1.0f, 159, 159, 175);
-        fill_rect(p->x + p->w - 7.0f, p->y + p->h - 13.0f, 1.0f, 8.0f, 159, 159, 175);
-
-        if (index == 0) {
-            lines = controls_lines;
-            line_count = CONTROLS_LINE_COUNT;
-        } else {
-            const char *mode = stats->view_mode == 2 ? "OpenXR"
-                             : stats->view_mode == 1 ? "Stereo" : "Flat";
-            snprintf(diag_buf[0], sizeof(diag_buf[0]), "Video / OpenGL");
-            snprintf(diag_buf[1], sizeof(diag_buf[1]), "SDL FPS: %d", ov.last_present_fps);
-            snprintf(diag_buf[2], sizeof(diag_buf[2]), "Changed: %d", ov.last_changed_fps);
-            snprintf(diag_buf[3], sizeof(diag_buf[3]), "Video: %ux%u",
-                     stats->video_width, stats->video_height);
-            snprintf(diag_buf[4], sizeof(diag_buf[4]), "Renderer: %s",
-                     stats->software ? "Software" : "OpenGL");
-            snprintf(diag_buf[5], sizeof(diag_buf[5]), "View: %s", mode);
-            diag_buf[6][0] = '\0';
-            if (stats->gamepad_active)
-                snprintf(diag_buf[7], sizeof(diag_buf[7]), "Throttle: %d%%",
-                         stats->throttle_percent);
-            else
-                snprintf(diag_buf[7], sizeof(diag_buf[7]), "Alt+G: GL / orig");
-            snprintf(diag_buf[8], sizeof(diag_buf[8]), "Runs while overlay open");
-            for (int k = 0; k < 9; ++k)
-                diag_lines[k] = diag_buf[k];
-            lines = diag_lines;
-            line_count = 9;
-        }
-
-        rows = (int)((p->h - TITLE_HEIGHT - 35.0f) / LINE_HEIGHT);
-        if (rows < 1)
-            rows = 1;
-        max_scroll = line_count > rows ? line_count - rows : 0;
-        p->scroll = clampi(p->scroll, 0, max_scroll);
-        scroll = p->scroll;
-        inset = ov.frame_bmp.pixels ? fmaxf(10.0f, (float)ov.frame_border + 2.0f) : 10.0f;
-        max_px = (int)(p->w - inset - 10.0f);
-        if (max_px < 1)
-            max_px = 1;
-
-        for (line = scroll; line < line_count && line < scroll + rows; ++line) {
-            const char *val = lines[line];
-            int h = is_heading(val);
-            draw_text(p->x + inset, p->y + 31.0f + (float)(line - scroll) * LINE_HEIGHT,
-                      val, max_px, h ? 218 : 242, h ? 226 : 242, h ? 204 : 242);
-        }
-        draw_text(p->x + inset, p->y + p->h - 15.0f,
-                  index == 0 ? "Scroll: wheel / Up-Down" : "Live guest display",
-                  max_px, 210, 218, 204);
-    }
-
-    fill_rect(0, 458, 640, 22, 39, 43, 23);
-    draw_text(8, 465, "F12 Close  Alt+G Renderer  F11/Alt+Enter Fullscreen  Tab Focus",
-              624, 255, 255, 255);
+    if (ov.visible)
+        render_menu();
+    else if (stats->help_lb || stats->help_rb)
+        render_help_hud(stats);
 }
 
 int ef_overlay_update(const ef_overlay_stats *stats, int *active)
 {
-    int draw = ov.show_fps || ov.visible;
+    int help_active = !ov.visible && (stats->help_lb || stats->help_rb);
+    int draw = ov.show_fps || ov.visible || help_active;
     *active = draw;
+    ov.last_stats = *stats;
+
     if (!draw) {
         ov.had_active = 0;
+        ov.last_help_lb = 0;
+        ov.last_help_rb = 0;
         return 0;
     }
 
@@ -1242,9 +1344,16 @@ int ef_overlay_update(const ef_overlay_stats *stats, int *active)
         ring_push(&ov.changes, now);
     ring_prune(&ov.changes, oldest);
 
-    int need_render = ov.dirty || !ov.had_active;
+    int need_render = ov.dirty || !ov.had_active ||
+                      stats->help_lb != ov.last_help_lb ||
+                      stats->help_rb != ov.last_help_rb;
     if (!need_render && (ov.presents.count != ov.last_present_fps ||
                          ov.changes.count != ov.last_changed_fps)) {
+        if (now - ov.last_fps_draw_ns >= SDL_NS_PER_SECOND / 4u)
+            need_render = 1;
+    }
+    if (!need_render && ov.visible && ov.depth > 0 &&
+        ov.stack[ov.depth - 1].page == PAGE_SYSTEM) {
         if (now - ov.last_fps_draw_ns >= SDL_NS_PER_SECOND / 4u)
             need_render = 1;
     }
@@ -1255,9 +1364,11 @@ int ef_overlay_update(const ef_overlay_stats *stats, int *active)
     ov.last_present_fps = ov.presents.count;
     ov.last_changed_fps = ov.changes.count;
     ov.last_fps_draw_ns = now;
+    ov.last_help_lb = stats->help_lb;
+    ov.last_help_rb = stats->help_rb;
     ov.dirty = 0;
     ov.had_active = 1;
-    render_overlay(stats);
+    render_all(stats);
     return 1;
 }
 

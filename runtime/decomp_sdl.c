@@ -33,6 +33,9 @@ static struct {
     void *quit_data;
     int (*joy_hook)(int16_t axes[4], uint8_t *buttons);
     int (*joy_init_hook)(int index);
+    int (*pause_hook)(void);
+    float audio_gain;
+    int audio_gain_set;
 } front;
 
 /* SDL scancode (USB HID usage) to PC set-1 make code; extended keys get
@@ -159,6 +162,41 @@ void ef_decomp_sdl_set_joystick_init_hook(int (*hook)(int index))
     front.joy_init_hook = hook;
 }
 
+void ef_decomp_sdl_set_pause_hook(int (*hook)(void))
+{
+    front.pause_hook = hook;
+}
+
+void ef_decomp_sdl_set_audio_gain(float gain)
+{
+    if (gain < 0.0f)
+        gain = 0.0f;
+    if (gain > 1.0f)
+        gain = 1.0f;
+    front.audio_gain = gain;
+    front.audio_gain_set = 1;
+    if (front.audio)
+        SDL_SetAudioStreamGain(front.audio, gain);
+}
+
+void ef_decomp_sdl_get_mouse(float *x, float *y, uint32_t *buttons)
+{
+    if (x)
+        *x = front.mouse_x;
+    if (y)
+        *y = front.mouse_y;
+    if (buttons)
+        *buttons = front.buttons;
+}
+
+void ef_decomp_sdl_set_mouse(float x, float y, uint32_t buttons)
+{
+    front.mouse_x = x;
+    front.mouse_y = y;
+    front.buttons = buttons & 3u;
+    update_mouse();
+}
+
 int ef_decomp_sdl_joystick(int index)
 {
     if (front.joy_init_hook) {
@@ -241,6 +279,8 @@ int ef_decomp_sdl_audio(void)
         front.audio = NULL;
         return 0;
     }
+    if (front.audio_gain_set)
+        SDL_SetAudioStreamGain(front.audio, front.audio_gain);
     ef_decomp_enable_audio(1);
     return 1;
 }
@@ -290,6 +330,25 @@ static void tick(void *data)
         pump_events();
         if (front.stick_axes || front.joy_hook)
             sample_joystick();
+        if (front.pause_hook && front.pause_hook()) {
+            if (front.audio)
+                SDL_ClearAudioStream(front.audio);
+            while (front.pause_hook && front.pause_hook()) {
+                Uint64 frame_start = SDL_GetTicksNS();
+                Uint64 delay_ns;
+                pump_events();
+                if (front.stick_axes || front.joy_hook)
+                    sample_joystick();
+                delay_ns = ef_video_draw();
+                now = SDL_GetTicksNS();
+                if (now - frame_start < delay_ns)
+                    SDL_DelayNS(delay_ns - (now - frame_start));
+            }
+            now = SDL_GetTicksNS();
+            front.start_ns = now - virtual_ns;
+            front.next_frame_ns = now;
+            return;
+        }
         if (front.audio)
             pump_audio(now);
         front.next_frame_ns = now + ef_video_draw();

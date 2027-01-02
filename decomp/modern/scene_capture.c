@@ -90,6 +90,7 @@ typedef struct window { int32_t left, right, top, bottom; } window;
 
 static struct {
     int disabled;
+    int in_flight;    /* inside mission_loop_3dd30 */
     int in_pass;      /* between the viewport setup and the last queue's end */
     int last_queue;   /* the scene nodes are queued; only they are left */
     int recorded;     /* the frame being built has a world */
@@ -117,6 +118,11 @@ void ef_scene_enable(int enabled)
 {
     capture.disabled = !enabled;
     ef_fine_enable(enabled);
+}
+
+int ef_scene_in_flight(void)
+{
+    return capture.in_flight;
 }
 
 const ef_scene_frame *ef_scene_current(uint64_t *serial)
@@ -990,9 +996,11 @@ void cycle_page_dc280(void)
 
 void mission_loop_3dd30(void)
 {
+    capture.in_flight = 1;
     ef_fine_start_flight();
     ef_original_mission_loop_3dd30();
     ef_fine_end_flight();
+    capture.in_flight = 0;
     capture.visible = 0;
     capture.recorded = 0;
     capture.in_pass = 0;
