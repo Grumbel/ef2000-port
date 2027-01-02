@@ -24,6 +24,7 @@
     X(CreateProgram) \
     X(CreateShader) \
     X(DeleteShader) \
+    X(DeleteTextures) \
     X(Disable) \
     X(DisableVertexAttribArray) \
     X(DrawArrays) \
@@ -62,6 +63,8 @@
     X(BindVertexArray) \
     X(BlitFramebuffer) \
     X(CheckFramebufferStatus) \
+    X(DeleteFramebuffers) \
+    X(DeleteRenderbuffers) \
     X(FramebufferRenderbuffer) \
     X(FramebufferTexture2D) \
     X(GenFramebuffers) \

@@ -192,6 +192,15 @@ static int current_egl(XrGraphicsBindingEGLMNDX *binding)
     return 1;
 }
 
+static void clear_gl_errors(void)
+{
+    /* VR-6: SteamVR treats stale GL errors as its own and leaks swapchains. */
+    int i;
+
+    for (i = 0; i < 64 && gl.GetError && gl.GetError() != GL_NO_ERROR; ++i)
+        ;
+}
+
 static int failed(const char *what, XrResult result)
 {
     char name[XR_MAX_RESULT_STRING_SIZE] = "";
@@ -238,8 +247,8 @@ static int create_instance(int use_egl)
         return 0;
     }
     if (use_egl && !has_extension(list, count, enabled[1])) {
-        fputs("ef2000-modern: headset: the OpenXR runtime does not support EGL windows;\n"
-              "try SDL_VIDEO_DRIVER=x11\n", stderr);
+        fputs("ef2000-modern: headset: the OpenXR runtime is too old for a Wayland window\n"
+              "(missing XR_MNDX_egl_enable); update the runtime\n", stderr);
         return 0;
     }
     strcpy(info.applicationInfo.applicationName, "EF2000");
@@ -375,6 +384,7 @@ static int create_session(const void *binding)
     }
     session.next = binding;
     session.systemId = vr.system;
+    clear_gl_errors();
     result = xrCreateSession(vr.instance, &session, &vr.session);
     if (XR_FAILED(result))
         return failed("xrCreateSession", result);
@@ -386,6 +396,7 @@ static int create_session(const void *binding)
     format = choose_format();
     if (!format)
         return failed("no picture format", XR_ERROR_SWAPCHAIN_FORMAT_UNSUPPORTED);
+    clear_gl_errors();
     for (i = 0; i < 2; ++i)
         if (!create_swapchain(&vr.eyes[i], &views[i], format))
             return 0;
@@ -442,6 +453,8 @@ int ef_vr_open(int samples)
 
 void ef_vr_close(void)
 {
+    int i;
+
     if (waiter.started) {
         finish_waiting();
         pthread_mutex_lock(&waiter.lock);
@@ -451,6 +464,28 @@ void ef_vr_close(void)
         pthread_join(waiter.thread, NULL);
         waiter.started = 0;
     }
+    for (i = 0; i < 2; ++i) {
+        eye_buffers *eye = &vr.eyes[i];
+        if (eye->chain != XR_NULL_HANDLE) {
+            xrDestroySwapchain(eye->chain);
+            eye->chain = XR_NULL_HANDLE;
+        }
+        if (eye->chain_target && gl.DeleteFramebuffers)
+            gl.DeleteFramebuffers(1, &eye->chain_target);
+        if (eye->target && gl.DeleteFramebuffers)
+            gl.DeleteFramebuffers(1, &eye->target);
+        if (eye->multisampled_target && gl.DeleteFramebuffers)
+            gl.DeleteFramebuffers(1, &eye->multisampled_target);
+        if (eye->multisampled && gl.DeleteRenderbuffers)
+            gl.DeleteRenderbuffers(1, &eye->multisampled);
+        if (eye->texture && gl.DeleteTextures)
+            gl.DeleteTextures(1, &eye->texture);
+        memset(eye, 0, sizeof(*eye));
+    }
+    if (vr.space != XR_NULL_HANDLE) {
+        xrDestroySpace(vr.space);
+        vr.space = XR_NULL_HANDLE;
+    }
     if (vr.session != XR_NULL_HANDLE)
         xrDestroySession(vr.session);
     if (vr.instance != XR_NULL_HANDLE)
@@ -458,13 +493,15 @@ void ef_vr_close(void)
     vr.session = XR_NULL_HANDLE;
     vr.instance = XR_NULL_HANDLE;
     vr.running = 0;
+    vr.frame_begun = 0;
 }
 
 static void poll_events(void)
 {
     XrEventDataBuffer event = { .type = XR_TYPE_EVENT_DATA_BUFFER };
+    XrResult result;
 
-    while (xrPollEvent(vr.instance, &event) == XR_SUCCESS) {
+    while ((result = xrPollEvent(vr.instance, &event)) == XR_SUCCESS) {
         if (event.type == XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED) {
             XrSessionState state = ((XrEventDataSessionStateChanged *)&event)->state;
             if (state == XR_SESSION_STATE_READY) {
@@ -480,12 +517,23 @@ static void poll_events(void)
                 vr.running = 0;
                 vr.exit_requested = 1;
             }
+        } else if (event.type == XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING) {
+            /* VR-5: recentering in the runtime resets our own offset. */
+            memcpy(vr.seat_from_space, ef_unturned, sizeof(vr.seat_from_space));
+            memset(vr.origin, 0, sizeof(vr.origin));
+            vr.recentre = 0;
         } else if (event.type == XR_TYPE_EVENT_DATA_INSTANCE_LOSS_PENDING) {
             vr.running = 0;
             vr.exit_requested = 1;
         }
         memset(&event, 0, sizeof(event));
         event.type = XR_TYPE_EVENT_DATA_BUFFER;
+    }
+    if (XR_FAILED(result)) {
+        /* VR-1: a runtime crash has no exit event; xrPollEvent fails instead. */
+        failed("OpenXR runtime connection lost (xrPollEvent)", result);
+        vr.running = 0;
+        vr.exit_requested = 1;
     }
 }
 
@@ -644,6 +692,7 @@ void ef_vr_end_eye(int index)
 
     if (eye->multisampled)
         copy_picture(eye->multisampled_target, eye->target, eye);
+    clear_gl_errors();
     if (XR_SUCCEEDED(xrAcquireSwapchainImage(eye->chain, &acquire, &image))) {
         wait.timeout = XR_INFINITE_DURATION;
         if (XR_SUCCEEDED(xrWaitSwapchainImage(eye->chain, &wait)) && image < eye->image_count) {
@@ -659,6 +708,7 @@ void ef_vr_end_eye(int index)
 
 void ef_vr_end(void)
 {
+    clear_gl_errors();
     end_frame(1);
 }
 

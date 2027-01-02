@@ -12,10 +12,14 @@ nix run .#ef2000-modern -- --vr /path/to/EF2000   # OpenXR headset
 nix run .#ef2000-modern -- --help                 # all options
 ```
 
-| Key | Effect |
+| Key / Button | Effect |
 | --- | --- |
-| Ctrl+F11 | the direction you look in becomes straight ahead (headset) |
-| Ctrl+F12 | switch between OpenGL and the game's own renderer |
+| F12 / Start | toggle the host overlay (Flight Controls / System Monitor) |
+| F11 / Alt+Enter | toggle fullscreen |
+| Alt+G | switch between OpenGL and the game's own renderer |
+| Ctrl+R | the direction you look in becomes straight ahead (headset active) |
+| Back (gamepad) | send Esc to the game |
+| F10 / Shift+F12 | passed through to EF2000 (padlock / screenshot) |
 
 `--vr` needs a running OpenXR runtime (Monado, SteamVR) and OpenGL 3.3. Menus
 appear on a flat screen 2 m away. The mouse uses the whole window.
@@ -107,9 +111,13 @@ Use a private Xvfb display. Without a GPU, set `LIBGL_ALWAYS_SOFTWARE=1`; Mesa
 then has no multisampled OpenGL 3.3 window, so add `--msaa 0` or the game
 falls back to OpenGL ES.
 
+- `--vr-sim Y,P,R` draws both eyes side by side without a runtime.
 - `--stereo` shows both eyes. `--eye-distance 1000` exaggerates the depth and
   reveals objects at a wrong scale.
 - `--head 70,0,0,110` looks 70 degrees right with a 110 degree field of view.
+- `--original` starts with the game's own software renderer (Alt+G switches back).
+- `--show-paths` prints resolved XDG / portable `userdata/` directories and exits.
+- `--version` prints `ef2000-modern <version>` and exits.
 - `--head-position 0.15,0.05,0.1` leans 15 cm right, 5 cm up and 10 cm forward.
   The cockpit must shift against the landscape, the HUD must not.
 - `--vr` works with Monado's null compositor. The service needs a pipe as

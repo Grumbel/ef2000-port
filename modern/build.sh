@@ -16,7 +16,15 @@ objects=$1 build=$2 output=$3
 cc=${CC:-cc}
 objcopy=${OBJCOPY:-objcopy}
 objdump=${OBJDUMP:-objdump}
+version=${EF2000_VERSION:-}
+if [ -z "$version" ] && [ -r VERSION ]; then
+	version=$(head -n 1 VERSION)
+fi
+if [ -z "$version" ]; then
+	version=0.0.0-dev
+fi
 cflags=(-std=c11 -O2 -g -Wall -Wextra -Werror -DEF_DECOMP_NATIVE=1 -DEF_DECOMP_SDL=1
+	-DEF2000_MODERN_VERSION="\"$version\""
 	-fno-strict-aliasing -fwrapv -ffunction-sections -fdata-sections
 	-Wno-error=int-to-pointer-cast -Wno-error=parentheses
 	-Idecomp/include -Iruntime -Idecomp/modern -Imodern)

@@ -15,7 +15,7 @@
 #define EF_OVERLAY_HEIGHT 480
 
 typedef struct ef_overlay_options {
-    int no_fps;                   /* hide the top-left FPS HUD */
+    int show_fps;                 /* show the top-left FPS HUD (--show-fps) */
     int fullscreen;               /* start in fullscreen mode */
     int frame_border;             /* 9-slice border pixels (1..32, default 12) */
     const char *frame_bmp;        /* optional 9-slice window frame BMP */

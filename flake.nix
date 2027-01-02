@@ -44,7 +44,7 @@
       modernSource = lib.fileset.toSource {
         root = ./.;
         fileset = lib.fileset.unions [
-          modernFiles ./runtime ./tools ./decomp ./LICENSES
+          modernFiles ./runtime ./tools ./decomp ./LICENSES ./VERSION
         ];
       };
       windowsFor = target: crossPkgs: import ./nix/windows.nix {
@@ -459,7 +459,8 @@
         dontStrip = true;
         buildPhase = ''
           runHook preBuild
-          OPENXR=1 CHECK_SHAPE_SCALE=1 bash modern/build.sh ${decompObjects}/lib/ef2000/gcc-objects build ef2000-modern
+          EF2000_VERSION=${lib.escapeShellArg version} OPENXR=1 CHECK_SHAPE_SCALE=1 \
+            bash modern/build.sh ${decompObjects}/lib/ef2000/gcc-objects build ef2000-modern
           ./ef2000-modern --self-test
           runHook postBuild
         '';
@@ -481,6 +482,7 @@
           description = "EF2000 recovered code with an OpenGL renderer";
           platforms = [ system ];
           mainProgram = "ef2000-modern";
+          license = lib.licenses.gpl3Plus;
         };
       };
       # OpenWatcom build: retained OMF objects for hybrid splicing and an
@@ -692,6 +694,32 @@
           grep -q 'Linux / GCC' "$out"
           grep -q 'high-score comparison: passed' "$out"
           test -s ${decompLinux}/lib/ef2000/libef2000-decomp.a
+        '';
+        app-ef2000-modern = pkgs.runCommand "ef2000-modern-app-check" {} ''
+          test -x ${modernLinux}/bin/ef2000-modern
+          touch "$out"
+        '';
+        modern-version = pkgs.runCommand "ef2000-modern-version-check" {} ''
+          actual=$(${modernLinux}/bin/ef2000-modern --version)
+          expected=${lib.escapeShellArg "ef2000-modern ${version}"}
+          if [ "$actual" != "$expected" ]; then
+            echo "ef2000-modern --version prints '$actual', not '$expected'" >&2
+            exit 1
+          fi
+          touch "$out"
+        '';
+        modern-help = pkgs.runCommand "ef2000-modern-help-check" {} ''
+          env -u HOME ${modernLinux}/bin/ef2000-modern --help > "$out"
+          grep -q 'ef2000-modern' "$out"
+          grep -q -- '--original' "$out"
+          grep -q -- '--vr-sim' "$out"
+          env -u HOME ${modernLinux}/bin/ef2000-modern --show-paths > paths.txt
+          grep -q '^config' paths.txt
+          grep -q '^state' paths.txt
+          if ${modernLinux}/bin/ef2000-modern --no-such-option > /dev/null 2>&1; then
+            echo "ef2000-modern accepts an unknown option" >&2
+            exit 1
+          fi
         '';
         app-decomp-watcom = pkgs.runCommand "ef2000-decomp-watcom-app-check" {} ''
           exe=${decompWatcom}/share/ef2000/dos/EFDECOMP.EXE

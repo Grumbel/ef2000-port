@@ -53,12 +53,12 @@ typedef struct time_ring {
 
 static const char *const controls_lines[] = {
     "Host controls",
-    "F12 / Gamepad Back Toggle overlay",
+    "F12 / Start        Toggle overlay",
     "F11 / Alt+Enter    Fullscreen",
-    "Ctrl+F12           OpenGL / software",
-    "Ctrl+F11           VR recentre",
-    "F10                Padlock (close help)",
-    "Esc                Close overlay",
+    "Alt+G              OpenGL / original",
+    "Ctrl+R             VR recenter",
+    "F10 / Shift+F12    Padlock / shot",
+    "Esc / B            Close overlay",
     "Tab                Next window",
     "H / D              Open help / stats",
     "Up/Down, PgUp/PgDn Scroll help",
@@ -70,6 +70,7 @@ static const char *const controls_lines[] = {
     "A / B / X / Y      Gameport buttons",
     "LB + A/B/X/Y       Gear/brake/ECM/radar",
     "RB + A/B/X/Y       Target/air/AG/view",
+    "Start / Back       Overlay / Esc",
     "--gamepad-raw      Original mapping",
     "",
     "EF2000 keyboard - main flight",
@@ -232,6 +233,7 @@ static const uint8_t builtin_font[95][5] = {
 };
 
 static struct {
+    SDL_Window *window;
     int show_fps;
     int visible;
     int dirty;
@@ -378,7 +380,8 @@ void ef_overlay_init(SDL_Window *window, const ef_overlay_options *options)
 
     ef_overlay_close();
     memset(&ov, 0, sizeof(ov));
-    ov.show_fps = options ? !options->no_fps : 1;
+    ov.window = window;
+    ov.show_fps = options ? options->show_fps : 0;
     ov.frame_border = (options && options->frame_border >= 1 && options->frame_border <= 32)
         ? options->frame_border : 12;
     ov.order[0] = 0;
@@ -654,9 +657,16 @@ static void toggle_overlay(void)
     ov.grab = GRAB_NONE;
     ov.dirty = 1;
     if (ov.visible) {
-        /* Release held guest keys and mouse buttons so nothing stays latched. */
+        /* Release held guest keys, mouse buttons, and grab so nothing stays latched (MENU-4). */
         release_held_guest_keys();
         ef_decomp_set_mouse(0, 0, 0);
+        if (ov.window) {
+            SDL_SetWindowMouseGrab(ov.window, false);
+            SDL_SetWindowRelativeMouseMode(ov.window, false);
+        }
+        SDL_ShowCursor();
+    } else {
+        SDL_HideCursor();
     }
 }
 
@@ -762,23 +772,20 @@ int ef_overlay_filter_event(SDL_Window *window, const SDL_Event *event)
         int down = event->type == SDL_EVENT_KEY_DOWN;
         int repeat = event->key.repeat != 0;
         SDL_Scancode scan = event->key.scancode;
+        int shift = (event->key.mod & SDL_KMOD_SHIFT) != 0;
         int ctrl = (event->key.mod & SDL_KMOD_CTRL) != 0;
         int alt = (event->key.mod & SDL_KMOD_ALT) != 0;
 
-        /* Ctrl+F12 / Ctrl+F11 belong to video_gl.c (renderer / VR recentre). */
-        if (ctrl && (scan == SDL_SCANCODE_F12 || scan == SDL_SCANCODE_F11))
+        /* F10 (padlock) and Shift+F12 (screenshot) belong to EF2000. */
+        if (scan == SDL_SCANCODE_F10 || (scan == SDL_SCANCODE_F12 && shift && !ctrl && !alt))
             return 1;
 
-        /* F10 always belongs to EF2000 (padlock). */
-        if (scan == SDL_SCANCODE_F10)
-            return 1;
-
-        if (scan == SDL_SCANCODE_F12) {
+        if (scan == SDL_SCANCODE_F12 && !ctrl && !alt) {
             if (down && !repeat)
                 toggle_overlay();
             return 0;
         }
-        if (scan == SDL_SCANCODE_F11) {
+        if (scan == SDL_SCANCODE_F11 && !ctrl && !alt) {
             if (down && !repeat)
                 toggle_fullscreen(window);
             return 0;
@@ -1183,7 +1190,7 @@ static void render_overlay(const ef_overlay_stats *stats)
                 snprintf(diag_buf[7], sizeof(diag_buf[7]), "Throttle: %d%%",
                          stats->throttle_percent);
             else
-                snprintf(diag_buf[7], sizeof(diag_buf[7]), "Ctrl+F12: GL / SW");
+                snprintf(diag_buf[7], sizeof(diag_buf[7]), "Alt+G: GL / orig");
             snprintf(diag_buf[8], sizeof(diag_buf[8]), "Runs while overlay open");
             for (int k = 0; k < 9; ++k)
                 diag_lines[k] = diag_buf[k];
@@ -1214,7 +1221,7 @@ static void render_overlay(const ef_overlay_stats *stats)
     }
 
     fill_rect(0, 458, 640, 22, 39, 43, 23);
-    draw_text(8, 465, "F12 Close  F11 / Alt+Enter Fullscreen  Tab Focus  H Help  D Stats",
+    draw_text(8, 465, "F12 Close  Alt+G Renderer  F11/Alt+Enter Fullscreen  Tab Focus",
               624, 255, 255, 255);
 }
 

@@ -9,8 +9,10 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+#include "app_icon.h"
 #include "decomp_startup.h"
 #include "decomp_video.h"
 #include "gl_api.h"
@@ -18,9 +20,14 @@
 #include "overlay.h"
 #include "scene_capture.h"
 #include "scene_gl.h"
+#include "startup_report.h"
 #include "view.h"
 #ifdef EF_MODERN_OPENXR
 #include "vr.h"
+#endif
+
+#ifndef EF2000_MODERN_VERSION
+#define EF2000_MODERN_VERSION "0.0.0-dev"
 #endif
 
 #define FRAME_NS        (SDL_NS_PER_SECOND / 60u)
@@ -39,6 +46,8 @@ static struct {
     unsigned width, height; /* the game's screen */
     SDL_FRect screen;       /* where the window shows it, in window pixels */
     int menu;               /* that screen is all there is to see */
+    int swallow_alt_g;
+    int swallow_ctrl_r;
     uint32_t vga_hash;
     int had_vga;
     uint8_t rgb[EF_DECOMP_CAPTURE_MAX];
@@ -54,7 +63,7 @@ static int create_window(unsigned width, unsigned height, int es, int samples)
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, samples > 0);
     SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, samples);
-    video.window = SDL_CreateWindow("EF2000 (OpenGL)", (int)width, (int)height,
+    video.window = SDL_CreateWindow("EF2000", (int)width, (int)height,
                                     SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL);
     if (!video.window) {
         fprintf(stderr, "ef2000-modern: no OpenGL%s window (%s)\n",
@@ -73,28 +82,40 @@ static int create_window(unsigned width, unsigned height, int es, int samples)
     return 0;
 }
 
-/* Ctrl+F12 switches between OpenGL and the game's rasterizer, Ctrl+F11
- * makes the direction of the head the new straight ahead. Plain F12 toggles
- * the host overlay (Flight Controls / System Monitor) and F11 / Alt+Enter
- * toggles fullscreen. F10 always belongs to EF2000. */
+/* Alt+G switches between OpenGL and the original renderer (KEY-11, GFX-4),
+ * Ctrl+R recenters the headset view while VR is active (KEY-11, VR-5, VR-16).
+ * F12 toggles the host overlay and F11 / Alt+Enter toggles fullscreen.
+ * F10 (padlock) and Shift+F12 (screenshot) always belong to EF2000. */
 static bool SDLCALL filter_event(void *data, SDL_Event *event)
 {
     (void)data;
-    if ((event->type == SDL_EVENT_KEY_DOWN || event->type == SDL_EVENT_KEY_UP) &&
-        (event->key.mod & SDL_KMOD_CTRL) &&
-        (event->key.scancode == SDL_SCANCODE_F12 || event->key.scancode == SDL_SCANCODE_F11)) {
-        if (event->key.scancode == SDL_SCANCODE_F11) {
+    if (event->type == SDL_EVENT_KEY_DOWN || event->type == SDL_EVENT_KEY_UP) {
+        int down = event->type == SDL_EVENT_KEY_DOWN;
+        int repeat = event->key.repeat != 0;
+        SDL_Scancode scan = event->key.scancode;
+        int alt = (event->key.mod & SDL_KMOD_ALT) != 0;
+        int ctrl = (event->key.mod & SDL_KMOD_CTRL) != 0;
+
+        if (scan == SDL_SCANCODE_G && ((down && alt && !ctrl) || (!down && video.swallow_alt_g))) {
+            video.swallow_alt_g = down;
+            if (down && !repeat) {
+                ef_video_gl.software = !ef_video_gl.software;
+                ef_scene_enable(!ef_video_gl.software);
+                fprintf(stderr, "renderer: switched to %s\n",
+                        ef_video_gl.software ? "original" : "OpenGL");
+            }
+            return false;
+        }
+        if (scan == SDL_SCANCODE_R &&
+            ((down && ctrl && !alt && ef_video_gl.mode == EF_VIEW_HEADSET) ||
+             (!down && video.swallow_ctrl_r))) {
+            video.swallow_ctrl_r = down;
 #ifdef EF_MODERN_OPENXR
-            if (event->type == SDL_EVENT_KEY_DOWN)
+            if (down && !repeat && ef_video_gl.mode == EF_VIEW_HEADSET)
                 ef_vr_recentre();
 #endif
             return false;
         }
-        if (event->type == SDL_EVENT_KEY_DOWN && !event->key.repeat) {
-            ef_video_gl.software = !ef_video_gl.software;
-            ef_scene_enable(!ef_video_gl.software);
-        }
-        return false;
     }
     return ef_overlay_filter_event(video.window, event) != 0;
 }
@@ -104,6 +125,9 @@ SDL_Window *ef_video_open(unsigned width, unsigned height)
     /* The headset's pictures have their own multisampling. */
     int samples = ef_video_gl.mode == EF_VIEW_HEADSET ? 0 : ef_video_gl.samples;
     int es = ef_video_gl.gles, attempt;
+
+    /* INT-1, INT-2, INT-3, SDL3-6: metadata is set in main() before SDL_Init. */
+    SDL_SetHint(SDL_HINT_APP_NAME, "EF2000");
 
     if (ef_video_gl.width > 0 && ef_video_gl.height > 0) {
         width = (unsigned)ef_video_gl.width;
@@ -116,14 +140,14 @@ SDL_Window *ef_video_open(unsigned width, unsigned height)
                       attempt < 2 ? samples : 0);
     if (!video.window)
         return NULL;
-    fprintf(stderr, "ef2000-modern: %s on %s\n", (const char *)gl.GetString(GL_VERSION),
-            (const char *)gl.GetString(GL_RENDERER));
-    /* decomp_sdl.c paces the frames. */
-    SDL_GL_SetSwapInterval(0);
+    app_icon_set(video.window);
+    /* VR-8: while a headset session runs, xrWaitFrame sets the pace and vsync is off. */
+    SDL_GL_SetSwapInterval(ef_video_gl.vsync && ef_video_gl.mode != EF_VIEW_HEADSET ? 1 : 0);
+    report_video(video.window);
     ef_scene_gl_set_smooth_screen(ef_video_gl.smooth_scaling);
     {
         ef_overlay_options opts = {
-            .no_fps = ef_video_gl.no_fps,
+            .show_fps = ef_video_gl.show_fps,
             .fullscreen = ef_video_gl.fullscreen,
             .frame_border = ef_video_gl.overlay_frame_border,
             .frame_bmp = ef_video_gl.overlay_frame_bmp,
@@ -153,12 +177,20 @@ SDL_Window *ef_video_open(unsigned width, unsigned height)
     SDL_SetEventFilter(filter_event, NULL);
     ef_scene_enable(!ef_video_gl.software);
     if (ef_video_gl.mode == EF_VIEW_HEADSET) {
+        /* PAD-6 / VR-14: allow gamepad input when the headset has focus. */
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+        SDL_GL_MakeCurrent(video.window, video.context);
 #ifdef EF_MODERN_OPENXR
-        if (!ef_vr_open(ef_video_gl.samples))
+        if (!ef_vr_open(ef_video_gl.samples)) {
+            fputs("ef2000-modern: --vr failed to start OpenXR session; exiting\n", stderr);
+            ef_video_close();
+            exit(1);
+        }
 #else
-        fputs("ef2000-modern: built without OpenXR\n", stderr);
+        fputs("ef2000-modern: --vr requested, but built without OpenXR\n", stderr);
+        ef_video_close();
+        exit(1);
 #endif
-            ef_video_gl.mode = EF_VIEW_FLAT;
     }
     return video.window;
 }
@@ -364,8 +396,12 @@ Uint64 ef_video_draw(void)
     if (ef_video_gl.mode == EF_VIEW_HEADSET) {
         drawn = draw_headset(frame, width, height);
         if (ef_vr_exit_requested()) {
+            fprintf(stderr, "ef2000-modern: headset session ended; continuing in window\n");
+            SDL_GL_MakeCurrent(video.window, video.context);
             ef_vr_close();
             ef_video_gl.mode = EF_VIEW_FLAT;
+            SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "0");
+            SDL_GL_SetSwapInterval(ef_video_gl.vsync ? 1 : 0);
         }
     }
 #endif
@@ -416,8 +452,11 @@ void ef_video_close(void)
     ef_gamepad_close();
     ef_overlay_close();
 #ifdef EF_MODERN_OPENXR
-    if (ef_video_gl.mode == EF_VIEW_HEADSET)
+    if (ef_video_gl.mode == EF_VIEW_HEADSET) {
+        SDL_GL_MakeCurrent(video.window, video.context);
         ef_vr_close();
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "0");
+    }
 #endif
     SDL_GL_DestroyContext(video.context);
     SDL_DestroyWindow(video.window);
