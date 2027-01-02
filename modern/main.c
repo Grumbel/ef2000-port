@@ -25,6 +25,9 @@ static void print_usage(void)
          "\n"
          "Overlay and display options:\n"
          "  --fullscreen         start in fullscreen (F11 / Alt+Enter toggles)\n"
+         "  --geometry WxH       initial window size (overrides --scale)\n"
+         "  --aspect-ratio MODE  4:3 (default), native, or stretch\n"
+         "  --smooth-scaling     linear filtering on the 2D menu screen\n"
          "  --no-fps             hide the top-left FPS counter\n"
          "  --overlay-skin-dir D load optional skin/font/symbol BMPs from D\n"
          "  --overlay-dir D      alias for --overlay-skin-dir\n"
@@ -33,6 +36,11 @@ static void print_usage(void)
          "  --overlay-font-bmp F menu font BMP atlas (with .widths.txt beside it)\n"
          "  --overlay-symbols-bmp F  original button symbols BMP\n"
          "  (F12 opens the Flight Controls / System Monitor overlay; Esc closes)\n"
+         "\n"
+         "Gamepad options:\n"
+         "  --gamepad-raw        use raw axis mapping instead of flight profile\n"
+         "  --joystick-axes LIST custom 2 or 4 comma-separated axes (e.g. 0,-1,2,3)\n"
+         "  --trace-joystick     print joystick/gamepad sample changes\n"
          "\n"
          "View options:\n"
          "  --vr                 show the game in an OpenXR headset; Ctrl+F11 makes the\n"
@@ -92,6 +100,61 @@ static void position_argument(int argc, char **argv, int *i)
     ++*i;
 }
 
+static void geometry_argument(int argc, char **argv, int *i)
+{
+    int w = 0, h = 0;
+    char rest;
+
+    if (*i + 1 >= argc || sscanf(argv[*i + 1], "%dx%d%c", &w, &h, &rest) != 2 ||
+        w <= 0 || h <= 0 || w > 16384 || h > 16384) {
+        fputs("ef2000-modern: --geometry needs WIDTHxHEIGHT\n", stderr);
+        exit(2);
+    }
+    ef_video_gl.width = w;
+    ef_video_gl.height = h;
+    ++*i;
+}
+
+static void axes_argument(const char *value)
+{
+    const char *p = value;
+    int count = 0;
+
+    while (*p) {
+        int dir = 1;
+        char *end = NULL;
+        unsigned long idx;
+
+        if (*p == '-') {
+            dir = -1;
+            ++p;
+        }
+        idx = strtoul(p, &end, 10);
+        if (end == p || idx > 31 || (*end != ',' && *end != '\0') || count >= 4) {
+            fputs("ef2000-modern: --joystick-axes needs 2 or 4 axes (e.g. 0,-1,2,3)\n", stderr);
+            exit(2);
+        }
+        ef_video_gl.joystick_axis_index[count] = (unsigned)idx;
+        ef_video_gl.joystick_axis_dir[count] = dir;
+        ++count;
+        if (*end == ',') {
+            p = end + 1;
+            if (!*p) {
+                fputs("ef2000-modern: --joystick-axes has trailing comma\n", stderr);
+                exit(2);
+            }
+        } else {
+            break;
+        }
+    }
+    if (count != 2 && count != 4) {
+        fputs("ef2000-modern: --joystick-axes needs 2 or 4 axes\n", stderr);
+        exit(2);
+    }
+    ef_video_gl.joystick_axis_count = count;
+    ef_video_gl.gamepad_raw = 1;
+}
+
 int main(int argc, char **argv)
 {
     int kept = 1, i;
@@ -108,6 +171,30 @@ int main(int argc, char **argv)
             ef_video_gl.software = 1;
         } else if (strcmp(argv[i], "--fullscreen") == 0) {
             ef_video_gl.fullscreen = 1;
+        } else if (strcmp(argv[i], "--geometry") == 0) {
+            geometry_argument(argc, argv, &i);
+        } else if (strcmp(argv[i], "--smooth-scaling") == 0) {
+            ef_video_gl.smooth_scaling = 1;
+        } else if (strcmp(argv[i], "--aspect-ratio") == 0 && i + 1 < argc) {
+            const char *mode = argv[++i];
+            if (strcmp(mode, "4:3") == 0)
+                ef_video_gl.aspect = EF_ASPECT_4_3;
+            else if (strcmp(mode, "native") == 0)
+                ef_video_gl.aspect = EF_ASPECT_NATIVE;
+            else if (strcmp(mode, "stretch") == 0)
+                ef_video_gl.aspect = EF_ASPECT_STRETCH;
+            else {
+                fputs("ef2000-modern: --aspect-ratio needs 4:3, native, or stretch\n", stderr);
+                return 2;
+            }
+        } else if (strcmp(argv[i], "--gamepad-raw") == 0) {
+            ef_video_gl.gamepad_raw = 1;
+        } else if (strcmp(argv[i], "--trace-joystick") == 0) {
+            ef_video_gl.trace_joystick = 1;
+        } else if (strcmp(argv[i], "--joystick-axes") == 0 && i + 1 < argc) {
+            axes_argument(argv[++i]);
+        } else if (strncmp(argv[i], "--joystick-axes=", 16) == 0) {
+            axes_argument(argv[i] + 16);
         } else if (strcmp(argv[i], "--no-fps") == 0) {
             ef_video_gl.no_fps = 1;
         } else if (strcmp(argv[i], "--overlay-frame-bmp") == 0 && i + 1 < argc) {

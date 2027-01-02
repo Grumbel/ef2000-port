@@ -53,7 +53,7 @@ typedef struct time_ring {
 
 static const char *const controls_lines[] = {
     "Host controls",
-    "F12                Toggle overlay",
+    "F12 / Gamepad Back Toggle overlay",
     "F11 / Alt+Enter    Fullscreen",
     "Ctrl+F12           OpenGL / software",
     "Ctrl+F11           VR recentre",
@@ -62,6 +62,15 @@ static const char *const controls_lines[] = {
     "Tab                Next window",
     "H / D              Open help / stats",
     "Up/Down, PgUp/PgDn Scroll help",
+    "",
+    "Gamepad flight",
+    "Left stick         Roll / pitch",
+    "Right X            Rudder axis 4",
+    "Right Y            Latched throttle",
+    "A / B / X / Y      Gameport buttons",
+    "LB + A/B/X/Y       Gear/brake/ECM/radar",
+    "RB + A/B/X/Y       Target/air/AG/view",
+    "--gamepad-raw      Original mapping",
     "",
     "EF2000 keyboard - main flight",
     "P                  Pause",
@@ -250,6 +259,8 @@ static struct {
     int last_present_fps;
     int last_changed_fps;
     Uint64 last_fps_draw_ns;
+    uint8_t held_normal[128];
+    uint8_t held_ext[128];
 
     uint32_t pixels[EF_OVERLAY_WIDTH * EF_OVERLAY_HEIGHT];
 } ov;
@@ -565,6 +576,74 @@ static void overlay_open_panel(int kind)
     ov.dirty = 1;
 }
 
+/* SDL scancode to PC set-1 make code (mirrors runtime/decomp_sdl.c). */
+static int overlay_pc_scancode(SDL_Scancode scan, int *extended)
+{
+    static const uint8_t letters[26] = {
+        0x1e, 0x30, 0x2e, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17, 0x24, 0x25, 0x26, 0x32,
+        0x31, 0x18, 0x19, 0x10, 0x13, 0x1f, 0x14, 0x16, 0x2f, 0x11, 0x2d, 0x15, 0x2c
+    };
+    static const uint8_t signs[18] = {
+        0x1c, 0x01, 0x0e, 0x0f, 0x39, 0x0c, 0x0d, 0x1a, 0x1b, 0x2b, 0x2b, 0x27,
+        0x28, 0x29, 0x33, 0x34, 0x35, 0x3a
+    };
+    static const uint8_t nav[10] = {
+        0x52, 0x47, 0x49, 0x53, 0x4f, 0x51, 0x4d, 0x4b, 0x50, 0x48
+    };
+    static const uint8_t keypad[11] = {
+        0x4f, 0x50, 0x51, 0x4b, 0x4c, 0x4d, 0x47, 0x48, 0x49, 0x52, 0x53
+    };
+    *extended = 0;
+    if (scan >= SDL_SCANCODE_A && scan <= SDL_SCANCODE_Z)
+        return letters[scan - SDL_SCANCODE_A];
+    if (scan >= SDL_SCANCODE_1 && scan <= SDL_SCANCODE_0)
+        return 0x02 + (scan - SDL_SCANCODE_1);
+    if (scan >= SDL_SCANCODE_RETURN && scan <= SDL_SCANCODE_CAPSLOCK)
+        return signs[scan - SDL_SCANCODE_RETURN];
+    if (scan >= SDL_SCANCODE_F1 && scan <= SDL_SCANCODE_F10)
+        return 0x3b + (scan - SDL_SCANCODE_F1);
+    if (scan >= SDL_SCANCODE_INSERT && scan <= SDL_SCANCODE_UP) {
+        *extended = 1;
+        return nav[scan - SDL_SCANCODE_INSERT];
+    }
+    if (scan >= SDL_SCANCODE_KP_1 && scan <= SDL_SCANCODE_KP_PERIOD)
+        return keypad[scan - SDL_SCANCODE_KP_1];
+    switch (scan) {
+    case SDL_SCANCODE_F11: return 0x57;
+    case SDL_SCANCODE_F12: return 0x58;
+    case SDL_SCANCODE_SCROLLLOCK: return 0x46;
+    case SDL_SCANCODE_NUMLOCKCLEAR: return 0x45;
+    case SDL_SCANCODE_KP_MULTIPLY: return 0x37;
+    case SDL_SCANCODE_KP_MINUS: return 0x4a;
+    case SDL_SCANCODE_KP_PLUS: return 0x4e;
+    case SDL_SCANCODE_NONUSBACKSLASH: return 0x56;
+    case SDL_SCANCODE_LCTRL: return 0x1d;
+    case SDL_SCANCODE_LSHIFT: return 0x2a;
+    case SDL_SCANCODE_LALT: return 0x38;
+    case SDL_SCANCODE_RSHIFT: return 0x36;
+    case SDL_SCANCODE_KP_DIVIDE: *extended = 1; return 0x35;
+    case SDL_SCANCODE_KP_ENTER: *extended = 1; return 0x1c;
+    case SDL_SCANCODE_RCTRL: *extended = 1; return 0x1d;
+    case SDL_SCANCODE_RALT: *extended = 1; return 0x38;
+    default: return -1;
+    }
+}
+
+static void release_held_guest_keys(void)
+{
+    for (int code = 0; code < 128; ++code) {
+        if (ov.held_normal[code]) {
+            ef_decomp_key_scan((uint8_t)(code | 0x80u));
+            ov.held_normal[code] = 0;
+        }
+        if (ov.held_ext[code]) {
+            ef_decomp_key_scan(0xe0u);
+            ef_decomp_key_scan((uint8_t)(code | 0x80u));
+            ov.held_ext[code] = 0;
+        }
+    }
+}
+
 static void toggle_overlay(void)
 {
     ov.visible = !ov.visible;
@@ -575,9 +654,15 @@ static void toggle_overlay(void)
     ov.grab = GRAB_NONE;
     ov.dirty = 1;
     if (ov.visible) {
-        /* Release mouse buttons so nothing stays latched in the game. */
+        /* Release held guest keys and mouse buttons so nothing stays latched. */
+        release_held_guest_keys();
         ef_decomp_set_mouse(0, 0, 0);
     }
+}
+
+void ef_overlay_toggle(void)
+{
+    toggle_overlay();
 }
 
 static void toggle_fullscreen(SDL_Window *window)
@@ -720,6 +805,17 @@ int ef_overlay_filter_event(SDL_Window *window, const SDL_Event *event)
                     overlay_wheel(scan == SDL_SCANCODE_UP ? 1 : 8);
             }
             return 0;
+        }
+        /* Track keys forwarded to the guest so opening the overlay can release them. */
+        if (!repeat) {
+            int extended = 0;
+            int code = overlay_pc_scancode(scan, &extended);
+            if (code >= 0 && code < 128) {
+                if (extended)
+                    ov.held_ext[code] = (uint8_t)(down ? 1 : 0);
+                else
+                    ov.held_normal[code] = (uint8_t)(down ? 1 : 0);
+            }
         }
         return 1;
     }
@@ -997,6 +1093,7 @@ static void draw_panel_frame(const overlay_panel *p)
 static int is_heading(const char *s)
 {
     return !strcmp(s, "Host controls") ||
+           !strcmp(s, "Gamepad flight") ||
            !strcmp(s, "EF2000 keyboard - main flight") ||
            !strcmp(s, "Views") ||
            !strcmp(s, "Other useful shortcuts") ||
@@ -1082,7 +1179,11 @@ static void render_overlay(const ef_overlay_stats *stats)
                      stats->software ? "Software" : "OpenGL");
             snprintf(diag_buf[5], sizeof(diag_buf[5]), "View: %s", mode);
             diag_buf[6][0] = '\0';
-            snprintf(diag_buf[7], sizeof(diag_buf[7]), "Ctrl+F12: GL / SW");
+            if (stats->gamepad_active)
+                snprintf(diag_buf[7], sizeof(diag_buf[7]), "Throttle: %d%%",
+                         stats->throttle_percent);
+            else
+                snprintf(diag_buf[7], sizeof(diag_buf[7]), "Ctrl+F12: GL / SW");
             snprintf(diag_buf[8], sizeof(diag_buf[8]), "Runs while overlay open");
             for (int k = 0; k < 9; ++k)
                 diag_lines[k] = diag_buf[k];

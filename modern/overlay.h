@@ -30,6 +30,8 @@ typedef struct ef_overlay_stats {
     int software;                 /* 1 = game rasterizer, 0 = OpenGL */
     int view_mode;                /* 0 = flat, 1 = stereo, 2 = OpenXR */
     int frame_changed;            /* 1 if this presented frame changed content */
+    int gamepad_active;           /* 1 if gamepad flight profile is active */
+    int throttle_percent;         /* 0..100 latched throttle */
 } ef_overlay_stats;
 
 /* Load optional skin BMPs and initialize overlay state. */
@@ -40,6 +42,9 @@ void ef_overlay_close(void);
 
 /* Returns 1 when the overlay is open (modal over the game). */
 int ef_overlay_visible(void);
+
+/* Toggle overlay visibility (used by F12 and gamepad Back button). */
+void ef_overlay_toggle(void);
 
 /* Returns 0 when an event was consumed by the overlay or host shortcut
  * (F12 overlay toggle, F11 / Alt+Enter fullscreen). F10 is never consumed. */

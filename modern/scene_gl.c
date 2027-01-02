@@ -460,6 +460,15 @@ void ef_scene_gl_screen(const uint8_t *rgb, unsigned width, unsigned height)
                   GL_UNSIGNED_BYTE, rgb);
 }
 
+void ef_scene_gl_set_smooth_screen(int smooth)
+{
+    GLint filter = smooth ? GL_LINEAR : GL_NEAREST;
+    gl.ActiveTexture(GL_TEXTURE0 + UNIT_LAYER);
+    gl.BindTexture(GL_TEXTURE_2D, state.layers[EF_GL_SCREEN]);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+}
+
 void ef_scene_gl_draw_world(const float matrix[16])
 {
     const GLsizei stride = sizeof(ef_scene_vertex);

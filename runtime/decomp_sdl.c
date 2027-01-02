@@ -31,6 +31,8 @@ static struct {
     uint32_t buttons;
     void (*on_quit)(void *);
     void *quit_data;
+    int (*joy_hook)(int16_t axes[4], uint8_t *buttons);
+    int (*joy_init_hook)(int index);
 } front;
 
 /* SDL scancode (USB HID usage) to PC set-1 make code; extended keys get
@@ -108,6 +110,10 @@ static void sample_joystick(void)
 {
     int16_t axes[4] = {0};
     uint8_t buttons = 0;
+    if (front.joy_hook && front.joy_hook(axes, &buttons) >= 0) {
+        ef_decomp_set_joystick(axes, buttons);
+        return;
+    }
     if (front.stick && SDL_GetKeyboardFocus() == front.window) {
         for (int i = 0; i < front.stick_axes; ++i)
             axes[i] = SDL_GetJoystickAxis(front.stick, i);
@@ -143,8 +149,25 @@ static void connect_joystick(void)
     SDL_free(ids);
 }
 
+void ef_decomp_sdl_set_joystick_hook(int (*hook)(int16_t axes[4], uint8_t *buttons))
+{
+    front.joy_hook = hook;
+}
+
+void ef_decomp_sdl_set_joystick_init_hook(int (*hook)(int index))
+{
+    front.joy_init_hook = hook;
+}
+
 int ef_decomp_sdl_joystick(int index)
 {
+    if (front.joy_init_hook) {
+        int handled = front.joy_init_hook(index);
+        if (handled >= 0) {
+            front.stick_axes = handled;
+            return handled;
+        }
+    }
     if (!SDL_InitSubSystem(SDL_INIT_JOYSTICK)) {
         fprintf(stderr, "ef2000-decomp: joystick unavailable (%s)\n", SDL_GetError());
         return 0;
@@ -265,7 +288,7 @@ static void tick(void *data)
     }
     if (now >= front.next_frame_ns) {
         pump_events();
-        if (front.stick_axes)
+        if (front.stick_axes || front.joy_hook)
             sample_joystick();
         if (front.audio)
             pump_audio(now);

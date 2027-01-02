@@ -10,6 +10,12 @@ enum ef_view_mode {
     EF_VIEW_HEADSET /* OpenXR; the window shows the left eye */
 };
 
+enum ef_aspect_mode {
+    EF_ASPECT_4_3,
+    EF_ASPECT_NATIVE,
+    EF_ASPECT_STRETCH
+};
+
 typedef struct ef_video_gl_options {
     int gles;       /* ask for OpenGL ES 2.0 first */
     int software;   /* start with the game's own rasterizer */
@@ -22,11 +28,19 @@ typedef struct ef_video_gl_options {
     float field_of_view;      /* degrees per eye for testing, 0 = the game's */
     int fullscreen;           /* start in fullscreen mode */
     int no_fps;               /* hide the top-left FPS HUD */
+    int smooth_scaling;       /* linear filtering on the 2D screen */
+    enum ef_aspect_mode aspect;
+    int width, height;        /* --geometry WxH, 0 = use --scale */
     int overlay_frame_border; /* 9-slice border width (1..32, default 12) */
     const char *overlay_frame_bmp;
     const char *overlay_font_bmp;
     const char *overlay_symbols_bmp;
     const char *overlay_skin_dir;
+    int gamepad_raw;          /* 1 = raw axis mapping instead of flight profile */
+    int trace_joystick;       /* print joystick/gamepad changes */
+    int joystick_axis_count;  /* 0 = default (0,1,2,3), else 2 or 4 */
+    unsigned joystick_axis_index[4];
+    int joystick_axis_dir[4];
 } ef_video_gl_options;
 
 extern ef_video_gl_options ef_video_gl;

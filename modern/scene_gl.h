@@ -21,6 +21,8 @@ void ef_scene_gl_palette(const uint8_t *palette);
 void ef_scene_gl_frame(const ef_scene_frame *frame);
 /* The game's own screen, for everything outside the flight. */
 void ef_scene_gl_screen(const uint8_t *rgb, unsigned width, unsigned height);
+/* 1 = linear filtering on the 2D screen texture, 0 = nearest (default). */
+void ef_scene_gl_set_smooth_screen(int smooth);
 
 /* Both take column-major matrices to clip space: from the vertices' camera
  * axes, and from the square -1 .. 1 (y up). */

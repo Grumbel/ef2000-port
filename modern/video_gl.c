@@ -14,6 +14,7 @@
 #include "decomp_startup.h"
 #include "decomp_video.h"
 #include "gl_api.h"
+#include "gamepad.h"
 #include "overlay.h"
 #include "scene_capture.h"
 #include "scene_gl.h"
@@ -104,6 +105,11 @@ SDL_Window *ef_video_open(unsigned width, unsigned height)
     int samples = ef_video_gl.mode == EF_VIEW_HEADSET ? 0 : ef_video_gl.samples;
     int es = ef_video_gl.gles, attempt;
 
+    if (ef_video_gl.width > 0 && ef_video_gl.height > 0) {
+        width = (unsigned)ef_video_gl.width;
+        height = (unsigned)ef_video_gl.height;
+    }
+
     /* The other version, then no multisampling, before giving up. */
     for (attempt = 0; attempt < 4 && !video.window; ++attempt)
         create_window(width, height, attempt & 1 ? !es : es,
@@ -114,6 +120,7 @@ SDL_Window *ef_video_open(unsigned width, unsigned height)
             (const char *)gl.GetString(GL_RENDERER));
     /* decomp_sdl.c paces the frames. */
     SDL_GL_SetSwapInterval(0);
+    ef_scene_gl_set_smooth_screen(ef_video_gl.smooth_scaling);
     {
         ef_overlay_options opts = {
             .no_fps = ef_video_gl.no_fps,
@@ -125,6 +132,23 @@ SDL_Window *ef_video_open(unsigned width, unsigned height)
             .skin_dir = ef_video_gl.overlay_skin_dir
         };
         ef_overlay_init(video.window, &opts);
+    }
+    {
+        ef_gamepad_options gopts = {
+            .flight_profile = !ef_video_gl.gamepad_raw,
+            .trace = ef_video_gl.trace_joystick,
+            .axis_count = ef_video_gl.joystick_axis_count ? ef_video_gl.joystick_axis_count : 4
+        };
+        for (int i = 0; i < 4; ++i) {
+            if (ef_video_gl.joystick_axis_count) {
+                gopts.axes[i].index = ef_video_gl.joystick_axis_index[i];
+                gopts.axes[i].direction = ef_video_gl.joystick_axis_dir[i];
+            } else {
+                gopts.axes[i].index = (unsigned)i;
+                gopts.axes[i].direction = 1;
+            }
+        }
+        ef_gamepad_attach(video.window, &gopts);
     }
     SDL_SetEventFilter(filter_event, NULL);
     ef_scene_enable(!ef_video_gl.software);
@@ -196,6 +220,11 @@ static void draw_view(const ef_scene_frame *frame, const ef_eye *eye)
     } else if (video.menu) {
         ef_layer_rect rect = { -MENU_WIDTH, MENU_WIDTH, -MENU_WIDTH * 0.75f, MENU_WIDTH * 0.75f,
                                ef_video_gl.mode == EF_VIEW_FLAT ? 0 : MENU_DISTANCE };
+        if (ef_video_gl.mode == EF_VIEW_FLAT && ef_video_gl.aspect == EF_ASPECT_NATIVE &&
+            video.width > 0 && video.height > 0) {
+            rect.top = -MENU_WIDTH * (float)video.height / (float)video.width;
+            rect.bottom = -rect.top;
+        }
         ef_eye_layer_matrix(eye, &rect, matrix);
         ef_scene_gl_draw_layer(EF_GL_SCREEN, matrix);
     }
@@ -213,6 +242,17 @@ static void draw_window(const ef_scene_frame *frame, int width, int height)
     float high = (float)(video.height ? video.height : 200u), scale;
     float seat_from_head[9];
     ef_eye eyes[2];
+
+    if (!frame && count == 1 && ef_video_gl.aspect == EF_ASPECT_4_3) {
+        /* 320x200 / 640x400 fill a 4:3 CRT frame. */
+        wide = 4.0f;
+        high = 3.0f;
+    } else if (!frame && count == 1 && ef_video_gl.aspect == EF_ASPECT_STRETCH) {
+        rect.top = -MENU_WIDTH * (float)height / (float)part;
+        rect.bottom = -rect.top;
+        wide = (float)part;
+        high = (float)height;
+    }
 
     eyes[0] = fit_eye(&rect, wide, high, part, height);
     if (ef_video_gl.field_of_view > 0) {
@@ -337,7 +377,9 @@ Uint64 ef_video_draw(void)
             .video_height = video.height,
             .software = ef_video_gl.software,
             .view_mode = (int)ef_video_gl.mode,
-            .frame_changed = changed
+            .frame_changed = changed,
+            .gamepad_active = ef_gamepad_flight_active(),
+            .throttle_percent = ef_gamepad_throttle_percent()
         };
         if (ef_overlay_update(&stats, &overlay_active))
             ef_scene_gl_host_overlay(ef_overlay_pixels(), EF_OVERLAY_WIDTH, EF_OVERLAY_HEIGHT);
@@ -371,6 +413,7 @@ void ef_video_convert_mouse(SDL_Event *event)
 
 void ef_video_close(void)
 {
+    ef_gamepad_close();
     ef_overlay_close();
 #ifdef EF_MODERN_OPENXR
     if (ef_video_gl.mode == EF_VIEW_HEADSET)
