@@ -4231,6 +4231,7 @@ void menu_op_a8bd4(ef_addr32 argument)
 {
     if (skip_intro) {
         EF_U8(0x00137205u) = 0u;
+        switch_display_mode_d1e50(2u);
         return;
     }
     show_menu_animation_a8bd4(argument);
