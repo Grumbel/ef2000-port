@@ -39,7 +39,8 @@ enum ef_scene_kind {
     EF_SCENE_MASKED,         /* the same, texel 0 is transparent */
     EF_SCENE_REMAP,          /* screen = lookup[screen] */
     EF_SCENE_BLEND_TEXTURED, /* screen = blend_table[texel][screen] */
-    EF_SCENE_STIPPLE         /* value = colour of every other pixel */
+    EF_SCENE_STIPPLE,        /* value = colour of every other pixel */
+    EF_SCENE_SOFT_POINT      /* radial anti-aliased disc/puff; u,v in -1..1 */
 };
 
 typedef struct ef_scene_vertex {

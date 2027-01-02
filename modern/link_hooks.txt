@@ -21,6 +21,7 @@ screen_shapes draw_disc_fdf60
 effect_trails draw_trail_segment_80568
 effect_trails plot_double_pixel_fedfc
 effect_trails plot_pixel_fee30
+renderer_opcodes fetch_scaled_value_c54ef
 clip_planes rebuild_clip_planes_ce354
 scene_state set_scene_angles
 scene_state request_scene_pair

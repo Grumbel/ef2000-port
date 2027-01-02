@@ -84,6 +84,7 @@ uint32_t ef_original_project_trail_pair_80410(ef_addr32 a, ef_addr32 b);
 void ef_original_draw_trail_segment_80568(ef_addr32 a, ef_addr32 b, int16_t shade);
 void ef_original_plot_double_pixel_fedfc(uint32_t colour, int32_t y, int32_t x);
 void ef_original_plot_pixel_fee30(uint32_t colour, int32_t y, int32_t x);
+uint32_t ef_original_fetch_scaled_value_c54ef(uint32_t index);
 
 typedef struct point3 { float x, y, z; } point3;
 typedef struct window { int32_t left, right, top, bottom; } window;
@@ -490,12 +491,21 @@ static void record_solid(const point3 *points, unsigned count, uint8_t colour, f
     }
 }
 
-/* Centred on the point, as lines are. */
-static void record_square(point3 p, float pixels, uint8_t colour, float scale)
+/* Soft radial-falloff disc/puff for distant lights and smoke trails,
+ * replacing harsh 320x200 nearest-neighbor square blocks. */
+static void record_soft_point(point3 p, float pixels, uint8_t colour, float scale)
 {
-    float w = pixels * p.z / capture.back->focal_x, h = pixels * p.z / capture.back->focal_y;
+    ef_scene_frame *frame = capture.back;
+    float w = pixels * p.z / frame->focal_x, h = pixels * p.z / frame->focal_y;
+    static const float uv[4][2] = { {-1, -1}, {1, -1}, {1, 1}, {-1, 1} };
+    static const unsigned tri[6] = { 0, 1, 2, 0, 2, 3 };
     point3 corner[4];
+    unsigned k;
 
+    if (frame->vertex_count + 6u > EF_SCENE_MAX_VERTICES) {
+        ++frame->dropped;
+        return;
+    }
     p.x -= 0.5f * w;
     p.y -= 0.5f * h;
     corner[0] = corner[1] = corner[2] = corner[3] = p;
@@ -503,7 +513,26 @@ static void record_square(point3 p, float pixels, uint8_t colour, float scale)
     corner[2].x += w;
     corner[2].y += h;
     corner[3].y += h;
-    record_solid(corner, 4u, colour, scale);
+    for (k = 0; k < 6u; ++k) {
+        unsigned idx = tri[k];
+        ef_scene_vertex *v = &frame->vertices[frame->vertex_count++];
+        memset(v, 0, sizeof(*v));
+        v->x = corner[idx].x;
+        v->y = corner[idx].y;
+        v->z = corner[idx].z;
+        v->w = capture.sky ? 0.0f : 1.0f;
+        v->u = uv[idx][0];
+        v->v = uv[idx][1];
+        v->kind = EF_SCENE_SOFT_POINT;
+        v->value = colour;
+        to_world_scale(v, 1u, scale);
+    }
+}
+
+/* Centred on the point, as lines are. */
+static void record_square(point3 p, float pixels, uint8_t colour, float scale)
+{
+    record_soft_point(p, pixels * 1.15f, colour, scale);
 }
 
 /* Cut off what is behind the viewer. Returns 0 if nothing is left. */
@@ -766,6 +795,20 @@ void plot_pixel_fee30(uint32_t colour, int32_t y, int32_t x)
 {
     if (!record_trail_pixel(x, y, 1.0f, colour))
         ef_original_plot_pixel_fee30(colour, y, x);
+}
+
+/* Boost 3D mesh LOD distance 4x in OpenGL mode so distant buildings, runways,
+ * and aircraft keep real 3D geometry instead of collapsing to 320x200 pixels. */
+uint32_t fetch_scaled_value_c54ef(uint32_t index)
+{
+    uint32_t raw = ef_original_fetch_scaled_value_c54ef(index);
+
+    if (capture.in_pass) {
+        int32_t v = (int32_t)(int16_t)raw >> 2;
+        g_shape_detail_distance = (int16_t)v;
+        return (uint32_t)v;
+    }
+    return raw;
 }
 
 /* A wide view turns the game's camera with the head and opens its clip

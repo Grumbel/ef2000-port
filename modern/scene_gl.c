@@ -29,7 +29,7 @@ typedef struct remap_fit { uint8_t rgba[4]; } remap_fit;
 
 static struct {
     GLuint world, sky, layer, screen, host_overlay;
-    GLint world_matrix, layer_matrix, screen_matrix, layer_key, host_overlay_matrix;
+    GLint world_matrix, world_horizon, layer_matrix, screen_matrix, layer_key, host_overlay_matrix;
     GLint sky_world_from_eye, sky_frustum, sky_horizon, sky_mid, sky_zenith, sky_ground;
     GLuint buffer, quad, vertex_array;
     GLint layer_size;
@@ -94,9 +94,11 @@ static const char world_vertex[] =
     "attribute vec4 kind_value;\n" /* kind, value, tile width and height */
     "varying vec4 tex;\n"
     "varying vec4 kind;\n"
+    "varying float cam_dist;\n"
     "void main() {\n"
     "    tex = texture_position;\n"
     "    kind = kind_value;\n"
+    "    cam_dist = position.w > 0.5 ? length(position.xyz) : 0.0;\n"
     "    gl_Position = matrix * position;\n"
     "}\n";
 
@@ -106,8 +108,10 @@ static const char world_fragment[] =
     "uniform sampler2D pages;\n"
     "uniform sampler2D blends;\n"
     "uniform sampler2D fine_pages;\n"
+    "uniform vec3 horizon_col;\n"
     "varying vec4 tex;\n"
     "varying vec4 kind;\n"
+    "varying float cam_dist;\n"
     "vec3 colour(float index) {\n"
     "    return texture2D(palette, vec2((index + 0.5) / 256.0, 0.5)).rgb;\n"
     "}\n"
@@ -124,6 +128,27 @@ static const char world_fragment[] =
     "    vec2 at = floor(mod(tex.xy, floor(kind.zw + 0.5)));\n"
     "    return byte_at(pages, (cell + (at + 0.5) / 256.0) / 8.0);\n"
     "}\n"
+    /* Premultiplied colour-space bilinear filtering on 8-bit indexed pages. */
+    "vec4 sample_page_texel(vec2 at_int, bool masked) {\n"
+    "    float page = floor(tex.z + 0.5);\n"
+    "    vec2 cell = vec2(mod(page, 8.0), floor(page / 8.0));\n"
+    "    vec2 tile = max(floor(kind.zw + 0.5), vec2(1.0));\n"
+    "    vec2 wrapped = mod(at_int, tile);\n"
+    "    float index = byte_at(pages, (cell + (wrapped + 0.5) / 256.0) / 8.0);\n"
+    "    if (masked && index < 0.5)\n"
+    "        return vec4(0.0, 0.0, 0.0, 1.0);\n"
+    "    return vec4(colour(shade(index)), 0.0);\n"
+    "}\n"
+    "vec4 filtered_texel(bool masked) {\n"
+    "    vec2 pos = tex.xy - 0.5;\n"
+    "    vec2 base = floor(pos);\n"
+    "    vec2 f = pos - base;\n"
+    "    vec4 c00 = sample_page_texel(base, masked);\n"
+    "    vec4 c10 = sample_page_texel(base + vec2(1.0, 0.0), masked);\n"
+    "    vec4 c01 = sample_page_texel(base + vec2(0.0, 1.0), masked);\n"
+    "    vec4 c11 = sample_page_texel(base + vec2(1.0, 1.0), masked);\n"
+    "    return mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y);\n"
+    "}\n"
     /* A display of the cockpit: 1024x768 texels, two such pages side by side. */
     "vec4 fine_texel(vec2 at) {\n"
     "    float page = floor(kind.y + 0.5) - 1.0;\n"
@@ -135,33 +160,48 @@ static const char world_fragment[] =
     "                                       : vec4(colour(shade(index)), 0.0);\n"
     "}\n"
     SMOOTH_SAMPLING
+    "vec4 apply_haze(vec4 out_col) {\n"
+    "    if (cam_dist <= 2200.0 || out_col.a >= 0.999)\n"
+    "        return out_col;\n"
+    "    float opacity = 1.0 - out_col.a;\n"
+    "    float fog = clamp(1.0 - exp(-(cam_dist - 2200.0) * 0.00038), 0.0, 0.85);\n"
+    "    vec3 rgb = mix(out_col.rgb, horizon_col * opacity, fog);\n"
+    "    float grain = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))) - 0.5;\n"
+    "    return vec4(clamp(rgb + (grain / 255.0) * opacity, 0.0, 1.0), out_col.a);\n"
+    "}\n"
     "void main() {\n"
     /* Before any branch, where derivatives are defined. */
     "    vec2 dx = STEP_X(tex.xy * 4.0);\n"
     "    vec2 dy = STEP_Y(tex.xy * 4.0);\n"
+    "    vec4 out_col;\n"
     "    if (kind.x < 0.5) {\n"        /* EF_SCENE_SOLID */
-    "        gl_FragColor = vec4(colour(floor(kind.y + 0.5)), 0.0);\n"
+    "        out_col = vec4(colour(floor(kind.y + 0.5)), 0.0);\n"
     "    } else if (kind.x < 1.5) {\n" /* EF_SCENE_SHADED, blended between steps */
     "        float value = clamp(kind.y, 0.0, 255.0);\n"
     "        float below = floor(value);\n"
     "        vec3 low = colour(shade(below));\n"
     "        vec3 high = colour(shade(min(below + 1.0, 255.0)));\n"
-    "        gl_FragColor = vec4(mix(low, high, value - below), 0.0);\n"
+    "        out_col = vec4(mix(low, high, value - below), 0.0);\n"
     "    } else if (kind.x < 3.5 && kind.y > 0.5 && tex.y < 192.0) {\n"
-    "        gl_FragColor = smooth_texels(tex.xy * 4.0, dx, dy);\n"
-    "    } else if (kind.x < 2.5) {\n" /* EF_SCENE_TEXTURED */
-    "        gl_FragColor = vec4(colour(shade(texel())), 0.0);\n"
-    "    } else if (kind.x < 3.5) {\n" /* EF_SCENE_MASKED */
-    "        float index = texel();\n"
-    "        gl_FragColor = index < 0.5 ? vec4(0.0, 0.0, 0.0, 1.0)\n"
-    "                                   : vec4(colour(shade(index)), 0.0);\n"
+    "        out_col = smooth_texels(tex.xy * 4.0, dx, dy);\n"
+    "    } else if (kind.x < 2.5) {\n" /* EF_SCENE_TEXTURED (bilinear filtered) */
+    "        out_col = filtered_texel(false);\n"
+    "    } else if (kind.x < 3.5) {\n" /* EF_SCENE_MASKED (bilinear filtered) */
+    "        out_col = filtered_texel(true);\n"
     "    } else if (kind.x < 4.5) {\n" /* EF_SCENE_REMAP */
     "        gl_FragColor = texture2D(blends, vec2((floor(tex.w + 0.5) + 0.5) / 256.0, 0.25));\n"
+    "        return;\n"
     "    } else if (kind.x < 5.5) {\n" /* EF_SCENE_BLEND_TEXTURED */
     "        gl_FragColor = texture2D(blends, vec2((texel() + 0.5) / 256.0, 0.75));\n"
-    "    } else {\n"                   /* EF_SCENE_STIPPLE */
-    "        gl_FragColor = vec4(colour(floor(kind.y + 0.5)) * 0.5, 0.5);\n"
+    "        return;\n"
+    "    } else if (kind.x < 6.5) {\n" /* EF_SCENE_STIPPLE */
+    "        out_col = vec4(colour(floor(kind.y + 0.5)) * 0.5, 0.5);\n"
+    "    } else {\n"                   /* EF_SCENE_SOFT_POINT (anti-aliased disc/puff) */
+    "        float r2 = dot(tex.xy, tex.xy);\n"
+    "        float a = smoothstep(1.0, 0.15, r2);\n"
+    "        out_col = vec4(colour(floor(kind.y + 0.5)) * a, 1.0 - a);\n"
     "    }\n"
+    "    gl_FragColor = apply_haze(out_col);\n"
     "}\n";
 
 static const char layer_vertex[] =
@@ -345,6 +385,7 @@ int ef_scene_gl_init(void)
     if (!state.world || !state.sky || !state.layer || !state.screen || !state.host_overlay)
         return 0;
     state.world_matrix = gl.GetUniformLocation(state.world, "matrix");
+    state.world_horizon = gl.GetUniformLocation(state.world, "horizon_col");
     state.sky_world_from_eye = gl.GetUniformLocation(state.sky, "world_from_eye");
     state.sky_frustum = gl.GetUniformLocation(state.sky, "frustum");
     state.sky_horizon = gl.GetUniformLocation(state.sky, "horizon_col");
@@ -555,11 +596,13 @@ void ef_scene_gl_draw_sky(const float world_from_eye[9],
 void ef_scene_gl_draw_world(const float matrix[16])
 {
     const GLsizei stride = sizeof(ef_scene_vertex);
+    const uint8_t *hor = state.colours[0xf0];
 
     if (!state.vertices)
         return;
     gl.UseProgram(state.world);
     gl.UniformMatrix4fv(state.world_matrix, 1, GL_FALSE, matrix);
+    gl.Uniform3f(state.world_horizon, hor[0] / 255.0f, hor[1] / 255.0f, hor[2] / 255.0f);
     gl.BindBuffer(GL_ARRAY_BUFFER, state.buffer);
     gl.VertexAttribPointer(ATTRIBUTE_POSITION, 4, GL_FLOAT, GL_FALSE, stride,
                            (const void *)offsetof(ef_scene_vertex, x));
