@@ -824,6 +824,12 @@ void set_scene_angles(int16_t pitch, int16_t yaw, int16_t roll)
     float game[9], turned[9];
     unsigned i, k;
 
+    if (capture.in_pass) {
+        camera_axes(pitch, yaw, roll, game);
+        for (i = 0; i < 3u; ++i)
+            for (k = 0; k < 3u; ++k)
+                capture.back->world_from_seat[3u * i + k] = game[3u * k + i];
+    }
     if (!capture.in_pass || !capture.view.wide || capture.sky) {
         ef_original_set_scene_angles(pitch, yaw, roll);
         return;
@@ -835,7 +841,6 @@ void set_scene_angles(int16_t pitch, int16_t yaw, int16_t roll)
     g_scene_last_angles[2] = roll;
     capture.turned = 1;
     /* What the rounded angles made of the head's rotation. */
-    camera_axes(pitch, yaw, roll, game);
     camera_axes(p, y, r, turned);
     for (i = 0; i < 3u; ++i)
         for (k = 0; k < 3u; ++k)
@@ -843,39 +848,22 @@ void set_scene_angles(int16_t pitch, int16_t yaw, int16_t roll)
                 turned[3u * i + 1u] * game[3u * k + 1u] + turned[3u * i + 2u] * game[3u * k + 2u];
 }
 
-/* The sky, drawn before the camera is set; it does not depend on the yaw. */
+/* The sky, drawn before the camera is set. In OpenGL mode, skip the legacy
+ * 2D band / 48-segment ring hack and let the procedural sky shader draw it. */
 void request_scene_pair(int32_t pitch, int32_t roll)
 {
-    int16_t p = (int16_t)pitch, y = 0, r = (int16_t)roll;
-    window saved = clip_window(), tall;
-
-    capture.sky = capture.in_pass;
-    if (!capture.in_pass || !capture.view.wide) {
+    if (!capture.in_pass) {
         ef_original_request_scene_pair(pitch, roll);
-        capture.sky = 0;
         return;
     }
-    turn_by_head(&p, &y, &r);
+    float game[9];
+    unsigned i, k;
     begin_world();
-    camera_axes(p, 0, r, capture.dome_axes);
-    tall.left = 0;
-    tall.right = (int32_t)g_video_width - 1;
-    tall.top = (int32_t)(capture.back->centre_y - DOME_TAN * capture.back->focal_y);
-    tall.bottom = (int32_t)(capture.back->centre_y + DOME_TAN * capture.back->focal_y);
-    capture.dome = 1;
-    capture.dome_found = 0;
-    set_clip_window(tall);
-    ef_original_rebuild_clip_planes_ce354();
-    ef_original_request_scene_pair(0, 0);
-    if (capture.dome_found) {
-        const ef_scene_vertex *edge = capture.dome_edge;
-        record_ring(&edge[0], -QUARTER_TURN, &edge[0], capture.dome_end[0]);
-        record_ring(&edge[1], capture.dome_end[1], &edge[1], QUARTER_TURN);
-    }
-    capture.dome = 0;
-    capture.sky = 0;
-    set_clip_window(saved);
-    ef_original_rebuild_clip_planes_ce354();
+    capture.back->has_sky = 1;
+    camera_axes((int16_t)pitch, 0, (int16_t)roll, game);
+    for (i = 0; i < 3u; ++i)
+        for (k = 0; k < 3u; ++k)
+            capture.back->world_from_seat[3u * i + k] = game[3u * k + i];
 }
 
 void fill_rect_ceccc(uint32_t colour, int32_t x0, int32_t y0, int32_t x1, int32_t y1)
@@ -951,6 +939,8 @@ void setup_viewport_window_76620(void)
     capture.view = capture.next_view;
     capture.widened = capture.turned = 0;
     memcpy(frame->head, unturned, sizeof(frame->head));
+    memcpy(frame->world_from_seat, unturned, sizeof(frame->world_from_seat));
+    frame->has_sky = 0;
     frame->width = g_video_width;
     frame->height = g_video_height;
     frame->vertex_count = frame->page_count = frame->lookup_count = frame->dropped = 0;

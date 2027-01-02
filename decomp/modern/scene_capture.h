@@ -58,6 +58,10 @@ typedef struct ef_scene_frame {
     /* Rows; turns the game's camera axes into those of the vertices, which
      * follow the head (ef_scene_set_view). */
     float head[9];
+    /* Rows; turns seat-space directions (right, down, forward) into world-space
+     * directions (right, down, forward) for the procedural sky shader. */
+    float world_from_seat[9];
+    int has_sky;
     unsigned vertex_count, page_count, lookup_count;
     unsigned dropped;    /* polygons without room or with an unknown span */
     uint32_t page_address[EF_SCENE_MAX_PAGES];

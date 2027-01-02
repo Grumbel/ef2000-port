@@ -50,7 +50,9 @@
     X(Uniform1f) \
     X(Uniform1i) \
     X(Uniform2f) \
+    X(Uniform3f) \
     X(Uniform4f) \
+    X(UniformMatrix3fv) \
     X(UniformMatrix4fv) \
     X(UseProgram) \
     X(VertexAttribPointer) \

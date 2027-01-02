@@ -28,8 +28,9 @@ enum attribute { ATTRIBUTE_POSITION, ATTRIBUTE_TEXTURE, ATTRIBUTE_KIND };
 typedef struct remap_fit { uint8_t rgba[4]; } remap_fit;
 
 static struct {
-    GLuint world, layer, screen, host_overlay;
+    GLuint world, sky, layer, screen, host_overlay;
     GLint world_matrix, layer_matrix, screen_matrix, layer_key, host_overlay_matrix;
+    GLint sky_world_from_eye, sky_frustum, sky_horizon, sky_mid, sky_zenith, sky_ground;
     GLuint buffer, quad, vertex_array;
     GLint layer_size;
     GLuint palette, lookup, pages, blend, fine, layers[EF_GL_LAYERS], host_overlay_tex;
@@ -202,6 +203,49 @@ static const char host_overlay_fragment[] =
     "    gl_FragColor = texture2D(host_overlay, at);\n"
     "}\n";
 
+/* Procedural atmospheric sky shader (Rayleigh horizon-to-zenith gradient,
+ * Mie solar scattering glow, ground hemisphere haze, and sub-LSB dithering). */
+static const char sky_vertex[] =
+    "uniform vec4 frustum;\n" /* left, right, top, bottom tangents */
+    "attribute vec4 position;\n"
+    "varying vec3 eye_ray;\n"
+    "void main() {\n"
+    "    float u = (position.x + 1.0) * 0.5;\n"
+    "    float v = (1.0 - position.y) * 0.5;\n"
+    "    eye_ray = vec3(mix(frustum.x, frustum.y, u), mix(frustum.z, frustum.w, v), 1.0);\n"
+    "    gl_Position = vec4(position.xy, 0.9999, 1.0);\n"
+    "}\n";
+
+static const char sky_fragment[] =
+    "uniform mat3 world_from_eye;\n"
+    "uniform vec3 horizon_col;\n"
+    "uniform vec3 mid_col;\n"
+    "uniform vec3 zenith_col;\n"
+    "uniform vec3 ground_col;\n"
+    "varying vec3 eye_ray;\n"
+    "void main() {\n"
+    "    vec3 ray = normalize(world_from_eye * eye_ray);\n"
+    "    float up = -ray.y;\n"
+    "    vec3 col;\n"
+    "    if (up >= 0.0) {\n"
+    "        float low = exp(-up / 0.075);\n"
+    "        float high = 1.0 - exp(-up / 0.42);\n"
+    "        col = mix(mix(mid_col, zenith_col, high), horizon_col, low);\n"
+    "        vec3 sun_dir = normalize(vec3(0.45, -0.32, 0.83));\n"
+    "        float sun_dot = max(dot(ray, sun_dir), 0.0);\n"
+    "        float daylight = clamp((horizon_col.r + horizon_col.g + horizon_col.b) * 0.85, 0.0, 1.0);\n"
+    "        float mie = pow(sun_dot, 12.0) * 0.22 + pow(sun_dot, 256.0) * 0.55;\n"
+    "        float disc = smoothstep(0.9994, 0.99985, sun_dot) * 0.85;\n"
+    "        vec3 sun_tint = vec3(1.0, 0.93, 0.82);\n"
+    "        col += sun_tint * (mie * (0.45 + 0.55 * low) + disc) * daylight;\n"
+    "    } else {\n"
+    "        float below = 1.0 - exp(up / 0.045);\n"
+    "        col = mix(horizon_col, ground_col, below);\n"
+    "    }\n"
+    "    float grain = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))) - 0.5;\n"
+    "    gl_FragColor = vec4(clamp(col + grain / 255.0, 0.0, 1.0), 1.0);\n"
+    "}\n";
+
 static GLuint compile_shader(GLenum type, const char *source)
 {
     const char *parts[3] = { gl.es ? header_100 : header_330, "", source };
@@ -294,12 +338,19 @@ int ef_scene_gl_init(void)
     unsigned i;
 
     state.world = link_program(world_vertex, world_fragment);
+    state.sky = link_program(sky_vertex, sky_fragment);
     state.layer = link_program(layer_vertex, layer_fragment);
     state.screen = link_program(layer_vertex, screen_fragment);
     state.host_overlay = link_program(layer_vertex, host_overlay_fragment);
-    if (!state.world || !state.layer || !state.screen || !state.host_overlay)
+    if (!state.world || !state.sky || !state.layer || !state.screen || !state.host_overlay)
         return 0;
     state.world_matrix = gl.GetUniformLocation(state.world, "matrix");
+    state.sky_world_from_eye = gl.GetUniformLocation(state.sky, "world_from_eye");
+    state.sky_frustum = gl.GetUniformLocation(state.sky, "frustum");
+    state.sky_horizon = gl.GetUniformLocation(state.sky, "horizon_col");
+    state.sky_mid = gl.GetUniformLocation(state.sky, "mid_col");
+    state.sky_zenith = gl.GetUniformLocation(state.sky, "zenith_col");
+    state.sky_ground = gl.GetUniformLocation(state.sky, "ground_col");
     state.layer_matrix = gl.GetUniformLocation(state.layer, "matrix");
     state.screen_matrix = gl.GetUniformLocation(state.screen, "matrix");
     state.host_overlay_matrix = gl.GetUniformLocation(state.host_overlay, "matrix");
@@ -469,6 +520,36 @@ void ef_scene_gl_set_smooth_screen(int smooth)
     gl.BindTexture(GL_TEXTURE_2D, state.layers[EF_GL_SCREEN]);
     gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+}
+
+void ef_scene_gl_draw_sky(const float world_from_eye[9],
+                          float left, float right, float top, float bottom)
+{
+    /* Convert row-major 3x3 to column-major for GLSL mat3 (GLES 2.0 requires
+     * transpose = GL_FALSE). */
+    const float m[9] = {
+        world_from_eye[0], world_from_eye[3], world_from_eye[6],
+        world_from_eye[1], world_from_eye[4], world_from_eye[7],
+        world_from_eye[2], world_from_eye[5], world_from_eye[8]
+    };
+    const uint8_t *hor = state.colours[0xf0];
+    const uint8_t *mid = state.colours[0xf6];
+    const uint8_t *zen = state.colours[0xfd];
+    const uint8_t *gnd = state.colours[0xe0];
+
+    gl.UseProgram(state.sky);
+    gl.UniformMatrix3fv(state.sky_world_from_eye, 1, GL_FALSE, m);
+    gl.Uniform4f(state.sky_frustum, left, right, top, bottom);
+    gl.Uniform3f(state.sky_horizon, hor[0] / 255.0f, hor[1] / 255.0f, hor[2] / 255.0f);
+    gl.Uniform3f(state.sky_mid,     mid[0] / 255.0f, mid[1] / 255.0f, mid[2] / 255.0f);
+    gl.Uniform3f(state.sky_zenith,  zen[0] / 255.0f, zen[1] / 255.0f, zen[2] / 255.0f);
+    gl.Uniform3f(state.sky_ground,  gnd[0] / 255.0f, gnd[1] / 255.0f, gnd[2] / 255.0f);
+    gl.BindBuffer(GL_ARRAY_BUFFER, state.quad);
+    gl.VertexAttribPointer(ATTRIBUTE_POSITION, 4, GL_FLOAT, GL_FALSE, 0, NULL);
+    gl.EnableVertexAttribArray(ATTRIBUTE_POSITION);
+    gl.Disable(GL_BLEND);
+    gl.Disable(GL_CULL_FACE);
+    gl.DrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
 void ef_scene_gl_draw_world(const float matrix[16])

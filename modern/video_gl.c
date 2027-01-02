@@ -363,6 +363,12 @@ static void draw_view(const ef_scene_frame *frame, const ef_eye *eye)
     if (frame) {
         ef_layer_rect rect = screen_rect(frame);
 
+        if (frame->has_sky) {
+            float seat_from_eye[9], world_from_eye[9];
+            ef_matrix_transpose(eye->from_seat, seat_from_eye);
+            ef_matrix_multiply(frame->world_from_seat, seat_from_eye, world_from_eye);
+            ef_scene_gl_draw_sky(world_from_eye, eye->left, eye->right, eye->top, eye->bottom);
+        }
         ef_eye_world_matrix(eye, frame->head, UNITS_PER_METRE, matrix);
         ef_scene_gl_draw_world(matrix);
         rect.distance = ef_video_gl.overlay_distance;
