@@ -105,11 +105,6 @@ static struct {
     int widened;      /* the clip window is wide_window */
     int sky;          /* inside request_scene_pair */
     int turned;       /* the camera follows the head */
-    int dome;         /* level camera for the sky, make rings */
-    float dome_axes[9];
-    int dome_found;
-    float dome_end[2]; /* the highest and the lowest edge so far */
-    ef_scene_vertex dome_edge[2];
     uint64_t serial;
     ef_scene_frame *back, *front;
     ef_scene_frame frames[2];
@@ -302,8 +297,6 @@ static int is_widened(void)
  * display drawn on top. */
 static int is_world_polygon(void)
 {
-    if (capture.dome)
-        return 1;
     return (g_view_clip_left == 0u && g_view_clip_right == g_video_width - 1u) || is_widened();
 }
 
@@ -316,110 +309,13 @@ static int recording(void)
     return 1;
 }
 
-/* The game's sky only covers its own view, but its colours depend on the
- * height alone. So let the game draw it for a level camera, look at each
- * polygon straight ahead and turn that into a ring around the viewer. */
-#define DOME_SEGMENTS 48u
-#define DOME_TAN      8.0f  /* how far up and down the level camera sees */
-#define DOME_AHEAD    0.01f /* off the middle, where polygons may meet */
-#define DOME_TIE      0.03f
-#define QUARTER_TURN  1.5707963f
-
-/* From the angle UPPER to LOWER; up is negative. */
-static void record_ring(const ef_scene_vertex *upper_style, float upper,
-                        const ef_scene_vertex *lower_style, float lower)
-{
-    static const uint8_t corners[6][2] = { {0, 0}, {1, 0}, {1, 1}, {0, 0}, {1, 1}, {0, 1} };
-    ef_scene_frame *frame = capture.back;
-    const float *axes = capture.dome_axes;
-    unsigned i, k;
-
-    if (frame->vertex_count + 6u * DOME_SEGMENTS > EF_SCENE_MAX_VERTICES) {
-        ++frame->dropped;
-        return;
-    }
-    for (i = 0; i < DOME_SEGMENTS; ++i)
-        for (k = 0; k < 6u; ++k) {
-            ef_scene_vertex *v = &frame->vertices[frame->vertex_count++];
-            float turn = (float)(i + corners[k][0]) * (4 * QUARTER_TURN / DOME_SEGMENTS);
-            float height = corners[k][1] ? lower : upper;
-            float x = sinf(turn) * cosf(height) * 256.0f;
-            float y = sinf(height) * 256.0f;
-            float z = cosf(turn) * cosf(height) * 256.0f;
-
-            *v = corners[k][1] ? *lower_style : *upper_style;
-            v->x = axes[0] * x + axes[1] * y + axes[2] * z;
-            v->y = axes[3] * x + axes[4] * y + axes[5] * z;
-            v->z = axes[6] * x + axes[7] * y + axes[8] * z;
-            v->w = 0.0f;
-        }
-}
-
-static void record_band(uint32_t object)
-{
-    ef_addr32 list = OBJECT_VERTICES(object);
-    int32_t count = EF_S32(list), i;
-    ef_scene_vertex previous, corner, edge[2];
-    float height[2] = { 0, 0 };
-    int found = 0;
-
-    memset(&corner, 0, sizeof(corner));
-    if (count < 3 || !describe_span(capture.back, OBJECT_SPAN(object), &corner)) {
-        ++capture.back->dropped;
-        return;
-    }
-    read_vertex(&corner, EF_U32(list + 4u * (uint32_t)count));
-    for (i = 1; i <= count; ++i) {
-        float side[2], t, h;
-        ef_scene_vertex cut;
-
-        previous = corner;
-        read_vertex(&corner, EF_U32(list + 4u * (uint32_t)i));
-        side[0] = previous.x - DOME_AHEAD * previous.z;
-        side[1] = corner.x - DOME_AHEAD * corner.z;
-        if ((side[0] < 0.0f) == (side[1] < 0.0f))
-            continue;
-        t = side[0] / (side[0] - side[1]);
-        cut = previous;
-        cut.y += t * (corner.y - previous.y);
-        cut.z += t * (corner.z - previous.z);
-        cut.u += t * (corner.u - previous.u);
-        cut.v += t * (corner.v - previous.v);
-        cut.value += t * (corner.value - previous.value);
-        h = cut.z > 0.0f ? atanf(cut.y / cut.z) : cut.y < 0.0f ? -QUARTER_TURN : QUARTER_TURN;
-        if (!found || h < height[0]) {
-            height[0] = h;
-            edge[0] = cut;
-        }
-        if (!found || h > height[1]) {
-            height[1] = h;
-            edge[1] = cut;
-        }
-        found = 1;
-    }
-    if (!found || height[1] - height[0] < 1e-5f)
-        return;
-    record_ring(&edge[0], height[0], &edge[1], height[1]);
-    for (i = 0; i < 2; ++i)
-        /* Of polygons that end at the same height, the last one is seen. */
-        if (!capture.dome_found || (i ? height[1] > capture.dome_end[1] - DOME_TIE :
-                                        height[0] < capture.dome_end[0] + DOME_TIE)) {
-            capture.dome_end[i] = height[i];
-            capture.dome_edge[i] = edge[i];
-        }
-    capture.dome_found = 1;
-}
-
 void process_render_object_d23d8(uint32_t object)
 {
     if (!recording()) {
         ef_fine_polygon(object, ef_original_process_render_object_d23d8);
         return;
     }
-    if (capture.dome)
-        record_band(object);
-    else
-        record_polygon(object);
+    record_polygon(object);
     capture.skip_raster = 1;
     ef_original_process_render_object_d23d8(object);
     capture.skip_raster = 0;
@@ -911,22 +807,13 @@ void request_scene_pair(int32_t pitch, int32_t roll)
 
 void fill_rect_ceccc(uint32_t colour, int32_t x0, int32_t y0, int32_t x1, int32_t y1)
 {
-    ef_scene_vertex style;
-
-    if (!capture.dome) {
-        ef_fine_fill(colour, x0, y0, x1, y1, ef_original_fill_rect_ceccc);
-        return;
-    }
-    memset(&style, 0, sizeof(style));
-    style.kind = EF_SCENE_SOLID;
-    style.value = (float)(colour & 0xffu);
-    record_ring(&style, -QUARTER_TURN, &style, QUARTER_TURN);
+    ef_fine_fill(colour, x0, y0, x1, y1, ef_original_fill_rect_ceccc);
 }
 
 /* All culling and clipping goes by the planes built here. */
 void rebuild_clip_planes_ce354(void)
 {
-    if (capture.in_pass && capture.view.wide && !capture.dome && is_world_polygon()) {
+    if (capture.in_pass && capture.view.wide && is_world_polygon()) {
         float focal_x = (float)(1u << (FOCAL_SHIFT_X & 31u));
         float focal_y = (float)(1u << (FOCAL_SHIFT_Y & 31u));
         int32_t x = CENTRE_X >> 16, y = CENTRE_Y >> 16;

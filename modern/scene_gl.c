@@ -29,7 +29,7 @@ typedef struct remap_fit { uint8_t rgba[4]; } remap_fit;
 
 static struct {
     GLuint world, sky, layer, screen, host_overlay;
-    GLint world_matrix, world_horizon, layer_matrix, screen_matrix, layer_key, host_overlay_matrix;
+    GLint world_matrix, world_from_head, world_horizon, layer_matrix, screen_matrix, layer_key, host_overlay_matrix;
     GLint sky_world_from_eye, sky_frustum, sky_horizon, sky_mid, sky_zenith, sky_ground;
     GLuint buffer, quad, vertex_array;
     GLint layer_size;
@@ -89,16 +89,17 @@ static const char header_100[] =
 
 static const char world_vertex[] =
     "uniform mat4 matrix;\n"
+    "uniform mat3 world_from_head;\n"
     "attribute vec4 position;\n"
     "attribute vec4 texture_position;\n" /* u, v, page, lookup */
     "attribute vec4 kind_value;\n" /* kind, value, tile width and height */
     "varying vec4 tex;\n"
     "varying vec4 kind;\n"
-    "varying float cam_dist;\n"
+    "varying vec3 world_pos;\n"
     "void main() {\n"
     "    tex = texture_position;\n"
     "    kind = kind_value;\n"
-    "    cam_dist = position.w > 0.5 ? length(position.xyz) : 0.0;\n"
+    "    world_pos = position.w > 0.5 ? world_from_head * position.xyz : vec3(0.0);\n"
     "    gl_Position = matrix * position;\n"
     "}\n";
 
@@ -111,7 +112,7 @@ static const char world_fragment[] =
     "uniform vec3 horizon_col;\n"
     "varying vec4 tex;\n"
     "varying vec4 kind;\n"
-    "varying float cam_dist;\n"
+    "varying vec3 world_pos;\n"
     "vec3 colour(float index) {\n"
     "    return texture2D(palette, vec2((index + 0.5) / 256.0, 0.5)).rgb;\n"
     "}\n"
@@ -160,12 +161,33 @@ static const char world_fragment[] =
     "                                       : vec4(colour(shade(index)), 0.0);\n"
     "}\n"
     SMOOTH_SAMPLING
-    "vec4 apply_haze(vec4 out_col) {\n"
-    "    if (cam_dist <= 2200.0 || out_col.a >= 0.999)\n"
+    "vec4 shade_and_haze(vec4 out_col, vec3 dxp, vec3 dyp, bool lit) {\n"
+    "    float cam_dist = length(world_pos);\n"
+    "    if (cam_dist <= 0.001 || out_col.a >= 0.999)\n"
     "        return out_col;\n"
+    "    vec3 ray = world_pos / cam_dist;\n"
+    "    vec3 sun_dir = normalize(vec3(0.45, -0.32, 0.83));\n"
+    "    float daylight = clamp((horizon_col.r + horizon_col.g + horizon_col.b) * 0.85, 0.0, 1.0);\n"
     "    float opacity = 1.0 - out_col.a;\n"
-    "    float fog = clamp(1.0 - exp(-(cam_dist - 2200.0) * 0.00038), 0.0, 0.85);\n"
-    "    vec3 rgb = mix(out_col.rgb, horizon_col * opacity, fog);\n"
+    "    vec3 rgb = out_col.rgb;\n"
+    "    if (lit && cam_dist > 6.0 && daylight > 0.05) {\n"
+    "        vec3 n = cross(dxp, dyp);\n"
+    "        float nlen = length(n);\n"
+    "        if (nlen > 1e-6) {\n"
+    "            n /= nlen;\n"
+    "            if (dot(n, ray) > 0.0) n = -n;\n"
+    "            float ndotl = max(dot(n, sun_dir), 0.0);\n"
+    "            float up_hemi = clamp(-n.y * 0.5 + 0.5, 0.0, 1.0);\n"
+    "            rgb *= mix(1.0, 0.84 + 0.24 * ndotl + 0.08 * up_hemi, daylight);\n"
+    "        }\n"
+    "    }\n"
+    "    if (cam_dist > 2200.0) {\n"
+    "        float fog = clamp(1.0 - exp(-(cam_dist - 2200.0) * 0.00038), 0.0, 0.85);\n"
+    "        float sun_dot = max(dot(ray, sun_dir), 0.0);\n"
+    "        float mie = pow(sun_dot, 12.0) * 0.22 + pow(sun_dot, 256.0) * 0.35;\n"
+    "        vec3 mist_col = horizon_col + vec3(1.0, 0.93, 0.82) * (mie * daylight);\n"
+    "        rgb = mix(rgb, mist_col * opacity, fog);\n"
+    "    }\n"
     "    float grain = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))) - 0.5;\n"
     "    return vec4(clamp(rgb + (grain / 255.0) * opacity, 0.0, 1.0), out_col.a);\n"
     "}\n"
@@ -173,7 +195,15 @@ static const char world_fragment[] =
     /* Before any branch, where derivatives are defined. */
     "    vec2 dx = STEP_X(tex.xy * 4.0);\n"
     "    vec2 dy = STEP_Y(tex.xy * 4.0);\n"
+    "#if __VERSION__ >= 330 || defined(GL_OES_standard_derivatives)\n"
+    "    vec3 dxp = dFdx(world_pos);\n"
+    "    vec3 dyp = dFdy(world_pos);\n"
+    "#else\n"
+    "    vec3 dxp = vec3(0.0);\n"
+    "    vec3 dyp = vec3(0.0);\n"
+    "#endif\n"
     "    vec4 out_col;\n"
+    "    bool lit = true;\n"
     "    if (kind.x < 0.5) {\n"        /* EF_SCENE_SOLID */
     "        out_col = vec4(colour(floor(kind.y + 0.5)), 0.0);\n"
     "    } else if (kind.x < 1.5) {\n" /* EF_SCENE_SHADED, blended between steps */
@@ -184,6 +214,7 @@ static const char world_fragment[] =
     "        out_col = vec4(mix(low, high, value - below), 0.0);\n"
     "    } else if (kind.x < 3.5 && kind.y > 0.5 && tex.y < 192.0) {\n"
     "        out_col = smooth_texels(tex.xy * 4.0, dx, dy);\n"
+    "        lit = false;\n"
     "    } else if (kind.x < 2.5) {\n" /* EF_SCENE_TEXTURED (bilinear filtered) */
     "        out_col = filtered_texel(false);\n"
     "    } else if (kind.x < 3.5) {\n" /* EF_SCENE_MASKED (bilinear filtered) */
@@ -196,12 +227,14 @@ static const char world_fragment[] =
     "        return;\n"
     "    } else if (kind.x < 6.5) {\n" /* EF_SCENE_STIPPLE */
     "        out_col = vec4(colour(floor(kind.y + 0.5)) * 0.5, 0.5);\n"
+    "        lit = false;\n"
     "    } else {\n"                   /* EF_SCENE_SOFT_POINT (anti-aliased disc/puff) */
     "        float r2 = dot(tex.xy, tex.xy);\n"
     "        float a = smoothstep(1.0, 0.15, r2);\n"
     "        out_col = vec4(colour(floor(kind.y + 0.5)) * a, 1.0 - a);\n"
+    "        lit = false;\n"
     "    }\n"
-    "    gl_FragColor = apply_haze(out_col);\n"
+    "    gl_FragColor = shade_and_haze(out_col, dxp, dyp, lit);\n"
     "}\n";
 
 static const char layer_vertex[] =
@@ -385,6 +418,7 @@ int ef_scene_gl_init(void)
     if (!state.world || !state.sky || !state.layer || !state.screen || !state.host_overlay)
         return 0;
     state.world_matrix = gl.GetUniformLocation(state.world, "matrix");
+    state.world_from_head = gl.GetUniformLocation(state.world, "world_from_head");
     state.world_horizon = gl.GetUniformLocation(state.world, "horizon_col");
     state.sky_world_from_eye = gl.GetUniformLocation(state.sky, "world_from_eye");
     state.sky_frustum = gl.GetUniformLocation(state.sky, "frustum");
@@ -593,15 +627,21 @@ void ef_scene_gl_draw_sky(const float world_from_eye[9],
     gl.DrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
-void ef_scene_gl_draw_world(const float matrix[16])
+void ef_scene_gl_draw_world(const float matrix[16], const float world_from_head[9])
 {
     const GLsizei stride = sizeof(ef_scene_vertex);
     const uint8_t *hor = state.colours[0xf0];
+    const float wfh[9] = {
+        world_from_head[0], world_from_head[3], world_from_head[6],
+        world_from_head[1], world_from_head[4], world_from_head[7],
+        world_from_head[2], world_from_head[5], world_from_head[8]
+    };
 
     if (!state.vertices)
         return;
     gl.UseProgram(state.world);
     gl.UniformMatrix4fv(state.world_matrix, 1, GL_FALSE, matrix);
+    gl.UniformMatrix3fv(state.world_from_head, 1, GL_FALSE, wfh);
     gl.Uniform3f(state.world_horizon, hor[0] / 255.0f, hor[1] / 255.0f, hor[2] / 255.0f);
     gl.BindBuffer(GL_ARRAY_BUFFER, state.buffer);
     gl.VertexAttribPointer(ATTRIBUTE_POSITION, 4, GL_FLOAT, GL_FALSE, stride,

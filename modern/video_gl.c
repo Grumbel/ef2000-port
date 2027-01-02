@@ -369,8 +369,13 @@ static void draw_view(const ef_scene_frame *frame, const ef_eye *eye)
             ef_matrix_multiply(frame->world_from_seat, seat_from_eye, world_from_eye);
             ef_scene_gl_draw_sky(world_from_eye, eye->left, eye->right, eye->top, eye->bottom);
         }
-        ef_eye_world_matrix(eye, frame->head, UNITS_PER_METRE, matrix);
-        ef_scene_gl_draw_world(matrix);
+        {
+            float seat_from_head[9], world_from_head[9];
+            ef_matrix_transpose(frame->head, seat_from_head);
+            ef_matrix_multiply(frame->world_from_seat, seat_from_head, world_from_head);
+            ef_eye_world_matrix(eye, frame->head, UNITS_PER_METRE, matrix);
+            ef_scene_gl_draw_world(matrix, world_from_head);
+        }
         rect.distance = ef_video_gl.overlay_distance;
         ef_eye_layer_matrix(eye, &rect, matrix);
         ef_scene_gl_draw_layer(EF_GL_OVERLAY, matrix);

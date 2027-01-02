@@ -28,7 +28,7 @@ void ef_scene_gl_set_smooth_screen(int smooth);
  * axes, and from the square -1 .. 1 (y up). */
 void ef_scene_gl_draw_sky(const float world_from_eye[9],
                           float left, float right, float top, float bottom);
-void ef_scene_gl_draw_world(const float matrix[16]);
+void ef_scene_gl_draw_world(const float matrix[16], const float world_from_head[9]);
 void ef_scene_gl_draw_layer(enum ef_gl_layer layer, const float matrix[16]);
 
 /* Host-only RGBA overlay (FPS HUD, help card, and port menu). */
