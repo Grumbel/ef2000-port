@@ -27,4 +27,8 @@ void ef_scene_gl_screen(const uint8_t *rgb, unsigned width, unsigned height);
 void ef_scene_gl_draw_world(const float matrix[16]);
 void ef_scene_gl_draw_layer(enum ef_gl_layer layer, const float matrix[16]);
 
+/* Host-only RGBA overlay (640x480 FPS HUD and Flight Controls / System Monitor). */
+void ef_scene_gl_host_overlay(const uint32_t *rgba, unsigned width, unsigned height);
+void ef_scene_gl_draw_host_overlay(void);
+
 #endif

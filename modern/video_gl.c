@@ -14,6 +14,7 @@
 #include "decomp_startup.h"
 #include "decomp_video.h"
 #include "gl_api.h"
+#include "overlay.h"
 #include "scene_capture.h"
 #include "scene_gl.h"
 #include "view.h"
@@ -27,7 +28,8 @@
 #define MENU_DISTANCE   2.0f /* metres */
 #define MENU_WIDTH      0.7f /* tangent of half the angle it fills */
 
-ef_video_gl_options ef_video_gl = { .samples = 4, .eye_distance = -1.0f };
+ef_video_gl_options ef_video_gl = { .samples = 4, .eye_distance = -1.0f,
+                                     .overlay_frame_border = 12 };
 
 static struct {
     SDL_Window *window;
@@ -36,6 +38,8 @@ static struct {
     unsigned width, height; /* the game's screen */
     SDL_FRect screen;       /* where the window shows it, in window pixels */
     int menu;               /* that screen is all there is to see */
+    uint32_t vga_hash;
+    int had_vga;
     uint8_t rgb[EF_DECOMP_CAPTURE_MAX];
 } video;
 
@@ -69,27 +73,29 @@ static int create_window(unsigned width, unsigned height, int es, int samples)
 }
 
 /* Ctrl+F12 switches between OpenGL and the game's rasterizer, Ctrl+F11
- * makes the direction of the head the new straight ahead. The game does not
- * get to see these keys. */
+ * makes the direction of the head the new straight ahead. Plain F12 toggles
+ * the host overlay (Flight Controls / System Monitor) and F11 / Alt+Enter
+ * toggles fullscreen. F10 always belongs to EF2000. */
 static bool SDLCALL filter_event(void *data, SDL_Event *event)
 {
     (void)data;
-    if ((event->type != SDL_EVENT_KEY_DOWN && event->type != SDL_EVENT_KEY_UP) ||
-        !(event->key.mod & SDL_KMOD_CTRL) ||
-        (event->key.scancode != SDL_SCANCODE_F12 && event->key.scancode != SDL_SCANCODE_F11))
-        return true;
-    if (event->key.scancode == SDL_SCANCODE_F11) {
+    if ((event->type == SDL_EVENT_KEY_DOWN || event->type == SDL_EVENT_KEY_UP) &&
+        (event->key.mod & SDL_KMOD_CTRL) &&
+        (event->key.scancode == SDL_SCANCODE_F12 || event->key.scancode == SDL_SCANCODE_F11)) {
+        if (event->key.scancode == SDL_SCANCODE_F11) {
 #ifdef EF_MODERN_OPENXR
-        if (event->type == SDL_EVENT_KEY_DOWN)
-            ef_vr_recentre();
+            if (event->type == SDL_EVENT_KEY_DOWN)
+                ef_vr_recentre();
 #endif
+            return false;
+        }
+        if (event->type == SDL_EVENT_KEY_DOWN && !event->key.repeat) {
+            ef_video_gl.software = !ef_video_gl.software;
+            ef_scene_enable(!ef_video_gl.software);
+        }
         return false;
     }
-    if (event->type == SDL_EVENT_KEY_DOWN && !event->key.repeat) {
-        ef_video_gl.software = !ef_video_gl.software;
-        ef_scene_enable(!ef_video_gl.software);
-    }
-    return false;
+    return ef_overlay_filter_event(video.window, event) != 0;
 }
 
 SDL_Window *ef_video_open(unsigned width, unsigned height)
@@ -108,6 +114,18 @@ SDL_Window *ef_video_open(unsigned width, unsigned height)
             (const char *)gl.GetString(GL_RENDERER));
     /* decomp_sdl.c paces the frames. */
     SDL_GL_SetSwapInterval(0);
+    {
+        ef_overlay_options opts = {
+            .no_fps = ef_video_gl.no_fps,
+            .fullscreen = ef_video_gl.fullscreen,
+            .frame_border = ef_video_gl.overlay_frame_border,
+            .frame_bmp = ef_video_gl.overlay_frame_bmp,
+            .font_bmp = ef_video_gl.overlay_font_bmp,
+            .symbols_bmp = ef_video_gl.overlay_symbols_bmp,
+            .skin_dir = ef_video_gl.overlay_skin_dir
+        };
+        ef_overlay_init(video.window, &opts);
+    }
     SDL_SetEventFilter(filter_event, NULL);
     ef_scene_enable(!ef_video_gl.software);
     if (ef_video_gl.mode == EF_VIEW_HEADSET) {
@@ -269,7 +287,7 @@ Uint64 ef_video_draw(void)
 {
     uint64_t serial;
     const ef_scene_frame *frame = ef_scene_current(&serial);
-    int width, height, drawn = 0;
+    int width, height, drawn = 0, changed = 0, overlay_active = 0;
 #ifdef EF_MODERN_OPENXR
     Uint64 start = SDL_GetTicksNS();
 
@@ -283,13 +301,24 @@ Uint64 ef_video_draw(void)
         if (serial != video.serial) {
             video.serial = serial;
             ef_scene_gl_frame(frame);
+            changed = 1;
         }
         video.width = frame->width;
         video.height = frame->height;
     } else {
         video.menu = ef_decomp_capture_vga(video.rgb, &video.width, &video.height) != 0;
-        if (video.menu)
+        if (video.menu) {
+            size_t bytes = (size_t)video.width * video.height * 3u;
+            uint32_t hash = 2166136261u;
+            for (size_t i = 0; i < bytes; i += 4u)
+                hash = (hash ^ video.rgb[i]) * 16777619u;
+            if (!video.had_vga || hash != video.vga_hash) {
+                video.had_vga = 1;
+                video.vga_hash = hash;
+                changed = 1;
+            }
             ef_scene_gl_screen(video.rgb, video.width, video.height);
+        }
     }
 #ifdef EF_MODERN_OPENXR
     if (ef_video_gl.mode == EF_VIEW_HEADSET) {
@@ -302,6 +331,21 @@ Uint64 ef_video_draw(void)
 #endif
     if (!drawn)
         draw_window(frame, width, height);
+    {
+        ef_overlay_stats stats = {
+            .video_width = video.width,
+            .video_height = video.height,
+            .software = ef_video_gl.software,
+            .view_mode = (int)ef_video_gl.mode,
+            .frame_changed = changed
+        };
+        if (ef_overlay_update(&stats, &overlay_active))
+            ef_scene_gl_host_overlay(ef_overlay_pixels(), EF_OVERLAY_WIDTH, EF_OVERLAY_HEIGHT);
+        if (overlay_active) {
+            gl.Viewport(0, 0, width, height);
+            ef_scene_gl_draw_host_overlay();
+        }
+    }
     SDL_GL_SwapWindow(video.window);
 #ifdef EF_MODERN_OPENXR
     /* The headset sets the pace, but leave the game half of the time. */
@@ -327,6 +371,7 @@ void ef_video_convert_mouse(SDL_Event *event)
 
 void ef_video_close(void)
 {
+    ef_overlay_close();
 #ifdef EF_MODERN_OPENXR
     if (ef_video_gl.mode == EF_VIEW_HEADSET)
         ef_vr_close();

@@ -23,6 +23,17 @@ static void print_usage(void)
          "  --software           start with the game's own renderer; Ctrl+F12\n"
          "                       switches at any time\n"
          "\n"
+         "Overlay and display options:\n"
+         "  --fullscreen         start in fullscreen (F11 / Alt+Enter toggles)\n"
+         "  --no-fps             hide the top-left FPS counter\n"
+         "  --overlay-skin-dir D load optional skin/font/symbol BMPs from D\n"
+         "  --overlay-dir D      alias for --overlay-skin-dir\n"
+         "  --overlay-frame-bmp F  9-slice window frame BMP for the F12 overlay\n"
+         "  --overlay-frame-border N  9-slice border pixels (1..32, default 12)\n"
+         "  --overlay-font-bmp F menu font BMP atlas (with .widths.txt beside it)\n"
+         "  --overlay-symbols-bmp F  original button symbols BMP\n"
+         "  (F12 opens the Flight Controls / System Monitor overlay; Esc closes)\n"
+         "\n"
          "View options:\n"
          "  --vr                 show the game in an OpenXR headset; Ctrl+F11 makes the\n"
          "                       direction you look in straight ahead\n"
@@ -95,6 +106,21 @@ int main(int argc, char **argv)
             ef_video_gl.gles = 1;
         } else if (strcmp(argv[i], "--software") == 0) {
             ef_video_gl.software = 1;
+        } else if (strcmp(argv[i], "--fullscreen") == 0) {
+            ef_video_gl.fullscreen = 1;
+        } else if (strcmp(argv[i], "--no-fps") == 0) {
+            ef_video_gl.no_fps = 1;
+        } else if (strcmp(argv[i], "--overlay-frame-bmp") == 0 && i + 1 < argc) {
+            ef_video_gl.overlay_frame_bmp = argv[++i];
+        } else if (strcmp(argv[i], "--overlay-font-bmp") == 0 && i + 1 < argc) {
+            ef_video_gl.overlay_font_bmp = argv[++i];
+        } else if (strcmp(argv[i], "--overlay-symbols-bmp") == 0 && i + 1 < argc) {
+            ef_video_gl.overlay_symbols_bmp = argv[++i];
+        } else if ((strcmp(argv[i], "--overlay-skin-dir") == 0 ||
+                    strcmp(argv[i], "--overlay-dir") == 0) && i + 1 < argc) {
+            ef_video_gl.overlay_skin_dir = argv[++i];
+        } else if (strcmp(argv[i], "--overlay-frame-border") == 0) {
+            ef_video_gl.overlay_frame_border = (int)number_argument(argc, argv, &i, 1, 32);
         } else if (strcmp(argv[i], "--msaa") == 0) {
             ef_video_gl.samples = (int)number_argument(argc, argv, &i, 0, 16);
         } else if (strcmp(argv[i], "--vr") == 0) {

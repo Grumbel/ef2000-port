@@ -22,17 +22,17 @@
 #define ATLAS_SIZE (PAGES_PER_ROW * PAGE_SIZE)
 #define FINE_PER_ROW 2 /* the shader knows this too */
 
-enum texture_unit { UNIT_PALETTE, UNIT_LOOKUP, UNIT_PAGES, UNIT_BLEND, UNIT_LAYER, UNIT_FINE, UNITS };
+enum texture_unit { UNIT_PALETTE, UNIT_LOOKUP, UNIT_PAGES, UNIT_BLEND, UNIT_LAYER, UNIT_FINE, UNIT_HOST_OVERLAY, UNITS };
 enum attribute { ATTRIBUTE_POSITION, ATTRIBUTE_TEXTURE, ATTRIBUTE_KIND };
 
 typedef struct remap_fit { uint8_t rgba[4]; } remap_fit;
 
 static struct {
-    GLuint world, layer, screen;
-    GLint world_matrix, layer_matrix, screen_matrix, layer_key;
+    GLuint world, layer, screen, host_overlay;
+    GLint world_matrix, layer_matrix, screen_matrix, layer_key, host_overlay_matrix;
     GLuint buffer, quad, vertex_array;
     GLint layer_size;
-    GLuint palette, lookup, pages, blend, fine, layers[EF_GL_LAYERS];
+    GLuint palette, lookup, pages, blend, fine, layers[EF_GL_LAYERS], host_overlay_tex;
     unsigned layer_width[EF_GL_LAYERS], layer_height[EF_GL_LAYERS];
     uint32_t fine_version[EF_SCENE_FINE_PAGES];
     unsigned vertices;
@@ -195,6 +195,13 @@ static const char screen_fragment[] =
     "    gl_FragColor = vec4(texture2D(indices, at).rgb, 0.0);\n"
     "}\n";
 
+static const char host_overlay_fragment[] =
+    "uniform sampler2D host_overlay;\n"
+    "varying vec2 at;\n"
+    "void main() {\n"
+    "    gl_FragColor = texture2D(host_overlay, at);\n"
+    "}\n";
+
 static GLuint compile_shader(GLenum type, const char *source)
 {
     const char *parts[3] = { gl.es ? header_100 : header_330, "", source };
@@ -225,7 +232,7 @@ static GLuint link_program(const char *vertex, const char *fragment)
     static const struct { const char *name; int unit; } samplers[] = {
         { "palette", UNIT_PALETTE }, { "lookups", UNIT_LOOKUP }, { "pages", UNIT_PAGES },
         { "blends", UNIT_BLEND }, { "indices", UNIT_LAYER },
-        { "fine_pages", UNIT_FINE }
+        { "fine_pages", UNIT_FINE }, { "host_overlay", UNIT_HOST_OVERLAY }
     };
     GLuint vs = compile_shader(GL_VERTEX_SHADER, vertex);
     GLuint fs = vs ? compile_shader(GL_FRAGMENT_SHADER, fragment) : 0;
@@ -289,11 +296,13 @@ int ef_scene_gl_init(void)
     state.world = link_program(world_vertex, world_fragment);
     state.layer = link_program(layer_vertex, layer_fragment);
     state.screen = link_program(layer_vertex, screen_fragment);
-    if (!state.world || !state.layer || !state.screen)
+    state.host_overlay = link_program(layer_vertex, host_overlay_fragment);
+    if (!state.world || !state.layer || !state.screen || !state.host_overlay)
         return 0;
     state.world_matrix = gl.GetUniformLocation(state.world, "matrix");
     state.layer_matrix = gl.GetUniformLocation(state.layer, "matrix");
     state.screen_matrix = gl.GetUniformLocation(state.screen, "matrix");
+    state.host_overlay_matrix = gl.GetUniformLocation(state.host_overlay, "matrix");
     state.layer_key = gl.GetUniformLocation(state.layer, "key");
     state.layer_size = gl.GetUniformLocation(state.layer, "size");
     if (gl.GenVertexArrays) {
@@ -316,6 +325,7 @@ int ef_scene_gl_init(void)
                 EF_SCENE_FINE_PAGES / FINE_PER_ROW * EF_SCENE_FINE_HEIGHT, NULL);
     for (i = 0; i < EF_GL_LAYERS; ++i)
         state.layers[i] = make_texture(UNIT_LAYER);
+    state.host_overlay_tex = make_texture(UNIT_HOST_OVERLAY);
     state.palette_changed = 1;
     return gl.GetError() == GL_NO_ERROR;
 }
@@ -497,6 +507,35 @@ void ef_scene_gl_draw_layer(enum ef_gl_layer layer, const float matrix[16])
     gl.EnableVertexAttribArray(ATTRIBUTE_POSITION);
     gl.Enable(GL_BLEND);
     gl.BlendFunc(GL_ONE, GL_SRC_ALPHA);
+    gl.DrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    gl.Disable(GL_BLEND);
+}
+
+void ef_scene_gl_host_overlay(const uint32_t *rgba, unsigned width, unsigned height)
+{
+    gl.ActiveTexture(GL_TEXTURE0 + UNIT_HOST_OVERLAY);
+    gl.BindTexture(GL_TEXTURE_2D, state.host_overlay_tex);
+    gl.TexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, (GLsizei)width, (GLsizei)height, 0, GL_RGBA,
+                  GL_UNSIGNED_BYTE, rgba);
+}
+
+void ef_scene_gl_draw_host_overlay(void)
+{
+    static const float identity[16] = {
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1
+    };
+    gl.UseProgram(state.host_overlay);
+    gl.UniformMatrix4fv(state.host_overlay_matrix, 1, GL_FALSE, identity);
+    gl.ActiveTexture(GL_TEXTURE0 + UNIT_HOST_OVERLAY);
+    gl.BindTexture(GL_TEXTURE_2D, state.host_overlay_tex);
+    gl.BindBuffer(GL_ARRAY_BUFFER, state.quad);
+    gl.VertexAttribPointer(ATTRIBUTE_POSITION, 4, GL_FLOAT, GL_FALSE, 0, NULL);
+    gl.EnableVertexAttribArray(ATTRIBUTE_POSITION);
+    gl.Enable(GL_BLEND);
+    gl.BlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     gl.DrawArrays(GL_TRIANGLE_STRIP, 0, 4);
     gl.Disable(GL_BLEND);
 }
