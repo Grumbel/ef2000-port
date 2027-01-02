@@ -6,6 +6,10 @@
 static const struct {
     uint32_t first, count, stride, displacement;
 } english_relocations[] = {
+    { 0x0831a0,   1,   0, 0x980 },
+    { 0x0c6438,   1,   0, 0x980 },
+    { 0x0c6497,   1,   0, 0x980 },
+    { 0x0c64e5,   1,   0, 0x980 },
     { 0x121e30,   2,   8, 0x980 },
     { 0x121ee4,   1,   0, 0x980 },
     { 0x121f01,   1,   0, 0x980 },

@@ -14,8 +14,14 @@ else:
 OUTPUT = Path(__file__).resolve().parents[1] / 'decomp/include/ef_english_layout.h'
 
 # Half-open spans in the recovered address space and the distance back
-# to their English source. Omit machine code embedded between data tables.
+# to their English source. Omit machine code embedded between data tables,
+# except the four self-modifying / code-embedded data pointers read directly
+# by recovered C (target_select.c:0x831a0 and shape_stream.c:0xc6438/97/e5).
 DATA = (
+    (0x0831a0, 0x0831a4, 0),
+    (0x0c6438, 0x0c643c, 0),
+    (0x0c6497, 0x0c649b, 0),
+    (0x0c64e5, 0x0c64e9, 0),
     (0x120cb6, 0x12ddac, 0),
     (0x1329ec, 0x132b60, 0x97c),
     (0x132b64, 0x15be10, 0x980),
