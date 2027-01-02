@@ -549,7 +549,7 @@ Uint64 ef_video_draw(void)
             ef_scene_gl_host_overlay(ef_overlay_pixels(), EF_OVERLAY_WIDTH, EF_OVERLAY_HEIGHT);
         if (overlay_active) {
             gl.Viewport(0, 0, width, height);
-            ef_scene_gl_draw_host_overlay();
+            ef_scene_gl_draw_host_overlay(width, height, EF_OVERLAY_WIDTH, EF_OVERLAY_HEIGHT);
         }
     }
     SDL_GL_SwapWindow(video.window);

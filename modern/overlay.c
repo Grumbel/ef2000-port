@@ -11,6 +11,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef EF_MODERN_FREETYPE
+#include <ft2build.h>
+#include FT_FREETYPE_H
+#endif
+
 #include "decomp_startup.h"
 #include "gamepad.h"
 #include "gamepad_map.h"
@@ -30,18 +35,25 @@
 #define MAX_MENU_ITEMS  16
 #define MAX_TEXT_LINES  96
 
-/* Layout constants on the 640x480 overlay canvas. */
-#define BOX_X           70
-#define BOX_Y           42
-#define BOX_W           500
-#define BOX_H           384
-#define HEADER_H        30
-#define FOOTER_H        28
-#define ITEM_H          24
-#define ITEM_TOP        (BOX_Y + HEADER_H + 14)
-#define TEXT_LINE_H     15
-#define TEXT_TOP        (BOX_Y + HEADER_H + 12)
+/* Layout constants on the 1280x960 overlay canvas. */
+#define BOX_X           140
+#define BOX_Y           84
+#define BOX_W           1000
+#define BOX_H           768
+#define HEADER_H        64
+#define FOOTER_H        54
+#define ITEM_H          48
+#define ITEM_TOP        (BOX_Y + HEADER_H + 24)
+#define TEXT_LINE_H     30
+#define TEXT_TOP        (BOX_Y + HEADER_H + 20)
 #define TEXT_ROWS       20
+
+enum text_style {
+    TEXT_REGULAR = 0,
+    TEXT_BOLD,
+    TEXT_MONO,
+    TEXT_SMALL
+};
 
 enum menu_page {
     PAGE_MAIN = 0,
@@ -212,6 +224,14 @@ static struct {
     bitmap_surface panel_bmp;
     int font_widths[FONT_LAST - FONT_FIRST + 1];
 
+#ifdef EF_MODERN_FREETYPE
+    FT_Library ft_lib;
+    FT_Face ft_regular;
+    FT_Face ft_bold;
+    FT_Face ft_mono;
+    FT_Face ft_small;
+#endif
+
     time_ring presents;
     time_ring changes;
     int last_present_fps;
@@ -317,6 +337,75 @@ static void load_skin_file(const char *dir, const char *name, bitmap_surface *ou
     load_bmp_rgba(path, out, 0);
 }
 
+#ifdef EF_MODERN_FREETYPE
+static FT_Face load_ft_face(const char *const *candidates, int count, unsigned pixel_size)
+{
+    for (int i = 0; i < count; ++i) {
+        FT_Face face = NULL;
+        if (!candidates[i] || !candidates[i][0])
+            continue;
+        if (FT_New_Face(ov.ft_lib, candidates[i], 0, &face) == 0) {
+            FT_Set_Pixel_Sizes(face, 0, pixel_size);
+            return face;
+        }
+    }
+    return NULL;
+}
+
+static void init_freetype_fonts(void)
+{
+    static const char *const regular_paths[] = {
+#ifdef EF_OVERLAY_FONT_PATH
+        EF_OVERLAY_FONT_PATH,
+#endif
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf"
+    };
+    static const char *const bold_paths[] = {
+#ifdef EF_OVERLAY_BOLD_FONT_PATH
+        EF_OVERLAY_BOLD_FONT_PATH,
+#endif
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"
+    };
+    static const char *const mono_paths[] = {
+#ifdef EF_OVERLAY_MONO_FONT_PATH
+        EF_OVERLAY_MONO_FONT_PATH,
+#endif
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/TTF/DejaVuSansMono.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeMono.ttf"
+    };
+
+    if (FT_Init_FreeType(&ov.ft_lib) != 0) {
+        ov.ft_lib = NULL;
+        return;
+    }
+    ov.ft_regular = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 23);
+    ov.ft_bold = load_ft_face(bold_paths, (int)(sizeof(bold_paths) / sizeof(bold_paths[0])), 24);
+    ov.ft_mono = load_ft_face(mono_paths, (int)(sizeof(mono_paths) / sizeof(mono_paths[0])), 19);
+    ov.ft_small = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 18);
+    if (!ov.ft_bold)
+        ov.ft_bold = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 24);
+    if (!ov.ft_mono)
+        ov.ft_mono = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 19);
+}
+
+static void close_freetype_fonts(void)
+{
+    if (ov.ft_regular) { FT_Done_Face(ov.ft_regular); ov.ft_regular = NULL; }
+    if (ov.ft_bold)    { FT_Done_Face(ov.ft_bold);    ov.ft_bold = NULL; }
+    if (ov.ft_mono)    { FT_Done_Face(ov.ft_mono);    ov.ft_mono = NULL; }
+    if (ov.ft_small)   { FT_Done_Face(ov.ft_small);   ov.ft_small = NULL; }
+    if (ov.ft_lib)     { FT_Done_FreeType(ov.ft_lib); ov.ft_lib = NULL; }
+}
+#endif
+
 void ef_overlay_init(SDL_Window *window, const ef_overlay_options *options)
 {
     char auto_font[EF_PATH_MAX], auto_symbols[EF_PATH_MAX];
@@ -374,10 +463,16 @@ void ef_overlay_init(SDL_Window *window, const ef_overlay_options *options)
                 free_bitmap(&ov.symbols_bmp);
         }
     }
+#ifdef EF_MODERN_FREETYPE
+    init_freetype_fonts();
+#endif
 }
 
 void ef_overlay_close(void)
 {
+#ifdef EF_MODERN_FREETYPE
+    close_freetype_fonts();
+#endif
     free_bitmap(&ov.frame_bmp);
     free_bitmap(&ov.font_bmp);
     free_bitmap(&ov.symbols_bmp);
@@ -892,8 +987,18 @@ static void window_to_canvas(SDL_Window *window, float wx, float wy, float *cx, 
         *cy = wy;
         return;
     }
-    *cx = wx * (float)EF_OVERLAY_WIDTH / (float)w;
-    *cy = wy * (float)EF_OVERLAY_HEIGHT / (float)h;
+    float win_aspect = (float)w / (float)h;
+    float ov_aspect = (float)EF_OVERLAY_WIDTH / (float)EF_OVERLAY_HEIGHT;
+    float ox = 0.0f, oy = 0.0f, ow = (float)w, oh = (float)h;
+    if (win_aspect > ov_aspect) {
+        ow = (float)h * ov_aspect;
+        ox = ((float)w - ow) * 0.5f;
+    } else {
+        oh = (float)w / ov_aspect;
+        oy = ((float)h - oh) * 0.5f;
+    }
+    *cx = (wx - ox) * (float)EF_OVERLAY_WIDTH / ow;
+    *cy = (wy - oy) * (float)EF_OVERLAY_HEIGHT / oh;
 }
 
 static int hit_menu_row(float cx, float cy)
@@ -905,7 +1010,7 @@ static int hit_menu_row(float cx, float cy)
     build_page(ov.stack[ov.depth - 1].page, &pv);
     if (pv.is_text)
         return -1;
-    if (cx < BOX_X + 12 || cx > BOX_X + BOX_W - 12)
+    if (cx < BOX_X + 24 || cx > BOX_X + BOX_W - 24)
         return -1;
     if (cy < ITEM_TOP)
         return -1;
@@ -1046,10 +1151,36 @@ static void fill_rect(int x, int y, int w, int h, uint8_t r, uint8_t g, uint8_t 
 
 static void draw_border(int x, int y, int w, int h, uint8_t r, uint8_t g, uint8_t b)
 {
-    fill_rect(x, y, w, 1, r, g, b);
-    fill_rect(x, y + h - 1, w, 1, r, g, b);
-    fill_rect(x, y, 1, h, r, g, b);
-    fill_rect(x + w - 1, y, 1, h, r, g, b);
+    fill_rect(x, y, w, 2, r, g, b);
+    fill_rect(x, y + h - 2, w, 2, r, g, b);
+    fill_rect(x, y, 2, h, r, g, b);
+    fill_rect(x + w - 2, y, 2, h, r, g, b);
+}
+
+static inline void blend_pixel(int x, int y, uint8_t r, uint8_t g, uint8_t b, uint8_t a)
+{
+    if (a == 0 || x < 0 || y < 0 || x >= EF_OVERLAY_WIDTH || y >= EF_OVERLAY_HEIGHT)
+        return;
+    uint32_t *dst = &ov.pixels[y * EF_OVERLAY_WIDTH + x];
+    if (a == 255) {
+        *dst = pack_rgba(r, g, b, 255);
+        return;
+    }
+    uint32_t d = *dst;
+    uint32_t dr = d & 0xffu;
+    uint32_t dg = (d >> 8) & 0xffu;
+    uint32_t db = (d >> 16) & 0xffu;
+    uint32_t da = (d >> 24) & 0xffu;
+    uint32_t inv = 255u - a;
+    uint32_t out_a = a + (da * inv + 127u) / 255u;
+    if (out_a == 0) {
+        *dst = 0;
+        return;
+    }
+    uint32_t out_r = (r * a + dr * da * inv / 255u + out_a / 2u) / out_a;
+    uint32_t out_g = (g * a + dg * da * inv / 255u + out_a / 2u) / out_a;
+    uint32_t out_b = (b * a + db * da * inv / 255u + out_a / 2u) / out_a;
+    *dst = pack_rgba((uint8_t)out_r, (uint8_t)out_g, (uint8_t)out_b, (uint8_t)out_a);
 }
 
 static void blit_scaled_tinted(const bitmap_surface *src,
@@ -1096,13 +1227,19 @@ static void draw_builtin_char(int x, int y, unsigned char ch, uint8_t r, uint8_t
         return;
     for (int col = 0; col < 5; ++col) {
         uint8_t bits = builtin_font[ch - FONT_FIRST][col];
-        int px = x + col;
-        if (px < 0 || px >= EF_OVERLAY_WIDTH)
-            continue;
         for (int row = 0; row < 7; ++row) {
-            int py = y + row;
-            if ((bits & (1u << row)) && py >= 0 && py < EF_OVERLAY_HEIGHT)
-                ov.pixels[py * EF_OVERLAY_WIDTH + px] = c;
+            if (!(bits & (1u << row)))
+                continue;
+            for (int dy = 0; dy < 2; ++dy) {
+                int py = y + row * 2 + dy;
+                if (py < 0 || py >= EF_OVERLAY_HEIGHT)
+                    continue;
+                for (int dx = 0; dx < 2; ++dx) {
+                    int px = x + col * 2 + dx;
+                    if (px >= 0 && px < EF_OVERLAY_WIDTH)
+                        ov.pixels[py * EF_OVERLAY_WIDTH + px] = c;
+                }
+            }
         }
     }
 }
@@ -1111,38 +1248,63 @@ static int menu_glyph_advance(unsigned char code)
 {
     int w;
     if (code == ' ')
-        return 5;
+        return 10;
     if (code < FONT_FIRST || code > FONT_LAST)
-        return 8;
+        return 16;
     w = ov.font_widths[code - FONT_FIRST];
-    return (w > 0 && w <= FONT_CELL_W) ? w + 2 : 8;
+    return (w > 0 && w <= FONT_CELL_W) ? (w + 2) * 2 : 16;
 }
 
-static int measure_text(const char *text, int monospace)
+#ifdef EF_MODERN_FREETYPE
+static FT_Face ft_face_for_style(enum text_style style)
+{
+    switch (style) {
+    case TEXT_BOLD:  return ov.ft_bold ? ov.ft_bold : ov.ft_regular;
+    case TEXT_MONO:  return ov.ft_mono ? ov.ft_mono : ov.ft_regular;
+    case TEXT_SMALL: return ov.ft_small ? ov.ft_small : ov.ft_regular;
+    default:         return ov.ft_regular;
+    }
+}
+#endif
+
+static int measure_text(const char *text, enum text_style style)
 {
     int w = 0;
     const unsigned char *p = (const unsigned char *)text;
-    if (monospace || !ov.font_bmp.pixels)
-        return (int)strlen(text) * 7;
-    while (*p)
-        w += menu_glyph_advance(*p++);
-    return w;
+    if (!text || !*text)
+        return 0;
+    if (style != TEXT_MONO && ov.font_bmp.pixels) {
+        while (*p)
+            w += menu_glyph_advance(*p++);
+        return w;
+    }
+#ifdef EF_MODERN_FREETYPE
+    FT_Face face = ft_face_for_style(style);
+    if (face) {
+        while (*p) {
+            if (FT_Load_Char(face, *p++, FT_LOAD_DEFAULT) == 0)
+                w += (int)(face->glyph->advance.x >> 6);
+        }
+        return w;
+    }
+#endif
+    return (int)strlen(text) * 14;
 }
 
 static void draw_text_ex(int x, int y, const char *text, int max_pixels,
-                         uint8_t r, uint8_t g, uint8_t b, int monospace)
+                         uint8_t r, uint8_t g, uint8_t b, enum text_style style)
 {
     int offset = 0;
     const unsigned char *p = (const unsigned char *)text;
     if (max_pixels <= 0 || !text || !*text)
         return;
 
-    while (*p) {
-        unsigned char code = *p++;
-        int adv = (!monospace && ov.font_bmp.pixels) ? menu_glyph_advance(code) : 7;
-        if (offset + adv > max_pixels)
-            break;
-        if (!monospace && ov.font_bmp.pixels) {
+    if (style != TEXT_MONO && ov.font_bmp.pixels) {
+        while (*p) {
+            unsigned char code = *p++;
+            int adv = menu_glyph_advance(code);
+            if (offset + adv > max_pixels)
+                break;
             if (code != ' ' && code >= FONT_FIRST && code <= FONT_LAST) {
                 int idx = (int)code - FONT_FIRST;
                 int gw = ov.font_widths[idx];
@@ -1151,15 +1313,51 @@ static void draw_text_ex(int x, int y, const char *text, int max_pixels,
                     float sy = (float)((idx / FONT_COLUMNS) * FONT_CELL_H);
                     blit_scaled_tinted(&ov.font_bmp, sx, sy, (float)gw, (float)FONT_CELL_H,
                                        (float)(x + offset), (float)y,
-                                       (float)gw, (float)FONT_CELL_H * FONT_ASPECT,
+                                       (float)(gw * 2), (float)FONT_CELL_H * 2.0f * FONT_ASPECT,
                                        r, g, b, 1);
                 } else {
                     draw_builtin_char(x + offset, y, code, r, g, b);
                 }
             }
-        } else {
-            draw_builtin_char(x + offset, y, code, r, g, b);
+            offset += adv;
         }
+        return;
+    }
+
+#ifdef EF_MODERN_FREETYPE
+    FT_Face face = ft_face_for_style(style);
+    if (face) {
+        int baseline = y + (int)(face->size->metrics.ascender >> 6);
+        while (*p) {
+            unsigned char code = *p++;
+            if (FT_Load_Char(face, code, FT_LOAD_RENDER) != 0)
+                continue;
+            FT_GlyphSlot slot = face->glyph;
+            int adv = (int)(slot->advance.x >> 6);
+            if (offset + adv > max_pixels)
+                break;
+            int gx = x + offset + slot->bitmap_left;
+            int gy = baseline - slot->bitmap_top;
+            for (unsigned row = 0; row < slot->bitmap.rows; ++row) {
+                const uint8_t *src = slot->bitmap.buffer + row * (unsigned)slot->bitmap.pitch;
+                for (unsigned col = 0; col < slot->bitmap.width; ++col) {
+                    uint8_t a = src[col];
+                    if (a)
+                        blend_pixel(gx + (int)col, gy + (int)row, r, g, b, a);
+                }
+            }
+            offset += adv;
+        }
+        return;
+    }
+#endif
+
+    while (*p) {
+        unsigned char code = *p++;
+        int adv = 14;
+        if (offset + adv > max_pixels)
+            break;
+        draw_builtin_char(x + offset, y, code, r, g, b);
         offset += adv;
     }
 }
@@ -1181,15 +1379,15 @@ static void render_help_hud(const ef_overlay_stats *stats)
     const char *title = (stats->help_lb && stats->help_rb) ? "LB+RB: Rare / Irreversible"
                       : stats->help_lb ? "LB: Aircraft & Avionics"
                       : "RB: Weapons & Views";
-    const int card_w = 296;
-    const int card_h = 152;
-    const int card_x = EF_OVERLAY_WIDTH - card_w - 10;
-    const int card_y = 10;
+    const int card_w = 592;
+    const int card_h = 304;
+    const int card_x = EF_OVERLAY_WIDTH - card_w - 20;
+    const int card_y = 20;
 
     fill_rect_alpha(card_x, card_y, card_w, card_h, 18, 26, 20, 224);
-    fill_rect_alpha(card_x, card_y, card_w, 20, 38, 66, 44, 240);
+    fill_rect_alpha(card_x, card_y, card_w, 40, 38, 66, 44, 240);
     draw_border(card_x, card_y, card_w, card_h, 110, 150, 120);
-    draw_text_ex(card_x + 8, card_y + 6, title, card_w - 16, 240, 255, 240, 1);
+    draw_text_ex(card_x + 16, card_y + 10, title, card_w - 32, 240, 255, 240, TEXT_BOLD);
 
     int col = 0, row = 0;
     for (size_t i = 0; i < sizeof(items) / sizeof(items[0]); ++i) {
@@ -1214,8 +1412,8 @@ static void render_help_hud(const ef_overlay_stats *stats)
             }
         }
         snprintf(line, sizeof(line), "%-5s %s", nm, act);
-        draw_text_ex(card_x + 8 + col * 144, card_y + 26 + row * 13,
-                     line, 138, 220, 242, 224, 1);
+        draw_text_ex(card_x + 16 + col * 288, card_y + 52 + row * 26,
+                     line, 276, 220, 242, 224, TEXT_MONO);
         ++row;
         if (row >= 9) {
             row = 0;
@@ -1240,16 +1438,16 @@ static void render_menu(void)
     fill_rect_alpha(0, 0, EF_OVERLAY_WIDTH, EF_OVERLAY_HEIGHT, 8, 12, 10, 150);
 
     /* Menu box with subtle drop shadow. */
-    fill_rect_alpha(BOX_X + 4, BOX_Y + 4, BOX_W, BOX_H, 0, 0, 0, 180);
+    fill_rect_alpha(BOX_X + 8, BOX_Y + 8, BOX_W, BOX_H, 0, 0, 0, 180);
     fill_rect_alpha(BOX_X, BOX_Y, BOX_W, BOX_H, 24, 34, 28, 242);
     fill_rect_alpha(BOX_X, BOX_Y, BOX_W, HEADER_H, 42, 74, 50, 250);
     fill_rect_alpha(BOX_X, BOX_Y + BOX_H - FOOTER_H, BOX_W, FOOTER_H, 28, 42, 34, 250);
     draw_border(BOX_X, BOX_Y, BOX_W, BOX_H, 120, 162, 132);
-    fill_rect(BOX_X + 1, BOX_Y + HEADER_H, BOX_W - 2, 1, 90, 130, 100);
-    fill_rect(BOX_X + 1, BOX_Y + BOX_H - FOOTER_H, BOX_W - 2, 1, 70, 104, 80);
+    fill_rect(BOX_X + 2, BOX_Y + HEADER_H, BOX_W - 4, 2, 90, 130, 100);
+    fill_rect(BOX_X + 2, BOX_Y + BOX_H - FOOTER_H, BOX_W - 4, 2, 70, 104, 80);
 
     /* Header title. */
-    draw_text_ex(BOX_X + 16, BOX_Y + 10, pv.title, BOX_W - 32, 248, 255, 248, 0);
+    draw_text_ex(BOX_X + 32, BOX_Y + 18, pv.title, BOX_W - 64, 248, 255, 248, TEXT_BOLD);
 
     if (pv.is_text) {
         int max_scroll = pv.line_count > TEXT_ROWS ? pv.line_count - TEXT_ROWS : 0;
@@ -1258,13 +1456,15 @@ static void render_menu(void)
         for (int i = 0; i < TEXT_ROWS && scroll + i < pv.line_count; ++i) {
             const char *line = pv.lines[scroll + i];
             int is_hdr = (line[0] != '\0' && line[0] != ' ' && line[0] != '-');
-            draw_text_ex(BOX_X + 16, TEXT_TOP + i * TEXT_LINE_H, line, BOX_W - 32,
-                         is_hdr ? 245 : 210, is_hdr ? 255 : 230, is_hdr ? 190 : 215, 1);
+            draw_text_ex(BOX_X + 32, TEXT_TOP + i * TEXT_LINE_H, line, BOX_W - 64,
+                         is_hdr ? 245 : 210, is_hdr ? 255 : 230, is_hdr ? 190 : 215,
+                         is_hdr ? TEXT_BOLD : TEXT_MONO);
         }
         if (max_scroll > 0) {
             char ind[32];
             snprintf(ind, sizeof(ind), "%d/%d", scroll + 1, max_scroll + 1);
-            draw_text_ex(BOX_X + BOX_W - 60, BOX_Y + 10, ind, 52, 195, 220, 200, 1);
+            int iw = measure_text(ind, TEXT_SMALL);
+            draw_text_ex(BOX_X + BOX_W - 32 - iw, BOX_Y + 20, ind, iw + 8, 195, 220, 200, TEXT_SMALL);
         }
     } else {
         int at = clampi(ov.stack[top_idx].at, 0, pv.item_count > 0 ? pv.item_count - 1 : 0);
@@ -1274,33 +1474,35 @@ static void render_menu(void)
             int y = ITEM_TOP + i * ITEM_H;
             int selected = (i == at);
             if (selected) {
-                fill_rect_alpha(BOX_X + 10, y - 3, BOX_W - 20, ITEM_H - 2, 58, 108, 72, 245);
-                draw_border(BOX_X + 10, y - 3, BOX_W - 20, ITEM_H - 2, 140, 210, 155);
+                fill_rect_alpha(BOX_X + 20, y - 4, BOX_W - 40, ITEM_H - 4, 58, 108, 72, 245);
+                draw_border(BOX_X + 20, y - 4, BOX_W - 40, ITEM_H - 4, 140, 210, 155);
             }
-            draw_text_ex(BOX_X + 22, y + 4, it->label, 270,
-                         selected ? 255 : 218, selected ? 255 : 234, selected ? 255 : 220, 0);
+            draw_text_ex(BOX_X + 44, y + 6, it->label, 540,
+                         selected ? 255 : 218, selected ? 255 : 234, selected ? 255 : 220,
+                         selected ? TEXT_BOLD : TEXT_REGULAR);
             if (it->value[0]) {
-                int vw = measure_text(it->value, 1);
-                int vx = BOX_X + BOX_W - 22 - vw;
-                if (vx < BOX_X + 240) vx = BOX_X + 240;
-                draw_text_ex(vx, y + 4, it->value, BOX_X + BOX_W - 20 - vx,
-                             selected ? 160 : 175, selected ? 245 : 205, selected ? 255 : 185, 1);
+                int vw = measure_text(it->value, TEXT_REGULAR);
+                int vx = BOX_X + BOX_W - 44 - vw;
+                if (vx < BOX_X + 480) vx = BOX_X + 480;
+                draw_text_ex(vx, y + 6, it->value, BOX_X + BOX_W - 40 - vx,
+                             selected ? 160 : 175, selected ? 245 : 205, selected ? 255 : 185,
+                             TEXT_REGULAR);
             }
         }
     }
 
     /* Footer: status message or navigation hints (MENU-6). */
     if (ov.status_msg[0]) {
-        draw_text_ex(BOX_X + 16, BOX_Y + BOX_H - FOOTER_H + 10, ov.status_msg,
-                     BOX_W - 32, 255, 225, 120, 1);
+        draw_text_ex(BOX_X + 32, BOX_Y + BOX_H - FOOTER_H + 16, ov.status_msg,
+                     BOX_W - 64, 255, 225, 120, TEXT_SMALL);
     } else if (pv.is_text) {
-        draw_text_ex(BOX_X + 16, BOX_Y + BOX_H - FOOTER_H + 10,
+        draw_text_ex(BOX_X + 32, BOX_Y + BOX_H - FOOTER_H + 16,
                      "Up/Down: Scroll   B/Esc: Back   Start/F12: Close",
-                     BOX_W - 32, 178, 204, 184, 1);
+                     BOX_W - 64, 178, 204, 184, TEXT_SMALL);
     } else {
-        draw_text_ex(BOX_X + 16, BOX_Y + BOX_H - FOOTER_H + 10,
-                     "D-Pad/Arrows: Move  A/Enter: Select  B/Esc: Back",
-                     BOX_W - 32, 178, 204, 184, 1);
+        draw_text_ex(BOX_X + 32, BOX_Y + BOX_H - FOOTER_H + 16,
+                     "D-Pad/Arrows: Move   A/Enter: Select   B/Esc: Back",
+                     BOX_W - 64, 178, 204, 184, TEXT_SMALL);
     }
 }
 
@@ -1312,8 +1514,8 @@ static void render_all(const ef_overlay_stats *stats)
         char label[64];
         snprintf(label, sizeof(label), "SDL FPS %d   CHANGED FPS %d",
                  ov.last_present_fps, ov.last_changed_fps);
-        fill_rect_alpha(6, 6, 220, 18, 0, 0, 0, 210);
-        draw_text_ex(12, 11, label, 208, 255, 255, 255, 1);
+        fill_rect_alpha(12, 12, 420, 38, 0, 0, 0, 210);
+        draw_text_ex(24, 20, label, 396, 255, 255, 255, TEXT_MONO);
     }
 
     if (ov.visible)

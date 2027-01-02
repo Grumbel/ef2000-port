@@ -32,6 +32,19 @@ if [ -n "${OPENXR:-}" ]; then
 	cflags+=(-DEF_MODERN_OPENXR=1)
 fi
 libs=(${OPENXR:+-lopenxr_loader} -lSDL3 -lcrypto -lm -Wl,--gc-sections)
+if command -v pkg-config >/dev/null 2>&1 && pkg-config --exists freetype2; then
+	cflags+=(-DEF_MODERN_FREETYPE=1 $(pkg-config --cflags freetype2))
+	libs+=($(pkg-config --libs freetype2))
+fi
+if [ -n "${EF_OVERLAY_FONT_PATH:-}" ]; then
+	cflags+=("-DEF_OVERLAY_FONT_PATH=\"$EF_OVERLAY_FONT_PATH\"")
+fi
+if [ -n "${EF_OVERLAY_BOLD_FONT_PATH:-}" ]; then
+	cflags+=("-DEF_OVERLAY_BOLD_FONT_PATH=\"$EF_OVERLAY_BOLD_FONT_PATH\"")
+fi
+if [ -n "${EF_OVERLAY_MONO_FONT_PATH:-}" ]; then
+	cflags+=("-DEF_OVERLAY_MONO_FONT_PATH=\"$EF_OVERLAY_MONO_FONT_PATH\"")
+fi
 
 mkdir -p "$build/host" "$build/hooked"
 python3 tools/link_hooks.py --objcopy "$objcopy" --objdump "$objdump" \

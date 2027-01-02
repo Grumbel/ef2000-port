@@ -453,13 +453,16 @@
         pname = "ef2000-modern";
         inherit version;
         src = modernSource;
-        buildInputs = [ pkgs.openssl pkgs.sdl3 pkgs.libGL pkgs.openxr-loader ];
-        nativeBuildInputs = [ pkgs.python3 pkgs.patchelf ];
+        buildInputs = [ pkgs.openssl pkgs.sdl3 pkgs.libGL pkgs.openxr-loader pkgs.freetype ];
+        nativeBuildInputs = [ pkgs.python3 pkgs.patchelf pkgs.pkg-config ];
         dontConfigure = true;
         dontStrip = true;
         buildPhase = ''
           runHook preBuild
           EF2000_VERSION=${lib.escapeShellArg version} OPENXR=1 CHECK_SHAPE_SCALE=1 \
+            EF_OVERLAY_FONT_PATH=${lib.escapeShellArg "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf"} \
+            EF_OVERLAY_BOLD_FONT_PATH=${lib.escapeShellArg "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans-Bold.ttf"} \
+            EF_OVERLAY_MONO_FONT_PATH=${lib.escapeShellArg "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSansMono.ttf"} \
             bash modern/build.sh ${decompObjects}/lib/ef2000/gcc-objects build ef2000-modern
           ./ef2000-modern --self-test
           runHook postBuild

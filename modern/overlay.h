@@ -12,8 +12,8 @@
 
 #include "settings.h"
 
-#define EF_OVERLAY_WIDTH  640
-#define EF_OVERLAY_HEIGHT 480
+#define EF_OVERLAY_WIDTH  1280
+#define EF_OVERLAY_HEIGHT 960
 
 enum ef_menu_key {
     EF_MENU_UP,

@@ -326,6 +326,8 @@ int ef_scene_gl_init(void)
     for (i = 0; i < EF_GL_LAYERS; ++i)
         state.layers[i] = make_texture(UNIT_LAYER);
     state.host_overlay_tex = make_texture(UNIT_HOST_OVERLAY);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     state.palette_changed = 1;
     return gl.GetError() == GL_NO_ERROR;
 }
@@ -528,16 +530,26 @@ void ef_scene_gl_host_overlay(const uint32_t *rgba, unsigned width, unsigned hei
                   GL_UNSIGNED_BYTE, rgba);
 }
 
-void ef_scene_gl_draw_host_overlay(void)
+void ef_scene_gl_draw_host_overlay(int window_width, int window_height,
+                                   unsigned overlay_width, unsigned overlay_height)
 {
-    static const float identity[16] = {
-        1, 0, 0, 0,
-        0, 1, 0, 0,
-        0, 0, 1, 0,
-        0, 0, 0, 1
+    float sx = 1.0f, sy = 1.0f;
+    if (window_width > 0 && window_height > 0 && overlay_width > 0 && overlay_height > 0) {
+        float win_aspect = (float)window_width / (float)window_height;
+        float ov_aspect = (float)overlay_width / (float)overlay_height;
+        if (win_aspect > ov_aspect)
+            sx = ov_aspect / win_aspect;
+        else
+            sy = win_aspect / ov_aspect;
+    }
+    const float matrix[16] = {
+        sx, 0,  0, 0,
+        0,  sy, 0, 0,
+        0,  0,  1, 0,
+        0,  0,  0, 1
     };
     gl.UseProgram(state.host_overlay);
-    gl.UniformMatrix4fv(state.host_overlay_matrix, 1, GL_FALSE, identity);
+    gl.UniformMatrix4fv(state.host_overlay_matrix, 1, GL_FALSE, matrix);
     gl.ActiveTexture(GL_TEXTURE0 + UNIT_HOST_OVERLAY);
     gl.BindTexture(GL_TEXTURE_2D, state.host_overlay_tex);
     gl.BindBuffer(GL_ARRAY_BUFFER, state.quad);

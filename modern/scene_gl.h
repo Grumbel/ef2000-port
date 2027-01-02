@@ -29,8 +29,9 @@ void ef_scene_gl_set_smooth_screen(int smooth);
 void ef_scene_gl_draw_world(const float matrix[16]);
 void ef_scene_gl_draw_layer(enum ef_gl_layer layer, const float matrix[16]);
 
-/* Host-only RGBA overlay (640x480 FPS HUD and Flight Controls / System Monitor). */
+/* Host-only RGBA overlay (FPS HUD, help card, and port menu). */
 void ef_scene_gl_host_overlay(const uint32_t *rgba, unsigned width, unsigned height);
-void ef_scene_gl_draw_host_overlay(void);
+void ef_scene_gl_draw_host_overlay(int window_width, int window_height,
+                                   unsigned overlay_width, unsigned overlay_height);
 
 #endif
