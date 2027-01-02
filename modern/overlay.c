@@ -35,24 +35,35 @@
 #define MAX_MENU_ITEMS  16
 #define MAX_TEXT_LINES  96
 
-/* Layout constants on the 1280x960 overlay canvas. */
-#define BOX_X           140
-#define BOX_Y           84
-#define BOX_W           1000
-#define BOX_H           768
-#define HEADER_H        64
-#define FOOTER_H        54
-#define ITEM_H          48
-#define ITEM_TOP        (BOX_Y + HEADER_H + 24)
-#define TEXT_LINE_H     30
-#define TEXT_TOP        (BOX_Y + HEADER_H + 20)
+/* Layout constants on the 1600x1000 overlay canvas (a10cuba-style center menu
+ * flanked by How to play / Gamepad side panels and bottom Keyboard panel). */
+#define BOX_X           480
+#define BOX_Y           40
+#define BOX_W           640
+#define BOX_H           680
+#define HEADER_H        56
+#define FOOTER_H        48
+#define ITEM_H          44
+#define ITEM_TOP        (BOX_Y + HEADER_H + 18)
+#define TEXT_LINE_H     27
+#define TEXT_TOP        (BOX_Y + HEADER_H + 16)
 #define TEXT_ROWS       20
+
+#define SIDE_W          440
+#define LEFT_X          24
+#define RIGHT_X         (EF_OVERLAY_WIDTH - 24 - SIDE_W)
+#define BOTTOM_X        24
+#define BOTTOM_Y        (BOX_Y + BOX_H + 16)
+#define BOTTOM_W        (EF_OVERLAY_WIDTH - 48)
+#define BOTTOM_H        (EF_OVERLAY_HEIGHT - BOTTOM_Y - 24)
 
 enum text_style {
     TEXT_REGULAR = 0,
     TEXT_BOLD,
     TEXT_MONO,
-    TEXT_SMALL
+    TEXT_SMALL,
+    TEXT_TINY,
+    TEXT_TINY_BOLD
 };
 
 enum menu_page {
@@ -230,6 +241,8 @@ static struct {
     FT_Face ft_bold;
     FT_Face ft_mono;
     FT_Face ft_small;
+    FT_Face ft_tiny;
+    FT_Face ft_tiny_bold;
 #endif
 
     time_ring presents;
@@ -386,23 +399,29 @@ static void init_freetype_fonts(void)
         ov.ft_lib = NULL;
         return;
     }
-    ov.ft_regular = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 23);
-    ov.ft_bold = load_ft_face(bold_paths, (int)(sizeof(bold_paths) / sizeof(bold_paths[0])), 24);
-    ov.ft_mono = load_ft_face(mono_paths, (int)(sizeof(mono_paths) / sizeof(mono_paths[0])), 19);
-    ov.ft_small = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 18);
+    ov.ft_regular = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 21);
+    ov.ft_bold = load_ft_face(bold_paths, (int)(sizeof(bold_paths) / sizeof(bold_paths[0])), 22);
+    ov.ft_mono = load_ft_face(mono_paths, (int)(sizeof(mono_paths) / sizeof(mono_paths[0])), 16);
+    ov.ft_small = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 16);
+    ov.ft_tiny = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 14);
+    ov.ft_tiny_bold = load_ft_face(bold_paths, (int)(sizeof(bold_paths) / sizeof(bold_paths[0])), 15);
     if (!ov.ft_bold)
-        ov.ft_bold = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 24);
+        ov.ft_bold = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 22);
     if (!ov.ft_mono)
-        ov.ft_mono = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 19);
+        ov.ft_mono = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 16);
+    if (!ov.ft_tiny_bold)
+        ov.ft_tiny_bold = load_ft_face(regular_paths, (int)(sizeof(regular_paths) / sizeof(regular_paths[0])), 15);
 }
 
 static void close_freetype_fonts(void)
 {
-    if (ov.ft_regular) { FT_Done_Face(ov.ft_regular); ov.ft_regular = NULL; }
-    if (ov.ft_bold)    { FT_Done_Face(ov.ft_bold);    ov.ft_bold = NULL; }
-    if (ov.ft_mono)    { FT_Done_Face(ov.ft_mono);    ov.ft_mono = NULL; }
-    if (ov.ft_small)   { FT_Done_Face(ov.ft_small);   ov.ft_small = NULL; }
-    if (ov.ft_lib)     { FT_Done_FreeType(ov.ft_lib); ov.ft_lib = NULL; }
+    if (ov.ft_regular)   { FT_Done_Face(ov.ft_regular);   ov.ft_regular = NULL; }
+    if (ov.ft_bold)      { FT_Done_Face(ov.ft_bold);      ov.ft_bold = NULL; }
+    if (ov.ft_mono)      { FT_Done_Face(ov.ft_mono);      ov.ft_mono = NULL; }
+    if (ov.ft_small)     { FT_Done_Face(ov.ft_small);     ov.ft_small = NULL; }
+    if (ov.ft_tiny)      { FT_Done_Face(ov.ft_tiny);      ov.ft_tiny = NULL; }
+    if (ov.ft_tiny_bold) { FT_Done_Face(ov.ft_tiny_bold); ov.ft_tiny_bold = NULL; }
+    if (ov.ft_lib)       { FT_Done_FreeType(ov.ft_lib);   ov.ft_lib = NULL; }
 }
 #endif
 
@@ -612,13 +631,13 @@ static void build_page(enum menu_page which, page_view *pv)
 
     case PAGE_CONTROLS:
         pv->title = "Controls";
-        add_submenu(pv, "Gamepad layout...", PAGE_GAMEPAD);
-        add_submenu(pv, "Keyboard shortcuts...", PAGE_KEYBOARD);
+        add_submenu(pv, "Keyboard and mouse...", PAGE_KEYBOARD);
+        add_submenu(pv, "Gamepad...", PAGE_GAMEPAD);
         add_setting(pv, "Gamepad mode", EF_SET_PAD_PROFILE, 1, 0, 1, pad_modes, 2);
         add_setting(pv, "Stick sensitivity", EF_SET_PAD_SENSITIVITY, 20, 20, 100, NULL, 0);
-        add_setting(pv, "LB/RB help HUD", EF_SET_PAD_HELP, 1, 0, 1, off_on, 2);
+        add_setting(pv, "Help while LB or RB is held", EF_SET_PAD_HELP, 1, 0, 1, off_on, 2);
         add_setting(pv, "Menu cursor speed", EF_SET_PAD_MOUSE_SPEED, 20, 40, 200, NULL, 0);
-        add_info(pv, "Gamepad",
+        add_info(pv, "Connected gamepad",
                  (ov.last_stats.gamepad_name && ov.last_stats.gamepad_name[0])
                      ? ov.last_stats.gamepad_name : "none");
         break;
@@ -1259,10 +1278,12 @@ static int menu_glyph_advance(unsigned char code)
 static FT_Face ft_face_for_style(enum text_style style)
 {
     switch (style) {
-    case TEXT_BOLD:  return ov.ft_bold ? ov.ft_bold : ov.ft_regular;
-    case TEXT_MONO:  return ov.ft_mono ? ov.ft_mono : ov.ft_regular;
-    case TEXT_SMALL: return ov.ft_small ? ov.ft_small : ov.ft_regular;
-    default:         return ov.ft_regular;
+    case TEXT_BOLD:      return ov.ft_bold ? ov.ft_bold : ov.ft_regular;
+    case TEXT_MONO:      return ov.ft_mono ? ov.ft_mono : ov.ft_regular;
+    case TEXT_SMALL:     return ov.ft_small ? ov.ft_small : ov.ft_regular;
+    case TEXT_TINY:      return ov.ft_tiny ? ov.ft_tiny : ov.ft_small;
+    case TEXT_TINY_BOLD: return ov.ft_tiny_bold ? ov.ft_tiny_bold : ov.ft_bold;
+    default:             return ov.ft_regular;
     }
 }
 #endif
@@ -1362,65 +1383,406 @@ static void draw_text_ex(int x, int y, const char *text, int max_pixels,
     }
 }
 
-/* Draw the compact LB/RB held help HUD card in the top-right corner during flight. */
+/* --- Smooth SDF button icons & a10cuba-style side panels ---------------- */
+
+static float sdf_box(float x, float y, float half_w, float half_h, float radius)
+{
+    float dx = fabsf(x) - half_w + radius;
+    float dy = fabsf(y) - half_h + radius;
+    return hypotf(fmaxf(dx, 0.0f), fmaxf(dy, 0.0f)) + fminf(fmaxf(dx, dy), 0.0f) - radius;
+}
+
+static float sdf_triangle(float x, float y, float size)
+{
+    return fmaxf(y - size * 0.5f, fabsf(x) * 0.866f - y * 0.5f - size * 0.5f);
+}
+
+static void draw_sdf_shape(int shape, float cx, float cy, float w, float h, float radius,
+                           int turn, float line_w, uint8_t r, uint8_t g, uint8_t b, uint8_t a)
+{
+    float reach = fmaxf(w, h) + line_w + 2.0f;
+    int x0 = clampi((int)floorf(cx - reach), 0, EF_OVERLAY_WIDTH);
+    int y0 = clampi((int)floorf(cy - reach), 0, EF_OVERLAY_HEIGHT);
+    int x1 = clampi((int)ceilf(cx + reach), 0, EF_OVERLAY_WIDTH);
+    int y1 = clampi((int)ceilf(cy + reach), 0, EF_OVERLAY_HEIGHT);
+
+    for (int py = y0; py < y1; ++py) {
+        for (int px = x0; px < x1; ++px) {
+            float x = (float)px + 0.5f - cx;
+            float y = (float)py + 0.5f - cy;
+            for (int k = 0; k < turn; ++k) {
+                float old = x;
+                x = y;
+                y = -old;
+            }
+            float d = shape == 0 ? sdf_box(x, y, w, h, radius) : sdf_triangle(x, y, w);
+            if (line_w > 0.0f)
+                d = fabsf(d) - line_w * 0.5f;
+            float cov = fminf(fmaxf(0.5f - d, 0.0f), 1.0f);
+            if (cov > 0.0f)
+                blend_pixel(px, py, r, g, b, (uint8_t)(cov * (float)a + 0.5f));
+        }
+    }
+}
+
+static void draw_disc(float cx, float cy, float r, uint8_t cr, uint8_t cg, uint8_t cb)
+{
+    draw_sdf_shape(0, cx, cy, r, r, r, 0, 0.0f, cr, cg, cb, 255);
+}
+
+static void draw_text_centered(float cx, float cy, const char *text,
+                               uint8_t r, uint8_t g, uint8_t b, enum text_style style)
+{
+    int tw = measure_text(text, style);
+    int th = (style == TEXT_TINY || style == TEXT_TINY_BOLD) ? 15 : 18;
+    draw_text_ex((int)(cx - (float)tw * 0.5f + 0.5f), (int)(cy - (float)th * 0.5f + 0.5f),
+                 text, tw + 8, r, g, b, style);
+}
+
+static float pill_half_w(const char *text)
+{
+    int tw = measure_text(text, TEXT_TINY_BOLD);
+    float half = (float)tw * 0.5f + 6.0f;
+    return half < 13.0f ? 13.0f : half;
+}
+
+static void draw_pill(float cx, float cy, const char *text, int lit)
+{
+    float half = pill_half_w(text);
+    if (lit)
+        draw_sdf_shape(0, cx, cy, half, 10.0f, 5.0f, 0, 0.0f, 112, 224, 255, 255);
+    else
+        draw_sdf_shape(0, cx, cy, half, 10.0f, 5.0f, 0, 0.0f, 214, 220, 214, 255);
+    draw_text_centered(cx, cy, text, 20, 28, 22, TEXT_TINY_BOLD);
+}
+
+static void draw_face_btn(float cx, float cy, int btn, int style)
+{
+    const pad_glyphs *g = glyphs_for_style(style);
+    const char *lbl = btn == EF_GP_A ? g->a : btn == EF_GP_B ? g->b
+                    : btn == EF_GP_X ? g->x : g->y;
+    char short_lbl[2] = { lbl[0], '\0' };
+    uint8_t cr = 180, cg = 180, cb = 180;
+    if (style == EF_PAD_SONY) {
+        if (btn == EF_GP_A)      { cr = 110; cg = 155; cb = 240; short_lbl[0] = 'X'; }
+        else if (btn == EF_GP_B) { cr = 235; cg = 100; cb = 100; short_lbl[0] = 'O'; }
+        else if (btn == EF_GP_X) { cr = 230; cg = 130; cb = 190; short_lbl[0] = 'S'; }
+        else                     { cr = 85;  cg = 205; cb = 165; short_lbl[0] = 'T'; }
+    } else if (style == EF_PAD_NINTENDO) {
+        cr = 216; cg = 220; cb = 216;
+    } else {
+        if (btn == EF_GP_A)      { cr = 80;  cg = 180; cb = 85;  }
+        else if (btn == EF_GP_B) { cr = 220; cg = 75;  cb = 75;  }
+        else if (btn == EF_GP_X) { cr = 75;  cg = 145; cb = 235; }
+        else                     { cr = 235; cg = 195; cb = 65;  }
+    }
+    draw_disc(cx, cy, 10.5f, cr, cg, cb);
+    draw_text_centered(cx, cy, short_lbl, 20, 24, 20, TEXT_TINY_BOLD);
+}
+
+static void draw_dpad_icon(float cx, float cy, int turn)
+{
+    static const float dx[4] = { 0.0f, 5.5f, 0.0f, -5.5f };
+    static const float dy[4] = { -5.5f, 0.0f, 5.5f, 0.0f };
+    draw_sdf_shape(0, cx, cy, 10.5f, 3.6f, 1.5f, 0, 0.0f, 96, 104, 98, 255);
+    draw_sdf_shape(0, cx, cy, 3.6f, 10.5f, 1.5f, 0, 0.0f, 96, 104, 98, 255);
+    draw_sdf_shape(1, cx + dx[turn], cy + dy[turn], 4.4f, 4.4f, 0.0f, turn, 0.0f, 248, 255, 248, 255);
+}
+
+static void draw_stick_dir_icon(float cx, float cy, int turn)
+{
+    static const float dx[4] = { 0.0f, 10.5f, 0.0f, -10.5f };
+    static const float dy[4] = { -10.5f, 0.0f, 10.5f, 0.0f };
+    draw_disc(cx, cy, 7.2f, 98, 106, 100);
+    draw_text_centered(cx, cy, "R", 248, 255, 248, TEXT_TINY_BOLD);
+    draw_sdf_shape(1, cx + dx[turn], cy + dy[turn], 3.8f, 3.8f, 0.0f, turn, 0.0f, 248, 255, 248, 255);
+}
+
+static void draw_stick_click_icon(float cx, float cy, const char *side)
+{
+    draw_sdf_shape(0, cx, cy, 10.5f, 10.5f, 10.5f, 0, 1.6f, 214, 220, 214, 255);
+    draw_disc(cx, cy, 7.8f, 214, 220, 214);
+    draw_text_centered(cx, cy, side, 20, 26, 22, TEXT_TINY_BOLD);
+}
+
+static float button_icon_half_w(int btn, int style)
+{
+    const pad_glyphs *g = glyphs_for_style(style);
+    switch (btn) {
+    case EF_GP_LB:   return pill_half_w(g->lb);
+    case EF_GP_RB:   return pill_half_w(g->rb);
+    case EF_GP_LT:   return pill_half_w(g->lt);
+    case EF_GP_RT:   return pill_half_w(g->rt);
+    case EF_GP_BACK: return pill_half_w(g->back);
+    case EF_GP_SUP: case EF_GP_SDOWN: case EF_GP_SLEFT: case EF_GP_SRIGHT:
+        return 14.0f;
+    default:
+        return 11.5f;
+    }
+}
+
+static void draw_button_icon(float cx, float cy, int btn, int lit, int style)
+{
+    const pad_glyphs *g = glyphs_for_style(style);
+    switch (btn) {
+    case EF_GP_A: case EF_GP_B: case EF_GP_X: case EF_GP_Y:
+        draw_face_btn(cx, cy, btn, style); break;
+    case EF_GP_LB:     draw_pill(cx, cy, g->lb, lit); break;
+    case EF_GP_RB:     draw_pill(cx, cy, g->rb, lit); break;
+    case EF_GP_LT:     draw_pill(cx, cy, g->lt, 0); break;
+    case EF_GP_RT:     draw_pill(cx, cy, g->rt, 0); break;
+    case EF_GP_BACK:   draw_pill(cx, cy, g->back, 0); break;
+    case EF_GP_LSTICK: draw_stick_click_icon(cx, cy, "L"); break;
+    case EF_GP_RSTICK: draw_stick_click_icon(cx, cy, "R"); break;
+    case EF_GP_DUP:    draw_dpad_icon(cx, cy, 0); break;
+    case EF_GP_DRIGHT: draw_dpad_icon(cx, cy, 1); break;
+    case EF_GP_DDOWN:  draw_dpad_icon(cx, cy, 2); break;
+    case EF_GP_DLEFT:  draw_dpad_icon(cx, cy, 3); break;
+    case EF_GP_SUP:    draw_stick_dir_icon(cx, cy, 0); break;
+    case EF_GP_SRIGHT: draw_stick_dir_icon(cx, cy, 1); break;
+    case EF_GP_SDOWN:  draw_stick_dir_icon(cx, cy, 2); break;
+    case EF_GP_SLEFT:  draw_stick_dir_icon(cx, cy, 3); break;
+    default: break;
+    }
+}
+
+static int button_from_token(const char *tok, size_t n)
+{
+    static const struct { const char *name; int btn; } map[] = {
+        { "A", EF_GP_A }, { "B", EF_GP_B }, { "X", EF_GP_X }, { "Y", EF_GP_Y },
+        { "LB", EF_GP_LB }, { "RB", EF_GP_RB }, { "LT", EF_GP_LT }, { "RT", EF_GP_RT },
+        { "DU", EF_GP_DUP }, { "DD", EF_GP_DDOWN }, { "DL", EF_GP_DLEFT }, { "DR", EF_GP_DRIGHT },
+        { "SU", EF_GP_SUP }, { "SD", EF_GP_SDOWN }, { "SL", EF_GP_SLEFT }, { "SR", EF_GP_SRIGHT },
+        { "L3", EF_GP_LSTICK }, { "R3", EF_GP_RSTICK }, { "BK", EF_GP_BACK }
+    };
+    for (size_t i = 0; i < sizeof(map) / sizeof(map[0]); ++i)
+        if (strlen(map[i].name) == n && strncmp(map[i].name, tok, n) == 0)
+            return map[i].btn;
+    return -1;
+}
+
+/* Draw inline text with {GAMEPAD_BTNS|KEY} tokens rendered as icons or keycaps. */
+static void draw_marked_line(int x0, int cy, int max_x, const char *text,
+                             int style, int use_gamepad)
+{
+    char part[128];
+    int x = x0;
+    while (*text && x < max_x) {
+        size_t n = strcspn(text, "{");
+        if (n > 0) {
+            snprintf(part, sizeof(part), "%.*s", (int)n, text);
+            draw_text_ex(x, cy - 8, part, max_x - x, 220, 236, 224, TEXT_TINY);
+            x += measure_text(part, TEXT_TINY);
+            text += n;
+        }
+        if (*text != '{')
+            break;
+        const char *bar = strchr(text, '|');
+        const char *end = bar ? strchr(bar, '}') : NULL;
+        if (!bar || !end)
+            break;
+        if (use_gamepad) {
+            const char *b = text + 1;
+            while (b < bar) {
+                while (b < bar && *b == ' ') ++b;
+                size_t len = 0;
+                while (b + len < bar && b[len] != ' ') ++len;
+                if (len == 0) break;
+                int btn = button_from_token(b, len);
+                if (btn >= 0) {
+                    float hw = button_icon_half_w(btn, style);
+                    draw_button_icon((float)x + hw + 1.0f, (float)cy, btn, 0, style);
+                    x += (int)(2.0f * hw) + 4;
+                }
+                b += len;
+            }
+        } else {
+            snprintf(part, sizeof(part), "%.*s", (int)(end - bar - 1), bar + 1);
+            float hw = pill_half_w(part);
+            draw_pill((float)x + hw + 1.0f, (float)cy, part, 0);
+            x += (int)(2.0f * hw) + 4;
+        }
+        text = end + 1;
+    }
+}
+
+/* Draw the LB/RB held help panels on the LEFT and RIGHT edges of the screen
+ * during flight (matching a10cuba-port's side-of-screen held panels). */
+static void render_held_side(int side, const ef_overlay_stats *stats)
+{
+    static const int sides[2][12] = {
+        { EF_GP_LB, EF_GP_LT, EF_GP_LSTICK, EF_GP_DUP, EF_GP_DDOWN, EF_GP_DLEFT, EF_GP_DRIGHT, EF_GP_BACK, -1 },
+        { EF_GP_RB, EF_GP_RT, EF_GP_Y, EF_GP_X, EF_GP_B, EF_GP_A, EF_GP_SUP, EF_GP_SDOWN, EF_GP_SLEFT, EF_GP_SRIGHT, EF_GP_RSTICK, -1 }
+    };
+    int shown[12], rows = 0;
+    int lb = stats->help_lb, rb = stats->help_rb;
+    int style = stats->gamepad_style;
+
+    for (int i = 0; sides[side][i] >= 0; ++i) {
+        int b = sides[side][i];
+        const char *act = ef_gamepad_action_label(b, lb, rb);
+        if (b == EF_GP_LB || b == EF_GP_RB || (act && act[0]))
+            shown[rows++] = b;
+    }
+    if (rows == 0)
+        return;
+
+    const int row_h = 30;
+    const int panel_w = 292;
+    const int panel_h = rows * row_h + 16;
+    const int panel_x = side == 0 ? 16 : EF_OVERLAY_WIDTH - panel_w - 16;
+    const int panel_y = (EF_OVERLAY_HEIGHT - panel_h) / 2;
+
+    fill_rect_alpha(panel_x, panel_y, panel_w, panel_h, 24, 34, 24, 210);
+    draw_border(panel_x, panel_y, panel_w, panel_h, 96, 136, 104);
+
+    for (int i = 0; i < rows; ++i) {
+        int b = shown[i];
+        int cy = panel_y + 8 + i * row_h + row_h / 2;
+        int held = (b == EF_GP_LB) ? lb : (b == EF_GP_RB && rb);
+        int shoulder = (b == EF_GP_LB || b == EF_GP_RB);
+        const char *text = !shoulder ? ef_gamepad_action_label(b, lb, rb)
+                         : !held ? "tap: next view"
+                         : (lb && rb) ? "held (rare)"
+                         : lb ? "aircraft & avionics"
+                         : "weapons & views";
+        draw_button_icon((float)(panel_x + 34), (float)cy, b, held, style);
+        draw_text_ex(panel_x + 70, cy - 8, text, panel_w - 78,
+                     held ? 112 : 228, held ? 224 : 240, held ? 255 : 232,
+                     held ? TEXT_TINY_BOLD : TEXT_SMALL);
+    }
+}
+
 static void render_help_hud(const ef_overlay_stats *stats)
 {
-    static const struct { int btn; const char *name_override; } items[] = {
-        { EF_GP_A, NULL }, { EF_GP_B, NULL }, { EF_GP_X, NULL }, { EF_GP_Y, NULL },
-        { EF_GP_DUP, "D-Up" }, { EF_GP_DDOWN, "D-Dn" },
-        { EF_GP_DLEFT, "D-Lt" }, { EF_GP_DRIGHT, "D-Rt" },
-        { EF_GP_LT, NULL }, { EF_GP_RT, NULL },
-        { EF_GP_LSTICK, NULL }, { EF_GP_RSTICK, NULL },
-        { EF_GP_BACK, NULL },
-        { EF_GP_SUP, "R-Up" }, { EF_GP_SDOWN, "R-Dn" },
-        { EF_GP_SLEFT, "R-Lt" }, { EF_GP_SRIGHT, "R-Rt" }
+    render_held_side(0, stats);
+    render_held_side(1, stats);
+}
+
+static void draw_panel_frame(int x, int y, int w, int h, const char *title)
+{
+    fill_rect_alpha(x + 6, y + 6, w, h, 0, 0, 0, 160);
+    fill_rect_alpha(x, y, w, h, 24, 34, 26, 242);
+    fill_rect_alpha(x, y, w, HEADER_H, 42, 74, 50, 250);
+    draw_border(x, y, w, h, 116, 156, 126);
+    fill_rect(x + 2, y + HEADER_H, w - 4, 2, 86, 126, 96);
+    draw_text_ex(x + 20, y + 17, title, w - 40, 248, 255, 248, TEXT_BOLD);
+}
+
+static void render_how_to_play_panel(int style, int has_pad)
+{
+    static const char *const guide[] = {
+        "#Take off & cruise",
+        "{SU|=} throttle up (push again for afterburner)",
+        "Pull back at 150 kt, then {DD|G} gear up",
+        "{LB A|A} autopilot, {LB B|L} auto-level",
+        "#Air-to-air combat",
+        "{Y|R} radar, {X|C} cycle target, {B|Enter} AA weapon",
+        "{RB Y|F10} padlock target, {A|Space} fire",
+        "#Air-to-ground",
+        "{RB B|Bksp} AG weapon, {RB X|T} TIALD sight",
+        "{LB SL|KP 1} {LB DR|KP 2} {LB SR|KP 3} switch MFDs",
+        "#Under fire",
+        "Turn across the missile and dispense",
+        "{LB X|Ins} chaff (radar), {LB Y|Del} flares (IR)",
+        "{LB DD|E} ECM jammer, {LB DL|D} DASS",
+        "#Navigation & views",
+        "{RB DR|Sh+W} next waypoint, {BK|M} tactical map",
+        "{RB|F1} / {LB|F4} HUD & external views",
+        "{R3|KP 8} look ahead / recenter VR",
+        "#Landing",
+        "{DL|I} ILS, {DU|B} air brake, {DD|G} gear down",
+        "{LB LT|W} wheel brakes, {LB RB B|Sh+B} chute",
     };
-    const pad_glyphs *g = glyphs_for_style(stats->gamepad_style);
-    const char *title = (stats->help_lb && stats->help_rb) ? "LB+RB: Rare / Irreversible"
-                      : stats->help_lb ? "LB: Aircraft & Avionics"
-                      : "RB: Weapons & Views";
-    const int card_w = 592;
-    const int card_h = 304;
-    const int card_x = EF_OVERLAY_WIDTH - card_w - 20;
-    const int card_y = 20;
 
-    fill_rect_alpha(card_x, card_y, card_w, card_h, 18, 26, 20, 224);
-    fill_rect_alpha(card_x, card_y, card_w, 40, 38, 66, 44, 240);
-    draw_border(card_x, card_y, card_w, card_h, 110, 150, 120);
-    draw_text_ex(card_x + 16, card_y + 10, title, card_w - 32, 240, 255, 240, TEXT_BOLD);
+    draw_panel_frame(LEFT_X, BOX_Y, SIDE_W, BOX_H, "How to play");
+    int y = BOX_Y + HEADER_H + 22;
+    for (size_t i = 0; i < sizeof(guide) / sizeof(guide[0]); ++i) {
+        const char *line = guide[i];
+        if (line[0] == '#') {
+            if (i > 0) y += 8;
+            draw_text_ex(LEFT_X + 18, y - 8, line + 1, SIDE_W - 36,
+                         112, 224, 255, TEXT_TINY_BOLD);
+            y += 24;
+        } else {
+            draw_marked_line(LEFT_X + 18, y, LEFT_X + SIDE_W - 14, line, style, has_pad);
+            y += 26;
+        }
+    }
+}
 
-    int col = 0, row = 0;
-    for (size_t i = 0; i < sizeof(items) / sizeof(items[0]); ++i) {
-        int b = items[i].btn;
-        const char *act = ef_gamepad_action_label(b, stats->help_lb, stats->help_rb);
-        const char *nm = items[i].name_override;
-        char line[40];
-        if (!act || !act[0])
-            continue;
-        if (!nm) {
-            switch (b) {
-            case EF_GP_A: nm = g->a; break;
-            case EF_GP_B: nm = g->b; break;
-            case EF_GP_X: nm = g->x; break;
-            case EF_GP_Y: nm = g->y; break;
-            case EF_GP_LT: nm = g->lt; break;
-            case EF_GP_RT: nm = g->rt; break;
-            case EF_GP_LSTICK: nm = g->l3; break;
-            case EF_GP_RSTICK: nm = g->r3; break;
-            case EF_GP_BACK: nm = g->back; break;
-            default: nm = "?"; break;
-            }
+static void render_gamepad_panel(int style)
+{
+    static const int rows[] = {
+        EF_GP_A, EF_GP_B, EF_GP_X, EF_GP_Y, EF_GP_LT, EF_GP_RT,
+        EF_GP_DUP, EF_GP_DDOWN, EF_GP_DLEFT, EF_GP_DRIGHT,
+        EF_GP_SUP, EF_GP_SDOWN, EF_GP_SLEFT, EF_GP_SRIGHT,
+        EF_GP_LSTICK, EF_GP_RSTICK, EF_GP_BACK
+    };
+    const int col_x[3] = { RIGHT_X + 66, RIGHT_X + 190, RIGHT_X + 314 };
+
+    draw_panel_frame(RIGHT_X, BOX_Y, SIDE_W, BOX_H, "Gamepad");
+    int y = BOX_Y + HEADER_H + 22;
+    draw_text_ex(col_x[0], y - 8, "alone", 110, 168, 192, 172, TEXT_TINY_BOLD);
+    draw_button_icon((float)(col_x[1] + 18), (float)y, EF_GP_LB, 0, style);
+    draw_button_icon((float)(col_x[2] + 18), (float)y, EF_GP_RB, 0, style);
+
+    for (size_t i = 0; i < sizeof(rows) / sizeof(rows[0]); ++i) {
+        y += 29;
+        draw_button_icon((float)(RIGHT_X + 28), (float)y, rows[i], 0, style);
+        for (int k = 0; k < 3; ++k) {
+            const char *act = ef_gamepad_action_label(rows[i], k == 1, k == 2);
+            if (act && act[0])
+                draw_text_ex(col_x[k], y - 8, act, 122, 220, 236, 224, TEXT_TINY);
         }
-        snprintf(line, sizeof(line), "%-5s %s", nm, act);
-        draw_text_ex(card_x + 16 + col * 288, card_y + 52 + row * 26,
-                     line, 276, 220, 242, 224, TEXT_MONO);
-        ++row;
-        if (row >= 9) {
-            row = 0;
-            ++col;
-            if (col >= 2)
-                break;
-        }
+    }
+
+    y += 32;
+    draw_marked_line(RIGHT_X + 16, y, RIGHT_X + SIDE_W - 14,
+                     "{LB RB|} held: {Y|} drop stores   {BK|} eject", style, 1);
+    y += 28;
+    draw_marked_line(RIGHT_X + 16, y, RIGHT_X + SIDE_W - 14,
+                     "Hold {RB|} and tap {LB|} for next view", style, 1);
+    y += 26;
+    draw_text_ex(RIGHT_X + 16, y - 8, "Left stick: roll & pitch   Start: menu",
+                 SIDE_W - 32, 180, 206, 186, TEXT_TINY);
+}
+
+static void render_keyboard_panel(void)
+{
+    static const struct { const char *key; const char *desc; } shortcuts[] = {
+        { "Arrows / Stick", "Roll & pitch" },
+        { "= / -",          "Throttle up / down" },
+        { "KP * / KP /",    "Afterburner on / off" },
+        { ", / .",          "Rudder left / right" },
+        { "Space",          "Fire weapon" },
+        { "Enter / Bksp",   "Next AA / AG weapon" },
+        { "C / T",          "Next target / TIALD" },
+        { "R / D / E",      "Radar / DASS / ECM" },
+        { "Ins / Del",      "Chaff / Flares" },
+        { "G / B / W",      "Gear / Air / Wheel brake" },
+        { "A / L",          "Autopilot / Auto-level" },
+        { "I / J / M",      "ILS / JTIDS / Map" },
+        { "F1 / F2 / F4",   "HUD / Wide / External" },
+        { "F10 / KP 8",     "Padlock / Look ahead" },
+        { "KP 1-3 / KP 4",  "MFDs 1-3 / Warnings" },
+        { "Sh+W / Alt+W",   "Next / Prev waypoint" },
+        { "F12 / Start",    "This port menu" },
+        { "F11 / Alt+Ent",  "Full screen" },
+        { "Alt+G",          "OpenGL / Original" },
+        { "Ctrl+R",         "Recenter VR headset" },
+    };
+
+    draw_panel_frame(BOTTOM_X, BOTTOM_Y, BOTTOM_W, BOTTOM_H, "Keyboard and mouse");
+    const int per_col = 5;
+    const int col_w = (BOTTOM_W - 40) / 4;
+    for (size_t i = 0; i < sizeof(shortcuts) / sizeof(shortcuts[0]); ++i) {
+        int col = (int)(i / per_col);
+        int row = (int)(i % per_col);
+        int x = BOTTOM_X + 20 + col * col_w;
+        int y = BOTTOM_Y + HEADER_H + 16 + row * 31;
+        draw_text_ex(x, y, shortcuts[i].key, 136, 168, 200, 174, TEXT_TINY_BOLD);
+        draw_text_ex(x + 142, y, shortcuts[i].desc, col_w - 150, 224, 238, 228, TEXT_TINY);
     }
 }
 
@@ -1435,19 +1797,18 @@ static void render_menu(void)
     build_page(ov.stack[top_idx].page, &pv);
 
     /* Subtle dark backdrop behind the menu so text stays crisp over any scene. */
-    fill_rect_alpha(0, 0, EF_OVERLAY_WIDTH, EF_OVERLAY_HEIGHT, 8, 12, 10, 150);
+    fill_rect_alpha(0, 0, EF_OVERLAY_WIDTH, EF_OVERLAY_HEIGHT, 8, 12, 10, 155);
 
-    /* Menu box with subtle drop shadow. */
-    fill_rect_alpha(BOX_X + 8, BOX_Y + 8, BOX_W, BOX_H, 0, 0, 0, 180);
-    fill_rect_alpha(BOX_X, BOX_Y, BOX_W, BOX_H, 24, 34, 28, 242);
-    fill_rect_alpha(BOX_X, BOX_Y, BOX_W, HEADER_H, 42, 74, 50, 250);
-    fill_rect_alpha(BOX_X, BOX_Y + BOX_H - FOOTER_H, BOX_W, FOOTER_H, 28, 42, 34, 250);
-    draw_border(BOX_X, BOX_Y, BOX_W, BOX_H, 120, 162, 132);
-    fill_rect(BOX_X + 2, BOX_Y + HEADER_H, BOX_W - 4, 2, 90, 130, 100);
+    /* Surrounding reference panels (How to play, Gamepad, Keyboard). */
+    render_how_to_play_panel(ov.last_stats.gamepad_style,
+                             ov.last_stats.gamepad_name && ov.last_stats.gamepad_name[0]);
+    render_gamepad_panel(ov.last_stats.gamepad_style);
+    render_keyboard_panel();
+
+    /* Center menu box. */
+    draw_panel_frame(BOX_X, BOX_Y, BOX_W, BOX_H, pv.title);
+    fill_rect_alpha(BOX_X + 2, BOX_Y + BOX_H - FOOTER_H, BOX_W - 4, FOOTER_H - 2, 28, 42, 34, 250);
     fill_rect(BOX_X + 2, BOX_Y + BOX_H - FOOTER_H, BOX_W - 4, 2, 70, 104, 80);
-
-    /* Header title. */
-    draw_text_ex(BOX_X + 32, BOX_Y + 18, pv.title, BOX_W - 64, 248, 255, 248, TEXT_BOLD);
 
     if (pv.is_text) {
         int max_scroll = pv.line_count > TEXT_ROWS ? pv.line_count - TEXT_ROWS : 0;
@@ -1456,15 +1817,15 @@ static void render_menu(void)
         for (int i = 0; i < TEXT_ROWS && scroll + i < pv.line_count; ++i) {
             const char *line = pv.lines[scroll + i];
             int is_hdr = (line[0] != '\0' && line[0] != ' ' && line[0] != '-');
-            draw_text_ex(BOX_X + 32, TEXT_TOP + i * TEXT_LINE_H, line, BOX_W - 64,
+            draw_text_ex(BOX_X + 20, TEXT_TOP + i * TEXT_LINE_H, line, BOX_W - 40,
                          is_hdr ? 245 : 210, is_hdr ? 255 : 230, is_hdr ? 190 : 215,
-                         is_hdr ? TEXT_BOLD : TEXT_MONO);
+                         is_hdr ? TEXT_TINY_BOLD : TEXT_MONO);
         }
         if (max_scroll > 0) {
             char ind[32];
             snprintf(ind, sizeof(ind), "%d/%d", scroll + 1, max_scroll + 1);
             int iw = measure_text(ind, TEXT_SMALL);
-            draw_text_ex(BOX_X + BOX_W - 32 - iw, BOX_Y + 20, ind, iw + 8, 195, 220, 200, TEXT_SMALL);
+            draw_text_ex(BOX_X + BOX_W - 24 - iw, BOX_Y + 18, ind, iw + 8, 195, 220, 200, TEXT_SMALL);
         }
     } else {
         int at = clampi(ov.stack[top_idx].at, 0, pv.item_count > 0 ? pv.item_count - 1 : 0);
@@ -1474,17 +1835,17 @@ static void render_menu(void)
             int y = ITEM_TOP + i * ITEM_H;
             int selected = (i == at);
             if (selected) {
-                fill_rect_alpha(BOX_X + 20, y - 4, BOX_W - 40, ITEM_H - 4, 58, 108, 72, 245);
-                draw_border(BOX_X + 20, y - 4, BOX_W - 40, ITEM_H - 4, 140, 210, 155);
+                fill_rect_alpha(BOX_X + 16, y - 4, BOX_W - 32, ITEM_H - 4, 58, 108, 72, 245);
+                draw_border(BOX_X + 16, y - 4, BOX_W - 32, ITEM_H - 4, 140, 210, 155);
             }
-            draw_text_ex(BOX_X + 44, y + 6, it->label, 540,
+            draw_text_ex(BOX_X + 32, y + 6, it->label, 340,
                          selected ? 255 : 218, selected ? 255 : 234, selected ? 255 : 220,
                          selected ? TEXT_BOLD : TEXT_REGULAR);
             if (it->value[0]) {
                 int vw = measure_text(it->value, TEXT_REGULAR);
-                int vx = BOX_X + BOX_W - 44 - vw;
-                if (vx < BOX_X + 480) vx = BOX_X + 480;
-                draw_text_ex(vx, y + 6, it->value, BOX_X + BOX_W - 40 - vx,
+                int vx = BOX_X + BOX_W - 32 - vw;
+                if (vx < BOX_X + 300) vx = BOX_X + 300;
+                draw_text_ex(vx, y + 6, it->value, BOX_X + BOX_W - 28 - vx,
                              selected ? 160 : 175, selected ? 245 : 205, selected ? 255 : 185,
                              TEXT_REGULAR);
             }
@@ -1493,16 +1854,16 @@ static void render_menu(void)
 
     /* Footer: status message or navigation hints (MENU-6). */
     if (ov.status_msg[0]) {
-        draw_text_ex(BOX_X + 32, BOX_Y + BOX_H - FOOTER_H + 16, ov.status_msg,
-                     BOX_W - 64, 255, 225, 120, TEXT_SMALL);
+        draw_text_ex(BOX_X + 24, BOX_Y + BOX_H - FOOTER_H + 15, ov.status_msg,
+                     BOX_W - 48, 255, 225, 120, TEXT_SMALL);
     } else if (pv.is_text) {
-        draw_text_ex(BOX_X + 32, BOX_Y + BOX_H - FOOTER_H + 16,
+        draw_text_ex(BOX_X + 24, BOX_Y + BOX_H - FOOTER_H + 15,
                      "Up/Down: Scroll   B/Esc: Back   Start/F12: Close",
-                     BOX_W - 64, 178, 204, 184, TEXT_SMALL);
+                     BOX_W - 48, 178, 204, 184, TEXT_SMALL);
     } else {
-        draw_text_ex(BOX_X + 32, BOX_Y + BOX_H - FOOTER_H + 16,
+        draw_text_ex(BOX_X + 24, BOX_Y + BOX_H - FOOTER_H + 15,
                      "D-Pad/Arrows: Move   A/Enter: Select   B/Esc: Back",
-                     BOX_W - 64, 178, 204, 184, TEXT_SMALL);
+                     BOX_W - 48, 178, 204, 184, TEXT_SMALL);
     }
 }
 
@@ -1514,8 +1875,8 @@ static void render_all(const ef_overlay_stats *stats)
         char label[64];
         snprintf(label, sizeof(label), "SDL FPS %d   CHANGED FPS %d",
                  ov.last_present_fps, ov.last_changed_fps);
-        fill_rect_alpha(12, 12, 420, 38, 0, 0, 0, 210);
-        draw_text_ex(24, 20, label, 396, 255, 255, 255, TEXT_MONO);
+        fill_rect_alpha(16, 16, 360, 34, 0, 0, 0, 210);
+        draw_text_ex(28, 24, label, 336, 255, 255, 255, TEXT_MONO);
     }
 
     if (ov.visible)
