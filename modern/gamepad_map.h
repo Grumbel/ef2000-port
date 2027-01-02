@@ -36,6 +36,29 @@ static inline int ef_gamepad_stick_curve(int value, int percent)
     return (int)((v * percent + (v * v * v) / (full * full) * (100 - percent)) / 100);
 }
 
+/* EF2000's gameport channel 3 (g_stick_position_y) is inverted throttle:
+ * low count (-32768) = 1.0 full military thrust, high count (+32767) = idle. */
+static inline int16_t ef_gamepad_throttle_axis(double throttle)
+{
+    int v;
+    if (throttle < 0.0) throttle = 0.0;
+    if (throttle > 1.0) throttle = 1.0;
+    v = 32767 - (int)(throttle * 65535.0 + 0.5);
+    if (v < -32768) return -32768;
+    if (v > 32767) return 32767;
+    return (int16_t)v;
+}
+
+/* EF2000's gameport channel 2 (g_gameport_axes[2]) is inverted rudder:
+ * demand = centre - average, so positive right rudder maps to negative axis. */
+static inline int16_t ef_gamepad_rudder_axis(int rudder)
+{
+    int v = -rudder;
+    if (v < -32768) return -32768;
+    if (v > 32767) return 32767;
+    return (int16_t)v;
+}
+
 /* Logical buttons + right-stick directions (independent of SDL for unit tests). */
 enum ef_gp_button {
     EF_GP_A,
@@ -78,6 +101,8 @@ enum {
 /* PC set-1 scancodes used in the table below. */
 enum {
     EF_SC_ESC       = 0x01,
+    EF_SC_MINUS     = 0x0c,
+    EF_SC_EQUALS    = 0x0d,
     EF_SC_BACKSPACE = 0x0e,
     EF_SC_Q         = 0x10,
     EF_SC_W         = 0x11,
@@ -102,6 +127,8 @@ enum {
     EF_SC_V         = 0x2f,
     EF_SC_B         = 0x30,
     EF_SC_M         = 0x32,
+    EF_SC_COMMA     = 0x33,
+    EF_SC_PERIOD    = 0x34,
     EF_SC_KP_SLASH  = 0x35,
     EF_SC_KP_STAR   = 0x37,
     EF_SC_LALT      = 0x38,

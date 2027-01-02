@@ -62,6 +62,14 @@ static void test_stick_math(void)
     assert(ef_gamepad_stick_curve(16384, 100) == 16384);
     assert(ef_gamepad_stick_curve(16384, 40) < 16384);
     assert(ef_gamepad_stick_curve(16384, 40) > 0);
+
+    /* EF2000 throttle axis (ch 3) and rudder axis (ch 2) are both inverted. */
+    assert(ef_gamepad_throttle_axis(0.0) == 32767);
+    assert(ef_gamepad_throttle_axis(1.0) == -32768);
+    assert(abs((int)ef_gamepad_throttle_axis(0.5)) <= 1);
+    assert(ef_gamepad_rudder_axis(0) == 0);
+    assert(ef_gamepad_rudder_axis(32767) == -32767);
+    assert(ef_gamepad_rudder_axis(-32767) == 32767);
 }
 
 static void test_mapping_invariants(void)

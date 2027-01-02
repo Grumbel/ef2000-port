@@ -52,6 +52,8 @@ static struct {
     double throttle;            /* 0.0 .. 1.0, starts at 0.5 */
     int ab_armed_up;            /* stick centered at 100% -> next push engages AB */
     int ab_release_lock;        /* pulled back from AB -> wait for center before thrust drops */
+    int throttle_key_dir;       /* -1 = minus held, +1 = equals held, 0 = none */
+    int rudder_key_dir;         /* -1 = left ('.') held, +1 = right (',') held, 0 = none */
     int in_flight_prev;
     int trigger_digital[2];     /* LT/RT digital state in shifted layers */
     Uint64 shift_held_since_ns;
@@ -120,9 +122,41 @@ static void release_menu_emulation(void)
     gp.menu_l3_last = 0;
 }
 
+static void set_throttle_key_dir(int dir)
+{
+    if (dir == gp.throttle_key_dir)
+        return;
+    if (gp.throttle_key_dir > 0)
+        ef_decomp_key_scan((uint8_t)(EF_SC_EQUALS | 0x80u));
+    else if (gp.throttle_key_dir < 0)
+        ef_decomp_key_scan((uint8_t)(EF_SC_MINUS | 0x80u));
+    if (dir > 0)
+        ef_decomp_key_scan(EF_SC_EQUALS);
+    else if (dir < 0)
+        ef_decomp_key_scan(EF_SC_MINUS);
+    gp.throttle_key_dir = dir;
+}
+
+static void set_rudder_key_dir(int dir)
+{
+    if (dir == gp.rudder_key_dir)
+        return;
+    if (gp.rudder_key_dir > 0)
+        ef_decomp_key_scan((uint8_t)(EF_SC_COMMA | 0x80u));
+    else if (gp.rudder_key_dir < 0)
+        ef_decomp_key_scan((uint8_t)(EF_SC_PERIOD | 0x80u));
+    if (dir > 0)
+        ef_decomp_key_scan(EF_SC_COMMA);
+    else if (dir < 0)
+        ef_decomp_key_scan(EF_SC_PERIOD);
+    gp.rudder_key_dir = dir;
+}
+
 static void release_all_flight_inputs(void)
 {
     ef_pad_keys_release(&gp.keys);
+    set_throttle_key_dir(0);
+    set_rudder_key_dir(0);
     gp.trigger_digital[0] = 0;
     gp.trigger_digital[1] = 0;
     gp.shift_held_since_ns = 0;
@@ -482,7 +516,9 @@ static void drive_flight_profile(Uint64 now, double dt, int allow_input,
         gp.shift_held_since_ns = 0;
     }
 
-    /* Right stick: flight throttle/rudder when unshifted, keys when shifted. */
+    /* Right stick: relative flight throttle (Y) and rudder (X) when unshifted,
+     * keys when shifted. */
+    int want_throttle_key = 0;
     if (ef_pad_keys_stick(&gp.keys, rx, ry)) {
         int stick_rudder;
         /* PAD-9: ignore small sideways deflection while moving throttle. */
@@ -492,8 +528,9 @@ static void drive_flight_profile(Uint64 now, double dt, int allow_input,
         if (abs(stick_rudder) > abs(rudder_analog))
             rudder_analog = stick_rudder;
 
-        /* PAD-8: latched throttle with quadratic speed (~2s idle to full) and
-         * afterburner detent at 100%. */
+        /* PAD-8: relative latched throttle with quadratic speed (~2s idle to full)
+         * and afterburner detent at 100%. Also drives EF2000's =/- keys so
+         * relative throttle works identically with or without EF2000.CFG. */
         if (throttle_in == 0) {
             if (gp.throttle >= 0.999)
                 gp.ab_armed_up = 1;
@@ -510,6 +547,7 @@ static void drive_flight_profile(Uint64 now, double dt, int allow_input,
                     gp.throttle = 1.0;
                     gp.ab_armed_up = 0;
                 }
+                want_throttle_key = 1;
             }
         } else {
             /* Pulling stick down (positive Y): turn off AB first, wait for center. */
@@ -522,16 +560,21 @@ static void drive_flight_profile(Uint64 now, double dt, int allow_input,
                 if (gp.throttle < 0.0)
                     gp.throttle = 0.0;
                 gp.ab_armed_up = 0;
+                want_throttle_key = -1;
             }
         }
     }
+    set_throttle_key_dir(allow_input ? want_throttle_key : 0);
+    set_rudder_key_dir(!allow_input ? 0 : rudder_analog > 8000 ? 1 : rudder_analog < -8000 ? -1 : 0);
 
     ef_pad_keys_tick(&gp.keys, now);
 
+    /* EF2000 gameport channels: 0 = roll, 1 = pitch, 2 = rudder (inverted),
+     * 3 = throttle (inverted). */
     out_axes[0] = clamp_axis(lx);
     out_axes[1] = clamp_axis(ly);
-    out_axes[2] = clamp_axis((int)(gp.throttle * 65535.0 + 0.5) - 32768);
-    out_axes[3] = clamp_axis(rudder_analog);
+    out_axes[2] = ef_gamepad_rudder_axis(rudder_analog);
+    out_axes[3] = ef_gamepad_throttle_axis(gp.throttle);
 }
 
 static int sample_hook(int16_t out_axes[4], uint8_t *out_buttons)
