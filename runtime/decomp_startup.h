@@ -259,6 +259,8 @@ void ef_decomp_set_time_limit_hook(void (*hook)(void *), void *data);
 void ef_decomp_set_tick_hook(void (*hook)(void *), void *data);
 /* Queue one PC/XT set-1 scancode byte for the game's IRQ 1 handler. */
 void ef_decomp_key_scan(uint8_t byte);
+/* Skip intro animations/pictures until InitMainMenu (0x84b74) runs. */
+void ef_decomp_set_skip_intro(int enabled);
 
 /* Convert the current 320x200 mode 0x13 screen (guest 0xa0000 through the
  * virtual DAC) to RGB24. Returns 0 when no 256-colour mode is active. */

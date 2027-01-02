@@ -3265,12 +3265,19 @@ uint32_t native_video_bios(uint32_t ax)
     return 0;
 }
 
+static int skip_intro;
+
+void ef_decomp_set_skip_intro(int enabled)
+{
+    skip_intro = enabled != 0;
+}
+
 /* The 5-byte GUI jump thunks (0x84ac4..0x84c7c, gui_jump_thunks_089.c)
  * reached so far as window callbacks. Returns 0 for any other address. */
 static int dispatch_gui_jump_thunk(ef_addr32 fn)
 {
     switch (fn) {
-    case 0x00084b74u: InitMainMenu(); return 1;
+    case 0x00084b74u: skip_intro = 0; InitMainMenu(); return 1;
     case 0x00084b7cu: InitPickMiss(); return 1;
     case 0x00084b9cu: (void)gpwExitSimulator(); return 1;
     case 0x00084ba4u: gpwMissionAccepted(); return 1;
@@ -4008,7 +4015,7 @@ void guest_callptr2r_x(ef_addr32 fn, int32_t a, int32_t b)
     if (run_page_hook(fn, (uint32_t)a, (uint32_t)b))
         return;
     switch (fn) {
-    case 0x00084b74u: setup_dialog_41028(); return; /* InitMainMenu thunk */
+    case 0x00084b74u: skip_intro = 0; setup_dialog_41028(); return; /* InitMainMenu thunk */
     case 0x00084bc4u: enter_hiscore_screen_4e14(); return; /* InitArcade thunk */
     case 0x00084b7cu: show_main_widgets_7cc5c(); return; /* InitPickMiss thunk */
     default:
@@ -4220,9 +4227,28 @@ void native_menu_interval(ef_addr32 dest, int32_t interval)
     memcpy(ef_guest_memory_ptr(dest), digits, (size_t)length + 1u);
 }
 
-void menu_op_a8bd4(ef_addr32 argument) { show_menu_animation_a8bd4(argument); }
-void menu_op_a8a38(ef_addr32 argument) { show_menu_picture_a8a38(argument); }
-void menu_op_a8958(ef_addr32 argument) { run_animation_loop_a8958(argument); }
+void menu_op_a8bd4(ef_addr32 argument)
+{
+    if (skip_intro) {
+        EF_U8(0x00137205u) = 0u;
+        return;
+    }
+    show_menu_animation_a8bd4(argument);
+}
+void menu_op_a8a38(ef_addr32 argument)
+{
+    if (skip_intro) {
+        EF_U8(0x00137205u) = 0u;
+        return;
+    }
+    show_menu_picture_a8a38(argument);
+}
+void menu_op_a8958(ef_addr32 argument)
+{
+    if (skip_intro)
+        return;
+    run_animation_loop_a8958(argument);
+}
 void menu_op_a9130(ef_addr32 argument) { execute_script_branch_a9130(argument); }
 void menu_op_a944c(void) { pop_table_entry_4191dc(); }
 void menu_op_a9724(ef_addr32 argument) { parse_command_line_a9724(argument); }

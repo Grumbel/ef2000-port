@@ -203,38 +203,47 @@ static void print_usage(FILE *out)
           "The game runs in a window (keyboard, mouse and joystick) until it reaches code that\n"
           "is not recovered yet; without a display it runs headless.\n"
           "\n"
-          "Options:\n"
-          "  --image FILE         original _EF2000.EXE (default: GAME_DIR/_EF2000.EXE)\n"
-          "  --data-dir DIR       game data directory (default: GAME_DIR, or the\n"
-          "                       directory of --image)\n"
-          "  --dump-frames DIR    write each distinct presented frame as PPM into DIR\n"
-          "  --headless           run without a window, as fast as possible\n"
-          "  --joystick auto|off|N  first usable SDL joystick (default), keyboard,\n"
-          "                       or a zero-based device index\n"
-          "  --scale N            window size in multiples of 320x200 (default 4)\n"
-          "  --time-limit SECONDS stop cleanly after this much virtual game time\n"
-          "                       (default: none in a window, 600 headless;\n"
-          "                       0 runs until the game stops)\n"
-          "  --sound on|off       play configured effects and speech (default on in\n"
-          "                       a window). Music is disabled.\n"
-          "  --state-dir DIR      keep saved games, settings, custom missions and high\n"
-          "                       scores in DIR/saves (default in a window:\n"
+          "General:\n"
+          "  -h, --help             show this help\n"
+          "      --skip-intro       skip intro animations and jump to the main menu\n"
+          "      --self-test        run the built-in recovered-code self-test\n"
+          "\n"
+          "Display, Audio & Input:\n"
+          "      --scale N          window size in multiples of 320x200 (default 4)\n"
+          "      --sound on|off     play configured effects and speech (default on in\n"
+          "                         a window). Music is disabled.\n"
+          "      --joystick auto|off|N\n"
+          "                         first usable SDL joystick (default), keyboard,\n"
+          "                         or a zero-based device index\n"
+          "\n"
+          "Paths & Saves:\n"
+          "      --image FILE       original _EF2000.EXE (default: GAME_DIR/_EF2000.EXE)\n"
+          "      --data-dir DIR     game data directory (default: GAME_DIR, or the\n"
+          "                         directory of --image)\n"
+          "      --state-dir DIR    keep saved games, settings, custom missions and high\n"
+          "                         scores in DIR/saves (default in a window:\n"
 #if defined(_WIN32)
-          "                       %LOCALAPPDATA%\\ef2000)\n"
+          "                         %LOCALAPPDATA%\\ef2000)\n"
 #else
-          "                       $XDG_STATE_HOME/ef2000, else ~/.local/state/ef2000)\n"
+          "                         $XDG_STATE_HOME/ef2000, else ~/.local/state/ef2000)\n"
 #endif
-          "  --no-save            keep them only until the game ends\n"
-          "  --original-config    probe the original driver setup with EF2000.CFG\n"
-          "                       unchanged; saves only with --state-dir\n"
-          "  --probe NAME         run probe NAME (default: startup); --probe-NAME works too\n"
-          "  --list-probes        list the probe names\n"
-          "  --replay-call ADDR   lockstep replay (tools/native_lockstep.py): call\n"
-          "                       the native C for ADDR on the guest RAM snapshot\n"
-          "                       --replay-ram FILE with --replay-regs EAX,EDX,EBX,ECX\n"
-          "                       (hex) and write the result to --replay-out FILE\n"
-          "  --self-test          run the built-in recovered-code self-test\n"
-          "  -h, --help           show this help\n"
+          "      --no-save          keep them only until the game ends\n"
+          "      --original-config  probe the original driver setup with EF2000.CFG\n"
+          "                         unchanged; saves only with --state-dir\n"
+          "\n"
+          "Testing & Diagnostics:\n"
+          "      --headless         run without a window, as fast as possible\n"
+          "      --dump-frames DIR  write each distinct presented frame as PPM into DIR\n"
+          "      --time-limit SECONDS\n"
+          "                         stop cleanly after this much virtual game time\n"
+          "                         (default: none in a window, 600 headless;\n"
+          "                         0 runs until the game stops)\n"
+          "      --probe NAME       run probe NAME (default: startup); --probe-NAME works too\n"
+          "      --list-probes      list the probe names\n"
+          "      --replay-call ADDR lockstep replay (tools/native_lockstep.py): call\n"
+          "                         the native C for ADDR on the guest RAM snapshot\n"
+          "                         --replay-ram FILE with --replay-regs EAX,EDX,EBX,ECX\n"
+          "                         (hex) and write the result to --replay-out FILE\n"
           "\n"
           "Example:\n"
           "  ef2000-decomp --dump-frames /tmp/frames ~/games/EF2000\n", out);
@@ -577,7 +586,7 @@ static int standalone_main(int argc, char **argv)
     const char *state_dir = NULL;
     int no_save = 0;
     unsigned long time_limit = 600u, scale = 4u;
-    int headless = 0, time_limit_given = 0;
+    int headless = 0, time_limit_given = 0, skip_intro = 0;
     int joystick_index = -1, axes = 0, sound = 1, audio = 0;
     const char *replay_call = NULL, *replay_regs = "0,0,0,0";
     const char *replay_ram = NULL, *replay_out = NULL;
@@ -621,6 +630,8 @@ static int standalone_main(int argc, char **argv)
             original_config = 1;
         } else if (strcmp(arg, "--no-save") == 0) {
             no_save = 1;
+        } else if (strcmp(arg, "--skip-intro") == 0) {
+            skip_intro = 1;
         } else if ((matched = option_value(argc, argv, &i, "--state-dir", &value)) != 0) {
             if (matched < 0 || !*value)
                 return usage_error("--state-dir needs a directory", NULL);
@@ -779,6 +790,7 @@ static int standalone_main(int argc, char **argv)
         return usage_error("no game given: pass GAME_DIR or --image _EF2000.EXE", NULL);
     if (!probe_type)
         probe_type = find_probe("startup");
+    ef_decomp_set_skip_intro(skip_intro);
     if (dump.dir) {
         if (mkdir(dump.dir, 0777) != 0 && errno != EEXIST) {
             fprintf(stderr, "ef2000-decomp: --dump-frames %s: %s\n", dump.dir, strerror(errno));
